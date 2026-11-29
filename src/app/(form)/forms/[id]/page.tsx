@@ -60,7 +60,7 @@ export default async function FormBuilderPage({
     getWorkspacePlan(supabase, workspace.id),
     supabase
       .from("forms")
-      .select("import_report, payment_config")
+      .select("import_report, payment_config, archived_at")
       .eq("id", id)
       .eq("workspace_id", workspace.id)
       .maybeSingle(),
@@ -82,8 +82,10 @@ export default async function FormBuilderPage({
         appUrl={process.env.NEXT_PUBLIC_APP_URL ?? ""}
         draftVersionId={draft.draftVersionId}
         initialRevision={draft.revision}
+        archived={Boolean(imported?.archived_at)}
         initialSchema={draft.schema}
         initialPlanWarning={draftPlanWarning(draft.schema, entitlements)}
+        entitlements={entitlements}
         initialPublishInfo={{
           isPublished: publishInfo?.isPublished ?? false,
           publishedAt: publishInfo?.publishedAt ?? null,

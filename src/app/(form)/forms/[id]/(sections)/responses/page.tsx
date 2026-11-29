@@ -387,9 +387,14 @@ export default async function ResponsesPage({
   // Records view (F-03): only a known status, and only a teammate who can
   // be assigned (or "none").
   const members = await assignableMembers(supabase, workspace.id);
-  const reviewStatus = isReviewStatus(sp.status) ? sp.status : undefined;
-  const assignee =
-    sp.assignee === "none" ? "none" : members.find((m) => m.id === sp.assignee)?.id;
+  // Only on a plan with response status and assignees (QA FC17-10).
+  const workflow = entitlements.response_workflow;
+  const reviewStatus = workflow && isReviewStatus(sp.status) ? sp.status : undefined;
+  const assignee = !workflow
+    ? undefined
+    : sp.assignee === "none"
+      ? "none"
+      : members.find((m) => m.id === sp.assignee)?.id;
   const filters: ResponseFilters = {
     since: fromUrl.since,
     endingId: ending?.id,
@@ -549,7 +554,8 @@ export default async function ResponsesPage({
                 {completed ? (
                   counts.partial > 0 ? (
                     <>
-                      Plus {counts.partial.toLocaleString()} unfinished session
+                      Everyone who reached an ending. Plus{" "}
+                      {counts.partial.toLocaleString()} unfinished session
                       {counts.partial === 1 ? "" : "s"}, not shown below.{" "}
                       {!entitlements.partial_responses ? (
                         notOnPlanMessage("partial_responses")
@@ -601,10 +607,15 @@ export default async function ResponsesPage({
                 label="Starts"
                 value={funnel.starts.toLocaleString()}
                 hint={
-                  funnel.views > 0
+                  // What a start is made of, so the numbers add up (QA FC15-59).
+                  // (All-time counts, so only without a date filter.)
+                  (period.id === "all"
+                    ? startsBreakdown(funnel.starts, funnel.completions, counts.partial)
+                    : null) ??
+                  (funnel.views > 0
                     ? // Older data can hold more starts than views (QA FC15-59).
                       `${Math.min(100, Math.round((funnel.starts / funnel.views) * 100))}% of views`
-                    : "Began answering"
+                    : "Began answering")
                 }
               />
               <StatCard
@@ -744,7 +755,8 @@ export default async function ResponsesPage({
                 groups={answerGroups}
               />
             )}
-            {tab === "table" && (
+            {/* Status and assignee are Pro, like the detail pane (QA FC17-10). */}
+            {tab === "table" && entitlements.response_workflow && (
               <>
                 <FilterChip
                   icon={<CircleDot />}
@@ -1139,4 +1151,12 @@ export default async function ResponsesPage({
       )}
     </div>
   );
+}
+
+/** "5 finished · 1 unfinished · 1 left before answering": how the starts
+ * split, when some never answered anything (QA FC15-59). */
+function startsBreakdown(starts: number, completions: number, unfinished: number) {
+  const silent = starts - completions - unfinished;
+  if (silent <= 0) return null;
+  return `${completions.toLocaleString()} finished · ${unfinished.toLocaleString()} unfinished · ${silent.toLocaleString()} left before answering`;
 }

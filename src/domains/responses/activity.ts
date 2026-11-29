@@ -25,11 +25,10 @@ export const ACTIVITY_LABEL: Record<ResponseActivity, string> = {
 
 /** "3 min", "1 h 20 min", "2 d 4 h" — time between two instants. */
 export function formatDuration(fromIso: string, toIso: string): string {
-  const totalMinutes = Math.max(
-    0,
-    Math.round((new Date(toIso).getTime() - new Date(fromIso).getTime()) / 60_000),
-  );
-  if (totalMinutes < 1) return "under a minute";
+  const ms = Math.max(0, new Date(toIso).getTime() - new Date(fromIso).getTime());
+  // Anything short of a full minute, not rounded up to "1 min" (QA FC17-26).
+  if (ms < 60_000) return "under a minute";
+  const totalMinutes = Math.round(ms / 60_000);
   if (totalMinutes < 60) return `${totalMinutes} min`;
   const hours = Math.floor(totalMinutes / 60);
   if (hours < 24) {

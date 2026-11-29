@@ -11,14 +11,15 @@ export async function archiveViaApi(
   id: string,
   archived: boolean,
 ): Promise<Response> {
-  if (!z.string().uuid().safeParse(id).success)
-    return apiError("not_found", "Form not found.", 404);
   let keepBookings = false;
   if (archived) {
     const body = (await request.json().catch(() => ({}))) as { keep_bookings?: unknown };
     keepBookings = body?.keep_bookings === true;
   }
   return withApiKey(request, "forms:write", async (caller, admin) => {
+    // Checked after the key, so a malformed id can't skip it (QA FC16-A01).
+    if (!z.string().uuid().safeParse(id).success)
+      return apiError("not_found", "Form not found.", 404);
     const { data: form } = await admin
       .from("forms")
       .select("id")

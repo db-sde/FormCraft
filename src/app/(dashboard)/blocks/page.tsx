@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Library } from "lucide-react";
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
 import { listBlocks } from "@/domains/blocks/queries";
+import { getWorkspacePlan } from "@/domains/billing";
+import { notOnPlanMessage } from "@/domains/billing/entitlements";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LocalTime } from "@/components/local-time";
 
@@ -11,7 +13,13 @@ export const metadata: Metadata = { title: "Question blocks" };
 /** The workspace's library of shared question blocks (master spec F-09). */
 export default async function BlocksPage() {
   const { supabase, workspace } = await getCurrentWorkspace();
-  const blocks = await listBlocks(supabase, workspace.id);
+  const [blocks, { entitlements }] = await Promise.all([
+    listBlocks(supabase, workspace.id),
+    getWorkspacePlan(supabase, workspace.id),
+  ]);
+  // Said up front when the plan lacks it (QA FC17-17). Blocks saved
+  // before a downgrade stay listed and usable in their forms.
+  const locked = entitlements.block_library ? null : notOnPlanMessage("block_library");
 
   return (
     <div className="flex flex-col gap-[22px]">
@@ -24,11 +32,23 @@ export default async function BlocksPage() {
           screening set. Edit a block once and each form using it is offered the update.
         </p>
       </div>
+      {locked && (
+        <p className="border-ink bg-accent rounded-sm border-[1.5px] px-3 py-2 text-sm">
+          {locked}{" "}
+          <Link href="/settings?tab=plan" className="font-semibold underline">
+            See plans
+          </Link>
+        </p>
+      )}
       {blocks.length === 0 ? (
         <EmptyState
           icon={Library}
           title="No blocks yet"
-          description="In the form builder, select a question and choose “Save to block library”."
+          description={
+            locked
+              ? "Saving questions as shared blocks starts on Pro."
+              : "In the form builder, select a question and choose “Save to block library”."
+          }
         />
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="block-list">

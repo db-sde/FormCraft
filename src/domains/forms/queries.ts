@@ -15,6 +15,7 @@ import { availabilityOf } from "./availability";
 import { readKioskConfig, type KioskConfig } from "./kiosk";
 import { readSeoLive, type FormSeoLive } from "./seo";
 import { assertBlockLocks } from "@/domains/blocks/queries";
+import { publishedVersionNumber } from "./versions/history";
 import { getWorkspacePlan } from "@/domains/billing/entitlements";
 import { publishBlockedBy } from "@/domains/billing/schema-features";
 import { TYPE_HELPER_TEXT, welcomeTakesNewName } from "./builder";
@@ -540,11 +541,18 @@ export async function publishForm(
 ): Promise<PublishResult> {
   const { data: draft, error: draftError } = await supabase
     .from("form_versions")
-    .select("schema, forms!inner(workspace_id)")
+    .select("schema, forms!inner(workspace_id, archived_at)")
     .eq("form_id", formId)
     .eq("status", "draft")
     .single();
   if (draftError) throw draftError;
+  // An archived form is restored before it's published (QA FC17-01; the
+  // database refuses it too).
+  if ((draft.forms as { archived_at: string | null }).archived_at) {
+    throw new FormSchemaError("form is archived", "form_archived", {
+      message: "This form is archived. Restore it first, then publish.",
+    });
+  }
 
   const parsed = parseFormSchema(draft.schema);
   validateForPublish(parsed);
@@ -596,7 +604,9 @@ export async function publishForm(
 
   return {
     compiled,
-    versionNumber: data.version_number,
+    // As Version history numbers it: the first publish is 1 (QA FC15-24).
+    versionNumber:
+      (await publishedVersionNumber(admin, formId, data.id)) ?? data.version_number,
     publishedAt: data.published_at!,
   };
 }

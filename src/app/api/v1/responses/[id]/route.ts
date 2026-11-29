@@ -9,9 +9,10 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
-  if (!z.string().uuid().safeParse(id).success)
-    return apiError("not_found", "Response not found.", 404);
   return withApiKey(request, "responses:read", async (caller, admin) => {
+    // Checked after the key, so a malformed id can't skip it (QA FC16-A01).
+    if (!z.string().uuid().safeParse(id).success)
+      return apiError("not_found", "Response not found.", 404);
     const { data: r } = await admin
       .from("responses")
       .select(

@@ -107,11 +107,7 @@ export function SheetsPanel({
           Connect your Google account and pick a spreadsheet. Each completed response
           becomes a new row, and the column headers are your questions.
         </span>
-        <Button asChild className="h-[42px]">
-          <a href={`/api/integrations/google/authorize?formId=${formId}`}>
-            <Sheet /> Connect Google Sheets
-          </a>
-        </Button>
+        <ConnectGoogleButton formId={formId} />
       </div>
     );
   }
@@ -223,6 +219,31 @@ export function SheetsPanel({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+    </div>
+  );
+}
+
+/** Goes to Google's sign-in, and says so straight away: the page can take
+ * a moment to change, and a click with no sign looked broken (QA FC17-12). */
+function ConnectGoogleButton({ formId }: { formId: string }) {
+  const [opening, setOpening] = useState(false);
+  return (
+    <div className="flex flex-col items-start gap-1.5">
+      <Button asChild className="h-[42px]" data-loading={opening || undefined}>
+        <a
+          href={`/api/integrations/google/authorize?formId=${formId}`}
+          aria-busy={opening || undefined}
+          onClick={() => setOpening(true)}
+        >
+          {opening ? <ButtonSpinner /> : <Sheet />}
+          {opening ? "Opening Google…" : "Connect Google Sheets"}
+        </a>
+      </Button>
+      {opening && (
+        <span role="status" className="text-muted-foreground text-xs">
+          Taking you to Google to choose an account.
+        </span>
+      )}
     </div>
   );
 }

@@ -1,8 +1,18 @@
 "use client";
 
 import type { RuleProposal } from "@/domains/ai/rule-draft";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import Link from "next/link";
+import { draftPlanWarning } from "@/domains/billing/schema-features";
+import type { Entitlements } from "@/domains/billing/entitlements";
+import { useArchiveForm } from "@/components/forms/use-archive-form";
 import { recallChoices, unknownRecallTokens } from "@/domains/logic/recall";
 import { BuilderCapabilitiesContext } from "./builder-capabilities";
 import { SaveTemplateDialog } from "@/components/dashboard/save-template-dialog";
@@ -200,7 +210,9 @@ export function FormBuilder({
   draftVersionId,
   initialRevision,
   initialSchema,
+  archived = false,
   initialPlanWarning = null,
+  entitlements,
   initialPublishInfo,
   publishedSchema,
   onSave,
@@ -270,8 +282,13 @@ export function FormBuilder({
   draftVersionId: string;
   initialRevision: number;
   initialSchema: FormSchemaV1;
+  /** The form is archived: it can't be published until it's restored
+   * (QA FC17-01). */
+  archived?: boolean;
   /** Paid features in the draft its plan lacks (see draftPlanWarning). */
   initialPlanWarning?: string | null;
+  /** The workspace's plan, to recheck that as the form changes. */
+  entitlements?: Entitlements;
   initialPublishInfo: PublishInfo;
   /** What respondents see now (null before the first publish). */
   publishedSchema?: unknown;
@@ -505,7 +522,14 @@ export function FormBuilder({
   const staleRef = useRef(false);
   const retryTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [saveProblem, setSaveProblem] = useState<SchemaProblem | null>(null);
-  const [planWarning, setPlanWarning] = useState<string | null>(initialPlanWarning);
+  const [savedPlanWarning, setPlanWarning] = useState<string | null>(initialPlanWarning);
+  // Worked out as the form changes, so removing a paid feature clears the
+  // banner at once, not when the save lands (QA FC17-23).
+  const livePlanWarning = useMemo(
+    () => (entitlements ? draftPlanWarning(schema, entitlements) : undefined),
+    [entitlements, schema],
+  );
+  const planWarning = livePlanWarning === undefined ? savedPlanWarning : livePlanWarning;
 
   useEffect(() => () => clearTimeout(retryTimerRef.current), []);
   // Back online (a phone leaving a tunnel, F-52): save what's waiting now
@@ -1355,12 +1379,12 @@ export function FormBuilder({
                 isLive && !hasChanges && !publishing && "border-input shadow-none",
                 publishing && "bg-accent shadow-none",
               )}
-              disabled={!ready || publishing || upToDate}
+              disabled={!ready || publishing || upToDate || archived}
               onClick={handlePublish}
             >
               {publishing && <ButtonSpinner />}
               {upToDate && <Check />}
-              {publishLabel}
+              {archived ? "Archived" : publishLabel}
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -1378,20 +1402,27 @@ export function FormBuilder({
                 <DropdownMenuItem onSelect={() => setSavingTemplate(true)}>
                   <LayoutTemplate /> Save as template
                 </DropdownMenuItem>
-                <DropdownMenuItem
-                  variant="destructive"
-                  disabled={!isLive || publishing}
-                  onSelect={() => setConfirmUnpublish(true)}
-                >
-                  <EyeOff /> Unpublish
-                </DropdownMenuItem>
-                <p className="text-muted-foreground px-2.5 pt-1 pb-1.5 text-xs leading-[1.4]">
-                  The link stops working until you publish again. Responses are kept.
-                </p>
+                {/* Only a live form can be unpublished (QA FC17-22). */}
+                {isLive && (
+                  <>
+                    <DropdownMenuItem
+                      variant="destructive"
+                      disabled={publishing}
+                      onSelect={() => setConfirmUnpublish(true)}
+                    >
+                      <EyeOff /> Unpublish
+                    </DropdownMenuItem>
+                    <p className="text-muted-foreground px-2.5 pt-1 pb-1.5 text-xs leading-[1.4]">
+                      The link stops working until you publish again. Responses are kept.
+                    </p>
+                  </>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
         </header>
+
+        {archived && <ArchivedNotice formId={formId} />}
 
         {planWarning && (
           <div
@@ -2076,4 +2107,31 @@ function recallWarningFor(schema: FormSchemaV1, question: QuestionV1): string | 
   ];
   if (unknown.length === 0) return null;
   return `${unknown.join(", ")} ${unknown.length === 1 ? "doesn't" : "don't"} match an earlier answer, a score or a URL field, so ${unknown.length === 1 ? "it shows" : "they show"} as blank. Type @ to pick one.`;
+}
+
+/** An archived form's builder: say so, and restore it here (it comes
+ * back unpublished) rather than offering Publish (QA FC17-01). */
+function ArchivedNotice({ formId }: { formId: string }) {
+  const router = useRouter();
+  const archive = useArchiveForm(() => router.refresh());
+  return (
+    <div
+      role="status"
+      className="border-ink bg-accent text-foreground flex shrink-0 flex-wrap items-center gap-3 border-b-[1.5px] px-4 py-2 text-[13px]"
+    >
+      <span>
+        This form is archived: its link says it&apos;s no longer available. Restore it to
+        publish again.
+      </span>
+      <Button
+        size="sm"
+        variant="outline"
+        className="h-7"
+        disabled={archive.pending}
+        onClick={() => archive.run(formId, false)}
+      >
+        Restore
+      </Button>
+    </div>
+  );
 }

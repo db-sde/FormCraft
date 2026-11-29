@@ -1,3 +1,4 @@
+import { publishedVersionNumber } from "@/domains/forms/versions/history";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { apiError, withApiKey } from "../../shared";
@@ -9,9 +10,10 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
-  if (!z.string().uuid().safeParse(id).success)
-    return apiError("not_found", "Form not found.", 404);
   return withApiKey(request, "forms:read", async (caller, admin) => {
+    // Checked after the key, so a malformed id can't skip it (QA FC16-A01).
+    if (!z.string().uuid().safeParse(id).success)
+      return apiError("not_found", "Form not found.", 404);
     const { data: form } = await admin
       .from("forms")
       .select("id, title, slug, created_at, updated_at")
@@ -22,7 +24,7 @@ export async function GET(
     if (!form) return apiError("not_found", "Form not found.", 404);
     const { data: version } = await admin
       .from("form_versions")
-      .select("version_number, published_at, schema")
+      .select("id, version_number, published_at, schema")
       .eq("form_id", id)
       .eq("status", "published")
       .maybeSingle();
@@ -30,7 +32,10 @@ export async function GET(
       ...form,
       published: version
         ? {
-            version: version.version_number,
+            // Numbered as Version history does: the first publish is 1.
+            version:
+              (await publishedVersionNumber(admin, id, version.id)) ??
+              version.version_number,
             published_at: version.published_at,
             schema: version.schema,
           }

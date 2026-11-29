@@ -100,7 +100,11 @@ export function parseFormSchema(raw: unknown): FormSchemaV1Type {
  * still saves, so one unfinished question never freezes the rest of the
  * form (QA FC4-09: a Booking question without its type stopped autosave,
  * uploads and every other edit). */
-const PUBLISH_ONLY_CODES = new Set(["booking_without_type", "rule_jumps_back"]);
+const PUBLISH_ONLY_CODES = new Set([
+  "booking_without_type",
+  "rule_jumps_back",
+  "length_range",
+]);
 
 export function validateSemantics(schema: FormSchemaV1Type): void {
   const questionIds = new Set<string>();

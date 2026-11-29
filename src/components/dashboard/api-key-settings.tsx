@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { Copy, Trash2 } from "lucide-react";
 import {
   createApiKeyAction,
@@ -33,6 +33,9 @@ export function ApiKeySettings({
   ]);
   const [created, setCreated] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  // One key per click: a quick second click lands before the button is
+  // disabled (QA FC17-04).
+  const creating = useRef(false);
 
   return (
     <>
@@ -50,12 +53,19 @@ export function ApiKeySettings({
             className="flex flex-col flex-wrap gap-2 sm:flex-row"
             onSubmit={(e) => {
               e.preventDefault();
+              if (creating.current) return;
+              creating.current = true;
               start(async () => {
-                const result = await createApiKeyAction(name, scopes as never);
-                if (result.ok && result.key) {
-                  setCreated(result.key);
-                  setName("");
-                } else if (!result.ok) toast.error(result.message);
+                try {
+                  const result = await createApiKeyAction(name, scopes as never);
+                  if (result.ok && result.key) {
+                    setCreated(result.key);
+                    setName("");
+                    toast.success("Key created. Copy it now: it's shown only once.");
+                  } else if (!result.ok) toast.error(result.message);
+                } finally {
+                  creating.current = false;
+                }
               });
             }}
           >

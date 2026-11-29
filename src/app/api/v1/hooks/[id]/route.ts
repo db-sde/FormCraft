@@ -10,9 +10,10 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
-  if (!z.string().uuid().safeParse(id).success)
-    return apiError("not_found", "Not found.", 404);
   return withApiKey(request, "hooks:write", async (caller, admin) => {
+    // Checked after the key, so a malformed id can't skip it (QA FC16-A01).
+    if (!z.string().uuid().safeParse(id).success)
+      return apiError("not_found", "Not found.", 404);
     const { data: hook } = await admin
       .from("webhook_endpoints")
       .select("id, kind, forms!inner(workspace_id)")

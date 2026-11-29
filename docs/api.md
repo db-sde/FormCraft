@@ -293,8 +293,10 @@ limits: { per_minute, burst, per_day } }` (connection test; any scope).
 - Rate-limit headers on every response to a valid key: `X-RateLimit-Limit`
   (the burst, which `Remaining` counts down), `X-RateLimit-Remaining`,
   `X-RateLimit-Reset`, `X-RateLimit-Rate` (per-minute refill) and
-  `X-RateLimit-Daily-Remaining`. Invalid keys get 401; more than 30 a
-  minute from one address get 429 with `Retry-After: 60`.
+  `X-RateLimit-Daily-Remaining`, plus `X-RateLimit-Daily-Limit`. A missing or
+  invalid key gets 401 with `X-RateLimit-Limit: 30` (wrong keys allowed a
+  minute per address); beyond that, 429 with `Retry-After: 60`. An id that
+  isn't a valid id is checked after the key.
 - `POST /api/v1/hooks` (`hooks:write`) body: `formId`, `url` (https),
   optional `source` (`zapier`, the default, or `make`).
 - `GET /api/v1/forms` (`forms:read`) →

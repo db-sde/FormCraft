@@ -63,6 +63,10 @@ test("Zapier/Make: authenticate, list forms, sample, subscribe and unsubscribe",
     const auth = { Authorization: `Bearer ${key}` };
 
     expect((await request.get("/api/v1/me")).status()).toBe(401);
+    // A malformed id doesn't skip the key check (QA FC16-A01).
+    const malformed = await request.get("/api/v1/forms/not-a-uuid");
+    expect(malformed.status()).toBe(401);
+    expect(malformed.headers()["x-ratelimit-limit"]).toBe("30");
     // Wrong keys from one address are throttled after 30 a minute (FC15-03).
     let throttled = null;
     for (let i = 0; i < 40 && !throttled; i += 1) {

@@ -43,7 +43,7 @@ test("forms can be filed in folders, and deleting a folder keeps its forms", asy
     await expect(folders.getByRole("button", { name: /Clients 0/ })).toBeVisible();
 
     await folders.getByRole("button", { name: /All folders/ }).click();
-    await page.getByRole("button", { name: 'Actions for "Alpha form"' }).first().click();
+    await page.getByRole("button", { name: "Actions for “Alpha form”" }).first().click();
     await page.getByRole("menuitem", { name: "Move to folder" }).click();
     await page.getByRole("menuitem", { name: "Clients" }).click();
     await expect(page.getByText("Moved to Clients.")).toBeVisible();

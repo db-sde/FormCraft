@@ -227,7 +227,7 @@ test.describe("QA run 4", () => {
     // The owner: the CSV has the name and a link, and the link serves it.
     await loginViaUI(page, user.email, user.password);
     const csv = await (await page.request.get(`/api/forms/${formId}/export.csv`)).text();
-    expect(csv).toContain("Your CV (link)");
+    expect(csv).toContain("Your CV (download link)");
     expect(csv).toContain("cv.png");
     expect(csv).toContain(`/api/uploads/${uploadId}`);
     const own = await page.request.get(`/api/uploads/${uploadId}`, { maxRedirects: 0 });

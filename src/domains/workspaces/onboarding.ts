@@ -50,7 +50,9 @@ export async function getWorkspaceOverview(
       .from("forms")
       .select("id", { count: "exact", head: true })
       .eq("workspace_id", workspaceId)
-      .is("deleted_at", null),
+      .is("deleted_at", null)
+      // Archived forms aren't in the list, so not in its count (QA FC17-03).
+      .is("archived_at", null),
     options.sheetsAvailable
       ? null
       : supabase

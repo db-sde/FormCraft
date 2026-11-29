@@ -54,7 +54,22 @@ const CompleteBody = z.object({
   captchaToken: z.string().max(4096).optional(),
 });
 
+/** How long the server took, in the reply's Server-Timing header, so a
+ * slow submit can be told apart from a slow network (QA FC15-58). */
 export async function POST(
+  request: NextRequest,
+  context: { params: Promise<{ id: string }> },
+) {
+  const started = performance.now();
+  const response = await complete(request, context);
+  response.headers.set(
+    "Server-Timing",
+    `total;dur=${Math.round(performance.now() - started)}`,
+  );
+  return response;
+}
+
+async function complete(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {

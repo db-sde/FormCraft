@@ -176,8 +176,8 @@ async function embedOrigins(slug: string | null): Promise<string[] | null> {
 
 const archivedCache = new Map<string, { value: boolean; until: number }>();
 
-/** Whether a form is archived (developer spec item 4), cached for a
- * minute. A failed lookup lets the page decide (it shows the form as
+/** Whether a form is archived (developer spec item 4), cached for a few
+ * seconds. A failed lookup lets the page decide (it shows the form as
  * unavailable too). */
 async function isArchived(slug: string | null): Promise<boolean> {
   if (!slug) return false;
@@ -195,7 +195,9 @@ async function isArchived(slug: string | null): Promise<boolean> {
     value = false;
   }
   if (archivedCache.size > 5000) archivedCache.clear();
-  archivedCache.set(slug, { value, until: Date.now() + 60_000 });
+  // Seconds, not a minute: a restored and republished form must answer
+  // every visitor again straight away (QA FC17-02).
+  archivedCache.set(slug, { value, until: Date.now() + 5_000 });
   return value;
 }
 

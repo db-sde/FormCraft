@@ -34,6 +34,8 @@ describe("formatDuration", () => {
   it("formats minutes, hours and days", () => {
     const start = "2026-09-30T10:00:00Z";
     expect(formatDuration(start, "2026-09-30T10:00:20Z")).toBe("under a minute");
+    // 50 seconds isn't "1 min" (QA FC17-26).
+    expect(formatDuration(start, "2026-09-30T10:00:50Z")).toBe("under a minute");
     expect(formatDuration(start, "2026-09-30T10:07:00Z")).toBe("7 min");
     expect(formatDuration(start, "2026-09-30T11:20:00Z")).toBe("1 h 20 min");
     expect(formatDuration(start, "2026-10-02T14:00:00Z")).toBe("2 d 4 h");

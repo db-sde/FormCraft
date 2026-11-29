@@ -37,6 +37,7 @@ export function SharePopover({
   title,
   description,
   primaryColor,
+  popupEmbeds = true,
 }: {
   formId: string;
   slug: string;
@@ -44,6 +45,9 @@ export function SharePopover({
   description?: string;
   /** The form theme's primary colour, for the link-preview card. */
   primaryColor: string;
+  /** Popup and button embeds: on every plan (pricing doc), so on unless
+   * the plan says otherwise (QA FC17-15). */
+  popupEmbeds?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<Tab>("link");
@@ -107,7 +111,15 @@ export function SharePopover({
             />
           )}
           {tab === "qr" && <ShareQr slug={slug} />}
-          {tab === "embed" && <ShareEmbed slug={slug} formId={formId} title={title} />}
+          {tab === "embed" && (
+            <ShareEmbed
+              slug={slug}
+              formId={formId}
+              title={title}
+              popupEmbeds={popupEmbeds}
+              color={primaryColor}
+            />
+          )}
           <Link
             href={`/forms/${formId}/share`}
             onClick={() => setOpen(false)}
@@ -256,7 +268,7 @@ export function ShareEmbed({
   slug,
   formId,
   title,
-  popupEmbeds = false,
+  popupEmbeds = true,
   color = "#1f1f1f",
   themes = [],
 }: {

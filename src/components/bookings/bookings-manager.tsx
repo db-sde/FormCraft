@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { CalendarCheck, Plus } from "lucide-react";
 import {
   archiveBookingTypeAction,
+  deleteBookingTypeAction,
   cancelBookingAction,
   chooseCalendarAction,
   disconnectCalendarAction,
@@ -280,6 +281,7 @@ function TypeEditor({
 }
 
 export function BookingsManager({
+  archivedTypes = [],
   canEdit,
   userId,
   types,
@@ -287,6 +289,8 @@ export function BookingsManager({
   bookings,
   calendar,
 }: {
+  /** Archived types, listed so they can be deleted (QA FC17-21). */
+  archivedTypes?: { id: string; name: string }[];
   canEdit: boolean;
   userId: string;
   types: TypeRow[];
@@ -396,6 +400,40 @@ export function BookingsManager({
           ),
         )}
       </section>
+
+      {canEdit && archivedTypes.length > 0 && (
+        <section aria-labelledby="archived-types-heading" className="flex flex-col gap-2">
+          <h2 id="archived-types-heading" className="font-semibold">
+            Archived booking types
+          </h2>
+          <ul className="flex flex-col gap-1.5 text-sm">
+            {archivedTypes.map((t) => (
+              <li
+                key={t.id}
+                className="border-border flex items-center gap-3 rounded-sm border px-3 py-2"
+              >
+                <span className="text-muted-foreground min-w-0 flex-1 truncate">
+                  {t.name}
+                </span>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="text-destructive"
+                  disabled={pending}
+                  onClick={() => {
+                    if (
+                      window.confirm(`Delete “${t.name}” for good? This can't be undone.`)
+                    )
+                      run(() => deleteBookingTypeAction(t.id), "Deleted.");
+                  }}
+                >
+                  Delete
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="calendar-heading" className="flex flex-col gap-2">
         <h2 id="calendar-heading" className="font-heading text-2xl font-bold">

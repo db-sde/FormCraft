@@ -40,6 +40,10 @@ const CONTROLS: [string, string][] = [
   ],
   ["Payments", "Card details never reach FormCraft: payments run on Stripe or Razorpay."],
   [
+    "Framing",
+    "The app itself can't be shown inside other sites. Published forms can, so they can be embedded anywhere; on Pro and up, a form's embed allowlist limits that to the sites you name.",
+  ],
+  [
     "Abuse protection",
     "Rate limits on public endpoints, spam traps, idempotent submissions, signed webhooks and checks on outbound URLs.",
   ],

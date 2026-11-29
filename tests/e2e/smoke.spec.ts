@@ -108,6 +108,9 @@ test.describe("smoke: every page renders cleanly", () => {
     expect(icon.headers()["content-type"]).toContain("image/png");
     const blocks = await request.get("/blocks", { maxRedirects: 0 });
     expect(blocks.headers()["location"]).toContain("/login?next=%2Fblocks");
+    // The query comes along too (QA FC16-A05).
+    const api = await request.get("/settings?tab=api", { maxRedirects: 0 });
+    expect(api.headers()["location"]).toContain("next=%2Fsettings%3Ftab%3Dapi");
   });
 
   test("signed-in pages and the public form", async ({ page, request, browser }) => {

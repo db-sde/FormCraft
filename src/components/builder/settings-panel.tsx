@@ -388,6 +388,10 @@ export function SettingsPanel({
               }
             />
           </PanelField>
+          <LengthRangeError
+            min={question.settings.minLength}
+            max={question.settings.maxLength}
+          />
         </>
       )}
 
@@ -439,6 +443,10 @@ export function SettingsPanel({
               }
             />
           </PanelField>
+          <LengthRangeError
+            min={question.settings.minLength}
+            max={question.settings.maxLength}
+          />
           {/* Shown when AI is set up, or to switch off one that's on. */}
           {(aiAvailable || question.settings.aiFollowUp) && (
             <SwitchRow
@@ -1089,5 +1097,16 @@ function ContactInfoSettings({
         </div>
       </div>
     </>
+  );
+}
+
+/** Said as soon as a minimum length passes the maximum (QA FC17-07). */
+function LengthRangeError({ min, max }: { min?: number; max?: number }) {
+  if (min === undefined || max === undefined || min <= max) return null;
+  return (
+    <p role="alert" className="text-destructive col-span-full text-[12.5px]">
+      The minimum ({min}) is more than the maximum ({max}), so no answer could fit. Lower
+      the minimum or raise the maximum.
+    </p>
   );
 }

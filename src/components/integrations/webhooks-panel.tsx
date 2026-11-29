@@ -111,7 +111,9 @@ export function WebhooksPanel({
           description: "Save the signing secret below.",
         });
       } else {
-        toast.error(result.message);
+        // One message at a time: a new attempt replaces the last one's
+        // (QA FC17-28).
+        toast.error(result.message, { id: "webhook-url" });
       }
     });
   }
@@ -248,7 +250,10 @@ export function WebhooksPanel({
               : "https://example.com/webhook"
           }
           value={url}
-          onChange={(e) => setUrl(e.target.value)}
+          onChange={(e) => {
+            setUrl(e.target.value);
+            toast.dismiss("webhook-url");
+          }}
           className="font-mono text-[13.5px]"
         />
         <Button

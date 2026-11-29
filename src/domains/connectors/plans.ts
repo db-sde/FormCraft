@@ -17,7 +17,10 @@ export const CONNECTOR_PLAN_FEATURE: Record<string, Feature> = {
   notion: "business_apps",
   google_drive: "business_apps",
   salesforce: "crm",
+  // The provider's id is zoho_crm: under "zoho" alone it had no plan
+  // check, so it connected on Starter (QA FC17-13).
   zoho: "crm",
+  zoho_crm: "crm",
   pipedrive: "crm",
   google_calendar: "calendar_sync",
 };

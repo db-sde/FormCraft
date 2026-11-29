@@ -39,9 +39,21 @@ type Use = { feature: Feature; label?: string; verb?: "isn't" | "aren't" };
 
 function featureUses(schema: FormSchemaV1): Use[] {
   const uses: Use[] = [];
-  if (schema.pools?.length) uses.push({ feature: "advanced_logic" });
+  // Named for what's actually there, not the feature's whole name, which
+  // also lists the parts the form doesn't use (QA FC17-31).
+  const pools = schema.pools ?? [];
+  if (pools.some((p) => (p as { adaptive?: boolean }).adaptive)) {
+    uses.push({ feature: "advanced_logic", label: "Adaptive questions", verb: "aren't" });
+  }
+  if (pools.some((p) => !(p as { adaptive?: boolean }).adaptive)) {
+    uses.push({ feature: "advanced_logic", label: "Random groups", verb: "aren't" });
+  }
   if (schema.questions.some((q) => (q as { profileKey?: string }).profileKey)) {
-    uses.push({ feature: "advanced_logic" });
+    uses.push({
+      feature: "advanced_logic",
+      label: "Ask-once (progressive) questions",
+      verb: "aren't",
+    });
   }
   if (
     schema.questions.some(

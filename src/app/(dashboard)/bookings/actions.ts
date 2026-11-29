@@ -153,6 +153,40 @@ export async function archiveBookingTypeAction(id: string): Promise<Result> {
   return { ok: true };
 }
 
+/** Deletes an archived booking type that never had a booking (QA
+ * FC17-21). One with bookings stays archived: deleting it would take
+ * their history with it. */
+export async function deleteBookingTypeAction(id: string): Promise<Result> {
+  if (!z.string().uuid().safeParse(id).success)
+    return { ok: false, message: "Not found." };
+  const { supabase, workspace } = await getCurrentWorkspace();
+  if (!canEdit(workspace.role))
+    return { ok: false, message: "You have view-only access." };
+  const { data: type } = await supabase
+    .from("booking_types")
+    .select("id, archived_at")
+    .eq("id", id)
+    .eq("workspace_id", workspace.id)
+    .maybeSingle();
+  if (!type) return { ok: false, message: "Not found." };
+  if (!type.archived_at)
+    return { ok: false, message: "Archive it first, then delete it." };
+  const { count } = await supabase
+    .from("bookings")
+    .select("id", { count: "exact", head: true })
+    .eq("booking_type_id", id);
+  if ((count ?? 0) > 0) {
+    return {
+      ok: false,
+      message: "It has bookings, so it stays archived to keep their history.",
+    };
+  }
+  const { error } = await supabase.from("booking_types").delete().eq("id", id);
+  if (error) return { ok: false, message: "Couldn't delete it." };
+  revalidatePath("/bookings");
+  return { ok: true };
+}
+
 /** A host or an editor cancels a booking; the attendee is told. */
 export async function cancelBookingAction(bookingId: string): Promise<Result> {
   if (!z.string().uuid().safeParse(bookingId).success)

@@ -154,7 +154,7 @@ test("dashboard: unpublishing asks first, and deleting a form says its leads go 
     await loginViaUI(page, user.email, user.password);
 
     // FC-12: Unpublish needs confirming; keeping it live changes nothing.
-    await page.getByRole("button", { name: 'Actions for "QA retest"' }).click();
+    await page.getByRole("button", { name: "Actions for “QA retest”" }).click();
     await page.getByRole("menuitem", { name: "Unpublish" }).click();
     const unpublish = page.getByRole("alertdialog", { name: /Unpublish/ });
     await expect(unpublish).toContainText("stop working");
@@ -162,7 +162,7 @@ test("dashboard: unpublishing asks first, and deleting a form says its leads go 
     await expect(page.getByText("Unpublished.", { exact: true })).toHaveCount(0);
 
     // FC-16: the delete dialog counts the leads that would go with it.
-    await page.getByRole("button", { name: 'Actions for "QA retest"' }).click();
+    await page.getByRole("button", { name: "Actions for “QA retest”" }).click();
     await page.getByRole("menuitem", { name: "Delete" }).click();
     const remove = page.getByRole("alertdialog", { name: /Delete/ });
     await expect(remove).toContainText("Its lead is removed from Leads too");

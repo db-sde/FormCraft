@@ -222,7 +222,7 @@ export function FormActionsMenu({
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            aria-label={`Actions for "${form.title}"`}
+            aria-label={`Actions for “${form.title}”`}
             disabled={pending}
             className={cn(
               "fc-focus hover:bg-hover-wash aria-expanded:bg-hover-wash-strong relative z-10 grid size-8 shrink-0 place-items-center rounded-sm disabled:opacity-50",

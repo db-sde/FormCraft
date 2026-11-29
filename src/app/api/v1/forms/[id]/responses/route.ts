@@ -32,8 +32,6 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
-  if (!z.string().uuid().safeParse(id).success)
-    return apiError("not_found", "Form not found.", 404);
   const query = Query.safeParse(Object.fromEntries(request.nextUrl.searchParams));
   if (!query.success) return apiError("invalid_query", "limit must be 1–100.", 400);
   const cursor = decodeCursor(query.data.cursor);
@@ -41,6 +39,9 @@ export async function GET(
     return apiError("invalid_query", "That cursor isn't valid.", 400);
 
   return withApiKey(request, "responses:read", async (caller, admin) => {
+    // Checked after the key, so a malformed id can't skip it (QA FC16-A01).
+    if (!z.string().uuid().safeParse(id).success)
+      return apiError("not_found", "Form not found.", 404);
     const { data: form } = await admin
       .from("forms")
       .select("id, confidential")

@@ -28,7 +28,7 @@ export function planRequired(message: string, plan: string) {
 function withLimitHeaders(
   response: Response,
   take: ApiTake,
-  caller?: Pick<ApiCaller, "burst">,
+  caller?: Pick<ApiCaller, "burst" | "perDay">,
 ): Response {
   if (take.limit !== null) {
     response.headers.set(
@@ -41,6 +41,10 @@ function withLimitHeaders(
   }
   if (take.daily_remaining !== null) {
     response.headers.set("X-RateLimit-Daily-Remaining", String(take.daily_remaining));
+  }
+  // The daily cap itself, beside what's left of it (QA FC17-A01).
+  if (caller?.perDay != null) {
+    response.headers.set("X-RateLimit-Daily-Limit", String(caller.perDay));
   }
   return response;
 }
@@ -92,7 +96,12 @@ export async function withApiKey(
         },
       );
     }
-    return apiError("unauthorized", "A valid API key is required.", 401);
+    // Without a valid key there's no workspace to count against; the limit
+    // that applies is the one on wrong keys (QA FC15-04).
+    const refused = apiError("unauthorized", "A valid API key is required.", 401);
+    refused.headers.set("X-RateLimit-Limit", String(BAD_KEY_LIMIT));
+    refused.headers.set("X-RateLimit-Rate", `${BAD_KEY_LIMIT}/minute (invalid keys)`);
+    return refused;
   }
   // Suspended by FormCraft (Super Admin): the API is closed to it too.
   const { data: ws } = await admin

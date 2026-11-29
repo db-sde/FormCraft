@@ -361,7 +361,8 @@ export function formatBookingAnswer(value: unknown): string {
 export function exportColumnLabels(question: QuestionV1): string[] {
   const labels = questionColumnLabels(question);
   return UPLOAD_ANSWER_TYPES.has(question.type)
-    ? [...labels, `${questionColumnLabel(question)} (link)`]
+    ? // The file's name, then where to download it (QA FC17-27).
+      [...labels, `${questionColumnLabel(question)} (download link)`]
     : labels;
 }
 

@@ -1,3 +1,4 @@
+import { publishedVersionNumber } from "@/domains/forms/versions/history";
 import { UPLOAD_ANSWER_TYPES } from "@/domains/forms/schema/question-types";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
@@ -640,7 +641,13 @@ export async function getResponseDetail(
     utmTerm: response.utm_term,
     utmContent: response.utm_content,
     answers,
-    versionNumber: versionRow.version_number,
+    // In publish order, as Version history numbers it (QA FC15-24).
+    versionNumber:
+      (await publishedVersionNumber(
+        supabase,
+        response.form_id,
+        response.form_version_id,
+      )) ?? versionRow.version_number,
     results:
       response.status === "completed"
         ? computeResponseResults({
@@ -888,11 +895,12 @@ export async function buildResponsesTable(
     const row: Record<string, unknown> =
       view === "completed"
         ? {
-            "Submitted at": response.completed_at,
+            // To the second, in UTC, as spreadsheets read a date (QA FC17-27).
+            "Submitted at (UTC)": exportTime(response.completed_at),
             Ending:
               endingTitle && schema ? renderForResponse(endingTitle, resultsInput) : "",
           }
-        : { "Last active": response.last_active_at };
+        : { "Last active (UTC)": exportTime(response.last_active_at) };
     if (variableNames.length > 0 && schema) {
       const { variables } = computeResponseResults(resultsInput);
       for (const name of variableNames) row[variableColumn(name)] = variables[name] ?? "";
@@ -935,7 +943,7 @@ export async function buildResponsesTable(
   }
 
   const columns = [
-    ...(view === "completed" ? ["Submitted at", "Ending"] : ["Last active"]),
+    ...(view === "completed" ? ["Submitted at (UTC)", "Ending"] : ["Last active (UTC)"]),
     ...referenceQuestions.flatMap(exportColumnLabels),
     ...deletedColumns,
     ...variableNames.map(variableColumn),
@@ -1061,6 +1069,20 @@ export async function getReach(
     reached: reachedBy.get(q.id) ?? 0,
     stopped: stoppedAt.get(q.id) ?? 0,
   }));
+  // Someone who reached a later question went past this one, unless logic
+  // can skip it. So, where none can, reach never rises down the form: an
+  // optional question passed by without an answer still counts (QA FC17-11).
+  const jumps =
+    (latest?.logic ?? []).length > 0 ||
+    (latest?.rules ?? []).some((r) =>
+      r.then.some((a) => a.type === "jump_to_question" || a.type === "jump_to_ending"),
+    );
+  if (!jumps) {
+    for (let i = steps.length - 2; i >= 0; i -= 1) {
+      if (questions[i].visibleIf) continue;
+      steps[i].reached = Math.max(steps[i].reached, steps[i + 1].reached);
+    }
+  }
   return { starts, completed, beforeFirst, steps };
 }
 
@@ -1080,4 +1102,12 @@ export async function getConversionInsights(
   ]);
   if (error) throw error;
   return buildInsights({ steps: dropoff.steps, sources: sources ?? [] });
+}
+
+/** "2026-11-29 04:16:27": a database time without its microseconds and
+ * offset (the column header says UTC). */
+function exportTime(iso: string | null): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? iso : d.toISOString().slice(0, 19).replace("T", " ");
 }

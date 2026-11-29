@@ -159,7 +159,7 @@ describe("CSV export (integration)", () => {
     const lines = csv.trimEnd().split("\r\n");
 
     expect(lines[0]).toBe(
-      "Submitted at,Ending,Name,CV,CV (link),Referrer,UTM source,UTM medium,UTM campaign,UTM term,UTM content",
+      "Submitted at (UTC),Ending,Name,CV,CV (download link),Referrer,UTM source,UTM medium,UTM campaign,UTM term,UTM content",
     );
     expect(lines).toHaveLength(RESPONSE_COUNT + 1);
     expect(lines[1]).toContain("Person 0");

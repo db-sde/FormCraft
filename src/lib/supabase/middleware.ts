@@ -87,9 +87,12 @@ export async function updateSession(
   }
   const data = { user: signedIn };
 
+  // The whole address, query included, so /settings?tab=api comes back
+  // to the API tab after signing in (QA FC16-A05).
+  const back = `${path}${request.nextUrl.search}`;
   if (isProtected && !data.user) {
     const redirectUrl = new URL("/login", request.url);
-    redirectUrl.searchParams.set("next", path);
+    redirectUrl.searchParams.set("next", back);
     return NextResponse.redirect(redirectUrl);
   }
 
@@ -102,8 +105,18 @@ export async function updateSession(
     const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
     if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
       const redirectUrl = new URL("/two-factor", request.url);
-      redirectUrl.searchParams.set("next", path);
+      redirectUrl.searchParams.set("next", back);
       return NextResponse.redirect(redirectUrl);
+    }
+  }
+
+  // Sign-in cookies left by another Supabase project (an earlier set-up
+  // on this domain) are cleared: they're no use here, and one wasn't
+  // even Secure (QA FC17-19).
+  const ownRef = new URL(supabaseEnv.url).hostname.split(".")[0];
+  for (const { name } of request.cookies.getAll()) {
+    if (/^sb-[a-z0-9]+-auth-token/.test(name) && !name.startsWith(`sb-${ownRef}-`)) {
+      response.cookies.delete(name);
     }
   }
 

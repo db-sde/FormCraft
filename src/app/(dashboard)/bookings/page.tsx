@@ -30,30 +30,42 @@ export default async function BookingsPage({
   const sp = await searchParams;
   const { supabase, workspace, user } = await getCurrentWorkspace();
   const admin = createAdminClient();
-  const [{ data: types }, { data: members }, { data: bookings }, connection] =
-    await Promise.all([
-      supabase
-        .from("booking_types")
-        .select("id")
-        .eq("workspace_id", workspace.id)
-        .is("archived_at", null)
-        .order("created_at"),
-      supabase
-        .from("workspace_members")
-        .select("user_id, profiles(full_name, email)")
-        .eq("workspace_id", workspace.id),
-      supabase
-        .from("bookings")
-        .select(
-          "id, starts_at, ends_at, status, attendee_name, attendee_email, host_id, booking_types!inner(name, workspace_id)",
-        )
-        .eq("booking_types.workspace_id", workspace.id)
-        .eq("status", "confirmed")
-        .gt("ends_at", new Date().toISOString())
-        .order("starts_at")
-        .limit(50),
-      findConnection(admin, workspace.id, "google_calendar", user.id),
-    ]);
+  const [
+    { data: types },
+    { data: members },
+    { data: bookings },
+    connection,
+    { data: archivedTypes },
+  ] = await Promise.all([
+    supabase
+      .from("booking_types")
+      .select("id")
+      .eq("workspace_id", workspace.id)
+      .is("archived_at", null)
+      .order("created_at"),
+    supabase
+      .from("workspace_members")
+      .select("user_id, profiles(full_name, email)")
+      .eq("workspace_id", workspace.id),
+    supabase
+      .from("bookings")
+      .select(
+        "id, starts_at, ends_at, status, attendee_name, attendee_email, host_id, booking_types!inner(name, workspace_id)",
+      )
+      .eq("booking_types.workspace_id", workspace.id)
+      .eq("status", "confirmed")
+      .gt("ends_at", new Date().toISOString())
+      .order("starts_at")
+      .limit(50),
+    findConnection(admin, workspace.id, "google_calendar", user.id),
+    // Archived ones, to delete (QA FC17-21).
+    supabase
+      .from("booking_types")
+      .select("id, name")
+      .eq("workspace_id", workspace.id)
+      .not("archived_at", "is", null)
+      .order("archived_at", { ascending: false }),
+  ]);
   const loaded = (
     await Promise.all((types ?? []).map((t) => loadBookingType(admin, t.id)))
   ).filter((t): t is NonNullable<typeof t> => t !== null);
@@ -87,6 +99,7 @@ export default async function BookingsPage({
         </p>
       )}
       <BookingsManager
+        archivedTypes={(archivedTypes ?? []).map((t) => ({ id: t.id, name: t.name }))}
         canEdit={canEdit(workspace.role)}
         userId={user.id}
         types={loaded.map((t) => ({

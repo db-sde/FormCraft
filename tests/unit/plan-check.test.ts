@@ -95,7 +95,7 @@ describe("central plan check", () => {
     });
     const labels = planIssues(schema, free).map((i) => i.label);
     expect(labels).toEqual([
-      "Random groups, adaptive and progressive questions",
+      "Random groups",
       "AI follow-up questions",
       "Video and audio answers longer than 1 min",
     ]);

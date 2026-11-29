@@ -173,7 +173,12 @@ export function BuilderCanvas({
           />
         )}
         {item.kind === "theme" && (
-          <Stage theme={theme} mode="canvas" progress={0.3} className="size-full">
+          <Stage
+            theme={theme}
+            mode="canvas"
+            {...canvasProgress(theme, 0.3, 3, 10)}
+            className="size-full"
+          >
             <StageNumber n={3} />
             <div className="flex flex-col gap-2">
               <h2 className={stageLabelClass}>
@@ -370,7 +375,12 @@ function QuestionStage({
       <Stage
         theme={theme}
         mode="canvas"
-        progress={question.type === "welcome_screen" ? 0 : number / Math.max(total, 1)}
+        {...canvasProgress(
+          theme,
+          question.type === "welcome_screen" ? 0 : number / Math.max(total, 1),
+          question.type === "welcome_screen" ? 0 : number,
+          total,
+        )}
         className="size-full"
       >
         <div className="flex flex-col gap-4">
@@ -403,10 +413,13 @@ function QuestionStage({
     <Stage
       theme={theme}
       mode="canvas"
-      progress={
+      {...canvasProgress(
+        theme,
         (number - 1 + (contactFields ? (screen + 1) / contactFields.length : 1)) /
-        Math.max(total, 1)
-      }
+          Math.max(total, 1),
+        number,
+        total,
+      )}
       className="size-full"
     >
       <StageNumber n={number} />
@@ -497,7 +510,7 @@ function EndingStage({
     <Stage
       theme={theme}
       mode="canvas"
-      progress={1}
+      {...canvasProgress(theme, 1, 0, 0)}
       madeWith={showsMadeWith(ending, brandingRemovable)}
       className="size-full"
     >
@@ -533,4 +546,26 @@ function EndingStage({
       </div>
     </Stage>
   );
+}
+
+/** The progress bar and its words as the live form shows them: no bar
+ * when it's switched off, and the chosen label (QA FC17-24). */
+function canvasProgress(
+  theme: ThemeV1,
+  share: number,
+  current: number,
+  total: number,
+): { progress?: number; progressLabel?: string | null } {
+  if (theme.showProgress === false) return {};
+  const label =
+    theme.progressLabel === "percent"
+      ? `${Math.round(share * 100)}% complete`
+      : theme.progressLabel === "count" && current > 0
+        ? `Question ${current} of ${total}`
+        : theme.progressLabel === "remaining" && current > 0
+          ? total - current + 1 <= 1
+            ? "Last question"
+            : `${total - current + 1} questions left`
+          : null;
+  return { progress: share, progressLabel: label };
 }

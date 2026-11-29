@@ -85,3 +85,24 @@ export async function restoreVersionIntoDraft(
     throw new RestoreError("Couldn't restore it. Reload and try again.");
   return { revision: data[0].revision, versionNumber: source.version_number };
 }
+
+/**
+ * A published version's number as everyone sees it (QA FC15-24): its
+ * place in publish order, the first publish being Version 1. The stored
+ * row number also counts the draft row, so it isn't shown anywhere.
+ * Null for a version that was never published.
+ */
+export async function publishedVersionNumber(
+  supabase: Client,
+  formId: string,
+  versionId: string,
+): Promise<number | null> {
+  const { data } = await supabase
+    .from("form_versions")
+    .select("id")
+    .eq("form_id", formId)
+    .in("status", ["published", "archived"])
+    .order("version_number", { ascending: true });
+  const index = (data ?? []).findIndex((v) => v.id === versionId);
+  return index === -1 ? null : index + 1;
+}

@@ -808,6 +808,24 @@ export function analyzeLogic(schema: FormSchemaV1): LogicIssue[] {
     }
   }
 
+  // A minimum above the maximum makes the question unanswerable (QA
+  // FC17-07). A draft keeps it; publishing refuses it.
+  for (const q of ordered) {
+    if (q.type !== "short_text" && q.type !== "long_text") continue;
+    const { minLength, maxLength } = q.settings as {
+      minLength?: number;
+      maxLength?: number;
+    };
+    if (minLength !== undefined && maxLength !== undefined && minLength > maxLength) {
+      push({
+        severity: "error",
+        code: "length_range",
+        message: `Question ${number(ctx, q.id)}: the minimum length (${minLength}) is more than the maximum (${maxLength}), so no answer could fit.`,
+        questionId: q.id,
+      });
+    }
+  }
+
   // A rule that jumps back to this question or an earlier one could send
   // respondents round forever; the builder says forward only (QA FC15-43).
   // A draft keeps it; publishing refuses it.

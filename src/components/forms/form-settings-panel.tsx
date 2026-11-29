@@ -61,6 +61,11 @@ export function FormSettingsPanel({
   }
   const [slug, setSlug] = useState(initial.slug);
   const [savedSlug, setSavedSlug] = useState(initial.slug);
+  // The server's rule, checked as it's typed (QA FC17-09). Capitals are
+  // fine: they're lowered when saved.
+  const slugValid = /^[a-z0-9](?:[a-z0-9-]{1,58}[a-z0-9])$/.test(
+    slug.trim().toLowerCase(),
+  );
 
   function saveUnfinished(next: {
     savePartialResponses: boolean;
@@ -201,12 +206,18 @@ export function FormSettingsPanel({
               type="submit"
               className="h-[42px]"
               data-loading={savingSlug || undefined}
-              disabled={savingSlug || slug.trim() === savedSlug}
+              disabled={savingSlug || slug.trim() === savedSlug || !slugValid}
             >
               {savingSlug && <ButtonSpinner />}
               Save link
             </Button>
           </div>
+          {!slugValid && slug.trim() !== "" && (
+            <p role="alert" className="text-destructive text-xs">
+              Use 3–60 lowercase letters, numbers and hyphens, starting and ending with a
+              letter or number.
+            </p>
+          )}
           <p className="text-muted-foreground text-xs">
             Changing it breaks the old link, including existing embeds.
           </p>

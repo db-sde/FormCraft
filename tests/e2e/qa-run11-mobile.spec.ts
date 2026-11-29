@@ -134,10 +134,10 @@ test.describe("QA run 11: the dashboard", () => {
   test("FC11-14: a duplicate shows up without a reload", async ({ page }) => {
     await createPublishedForm(user, schema);
     await loginViaUI(page, user.email, user.password);
-    await page.getByRole("button", { name: 'Actions for "Narrow form"' }).click();
+    await page.getByRole("button", { name: "Actions for “Narrow form”" }).click();
     await page.getByRole("menuitem", { name: "Duplicate" }).click();
     await expect(
-      page.getByRole("button", { name: 'Actions for "Narrow form (copy)"' }),
+      page.getByRole("button", { name: "Actions for “Narrow form (copy)”" }),
     ).toBeVisible();
     await expect(page.getByText(/^2 forms in /)).toBeVisible();
   });

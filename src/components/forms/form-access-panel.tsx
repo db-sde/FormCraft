@@ -100,6 +100,10 @@ export function FormAccessPanel({
   const closedAlready = closesTime !== null && isPast(closesTime);
   const capNumber = capOn && /^\d+$/.test(cap) ? Number(cap) : null;
   const left = capNumber === null ? null : Math.max(0, capNumber - initial.accepted);
+  const capInvalid =
+    capOn &&
+    cap !== "" &&
+    (capNumber === null || capNumber < 1 || capNumber > MAX_RESPONSE_CAP);
 
   function saveAvailability() {
     if (closesOn && (!closesTime || Number.isNaN(closesTime.getTime()))) {
@@ -244,8 +248,21 @@ export function FormAccessPanel({
                 max={MAX_RESPONSE_CAP}
                 value={cap}
                 disabled={disabled || saving}
+                aria-invalid={capInvalid || undefined}
+                aria-describedby={capInvalid ? "response-cap-error" : undefined}
+                className={capInvalid ? "border-destructive" : undefined}
                 onChange={(e) => setCap(e.target.value)}
               />
+              {/* Said at the field, as it's typed (QA FC17-32). */}
+              {capInvalid && (
+                <p
+                  id="response-cap-error"
+                  role="alert"
+                  className="text-destructive text-xs"
+                >
+                  Set a limit between 1 and {MAX_RESPONSE_CAP.toLocaleString("en-US")}.
+                </p>
+              )}
             </div>
           )}
           {capOn && (

@@ -3,6 +3,69 @@
 Record of choices made where the Phase 1 spec was ambiguous or left an
 implementation detail open. Newest first.
 
+## 2026-11-29 — QA run 17 (Starter): archive and publish, versions, plan matrix (migration 90)
+
+- **Archived forms (FC17-01, migration 90)**:
+  - An archived form can't have a published version. A trigger refuses
+    it; the publish action says "restore it first"; the builder shows an
+    archived notice with Restore instead of Publish.
+  - `restore_form` always brings a form back unpublished.
+- **Stale "no longer available" (FC17-02)**: the proxy's archived check is
+  cached for 5 seconds, not a minute, per server instance.
+- **Version numbers (FC15-24)**: a version's number is its place in
+  publish order (the first publish is 1). Version history, the response
+  header, the API's `published.version` and the publish toast all use
+  `publishedVersionNumber`. The stored row number also counts the draft
+  row and isn't shown.
+- **Plan matrix**:
+  - Zoho CRM is Pro: its provider id `zoho_crm` was missing from the
+    plan map (FC17-13).
+  - LinkedIn and TikTok fields are locked below Pro (FC17-14).
+  - Popup and button embeds are on every plan; the builder's Share
+    popover wrongly defaulted them off (FC17-15).
+  - /blocks says the library is Pro (FC17-17).
+  - Status and assignee filters need Pro, like the detail pane (FC17-10).
+  - The gate names only what's used: Random groups, Adaptive questions,
+    Ask-once questions (FC17-31).
+  - The builder's plan banner is worked out as you edit (FC17-23).
+- **API**: ids are checked after the key (FC16-A01). 401s carry the
+  invalid-key limit (FC15-04). `X-RateLimit-Daily-Limit` is added
+  (FC17-A01).
+- **Fixes**:
+  - Login redirects keep their query (FC16-A05).
+  - The sidebar count leaves out archived forms (FC17-03).
+  - One API key per click (FC17-04).
+  - Template actions time out with a message (FC17-05, 06).
+  - Min above Max is flagged inline and refused at publish (FC17-07).
+  - The link field validates as you type (FC17-09).
+  - Starts are broken down (FC15-59).
+  - Drop-off reach never rises where logic can't skip (FC17-11).
+  - Connect Google Sheets shows progress (FC17-12).
+  - The import says what's wrong in the page (FC17-16).
+  - A submitted response is never written back to the browser
+    (FC17-18).
+  - Other projects' auth cookies are cleared (FC17-19).
+  - Missing forms are a real 404 (FC17-20).
+  - Archived booking types with no bookings can be deleted (FC17-21).
+  - Unpublish only on live forms (FC17-22).
+  - The canvas follows the progress settings (FC17-24).
+  - "Under a minute" (FC17-26).
+  - CSV times to the second in UTC, and "(download link)" (FC17-27).
+  - One webhook error at a time (FC17-28).
+  - Curly quotes (FC17-29).
+  - Response limit errors show at the field (FC17-32).
+  - Submit waits at most 4 seconds for an autosave, and its reply
+    carries `Server-Timing` (FC15-58).
+- **By design, recorded**:
+  - New questions start as Required (FC17-08), as the builder has
+    always done. Say if they should start optional.
+  - Auth cookies are readable by page scripts because the browser
+    client needs them (FC17-19).
+  - Published forms can be framed by any site (needed for embeds); Pro's
+    allowlist narrows it, now on the security page (FC17-33).
+  - The publish toast (FC17-25) and the "Knowledge quiz" name (FC17-30)
+    stay as they are.
+
 ## 2026-11-28 — QA run 15, the rest (migrations 88–89)
 
 - **Views and starts (FC15-59)**: every start counts as a view. A start

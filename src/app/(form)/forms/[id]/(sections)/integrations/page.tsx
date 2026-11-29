@@ -616,6 +616,7 @@ export default async function IntegrationsPage({
         <TrackingPanel
           formId={formId}
           allowed={entitlements.tracking_pixels}
+          advancedAllowed={entitlements.advanced_pixels}
           initial={{
             gaMeasurementId: tracking?.ga_measurement_id ?? "",
             gtmContainerId: tracking?.gtm_container_id ?? "",

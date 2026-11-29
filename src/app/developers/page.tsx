@@ -97,10 +97,11 @@ export default function DevelopersPage() {
             Every response to a valid key carries <code>X-RateLimit-Limit</code> (the
             burst), <code>X-RateLimit-Remaining</code>, <code>X-RateLimit-Reset</code>{" "}
             (seconds until the bucket is full), <code>X-RateLimit-Rate</code> (the
-            per-minute refill) and <code>X-RateLimit-Daily-Remaining</code>. Requests with
-            an invalid key get 401 without them, and more than 30 a minute from one
-            address get 429. Over a limit you get HTTP 429 with a <code>Retry-After</code>{" "}
-            header and{" "}
+            per-minute refill), <code>X-RateLimit-Daily-Limit</code> and{" "}
+            <code>X-RateLimit-Daily-Remaining</code>. A request with a missing or invalid
+            key gets 401 with the limit that applies to it (30 a minute from one address),
+            and 429 beyond that. Over a limit you get HTTP 429 with a{" "}
+            <code>Retry-After</code> header and{" "}
             <code>{'{"error":"rate_limited","scope":"minute|day","retry_after":N}'}</code>
             . Webhooks and integrations FormCraft sends, and form submissions, don&apos;t
             count. Plan features still apply: a setting your plan doesn&apos;t include

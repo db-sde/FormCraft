@@ -671,7 +671,7 @@ test.describe("F-61: custom templates", () => {
 
     await loginViaUI(page, user.email, user.password);
     await page
-      .getByRole("button", { name: 'Actions for "Event signup"' })
+      .getByRole("button", { name: "Actions for “Event signup”" })
       .first()
       .click();
     await page.getByRole("menuitem", { name: "Save as template" }).click();

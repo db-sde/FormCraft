@@ -308,7 +308,16 @@ export function PublicFormRuntime({
     () =>
       kiosk
         ? { read: () => null, write: () => {}, clear: () => {} }
-        : { read: readStored, write: writeStored, clear: clearStored },
+        : {
+            read: readStored,
+            // Never once submitted: a save finishing after the submit
+            // wrote the finished response back, and a reload reopened it
+            // (QA FC17-18).
+            write: (id: string, value: StoredResponse) => {
+              if (!submittedRef.current) writeStored(id, value);
+            },
+            clear: clearStored,
+          },
     [kiosk],
   );
   const progressRef = useRef<Progress>({
@@ -825,7 +834,13 @@ export function PublicFormRuntime({
     // Let any in-flight autosave land first; the submit carries every
     // answer itself, so pending (unsent) changes don't need their own save.
     dirtyRef.current = false;
-    await inFlightRef.current?.catch(() => undefined);
+    // At most a few seconds: a slow save held "Submitting…" for as long as
+    // it took (QA FC15-58). The submit carries every answer, and a save
+    // landing after it can't change a completed response.
+    await Promise.race([
+      inFlightRef.current?.catch(() => undefined),
+      new Promise((resolve) => setTimeout(resolve, 4_000)),
+    ]);
     const current = updateSession({
       answers,
       revision: (sessionRef.current?.revision ?? session.revision) + 1,

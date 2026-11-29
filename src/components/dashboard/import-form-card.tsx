@@ -32,8 +32,11 @@ export function ImportFormCard() {
       <Input
         id="import-url"
         name="url"
-        type="url"
+        // Text, not "url": the browser's own check showed a bubble that was
+        // easy to miss; the import says what's wrong in the page (QA FC17-16).
+        type="text"
         inputMode="url"
+        autoComplete="off"
         maxLength={2000}
         placeholder="https://docs.google.com/forms/d/e/…/viewform"
       />

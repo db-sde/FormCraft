@@ -106,7 +106,27 @@ export function WorkspaceTemplateCard({
   canAdmin: boolean;
 }) {
   const router = useRouter();
-  const [pending, start] = useTransition();
+  const [pending, startTransition] = useTransition();
+  /** Runs an action with a time limit, so a request that never comes back
+   * ends the spinner with a message instead of spinning on (QA FC17-05). */
+  const start = (work: () => Promise<void>) =>
+    startTransition(async () => {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      try {
+        await Promise.race([
+          work(),
+          new Promise<never>((_, reject) => {
+            timer = setTimeout(() => reject(new Error("timeout")), 20_000);
+          }),
+        ]);
+      } catch {
+        toast.error("That didn't go through. Check your connection and try again.", {
+          duration: 8000,
+        });
+      } finally {
+        clearTimeout(timer);
+      }
+    });
   const [renaming, setRenaming] = useState(false);
   const [title, setTitle] = useState(template.title);
   const [category, setCategory] = useState(template.category);

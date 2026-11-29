@@ -14,7 +14,11 @@ export function TrackingPanel({
   formId,
   initial,
   allowed,
+  advancedAllowed = true,
 }: {
+  /** LinkedIn and TikTok pixels (Pro and up): locked, with why, when the
+   * plan lacks them (QA FC17-14). */
+  advancedAllowed?: boolean;
   formId: string;
   initial: {
     gaMeasurementId: string;
@@ -43,17 +47,20 @@ export function TrackingPanel({
     key: Exclude<keyof typeof values, "consent">,
     label: string,
     placeholder: string,
+    locked = false,
   ) => (
-    <div className="grid gap-1.5">
+    <div className={`grid gap-1.5 ${locked ? "opacity-60" : ""}`}>
       <Label htmlFor={`tracking-${key}`}>{label}</Label>
       <Input
         id={`tracking-${key}`}
         value={values[key]}
-        placeholder={placeholder}
+        placeholder={locked ? "Pro and up" : placeholder}
+        disabled={locked}
         onChange={(e) => setValues((v) => ({ ...v, [key]: e.target.value }))}
       />
     </div>
   );
+  const advancedLocked = !advancedAllowed;
 
   return (
     <form
@@ -71,10 +78,20 @@ export function TrackingPanel({
         {field("gaMeasurementId", "Google Analytics 4", "G-XXXXXXX")}
         {field("gtmContainerId", "Google Tag Manager", "GTM-XXXXXX")}
         {field("metaPixelId", "Meta Pixel", "123456789012345")}
-        {field("linkedinPartnerId", "LinkedIn Partner ID", "1234567")}
-        {field("linkedinConversionId", "LinkedIn conversion ID (submit)", "12345678")}
-        {field("tiktokPixelId", "TikTok Pixel", "C4ABCDEFGHIJKLMNOPQR")}
+        {field("linkedinPartnerId", "LinkedIn Partner ID", "1234567", advancedLocked)}
+        {field(
+          "linkedinConversionId",
+          "LinkedIn conversion ID (submit)",
+          "12345678",
+          advancedLocked,
+        )}
+        {field("tiktokPixelId", "TikTok Pixel", "C4ABCDEFGHIJKLMNOPQR", advancedLocked)}
       </div>
+      {advancedLocked && (
+        <p className="text-muted-foreground text-[13px]">
+          {notOnPlanMessage("advanced_pixels")}
+        </p>
+      )}
       <label className="flex items-start gap-2.5 text-sm">
         <input
           type="checkbox"
