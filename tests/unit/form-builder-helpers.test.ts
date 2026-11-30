@@ -32,8 +32,8 @@ describe("createQuestion", () => {
     expect(a.id).toMatch(/^[A-Za-z0-9_-]+$/);
   });
 
-  it("defaults required to true for answerable types, false for screens", () => {
-    expect(createQuestion("short_text", 0).required).toBe(true);
+  it("starts every new question optional (QA FC17-08)", () => {
+    expect(createQuestion("short_text", 0).required).toBe(false);
     expect(createQuestion("welcome_screen", 0).required).toBe(false);
     expect(createQuestion("statement", 0).required).toBe(false);
   });

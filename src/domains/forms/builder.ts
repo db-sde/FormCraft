@@ -183,7 +183,9 @@ export function createQuestion(type: QuestionType, order: number): QuestionV1 {
     type,
     order,
     label: DEFAULT_LABEL[type],
-    required: type !== "welcome_screen" && type !== "statement" && type !== "page_break",
+    // New questions start optional; the creator switches Required on where
+    // it matters (QA FC17-08, the product owner's call on 30 Nov 2026).
+    required: false,
     settings: defaultSettings(type),
   } as QuestionV1;
 }

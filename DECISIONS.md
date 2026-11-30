@@ -46,10 +46,16 @@ implementation detail open. Newest first.
   endpoints that don't exist carry no rate-limit headers, since nothing
   is counted for them, and a wrong key's 401 has no Remaining (FC15-04);
   FC18-09 (block page error once, while slow) didn't reproduce.
-- **Waiting on the product owner**: whether new questions start optional
-  (FC17-08), whether paid plans hide the badge by default (FC17-P14), and
-  where "Add question" puts a question when the welcome screen is
-  selected (FC18-06, B15).
+- **Product owner's calls (30 Nov 2026)**:
+  - New questions start optional (FC17-08). AI-made and imported forms
+    still say per question.
+  - On plans that can remove it (Starter and up), the "Made with
+    FormCraft" badge is off unless the creator switches it on for an
+    ending (FC17-P14). Endings never switched either way, on paid plans,
+    lose the badge.
+  - With the welcome screen selected (as the builder opens), "Add
+    question" adds at the end (FC18-06, B15), reversing run 17's
+    "by design".
 
 ## 2026-11-30 — QA run 17 consolidated (Pro, Business, Starter): builder saves (migrations 91–92)
 

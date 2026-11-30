@@ -398,10 +398,12 @@ test.describe("F-52: the builder on a phone", () => {
     await page.getByLabel("Question text").fill("What's its name?");
     await shot("2-edit");
 
-    // Settings: made optional (new questions start required), and shown
-    // only when the first answer is yes.
+    // Settings: made required (new questions start optional, QA FC17-08),
+    // then optional again, and shown only when the first answer is yes.
     await tabs.getByRole("button", { name: "Settings" }).click();
     const required = page.getByRole("switch", { name: /Required/ });
+    await expect(required).not.toBeChecked();
+    await required.click();
     await expect(required).toBeChecked();
     await required.click();
     await expect(required).not.toBeChecked();

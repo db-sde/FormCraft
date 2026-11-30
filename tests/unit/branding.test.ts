@@ -14,8 +14,13 @@ describe("the Made with FormCraft badge (P2.1)", () => {
     expect(showsMadeWith(ending(false), false)).toBe(true);
   });
 
-  it("shows by default either way", () => {
-    expect(showsMadeWith(ending(), true)).toBe(true);
+  it("shows by default only on a plan that can't remove it (QA FC17-P14)", () => {
+    expect(showsMadeWith(ending(), false)).toBe(true);
+    expect(showsMadeWith(ending(), true)).toBe(false);
+  });
+
+  it("shows on a paid plan when the creator switches it on", () => {
+    expect(showsMadeWith(ending(true), true)).toBe(true);
     expect(showsMadeWith(ending(true), false)).toBe(true);
   });
 });

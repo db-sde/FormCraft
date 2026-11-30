@@ -505,7 +505,9 @@ export function FormBuilder({
     setSchema((s) => {
       const selectedIndex =
         selection.kind === "question"
-          ? s.questions.findIndex((q) => q.id === selection.id)
+          ? s.questions.findIndex(
+              (q) => q.id === selection.id && q.type !== "welcome_screen",
+            )
           : -1;
       let questions = s.questions;
       let at = selectedIndex === -1 ? questions.length : selectedIndex + 1;
@@ -871,10 +873,14 @@ export function FormBuilder({
       kind === "picture_choice"
         ? pictureChoiceQuestion(schema.questions.length)
         : createQuestion(kind, schema.questions.length);
-    // New questions go after the selected one (or at the end).
+    // New questions go after the selected one, or at the end when nothing
+    // is selected or it's the welcome screen, which isn't a question (QA
+    // FC18-06, the product owner's call on 30 Nov 2026).
     const selectedIndex =
       selection.kind === "question"
-        ? schema.questions.findIndex((q) => q.id === selection.id)
+        ? schema.questions.findIndex(
+            (q) => q.id === selection.id && q.type !== "welcome_screen",
+          )
         : -1;
     const at = selectedIndex === -1 ? schema.questions.length : selectedIndex + 1;
     setSchema((s) => ({

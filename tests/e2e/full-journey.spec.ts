@@ -45,9 +45,9 @@ async function respond(
   name: string,
   email: string,
 ) {
+  // The starter's own questions first; the two added in the builder come
+  // after them (QA FC18-06: added at the end, not after the welcome).
   await page.getByRole("button", { name: /Start/ }).click();
-  await page.getByRole("radio", { name: new RegExp(plan) }).click();
-  await page.getByRole("radio", { name: new RegExp(`^${stars} `) }).click();
   await page.getByRole("textbox").fill(`${name} needs onboarding for 12 people.`);
   await page.keyboard.press("Enter");
   await page.getByLabel("Name").fill(name);
@@ -56,6 +56,10 @@ async function respond(
   await page.getByRole("button", { name: "OK" }).click();
   await expect(page.getByLabel("Phone")).toBeVisible();
   await page.getByRole("button", { name: "OK" }).click();
+  await expect(page.getByText("Anything else we should know?")).toBeVisible();
+  await page.getByRole("button", { name: "OK" }).click();
+  await page.getByRole("radio", { name: new RegExp(plan) }).click();
+  await page.getByRole("radio", { name: new RegExp(`^${stars} `) }).click();
   await page.getByRole("button", { name: "Submit" }).click();
   await expect(page.getByText("Thank you!")).toBeVisible();
 }
