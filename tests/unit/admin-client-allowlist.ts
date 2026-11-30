@@ -47,6 +47,8 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
   "src/app/(form)/forms/[id]/actions.ts": "theme asset uploads (storage), AI credits",
   "src/app/api/bookings/manage/route.ts":
     "anonymous respondent: authorised by the response id or token, not a session",
+  "src/app/api/bookings/preview-slots/route.ts":
+    "after the creator's own client shows the booking type is theirs (RLS), reads the hosts' busy times to work out free slots",
   "src/app/api/bookings/slots/route.ts":
     "anonymous respondent: authorised by the response id or token, not a session",
   "src/app/api/connectors/oauth/callback/route.ts":

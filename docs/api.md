@@ -294,9 +294,12 @@ limits: { per_minute, burst, per_day } }` (connection test; any scope).
   (the burst, which `Remaining` counts down), `X-RateLimit-Remaining`,
   `X-RateLimit-Reset`, `X-RateLimit-Rate` (per-minute refill) and
   `X-RateLimit-Daily-Remaining`, plus `X-RateLimit-Daily-Limit`. A missing or
-  invalid key gets 401 with `X-RateLimit-Limit: 30` (wrong keys allowed a
-  minute per address); beyond that, 429 with `Retry-After: 60`. An id that
-  isn't a valid id is checked after the key.
+  invalid key gets 401 with the wrong-key limit's own `X-RateLimit-Limit`
+  (30 a minute per address), `-Remaining`, `-Reset` and `-Rate`; beyond
+  that, 429 with `Retry-After: 60`. An id that isn't a valid id is checked
+  after the key. An unknown `/api/v1` address (404) and a method an
+  endpoint doesn't take (405, with `Allow`) are counted and carry the same
+  headers: the key's when it's valid, the wrong-key limit's when not.
 - `POST /api/v1/hooks` (`hooks:write`) body: `formId`, `url` (https),
   optional `source` (`zapier`, the default, or `make`).
 - `GET /api/v1/forms` (`forms:read`) →

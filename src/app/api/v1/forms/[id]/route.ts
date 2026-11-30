@@ -1,7 +1,7 @@
 import { publishedVersionNumber } from "@/domains/forms/versions/history";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { apiError, withApiKey } from "../../shared";
+import { apiError, withApiKey, methodNotAllowed } from "../../shared";
 
 /** A form and its live schema (question ids, labels, options) — what
  * an integration needs to label the answers it receives. */
@@ -43,3 +43,10 @@ export async function GET(
     });
   });
 }
+
+// Other methods: 405 with Allow and the rate-limit headers (QA FC15-04).
+const notAllowed = methodNotAllowed(["GET"]);
+export const POST = notAllowed;
+export const PUT = notAllowed;
+export const PATCH = notAllowed;
+export const DELETE = notAllowed;

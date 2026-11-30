@@ -3,6 +3,25 @@
 Record of choices made where the Phase 1 spec was ambiguous or left an
 implementation detail open. Newest first.
 
+## 2026-11-30 — QA run 19 re-check: the last three, and notes
+
+- **Rate-limit headers (FC15-04)**: a request without a valid key now gets
+  the wrong-key limit in full (Limit, Remaining, Reset, Rate), read back
+  from its counter. Unknown `/api/v1` addresses (404) and methods an
+  endpoint doesn't take (405, with `Allow`) are counted and carry the
+  headers: the key's when it's valid, else the wrong-key limit's.
+- **Booking preview (FC17-P11)**: Preview shows the booking type's real
+  free times, from `GET /api/bookings/preview-slots` (the creator's own
+  client checks the type is theirs); picking one there books nothing.
+- **File size cap (FC17-B08)**: a size typed past the plan's limit is set
+  to the limit, and a note under the field says so.
+- **Archived copy (FC19-01)**: no "Duplicating…" stand-in in the Archived
+  list; the copy is a new draft, on Forms.
+- **Notes left as they are**: the welcome headline is its own field and
+  only follows a rename while it still says "Untitled form" (FC19-02);
+  the starter-wording toast on Publish is a hint (FC19-03); Save to block
+  starts with the selected question ticked, with Select all (FC19-04).
+
 ## 2026-11-30 — QA run 18 re-check: saves, blocks, exports, HttpOnly session (migration 93)
 
 - **"Edited elsewhere" on Pro (FC17-B01)**: a single tab could still hold

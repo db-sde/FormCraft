@@ -396,8 +396,11 @@ export function FormsBrowser({
     return [...filtered].sort(by[sort]);
   }, [searched, filter, sort]);
 
+  // Not in the Archived list: a copy is a new draft, listed on Forms (the
+  // toast says so), so a stand-in here would wait for it in vain (QA
+  // FC19-01).
   const duplicatingForm =
-    duplicating && !forms.some((f) => f.id === duplicating.copyId)
+    !archivedView && duplicating && !forms.some((f) => f.id === duplicating.copyId)
       ? forms.find((f) => f.id === duplicating.sourceId)
       : undefined;
 

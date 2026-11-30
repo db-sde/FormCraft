@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { apiError, withApiKey } from "../../shared";
+import { apiError, withApiKey, methodNotAllowed } from "../../shared";
 import { audit } from "@/domains/audit";
 
 /** Unsubscribes (the Zap / scenario was turned off). Only subscriptions
@@ -37,3 +37,10 @@ export async function DELETE(
     return new NextResponse(null, { status: 204 });
   });
 }
+
+// Other methods: 405 with Allow and the rate-limit headers (QA FC15-04).
+const notAllowed = methodNotAllowed(["DELETE"]);
+export const GET = notAllowed;
+export const POST = notAllowed;
+export const PUT = notAllowed;
+export const PATCH = notAllowed;

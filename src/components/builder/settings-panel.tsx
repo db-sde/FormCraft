@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useBuilderCapabilities } from "./builder-capabilities";
 import { AUTO_ADVANCE_TYPES } from "@/domains/forms/auto-advance";
 import { isNpsQuestion } from "@/domains/responses/nps";
@@ -108,6 +109,8 @@ export function SettingsPanel({
   /** Outline the fields involved in a "Not saved" problem. */
   invalid?: boolean;
 }) {
+  // A max file size typed past the plan's limit, shown as a note.
+  const [cappedFrom, setCappedFrom] = useState<number | null>(null);
   const bad = invalid ? "border-destructive" : "";
   const capabilities = useBuilderCapabilities();
 
@@ -960,18 +963,27 @@ export function SettingsPanel({
               min={1}
               max={uploadMaxMb}
               value={question.settings.maxSizeMb}
-              onChange={(e) =>
+              onChange={(e) => {
+                const typed = Number(e.target.value);
+                // Never past the plan's limit, so the preview can't promise
+                // more than an upload can be (QA FC17-B08, run 18); and it
+                // says so when it caps (run 19).
+                setCappedFrom(typed > uploadMaxMb ? typed : null);
                 onChange({
                   ...question,
-                  // Never past the plan's limit, so the preview can't promise
-                  // more than an upload can be (QA FC17-B08, run 18).
                   settings: {
                     ...question.settings,
-                    maxSizeMb: Math.min(Number(e.target.value), uploadMaxMb),
+                    maxSizeMb: Math.min(typed, uploadMaxMb),
                   },
-                })
-              }
+                });
+              }}
             />
+            {cappedFrom !== null && (
+              <p role="status" className="text-muted-foreground text-xs">
+                {cappedFrom.toLocaleString("en-US")} MB is over your plan&apos;s limit, so
+                it&apos;s set to {uploadMaxMb} MB.
+              </p>
+            )}
           </PanelField>
         </>
       )}

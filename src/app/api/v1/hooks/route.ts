@@ -5,7 +5,7 @@ import {
   outboundUrlProblem,
   resolvesToDisallowedAddress,
 } from "@/domains/webhooks";
-import { apiError, withApiKey } from "../shared";
+import { apiError, withApiKey, methodNotAllowed } from "../shared";
 import { audit } from "@/domains/audit";
 
 const Body = z.object({
@@ -70,3 +70,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ id }, { status: 201 });
   });
 }
+
+// Other methods: 405 with Allow and the rate-limit headers (QA FC15-04).
+const notAllowed = methodNotAllowed(["POST"]);
+export const GET = notAllowed;
+export const PUT = notAllowed;
+export const PATCH = notAllowed;
+export const DELETE = notAllowed;

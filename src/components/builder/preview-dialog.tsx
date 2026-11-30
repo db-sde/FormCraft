@@ -1,5 +1,6 @@
 "use client";
 
+import { BookingPreviewContext } from "@/components/runtime/booking-input";
 import { useMemo, useState } from "react";
 import { useMediaQuery } from "@/lib/use-media-query";
 import {
@@ -206,30 +207,34 @@ export function PreviewDialog({
             ) : device === "desktop" ? (
               <div className="fc-custom-scope border-ink size-full max-w-[1100px] overflow-hidden rounded-lg border-[1.5px] bg-white max-sm:rounded-none max-sm:border-0">
                 <FormCustomCss css={result.compiled.schema.theme.customCss} />
-                <FormRenderer
-                  key={`d-${run}-${JSON.stringify(hidden)}`}
-                  compiled={result.compiled}
-                  hidden={hidden}
-                  seed={seed}
-                  brandingRemovable={brandingRemovable}
-                  onAnswerChange={(next) => setAnswers(next)}
-                  mode="desktop"
-                  className="h-full"
-                />
+                <BookingPreviewContext.Provider value={true}>
+                  <FormRenderer
+                    key={`d-${run}-${JSON.stringify(hidden)}`}
+                    compiled={result.compiled}
+                    hidden={hidden}
+                    seed={seed}
+                    brandingRemovable={brandingRemovable}
+                    onAnswerChange={(next) => setAnswers(next)}
+                    mode="desktop"
+                    className="h-full"
+                  />
+                </BookingPreviewContext.Provider>
               </div>
             ) : (
               <div className="fc-custom-scope border-ink shadow-lift h-full max-h-[700px] w-[375px] max-w-full overflow-hidden rounded-[32px] border-[1.5px] bg-white max-sm:max-h-none max-sm:w-full max-sm:rounded-none max-sm:border-0 max-sm:shadow-none">
                 <FormCustomCss css={result.compiled.schema.theme.customCss} />
-                <FormRenderer
-                  key={`p-${run}-${JSON.stringify(hidden)}`}
-                  compiled={result.compiled}
-                  hidden={hidden}
-                  seed={seed}
-                  brandingRemovable={brandingRemovable}
-                  onAnswerChange={(next) => setAnswers(next)}
-                  mode="phone"
-                  className="h-full"
-                />
+                <BookingPreviewContext.Provider value={true}>
+                  <FormRenderer
+                    key={`p-${run}-${JSON.stringify(hidden)}`}
+                    compiled={result.compiled}
+                    hidden={hidden}
+                    seed={seed}
+                    brandingRemovable={brandingRemovable}
+                    onAnswerChange={(next) => setAnswers(next)}
+                    mode="phone"
+                    className="h-full"
+                  />
+                </BookingPreviewContext.Provider>
               </div>
             )}
           </div>

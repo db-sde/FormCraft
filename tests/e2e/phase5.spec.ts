@@ -240,4 +240,52 @@ test.describe("phase 5", () => {
     });
     expect(manage.status()).toBe(404);
   });
+
+  test("Preview shows the booking type's real free times (QA FC17-P11)", async ({
+    page,
+    browser,
+    request,
+  }) => {
+    const user = await createConfirmedUser("e2e-preview-slots");
+    const other = await createConfirmedUser("e2e-preview-slots-other");
+    try {
+      // Signing in makes each person's workspace.
+      await loginViaUI(page, user.email, user.password);
+      const typeId = await bookingType(user.userId);
+      const { formId } = await createPublishedForm(user, schema(typeId));
+      const from = new Date().toISOString().slice(0, 10);
+      const url = `/api/bookings/preview-slots?type=${typeId}&from=${from}`;
+
+      // Signed out: refused.
+      expect((await request.get(url)).status()).toBe(401);
+
+      // Someone else's booking type: not found for them.
+      const otherContext = await browser.newContext();
+      const otherPage = await otherContext.newPage();
+      await loginViaUI(otherPage, other.email, other.password);
+      expect((await otherPage.request.get(url)).status()).toBe(404);
+      await otherContext.close();
+
+      // The creator's Preview lists real times.
+      const mine = await page.request.get(url);
+      expect(mine.status()).toBe(200);
+      expect(((await mine.json()) as { slots: string[] }).slots.length).toBeGreaterThan(
+        0,
+      );
+      await page.goto(`/forms/${formId}`);
+      await page.getByRole("button", { name: "Preview" }).first().click();
+      // The email question comes first.
+      const dialog = page.getByRole("dialog");
+      await dialog.getByRole("textbox").first().fill("ada@example.com");
+      await page.keyboard.press("Enter");
+      await expect(
+        page.getByText("Preview: these are your real free times."),
+      ).toBeVisible({
+        timeout: 15_000,
+      });
+    } finally {
+      await deleteUser(user.userId);
+      await deleteUser(other.userId);
+    }
+  });
 });

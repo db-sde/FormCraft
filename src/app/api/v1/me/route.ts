@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { withApiKey } from "../shared";
+import { withApiKey, methodNotAllowed } from "../shared";
 
 /** Checks a key (Zapier's "test connection"): which workspace it's for,
  * what it may do, and the plan's API limits. Any key may ask, whatever
@@ -22,3 +22,10 @@ export async function GET(request: NextRequest) {
     });
   });
 }
+
+// Other methods: 405 with Allow and the rate-limit headers (QA FC15-04).
+const notAllowed = methodNotAllowed(["GET"]);
+export const POST = notAllowed;
+export const PUT = notAllowed;
+export const PATCH = notAllowed;
+export const DELETE = notAllowed;

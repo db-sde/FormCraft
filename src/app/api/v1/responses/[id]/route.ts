@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { buildWebhookPayload } from "@/domains/webhooks";
-import { apiError, withApiKey } from "../../shared";
+import { apiError, withApiKey, methodNotAllowed } from "../../shared";
 
 /** One completed response, in the delivery shape. */
 export async function GET(
@@ -45,3 +45,10 @@ export async function GET(
     );
   });
 }
+
+// Other methods: 405 with Allow and the rate-limit headers (QA FC15-04).
+const notAllowed = methodNotAllowed(["GET"]);
+export const POST = notAllowed;
+export const PUT = notAllowed;
+export const PATCH = notAllowed;
+export const DELETE = notAllowed;

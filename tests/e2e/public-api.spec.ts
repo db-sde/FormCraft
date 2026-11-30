@@ -67,6 +67,22 @@ test("Zapier/Make: authenticate, list forms, sample, subscribe and unsubscribe",
     const malformed = await request.get("/api/v1/forms/not-a-uuid");
     expect(malformed.status()).toBe(401);
     expect(malformed.headers()["x-ratelimit-limit"]).toBe("30");
+    // Every error carries the whole set (QA FC15-04): the 401 says what's
+    // left; a 405 names what the endpoint takes; a 404 is counted too.
+    const ip = { "x-forwarded-for": "203.0.113.41" };
+    const noKey = await request.get("/api/v1/me", { headers: ip });
+    expect(Number(noKey.headers()["x-ratelimit-remaining"])).toBeLessThan(30);
+    expect(noKey.headers()["x-ratelimit-reset"]).toBeTruthy();
+    const put = await request.put("/api/v1/me", { headers: ip });
+    expect(put.status()).toBe(405);
+    expect(put.headers()["allow"]).toBe("GET");
+    expect(put.headers()["x-ratelimit-remaining"]).toBeTruthy();
+    const keyedDelete = await request.delete("/api/v1/forms", { headers: auth });
+    expect(keyedDelete.status()).toBe(405);
+    expect(keyedDelete.headers()["x-ratelimit-limit"]).not.toBe("30");
+    const nope = await request.get("/api/v1/nope", { headers: ip });
+    expect(nope.status()).toBe(404);
+    expect(nope.headers()["x-ratelimit-limit"]).toBe("30");
     // Wrong keys from one address are throttled after 30 a minute (FC15-03).
     let throttled = null;
     for (let i = 0; i < 40 && !throttled; i += 1) {

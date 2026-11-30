@@ -74,6 +74,7 @@ export const HANDLER_ROUTES: Record<string, string> = {
   "/api/connectors/oauth/callback": "phase5.spec.ts",
   "/api/cron/connectors": "api-contract.spec.ts",
   "/api/bookings/slots": "phase5.spec.ts",
+  "/api/bookings/preview-slots": "phase5.spec.ts",
   "/api/bookings/manage": "phase5.spec.ts",
   "/api/forms/[id]/crosstab.csv": "phase4.spec.ts",
   "/api/embed/sdk.js": "phase3.spec.ts",
