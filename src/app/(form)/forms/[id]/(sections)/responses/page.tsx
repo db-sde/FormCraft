@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { RefreshOnFocus } from "@/components/refresh-on-focus";
 import Link from "next/link";
 import {
   BarChart3,
@@ -500,6 +501,7 @@ export default async function ResponsesPage({
 
   return (
     <div className="flex flex-col gap-5">
+      <RefreshOnFocus />
       <FormSectionHeader
         formId={formId}
         title={form.title}

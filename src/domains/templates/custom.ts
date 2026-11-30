@@ -3,7 +3,6 @@ import type { Database, Json } from "@/lib/supabase/database.types";
 import { parseFormSchema } from "@/domains/forms/schema/validate";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import { previewFromSchema, type FormPreview } from "@/domains/forms/queries";
-import { NON_ANSWERABLE_TYPES } from "@/domains/forms/schema/question-types";
 import { withFreshIds } from "@/domains/forms/fresh-ids";
 
 type Client = SupabaseClient<Database>;
@@ -113,8 +112,11 @@ export async function listWorkspaceTemplates(
       mine: row.created_by === userId,
       createdAt: row.created_at,
       preview: previewFromSchema(row.schema),
-      questionCount: questions.filter((q) => !NON_ANSWERABLE_TYPES.has(q.type ?? ""))
-        .length,
+      // Counted as the builder numbers them: statements too, not the
+      // welcome screen or page breaks (QA FC17-B20).
+      questionCount: questions.filter(
+        (q) => q.type !== "welcome_screen" && q.type !== "page_break",
+      ).length,
     };
   });
 }

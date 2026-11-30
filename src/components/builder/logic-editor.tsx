@@ -266,7 +266,13 @@ export function LogicEditor({
   }
 
   function addRule() {
-    const first = answerable[0]?.question;
+    // Starts on the first question with no rule yet, so a second rule
+    // isn't a copy of the first (which would never run: QA FC17-B18).
+    const ruled = new Set(
+      rules.flatMap((r) => (r.on.event === "question_answered" ? [r.on.questionId] : [])),
+    );
+    const first = (answerable.find((a) => !ruled.has(a.question.id)) ?? answerable[0])
+      ?.question;
     const rule: RuleV1 = first
       ? {
           id: `rule_${nanoid(8)}`,

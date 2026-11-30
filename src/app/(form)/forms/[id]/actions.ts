@@ -8,19 +8,16 @@ import { recordAudit } from "@/domains/audit/record";
 
 import { revalidatePath } from "next/cache";
 import {
-  saveDraftSchema,
   publishForm,
   unpublishForm,
   renameForm,
   renameCopiedWelcome,
-  StaleDraftError,
   FormSchemaError,
   schemaErrorMessage,
   MAX_FORM_TITLE_LENGTH,
 } from "@/domains/forms";
 import type { FormSchemaV1 } from "@/domains/forms";
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
-import { draftPlanWarning } from "@/domains/billing/schema-features";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { trackEvent } from "@/lib/analytics/track";
 import { parseFormSchema } from "@/domains/forms/schema";
@@ -77,54 +74,11 @@ export async function renameFormAction(
   }
 }
 
-export type SaveDraftResult =
-  /** `planWarning`: paid features in the draft its plan lacks (saved
-   * anyway; publishing is what refuses them). */
-  | { ok: true; revision: number; planWarning?: string | null }
-  | { ok: false; code: "stale" | "invalid" | "unknown"; message: string };
-
-/**
- * Draft autosave. Authorization comes from RLS on the update itself
- * (the caller's session-scoped Supabase client can only match a
- * form_versions row that belongs to a form in one of their
- * workspaces — see the "form_versions: members can update via form"
- * policy) rather than a manual ownership check here: an unauthorized
- * draftVersionId simply matches zero rows, which saveDraftSchema
- * reports the same way it reports a genuine stale write.
- */
-export async function saveDraftAction(
-  draftVersionId: string,
-  expectedRevision: number,
-  schema: FormSchemaV1,
-): Promise<SaveDraftResult> {
-  const { supabase, workspace } = await getCurrentWorkspace();
-
-  try {
-    const { revision } = await saveDraftSchema(
-      supabase,
-      draftVersionId,
-      expectedRevision,
-      schema,
-    );
-    // The plan check runs on save too, as a warning (QA run 15).
-    let planWarning: string | null = null;
-    try {
-      const { entitlements } = await getWorkspacePlan(supabase, workspace.id);
-      planWarning = draftPlanWarning(parseFormSchema(schema), entitlements);
-    } catch {
-      // The save landed; the warning is a courtesy.
-    }
-    return { ok: true, revision, planWarning };
-  } catch (error) {
-    if (error instanceof StaleDraftError) {
-      return { ok: false, code: "stale", message: error.message };
-    }
-    if (error instanceof FormSchemaError) {
-      return { ok: false, code: "invalid", message: schemaErrorMessage(error) };
-    }
-    return { ok: false, code: "unknown", message: "Failed to save. Please try again." };
-  }
-}
+// The draft is saved through /api/forms/[id]/draft, not a server action:
+// Next.js runs a page's actions one at a time, so a save could wait
+// behind other calls, and a stuck one couldn't be timed out and retried
+// (QA FC17-B01, B02).
+export type { SaveDraftResult } from "./save-draft";
 
 export type PublishResult =
   | { ok: true; publishedVersionNumber: number }
@@ -222,33 +176,6 @@ export async function unpublishAction(
   } catch {
     return { ok: false, message: "Failed to unpublish. Please try again." };
   }
-}
-
-const BUILDER_EVENTS = ["question_added", "form_previewed"] as const;
-
-/** Product events that happen purely in the builder's browser state
- * (they reach the server only via autosave otherwise). Ownership is
- * checked so events can't be attributed to someone else's form. */
-export async function trackBuilderEventAction(
-  formId: string,
-  eventType: (typeof BUILDER_EVENTS)[number],
-  questionType?: string,
-): Promise<void> {
-  if (!BUILDER_EVENTS.includes(eventType)) return;
-  const { supabase, user, workspace } = await getCurrentWorkspace();
-  const { data } = await supabase
-    .from("forms")
-    .select("id")
-    .eq("id", formId)
-    .eq("workspace_id", workspace.id)
-    .maybeSingle();
-  if (!data) return;
-  trackEvent({
-    formId,
-    eventType,
-    actorId: user.id,
-    metadata: questionType ? { questionType: questionType.slice(0, 40) } : undefined,
-  });
 }
 
 export type ProposeRuleResult =

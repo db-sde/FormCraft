@@ -358,7 +358,13 @@ export function NotificationRulesPanel({
           e.preventDefault();
           start(async () => {
             const result = await saveDigestAction(formId, digest);
-            if (result.ok) toast.success("Saved.");
+            // Says what was saved, on or off (QA FC17-P08).
+            if (result.ok)
+              toast.success(
+                digest.enabled
+                  ? `Digest saved: ${digest.frequency === "weekly" ? "weekly" : "daily"}.`
+                  : "Digest turned off.",
+              );
             else toast.error(result.message);
           });
         }}
@@ -369,6 +375,7 @@ export function NotificationRulesPanel({
             <span className="text-muted-foreground text-xs">
               Counts (and NPS, for a 0–10 question) daily or weekly. Nothing is sent for a
               period without responses.
+              {!digest.enabled && " Turn it on to choose who gets it and how often."}
             </span>
           </span>
           <Switch
@@ -388,7 +395,7 @@ export function NotificationRulesPanel({
               <Label htmlFor="digest-frequency">How often</Label>
               <select
                 id="digest-frequency"
-                className="border-input bg-field h-9 rounded-sm border-[1.5px] px-2 text-sm"
+                className="border-input bg-field h-9 max-w-full min-w-0 rounded-sm border-[1.5px] px-2 text-sm"
                 value={digest.frequency}
                 onChange={(e) =>
                   setDigest((d) => ({

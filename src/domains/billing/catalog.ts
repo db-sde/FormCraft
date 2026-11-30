@@ -136,7 +136,9 @@ export const PLAN_ENTITLEMENTS: Record<PlanId, Entitlements> = {
   business: plan(BUSINESS_FEATURES, {
     responses_per_month: 50_000,
     members: null,
-    upload_mb: 500,
+    // The server's per-file ceiling (domains/uploads), so the plan never
+    // promises more than an upload can be (QA FC17-B08).
+    upload_mb: 100,
     storage_mb: 200_000,
     custom_domains: null,
     ai_credits_per_month: 2_000,
@@ -153,7 +155,9 @@ export const PLAN_ENTITLEMENTS: Record<PlanId, Entitlements> = {
   enterprise: plan(BUSINESS_FEATURES, {
     responses_per_month: null,
     members: null,
-    upload_mb: 500,
+    // The server's per-file ceiling (domains/uploads), so the plan never
+    // promises more than an upload can be (QA FC17-B08).
+    upload_mb: 100,
     storage_mb: null,
     custom_domains: null,
     ai_credits_per_month: 5_000,

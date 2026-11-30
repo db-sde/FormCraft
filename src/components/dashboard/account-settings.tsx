@@ -56,7 +56,8 @@ export function SettingsSection({
   return (
     <section
       className={cn(
-        "grid gap-4 md:grid-cols-[260px_minmax(0,1fr)] md:gap-8",
+        // One column on phones that never grows past the screen (QA FC17-P12).
+        "grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-[260px_minmax(0,1fr)] md:gap-8",
         !last && "border-border border-b pb-[26px]",
       )}
     >

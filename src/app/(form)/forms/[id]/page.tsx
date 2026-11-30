@@ -8,7 +8,6 @@ import { getDraftForEdit, getPublishInfo } from "@/domains/forms";
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
 import { FormBuilder } from "@/components/builder/form-builder";
 import {
-  saveDraftAction,
   publishAction,
   unpublishAction,
   renameFormAction,
@@ -93,7 +92,6 @@ export default async function FormBuilderPage({
           hasUnpublishedChanges: publishInfo?.hasUnpublishedChanges ?? false,
         }}
         publishedSchema={publishInfo?.publishedSchema ?? null}
-        onSave={saveDraftAction}
         onPublish={publishAction}
         onUnpublish={unpublishAction}
         onRename={renameFormAction}

@@ -779,7 +779,15 @@ export default async function ResponseDetailPage({
           responseId={responseId}
           comments={comments}
           canComment={!viewOnly && !workflowLock}
-          lockedReason={viewOnly ? null : workflowLock}
+          // The plan message is shown once, by the status controls above
+          // (QA FC17-R02); here, just where comments stand.
+          lockedReason={
+            viewOnly
+              ? null
+              : workflowLock
+                ? "Comments come with status and assignees."
+                : null
+          }
         />
         <ResponseTimeline
           formId={formId}

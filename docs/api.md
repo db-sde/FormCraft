@@ -417,6 +417,23 @@ Both accept `?format=xlsx` for the same table as an Excel workbook
 CSV downloads start with a UTF-8 byte-order mark so Excel reads
 non-ASCII text correctly.
 
+## Builder autosave (session-authenticated routes)
+
+Plain requests, not server actions: Next.js runs a page's actions one at
+a time, so a save could wait behind other calls, and a stuck one couldn't
+be timed out and retried (QA FC17-B01, B02). Both refuse a missing or
+foreign `Origin` (403) and a signed-out caller (401).
+
+- `POST /api/forms/:id/draft` `{ draftVersionId, revision, schema }` →
+  200 with `{ ok: true, revision, planWarning }`, or `{ ok: false, code:
+"stale" | "invalid" | "unknown", message }`. A stale reply carries
+  `current: { revision, schema }`, so the builder can recognise its own
+  earlier save whose reply was lost. Row-level security decides who may
+  write the draft (editors and up). The builder gives up after 20 s and
+  retries.
+- `POST /api/forms/:id/builder-event` `{ eventType: "question_added" |
+"form_previewed", questionType? }` → 204. Analytics only.
+
 ## Records view and import (server actions)
 
 No new HTTP routes. Server actions, each authenticating and checking the

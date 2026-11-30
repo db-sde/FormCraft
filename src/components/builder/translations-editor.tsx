@@ -56,6 +56,9 @@ function rowsFor(schema: FormSchemaV1): Row[] {
   }
   let n = 0;
   for (const q of [...schema.questions].sort((a, b) => a.order - b.order)) {
+    // A page break has no words to translate, and isn't numbered in the
+    // builder either (QA FC17-P04).
+    if (q.type === "page_break") continue;
     const group = q.type === "welcome_screen" ? "Welcome screen" : `Question ${++n}`;
     rows.push({
       key: `${q.id}.label`,

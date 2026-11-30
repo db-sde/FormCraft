@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   archiveBlockAction,
+  deleteBlockAction,
   restoreBlockVersionAction,
 } from "@/app/(dashboard)/blocks/actions";
 import { LocalTime } from "@/components/local-time";
@@ -20,7 +21,10 @@ export function BlockHistory({
   versions,
   usage,
   canEdit,
+  canDelete = false,
 }: {
+  /** Archived, and the viewer is an editor: it can be deleted (QA FC17-P13). */
+  canDelete?: boolean;
   blockId: string;
   currentVersion: number;
   versions: {
@@ -118,6 +122,36 @@ export function BlockHistory({
           >
             Archive block
           </Button>
+        </section>
+      )}
+      {canDelete && (
+        <section className="flex flex-col gap-2">
+          <Button
+            variant="outline"
+            className="text-destructive w-fit"
+            disabled={pending}
+            onClick={() => {
+              if (
+                !window.confirm(
+                  "Delete this block and its history? This can't be undone.",
+                )
+              )
+                return;
+              start(async () => {
+                const result = await deleteBlockAction(blockId);
+                if (result.ok) {
+                  toast.success("Block deleted.");
+                  router.push("/blocks");
+                } else toast.error(result.message, { duration: 10_000 });
+              });
+            }}
+          >
+            Delete block
+          </Button>
+          <p className="text-muted-foreground text-xs">
+            Only once no form uses it. Forms that copied it can detach it first; the
+            questions stay in the form.
+          </p>
         </section>
       )}
     </div>

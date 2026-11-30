@@ -100,10 +100,9 @@ export function FormAccessPanel({
   const closedAlready = closesTime !== null && isPast(closesTime);
   const capNumber = capOn && /^\d+$/.test(cap) ? Number(cap) : null;
   const left = capNumber === null ? null : Math.max(0, capNumber - initial.accepted);
+  // Empty counts too: Save is off and says why at the field (QA FC17-32).
   const capInvalid =
-    capOn &&
-    cap !== "" &&
-    (capNumber === null || capNumber < 1 || capNumber > MAX_RESPONSE_CAP);
+    capOn && (capNumber === null || capNumber < 1 || capNumber > MAX_RESPONSE_CAP);
 
   function saveAvailability() {
     if (closesOn && (!closesTime || Number.isNaN(closesTime.getTime()))) {
@@ -281,7 +280,7 @@ export function FormAccessPanel({
           <div>
             <Button
               onClick={saveAvailability}
-              disabled={disabled || saving}
+              disabled={disabled || saving || capInvalid}
               data-loading={saving || undefined}
             >
               {saving && <ButtonSpinner />}

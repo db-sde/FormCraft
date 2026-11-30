@@ -1,5 +1,6 @@
 "use server";
 
+import { getFormSummary } from "@/domains/responses/ai-insights";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
@@ -131,7 +132,10 @@ export async function analyzeResponsesAction(
   }
 }
 
-export type SummarizeResult = { ok: true } | AiFailure;
+/** `summary`: the one just written, so the card shows it without waiting
+ * for the page to refresh (QA FC17-B10). */
+export type SummarizeResult =
+  { ok: true; summary: Awaited<ReturnType<typeof getFormSummary>> } | AiFailure;
 
 /** A written summary of the form's responses, with real quotes. */
 export async function summarizeResponsesAction(formId: string): Promise<SummarizeResult> {
@@ -162,7 +166,7 @@ export async function summarizeResponsesAction(formId: string): Promise<Summariz
         message: "The summary didn't come back. Try again.",
       };
     revalidatePath(`/forms/${formId}/responses`);
-    return { ok: true };
+    return { ok: true, summary: await getFormSummary(admin, formId).catch(() => null) };
   } catch (error) {
     return aiFailure(error);
   }

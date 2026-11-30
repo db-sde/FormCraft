@@ -43,6 +43,7 @@ export type AuditAction =
   | "block.version_published"
   | "block.restored"
   | "block.archived"
+  | "block.deleted"
   | "experiment.started"
   | "experiment.stopped"
   | "member.invited"

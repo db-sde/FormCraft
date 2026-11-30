@@ -51,6 +51,7 @@ const STATUS: Record<PublishState, { tone: ChipTone; label: string }> = {
   live: { tone: "live", label: "Live" },
   draft: { tone: "draft", label: "Draft" },
   unpublished: { tone: "pending", label: "Unpublished" },
+  archived: { tone: "pending", label: "Archived" },
 };
 
 /** A live form that has closed or filled up says so instead of "Live". */
@@ -231,6 +232,12 @@ function PhoneCard({ form }: { form: FormListItem }) {
  * The forms dashboard (Part 3 §5.1): search, All / Live / Draft filter,
  * sort, and a grid of themed form cards or a compact list.
  */
+/** "5 forms", "2 live forms", "1 draft". */
+function shownLabel(count: number, filter: Filter) {
+  const noun = filter === "draft" ? "draft" : filter === "live" ? "live form" : "form";
+  return `${count} ${noun}${count === 1 ? "" : "s"}`;
+}
+
 export function FormsBrowser({
   forms: listed,
   workspaceName,
@@ -402,11 +409,10 @@ export function FormsBrowser({
             <div className="mb-[22px] flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
               <div>
                 <div className="text-muted-foreground text-[13px] sm:text-[15px]">
-                  <span className="sm:hidden">
-                    {forms.length} form{forms.length === 1 ? "" : "s"}
-                  </span>
+                  {/* What's listed, under the filters and search (QA FC17-B03). */}
+                  <span className="sm:hidden">{shownLabel(visible.length, filter)}</span>
                   <span className="hidden sm:inline">
-                    {forms.length} form{forms.length === 1 ? "" : "s"} in {workspaceName}
+                    {shownLabel(visible.length, filter)} in {workspaceName}
                   </span>
                 </div>
                 <h1 className="font-heading mt-1 text-[38px] leading-none font-bold tracking-[-0.03em] sm:mt-2 sm:text-[56px] sm:tracking-[-0.035em]">

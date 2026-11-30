@@ -66,6 +66,7 @@ export default async function BlockPage({ params }: { params: Promise<{ id: stri
           versions={versions}
           usage={usage}
           canEdit={editable}
+          canDelete={canEdit(workspace.role) && Boolean(block.archived_at)}
         />
       </div>
     </div>

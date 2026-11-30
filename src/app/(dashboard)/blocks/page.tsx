@@ -13,10 +13,13 @@ export const metadata: Metadata = { title: "Question blocks" };
 /** The workspace's library of shared question blocks (master spec F-09). */
 export default async function BlocksPage() {
   const { supabase, workspace } = await getCurrentWorkspace();
-  const [blocks, { entitlements }] = await Promise.all([
-    listBlocks(supabase, workspace.id),
+  const [all, { entitlements }] = await Promise.all([
+    listBlocks(supabase, workspace.id, { includeArchived: true }),
     getWorkspacePlan(supabase, workspace.id),
   ]);
+  const blocks = all.filter((b) => !b.archived);
+  // Still reachable, to delete once no form uses them (QA FC17-P13).
+  const archived = all.filter((b) => b.archived);
   // Said up front when the plan lacks it (QA FC17-17). Blocks saved
   // before a downgrade stay listed and usable in their forms.
   const locked = entitlements.block_library ? null : notOnPlanMessage("block_library");
@@ -72,6 +75,23 @@ export default async function BlocksPage() {
             </li>
           ))}
         </ul>
+      )}
+      {archived.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="font-semibold">Archived blocks</h2>
+          <ul className="flex flex-col gap-1 text-sm">
+            {archived.map((block) => (
+              <li key={block.id}>
+                <Link
+                  href={`/blocks/${block.id}`}
+                  className="underline underline-offset-2"
+                >
+                  {block.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   );

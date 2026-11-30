@@ -212,10 +212,22 @@ export function FormSettingsPanel({
               Save link
             </Button>
           </div>
-          {!slugValid && slug.trim() !== "" && (
+          {/* Whenever Save is off for a reason, the reason shows (QA FC17-B07). */}
+          {slug.trim() === "" ? (
             <p role="alert" className="text-destructive text-xs">
-              Use 3–60 lowercase letters, numbers and hyphens, starting and ending with a
-              letter or number.
+              Enter a link.
+            </p>
+          ) : (
+            !slugValid && (
+              <p role="alert" className="text-destructive text-xs">
+                Use 3–60 lowercase letters, numbers and hyphens, starting and ending with
+                a letter or number.
+              </p>
+            )
+          )}
+          {slugValid && slug.trim() !== slug.trim().toLowerCase() && (
+            <p className="text-muted-foreground text-xs">
+              Saved in lowercase: {slug.trim().toLowerCase()}
             </p>
           )}
           <p className="text-muted-foreground text-xs">

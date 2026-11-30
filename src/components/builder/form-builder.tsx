@@ -73,11 +73,8 @@ import {
 } from "@/domains/forms/schema/validate";
 import { toast } from "@/lib/toast";
 import { notSetUpMessage } from "@/lib/not-set-up";
-import {
-  trackBuilderEventAction,
-  type SaveDraftResult,
-  type PublishResult,
-} from "@/app/(form)/forms/[id]/actions";
+import { type PublishResult } from "@/app/(form)/forms/[id]/actions";
+import { SAVE_TIMEOUT_MS, saveDraftRequest, sendBuilderEvent } from "./draft-requests";
 import { QuestionList } from "./question-list";
 import {
   QUESTION_TYPE_META,
@@ -202,6 +199,21 @@ function noSubscribe() {
   return () => {};
 }
 
+/** "Page break after question 2", or "Page break at the start". */
+function pageBreakPlace(
+  questions: FormSchemaV1["questions"],
+  id: string,
+  numbers: Map<string, number>,
+): string {
+  const sorted = [...questions].sort((a, b) => a.order - b.order);
+  const at = sorted.findIndex((q) => q.id === id);
+  for (let i = at - 1; i >= 0; i -= 1) {
+    const n = numbers.get(sorted[i].id);
+    if (n !== undefined) return `Page break after question ${n}`;
+  }
+  return "Page break at the start";
+}
+
 export function FormBuilder({
   formTitle,
   workspaceId,
@@ -215,7 +227,6 @@ export function FormBuilder({
   entitlements,
   initialPublishInfo,
   publishedSchema,
-  onSave,
   onPublish,
   onUnpublish,
   onRename,
@@ -292,11 +303,6 @@ export function FormBuilder({
   initialPublishInfo: PublishInfo;
   /** What respondents see now (null before the first publish). */
   publishedSchema?: unknown;
-  onSave: (
-    draftVersionId: string,
-    expectedRevision: number,
-    schema: FormSchemaV1,
-  ) => Promise<SaveDraftResult>;
   onPublish: (formId: string) => Promise<PublishResult>;
   onUnpublish: (formId: string) => Promise<{ ok: true } | { ok: false; message: string }>;
   onRename: (
@@ -520,6 +526,11 @@ export function FormBuilder({
   const isSavingRef = useRef(false);
   const needsResaveRef = useRef(false);
   const staleRef = useRef(false);
+  // Saves whose reply never came (timed out, connection lost): one may
+  // still have landed, so a "stale" answer is checked against them before
+  // calling it someone else's edit (QA FC17-B01).
+  const unconfirmedRef = useRef<FormSchemaV1[]>([]);
+  const lastSaveCodeRef = useRef<"ok" | "stale" | "invalid" | "unknown">("ok");
   const retryTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [saveProblem, setSaveProblem] = useState<SchemaProblem | null>(null);
   const [savedPlanWarning, setPlanWarning] = useState<string | null>(initialPlanWarning);
@@ -600,17 +611,34 @@ export function FormBuilder({
     // Slow, not lost: after a while say so. Not retried meanwhile, since
     // the first save may still land (a second would then look stale).
     const slowTimer = setTimeout(() => setSaveState("slow"), SLOW_SAVE_MS);
-    let result: SaveDraftResult;
-    try {
-      result = await onSave(draftVersionId, revisionRef.current, schemaToSave);
-    } catch {
-      // Network failure / server action crash — treated as transient.
-      result = { ok: false, code: "unknown", message: "Failed to save." };
-    } finally {
-      clearTimeout(slowTimer);
+    // Never throws: a lost connection or a timeout is "unknown" (retried).
+    let result = await saveDraftRequest(
+      formId,
+      draftVersionId,
+      revisionRef.current,
+      schemaToSave,
+    );
+    clearTimeout(slowTimer);
+
+    // "Stale", but what's stored is a save of ours whose reply was lost:
+    // carry on from it rather than stopping as if edited elsewhere.
+    if (!result.ok && result.code === "stale" && result.current) {
+      const stored = result.current;
+      const ours = [schemaToSave, ...unconfirmedRef.current].find((sent) =>
+        sameFormSchema(sent, stored.schema),
+      );
+      if (ours) {
+        revisionRef.current = stored.revision;
+        result = { ok: true, revision: stored.revision };
+        // What landed may be an older copy than this one: send the newest.
+        if (ours !== latestSchemaRef.current) needsResaveRef.current = true;
+        schemaToSave = ours;
+      }
     }
+    lastSaveCodeRef.current = result.ok ? "ok" : result.code;
 
     if (result.ok) {
+      unconfirmedRef.current = [];
       revisionRef.current = result.revision;
       savedSchemaRef.current = schemaToSave;
       setSaveState("saved");
@@ -637,6 +665,7 @@ export function FormBuilder({
       });
       setSaveState("invalid");
     } else {
+      unconfirmedRef.current = [schemaToSave, ...unconfirmedRef.current].slice(0, 5);
       setSaveState("error");
       retryTimerRef.current = setTimeout(() => {
         if (latestSchemaRef.current !== savedSchemaRef.current) {
@@ -760,7 +789,7 @@ export function FormBuilder({
   }
 
   function track(eventType: "question_added" | "form_previewed", questionType?: string) {
-    void trackBuilderEventAction(formId, eventType, questionType).catch(() => undefined);
+    sendBuilderEvent(formId, eventType, questionType);
   }
 
   function handleAdd(kind: AddKind) {
@@ -1010,11 +1039,22 @@ export function FormBuilder({
    * sitting in the autosave debounce (or mid-save) must land first —
    * otherwise "edit, then quickly Publish" publishes without the edit. */
   async function flushPendingSave(): Promise<boolean> {
-    for (let i = 0; i < 100 && isSavingRef.current; i += 1) {
-      await new Promise((r) => setTimeout(r, 100));
-    }
-    if (latestSchemaRef.current !== savedSchemaRef.current) {
+    // Waits out a slow save, and tries again after a failed one, for up
+    // to two save time limits, rather than refusing at once (QA FC17-B02,
+    // B04).
+    const deadline = Date.now() + SAVE_TIMEOUT_MS * 2;
+    while (!staleRef.current && Date.now() < deadline) {
+      if (isSavingRef.current) {
+        await new Promise((r) => setTimeout(r, 100));
+        continue;
+      }
+      if (latestSchemaRef.current === savedSchemaRef.current) return true;
+      if (describeSchemaProblem(latestSchemaRef.current)) return false;
       await performSave(latestSchemaRef.current);
+      if (lastSaveCodeRef.current === "invalid") return false;
+      if (lastSaveCodeRef.current === "unknown") {
+        await new Promise((r) => setTimeout(r, 1000));
+      }
     }
     return !staleRef.current && latestSchemaRef.current === savedSchemaRef.current;
   }
@@ -1184,7 +1224,9 @@ export function FormBuilder({
   }
   const stepCount = numbers.size;
   const ruleCount = schema.logic.length + (schema.rules?.length ?? 0);
-  const currentTitle = schema.meta.title || formTitle;
+  // The form's name, as the name box shows it: a rename from the dashboard
+  // changes that, not the draft's own title (QA FC17-P01).
+  const currentTitle = formName.trim() || schema.meta.title || formTitle;
 
   // Tab title: "• " while edits haven't reached the server (Part 8).
   const dirty =
@@ -1768,7 +1810,10 @@ export function FormBuilder({
                     subtitle={
                       selectedQuestion.type === "welcome_screen"
                         ? "Always shown first"
-                        : `Question ${numbers.get(selectedQuestion.id)} of ${stepCount}`
+                        : selectedQuestion.type === "page_break"
+                          ? // Not numbered (QA FC17-P02): say where it falls.
+                            pageBreakPlace(schema.questions, selectedQuestion.id, numbers)
+                          : `Question ${numbers.get(selectedQuestion.id)} of ${stepCount}`
                     }
                   />
                 )}
@@ -1809,6 +1854,7 @@ export function FormBuilder({
                   >
                     <SettingsPanel
                       workspaceId={workspaceId}
+                      uploadMaxMb={Math.min(entitlements?.upload_mb ?? 100, 100)}
                       formId={formId}
                       layout={schema.meta.layout ?? "conversational"}
                       formAutoAdvance={schema.meta.autoAdvance}

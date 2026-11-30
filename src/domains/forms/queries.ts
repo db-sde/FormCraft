@@ -36,7 +36,9 @@ function toJson(schema: FormSchemaV1): Json {
 
 /** Draft: never published. Live: a published version is serving.
  * Unpublished: it was live, then taken down (versions archived). */
-export type PublishState = "draft" | "live" | "unpublished";
+/** "archived": set by the form pages from the form itself, never by
+ * publishStateFrom (QA FC17-P16). */
+export type PublishState = "draft" | "live" | "unpublished" | "archived";
 
 export function publishStateFrom(versionStatuses: string[]): PublishState {
   if (versionStatuses.includes("published")) return "live";

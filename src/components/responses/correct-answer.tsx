@@ -106,7 +106,8 @@ export function CorrectAnswer({
           setOpen(true);
         }}
       >
-        <PencilLine className="size-3.5" /> Correct
+        {/* Not "Correct": that read like a quiz verdict (QA FC17-P15). */}
+        <PencilLine className="size-3.5" /> Edit answer
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-[480px]">
@@ -156,7 +157,15 @@ export function CorrectAnswer({
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={pending || reason.trim().length < 3}>
+              <Button
+                type="submit"
+                disabled={
+                  pending ||
+                  reason.trim().length < 3 ||
+                  // A correction needs a new answer (QA FC17-B11).
+                  draftToValue(question, draft) === null
+                }
+              >
                 {pending ? "Saving…" : "Save correction"}
               </Button>
             </DialogFooter>

@@ -221,6 +221,10 @@ const START_RETRY_COOLDOWN_MS = 5000;
  * When the creator has turned off saving unfinished responses,
  * nothing is written anywhere (server or this browser) until submit.
  */
+
+/** How long a submit may take before the respondent is asked to try
+ * again (QA FC15-58). */
+const SUBMIT_TIMEOUT_MS = 20_000;
 export function PublicFormRuntime({
   formId,
   formVersionId,
@@ -864,6 +868,9 @@ export function PublicFormRuntime({
           trap: honeypotValue(),
           captchaToken: turnstileRef.current?.token() ?? undefined,
         }),
+        // Never "Submitting…" for ever (QA FC15-58): give up and let them
+        // press Submit again. The same idempotency key makes that safe.
+        signal: AbortSignal.timeout(SUBMIT_TIMEOUT_MS),
       });
 
       if (res.ok) {
@@ -961,10 +968,13 @@ export function PublicFormRuntime({
           body?.error?.message ?? "We couldn't submit your answers. Please try again.",
         errors: body?.error?.errors,
       };
-    } catch {
+    } catch (error) {
       return {
         ok: false,
-        message: "Couldn't reach the server — check your connection and try again.",
+        message:
+          error instanceof DOMException && error.name === "TimeoutError"
+            ? "This is taking longer than usual. Your answers are saved: press Submit again."
+            : "Couldn't reach the server — check your connection and try again.",
       };
     }
   }

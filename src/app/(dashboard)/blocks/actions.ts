@@ -8,6 +8,7 @@ import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
 import { canEdit } from "@/domains/workspaces";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
 import {
+  blockUsage,
   createBlock,
   getBlock,
   getBlockVersion,
@@ -207,6 +208,50 @@ export async function archiveBlockAction(blockId: string): Promise<Result> {
     actorId: ctx.user.id,
     action: "block.archived",
     target: { type: "question_block", id: blockId },
+  });
+  revalidatePath("/blocks");
+  return { ok: true };
+}
+
+/** Deletes an archived block (QA FC17-P13). Refused while a form's draft
+ * still holds a copy of it: that draft couldn't be saved any more. */
+export async function deleteBlockAction(
+  blockId: string,
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  const ctx = await editorOrNull();
+  if (!ctx) return { ok: false, message: "Only editors can delete blocks." };
+  const { data: block } = await ctx.supabase
+    .from("question_blocks")
+    .select("id, name, archived_at")
+    .eq("id", blockId)
+    .eq("workspace_id", ctx.workspace.id)
+    .maybeSingle();
+  if (!block) return { ok: false, message: "Block not found." };
+  if (!block.archived_at) return { ok: false, message: "Archive the block first." };
+  const users = await blockUsage(ctx.supabase, ctx.workspace.id, blockId).catch(
+    () => null,
+  );
+  if (!users) return { ok: false, message: "Couldn't delete the block." };
+  if (users.length > 0) {
+    const titles = users.slice(0, 3).map((u) => `“${u.title}”`);
+    return {
+      ok: false,
+      message: `It's still used in ${titles.join(", ")}${users.length > 3 ? ` and ${users.length - 3} more` : ""}. Detach it there first; the questions stay in the form.`,
+    };
+  }
+  const { data, error } = await ctx.supabase
+    .from("question_blocks")
+    .delete()
+    .eq("id", blockId)
+    .eq("workspace_id", ctx.workspace.id)
+    .select("id");
+  if (error || !data?.length) return { ok: false, message: "Couldn't delete the block." };
+  await recordAudit({
+    workspaceId: ctx.workspace.id,
+    actorId: ctx.user.id,
+    action: "block.deleted",
+    target: { type: "question_block", id: blockId },
+    metadata: { name: block.name },
   });
   revalidatePath("/blocks");
   return { ok: true };

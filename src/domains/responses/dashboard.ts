@@ -1104,10 +1104,10 @@ export async function getConversionInsights(
   return buildInsights({ steps: dropoff.steps, sources: sources ?? [] });
 }
 
-/** "2026-11-29 04:16:27": a database time without its microseconds and
- * offset (the column header says UTC). */
+/** "2026-11-29T04:16:27Z": ISO 8601 in UTC, to the second (QA FC17-27).
+ * Spreadsheets read it as a time; the microseconds are dropped. */
 function exportTime(iso: string | null): string {
   if (!iso) return "";
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? iso : d.toISOString().slice(0, 19).replace("T", " ");
+  return Number.isNaN(d.getTime()) ? iso : `${d.toISOString().slice(0, 19)}Z`;
 }

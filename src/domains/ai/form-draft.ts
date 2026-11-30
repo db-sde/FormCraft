@@ -42,7 +42,13 @@ export const FormDraft = z.object({
     .string()
     .describe("When not possible: why, in one sentence. Otherwise empty."),
   title: z.string(),
-  intro: z.string().describe("One or two friendly sentences for the welcome screen."),
+  // No counts: the intro was written before the questions and could say
+  // "just two questions" for three (QA FC17-B13).
+  intro: z
+    .string()
+    .describe(
+      "One or two friendly sentences for the welcome screen. Don't say how many questions there are.",
+    ),
   questions: z.array(
     z.object({
       type: z.enum(GENERATED_QUESTION_TYPES),

@@ -22,7 +22,7 @@ const loadForm = cache(async (formId: string) => {
   const { supabase, workspace, user } = await getCurrentWorkspace();
   const { data: form } = await supabase
     .from("forms")
-    .select("id, title, slug")
+    .select("id, title, slug, archived_at")
     .eq("id", formId)
     .eq("workspace_id", workspace.id)
     .is("deleted_at", null)
@@ -34,7 +34,10 @@ const loadForm = cache(async (formId: string) => {
     supabase.from("form_versions").select("status").eq("form_id", formId),
   ]);
   return {
-    publishState: publishStateFrom((versions ?? []).map((v) => v.status)),
+    // Archived says so, not "Unpublished" (QA FC17-P16).
+    publishState: form.archived_at
+      ? ("archived" as const)
+      : publishStateFrom((versions ?? []).map((v) => v.status)),
     supabase,
     workspace,
     user,

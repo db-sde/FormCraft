@@ -48,6 +48,18 @@ const LIMIT_ROWS: { label: string; value: (e: Entitlements) => string }[] = [
   },
   { label: "Seats", value: (e) => n(e.members) },
   { label: "File storage", value: (e) => gb(e.storage_mb) },
+  // The rows the Plan tab shows too (QA FC17-P17).
+  {
+    label: "File size, each",
+    value: (e) => (e.upload_mb === null ? "Any size" : `${e.upload_mb} MB`),
+  },
+  {
+    label: "API requests",
+    value: (e) =>
+      e.api_requests_per_minute === null
+        ? "No limit"
+        : `${e.api_requests_per_minute.toLocaleString()}/min (details below)`,
+  },
   {
     label: "Custom domains",
     value: (e) => (e.custom_domains === 0 ? "—" : n(e.custom_domains)),

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { RefreshOnFocus } from "@/components/refresh-on-focus";
 import Link from "next/link";
 import { notOnPlanMessage } from "@/domains/billing/entitlements";
 import { Plus } from "lucide-react";
@@ -34,6 +35,7 @@ export default async function DashboardPage({
   if (archivedView) {
     return (
       <div className="flex flex-col gap-4">
+        <RefreshOnFocus />
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <h1 className="font-heading text-[32px] leading-none font-bold tracking-[-0.03em]">
             Archived forms
@@ -135,6 +137,7 @@ export default async function DashboardPage({
           </Link>
         </div>
       )}
+      <RefreshOnFocus />
       <FormsBrowser
         forms={forms}
         workspaceName={workspace.name}

@@ -97,6 +97,8 @@ export const HANDLER_ROUTES: Record<string, string> = {
   "/api/billing/stripe": "gap-features.spec.ts",
   "/api/billing/razorpay": "gap-features.spec.ts",
   "/api/forms/[id]/seo-asset": "gap-features.spec.ts",
+  "/api/forms/[id]/draft": "autosave-conflict.spec.ts",
+  "/api/forms/[id]/builder-event": "autosave-conflict.spec.ts",
   "/api/v1/forms/[id]/archive": "gap-features.spec.ts",
   "/api/v1/forms/[id]/restore": "gap-features.spec.ts",
   "/fonts/file/[...path]": "smoke.spec.ts",

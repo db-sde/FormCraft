@@ -3,6 +3,72 @@
 Record of choices made where the Phase 1 spec was ambiguous or left an
 implementation detail open. Newest first.
 
+## 2026-11-30 — QA run 17 consolidated (Pro, Business, Starter): builder saves (migrations 91–92)
+
+- **Builder autosave (FC17-B01, B02, B04)**: reproduced locally with a
+  slowed network. Two causes:
+  - Every "Add question" also sent a tracking server action, and Next.js
+    runs a page's actions one at a time, so saves queued behind them
+    ("Still saving…").
+  - A save that reached the server but whose reply was lost was retried
+    with the old revision and refused as someone else's edit ("Edited
+    elsewhere"), after which nothing more was saved.
+  - Now: saves go to `POST /api/forms/[id]/draft` (same checks, row-level
+    security decides who may write), with a 20-second limit and retry.
+    On a stale reply the server sends what's stored; if that's a save
+    this tab sent, the builder carries on from it and sends the newest
+    edits. A real edit from another tab still shows "Edited elsewhere".
+  - Builder events go to `POST /api/forms/[id]/builder-event`. Both
+    routes refuse a foreign or missing Origin.
+  - Publish waits for a slow save (up to two save limits) instead of
+    refusing at once.
+  - FC17-B21 (welcome title still "Untitled form") was seen in the same
+    session as the stuck saves; the builder already renames it, so it's
+    taken as the same cause.
+- **Upload size (FC17-B08, migration 91)**: the server's per-file ceiling
+  is 100 MB, so Business and Enterprise now say 100 MB, not 500. The
+  builder's maximum follows the plan. Files much over 4.5 MB likely fail
+  on Vercel regardless, because uploads pass through a function (body
+  limit); fixing that needs direct uploads to storage, a separate task.
+- **Blocks (FC17-P13, migration 92)**: an archived block can be deleted
+  by an editor once no form uses it (a draft holding a copy couldn't be
+  saved any more). Archived blocks are listed under the library.
+- **Lists changed elsewhere (FC17-B16, B17)**: the dashboard and
+  Responses re-read when the tab comes back into view.
+- **Other fixes**: settings and share pages fit 375 px (P12, B14); the
+  dashboard heading counts what's shown (B03); empty link says "Enter a
+  link" (B07); AI summary card and booking list update at once (B10,
+  P10); a correction needs a new answer, and the button says "Edit
+  answer" (B11, P15); AI intros don't count questions (B13); a
+  new logic rule starts on a question without one (B18); submit gives up
+  after 20 seconds with a retry message (FC15-58); tab title follows the
+  form's name (P01) and the not-found page (FC17-20); CSV times are ISO
+  8601 with Z (FC17-27); hook URLs get `invalid_url` (FC16-A02); the
+  `archived` 400 and the invalid-key 401 carry rate-limit headers
+  (FC15-04); page breaks are described by position and left out of
+  translations (P02, P04); digest saves say what was saved (P08); one
+  connection message at a time (P09); archived forms say "Archived"
+  (P16); /pricing lists file size and API rows (P17); template counts
+  match the builder (B20); random-group errors in words (R01); the
+  workflow gate is shown once (R02); "Welcome back" shows on every
+  resumed response (B05; a Start over choice is not added).
+- **Next.js 16.4.6**: 16.4.3 was covered by seven moderate advisories, and
+  its build refused to run.
+- **By design, recorded**: new questions Required (FC17-08); auth
+  cookies readable by the browser client (FC17-19); a URL without a
+  scheme is stored as https:// (P05); booking preview shows a placeholder
+  (P11); the badge shows by default and the toggle removes it (P14);
+  phone numbers aren't apostrophe-prefixed in CSV (P07, from FC5-12),
+  and XLSX stores text cells (P18); the publish toast only says "Link
+  copied" after a real copy (FC17-25); forms can be framed (FC17-33);
+  `X-RateLimit-Limit` is the burst bucket, `Rate` the refill (FC17-A01);
+  CAPTCHA is set up on production, so its switch works (B06); a domain
+  can be added before hosting is connected (B09); "Move to folder"
+  shows on archived cards when the workspace has folders (B12); Page
+  break is listed but disabled outside Classic (B19); a new question
+  goes right after the selected item, so with the welcome screen
+  selected (as the builder opens) it becomes question 1 (B15).
+
 ## 2026-11-29 — QA run 17 (Starter): archive and publish, versions, plan matrix (migration 90)
 
 - **Archived forms (FC17-01, migration 90)**:

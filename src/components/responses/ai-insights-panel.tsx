@@ -28,7 +28,7 @@ export function AiInsightsPanel({
   formId,
   enabled,
   canRun,
-  summary,
+  summary: initialSummary,
   totals,
   leadCriteria,
 }: {
@@ -43,6 +43,14 @@ export function AiInsightsPanel({
 }) {
   const [pending, start] = useTransition();
   const [criteria, setCriteria] = useState(leadCriteria);
+  // The newest of the page's summary and the one an action just returned.
+  const [fresh, setFresh] = useState<StoredSummary | null>(null);
+  const summary =
+    fresh &&
+    (!initialSummary ||
+      new Date(fresh.generatedAt) >= new Date(initialSummary.generatedAt))
+      ? fresh
+      : initialSummary;
 
   // Until the server has an AI key, a friendly note stands in for it.
   if (!enabled) return <NotSetUpYet feature="AI insights" plural />;
@@ -83,8 +91,10 @@ export function AiInsightsPanel({
               onClick={() =>
                 start(async () => {
                   const result = await summarizeResponsesAction(formId);
-                  if (result.ok) toast.success("Summary updated.");
-                  else toast.error(result.message);
+                  if (result.ok) {
+                    if (result.summary) setFresh(result.summary);
+                    toast.success("Summary updated.");
+                  } else toast.error(result.message);
                 })
               }
             >

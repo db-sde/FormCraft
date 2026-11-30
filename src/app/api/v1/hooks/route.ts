@@ -23,6 +23,17 @@ const Body = z.object({
 export async function POST(request: NextRequest) {
   return withApiKey(request, "hooks:write", async (caller, admin) => {
     const parsed = Body.safeParse(await request.json().catch(() => null));
+    // Only the url wrong: say so by name (QA FC16-A02).
+    if (
+      !parsed.success &&
+      parsed.error.issues.every((issue) => issue.path[0] === "url")
+    ) {
+      return apiError(
+        "invalid_url",
+        "url must be a full https:// address, like https://hooks.example.com/formcraft.",
+        400,
+      );
+    }
     if (!parsed.success)
       return apiError(
         "invalid_body",

@@ -44,7 +44,7 @@ export function UpgradeRequest({
         </label>
         <select
           id="upgrade-plan"
-          className="border-input bg-field h-9 rounded-sm border-[1.5px] px-2 text-sm"
+          className="border-input bg-field h-9 max-w-full min-w-0 rounded-sm border-[1.5px] px-2 text-sm"
           value={planId}
           onChange={(e) => setPlanId(e.target.value)}
         >

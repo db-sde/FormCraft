@@ -281,6 +281,10 @@ export function FormRuntime({
   const advanceWhenSavedRef = useRef(false);
   const [answers, setAnswers] = useState<AnswerMap>(opening.answers);
   const [history, setHistory] = useState<string[]>(opening.history);
+  // "Welcome back" shows on the question a resumed response reopens at,
+  // until they move. Not only when no history was stored: someone who'd
+  // answered a few never saw it (QA FC17-B05).
+  const [resumedAt] = useState(opening.history.length);
   // "Ask once" questions filled in from what the visitor said before.
   const [autoFilled, setAutoFilled] = useState<ReadonlySet<string>>(
     () => new Set(opening.filled),
@@ -902,7 +906,7 @@ export function FormRuntime({
           banner={
             notice && history.length === 0 ? (
               <NoticeBanner>{notice}</NoticeBanner>
-            ) : welcomeBack && history.length === 0 ? (
+            ) : welcomeBack && history.length === resumedAt ? (
               <WelcomeBackBanner text={t.welcomeBack} />
             ) : undefined
           }

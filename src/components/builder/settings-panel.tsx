@@ -84,7 +84,10 @@ export function SettingsPanel({
   layout = "conversational",
   formAutoAdvance,
   allQuestions = [],
+  uploadMaxMb = 100,
 }: {
+  /** The largest file the workspace's plan takes, in MB (QA FC17-B08). */
+  uploadMaxMb?: number;
   /** Every question, for settings that point at others (booking). */
   allQuestions?: { id: string; label: string; type: string }[];
   /** The form's layout (F-01): page breaks only matter in "classic". */
@@ -950,12 +953,12 @@ export function SettingsPanel({
               };
             })}
           />
-          <PanelField label="Max size" hint="In MB, up to 100.">
+          <PanelField label="Max size" hint={`In MB, up to ${uploadMaxMb} on your plan.`}>
             <Input
               className={cn(PANEL_INPUT, bad)}
               type="number"
               min={1}
-              max={100}
+              max={uploadMaxMb}
               value={question.settings.maxSizeMb}
               onChange={(e) =>
                 onChange({

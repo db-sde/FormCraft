@@ -375,6 +375,14 @@ export function describeSchemaProblem(raw: unknown): SchemaProblem | null {
 function explainIssue(path: PropertyKey[], message: string): string {
   // Cross-field refinements (min <= max) carry their own readable message.
   if (path[path.length - 1] === "settings") return message;
+  // Not the validator's "expected array to have >=2 items" (QA FC17-R01).
+  if (path[0] === "pools") {
+    const field = path[path.length - 1];
+    if (field === "questionIds")
+      return "a random group needs at least 2 questions (and at most 50)";
+    if (field === "pick") return "choose how many of its questions each person is asked";
+    return "check this random group's settings";
+  }
   const field = [...path].reverse().find((p) => typeof p === "string");
   return (typeof field === "string" && FIELD_PROBLEMS[field]) || message;
 }
@@ -404,6 +412,9 @@ function locate(
       where: title ? `Ending “${title}”` : `Ending ${index + 1}`,
       endingId: ending?.id,
     };
+  }
+  if (section === "pools" && typeof index === "number") {
+    return { where: `Random group ${index + 1}` };
   }
   if (section === "theme") return { where: "Theme" };
   if (section === "logic") return { where: "Logic" };

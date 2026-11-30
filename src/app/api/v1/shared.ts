@@ -101,6 +101,8 @@ export async function withApiKey(
     const refused = apiError("unauthorized", "A valid API key is required.", 401);
     refused.headers.set("X-RateLimit-Limit", String(BAD_KEY_LIMIT));
     refused.headers.set("X-RateLimit-Rate", `${BAD_KEY_LIMIT}/minute (invalid keys)`);
+    // The wrong-key count is per address over a rolling minute.
+    refused.headers.set("X-RateLimit-Reset", "60");
     return refused;
   }
   // Suspended by FormCraft (Super Admin): the API is closed to it too.

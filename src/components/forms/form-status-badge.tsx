@@ -27,6 +27,13 @@ export function FormStatusBadge({
       </StatusChip>
     );
   }
+  if (state === "archived") {
+    return (
+      <StatusChip tone="pending" className={className}>
+        Archived
+      </StatusChip>
+    );
+  }
   if (state === "unpublished") {
     return (
       <StatusChip tone="pending" className={className}>

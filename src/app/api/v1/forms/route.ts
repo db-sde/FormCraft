@@ -10,10 +10,12 @@ import { apiError, withApiKey } from "../shared";
  */
 export async function GET(request: NextRequest) {
   const archived = request.nextUrl.searchParams.get("archived") ?? "false";
-  if (!["true", "false", "all"].includes(archived)) {
-    return apiError("invalid_request", "archived must be true, false or all.", 400);
-  }
   return withApiKey(request, "forms:read", async (caller, admin) => {
+    // Checked after the key, so the reply carries the rate-limit headers
+    // like any other (QA FC15-04).
+    if (!["true", "false", "all"].includes(archived)) {
+      return apiError("invalid_request", "archived must be true, false or all.", 400);
+    }
     const listed: { id: string; title: string; archived: boolean }[] = [];
     if (archived !== "true") {
       const { data, error } = await admin

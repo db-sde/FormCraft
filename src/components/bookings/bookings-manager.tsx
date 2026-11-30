@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { EmailTemplateButton } from "@/components/integrations/email-template-editor";
 import { useState, useTransition } from "react";
 import { CalendarCheck, Plus } from "lucide-react";
@@ -67,6 +68,7 @@ function TypeEditor({
   people: Person[];
   onDone: () => void;
 }) {
+  const router = useRouter();
   const [v, setV] = useState(initial);
   const [blockedDraft, setBlockedDraft] = useState("");
   const [pending, start] = useTransition();
@@ -114,6 +116,9 @@ function TypeEditor({
           if (result.ok) {
             toast.success("Saved.");
             onDone();
+            // The list re-reads even if the action's own refresh was missed
+            // (QA FC17-P10).
+            router.refresh();
           } else toast.error(result.message);
         });
       }}

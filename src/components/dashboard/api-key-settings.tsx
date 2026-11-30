@@ -134,8 +134,8 @@ export function ApiKeySettings({
               </Button>
             </div>
             <span>
-              Base URL: <code className="font-mono">{appUrl}/api/v1</code> · send it as{" "}
-              <code className="font-mono">Authorization: Bearer …</code>
+              Base URL: <code className="font-mono break-all">{appUrl}/api/v1</code> ·
+              send it as <code className="font-mono">Authorization: Bearer …</code>
             </span>
           </div>
         )}
@@ -146,7 +146,7 @@ export function ApiKeySettings({
             {keys.map((k) => (
               <li
                 key={k.id}
-                className="bg-background flex items-center gap-3 rounded-sm px-3 py-2 text-sm"
+                className="bg-background flex flex-wrap items-center gap-x-3 gap-y-1 rounded-sm px-3 py-2 text-sm"
               >
                 <b className="min-w-0 flex-1 truncate">{k.name}</b>
                 <code className="text-muted-foreground font-mono text-[12.5px]">
