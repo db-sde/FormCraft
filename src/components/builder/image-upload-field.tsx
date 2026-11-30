@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ImagePlus, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { themeAssetUploadAction } from "@/app/(form)/forms/[id]/asset-actions";
 
 const EXTENSIONS: Record<string, string> = {
   "image/png": "png",
@@ -68,24 +69,25 @@ export function ImageUploadField({
 
     setUploading(true);
     try {
-      const supabase = createClient();
-      // A random, plain-ASCII name: storage refuses keys with characters
-      // like the "·" in a picture option's label ("A · Blue"), which made
-      // every option-image upload fail (QA FC4-05).
-      const path = `${workspaceId}/${formId}/${crypto.randomUUID()}.${EXTENSIONS[file.type]}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from("theme-assets")
-        .upload(path, file, { contentType: file.type });
+      // The server makes a one-time upload address (with this user's
+      // rights); the file goes straight to storage with it.
+      const target = await themeAssetUploadAction(workspaceId, formId, file.type).catch(
+        () => null,
+      );
+      if (!target?.ok) {
+        setError(target?.message ?? "The upload failed. Try again.");
+        return;
+      }
+      const { error: uploadError } = await createClient()
+        .storage.from("theme-assets")
+        .uploadToSignedUrl(target.path, target.token, file, { contentType: file.type });
 
       if (uploadError) {
         console.error("Image upload failed", uploadError.message);
         setError("The upload failed. Try again.");
         return;
       }
-
-      const { data } = supabase.storage.from("theme-assets").getPublicUrl(path);
-      onChange(data.publicUrl);
+      onChange(target.publicUrl);
     } finally {
       setUploading(false);
     }

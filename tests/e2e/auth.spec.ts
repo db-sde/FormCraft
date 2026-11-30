@@ -55,3 +55,31 @@ test.describe("auth", () => {
     }
   });
 });
+
+test("the session cookie is out of reach of page scripts (QA FC17-19)", async ({
+  page,
+}) => {
+  const user = await createConfirmedUser("e2e-httponly");
+  try {
+    await loginViaUI(page, user.email, user.password);
+    const session = (await page.context().cookies()).filter((c) =>
+      c.name.startsWith("sb-"),
+    );
+    expect(session.length).toBeGreaterThan(0);
+    expect(session.every((c) => c.httpOnly && c.sameSite === "Lax")).toBe(true);
+    expect(await page.evaluate(() => document.cookie)).not.toContain("sb-");
+    // And the app still works signed in: a page that reads the session on
+    // the server loads.
+    await page.goto("/settings");
+    await expect(
+      page.getByRole("heading", { name: "Two-factor authentication" }),
+    ).toBeVisible();
+    // Starting two-factor set-up now runs on the server.
+    await page.getByRole("button", { name: "Set up" }).click();
+    await expect(
+      page.getByRole("img", { name: "QR code for your authenticator app" }),
+    ).toBeVisible();
+  } finally {
+    await deleteUser(user.userId);
+  }
+});

@@ -63,14 +63,18 @@ describe("neutralizeFormulaInjection", () => {
       "5",
       "-5",
       "-5.25",
-      "+14155550123",
-      "+1 (415) 555-0123",
       "415 555 2671",
       "a=b",
       "2026-09-30",
       " leading",
     ]) {
       expect(neutralizeFormulaInjection(value), value).toBe(value);
+    }
+  });
+
+  it("prefixes phone numbers that start with + like any other cell (QA run 18)", () => {
+    for (const value of ["+14155550123", "+1 (415) 555-0123"]) {
+      expect(neutralizeFormulaInjection(value), value).toBe(`'${value}`);
     }
   });
 });

@@ -210,6 +210,41 @@ export async function resetPasswordAction(
   redirect("/dashboard");
 }
 
+/** Whether the reset link's sign-in landed (it's exchanged on the server
+ * by /auth/confirm). The page asks the server, since the session cookie
+ * isn't readable by page scripts (QA FC17-19). */
+export async function recoverySessionAction(): Promise<boolean> {
+  const supabase = await createServerSupabaseClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  return Boolean(user);
+}
+
+/** The reset page's new password, set on the server. */
+export async function setNewPasswordAction(
+  values: ResetPasswordInput,
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  const parsed = ResetPasswordInput.safeParse(values);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      message: parsed.error.issues[0]?.message ?? "Check the password.",
+    };
+  }
+  const supabase = await createServerSupabaseClient();
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  if (!error) return { ok: true };
+  const mapped = mapAuthError(error.message);
+  return {
+    ok: false,
+    message:
+      mapped.code === "weak_password"
+        ? mapped.message
+        : "We couldn't save your password. Nothing changed. Please try again.",
+  };
+}
+
 /**
  * "Log in with SSO" (P3.12): the work email's domain picks the identity
  * provider registered with Supabase Auth, which sends the browser there.

@@ -3,6 +3,54 @@
 Record of choices made where the Phase 1 spec was ambiguous or left an
 implementation detail open. Newest first.
 
+## 2026-11-30 — QA run 18 re-check: saves, blocks, exports, HttpOnly session (migration 93)
+
+- **"Edited elsewhere" on Pro (FC17-B01)**: a single tab could still hold
+  an older revision, most likely a builder page restored by Back with the
+  draft it had then. Now:
+  - On opening, the builder reads the stored draft
+    (`GET /api/forms/[id]/draft`) and takes it if it's newer and nothing
+    has been edited yet.
+  - A stale reply whose stored content is what this tab last saved isn't
+    a conflict: the save goes again on the stored revision.
+  - On a real conflict, the tab's edits (and any made after) are kept in
+    the browser and offered back after the reload ("Restore your unsaved
+    changes?"), so nothing is lost.
+  - The pill says "Saving…" as soon as there's an edit, not "Saved"
+    (FC18-04); Publish waits for a rename in progress (FC18-03).
+- **Block delete (FC17-P13, migration 93)**: signed-in users had no
+  DELETE privilege on `question_blocks`, so the row policy from migration
+  92 never got a chance. Granted; the policy still limits it.
+  The direct-uploads branch also used number 93; it becomes 94 when it's
+  merged.
+- **Save as block (FC18-01)**: only ticked questions are saved, as
+  before; the dialog now shows "n of m ticked" and offers Select all.
+- **Exports (FC17-P07, P18)**: one rule everywhere. Any text starting
+  with = + - @ (tab, return) that isn't a plain number is prefixed in CSV
+  and Google Sheets, phone numbers included (this reverses FC5-12's phone
+  exemption), and gets Excel's quote-prefix style in .xlsx.
+- **Session cookie HttpOnly (FC17-19)**: nothing in the browser acts as
+  the user any more. Password reset and two-factor set-up run as server
+  actions, and builder images upload to a signed URL the server makes
+  with the user's own rights. The browser client is signed out.
+- **Other fixes**: not-found tab title comes from the page's metadata
+  (FC17-20); new and starter logic rules start on a question without a
+  rule, or the next option (FC17-B18); the max file size is capped as
+  it's typed (FC17-B08); archived forms' pages offer no Publish and say
+  so (FC18-02); the response-limit Save is off when nothing changed, and
+  no "0 left" (FC18-05); disabled random-group and correction buttons say
+  why (FC18-07, 08); "Welcome back" offers Start over (FC17-B05).
+- **Left as they are**: booking preview shows a placeholder, slots on the
+  live form (FC17-P11); "Move to folder" shows when the workspace has
+  folders (FC17-B12, confirmed none existed); 404 and 405 replies for
+  endpoints that don't exist carry no rate-limit headers, since nothing
+  is counted for them, and a wrong key's 401 has no Remaining (FC15-04);
+  FC18-09 (block page error once, while slow) didn't reproduce.
+- **Waiting on the product owner**: whether new questions start optional
+  (FC17-08), whether paid plans hide the badge by default (FC17-P14), and
+  where "Add question" puts a question when the welcome screen is
+  selected (FC18-06, B15).
+
 ## 2026-11-30 — QA run 17 consolidated (Pro, Business, Starter): builder saves (migrations 91–92)
 
 - **Builder autosave (FC17-B01, B02, B04)**: reproduced locally with a

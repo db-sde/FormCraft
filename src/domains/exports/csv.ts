@@ -15,13 +15,15 @@ const FORMULA_TRIGGER_CHARS = new Set(["=", "+", "-", "@", "\t", "\r"]);
 /** A plain number ("5", "-5.25"): a spreadsheet reads it as that number
  * and nothing else, so it's left alone and stays numeric. */
 const PLAIN_NUMBER = /^-?\d+(\.\d+)?$/;
-/** A phone number ("+14155550123", "+1 (415) 555-0123"): digits, spaces,
- * brackets, dots and dashes after an optional "+", with at least 7
- * digits. Left as it is so phone columns aren't apostrophe-prefixed (QA
- * FC5-12). A short signed value such as "+1" isn't one (QA FC15-65). */
-const PHONE = /^\+?[\d\s().-]+$/;
-const looksLikePhone = (value: string) =>
-  PHONE.test(value) && (value.match(/\d/g)?.length ?? 0) >= 7;
+/** Whether a spreadsheet could read this text as a formula: it starts
+ * with = + - @ (or a tab or return) and isn't a plain number. Phone
+ * numbers count too (QA run 18, FC17-P07): one rule for every cell, in
+ * CSV, Excel and Google Sheets alike. */
+export function looksLikeFormula(value: string): boolean {
+  return (
+    value.length > 0 && FORMULA_TRIGGER_CHARS.has(value[0]) && !PLAIN_NUMBER.test(value)
+  );
+}
 
 /**
  * Guards against CSV/spreadsheet formula injection: a cell whose content
@@ -31,10 +33,7 @@ const looksLikePhone = (value: string) =>
  * the Google Sheets sync — respondents control this text.
  */
 export function neutralizeFormulaInjection(value: string): string {
-  if (value.length === 0) return value;
-  if (!FORMULA_TRIGGER_CHARS.has(value[0])) return value;
-  if (PLAIN_NUMBER.test(value) || looksLikePhone(value)) return value;
-  return `'${value}`;
+  return looksLikeFormula(value) ? `'${value}` : value;
 }
 
 function escapeCsvCell(rawValue: unknown): string {

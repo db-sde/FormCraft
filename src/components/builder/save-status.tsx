@@ -132,7 +132,8 @@ export function SaveStatus({
           </TooltipTrigger>
           <TooltipContent className="max-w-[250px]">
             Someone (maybe you, in another tab) changed this form. Reload to get the
-            latest version. Edits here are paused.
+            latest version. Edits made here are kept in this browser and offered back
+            after the reload.
           </TooltipContent>
         </Tooltip>
       );

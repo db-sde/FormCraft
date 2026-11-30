@@ -346,7 +346,24 @@ export function SaveBlockDialog({
             />
           </div>
           <fieldset className="flex flex-col gap-1.5">
-            <legend className="mb-1 text-sm font-semibold">Questions in the block</legend>
+            <legend className="mb-1 flex w-full items-center justify-between gap-2 text-sm font-semibold">
+              {/* Only the ticked ones are saved; say how many (QA FC18-01). */}
+              <span>
+                Questions in the block{" "}
+                <span className="text-muted-foreground font-normal">
+                  ({picked.size} of {candidates.length} ticked)
+                </span>
+              </span>
+              {picked.size < candidates.length && (
+                <button
+                  type="button"
+                  className="fc-focus text-xs font-semibold underline underline-offset-2"
+                  onClick={() => setPicked(new Set(candidates.map((q) => q.id)))}
+                >
+                  Select all
+                </button>
+              )}
+            </legend>
             <div className="max-h-56 overflow-y-auto">
               {candidates.map((q) => (
                 <label key={q.id} className="flex items-center gap-2 py-1 text-sm">
@@ -383,7 +400,7 @@ export function SaveBlockDialog({
             Cancel
           </Button>
           <Button
-            disabled={saving || !name.trim()}
+            disabled={saving || !name.trim() || picked.size === 0}
             onClick={save}
             data-loading={saving || undefined}
           >

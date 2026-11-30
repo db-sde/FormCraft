@@ -40,11 +40,11 @@ import {
   SlidersHorizontal,
   LayoutTemplate,
 } from "lucide-react";
-import type {
+import {
   FormSchemaV1,
-  QuestionV1,
-  EndingV1,
-  ThemeV1,
+  type QuestionV1,
+  type EndingV1,
+  type ThemeV1,
 } from "@/domains/forms/schema/v1";
 import type { QuestionType } from "@/domains/forms/schema/question-types";
 import { sameFormSchema } from "@/domains/forms/schema/validate";
@@ -74,7 +74,15 @@ import {
 import { toast } from "@/lib/toast";
 import { notSetUpMessage } from "@/lib/not-set-up";
 import { type PublishResult } from "@/app/(form)/forms/[id]/actions";
-import { SAVE_TIMEOUT_MS, saveDraftRequest, sendBuilderEvent } from "./draft-requests";
+import {
+  SAVE_TIMEOUT_MS,
+  dropStash,
+  readDraftRequest,
+  saveDraftRequest,
+  sendBuilderEvent,
+  stashUnsaved,
+  takeStash,
+} from "./draft-requests";
 import { QuestionList } from "./question-list";
 import {
   QUESTION_TYPE_META,
@@ -329,10 +337,14 @@ export function FormBuilder({
   // Every edit goes through here, so carried-forward options always
   // match the question they come from (domains/forms/options.ts).
   const setSchema = useCallback(
-    (update: FormSchemaV1 | ((current: FormSchemaV1) => FormSchemaV1)) =>
+    (update: FormSchemaV1 | ((current: FormSchemaV1) => FormSchemaV1)) => {
       setRawSchema((current) =>
         syncCarriedOptions(typeof update === "function" ? update(current) : update),
-      ),
+      );
+      // Not "Saved" while an edit waits to be sent (QA FC18-04): Publish
+      // pressed then looked safe when it wasn't.
+      setSaveState((state) => (state === "saved" || state === "idle" ? "saving" : state));
+    },
     [],
   );
   // Undo and redo for every kind of edit (QA FC4-22), recorded as the
@@ -443,6 +455,7 @@ export function FormBuilder({
   const [liveSlug, setLiveSlug] = useState(slug);
   const nameLinkedRef = useRef(formTitle.trim() === UNNAMED_FORM);
   const renameTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const renameInFlightRef = useRef<Promise<unknown>>(Promise.resolve());
   const clearFocusLabel = useCallback(() => setFocusLabelId(null), []);
   const router = useRouter();
   const announcedLeadCaptureRef = useRef(false);
@@ -575,10 +588,55 @@ export function FormBuilder({
     };
   }, []);
 
+  // On opening: a page restored by Back can hold an older draft than the
+  // server has, and its first save would then be refused as "edited
+  // elsewhere" (QA FC17-B01). Take the stored one if nothing's been
+  // edited here yet. Then offer back edits a stale tab couldn't save.
+  useEffect(() => {
+    let cancelled = false;
+    const opened = latestSchemaRef.current;
+    void readDraftRequest(formId, draftVersionId).then((stored) => {
+      if (cancelled || !stored || stored.revision <= revisionRef.current) return;
+      if (latestSchemaRef.current !== opened || isSavingRef.current) return;
+      const parsed = FormSchemaV1.safeParse(stored.schema);
+      if (!parsed.success) return;
+      revisionRef.current = stored.revision;
+      savedSchemaRef.current = parsed.data;
+      setRawSchema(parsed.data);
+    });
+    const stash = takeStash(formId);
+    if (stash && !sameFormSchema(stash.schema, opened)) {
+      const parsed = FormSchemaV1.safeParse(stash.schema);
+      if (parsed.success) {
+        toast("Restore your unsaved changes?", {
+          description:
+            "This form changed somewhere else before your last edits here could be saved.",
+          duration: Infinity,
+          action: {
+            label: "Restore",
+            onClick: () => {
+              dropStash(formId);
+              setSchema(parsed.data);
+            },
+          },
+          cancel: { label: "Discard", onClick: () => dropStash(formId) },
+        });
+      } else dropStash(formId);
+    } else if (stash) dropStash(formId);
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   latestSchemaRef.current = schema;
 
   async function performSave(schemaToSave: FormSchemaV1) {
-    if (staleRef.current) return;
+    if (staleRef.current) {
+      // Edits made after the conflict are kept too, for after the reload.
+      stashUnsaved(formId, schemaToSave);
+      return;
+    }
     if (isSavingRef.current) {
       needsResaveRef.current = true;
       return;
@@ -633,6 +691,14 @@ export function FormBuilder({
         // What landed may be an older copy than this one: send the newest.
         if (ours !== latestSchemaRef.current) needsResaveRef.current = true;
         schemaToSave = ours;
+      } else if (sameFormSchema(savedSchemaRef.current, stored.schema)) {
+        // The content is what this tab last saved: only the revision moved
+        // (a save this page sent as it was left, say). Nobody's edit is in
+        // the way, so send ours again on the stored revision.
+        revisionRef.current = stored.revision;
+        isSavingRef.current = false;
+        void performSave(latestSchemaRef.current);
+        return;
       }
     }
     lastSaveCodeRef.current = result.ok ? "ok" : result.code;
@@ -656,6 +722,9 @@ export function FormBuilder({
       );
     } else if (result.code === "stale") {
       staleRef.current = true;
+      // Kept in this browser and offered back after the reload, so the
+      // edit isn't lost (QA FC17-B01).
+      stashUnsaved(formId, latestSchemaRef.current);
       setSaveState("stale");
     } else if (result.code === "invalid") {
       // The client check passed but the server disagreed — retrying the
@@ -687,7 +756,11 @@ export function FormBuilder({
   });
 
   useEffect(() => {
-    if (schema === savedSchemaRef.current || staleRef.current) return;
+    if (schema === savedSchemaRef.current) return;
+    if (staleRef.current) {
+      stashUnsaved(formId, schema);
+      return;
+    }
     const timer = setTimeout(() => void performSave(schema), AUTOSAVE_DEBOUNCE_MS);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1061,6 +1134,7 @@ export function FormBuilder({
 
   async function handlePublish() {
     setPublishing(true);
+    await renameInFlightRef.current;
     if (!(await flushPendingSave())) {
       setPublishing(false);
       toast.error("Couldn't publish.", {
@@ -1279,7 +1353,11 @@ export function FormBuilder({
               title={formName}
               onRename={async (title) => {
                 if (renameTimerRef.current) clearTimeout(renameTimerRef.current);
-                const result = await onRename(formId, title);
+                // Publish waits for this, so a form isn't published under its
+                // old name while a slow rename is on its way (QA FC18-03).
+                const pending = onRename(formId, title);
+                renameInFlightRef.current = pending.catch(() => undefined);
+                const result = await pending;
                 if (result.ok) {
                   if (result.slug) setLiveSlug(result.slug);
                   const welcome = schema.questions.find(

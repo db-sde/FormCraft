@@ -18,7 +18,7 @@ import {
   Workflow,
 } from "lucide-react";
 import { nanoid } from "nanoid";
-import type { ActionV1, RuleV1 } from "@/domains/forms/schema/logic-model";
+import type { ActionV1, Condition, RuleV1 } from "@/domains/forms/schema/logic-model";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import { analyzeLogic } from "@/domains/forms/schema/analyze";
 import { allRules } from "@/domains/forms/references";
@@ -41,6 +41,7 @@ import { PoolsPanel } from "./logic/pools-panel";
 import { DescribeRule, type ProposeRule } from "./logic/describe-rule";
 import { CopilotReview, type ReviewForm } from "./logic/copilot-review";
 import {
+  answerChoices,
   defaultCompare,
   describeAction,
   describeCondition,
@@ -117,18 +118,53 @@ export function LogicEditor({
     ({ question: q }) => !NON_ANSWERABLE_TYPES.has(q.type),
   );
 
+  // Questions a rule already reacts to: a new rule starts elsewhere, so it
+  // isn't a copy of one already there, which would never run (QA FC17-B18).
+  const ruled = new Set(
+    rules.flatMap((r) => (r.on.event === "question_answered" ? [r.on.questionId] : [])),
+  );
+
+  /** The first condition on this question no rule checks yet: the next
+   * option when the first is taken. */
+  function freshCompare(questionId: string): Condition {
+    const base = defaultCompare({ type: "answer", questionId }, schema);
+    const used = new Set(
+      rules
+        .filter(
+          (r) => r.on.event === "question_answered" && r.on.questionId === questionId,
+        )
+        .map((r) => JSON.stringify(r.when)),
+    );
+    if (!used.has(JSON.stringify(base)) || base.type !== "compare") return base;
+    const asList = base.right?.type === "literal" && Array.isArray(base.right.value);
+    for (const choice of answerChoices(
+      schema.questions.find((q) => q.id === questionId),
+    ) ?? []) {
+      const next: Condition = {
+        ...base,
+        right: { type: "literal", value: asList ? [choice.id] : choice.id },
+      };
+      if (!used.has(JSON.stringify(next))) return next;
+    }
+    return base;
+  }
+
   /** A ready-made rule for a common goal, filled in with this form's own
    * questions so there's a working sentence to adjust, not a blank. */
   function addStarter(kind: StarterId) {
     // Best to react to a choice question: its answers are a short list.
+    // One without a rule yet first.
+    const isChoice = (q: { type: string }) =>
+      ["single_select", "dropdown", "yes_no", "multi_select"].includes(q.type);
     const source =
-      answerable.find(({ question: q }) =>
-        ["single_select", "dropdown", "yes_no", "multi_select"].includes(q.type),
-      )?.question ?? answerable[0]?.question;
+      answerable.find(({ question: q }) => isChoice(q) && !ruled.has(q.id))?.question ??
+      answerable.find(({ question: q }) => !ruled.has(q.id))?.question ??
+      answerable.find(({ question: q }) => isChoice(q))?.question ??
+      answerable[0]?.question;
     if (!source) return;
     const id = `rule_${nanoid(8)}`;
     const on = { event: "question_answered", questionId: source.id } as const;
-    const when = defaultCompare({ type: "answer", questionId: source.id }, schema);
+    const when = freshCompare(source.id);
     const ordered = numberedQuestions(schema).map(({ question }) => question);
     const later = ordered.slice(ordered.findIndex((q) => q.id === source.id) + 1);
     const otherEnding = schema.endings.find((e) => !e.isDefault) ?? schema.endings[0];
@@ -266,18 +302,14 @@ export function LogicEditor({
   }
 
   function addRule() {
-    // Starts on the first question with no rule yet, so a second rule
-    // isn't a copy of the first (which would never run: QA FC17-B18).
-    const ruled = new Set(
-      rules.flatMap((r) => (r.on.event === "question_answered" ? [r.on.questionId] : [])),
-    );
+    // Starts on the first question with no rule yet (see `ruled`).
     const first = (answerable.find((a) => !ruled.has(a.question.id)) ?? answerable[0])
       ?.question;
     const rule: RuleV1 = first
       ? {
           id: `rule_${nanoid(8)}`,
           on: { event: "question_answered", questionId: first.id },
-          when: defaultCompare({ type: "answer", questionId: first.id }, schema),
+          when: freshCompare(first.id),
           then: [{ type: "jump_to_ending", endingId: schema.endings[0].id }],
         }
       : {

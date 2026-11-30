@@ -39,7 +39,10 @@ export async function generateMetadata({
   // Viewers can't edit; their place is the form's responses.
   if (!canEdit(workspace.role)) redirect(`/forms/${id}/responses`);
   const draft = await loadDraft(id);
-  return { title: draft ? `${draft.formTitle} · Build` : "Build" };
+  // No such form: the tab says so, as the page does (QA FC17-20). Next
+  // applies this title after an in-app navigation, over the not-found
+  // page's own.
+  return { title: draft ? `${draft.formTitle} · Build` : "Page not found" };
 }
 
 export default async function FormBuilderPage({

@@ -112,7 +112,13 @@ export default async function FormSettingsPage({
         active="settings"
         state={publishState}
         hasChanges={hasUnpublishedChanges}
-        actions={<FormPageActions formId={formId} isLive={isLive} />}
+        actions={
+          <FormPageActions
+            formId={formId}
+            isLive={isLive}
+            archived={publishState === "archived"}
+          />
+        }
       />
       <FormSettingsPanel
         formId={formId}

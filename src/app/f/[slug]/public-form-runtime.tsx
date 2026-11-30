@@ -1111,6 +1111,15 @@ export function PublicFormRuntime({
               initialQuestionId={resumed?.lastQuestionId}
               initialHistory={resumed?.history}
               welcomeBack={!!resumed && !!resumed.lastQuestionId}
+              // Not for a resume link: that reopens the same answers anyway.
+              onStartOver={
+                resume
+                  ? undefined
+                  : () => {
+                      store.clear(formId);
+                      window.location.reload();
+                    }
+              }
               hidden={shownHidden}
               seed={resumed?.seed ?? freshSeed}
               brandingRemovable={brandingRemovable}

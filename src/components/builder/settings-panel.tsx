@@ -963,7 +963,12 @@ export function SettingsPanel({
               onChange={(e) =>
                 onChange({
                   ...question,
-                  settings: { ...question.settings, maxSizeMb: Number(e.target.value) },
+                  // Never past the plan's limit, so the preview can't promise
+                  // more than an upload can be (QA FC17-B08, run 18).
+                  settings: {
+                    ...question.settings,
+                    maxSizeMb: Math.min(Number(e.target.value), uploadMaxMb),
+                  },
                 })
               }
             />

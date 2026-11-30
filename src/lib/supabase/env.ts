@@ -36,10 +36,9 @@ export const supabaseEnv = {
 export const sessionCookieOptions = {
   sameSite: "lax" as const,
   secure: process.env.NEXT_PUBLIC_APP_URL?.startsWith("https://") ?? false,
-  // The staff portal never reads the session in the browser (no browser
-  // client there), so its cookies are out of reach of page scripts. The
-  // customer app's browser client needs them readable, so a portal shared
-  // with the app (ADMIN_SURFACE=shared) keeps them readable too. ADMIN_SURFACE
-  // isn't public, so browser code always sees false here.
-  httpOnly: process.env.ADMIN_SURFACE === "1",
+  // Out of reach of page scripts everywhere (QA FC17-19): nothing in the
+  // browser acts as the signed-in user any more. Password reset and
+  // two-factor set-up run on the server, and builder images upload with
+  // a signed URL the server makes.
+  httpOnly: true,
 };

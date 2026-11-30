@@ -138,6 +138,76 @@ test.describe("autosave on a bad network", () => {
     }
   });
 
+  test("back to the builder from another section: saving carries on (run 18)", async ({
+    page,
+  }) => {
+    const { user, formId, before } = await openNewForm(page, "e2e-save-back");
+    try {
+      await addQuestion(page, "Email");
+      await expectSavedCount(formId, before + 1);
+      // Away to another tab of the form and back with the browser: the
+      // restored page can hold an older draft than the server has.
+      await page
+        .getByRole("navigation", { name: "Form sections" })
+        .getByRole("link", { name: "Settings" })
+        .click();
+      await page.waitForURL(/\/settings$/);
+      await page.goBack();
+      await page.waitForURL(new RegExp(`/forms/${formId}$`));
+      await expect(page.getByRole("button", { name: "Add question" })).toBeVisible();
+      await page.waitForTimeout(1500); // the opening check
+      await addQuestion(page, "Number");
+      await expectSavedCount(formId, before + 2);
+      await expect(page.locator('[data-save-state="stale"]')).toHaveCount(0);
+      // Publish straight after an edit waits for the save.
+      await page.getByLabel("Question text").fill("How many seats?");
+      await page.getByRole("button", { name: "Publish", exact: true }).click();
+      await expect(page.getByText("Published.", { exact: true })).toBeVisible({
+        timeout: 30_000,
+      });
+      await expect(page.locator('[data-save-state="stale"]')).toHaveCount(0);
+      const { data: live } = await adminClient()
+        .from("form_versions")
+        .select("schema")
+        .eq("form_id", formId)
+        .eq("status", "published")
+        .single();
+      expect(JSON.stringify(live!.schema)).toContain("How many seats?");
+    } finally {
+      await deleteUser(user.userId);
+    }
+  });
+
+  test("after a real conflict, the unsaved edit is offered back on reload", async ({
+    page,
+    context,
+  }) => {
+    const { user, formId } = await openNewForm(page, "e2e-save-stash");
+    try {
+      const other = await context.newPage();
+      await other.goto(`/forms/${formId}`);
+      await addQuestion(other, "Email");
+      await waitForSaved(other);
+      await other.close();
+      await addQuestion(page, "Number");
+      await page.getByLabel("Question text").fill("Kept for later");
+      await expect(page.locator('[data-save-state="stale"]')).toBeVisible({
+        timeout: 15_000,
+      });
+      page.on("dialog", (d) => void d.accept());
+      await page.reload();
+      await expect(page.getByText("Restore your unsaved changes?")).toBeVisible();
+      await page.getByRole("button", { name: "Restore" }).click();
+      await expect
+        .poll(async () => JSON.stringify(await draftQuestions(formId)), {
+          timeout: 20_000,
+        })
+        .toContain("Kept for later");
+    } finally {
+      await deleteUser(user.userId);
+    }
+  });
+
   test("the save route refuses other sites and signed-out callers", async ({
     request,
   }) => {

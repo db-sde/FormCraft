@@ -54,6 +54,11 @@ describe("Excel export", () => {
     // A formula typed by a respondent stays text: never a <f> cell.
     expect(sheet).toContain("=HYPERLINK(&quot;http://x&quot;)");
     expect(sheet).not.toContain("<f>");
+    // …and is marked as text with Excel's quote prefix, like the CSV's
+    // apostrophe (QA run 18).
+    expect(sheet).toMatch(/<c r="B3" s="2" t="inlineStr">/);
+    expect(sheet).toMatch(/<c r="B2" t="inlineStr">/);
+    expect(files["xl/styles.xml"]).toContain('quotePrefix="1"');
     // Empty values leave the cell out.
     expect(sheet).not.toContain('r="C3"');
   });

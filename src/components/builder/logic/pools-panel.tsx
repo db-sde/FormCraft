@@ -36,6 +36,7 @@ export function PoolsPanel({
       question.type !== "statement",
   );
   const taken = new Map(pools.flatMap((p) => p.questionIds.map((id) => [id, p.id])));
+  const free = questions.filter(({ question }) => !taken.has(question.id));
   const commit = (next: QuestionPoolV1[]) =>
     onChange({ pools: next.length ? next : undefined });
   const update = (id: string, patch: Partial<QuestionPoolV1>) =>
@@ -215,9 +216,10 @@ export function PoolsPanel({
       })}
       <Button
         className="h-[42px] self-start px-[18px]"
-        disabled={questions.length < 2}
+        // A group needs two questions no other group has (QA FC17-R01).
+        disabled={free.length < 2}
+        aria-describedby={free.length < 2 ? "pool-needs-two" : undefined}
         onClick={() => {
-          const free = questions.filter(({ question }) => !taken.has(question.id));
           commit([
             ...pools,
             {
@@ -230,6 +232,14 @@ export function PoolsPanel({
       >
         <Plus /> Add a random group
       </Button>
+      {/* Says why it's off (QA FC18-07). */}
+      {free.length < 2 && (
+        <p id="pool-needs-two" className="text-muted-foreground text-xs">
+          {questions.length < 2
+            ? "A random group needs at least 2 questions. Add another question first."
+            : "A random group needs at least 2 questions that aren't in another group."}
+        </p>
+      )}
     </div>
   );
 }

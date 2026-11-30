@@ -4,11 +4,11 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 import {
+  beginTwoFactorAction,
   confirmTwoFactorAction,
   disableTwoFactorAction,
   regenerateRecoveryCodesAction,
 } from "@/app/(auth)/two-factor/actions";
-import { createClient } from "@/lib/supabase/client";
 import { SettingsSection } from "@/components/dashboard/account-settings";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -82,25 +82,14 @@ export function TwoFactorSettings({
 
   const begin = () =>
     start(async () => {
-      const supabase = createClient();
-      // Drop any set-up that was started and never finished.
-      const { data: factors } = await supabase.auth.mfa.listFactors();
-      for (const f of factors?.all ?? [])
-        if (f.factor_type === "totp" && f.status === "unverified")
-          await supabase.auth.mfa.unenroll({ factorId: f.id });
-      const { data, error } = await supabase.auth.mfa.enroll({
-        factorType: "totp",
-        friendlyName: `Authenticator ${new Date().toISOString().slice(0, 10)}`,
-      });
-      if (error || !data) {
-        toast.error("Couldn't start setting up two-factor authentication.");
+      const result = await beginTwoFactorAction().catch(() => null);
+      if (!result?.ok) {
+        toast.error(
+          result?.message ?? "Couldn't start setting up two-factor authentication.",
+        );
         return;
       }
-      setEnrolment({
-        factorId: data.id,
-        qr: data.totp.qr_code,
-        secret: data.totp.secret,
-      });
+      setEnrolment({ factorId: result.factorId, qr: result.qr, secret: result.secret });
     });
 
   const done = () => {

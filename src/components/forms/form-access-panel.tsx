@@ -103,6 +103,14 @@ export function FormAccessPanel({
   // Empty counts too: Save is off and says why at the field (QA FC17-32).
   const capInvalid =
     capOn && (capNumber === null || capNumber < 1 || capNumber > MAX_RESPONSE_CAP);
+  // Nothing to save while it all matches what's saved (QA FC18-05).
+  const availabilityUnchanged =
+    closesOn === (initial.closesAt !== null) &&
+    closesAtEdit === null &&
+    closedMessage === (initial.closedMessage ?? "") &&
+    capOn === (initial.responseCap !== null) &&
+    (!capOn || cap === String(initial.responseCap ?? "")) &&
+    fullMessage === (initial.fullMessage ?? "");
 
   function saveAvailability() {
     if (closesOn && (!closesTime || Number.isNaN(closesTime.getTime()))) {
@@ -124,6 +132,10 @@ export function FormAccessPanel({
       });
       if (result.ok) {
         toast.success("Saved.");
+        // As the server keeps them, so Save turns off until the next change.
+        setClosedMessage(closedMessage.trim());
+        setFullMessage(fullMessage.trim());
+        setClosesAt(null);
         router.refresh();
       } else {
         toast.error("Couldn't save that.", { description: result.message });
@@ -225,8 +237,10 @@ export function FormAccessPanel({
               <b className="text-sm">Limit the number of responses</b>
               <span className={hintClass}>
                 {initial.accepted.toLocaleString("en-US")} submitted so far
-                {left !== null && ` · ${left.toLocaleString("en-US")} left`}. Unfinished
-                responses and suspected spam don&apos;t count.
+                {left !== null &&
+                  !capInvalid &&
+                  ` · ${left.toLocaleString("en-US")} left`}
+                . Unfinished responses and suspected spam don&apos;t count.
               </span>
             </span>
             <Switch
@@ -280,7 +294,7 @@ export function FormAccessPanel({
           <div>
             <Button
               onClick={saveAvailability}
-              disabled={disabled || saving || capInvalid}
+              disabled={disabled || saving || capInvalid || availabilityUnchanged}
               data-loading={saving || undefined}
             >
               {saving && <ButtonSpinner />}

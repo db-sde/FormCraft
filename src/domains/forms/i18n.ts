@@ -40,6 +40,8 @@ export type UiStrings = {
   typeAnswer: string;
   chooseMany: string;
   welcomeBack: string;
+  /** Offered with "welcome back", to begin again (QA FC17-B05). */
+  startOver: string;
   savedAsYouGo: string;
   detailsSaved: string;
   finishLater: string;
@@ -74,6 +76,7 @@ const EN: UiStrings = {
   typeAnswer: "Type your answer here…",
   chooseMany: "Choose as many as you like",
   welcomeBack: "Welcome back. Picking up where you left off.",
+  startOver: "Start over",
   savedAsYouGo: "Your answers are saved as you go.",
   detailsSaved: "Your details are saved when you continue, even if you don't finish.",
   finishLater: "Finish later",
@@ -96,6 +99,7 @@ const EN: UiStrings = {
 
 const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
   es: {
+    startOver: "Empezar de nuevo",
     required: "(obligatoria)",
     reviewAnswers: "Revisar respuestas",
     reviewTitle: "Revisa tus respuestas",
@@ -119,6 +123,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "Idioma",
   },
   fr: {
+    startOver: "Recommencer",
     required: "(obligatoire)",
     reviewAnswers: "Vérifier mes réponses",
     reviewTitle: "Vérifiez vos réponses",
@@ -143,6 +148,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "Langue",
   },
   de: {
+    startOver: "Neu beginnen",
     required: "(Pflichtfeld)",
     reviewAnswers: "Antworten prüfen",
     reviewTitle: "Prüfe deine Antworten",
@@ -167,6 +173,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "Sprache",
   },
   pt: {
+    startOver: "Recomeçar",
     required: "(obrigatória)",
     next: "Seguinte",
     ok: "OK",

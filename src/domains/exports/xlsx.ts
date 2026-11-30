@@ -1,5 +1,9 @@
 import { deflateRawSync } from "node:zlib";
-import { ExportTooLargeError, MAX_SYNCHRONOUS_EXPORT_ROWS } from "./csv";
+import {
+  ExportTooLargeError,
+  looksLikeFormula,
+  MAX_SYNCHRONOUS_EXPORT_ROWS,
+} from "./csv";
 
 /**
  * A minimal Excel (.xlsx) writer: one worksheet, a bold header row, text
@@ -39,12 +43,18 @@ export function columnLetter(index: number): string {
 
 function cell(ref: string, value: unknown, header = false): string {
   if (value === null || value === undefined || value === "") return "";
-  const style = header ? ' s="1"' : "";
+  const raw = typeof value === "boolean" ? (value ? "Yes" : "No") : String(value);
+  // Text that could read as a formula gets Excel's quote prefix: kept as
+  // exactly this text, never run (the CSV's apostrophe; QA FC17-P18).
+  const style = header
+    ? ' s="1"'
+    : typeof value === "string" && looksLikeFormula(raw)
+      ? ' s="2"'
+      : "";
   if (typeof value === "number" && Number.isFinite(value)) {
     return `<c r="${ref}"${style}><v>${value}</v></c>`;
   }
-  const text = typeof value === "boolean" ? (value ? "Yes" : "No") : String(value);
-  const clipped = escapeXml(text.slice(0, MAX_CELL_TEXT));
+  const clipped = escapeXml(raw.slice(0, MAX_CELL_TEXT));
   return `<c r="${ref}"${style} t="inlineStr"><is><t xml:space="preserve">${clipped}</t></is></c>`;
 }
 
@@ -116,7 +126,8 @@ function parts(columns: string[], rows: Record<string, unknown>[], name: string)
     },
     {
       path: "xl/styles.xml",
-      // Two cell formats: 0 normal, 1 bold (the header row).
+      // Cell formats: 0 normal, 1 bold (the header row), 2 text with a
+      // quote prefix (formula-like answers).
       data:
         xml +
         '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
@@ -124,8 +135,9 @@ function parts(columns: string[], rows: Record<string, unknown>[], name: string)
         '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>' +
         '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
         '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
-        '<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
-        '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>' +
+        '<cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+        '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+        '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" quotePrefix="1"/></cellXfs>' +
         // The default "Normal" style Excel expects every workbook to name.
         '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
         "</styleSheet>",

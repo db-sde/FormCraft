@@ -508,11 +508,30 @@ export default async function ResponsesPage({
         active="responses"
         state={publishState}
         hasChanges={hasUnpublishedChanges}
-        actions={<FormPageActions formId={formId} isLive={isLive} />}
+        actions={
+          <FormPageActions
+            formId={formId}
+            isLive={isLive}
+            archived={publishState === "archived"}
+          />
+        }
       />
 
       {!hasAnyResponses ? (
-        !isLive ? (
+        publishState === "archived" ? (
+          // Not "still a draft" with a Publish button (QA FC18-02).
+          <EmptyState
+            icon={Inbox}
+            tint="var(--chip-draft-bg)"
+            title="No responses"
+            description="This form is archived, so its link no longer takes responses. Restore it from Archived forms to publish it again."
+            actions={
+              <Button asChild size="lg" variant="outline">
+                <Link href="/dashboard?archived=1">Go to Archived forms</Link>
+              </Button>
+            }
+          />
+        ) : !isLive ? (
           <EmptyState
             icon={Inbox}
             tint="var(--chip-draft-bg)"

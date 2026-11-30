@@ -166,16 +166,13 @@ test.describe("Super Admin portal", () => {
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain("frame-src 'none'");
     expect(csp).toMatch(/connect-src 'self'(;|$)/);
-    // Session cookies are out of reach of page scripts on the admin
-    // deployment. A portal shared with the app keeps them readable, as
-    // the app's browser client needs them (surface.ts).
+    // Session cookies are out of reach of page scripts, on the admin
+    // deployment and the app alike (QA FC17-19).
     const session = (await page.context().cookies()).filter((c) =>
       c.name.startsWith("sb-"),
     );
     expect(session.length).toBeGreaterThan(0);
-    expect(session.every((c) => (SHARED || c.httpOnly) && c.sameSite === "Lax")).toBe(
-      true,
-    );
+    expect(session.every((c) => c.httpOnly && c.sameSite === "Lax")).toBe(true);
 
     await page.getByRole("link", { name: "Staff" }).click();
     await page.getByLabel("Their staff email").fill(newcomer.email);

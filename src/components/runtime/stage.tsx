@@ -137,16 +137,31 @@ export function MadeWithBadge({ className }: { className?: string }) {
 /** The "Welcome back" pill shown when a respondent resumes. */
 export function WelcomeBackBanner({
   text = "Welcome back. Picking up where you left off.",
+  startOver,
 }: {
   text?: string;
+  /** "Start over" next to it (QA FC17-B05); the banner then stays until
+   * they move on, rather than fading. */
+  startOver?: { label: string; onClick: () => void };
 }) {
   return (
     <div
       role="status"
-      className="flex [animation:fc-fade-out_400ms_4s_forwards] items-center gap-2 rounded-full border border-(--st-primary) bg-(--st-sel) px-3.5 py-[7px] text-[13px] font-semibold whitespace-nowrap"
+      className={`flex items-center gap-2 rounded-full border border-(--st-primary) bg-(--st-sel) px-3.5 py-[7px] text-[13px] font-semibold whitespace-nowrap ${
+        startOver ? "" : "[animation:fc-fade-out_400ms_4s_forwards]"
+      }`}
     >
       <span aria-hidden className="size-[7px] rounded-full bg-(--st-primary)" />
       {text}
+      {startOver && (
+        <button
+          type="button"
+          onClick={startOver.onClick}
+          className="ms-1 underline underline-offset-2"
+        >
+          {startOver.label}
+        </button>
+      )}
     </div>
   );
 }

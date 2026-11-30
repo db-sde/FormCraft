@@ -292,7 +292,13 @@ export default async function IntegrationsPage({
         active="integrations"
         state={publishState}
         hasChanges={hasUnpublishedChanges}
-        actions={<FormPageActions formId={formId} isLive={isLive} />}
+        actions={
+          <FormPageActions
+            formId={formId}
+            isLive={isLive}
+            archived={publishState === "archived"}
+          />
+        }
       />
       {tracking?.confidential ? (
         <p className="rounded-sm bg-[var(--alert-warning-bg)] px-3 py-2.5 text-sm text-[var(--alert-warning-fg)]">

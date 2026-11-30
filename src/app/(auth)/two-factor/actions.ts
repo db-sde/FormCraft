@@ -77,7 +77,29 @@ export async function redeemRecoveryCodeAction(
 
 const Code = z.string().regex(/^\d{6}$/);
 
-/** Settings: finish setting up an authenticator. The browser enrolled a
+/** Settings: start setting up an authenticator, on the server (the
+ * session cookie isn't readable by page scripts: QA FC17-19). Any set-up
+ * started and never finished is dropped first. */
+export async function beginTwoFactorAction(): Promise<
+  | { ok: true; factorId: string; qr: string; secret: string }
+  | { ok: false; message: string }
+> {
+  const { supabase } = await signedIn();
+  const { data: factors } = await supabase.auth.mfa.listFactors();
+  for (const f of factors?.all ?? [])
+    if (f.factor_type === "totp" && f.status === "unverified")
+      await supabase.auth.mfa.unenroll({ factorId: f.id });
+  const { data, error } = await supabase.auth.mfa.enroll({
+    factorType: "totp",
+    friendlyName: `Authenticator ${new Date().toISOString().slice(0, 10)}`,
+  });
+  if (error || !data) {
+    return { ok: false, message: "Couldn't start setting up two-factor authentication." };
+  }
+  return { ok: true, factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret };
+}
+
+/** Settings: finish setting up an authenticator. beginTwoFactorAction enrolled a
  * factor; the code proves the app has it. Returns recovery codes, once. */
 export async function confirmTwoFactorAction(
   factorId: string,

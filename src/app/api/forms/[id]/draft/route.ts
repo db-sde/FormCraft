@@ -63,3 +63,41 @@ export async function POST(
   );
   return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
 }
+
+/**
+ * What's stored now: `{ revision, schema }`. The builder checks this when
+ * it opens, since a page restored by Back can carry an older draft than
+ * the server has (QA FC17-B01, run 18).
+ */
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const { id: formId } = await params;
+  const versionId = request.nextUrl.searchParams.get("v");
+  if (
+    !z.string().uuid().safeParse(formId).success ||
+    !z.string().uuid().safeParse(versionId).success
+  ) {
+    return NextResponse.json({ message: "Bad request." }, { status: 400 });
+  }
+  const supabase = await createServerSupabaseClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user || (await needsSecondFactor(supabase))) {
+    return NextResponse.json({ message: "Sign in again." }, { status: 401 });
+  }
+  const { data } = await supabase
+    .from("form_versions")
+    .select("revision, schema")
+    .eq("id", versionId!)
+    .eq("form_id", formId)
+    .eq("status", "draft")
+    .maybeSingle();
+  if (!data) return NextResponse.json({ message: "Form not found." }, { status: 404 });
+  return NextResponse.json(
+    { revision: data.revision, schema: data.schema },
+    { headers: { "Cache-Control": "no-store" } },
+  );
+}

@@ -68,6 +68,7 @@ export function CorrectAnswer({
   const [draft, setDraft] = useState<unknown>(() => startingDraft(question, value));
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const missingAnswer = draftToValue(question, draft) === null;
   const [pending, start] = useTransition();
   const fieldId = `correct-${question.id}`;
 
@@ -153,6 +154,14 @@ export function CorrectAnswer({
                 {error}
               </p>
             )}
+            {/* Why Save is off, when it is (QA FC18-08). */}
+            {!error && (missingAnswer || reason.trim().length < 3) && (
+              <p className="text-muted-foreground text-[13px]">
+                {missingAnswer
+                  ? "Enter the new answer."
+                  : "Give a reason of at least 3 characters."}
+              </p>
+            )}
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                 Cancel
@@ -163,7 +172,7 @@ export function CorrectAnswer({
                   pending ||
                   reason.trim().length < 3 ||
                   // A correction needs a new answer (QA FC17-B11).
-                  draftToValue(question, draft) === null
+                  missingAnswer
                 }
               >
                 {pending ? "Saving…" : "Save correction"}

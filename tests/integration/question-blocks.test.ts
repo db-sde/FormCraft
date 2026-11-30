@@ -192,6 +192,33 @@ describe("block permissions (RLS)", () => {
     expect(rewritten ?? []).toEqual([]);
   });
 
+  it("an editor deletes a block only once it's archived; a viewer never (QA run 18)", async () => {
+    const { id } = await createBlock(owner.client, {
+      workspaceId,
+      name: "Leftover",
+      questions: blockQuestions,
+      userId: owner.id,
+    });
+    const del = (who: Person) =>
+      who.client.from("question_blocks").delete().eq("id", id).select("id");
+    // Not archived: nothing deleted.
+    expect((await del(owner)).data ?? []).toEqual([]);
+    await owner.client
+      .from("question_blocks")
+      .update({ archived_at: new Date().toISOString() })
+      .eq("id", id);
+    expect((await del(viewer)).data ?? []).toEqual([]);
+    const { data, error } = await del(owner);
+    expect(error).toBeNull();
+    expect(data).toEqual([{ id }]);
+    // Its versions went with it.
+    const { count } = await admin
+      .from("question_block_versions")
+      .select("id", { count: "exact", head: true })
+      .eq("block_id", id);
+    expect(count).toBe(0);
+  });
+
   it("numbers versions in order when two editors publish at once", async () => {
     const { id } = await createBlock(owner.client, {
       workspaceId,

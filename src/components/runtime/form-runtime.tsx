@@ -156,6 +156,7 @@ export function FormRuntime({
   className,
   mode = "auto",
   welcomeBack = false,
+  onStartOver,
   redirectOnEnding = false,
   hidden,
   onFinishLater,
@@ -215,6 +216,8 @@ export function FormRuntime({
   mode?: StageMode;
   /** Resumed from saved progress: show the "Welcome back" pill. */
   welcomeBack?: boolean;
+  /** Public form: forget the stored progress and begin again. */
+  onStartOver?: () => void;
   /** The live form follows an ending's redirect after a 3s countdown;
    * Preview never navigates away. */
   redirectOnEnding?: boolean;
@@ -907,7 +910,12 @@ export function FormRuntime({
             notice && history.length === 0 ? (
               <NoticeBanner>{notice}</NoticeBanner>
             ) : welcomeBack && history.length === resumedAt ? (
-              <WelcomeBackBanner text={t.welcomeBack} />
+              <WelcomeBackBanner
+                text={t.welcomeBack}
+                startOver={
+                  onStartOver ? { label: t.startOver, onClick: onStartOver } : undefined
+                }
+              />
             ) : undefined
           }
           className={cn("min-h-[420px]", className)}

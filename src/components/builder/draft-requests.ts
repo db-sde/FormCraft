@@ -47,3 +47,59 @@ export function sendBuilderEvent(
     keepalive: true,
   }).catch(() => undefined);
 }
+
+/** The stored draft, or null when it can't be read. */
+export async function readDraftRequest(
+  formId: string,
+  draftVersionId: string,
+): Promise<{ revision: number; schema: unknown } | null> {
+  try {
+    const response = await fetch(
+      `/api/forms/${formId}/draft?v=${encodeURIComponent(draftVersionId)}`,
+      { cache: "no-store", signal: AbortSignal.timeout(SAVE_TIMEOUT_MS) },
+    );
+    if (!response.ok) return null;
+    return (await response.json()) as { revision: number; schema: unknown };
+  } catch {
+    return null;
+  }
+}
+
+/** Edits a stale tab couldn't save, kept in this browser so they can be
+ * offered back after the reload instead of being lost (QA FC17-B01). */
+const STASH_PREFIX = "fc-unsaved-draft:";
+const STASH_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+export function stashUnsaved(formId: string, schema: unknown) {
+  try {
+    localStorage.setItem(
+      STASH_PREFIX + formId,
+      JSON.stringify({ at: Date.now(), schema }),
+    );
+  } catch {
+    // Storage full or blocked: nothing more to do.
+  }
+}
+
+export function takeStash(formId: string): { at: number; schema: unknown } | null {
+  try {
+    const raw = localStorage.getItem(STASH_PREFIX + formId);
+    if (!raw) return null;
+    const stash = JSON.parse(raw) as { at: number; schema: unknown };
+    if (Date.now() - stash.at > STASH_MAX_AGE_MS) {
+      localStorage.removeItem(STASH_PREFIX + formId);
+      return null;
+    }
+    return stash;
+  } catch {
+    return null;
+  }
+}
+
+export function dropStash(formId: string) {
+  try {
+    localStorage.removeItem(STASH_PREFIX + formId);
+  } catch {
+    // Nothing to do.
+  }
+}

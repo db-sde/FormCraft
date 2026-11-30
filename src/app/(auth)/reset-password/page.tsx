@@ -6,8 +6,8 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleCheck, Link2Off } from "lucide-react";
-import { ResetPasswordInput, mapAuthError } from "@/domains/identity";
-import { createClient } from "@/lib/supabase/client";
+import { ResetPasswordInput } from "@/domains/identity";
+import { recoverySessionAction, setNewPasswordAction } from "../actions";
 import { Button, ButtonSpinner } from "@/components/ui/button";
 import {
   AuthActions,
@@ -21,7 +21,6 @@ const primary = "h-[52px] w-full text-base shadow-card sm:h-[46px] sm:text-[15px
 
 export default function ResetPasswordPage() {
   const router = useRouter();
-  const supabase = createClient();
   const [status, setStatus] = useState<"checking" | "ready" | "invalid" | "saved">(
     "checking",
   );
@@ -34,23 +33,22 @@ export default function ResetPasswordPage() {
   } = useForm<ResetPasswordInput>({ resolver: zodResolver(ResetPasswordInput) });
 
   useEffect(() => {
-    // The recovery link establishes a temporary session via the URL
-    // fragment/PKCE code, handled automatically by the browser client
-    // (detectSessionInUrl). We just need to confirm it landed.
-    supabase.auth.getSession().then(({ data }) => {
-      setStatus(data.session ? "ready" : "invalid");
-    });
-  }, [supabase]);
+    // The recovery link signs them in on the server (/auth/confirm); the
+    // session cookie isn't readable here, so the server says if it landed.
+    recoverySessionAction().then(
+      (ok) => setStatus(ok ? "ready" : "invalid"),
+      () => setStatus("invalid"),
+    );
+  }, []);
 
   async function onSubmit(values: ResetPasswordInput) {
     setServerError(null);
-    const { error } = await supabase.auth.updateUser({ password: values.password });
-    if (error) {
-      setServerError(
-        mapAuthError(error.message).code === "weak_password"
-          ? mapAuthError(error.message).message
-          : "We couldn't save your password. Nothing changed. Please try again.",
-      );
+    const result = await setNewPasswordAction(values).catch(() => ({
+      ok: false as const,
+      message: "We couldn't save your password. Nothing changed. Please try again.",
+    }));
+    if (!result.ok) {
+      setServerError(result.message);
       return;
     }
     setStatus("saved");
