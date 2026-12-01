@@ -6,6 +6,10 @@
  * (recordAudit, rateLimit) or a security-definer function.
  */
 export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
+  "src/app/admin/join/[token]/page.tsx":
+    "an invited person with no account yet: reads the invite by its link's secret (service-role-only function)",
+  "src/app/admin/join/actions.ts":
+    "an invited person with no account yet: creates the staff-only account (Auth admin API) and accepts the invite (service-role-only function)",
   "src/app/(auth)/two-factor/actions.ts":
     "MFA recovery codes and factor removal (server-only secrets, Auth admin API)",
   "src/app/(dashboard)/actions.ts":

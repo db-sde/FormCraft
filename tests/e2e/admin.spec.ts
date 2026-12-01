@@ -77,7 +77,7 @@ test.describe("Super Admin portal", () => {
 
   test.beforeAll(async () => {
     sql(
-      "delete from private.restore_tests; delete from private.ops_drills; delete from private.access_reviews; delete from private.messages; delete from private.privacy_requests; delete from private.change_requests; delete from private.staff_members;",
+      "delete from private.restore_tests; delete from private.ops_drills; delete from private.access_reviews; delete from private.messages; delete from private.privacy_requests; delete from private.staff_invites; delete from private.change_requests; delete from private.staff_members;",
     );
     owner = await createConfirmedUser("e2e-staff-owner");
     newcomer = await createConfirmedUser("e2e-staff-new");
@@ -109,7 +109,7 @@ test.describe("Super Admin portal", () => {
 
   test.afterAll(async () => {
     sql(
-      "delete from private.restore_tests; delete from private.ops_drills; delete from private.access_reviews; delete from private.messages; delete from private.privacy_requests; delete from private.change_requests; delete from private.staff_members;",
+      "delete from private.restore_tests; delete from private.ops_drills; delete from private.access_reviews; delete from private.messages; delete from private.privacy_requests; delete from private.staff_invites; delete from private.change_requests; delete from private.staff_members;",
     );
     for (const u of [owner, newcomer, outsider, customer])
       if (u) await deleteUser(u.userId);
@@ -202,6 +202,94 @@ test.describe("Super Admin portal", () => {
       page.getByText("change.emergency_approved", { exact: true }).first(),
     ).toBeVisible();
     await expect(page.getByText("staff.add").first()).toBeVisible();
+  });
+
+  test("owner invites by link; the invitee joins, sets up two-factor and is in (1 Dec 2026)", async ({
+    page,
+    browser,
+  }) => {
+    await signIn(page, owner);
+    await page.getByRole("link", { name: "Staff" }).click();
+    const email = `e2e-invitee-${crypto.randomUUID().slice(0, 8)}@example.com`;
+    await page.getByLabel("Their email").fill(email);
+    await page.getByLabel("Their name").fill("Ivy Invitee");
+    await page.getByLabel("Their role").selectOption("read_only");
+    await page.getByRole("button", { name: "Create invite link" }).click();
+    const link = (await page.getByTestId("invite-link").textContent())!.trim();
+    expect(link).toMatch(/\/admin\/join\/[A-Za-z0-9_-]{43}$/);
+    await page.getByRole("button", { name: "Invite someone else" }).click();
+    await expect(page.getByRole("cell", { name: email, exact: true })).toBeVisible();
+    await expect(page.getByText("Waiting for them")).toBeVisible();
+
+    // The invitee, in their own browser: no account until now.
+    const theirs = await (await browser.newContext()).newPage();
+    await theirs.goto(link);
+    await expect(
+      theirs.getByRole("heading", { name: "Welcome, Ivy Invitee" }),
+    ).toBeVisible();
+    await expect(theirs.getByLabel("Email")).toHaveValue(email);
+    await theirs.getByLabel("Password", { exact: true }).fill("short");
+    await theirs.getByLabel("Confirm password").fill("short");
+    await theirs.getByRole("button", { name: "Join" }).click();
+    // The browser's own length check holds it back; then a real password.
+    const password = `Pw-${crypto.randomUUID()}`;
+    await theirs.getByLabel("Password", { exact: true }).fill(password);
+    await theirs.getByLabel("Confirm password").fill(password);
+    await theirs.getByRole("button", { name: "Join" }).click();
+    await expect(
+      theirs.getByRole("heading", { name: "Set up your authenticator" }),
+    ).toBeVisible({ timeout: 15_000 });
+    await theirs.getByRole("button", { name: "Set up authenticator" }).click();
+    const secret = (await theirs.locator("code").first().textContent())!.trim();
+    await theirs.getByLabel("6-digit code").fill(totp(secret));
+    await theirs.getByRole("button", { name: "Continue" }).click();
+    await expect(
+      theirs.getByRole("heading", { name: "Hello, Ivy Invitee" }),
+    ).toBeVisible();
+    // Read only: no Staff page for them.
+    await expect(theirs.getByRole("link", { name: "Staff" })).toHaveCount(0);
+
+    // The link is spent.
+    await theirs.goto(link);
+    await expect(theirs.getByText("This invite has already been used.")).toBeVisible();
+    await theirs.context().close();
+
+    await page.reload();
+    await expect(page.getByText("Joined")).toBeVisible();
+    const joined = sql(
+      `select u.id from auth.users u join private.staff_members s on s.user_id = u.id where u.email = '${email}'`,
+    );
+    expect(joined).not.toBe("");
+    await adminClient().auth.admin.deleteUser(joined);
+  });
+
+  test("an Admin invite's link waits for approval", async ({ page, browser }) => {
+    await signIn(page, owner);
+    await page.getByRole("link", { name: "Staff" }).click();
+    const email = `e2e-admin-invitee-${crypto.randomUUID().slice(0, 8)}@example.com`;
+    await page.getByLabel("Their email").fill(email);
+    await page.getByLabel("Their name").fill("Ada Admin");
+    await page.getByLabel("Their role").selectOption("admin");
+    await expect(page.getByRole("button", { name: "Create invite link" })).toBeDisabled();
+    await page.getByLabel(/^Why/).fill("Second admin for approvals");
+    await page.getByRole("button", { name: "Create invite link" }).click();
+    await expect(
+      page.getByText(/starts working once a second person approves/),
+    ).toBeVisible();
+    const link = (await page.getByTestId("invite-link").textContent())!.trim();
+    const theirs = await (await browser.newContext()).newPage();
+    await theirs.goto(link);
+    await expect(
+      theirs.getByText(/waiting for a second person's approval/),
+    ).toBeVisible();
+    await theirs.context().close();
+    // On Approvals as "Invite staff"; revoked from Staff, it's gone.
+    await page.getByRole("link", { name: "Approvals" }).click();
+    await expect(page.getByText("Invite staff").first()).toBeVisible();
+    await page.getByRole("link", { name: "Staff" }).click();
+    page.once("dialog", (d) => void d.accept());
+    await page.getByRole("button", { name: `Revoke the invite for ${email}` }).click();
+    await expect(page.getByText("Invite revoked.")).toBeVisible();
   });
 
   test("finds a customer, suspends them with an approval, and the customer sees it", async ({

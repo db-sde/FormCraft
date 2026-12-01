@@ -3594,6 +3594,16 @@ export type Database = {
         Args: { p_display_name: string; p_user_id: string };
         Returns: undefined;
       };
+      admin_create_staff_invite: {
+        Args: {
+          p_display_name: string;
+          p_email: string;
+          p_reason: string;
+          p_role: string;
+          p_token_hash: string;
+        };
+        Returns: Json;
+      };
       admin_customer_profile: { Args: { p_workspace_id: string }; Returns: Json };
       admin_decide_change: {
         Args: { p_approve: boolean; p_id: string; p_note: string };
@@ -3613,6 +3623,7 @@ export type Database = {
       admin_list_feature_flags: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_list_plans: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_list_staff: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_list_staff_invites: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_list_upgrade_requests: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_log_sentry_test: { Args: { p_event_id: string }; Returns: Json };
       admin_message_cancel: { Args: { p_id: string }; Returns: Json };
@@ -3675,6 +3686,7 @@ export type Database = {
         Args: { p_limit?: number; p_sort?: string };
         Returns: Json;
       };
+      admin_revoke_staff_invite: { Args: { p_id: string }; Returns: Json };
       admin_search_customers: {
         Args: { p_limit?: number; p_offset?: number; p_query: string };
         Returns: Json;
@@ -4375,6 +4387,11 @@ export type Database = {
         Returns: number;
       };
       sso_satisfied: { Args: { target_workspace_id: string }; Returns: boolean };
+      staff_invite_accept: {
+        Args: { p_token_hash: string; p_user_id: string };
+        Returns: Json;
+      };
+      staff_invite_lookup: { Args: { p_token_hash: string }; Returns: Json };
       unpublish_form: { Args: { target_form_id: string }; Returns: undefined };
       unschedule_background_jobs: {
         Args: Record<PropertyKey, never>;

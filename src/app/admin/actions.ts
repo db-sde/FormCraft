@@ -1,6 +1,8 @@
 "use server";
 
 import * as Sentry from "@sentry/nextjs";
+import { createHash, randomBytes } from "node:crypto";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -198,6 +200,87 @@ export async function requestStaffChangeAction(input: unknown): Promise<ActionRe
   });
   revalidatePath("/admin/approvals");
   return explain(result, "Couldn't file the request.");
+}
+
+// --- staff invite links ----------------------------------------------------
+
+const Invite = z.object({
+  email: z.string().trim().toLowerCase().email().max(254),
+  displayName: z.string().trim().min(1).max(80),
+  role: z.enum(["owner", "admin", "support", "billing", "privacy", "read_only"]),
+  reason: z.string().trim().max(500).optional(),
+});
+
+/** This portal's own address, for the link (the app or the admin
+ * deployment, whichever is serving it). */
+async function portalOrigin(): Promise<string> {
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
+  const proto =
+    h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  return `${proto}://${host}`;
+}
+
+/**
+ * Invites someone to the staff portal (decided 1 Dec 2026). The link's
+ * secret is made here and shown once; the database keeps only its hash.
+ * Owner and Admin invites wait for a second person's approval.
+ */
+export async function createStaffInviteAction(
+  input: unknown,
+): Promise<
+  | { ok: true; link: string; needsApproval: boolean; expiresAt: string }
+  | { ok: false; error: string; why?: string }
+> {
+  const parsed = Invite.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Check the email, name and role." };
+  const token = randomBytes(32).toString("base64url");
+  const result = await adminCall<{ needs_approval: boolean; expires_at: string }>(
+    "admin_create_staff_invite",
+    {
+      p_email: parsed.data.email,
+      p_role: parsed.data.role,
+      p_display_name: parsed.data.displayName,
+      p_token_hash: createHash("sha256").update(token).digest("hex"),
+      p_reason: parsed.data.reason ?? "",
+    },
+  );
+  if (!result.ok) {
+    const messages: Record<string, string> = {
+      account_exists:
+        "That email already has a FormCraft account. Use a separate, staff-only email.",
+      invite_open: "There's already an open invite for that email. Revoke it first.",
+      reason_required: "Owner and Admin invites need a reason (5 characters or more).",
+      bad_email: "Enter a valid email.",
+      bad_name: "Enter their name.",
+    };
+    const explained = explain(result, "Couldn't create the invite.");
+    return {
+      ok: false,
+      error: messages[result.code] ?? (explained.ok ? "" : explained.error),
+      why: result.why,
+    };
+  }
+  revalidatePath("/admin/staff");
+  revalidatePath("/admin/approvals");
+  return {
+    ok: true,
+    link: `${await portalOrigin()}/admin/join/${token}`,
+    needsApproval: result.needs_approval,
+    expiresAt: result.expires_at,
+  };
+}
+
+export async function revokeStaffInviteAction(input: unknown): Promise<ActionResult> {
+  const parsed = z.object({ id: z.string().uuid() }).safeParse(input);
+  if (!parsed.success) return { ok: false, error: "That invite no longer exists." };
+  const result = await adminCall("admin_revoke_staff_invite", { p_id: parsed.data.id });
+  revalidatePath("/admin/staff");
+  revalidatePath("/admin/approvals");
+  if (!result.ok && result.code === "not_open") {
+    return { ok: false, error: "That invite was already used or revoked." };
+  }
+  return explain(result, "Couldn't revoke the invite.");
 }
 
 const Decision = z.object({

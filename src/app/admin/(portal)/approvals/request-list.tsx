@@ -27,6 +27,7 @@ const ACTION_LABEL: Record<string, string> = {
   "staff.add": "Add staff",
   "staff.set_role": "Change staff role",
   "staff.disable": "Disable staff",
+  "staff.invite": "Invite staff",
   "workspace.status": "Change account status",
   "workspace.plan": "Change workspace plan",
   "plan.update": "Change plan entitlements",
@@ -92,16 +93,24 @@ export function RequestList({
           <div className="flex flex-wrap items-baseline gap-2">
             <b>{ACTION_LABEL[r.action] ?? r.action}</b>
             <span className="text-sm">
-              {r.target_email ??
+              {r.target_type === "staff_invite" ? (
+                // Who and as what, not the invite's id (1 Dec 2026).
+                <>
+                  {String(r.payload.display_name ?? "")} ({String(r.payload.email ?? "")})
+                  as {String(r.payload.role ?? "").replace("_", " ")}
+                </>
+              ) : (
+                (r.target_email ??
                 (r.target_type === "workspace" ? (
                   <a className="underline" href={`/admin/customers/${r.target_id}`}>
                     workspace {r.target_id.slice(0, 8)}
                   </a>
                 ) : (
                   r.target_id
-                ))}
+                )))
+              )}
             </span>
-            {Object.keys(r.payload).length > 0 && (
+            {Object.keys(r.payload).length > 0 && r.target_type !== "staff_invite" && (
               <code className="text-muted-foreground text-xs">
                 {JSON.stringify(r.payload)}
               </code>
@@ -143,7 +152,13 @@ export function RequestList({
                 Emergency approve…
               </Button>
             )}
-            {mode === "approved" && canApply && (
+            {mode === "approved" && r.action === "staff.invite" && (
+              // An invite is carried out by the person opening their link.
+              <p className="text-muted-foreground text-sm">
+                Approved: their invite link works now.
+              </p>
+            )}
+            {mode === "approved" && canApply && r.action !== "staff.invite" && (
               <Button
                 size="sm"
                 disabled={pending}

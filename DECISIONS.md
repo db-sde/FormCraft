@@ -3,6 +3,31 @@
 Record of choices made where the Phase 1 spec was ambiguous or left an
 implementation detail open. Newest first.
 
+## 2026-12-01 — Staff invite links (migration 94)
+
+Adding staff used to need an account made by hand in Supabase first (the
+app's own sign-up makes a customer workspace, and staff can't be in one).
+Now an owner invites from Staff, with the product owner's choices:
+
+- **The link**: one-time, for one email, lasts 48 hours, revocable. Copied
+  and sent by the owner (no email). Its secret is 32 random bytes made on
+  the server; the database keeps only its SHA-256.
+- **Approval**: Owner and Admin invites need a second person's approval
+  before the link works (an owner alone can emergency-approve, logged);
+  Support, Billing, Privacy and Read only invites work at once. Only
+  owners invite (staff.manage), as before for adding staff.
+- **Joining** (`/admin/join/[token]`): the invitee sets a password (12
+  characters or more for staff); the server makes the account (email
+  confirmed, no workspace) and makes it staff in one checked step, then
+  signs them in on to authenticator set-up. Two-factor is still required
+  at first sign-in (check_staff wants aal2); the join page itself doesn't
+  do it ("skip MFA for now" read as: not in the join step). An email that
+  already has any account is refused: staff use staff-only emails.
+- Every step is in the audit trail: `staff.invited`, `change.requested`
+  for approvals, `staff.invite_revoked`, `staff.invite_accepted`.
+- Owners rank equally; Swanand is the only owner, so the highest-ranked
+  staff member. The direct-uploads branch's migration moves to 95.
+
 ## 2026-12-01 — QA run 20 re-check: follow-ups
 
 - **Welcome headline (FC19-02)**: it takes the form's new name while it

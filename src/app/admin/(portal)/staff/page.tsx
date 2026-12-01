@@ -3,6 +3,7 @@ import Link from "next/link";
 import { adminCall, requireStaff } from "@/lib/admin/staff";
 import { LocalTime } from "@/components/local-time";
 import { StaffChangeForm } from "./staff-change-form";
+import { InviteList, InviteStaffForm, type InviteRow } from "./invite-form";
 
 export const metadata: Metadata = { title: "Staff" };
 
@@ -18,8 +19,12 @@ type Member = {
 
 export default async function StaffPage() {
   await requireStaff("staff.manage");
-  const list = await adminCall<{ staff: Member[] }>("admin_list_staff");
+  const [list, invited] = await Promise.all([
+    adminCall<{ staff: Member[] }>("admin_list_staff"),
+    adminCall<{ invites: InviteRow[] }>("admin_list_staff_invites"),
+  ]);
   const staff = list.ok ? list.staff : [];
+  const invites = invited.ok ? invited.invites : [];
   return (
     <main className="flex flex-col gap-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -57,10 +62,23 @@ export default async function StaffPage() {
         </table>
       </div>
       <section className="flex flex-col gap-3">
+        <h2 className="font-semibold">Invite staff</h2>
+        <p className="text-muted-foreground text-sm">
+          A one-time link for one person: they open it, choose a password and set up their
+          authenticator. No account needs creating anywhere else.
+        </p>
+        <InviteStaffForm />
+      </section>
+      <section className="flex flex-col gap-3">
+        <h2 className="font-semibold">Invites</h2>
+        <InviteList invites={invites} />
+      </section>
+      <section className="flex flex-col gap-3">
         <h2 className="font-semibold">Ask for a change</h2>
         <p className="text-muted-foreground text-sm">
-          Adding someone, changing a role or disabling an account needs a second
-          person&apos;s approval. New staff sign up with a staff-only email first.
+          Changing a role or disabling an account needs a second person&apos;s approval.
+          Adding an existing staff-only account works here too; for someone new, invite
+          them above.
         </p>
         <StaffChangeForm />
       </section>
