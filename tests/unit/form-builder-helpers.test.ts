@@ -12,6 +12,7 @@ import {
   convertQuestion,
   rulesBrokenByTypeChange,
   createLogicRule,
+  welcomeTakesNewName,
 } from "@/domains/forms/builder";
 import { parseFormSchema } from "@/domains/forms/schema";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
@@ -248,5 +249,18 @@ describe("convertQuestion", () => {
     const rules = [{ ...gt, operator: "gt" as const, value: 5 }];
     expect(rulesBrokenByTypeChange(rules, q.id, "number", "short_text")).toHaveLength(1);
     expect(rulesBrokenByTypeChange(rules, q.id, "number", "number")).toHaveLength(0);
+  });
+});
+
+describe("the welcome title follows a rename until it's edited (QA FC19-02)", () => {
+  it("takes the new name while it still says the old one, or a placeholder", () => {
+    expect(welcomeTakesNewName("Customer survey", "Customer survey")).toBe(true);
+    expect(welcomeTakesNewName("Untitled form", "Anything")).toBe(true);
+    expect(welcomeTakesNewName("Survey", "Survey (copy)")).toBe(true);
+  });
+
+  it("keeps text someone wrote", () => {
+    expect(welcomeTakesNewName("Tell us how we did", "Customer survey")).toBe(false);
+    expect(welcomeTakesNewName("", "")).toBe(false);
   });
 });

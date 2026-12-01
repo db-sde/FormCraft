@@ -484,14 +484,20 @@ function family(type: QuestionType): "text" | "choice" | QuestionType {
  */
 /**
  * Whether a welcome title should take a form's new name (QA FC5-11):
- * only when it's still the placeholder, or still the name of the form
- * this one was copied from ("Survey" on "Survey (copy)"). Otherwise the
- * welcome title and the form name are separate (FC5-17).
+ * while it still says what the name said, so nobody has made it their own
+ * text: the placeholder, the old name itself (QA FC19-02), or the name of
+ * the form this one was copied from ("Survey" on "Survey (copy)").
+ * Otherwise the welcome title and the form name are separate (FC5-17).
  */
 export function welcomeTakesNewName(welcomeLabel: string, oldFormName: string): boolean {
   const label = welcomeLabel.trim();
-  const copied = /^(.*) \(copy\)$/.exec(oldFormName.trim());
-  return label === "Untitled form" || (!!copied && label === copied[1].trim());
+  const old = oldFormName.trim();
+  const copied = /^(.*) \(copy\)$/.exec(old);
+  return (
+    label === "Untitled form" ||
+    (old !== "" && label === old) ||
+    (!!copied && label === copied[1].trim())
+  );
 }
 
 /** Helper text that only fits one type (the starter form's contact

@@ -1065,7 +1065,10 @@ function FileUploadInput({
   const uploadNames = useUploadNames();
   const inputRef = useRef<HTMLInputElement>(null);
   const accepted = describeAcceptedTypes(question.settings.acceptedMimeTypes);
-  const limits = `${accepted} · up to ${question.settings.maxSizeMb} MB`;
+  // Never "up to 0 MB" while the builder's field holds a value it will
+  // refuse (QA run 20): the hint shows a size only once it's a real one.
+  const sizeMb = question.settings.maxSizeMb;
+  const limits = sizeMb >= 1 ? `${accepted} · up to ${sizeMb} MB` : accepted;
 
   async function handleFile(file: File | undefined) {
     if (!file) return;

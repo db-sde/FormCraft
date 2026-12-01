@@ -3,6 +3,21 @@
 Record of choices made where the Phase 1 spec was ambiguous or left an
 implementation detail open. Newest first.
 
+## 2026-12-01 — QA run 20 re-check: follow-ups
+
+- **Welcome headline (FC19-02)**: it takes the form's new name while it
+  still reads the old name (or the placeholder, or a copy's source name),
+  so nobody has made it their own; edited text stays put.
+- **Small follow-ups**: the builder canvas's booking placeholder points to
+  Preview, where the real times now show; the file question's hint never
+  reads "up to 0 MB" while the field holds a value it will refuse.
+- **Left as they are**: the starter-wording warning lists only defaults
+  that can't stand as questions ("Short answer question", "Option 2");
+  "Pick a time" and "Upload a file" read as finished (FC19-03). Save to
+  block has Select all, not Shift/Ctrl-click (FC19-04). The wrong-key
+  count is per sending address, so Remaining starts over when requests
+  leave from a different address (FC15-04 note).
+
 ## 2026-11-30 — QA run 19 re-check: the last three, and notes
 
 - **Rate-limit headers (FC15-04)**: a request without a valid key now gets
