@@ -26,6 +26,7 @@ export function StaffSignInForm() {
         name="password"
         type="password"
         label="Password"
+        link={{ href: "/admin/forgot-password", label: "Forgot password?" }}
         autoComplete="current-password"
         required
       />

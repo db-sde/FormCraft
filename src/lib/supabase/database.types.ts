@@ -4387,6 +4387,7 @@ export type Database = {
         Returns: number;
       };
       sso_satisfied: { Args: { target_workspace_id: string }; Returns: boolean };
+      staff_email_active: { Args: { p_email: string }; Returns: boolean };
       staff_invite_accept: {
         Args: { p_token_hash: string; p_user_id: string };
         Returns: Json;

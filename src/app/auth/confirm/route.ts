@@ -78,6 +78,12 @@ export async function GET(request: NextRequest) {
   // A signup link opened in a different browser can't complete the PKCE
   // exchange, but Supabase has still confirmed the email by this point —
   // so the useful next step is signing in, not a dead end.
+  // A staff reset link (1 Dec 2026) goes back to the staff page.
+  if (next.startsWith("/admin/")) {
+    return NextResponse.redirect(
+      new URL("/admin/forgot-password?expired=1", request.url),
+    );
+  }
   const fallback = new URL("/login", request.url);
   fallback.searchParams.set(
     "notice",

@@ -6,6 +6,8 @@
  * (recordAudit, rateLimit) or a security-definer function.
  */
 export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
+  "src/app/admin/password-actions.ts":
+    "staff Forgot password: a signed-out person; only asks whether an email is active staff (service-role-only function)",
   "src/app/admin/join/[token]/page.tsx":
     "an invited person with no account yet: reads the invite by its link's secret (service-role-only function)",
   "src/app/admin/join/actions.ts":

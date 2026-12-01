@@ -163,7 +163,8 @@ site_url = "http://localhost:3000"
 # Emailed auth links land on /auth/confirm (signup confirmation, password
 # recovery); a redirect not listed here silently falls back to site_url.
 # 3002/3007: the end-to-end suite when 3000 is taken (PLAYWRIGHT_BASE_URL).
-additional_redirect_urls = ["http://localhost:3000/**", "http://127.0.0.1:3000/**", "http://localhost:3002/**", "http://127.0.0.1:3002/**", "http://localhost:3007/**", "http://127.0.0.1:3007/**"]
+# 3010: the admin build (staff password resets, 1 Dec 2026).
+additional_redirect_urls = ["http://localhost:3000/**", "http://127.0.0.1:3000/**", "http://localhost:3002/**", "http://127.0.0.1:3002/**", "http://localhost:3007/**", "http://127.0.0.1:3007/**", "http://localhost:3010/**", "http://127.0.0.1:3010/**"]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600
 # JWT issuer URL. If not set, defaults to auth.external_url.

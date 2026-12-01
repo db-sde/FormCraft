@@ -355,6 +355,8 @@ async function route(request: NextRequest) {
  * Pages are never cached or indexed. Authorization is not decided here:
  * every page and action asks the database (private.check_staff). */
 async function adminRoute(request: NextRequest, path: string) {
+  // The emailed link of a staff password reset (1 Dec 2026) signs in here.
+  if (path === "/auth/confirm") return updateSession(request, {});
   if (!isAdminPath(path)) {
     if (path.startsWith("/api/")) return new NextResponse("Not found", { status: 404 });
     return NextResponse.redirect(new URL("/admin", request.url));

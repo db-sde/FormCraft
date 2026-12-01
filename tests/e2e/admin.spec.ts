@@ -27,6 +27,29 @@ const sql = (q: string) =>
     encoding: "utf8",
   }).trim();
 
+const MAIL_API = process.env.INBUCKET_URL ?? "http://127.0.0.1:54324";
+
+/** The link in the newest email to this address (local Supabase's mail). */
+async function latestLinkFor(email: string): Promise<string> {
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    const search = await fetch(`${MAIL_API}/api/v1/search?query=to:${email}`);
+    const { messages } = (await search.json()) as { messages: { ID: string }[] };
+    if (messages.length > 0) {
+      const message = await fetch(`${MAIL_API}/api/v1/message/${messages[0].ID}`);
+      const { HTML } = (await message.json()) as { HTML: string };
+      const href = HTML.match(/href="([^"]+)"/)?.[1];
+      if (href) return href.replaceAll("&amp;", "&");
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error(`no email arrived for ${email}`);
+}
+
+async function mailCount(email: string): Promise<number> {
+  const search = await fetch(`${MAIL_API}/api/v1/search?query=to:${email}`);
+  return ((await search.json()) as { messages: unknown[] }).messages.length;
+}
+
 test("the customer app has no admin portal", async ({ request }) => {
   test.skip(SHARED, "this run's app serves the portal on purpose");
   for (const path of ADMIN_PAGE_ROUTES) {
@@ -290,6 +313,59 @@ test.describe("Super Admin portal", () => {
     page.once("dialog", (d) => void d.accept());
     await page.getByRole("button", { name: `Revoke the invite for ${email}` }).click();
     await expect(page.getByText("Invite revoked.")).toBeVisible();
+  });
+
+  test("staff forgot password: emailed link, then the authenticator, then a new password", async ({
+    browser,
+  }) => {
+    // Sam (added above) signs in once, so the account has an authenticator.
+    const first = await (await browser.newContext()).newPage();
+    await signIn(first, newcomer);
+    await expect(first.getByRole("heading", { name: /Hello/ })).toBeVisible();
+    await first.context().close();
+
+    const page = await (await browser.newContext()).newPage();
+    await page.goto(`${ADMIN}/admin/login`);
+    await page.getByRole("link", { name: "Forgot password?" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Reset your password" }),
+    ).toBeVisible();
+    await page.getByLabel("Email").fill(newcomer.email);
+    await page.getByRole("button", { name: "Email me a reset link" }).click();
+    await expect(page.getByText(/If that's a staff account/)).toBeVisible();
+
+    // A customer's email gets the same words, and no email.
+    const asked = await (await browser.newContext()).newPage();
+    await asked.goto(`${ADMIN}/admin/forgot-password`);
+    await asked.getByLabel("Email").fill(customer.email);
+    await asked.getByRole("button", { name: "Email me a reset link" }).click();
+    await expect(asked.getByText(/If that's a staff account/)).toBeVisible();
+    await asked.context().close();
+
+    // The link alone isn't enough: a code from the authenticator first.
+    await page.goto(await latestLinkFor(newcomer.email));
+    await expect(page.getByRole("heading", { name: "Confirm it's you" })).toBeVisible();
+    await page
+      .getByLabel("6-digit code")
+      .fill(totp(secrets.get(newcomer.email)!, Date.now() + 30_000));
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Choose a new password" }),
+    ).toBeVisible();
+    const password = `Pw-${crypto.randomUUID()}`;
+    await page.getByLabel("New password", { exact: true }).fill(password);
+    await page.getByLabel("Confirm new password").fill(password);
+    await page.getByRole("button", { name: "Save new password" }).click();
+    await expect(page.getByRole("heading", { name: /Hello/ })).toBeVisible();
+    await page.context().close();
+    expect(await mailCount(customer.email)).toBe(0);
+
+    // The new password works for signing in.
+    newcomer.password = password;
+    const again = await (await browser.newContext()).newPage();
+    await signIn(again, newcomer);
+    await expect(again.getByRole("heading", { name: /Hello/ })).toBeVisible();
+    await again.context().close();
   });
 
   test("finds a customer, suspends them with an approval, and the customer sees it", async ({

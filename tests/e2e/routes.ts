@@ -27,6 +27,8 @@ export const ADMIN_PAGE_ROUTES = [
   "/admin/messages",
   "/admin/staff/review",
   "/admin/join/[token]",
+  "/admin/forgot-password",
+  "/admin/reset-password",
 ];
 
 export const PAGE_ROUTES = [

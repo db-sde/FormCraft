@@ -3,6 +3,25 @@
 Record of choices made where the Phase 1 spec was ambiguous or left an
 implementation detail open. Newest first.
 
+## 2026-12-01 — Staff "Forgot password?" (migration 95)
+
+Customers already had a reset; the staff portal had none. Now:
+
+- `/admin/login` → **Forgot password?** → `/admin/forgot-password`: the
+  email gets a reset link only if it's an active staff account
+  (`staff_email_active`, service role only). The page says the same
+  thing either way and is rate-limited, so it never tells who is staff.
+- The link signs in through the app's `/auth/confirm` (already allowed
+  by Supabase for customer resets; the admin deployment now lets it
+  through too) and lands on `/admin/reset-password`. A code from the
+  authenticator comes first, so a stolen mailbox alone can't reset a
+  staff password; then a new password (12+ characters). Their other
+  sessions are signed out.
+- Lost the authenticator as well: the owner disables the account and
+  sends a new invite.
+- An expired staff link returns to the staff page, not the customer
+  login. The direct-uploads branch's migration moves to 96.
+
 ## 2026-12-01 — Staff invite links (migration 94)
 
 Adding staff used to need an account made by hand in Supabase first (the
