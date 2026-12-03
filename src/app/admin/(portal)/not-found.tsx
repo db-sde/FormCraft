@@ -1,0 +1,21 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+export const metadata: Metadata = { title: "Not found" };
+
+/** A missing page or record inside the portal: the staff menu stays, so
+ * the way back is one click (QA AR1-27). */
+export default function PortalNotFound() {
+  return (
+    <main className="flex flex-col items-start gap-3 py-6">
+      <h1 className="font-heading text-2xl font-bold">Not found</h1>
+      <p className="text-muted-foreground max-w-[60ch]">
+        There&apos;s no staff page or record at this address. It may have been removed, or
+        the link is mistyped.
+      </p>
+      <Link className="text-sm font-semibold underline" href="/admin">
+        Staff home
+      </Link>
+    </main>
+  );
+}

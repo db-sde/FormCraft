@@ -3584,6 +3584,7 @@ export type Database = {
       admin_access_review: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_ai_overview: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_ai_pause: { Args: { p_reason: string }; Returns: Json };
+      admin_apply: { Args: { p_note?: string; p_request_id: string }; Returns: Json };
       admin_apply_ai_change: { Args: { p_request_id: string }; Returns: Json };
       admin_apply_change: { Args: { p_request_id: string }; Returns: Json };
       admin_apply_message_send: { Args: { p_request_id: string }; Returns: Json };

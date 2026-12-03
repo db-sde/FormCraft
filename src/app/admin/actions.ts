@@ -7,7 +7,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { rateLimit } from "@/domains/abuse/limit";
+import { rateLimit, rateLimitUsedUp } from "@/domains/abuse/limit";
 import { getClientIpFromHeaders } from "@/lib/http/client-ip";
 import { adminSurfaceEnabled } from "@/lib/admin/surface";
 import { adminCall, type AdminResult } from "@/lib/admin/staff";
@@ -23,6 +23,9 @@ export type FormState = { error?: string; ok?: string };
 
 const NOT_HERE = "Not available.";
 const TOO_MANY = "Too many attempts. Wait a few minutes and try again.";
+/** The password budget is 8 an hour per address (QA RT-01 note: say how long). */
+const PASSWORD_LOCKED =
+  "Too many attempts for this account. Wait up to an hour, then try again.";
 
 const SignIn = z.object({
   email: z.string().trim().toLowerCase().email().max(254),
@@ -53,11 +56,11 @@ export async function staffSignInAction(
     if (
       (await rateLimit(`admin-login-lock-log:${email}:${ip}`, 1, 60 * 60 * 1000)).allowed
     )
-      await logStaffAuth("staff.sign_in", "denied", email, {
+      await logStaffAuth("staff.locked_out", "denied", email, {
         step: "password",
         why: "too_many",
       });
-    return { error: TOO_MANY };
+    return { error: PASSWORD_LOCKED };
   }
   const supabase = await createServerSupabaseClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
@@ -127,13 +130,11 @@ export async function verifyCodeAction(
   const code = String(form.get("code") ?? "").replace(/\s/g, "");
   if (!/^\d{6}$/.test(code)) return { error: "Enter the 6-digit code from your app." };
   const { supabase, user, allowed } = await signedIn();
-  if (!allowed) {
-    if ((await rateLimit(`admin-mfa-lock-log:${user.id}`, 1, 10 * 60 * 1000)).allowed)
-      await logStaffAuth("staff.sign_in", "denied", user.email, {
-        step: "code",
-        why: "too_many",
-      });
-    return { error: TOO_MANY };
+  const failures = `admin-mfa-fail:${user.id}`;
+  // Five wrong codes in 15 minutes stop this sign-in (QA RT-01): signed
+  // out, and no code is checked for this account until the window ends.
+  if (!allowed || (await rateLimitUsedUp(failures, CODE_FAILURES, CODE_LOCK_MS))) {
+    return lockOut(supabase, user.email, allowed ? "wrong_codes" : "too_many");
   }
   const { data: factors } = await supabase.auth.mfa.listFactors();
   const requested = String(form.get("factorId") ?? "");
@@ -150,6 +151,11 @@ export async function verifyCodeAction(
   });
   if (error) {
     await logStaffAuth(event, "failed", user.email, { step: "code" });
+    // Counted where every check reads it, then the fifth locks.
+    await rateLimit(failures, CODE_FAILURES, CODE_LOCK_MS);
+    if (await rateLimitUsedUp(failures, CODE_FAILURES, CODE_LOCK_MS)) {
+      return lockOut(supabase, user.email, "wrong_codes");
+    }
     return { error: "That code didn't work. Codes change every 30 seconds." };
   }
   await logStaffAuth(event, "succeeded", user.email, { step: "code" });
@@ -157,14 +163,53 @@ export async function verifyCodeAction(
   redirect(/^\/admin(\/[\w\-/]*)?$/.test(next) ? next : "/admin");
 }
 
+/** Signs out everywhere: every window and device of this staff account
+ * (decided 4 Dec 2026, QA RT-03), and says so on the sign-in page. */
 export async function staffSignOutAction(): Promise<void> {
   const supabase = await createServerSupabaseClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (user) await logStaffAuth("staff.sign_out", "succeeded", user.email);
-  await supabase.auth.signOut();
+  if (user)
+    await logStaffAuth("staff.sign_out", "succeeded", user.email, {
+      sessions: "all",
+    });
+  await supabase.auth.signOut({ scope: "global" });
+  redirect("/admin/login?signed_out=1");
+}
+
+/** Drops a half-finished sign-in (password done, no code yet) to start
+ * again, maybe as someone else (QA RT-04). Only this browser. */
+export async function cancelSignInAction(): Promise<void> {
+  const supabase = await createServerSupabaseClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (user)
+    await logStaffAuth("staff.sign_out", "succeeded", user.email, {
+      sessions: "this one",
+      why: "cancelled_sign_in",
+    });
+  await supabase.auth.signOut({ scope: "local" });
   redirect("/admin/login");
+}
+
+const CODE_FAILURES = 5;
+const CODE_LOCK_MS = 15 * 60 * 1000;
+
+/** Ends a sign-in after too many wrong codes, logged once per window. */
+async function lockOut(
+  supabase: Awaited<ReturnType<typeof createServerSupabaseClient>>,
+  email: string | undefined,
+  why: string,
+): Promise<never> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (user && (await rateLimit(`admin-mfa-lock-log:${user.id}`, 1, CODE_LOCK_MS)).allowed)
+    await logStaffAuth("staff.locked_out", "denied", email, { step: "code", why });
+  await supabase.auth.signOut({ scope: "local" });
+  redirect("/admin/login?locked=1");
 }
 
 // --- approvals and staff changes ------------------------------------------
@@ -354,8 +399,8 @@ export async function revokeStaffInviteAction(input: unknown): Promise<ActionRes
 const Decision = z.object({
   id: z.string().uuid(),
   decision: z.enum(["approve", "reject", "apply", "emergency", "withdraw"]),
-  /** Which kind of change, to pick the function that carries it out (the
-   * database checks it matches the request). */
+  /** Which kind of change (shown in messages; the database picks the
+   * function that carries it out from the request itself). */
   action: z.string().max(40).optional(),
   note: z.string().trim().max(500).optional(),
 });
@@ -363,25 +408,16 @@ const Decision = z.object({
 export async function decideAction(input: unknown): Promise<ActionResult> {
   const parsed = Decision.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Invalid request." };
-  const { id, decision, note, action } = parsed.data;
+  const { id, decision, note } = parsed.data;
   if (decision === "reject" && (note ?? "").length < 5)
     return { ok: false, error: "Say why you're rejecting it (5 characters or more)." };
   const result =
     decision === "withdraw"
       ? await adminCall("admin_withdraw_change", { p_id: id })
       : decision === "apply"
-        ? await adminCall(
-            action?.startsWith("staff.")
-              ? "admin_apply_staff_change"
-              : action?.startsWith("ai.")
-                ? "admin_apply_ai_change"
-                : action?.startsWith("privacy.")
-                  ? "admin_apply_privacy_erasure"
-                  : action?.startsWith("message.")
-                    ? "admin_apply_message_send"
-                    : "admin_apply_change",
-            { p_request_id: id },
-          )
+        ? // One call picks the function for the request's kind, and keeps
+          // the note with it (QA AR1-04).
+          await adminCall("admin_apply", { p_request_id: id, p_note: note ?? "" })
         : decision === "emergency"
           ? await adminCall("admin_emergency_approve", { p_id: id, p_reason: note ?? "" })
           : await adminCall("admin_decide_change", {

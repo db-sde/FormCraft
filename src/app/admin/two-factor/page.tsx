@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { AuthCard } from "@/components/auth/auth-ui";
+import Link from "next/link";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { signInAgain } from "@/lib/admin/staff";
+import { Button } from "@/components/ui/button";
+import { cancelSignInAction } from "../actions";
 import { CodeForm, AuthenticatorSetup } from "./two-factor-forms";
 
 export const metadata: Metadata = { title: "Authenticator" };
@@ -20,11 +23,12 @@ export default async function StaffTwoFactorPage({
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect("/admin/login");
+  if (!user) return signInAgain();
   const { data: factors } = await supabase.auth.mfa.listFactors();
   const hasFactor = Boolean(factors?.totp?.some((f) => f.status === "verified"));
   const { next } = await searchParams;
   const stepUp = Boolean(next);
+  const back = next && /^\/admin(\/[\w\-/]*)?$/.test(next) ? next : "/admin";
   return (
     <main className="grid min-h-dvh place-items-center px-4 py-10">
       <div className="w-full sm:max-w-[420px]">
@@ -45,6 +49,18 @@ export default async function StaffTwoFactorPage({
           }
         >
           {hasFactor ? <CodeForm next={next} /> : <AuthenticatorSetup />}
+          {stepUp ? (
+            <Link className="mt-4 block text-center text-sm underline" href={back}>
+              Not now, go back
+            </Link>
+          ) : (
+            // A half-finished sign-in can be dropped (QA RT-04).
+            <form action={cancelSignInAction} className="mt-4 text-center">
+              <Button type="submit" variant="link" size="sm">
+                Cancel and sign in with a different account
+              </Button>
+            </form>
+          )}
         </AuthCard>
       </div>
     </main>

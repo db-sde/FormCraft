@@ -259,6 +259,64 @@ describe.skipIf(!canRunLocally)("staff portal run 1 (migration 96)", () => {
     ).toBe(true);
   });
 
+  it("applies through one call with an optional note, kept only when it happens (AR1-04)", async () => {
+    const req = await ask(owner, "staff.set_role", support, { role: "billing" });
+    expect(
+      await call(adminStaff, "admin_decide_change", {
+        p_id: req.id,
+        p_approve: true,
+        p_note: "",
+      }),
+    ).toEqual({ ok: true });
+    expect(
+      await call(owner, "admin_apply", { p_request_id: req.id, p_note: "x".repeat(501) }),
+    ).toEqual({ ok: false, code: "invalid", why: "note_too_long" });
+    expect(
+      await call(owner, "admin_apply", { p_request_id: req.id, p_note: "Ticket 77" }),
+    ).toEqual({ ok: true });
+    expect(
+      sql(`select role from private.staff_members where user_id = '${support.id}'`),
+    ).toBe("billing");
+    expect(
+      sql(
+        `select reason from private.platform_audit_log
+          where action = 'change.apply_note' and approval_id = '${req.id}'`,
+      ),
+    ).toBe("Ticket 77");
+    // A second apply fails, and leaves no second note.
+    expect(
+      (await call(owner, "admin_apply", { p_request_id: req.id, p_note: "Again" })).ok,
+    ).toBe(false);
+    expect(
+      sql(
+        `select count(*) from private.platform_audit_log
+          where action = 'change.apply_note' and approval_id = '${req.id}'`,
+      ),
+    ).toBe("1");
+    // Back as it was, for the tests after this one.
+    expect(await through("staff.set_role", support, { role: "support" })).toEqual({
+      ok: true,
+    });
+  });
+
+  it("names lock-outs in the trail (RT-05)", async () => {
+    const { error } = await admin.rpc("staff_log_auth_event", {
+      p_event: "staff.locked_out",
+      p_outcome: "denied",
+      p_email: support.email,
+      p_ip: "203.0.113.10",
+      p_user_agent: "test",
+      p_details: { step: "code", why: "wrong_codes" },
+    });
+    expect(error).toBeNull();
+    expect(
+      sql(
+        `select details->>'why' from private.platform_audit_log
+          where action = 'staff.locked_out' and staff_id = '${support.id}' order by id desc limit 1`,
+      ),
+    ).toBe("wrong_codes");
+  });
+
   it("withdraws a notice's request when the notice is cancelled, and counts its audience (AR1-09/24)", async () => {
     const count = await call(owner, "admin_message_audience_count", {
       p_audience: { type: "all" },

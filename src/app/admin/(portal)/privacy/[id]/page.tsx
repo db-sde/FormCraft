@@ -182,9 +182,10 @@ export default async function PrivacyRequestPage({
           </p>
           <CopyText
             label="Copy note for the workspace owner"
+            when={r.received_at}
             text={`Hello,
 
-A person who answered one of your FormCraft forms has asked for their data to be corrected (a data protection request, received ${new Date(r.received_at).toUTCString()}). Their email: ${r.requester_email}. What they want changed: [fill in].
+A person who answered one of your FormCraft forms has asked for their data to be corrected (a data protection request, received {when}). Their email: ${r.requester_email}. What they want changed: [fill in].
 
 You can edit or delete their responses in FormCraft under the form's Responses. Please make the change and reply to confirm, so we can let them know.
 

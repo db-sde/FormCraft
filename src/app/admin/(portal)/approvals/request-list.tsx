@@ -79,6 +79,8 @@ export function RequestList({
   const path = usePathname();
   const [pending, start] = useTransition();
   const [emergencyFor, setEmergencyFor] = useState<string | null>(null);
+  // Apply asks to confirm, with an optional note (QA AR1-04).
+  const [applyFor, setApplyFor] = useState<string | null>(null);
   const [note, setNote] = useState("");
   // The note or reason typed for each request (QA AR1-04).
   const [notes, setNotes] = useState<Record<string, string>>({});
@@ -99,6 +101,7 @@ export function RequestList({
       if (result.ok) {
         toast.success(result.message ?? DONE[decision] ?? "Done.");
         setEmergencyFor(null);
+        setApplyFor(null);
         setNote("");
         setNotes((n) => ({ ...n, [id]: "" }));
         router.refresh();
@@ -237,16 +240,50 @@ export function RequestList({
                 Approved: their invite link works now.
               </p>
             )}
-            {mode === "approved" && r.can_apply && r.action !== "staff.invite" && (
-              <Button
-                size="sm"
-                disabled={pending}
-                onClick={() => run(r.id, "apply", undefined, r.action)}
-              >
-                Apply now
-              </Button>
-            )}
+            {mode === "approved" &&
+              r.can_apply &&
+              r.action !== "staff.invite" &&
+              applyFor !== r.id && (
+                <Button size="sm" disabled={pending} onClick={() => setApplyFor(r.id)}>
+                  Apply now…
+                </Button>
+              )}
           </div>
+          {applyFor === r.id && (
+            <div className="bg-background flex flex-col gap-2 rounded-sm border-[1.5px] p-3">
+              <p className="text-sm">
+                This carries out “{ACTION_LABEL[r.action] ?? r.action}” now, as approved.
+                Undoing it takes a new request.
+              </p>
+              <Textarea
+                rows={2}
+                maxLength={500}
+                value={notes[r.id] ?? ""}
+                onChange={(e) => setNotes((n) => ({ ...n, [r.id]: e.target.value }))}
+                placeholder="Note (optional), for example the ticket it closes. Kept in the audit trail."
+                aria-label="Apply note"
+              />
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  disabled={pending}
+                  onClick={() =>
+                    run(r.id, "apply", notes[r.id]?.trim() || undefined, r.action)
+                  }
+                >
+                  Confirm and apply
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={pending}
+                  onClick={() => setApplyFor(null)}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          )}
           {emergencyFor === r.id && (
             <div className="flex flex-col gap-2 rounded-sm bg-[var(--alert-error-bg)] p-3">
               <p className="text-sm">

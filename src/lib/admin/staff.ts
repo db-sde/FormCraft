@@ -1,4 +1,5 @@
 import "server-only";
+import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { adminSurfaceEnabled } from "./surface";
@@ -30,6 +31,17 @@ export type AdminResult<T = Record<string, unknown>> =
   ({ ok: true } & T) | { ok: false; code: string; why?: string };
 
 /**
+ * Where someone with no session goes: if their browser still carried one,
+ * it ended (timed out, or signed out in another window), and the sign-in
+ * page says so (QA RT-02/RT-03); a first visit just gets the sign-in.
+ */
+export async function signInAgain(): Promise<never> {
+  const jar = await cookies();
+  const hadSession = jar.getAll().some((c) => /^sb-.*-auth-token/.test(c.name));
+  redirect(hadSession ? "/admin/login?expired=1" : "/admin/login");
+}
+
+/**
  * The staff member behind this request, for portal pages. This only
  * decides where to send someone: every read and write is checked again
  * by the database (private.check_staff), which is the real gate.
@@ -40,7 +52,7 @@ export async function requireStaff(permission?: StaffPermission) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect("/admin/login");
+  if (!user) return signInAgain();
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   if (aal?.currentLevel !== "aal2") redirect("/admin/two-factor");
 

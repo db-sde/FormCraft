@@ -388,5 +388,13 @@ describeLocal("Super Admin Phase 0: staff, gate, approvals, audit", () => {
       code: "denied",
       why: "session_idle",
     });
+    // Logged under its own name (QA RT-05).
+    expect(
+      sql(
+        `select details->>'why' from private.platform_audit_log
+          where action = 'staff.session_expired' and staff_id = '${support.id}'
+          order by id desc limit 1`,
+      ),
+    ).toBe("session_idle");
   });
 });

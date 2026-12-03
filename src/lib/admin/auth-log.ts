@@ -3,7 +3,8 @@ import { headers } from "next/headers";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getClientIpFromHeaders } from "@/lib/http/client-ip";
 
-export type StaffAuthEvent = "staff.sign_in" | "staff.step_up" | "staff.sign_out";
+export type StaffAuthEvent =
+  "staff.sign_in" | "staff.step_up" | "staff.sign_out" | "staff.locked_out";
 
 /**
  * Writes a staff sign-in event to the platform audit trail (QA AR1-06):

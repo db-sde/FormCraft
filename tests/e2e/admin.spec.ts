@@ -228,8 +228,9 @@ test.describe("Super Admin portal", () => {
     await page.getByRole("button", { name: "Emergency approve…" }).click();
     await page.getByLabel("Emergency reason").fill("No second staff member exists yet");
     await page.getByRole("button", { name: "Approve as emergency" }).click();
-    await page.getByRole("button", { name: "Apply now" }).click();
-    await expect(page.getByRole("button", { name: "Apply now" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Apply now…" }).click();
+    await page.getByRole("button", { name: "Confirm and apply" }).click();
+    await expect(page.getByRole("button", { name: "Apply now…" })).toHaveCount(0);
 
     await page.getByRole("link", { name: "Staff" }).click();
     await expect(page.getByRole("cell", { name: "Sam Support" })).toBeVisible();
@@ -283,6 +284,8 @@ test.describe("Super Admin portal", () => {
     await page.goto(`${ADMIN}/admin/no-such-page`);
     await expect(page.getByRole("heading", { name: "Not found" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Staff home" })).toBeVisible();
+    // Inside the portal, with its menu (retest AR1-27).
+    await expect(page.getByRole("navigation", { name: "Staff" })).toBeVisible();
   });
 
   test("owner invites by link; the invitee joins, sets up two-factor and is in (1 Dec 2026)", async ({
@@ -451,8 +454,9 @@ test.describe("Super Admin portal", () => {
     await page.getByRole("button", { name: "Emergency approve…" }).click();
     await page.getByLabel("Emergency reason").fill("No second staff member in this test");
     await page.getByRole("button", { name: "Approve as emergency" }).click();
-    await page.getByRole("button", { name: "Apply now" }).click();
-    await expect(page.getByRole("button", { name: "Apply now" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Apply now…" }).click();
+    await page.getByRole("button", { name: "Confirm and apply" }).click();
+    await expect(page.getByRole("button", { name: "Apply now…" })).toHaveCount(0);
 
     // The respondent finds the form closed…
     const visitor = await (await browser.newContext()).newPage();
@@ -547,8 +551,9 @@ test.describe("Super Admin portal", () => {
     await page.getByRole("button", { name: "Emergency approve…" }).first().click();
     await page.getByLabel("Emergency reason").fill("No second staff member in this test");
     await page.getByRole("button", { name: "Approve as emergency" }).click();
-    await page.getByRole("button", { name: "Apply now" }).click();
-    await expect(page.getByRole("button", { name: "Apply now" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Apply now…" }).click();
+    await page.getByRole("button", { name: "Confirm and apply" }).click();
+    await expect(page.getByRole("button", { name: "Apply now…" })).toHaveCount(0);
 
     await page
       .getByRole("navigation", { name: "Staff" })
@@ -646,5 +651,66 @@ test.describe("Super Admin portal", () => {
     await expect(
       page.getByRole("listitem").filter({ hasText: "Email provider down" }),
     ).toBeVisible();
+
+    // Signing out ends every session, and says so (retest RT-03).
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await expect(
+      page.getByText(/You're signed out, here and in every other window/),
+    ).toBeVisible();
+  });
+
+  test("a half-finished sign-in can be cancelled; five wrong codes stop it (retest RT-01/RT-04)", async ({
+    browser,
+  }) => {
+    const page = await (await browser.newContext()).newPage();
+    const toCode = async () => {
+      await page.goto(`${ADMIN}/admin/login`);
+      await page.getByLabel("Email").fill(newcomer.email);
+      await page.getByLabel("Password").fill(newcomer.password);
+      await page.getByRole("button", { name: "Continue" }).click();
+      await expect(page.getByRole("heading", { name: "Enter your code" })).toBeVisible();
+    };
+    await toCode();
+    await page
+      .getByRole("button", { name: "Cancel and sign in with a different account" })
+      .click();
+    await expect(page).toHaveURL(/\/admin\/login$/);
+    await expect(page.getByLabel("Password")).toBeVisible();
+
+    await toCode();
+    const secret = secrets.get(newcomer.email)!;
+    const right = new Set([-30_000, 0, 30_000].map((d) => totp(secret, Date.now() + d)));
+    const wrong = ["000000", "111111", "222222", "333333", "444444"].find(
+      (c) => !right.has(c),
+    )!;
+    for (let i = 0; i < 4; i += 1) {
+      await page.getByLabel("6-digit code").fill(wrong);
+      // Each code is checked before the next one is typed.
+      await Promise.all([
+        page.waitForResponse(
+          (r) => r.request().method() === "POST" && r.url().includes("/admin/two-factor"),
+        ),
+        page.getByRole("button", { name: "Continue" }).click(),
+      ]);
+      await expect(page.getByText("That code didn't work.")).toBeVisible();
+    }
+    await page.getByLabel("6-digit code").fill(wrong);
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(page).toHaveURL(/\/admin\/login\?locked=1$/);
+    await expect(page.getByText(/Too many wrong codes/)).toBeVisible();
+    expect(
+      sql(
+        `select details->>'why' from private.platform_audit_log
+          where action = 'staff.locked_out' and details->>'email' = '${newcomer.email}'
+          order by id desc limit 1;`,
+      ),
+    ).toBe("wrong_codes");
+
+    // Still locked: the right password gets no code checked for 15 minutes.
+    await toCode();
+    await page.getByLabel("6-digit code").fill(totp(secret, Date.now() + 30_000));
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(page).toHaveURL(/\/admin\/login\?locked=1$/);
+    await page.context().close();
   });
 });

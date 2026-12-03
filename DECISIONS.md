@@ -3,6 +3,46 @@
 Record of choices made where the Phase 1 spec was ambiguous or left an
 implementation detail open. Newest first.
 
+## 2026-12-04 — Staff portal QA run 1 retest (migration 97)
+
+The retest confirmed 24 of 33 fixed. Decisions on the rest and on its new
+findings (RT-01 to RT-05):
+
+- **Wrong codes lock** (RT-01): five wrong authenticator codes in 15
+  minutes end that sign-in (signed out, `staff.locked_out`). No code is
+  checked for the account until the 15 minutes are up, even a right one.
+  The sign-in page says why and how long. The password lock now says how
+  long too (up to an hour).
+- **Signing out ends every session** of that staff account (RT-03), on
+  purpose: a staff member who signs out means it. The sign-in page now
+  says so, and the audit entry records `sessions: all`. A window whose
+  session ended (timed out, 12 hours, or signed out elsewhere) lands on
+  sign-in with a message (RT-02) instead of a plain form.
+- **Cancel a half-finished sign-in** (RT-04): the code screen has
+  "Cancel and sign in with a different account", which ends only that
+  browser's half session. The fresh-code screen has "Not now, go back".
+- **Audit names** (RT-05): `staff.locked_out` for password and code
+  lock-outs, `staff.session_expired` for timed-out or ended sessions.
+- **Expiry entries** (AR1-07): requests that expired before migration 96
+  logged nothing; migration 97 adds their `change.expired` entry, marked
+  `backfilled` with the real expiry time. New expiries were already
+  logged.
+- **Apply asks to confirm** (AR1-04), with an optional note. One call
+  (`admin_apply`) carries out the change and writes the note as
+  `change.apply_note` in the same transaction, so a note never exists for
+  a change that didn't happen. Not required: the request's reason and
+  the approval note already explain it.
+- **Staff 404 inside the portal** (AR1-27): the staff menu stays on
+  screen.
+- **Correction note times** (AR1-11) use the viewer's time zone, named.
+  Correcting answers stays with the workspace owner, as decided on 3 Dec.
+- **AR1-16 (error reports)** was already fixed when the retest ran. A
+  fresh load of the live portal sends reports through `/monitoring` with
+  no policy errors. The tester's browser most likely had the page from
+  before the deploy.
+- **AR1-17 (Backups)** is still configuration: `SUPABASE_MANAGEMENT_TOKEN`
+  and `SUPABASE_PROJECT_REF` in Vercel.
+
 ## 2026-12-03 — Staff portal QA run 1 (AR1-01 to AR1-33, migration 96)
 
 The first full QA pass of `/admin` found 33 issues. Decisions:
