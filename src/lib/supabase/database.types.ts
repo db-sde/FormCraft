@@ -4158,6 +4158,7 @@ export type Database = {
         Args: { p_form_id: string; p_workspace_id: string };
         Returns: undefined;
       };
+      ops_expire_change_requests: { Args: Record<PropertyKey, never>; Returns: number };
       ops_mark_notified: { Args: { p_ids: number[] }; Returns: undefined };
       ops_message_claim: {
         Args: { p_limit?: number };
@@ -4174,7 +4175,6 @@ export type Database = {
         Returns: undefined;
       };
       ops_phase4_checks: { Args: Record<PropertyKey, never>; Returns: undefined };
-      ops_expire_change_requests: { Args: Record<PropertyKey, never>; Returns: number };
       ops_phase5_checks: { Args: Record<PropertyKey, never>; Returns: undefined };
       ops_prune_api_usage: { Args: Record<PropertyKey, never>; Returns: number };
       ops_record_retention_run: {
@@ -4401,6 +4401,11 @@ export type Database = {
       };
       sso_satisfied: { Args: { target_workspace_id: string }; Returns: boolean };
       staff_email_active: { Args: { p_email: string }; Returns: boolean };
+      staff_invite_accept: {
+        Args: { p_token_hash: string; p_user_id: string };
+        Returns: Json;
+      };
+      staff_invite_lookup: { Args: { p_token_hash: string }; Returns: Json };
       staff_log_auth_event: {
         Args: {
           p_details: Json;
@@ -4412,11 +4417,6 @@ export type Database = {
         };
         Returns: undefined;
       };
-      staff_invite_accept: {
-        Args: { p_token_hash: string; p_user_id: string };
-        Returns: Json;
-      };
-      staff_invite_lookup: { Args: { p_token_hash: string }; Returns: Json };
       unpublish_form: { Args: { target_form_id: string }; Returns: undefined };
       unschedule_background_jobs: {
         Args: Record<PropertyKey, never>;
