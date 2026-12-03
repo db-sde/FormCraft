@@ -337,6 +337,61 @@
 }
 
 /*
+ * Wide staff-portal tables at phone width (QA AR1-31..33): each row
+ * becomes a card, each cell a "label: value" line from its data-label,
+ * so no column is cut off or hidden behind a scrollbar.
+ */
+@layer components {
+  @media (max-width: 639px) {
+    .fc-stack-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    .fc-stack-table,
+    .fc-stack-table tbody,
+    .fc-stack-table tr,
+    .fc-stack-table td {
+      display: block;
+      width: 100%;
+    }
+    .fc-stack-table tr {
+      padding: 6px 0;
+    }
+    .fc-stack-table td {
+      display: grid;
+      grid-template-columns: 7.5rem minmax(0, 1fr);
+      column-gap: 8px;
+      padding-top: 3px;
+      padding-bottom: 3px;
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+    /* Everything in a cell stays beside its label, never under it. */
+    .fc-stack-table td > * {
+      grid-column: 2;
+    }
+    .fc-stack-table td::before {
+      content: attr(data-label);
+      color: var(--muted-foreground);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .fc-stack-table td:not([data-label])::before,
+    .fc-stack-table td[data-label=""]::before {
+      content: none;
+    }
+    .fc-stack-table td:not([data-label]),
+    .fc-stack-table td[data-label=""] {
+      display: block;
+    }
+  }
+}
+
+/*
  * The respondent stage (FC Stage, Part 6): one template for every
  * question type and theme, sized per mode. Colours come from stageVars()
  * on the same element; these are only the measurements.

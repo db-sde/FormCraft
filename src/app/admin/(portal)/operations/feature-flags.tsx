@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { showStaffError } from "../staff-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { setFeatureFlagAction } from "../../actions";
@@ -44,7 +45,7 @@ export function FeatureFlags({
       if (result.ok) {
         toast.success("Switch changed. It applies within 30 seconds.");
         router.refresh();
-      } else toast.error(result.error);
+      } else showStaffError(result);
     });
   }
 

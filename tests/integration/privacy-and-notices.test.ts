@@ -262,6 +262,15 @@ describeLocal("Super Admin Phase 4: privacy requests, retention, notices", () =>
   });
 
   it("erases only with another person's approval, everywhere, and keeps the evidence", async () => {
+    // A second request from the same person (any case of the address)
+    // closes with the erasure (QA AR1-10).
+    const access = await call(privacyLead, "admin_privacy_open", {
+      p_type: "access",
+      p_email: subject.toUpperCase(),
+      p_received_at: null,
+      p_note: "They also asked for a copy",
+    });
+    expect(access.ok).toBe(true);
     const change = await call(privacyLead, "admin_request_change", {
       p_action: "privacy.erase",
       p_target_type: "privacy_request",
@@ -289,7 +298,11 @@ describeLocal("Super Admin Phase 4: privacy requests, retention, notices", () =>
       webhook_payloads: 1,
       remembered_answers: 1,
       bookings_anonymised: 1,
+      other_requests_closed: 1,
     });
+    expect(
+      sql(`select status from private.privacy_requests where id = '${access.id}'`),
+    ).toBe("completed");
 
     const left = await admin
       .from("responses")
@@ -419,6 +432,21 @@ describeLocal("Super Admin Phase 4: privacy requests, retention, notices", () =>
       ok: false,
       code: "invalid",
       why: "notice does not match",
+    });
+    // One open request per notice (QA AR1-14): the wrong one is withdrawn first.
+    expect(
+      (
+        await call(owner, "admin_request_change", {
+          p_action: "message.send",
+          p_target_type: "message",
+          p_target_id: draft.id,
+          p_payload: { kind: "incident", subject: "x", body: "y", audience },
+          p_reason: "Asked twice",
+        })
+      ).why,
+    ).toBe("request_open");
+    expect(await call(owner, "admin_withdraw_change", { p_id: wrong.id })).toEqual({
+      ok: true,
     });
 
     const right = await call(owner, "admin_request_change", {

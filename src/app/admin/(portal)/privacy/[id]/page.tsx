@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { adminCall, requireStaff } from "@/lib/admin/staff";
+import { plural } from "@/lib/admin/plural";
+import { LocalTime } from "@/components/local-time";
+import { CopyText } from "./copy-text";
 import {
   CloseForm,
   ErasureForm,
@@ -21,6 +24,7 @@ type Scope = {
     id: string;
     name: string;
     slug: string;
+    owner_email?: string | null;
     responses: number;
     bookings: number;
   }[];
@@ -46,7 +50,8 @@ type Request = {
   erasure_pending: boolean;
 };
 
-const when = (iso: string | null) => (iso ? iso.slice(0, 16).replace("T", " ") : "—");
+/** In the viewer's time zone, like every other time in the portal. */
+const when = (iso: string | null) => (iso ? <LocalTime iso={iso} /> : "—");
 
 /** One request, step by step: check identity, find the data, then export,
  * erase (with approval) or close. */
@@ -92,9 +97,13 @@ export default async function PrivacyRequestPage({
         )}
         <dt className="text-muted-foreground">Identity</dt>
         <dd>
-          {verified
-            ? `Checked ${when(r.identity_verified_at)}: ${r.identity_note}`
-            : "Not checked yet"}
+          {verified ? (
+            <>
+              Checked {when(r.identity_verified_at)}: {r.identity_note}
+            </>
+          ) : (
+            "Not checked yet"
+          )}
         </dd>
       </dl>
 
@@ -110,8 +119,10 @@ export default async function PrivacyRequestPage({
         ) : (
           <>
             <p className="text-sm">
-              {r.scope.responses} response(s) and {r.scope.bookings} booking(s) in{" "}
-              {r.scope.workspaces.length} workspace(s), searched {when(r.scoped_at)}.
+              {plural(r.scope.responses, "response")} and{" "}
+              {plural(r.scope.bookings, "booking")} in{" "}
+              {plural(r.scope.workspaces.length, "workspace")}, searched{" "}
+              {when(r.scoped_at)}.
               {r.scope.account_exists &&
                 " They also have a FormCraft account: they delete it themselves in Settings, or ask support."}
             </p>
@@ -119,11 +130,19 @@ export default async function PrivacyRequestPage({
               <ul className="text-sm">
                 {r.scope.workspaces.map((w) => (
                   <li key={w.id} className="flex justify-between gap-2 border-b py-1">
-                    <Link className="underline" href={`/admin/customers/${w.id}`}>
-                      {w.name}
-                    </Link>
+                    <span>
+                      <Link className="underline" href={`/admin/customers/${w.id}`}>
+                        {w.name}
+                      </Link>
+                      {w.owner_email && (
+                        <span className="text-muted-foreground">
+                          {" "}
+                          · owner {w.owner_email}
+                        </span>
+                      )}
+                    </span>
                     <span className="text-muted-foreground">
-                      {w.responses} responses · {w.bookings} bookings
+                      {plural(w.responses, "response")} · {plural(w.bookings, "booking")}
                     </span>
                   </li>
                 ))}
@@ -137,7 +156,7 @@ export default async function PrivacyRequestPage({
         )}
       </section>
 
-      {open && verified && r.scope && r.type !== "erasure" && (
+      {open && verified && r.scope && r.type === "access" && (
         <section className="border-border flex flex-col gap-3 rounded-lg border-[1.5px] p-4">
           <h2 className="font-semibold">3. Give them a copy</h2>
           <p className="text-muted-foreground text-sm">
@@ -147,6 +166,35 @@ export default async function PrivacyRequestPage({
           <div>
             <ExportButton id={r.id} email={r.requester_email} />
           </div>
+        </section>
+      )}
+
+      {open && verified && r.scope && r.type === "rectification" && (
+        // QA AR1-11: corrections are made by whoever collected the data.
+        <section className="border-border flex flex-col gap-3 rounded-lg border-[1.5px] p-4">
+          <h2 className="font-semibold">3. Get it corrected</h2>
+          <p className="text-sm">
+            FormCraft doesn&apos;t edit a customer&apos;s responses: the workspace that
+            collected them corrects them (it owns that data). Send each workspace owner
+            listed above the note below with what the person wants changed, and tell the
+            person who will make the change. Their own FormCraft account details (name,
+            email) they change themselves in Settings.
+          </p>
+          <CopyText
+            label="Copy note for the workspace owner"
+            text={`Hello,
+
+A person who answered one of your FormCraft forms has asked for their data to be corrected (a data protection request, received ${new Date(r.received_at).toUTCString()}). Their email: ${r.requester_email}. What they want changed: [fill in].
+
+You can edit or delete their responses in FormCraft under the form's Responses. Please make the change and reply to confirm, so we can let them know.
+
+Thank you,
+FormCraft support`}
+          />
+          <p className="text-muted-foreground text-sm">
+            When the owners have confirmed, close the request below as done, saying who
+            made the change.
+          </p>
         </section>
       )}
 
@@ -176,6 +224,7 @@ export default async function PrivacyRequestPage({
               ["Webhook payloads", r.evidence.webhook_payloads],
               ["Remembered answers", r.evidence.remembered_answers],
               ["Bookings anonymised", r.evidence.bookings_anonymised],
+              ["Their other requests closed", r.evidence.other_requests_closed],
             ].map(([label, n]) => (
               <li key={String(label)} className="flex justify-between border-b py-1">
                 <span>{String(label)}</span>

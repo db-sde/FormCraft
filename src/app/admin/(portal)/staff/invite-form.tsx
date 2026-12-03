@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { showStaffError } from "../staff-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -61,7 +62,7 @@ export function InviteStaffForm() {
       } else if (result.why === "session_idle" || result.why === "session_expired") {
         router.push("/admin/login?expired=1");
       } else {
-        toast.error(result.error);
+        showStaffError(result);
       }
     });
   }
@@ -188,6 +189,7 @@ export type InviteRow = {
   status: "ready" | "awaiting_approval" | "used" | "revoked" | "expired" | "rejected";
   created_at: string;
   expires_at: string;
+  used_at: string | null;
   created_by_name: string | null;
 };
 
@@ -207,29 +209,57 @@ export function InviteList({ invites }: { invites: InviteRow[] }) {
     return <p className="text-muted-foreground text-sm">No invites yet.</p>;
   }
   return (
-    <div className="border-border overflow-x-auto rounded-lg border-[1.5px]">
-      <table className="w-full text-left text-sm">
+    <div className="border-border rounded-lg border-[1.5px] sm:overflow-x-auto">
+      <table className="fc-stack-table w-full text-left text-sm">
         <thead className="bg-background text-muted-foreground text-xs uppercase">
           <tr>
             <th className="px-3 py-2">Name</th>
             <th className="px-3 py-2">Email</th>
             <th className="px-3 py-2">Role</th>
             <th className="px-3 py-2">Status</th>
-            <th className="px-3 py-2">Expires</th>
-            <th className="px-3 py-2" />
+            <th className="px-3 py-2">When</th>
+            <th className="px-3 py-2">
+              <span className="sr-only">Actions</span>
+            </th>
           </tr>
         </thead>
         <tbody>
           {invites.map((i) => (
             <tr key={i.id} className="border-border border-t">
-              <td className="px-3 py-2">{i.display_name}</td>
-              <td className="px-3 py-2">{i.email}</td>
-              <td className="px-3 py-2">{i.role.replace("_", " ")}</td>
-              <td className="px-3 py-2">{STATUS[i.status] ?? i.status}</td>
-              <td className="px-3 py-2">
-                <LocalTime iso={i.expires_at} />
+              <td data-label="Name" className="px-3 py-2">
+                {i.display_name}
               </td>
-              <td className="px-3 py-2">
+              <td data-label="Email" className="px-3 py-2 break-all">
+                {i.email}
+              </td>
+              <td data-label="Role" className="px-3 py-2">
+                {i.role.replace("_", " ")}
+              </td>
+              <td data-label="Status" className="px-3 py-2">
+                {STATUS[i.status] ?? i.status}
+              </td>
+              <td data-label="When" className="px-3 py-2">
+                {/* When they joined, not when the link would have run out
+                    (QA AR1-23). */}
+                {i.status === "used" && i.used_at ? (
+                  <>
+                    Joined <LocalTime iso={i.used_at} />
+                  </>
+                ) : i.status === "ready" || i.status === "awaiting_approval" ? (
+                  <>
+                    Link expires <LocalTime iso={i.expires_at} />
+                  </>
+                ) : i.status === "expired" ? (
+                  <>
+                    Expired <LocalTime iso={i.expires_at} />
+                  </>
+                ) : (
+                  <>
+                    Created <LocalTime iso={i.created_at} />
+                  </>
+                )}
+              </td>
+              <td data-label="" className="px-3 py-2">
                 {(i.status === "ready" || i.status === "awaiting_approval") && (
                   <Button
                     size="sm"
@@ -243,7 +273,7 @@ export function InviteList({ invites }: { invites: InviteRow[] }) {
                         if (result.ok) {
                           toast.success("Invite revoked.");
                           router.refresh();
-                        } else toast.error(result.error);
+                        } else showStaffError(result);
                       });
                     }}
                   >

@@ -11,6 +11,7 @@ import { rateLimit } from "@/domains/abuse/limit";
 import { getClientIpFromHeaders } from "@/lib/http/client-ip";
 import { adminSurfaceEnabled } from "@/lib/admin/surface";
 import { adminCall, type AdminResult } from "@/lib/admin/staff";
+import { isActiveStaffEmail, logStaffAuth } from "@/lib/admin/auth-log";
 
 /**
  * Super Admin portal actions. Each one is a thin call: the database
@@ -41,16 +42,41 @@ export async function staffSignInAction(
   // One message for every failure: nothing says whether an account exists.
   const wrong = { error: "That email and password don't match a staff account." };
   if (!parsed.success) return wrong;
+  const email = parsed.data.email;
   const ip = await getClientIpFromHeaders();
   if (
     !(await rateLimit(`admin-login:${ip}`, 20, 60 * 60 * 1000)).allowed ||
-    !(await rateLimit(`admin-login:${parsed.data.email}`, 8, 60 * 60 * 1000)).allowed
+    !(await rateLimit(`admin-login:${email}`, 8, 60 * 60 * 1000)).allowed
   ) {
+    // A lock-out is recorded once an hour per address and IP, so a flood
+    // can't fill the audit trail.
+    if (
+      (await rateLimit(`admin-login-lock-log:${email}:${ip}`, 1, 60 * 60 * 1000)).allowed
+    )
+      await logStaffAuth("staff.sign_in", "denied", email, {
+        step: "password",
+        why: "too_many",
+      });
     return { error: TOO_MANY };
   }
   const supabase = await createServerSupabaseClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
-  if (error) return wrong;
+  if (error) {
+    await logStaffAuth("staff.sign_in", "failed", email, { step: "password" });
+    return wrong;
+  }
+  // Only active staff get past the password (QA AR1-03): a customer or a
+  // disabled staff account is signed out again and told the same as a
+  // wrong password, so the answer never says the account exists.
+  if (!(await isActiveStaffEmail(email))) {
+    await supabase.auth.signOut();
+    await logStaffAuth("staff.sign_in", "denied", email, {
+      step: "password",
+      why: "not_active_staff",
+    });
+    return wrong;
+  }
+  await logStaffAuth("staff.sign_in", "succeeded", email, { step: "password" });
   redirect("/admin/two-factor");
 }
 
@@ -100,25 +126,43 @@ export async function verifyCodeAction(
 ): Promise<FormState> {
   const code = String(form.get("code") ?? "").replace(/\s/g, "");
   if (!/^\d{6}$/.test(code)) return { error: "Enter the 6-digit code from your app." };
-  const { supabase, allowed } = await signedIn();
-  if (!allowed) return { error: TOO_MANY };
+  const { supabase, user, allowed } = await signedIn();
+  if (!allowed) {
+    if ((await rateLimit(`admin-mfa-lock-log:${user.id}`, 1, 10 * 60 * 1000)).allowed)
+      await logStaffAuth("staff.sign_in", "denied", user.email, {
+        step: "code",
+        why: "too_many",
+      });
+    return { error: TOO_MANY };
+  }
   const { data: factors } = await supabase.auth.mfa.listFactors();
   const requested = String(form.get("factorId") ?? "");
   const factor =
     factors?.totp?.find((f) => f.status === "verified") ??
     factors?.all?.find((f) => f.id === requested && f.factor_type === "totp");
   if (!factor) return { error: "Set up an authenticator first." };
+  // Finishing a sign-in, or a fresh code in a signed-in session.
+  const { data: level } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  const event = level?.currentLevel === "aal2" ? "staff.step_up" : "staff.sign_in";
   const { error } = await supabase.auth.mfa.challengeAndVerify({
     factorId: factor.id,
     code,
   });
-  if (error) return { error: "That code didn't work. Codes change every 30 seconds." };
+  if (error) {
+    await logStaffAuth(event, "failed", user.email, { step: "code" });
+    return { error: "That code didn't work. Codes change every 30 seconds." };
+  }
+  await logStaffAuth(event, "succeeded", user.email, { step: "code" });
   const next = String(form.get("next") ?? "");
   redirect(/^\/admin(\/[\w\-/]*)?$/.test(next) ? next : "/admin");
 }
 
 export async function staffSignOutAction(): Promise<void> {
   const supabase = await createServerSupabaseClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (user) await logStaffAuth("staff.sign_out", "succeeded", user.email);
   await supabase.auth.signOut();
   redirect("/admin/login");
 }
@@ -145,6 +189,27 @@ function explain(result: AdminResult, fallback: string): ActionResult {
     daily_limit: "Five notices started in the last day. Wait before sending another.",
     "request does not match": "The approved request doesn't match this one any more.",
     "notice does not match": "The approved wording doesn't match this notice any more.",
+    // Checked when a request is made (QA admin-run1).
+    request_open:
+      "There's already an open request for this. Wait for its decision, or withdraw it on Approvals.",
+    self: "You can't ask to change your own account. Another owner or admin does that.",
+    last_owner: "That would leave no active owner.",
+    staff_disabled:
+      "That account is disabled. Ask to re-enable it first (Change: Re-enable).",
+    already_staff: "They're already staff.",
+    not_staff: "They aren't staff.",
+    already_disabled: "That account is already disabled.",
+    already_active: "That account is already active.",
+    customer_account:
+      "That account uses FormCraft as a customer. Use a staff-only account.",
+    no_change: "That's already how it is, so there's nothing to approve.",
+    bad_overrides:
+      "Overrides must be known settings: true or false for features, and whole numbers from 0 to 10,000,000 (or null for unlimited) for limits.",
+    bad_plan: "Choose an existing plan.",
+    bad_status: "Choose a valid status.",
+    bad_role: "Choose a valid role.",
+    not_an_approver:
+      "Your role can't approve this kind of request. It needs one of the roles shown on it.",
   };
   const key = result.why && result.why !== "not_permitted" ? result.why : result.code;
   return {
@@ -155,7 +220,7 @@ function explain(result: AdminResult, fallback: string): ActionResult {
 }
 
 const StaffChange = z.object({
-  action: z.enum(["staff.add", "staff.set_role", "staff.disable"]),
+  action: z.enum(["staff.add", "staff.set_role", "staff.disable", "staff.enable"]),
   email: z.string().trim().toLowerCase().email().max(254),
   role: z
     .enum(["owner", "admin", "support", "billing", "privacy", "read_only"])
@@ -173,18 +238,21 @@ export async function requestStaffChangeAction(input: unknown): Promise<ActionRe
     "admin_find_account",
     { p_email: email },
   );
-  if (!found.ok) return explain(found, "No account with that email. They sign up first.");
-  if (action === "staff.add" && found.customer) {
+  if (!found.ok && found.code === "not_found") {
+    // QA AR1-28: say why, and where to go instead.
     return {
       ok: false,
-      error: "That account uses FormCraft as a customer. Use a staff-only account.",
+      error:
+        action === "staff.add"
+          ? "No account has that email. For someone new, use Invite staff above."
+          : "No account has that email.",
     };
   }
-  if (action === "staff.add" && found.staff)
-    return { ok: false, error: "They're already staff." };
-  if (action !== "staff.add" && !found.staff)
-    return { ok: false, error: "They aren't staff." };
-  if (action !== "staff.disable" && !role) return { ok: false, error: "Choose a role." };
+  if (!found.ok) return explain(found, "Couldn't look that account up.");
+  // The database checks the rest (already staff, disabled, a customer,
+  // your own account, the last owner) when the request is made.
+  if ((action === "staff.add" || action === "staff.set_role") && !role)
+    return { ok: false, error: "Choose a role." };
   const payload =
     action === "staff.add"
       ? { role, display_name: displayName ?? email.split("@")[0] }
@@ -285,7 +353,7 @@ export async function revokeStaffInviteAction(input: unknown): Promise<ActionRes
 
 const Decision = z.object({
   id: z.string().uuid(),
-  decision: z.enum(["approve", "reject", "apply", "emergency"]),
+  decision: z.enum(["approve", "reject", "apply", "emergency", "withdraw"]),
   /** Which kind of change, to pick the function that carries it out (the
    * database checks it matches the request). */
   action: z.string().max(40).optional(),
@@ -296,27 +364,31 @@ export async function decideAction(input: unknown): Promise<ActionResult> {
   const parsed = Decision.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Invalid request." };
   const { id, decision, note, action } = parsed.data;
+  if (decision === "reject" && (note ?? "").length < 5)
+    return { ok: false, error: "Say why you're rejecting it (5 characters or more)." };
   const result =
-    decision === "apply"
-      ? await adminCall(
-          action?.startsWith("staff.")
-            ? "admin_apply_staff_change"
-            : action?.startsWith("ai.")
-              ? "admin_apply_ai_change"
-              : action?.startsWith("privacy.")
-                ? "admin_apply_privacy_erasure"
-                : action?.startsWith("message.")
-                  ? "admin_apply_message_send"
-                  : "admin_apply_change",
-          { p_request_id: id },
-        )
-      : decision === "emergency"
-        ? await adminCall("admin_emergency_approve", { p_id: id, p_reason: note ?? "" })
-        : await adminCall("admin_decide_change", {
-            p_id: id,
-            p_approve: decision === "approve",
-            p_note: note ?? "",
-          });
+    decision === "withdraw"
+      ? await adminCall("admin_withdraw_change", { p_id: id })
+      : decision === "apply"
+        ? await adminCall(
+            action?.startsWith("staff.")
+              ? "admin_apply_staff_change"
+              : action?.startsWith("ai.")
+                ? "admin_apply_ai_change"
+                : action?.startsWith("privacy.")
+                  ? "admin_apply_privacy_erasure"
+                  : action?.startsWith("message.")
+                    ? "admin_apply_message_send"
+                    : "admin_apply_change",
+            { p_request_id: id },
+          )
+        : decision === "emergency"
+          ? await adminCall("admin_emergency_approve", { p_id: id, p_reason: note ?? "" })
+          : await adminCall("admin_decide_change", {
+              p_id: id,
+              p_approve: decision === "approve",
+              p_note: note ?? "",
+            });
   revalidatePath("/admin/approvals");
   revalidatePath("/admin/staff");
   revalidatePath("/admin/customers", "layout");
@@ -324,6 +396,15 @@ export async function decideAction(input: unknown): Promise<ActionResult> {
   revalidatePath("/admin/ai");
   revalidatePath("/admin/privacy", "layout");
   revalidatePath("/admin/messages");
+  // An erasure says what it removed (QA AR1-10), not just "Done".
+  if (result.ok && "evidence" in result) {
+    const e = result.evidence as Record<string, number>;
+    const others = Number(e.other_requests_closed ?? 0);
+    return {
+      ok: true,
+      message: `Erased ${e.responses ?? 0} response(s), ${e.files_queued ?? 0} file(s) queued for removal and ${e.bookings_anonymised ?? 0} booking(s) anonymised.${others ? ` Their ${others} other open request(s) were closed with it.` : ""} The request page has the details.`,
+    };
+  }
   return explain(result, "That didn't work. Try again.");
 }
 
@@ -677,6 +758,23 @@ const Draft = z.object({
   workspaceIds: z.string().max(20_000),
 });
 
+function noticeAudience(v: {
+  audience: "all" | "plans" | "workspaces";
+  plans: string;
+  workspaceIds: string;
+}) {
+  const list = (text: string) =>
+    text
+      .split(/[\s,]+/)
+      .map((t) => t.trim())
+      .filter(Boolean);
+  return v.audience === "all"
+    ? { type: "all" }
+    : v.audience === "plans"
+      ? { type: "plans", plans: list(v.plans) }
+      : { type: "workspaces", ids: list(v.workspaceIds) };
+}
+
 /** Writes a notice and says how many owners it would reach. */
 export async function draftNoticeAction(
   input: unknown,
@@ -686,17 +784,7 @@ export async function draftNoticeAction(
     return { ok: false, error: "A subject (3–150 characters) and a message (10+)." };
   const v = parsed.data;
   if (/[\r\n]/.test(v.subject)) return { ok: false, error: "The subject is one line." };
-  const list = (text: string) =>
-    text
-      .split(/[\s,]+/)
-      .map((t) => t.trim())
-      .filter(Boolean);
-  const audience =
-    v.audience === "all"
-      ? { type: "all" }
-      : v.audience === "plans"
-        ? { type: "plans", plans: list(v.plans) }
-        : { type: "workspaces", ids: list(v.workspaceIds) };
+  const audience = noticeAudience(v);
   const result = await adminCall<{ id: string; recipients: number }>(
     "admin_message_draft",
     {
@@ -711,6 +799,27 @@ export async function draftNoticeAction(
   if (result.code === "invalid" && result.why)
     return { ok: false, error: `Check the audience: ${result.why}.` };
   return explain(result, "Couldn't save the notice.");
+}
+
+/** How many owners an audience would reach, before saving (QA AR1-24). */
+export async function countNoticeAudienceAction(
+  input: unknown,
+): Promise<{ ok: true; recipients: number } | { ok: false; error: string }> {
+  const parsed = Draft.pick({
+    audience: true,
+    plans: true,
+    workspaceIds: true,
+  }).safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Choose who gets it." };
+  const result = await adminCall<{ recipients: number }>("admin_message_audience_count", {
+    p_audience: noticeAudience(parsed.data),
+  });
+  if (result.ok) return { ok: true, recipients: result.recipients };
+  return {
+    ok: false,
+    error:
+      result.code === "invalid" && result.why ? `Check the audience: ${result.why}.` : "",
+  };
 }
 
 type Notice = {

@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { Suspense, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { BlockedCreateNotice } from "@/components/dashboard/blocked-create-notice";
 import { useStoredValue } from "@/lib/hooks/use-stored-value";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -448,6 +449,9 @@ export function AppShell({
 
   return (
     <div className="bg-canvas flex min-h-dvh">
+      <Suspense fallback={null}>
+        <BlockedCreateNotice />
+      </Suspense>
       <aside className="border-sidebar-border bg-sidebar sticky top-0 hidden h-dvh w-64 shrink-0 overflow-y-auto border-r-[1.5px] md:block">
         <Sidebar
           nav={nav}

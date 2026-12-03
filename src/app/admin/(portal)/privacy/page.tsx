@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { adminCall, requireStaff } from "@/lib/admin/staff";
+import { plural } from "@/lib/admin/plural";
+import { LocalTime } from "@/components/local-time";
 import { OpenRequestForm } from "./privacy-forms";
 import { TYPE_LABEL } from "./labels";
 
@@ -35,8 +37,6 @@ type Overview = {
   }[];
   files_waiting: number;
 };
-
-const day = (iso: string) => iso.slice(0, 10);
 
 /** Privacy requests with their 30-day deadlines (ADM-085/086), and the
  * daily retention runs (ADM-091). */
@@ -83,12 +83,14 @@ export default async function PrivacyPage() {
                       <td
                         className={`px-3 py-2 ${days < 0 ? "text-destructive font-semibold" : days <= 5 ? "font-semibold" : ""}`}
                       >
-                        {day(r.due_at)} (
+                        <LocalTime iso={r.due_at} variant="date" /> (
                         {days < 0 ? `${-days} days late` : `${days} days left`})
                       </td>
                       <td className="px-3 py-2">{r.verified ? "Checked" : "Not yet"}</td>
                       <td className="px-3 py-2">
-                        {r.scoped_at ? `${r.responses ?? 0} responses` : "Not searched"}
+                        {r.scoped_at
+                          ? plural(r.responses ?? 0, "response")
+                          : "Not searched"}
                       </td>
                     </tr>
                   );
@@ -115,7 +117,8 @@ export default async function PrivacyPage() {
                 </Link>
                 <span className="text-muted-foreground">
                   {TYPE_LABEL[r.type] ?? r.type} ·{" "}
-                  {r.status === "completed" ? "done" : "refused"} {day(r.completed_at)}
+                  {r.status === "completed" ? "done" : "refused"}{" "}
+                  <LocalTime iso={r.completed_at} variant="date" />
                 </span>
               </li>
             ))}
@@ -132,7 +135,7 @@ export default async function PrivacyPage() {
                   <span>{r.job.replace(/_/g, " ")}</span>
                   <span className={r.ok ? "" : "text-destructive font-semibold"}>
                     {r.ok ? "OK" : `Failed: ${r.error ?? "unknown"}`} ·{" "}
-                    {r.ran_at.slice(0, 16).replace("T", " ")}
+                    <LocalTime iso={r.ran_at} variant="day" />
                   </span>
                 </li>
               ))}

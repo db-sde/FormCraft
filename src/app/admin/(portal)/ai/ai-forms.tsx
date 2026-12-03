@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { showStaffError } from "../staff-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -41,7 +42,7 @@ export function AiChangeForm({ models }: { models: string[] }) {
             toast.success("Requested. Someone else approves it on Approvals.");
             setReason("");
             router.refresh();
-          } else toast.error(result.error);
+          } else showStaffError(result);
         });
       }}
     >
@@ -167,7 +168,7 @@ export function PauseAiForm() {
             toast.success("AI is paused for every customer.");
             setReason("");
             router.refresh();
-          } else toast.error(result.error);
+          } else showStaffError(result);
         });
       }}
     >

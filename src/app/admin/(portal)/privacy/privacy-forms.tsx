@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { showStaffError } from "../staff-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -36,7 +37,8 @@ export function OpenRequestForm() {
           const result = await openPrivacyRequestAction({
             type,
             email,
-            receivedAt: receivedAt || null,
+            // As typed, in this browser's time zone.
+            receivedAt: receivedAt ? new Date(receivedAt).toISOString() : null,
             note,
           });
           if (result.ok && result.id) {
@@ -44,7 +46,7 @@ export function OpenRequestForm() {
               "Request logged. The deadline is 30 days from when it arrived.",
             );
             router.push(`/admin/privacy/${result.id}`);
-          } else if (!result.ok) toast.error(result.error);
+          } else if (!result.ok) showStaffError(result);
         });
       }}
     >
@@ -124,7 +126,7 @@ function useRun() {
         toast.success(done);
         after?.();
         router.refresh();
-      } else toast.error(result.error ?? "That didn't work.");
+      } else showStaffError(result);
     });
   return { pending, run };
 }
@@ -188,7 +190,7 @@ export function ExportButton({ id, email }: { id: string; email: string }) {
         start(async () => {
           const result = await exportPrivacyAction({ id });
           if (!result.ok) {
-            toast.error(result.error);
+            showStaffError(result);
             return;
           }
           const blob = new Blob([result.json], { type: "application/json" });

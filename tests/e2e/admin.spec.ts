@@ -164,13 +164,28 @@ test.describe("Super Admin portal", () => {
     await page.getByRole("button", { name: "Continue" }).click();
   }
 
-  test("only the owner's set-up reaches the portal; others see no access", async ({
+  test("only the owner's set-up reaches the portal; others stop at the password", async ({
     browser,
   }) => {
+    // A right password on a non-staff account says no more than a wrong
+    // one, and never reaches the code step (QA AR1-03).
     const other = await (await browser.newContext()).newPage();
-    await signIn(other, outsider);
-    await expect(other.getByRole("heading", { name: "No staff access" })).toBeVisible();
+    await other.goto(`${ADMIN}/admin/login`);
+    await other.getByLabel("Email").fill(outsider.email);
+    await other.getByLabel("Password").fill(outsider.password);
+    await other.getByRole("button", { name: "Continue" }).click();
+    await expect(
+      other.getByText("That email and password don't match a staff account."),
+    ).toBeVisible();
+    await expect(other).toHaveURL(/\/admin\/login$/);
     await other.context().close();
+    expect(
+      sql(
+        `select outcome || ':' || (details->>'why') from private.platform_audit_log
+          where action = 'staff.sign_in' and details->>'email' = '${outsider.email}'
+          order by id desc limit 1;`,
+      ),
+    ).toBe("denied:not_active_staff");
   });
 
   test("owner signs in, adds staff with a logged emergency approval, sees it in the trail", async ({
@@ -225,6 +240,49 @@ test.describe("Super Admin portal", () => {
       page.getByText("change.emergency_approved", { exact: true }).first(),
     ).toBeVisible();
     await expect(page.getByText("staff.add").first()).toBeVisible();
+    // Sign-ins are in the trail too, and it filters (QA AR1-06/08).
+    await page.getByLabel("Action contains").fill("sign_in");
+    await page.getByRole("button", { name: "Filter" }).click();
+    await expect(page.getByText("staff.sign_in").first()).toBeVisible();
+    await expect(page.getByText("staff.add")).toHaveCount(0);
+
+    // Staff changes (QA AR1): no changes to yourself, no repeats, withdraw.
+    // In this test to stay under the 8 sign-ins an hour for one address.
+    const nav = page.getByRole("navigation", { name: "Staff" });
+    await nav.getByRole("link", { name: "Staff", exact: true }).click();
+    await expect(page.getByRole("cell", { name: /\(you\)/ })).toBeVisible();
+
+    // Disable Sam from the row's action, then ask again: refused.
+    const sam = page.getByRole("row").filter({ hasText: "Sam Support" });
+    await sam.getByRole("link", { name: "Disable…" }).click();
+    await expect(page.getByLabel("Their staff email")).toHaveValue(newcomer.email);
+    await page.getByLabel("Reason").fill("Sam moved teams");
+    await page.getByRole("button", { name: "Request change" }).click();
+    await expect(page.getByText("Requested.")).toBeVisible();
+    await expect(sam.getByText("Request open")).toBeVisible();
+    await page.getByLabel("Their staff email").fill(newcomer.email);
+    await page.getByLabel("Reason").fill("Asking twice");
+    await page.getByRole("button", { name: "Request change" }).click();
+    await expect(
+      page.getByText(/There's already an open request for this/),
+    ).toBeVisible();
+
+    // The owner withdraws their own request.
+    await nav.getByRole("link", { name: "Approvals" }).click();
+    page.once("dialog", (d) => d.accept());
+    await page.getByRole("button", { name: "Withdraw" }).first().click();
+    await expect(page.getByRole("button", { name: "Withdraw" })).toHaveCount(0);
+
+    expect(
+      sql(
+        `select count(*) from private.change_requests where status = 'withdrawn' and target_id = '${newcomer.userId}';`,
+      ),
+    ).toBe("1");
+
+    // An unknown staff address is a staff 404, not the app's (QA AR1-27).
+    await page.goto(`${ADMIN}/admin/no-such-page`);
+    await expect(page.getByRole("heading", { name: "Not found" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Staff home" })).toBeVisible();
   });
 
   test("owner invites by link; the invitee joins, sets up two-factor and is in (1 Dec 2026)", async ({
@@ -278,7 +336,9 @@ test.describe("Super Admin portal", () => {
     await theirs.context().close();
 
     await page.reload();
-    await expect(page.getByText("Joined")).toBeVisible();
+    await expect(page.getByRole("cell", { name: "Joined", exact: true })).toBeVisible();
+    // "When" says when they joined, never a future date (QA AR1-23).
+    await expect(page.getByRole("cell", { name: /^Joined / })).toBeVisible();
     const joined = sql(
       `select u.id from auth.users u join private.staff_members s on s.user_id = u.id where u.email = '${email}'`,
     );
@@ -431,6 +491,9 @@ test.describe("Super Admin portal", () => {
     await expect(page.getByRole("heading", { name: "Scheduler" })).toBeVisible();
     await page.getByLabel("Restored into").fill("Spare project for the drill");
     await page.getByLabel("What was checked").fill("Row counts match and a form opens");
+    // Unticked by default: a drill is recorded as worked only on purpose (QA AR1-25).
+    await expect(page.getByLabel("The restore worked")).not.toBeChecked();
+    await page.getByLabel("The restore worked").check();
     await page.getByRole("button", { name: "Record drill" }).click();
     await expect(page.getByText("Restore drill recorded.")).toBeVisible();
     await expect(page.getByText(/worked · Spare project for the drill/)).toBeVisible();
@@ -518,7 +581,7 @@ test.describe("Super Admin portal", () => {
     await expect(page.getByText(/Checked .*Replied from the address/)).toBeVisible();
     await page.getByRole("button", { name: "Find their data" }).click();
     // A creator, not a respondent: no responses, but an account.
-    await expect(page.getByText(/0 response\(s\) and 0 booking\(s\)/)).toBeVisible();
+    await expect(page.getByText(/0 responses and 0 bookings/)).toBeVisible();
     await expect(page.getByText(/They also have a FormCraft account/)).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Download their data (JSON)" }),
@@ -577,6 +640,7 @@ test.describe("Super Admin portal", () => {
     await page
       .getByLabel("What happened")
       .fill("Notices queued, then sent once when it came back");
+    await page.getByLabel("It went as the runbook says").check();
     await page.getByRole("button", { name: "Record this drill" }).click();
     await expect(page.getByText("Drill recorded.")).toBeVisible();
     await expect(

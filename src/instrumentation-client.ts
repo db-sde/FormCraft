@@ -14,5 +14,8 @@ if (process.env.NEXT_PUBLIC_SENTRY_DSN) {
   Sentry.init({
     dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
     tracesSampleRate: 0,
+    // Reports go to this site, which passes them on (src/app/monitoring),
+    // so no page's security policy has to allow another host (QA AR1-16).
+    tunnel: "/monitoring",
   });
 }

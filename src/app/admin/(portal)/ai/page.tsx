@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { adminCall, requireStaff } from "@/lib/admin/staff";
+import { plural } from "@/lib/admin/plural";
 import { AiChangeForm, PauseAiForm } from "./ai-forms";
 import { FEATURE_LABEL } from "./labels";
 
@@ -113,7 +114,7 @@ export default async function AiPage() {
           {overview.by_day.map((d) => (
             <div
               key={d.day}
-              title={`${d.day}: ${usd(d.cost_micros)}, ${d.calls} calls`}
+              title={`${d.day}: ${usd(d.cost_micros)}, ${plural(d.calls, "call")}`}
               className="bg-ink min-h-px flex-1 rounded-t-[2px]"
               style={{ height: `${(Number(d.cost_micros) / maxDay) * 100}%` }}
             />
@@ -178,7 +179,9 @@ export default async function AiPage() {
                 </Link>
                 <span>
                   <b>{usd(w.cost_micros)}</b>{" "}
-                  <span className="text-muted-foreground">({w.calls} calls)</span>
+                  <span className="text-muted-foreground">
+                    ({plural(w.calls, "call")})
+                  </span>
                 </span>
               </li>
             ))}
@@ -192,7 +195,9 @@ export default async function AiPage() {
                 <span>{m.model}</span>
                 <span>
                   <b>{usd(m.cost_micros)}</b>{" "}
-                  <span className="text-muted-foreground">({m.calls} calls)</span>
+                  <span className="text-muted-foreground">
+                    ({plural(m.calls, "call")})
+                  </span>
                 </span>
               </li>
             ))}

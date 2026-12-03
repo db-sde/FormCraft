@@ -21,12 +21,20 @@ export type ChangeRequest = {
   expires_at: string;
   emergency: boolean;
   mine: boolean;
+  decided_by_name: string | null;
+  decision_note: string | null;
+  approver_roles: string[] | null;
+  /** The caller may approve or reject it (the right role, not theirs). */
+  can_decide: boolean;
+  /** The caller may carry it out once approved. */
+  can_apply: boolean;
 };
 
 const ACTION_LABEL: Record<string, string> = {
   "staff.add": "Add staff",
   "staff.set_role": "Change staff role",
   "staff.disable": "Disable staff",
+  "staff.enable": "Re-enable staff",
   "staff.invite": "Invite staff",
   "workspace.status": "Change account status",
   "workspace.plan": "Change workspace plan",
@@ -36,26 +44,48 @@ const ACTION_LABEL: Record<string, string> = {
   "message.send": "Send a customer notice",
 };
 
+const ROLE_NAME: Record<string, string> = {
+  owner: "Owner",
+  admin: "Admin",
+  billing: "Billing",
+  privacy: "Privacy",
+};
+
+function rolesText(roles: string[] | null) {
+  const names = (roles ?? []).map((r) => ROLE_NAME[r] ?? r);
+  return names.length > 1
+    ? `${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}`
+    : (names[0] ?? "another approver");
+}
+
+const DONE: Record<string, string> = {
+  approve: "Approved.",
+  reject: "Rejected.",
+  apply: "Carried out.",
+  emergency: "Approved as an emergency.",
+  withdraw: "Withdrawn.",
+};
+
 export function RequestList({
   requests,
   mode,
   isOwner,
-  canApply = false,
 }: {
   requests: ChangeRequest[];
   mode: "pending" | "approved";
   isOwner: boolean;
-  canApply?: boolean;
 }) {
   const router = useRouter();
   const path = usePathname();
   const [pending, start] = useTransition();
   const [emergencyFor, setEmergencyFor] = useState<string | null>(null);
   const [note, setNote] = useState("");
+  // The note or reason typed for each request (QA AR1-04).
+  const [notes, setNotes] = useState<Record<string, string>>({});
 
   const run = (
     id: string,
-    decision: "approve" | "reject" | "apply" | "emergency",
+    decision: "approve" | "reject" | "apply" | "emergency" | "withdraw",
     text?: string,
     action?: string,
   ) =>
@@ -67,9 +97,10 @@ export function RequestList({
         action,
       });
       if (result.ok) {
-        toast.success("Done.");
+        toast.success(result.message ?? DONE[decision] ?? "Done.");
         setEmergencyFor(null);
         setNote("");
+        setNotes((n) => ({ ...n, [id]: "" }));
         router.refresh();
       } else if (result.why === "step_up_required") {
         router.push(`/admin/two-factor?next=${encodeURIComponent(path)}`);
@@ -121,26 +152,74 @@ export function RequestList({
               </span>
             )}
           </div>
-          <p className="text-sm">“{r.reason}”</p>
+          <p className="text-sm [overflow-wrap:anywhere]">“{r.reason}”</p>
           <p className="text-muted-foreground text-xs">
             Asked by {r.mine ? "you" : (r.requested_by_name ?? "a teammate")}{" "}
             <LocalTime iso={r.requested_at} /> · expires <LocalTime iso={r.expires_at} />
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {mode === "pending" && !r.mine && (
+            {mode === "approved" && (
               <>
-                <Button size="sm" disabled={pending} onClick={() => run(r.id, "approve")}>
+                {" "}
+                · approved by{" "}
+                {r.emergency ? "an owner (emergency)" : (r.decided_by_name ?? "—")}
+              </>
+            )}
+          </p>
+          {mode === "approved" && r.decision_note && (
+            <p className="text-sm [overflow-wrap:anywhere]">
+              Approval note: “{r.decision_note}”
+            </p>
+          )}
+          {mode === "pending" && !r.mine && r.can_decide && (
+            <Textarea
+              rows={2}
+              maxLength={500}
+              value={notes[r.id] ?? ""}
+              onChange={(e) => setNotes((n) => ({ ...n, [r.id]: e.target.value }))}
+              placeholder="Note (optional to approve, needed to reject). Kept in the audit trail."
+              aria-label={`Note for ${ACTION_LABEL[r.action] ?? r.action}`}
+            />
+          )}
+          {mode === "pending" && !r.mine && !r.can_decide && (
+            // QA AR1-15: say who can, instead of a button that refuses.
+            <p className="text-muted-foreground text-sm">
+              Needs {rolesText(r.approver_roles)} to approve.
+            </p>
+          )}
+          <div className="flex flex-wrap gap-2">
+            {mode === "pending" && !r.mine && r.can_decide && (
+              <>
+                <Button
+                  size="sm"
+                  disabled={pending}
+                  onClick={() => run(r.id, "approve", notes[r.id]?.trim() || undefined)}
+                >
                   Approve
                 </Button>
                 <Button
                   size="sm"
                   variant="outline"
-                  disabled={pending}
-                  onClick={() => run(r.id, "reject")}
+                  disabled={pending || (notes[r.id] ?? "").trim().length < 5}
+                  title="Say why first (5 characters or more)"
+                  onClick={() => run(r.id, "reject", notes[r.id]?.trim())}
                 >
                   Reject
                 </Button>
               </>
+            )}
+            {r.mine && (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={pending}
+                onClick={() => {
+                  if (
+                    window.confirm("Withdraw this request? It can't be approved after.")
+                  )
+                    run(r.id, "withdraw");
+                }}
+              >
+                Withdraw
+              </Button>
             )}
             {mode === "pending" && r.mine && isOwner && (
               <Button
@@ -158,7 +237,7 @@ export function RequestList({
                 Approved: their invite link works now.
               </p>
             )}
-            {mode === "approved" && canApply && r.action !== "staff.invite" && (
+            {mode === "approved" && r.can_apply && r.action !== "staff.invite" && (
               <Button
                 size="sm"
                 disabled={pending}

@@ -12,7 +12,7 @@ export const PERMISSION_LABELS: Record<string, string> = {
   "ops.read": "See operations, alerts and backups",
   "ops.record": "Record restore tests and drills",
   "staff.manage": "Add, change and disable staff",
-  "approvals.decide": "Approve or reject change requests",
+  "approvals.decide": "Approve or reject the change requests your role covers",
   "audit.read": "Read the audit trail",
 };
 

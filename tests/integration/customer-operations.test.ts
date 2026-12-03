@@ -252,6 +252,26 @@ describeLocal("Super Admin Phase 1: customers, status, plans", () => {
       .eq("id", workspaceId)
       .single();
     expect(data!.status).toBe("active");
+
+    // The same change can't be asked twice while one is open (QA AR1-14);
+    // the person who asked can withdraw it.
+    expect(
+      await call(owner, "admin_request_change", {
+        p_action: "workspace.status",
+        p_target_type: "workspace",
+        p_target_id: workspaceId,
+        p_payload: { status: "suspended" },
+        p_reason: "Asked again",
+      }),
+    ).toEqual({ ok: false, code: "invalid", why: "request_open" });
+    expect(await call(approver, "admin_withdraw_change", { p_id: req.id })).toMatchObject(
+      {
+        ok: false,
+      },
+    );
+    expect(await call(owner, "admin_withdraw_change", { p_id: req.id })).toEqual({
+      ok: true,
+    });
   });
 
   it("suspended: read-only for members, forms closed, publishing refused; told in their audit log", async () => {
@@ -366,16 +386,32 @@ describeLocal("Super Admin Phase 1: customers, status, plans", () => {
       entitlement_overrides: { members: 5, api_access: true },
     });
 
-    const bad = await change("workspace.plan", "workspace", workspaceId, {
-      plan_id: "pro",
-      overrides: { members: "lots" },
+    // Refused when asked, not only when applied (QA AR1-12).
+    const ask = (payload: Record<string, unknown>) =>
+      call(owner, "admin_request_change", {
+        p_action: "workspace.plan",
+        p_target_type: "workspace",
+        p_target_id: workspaceId,
+        p_payload: payload,
+        p_reason: "Invalid overrides",
+      });
+    const refused = { ok: false, code: "invalid", why: "bad_overrides" };
+    expect(await ask({ plan_id: "pro", overrides: { members: "lots" } })).toEqual(
+      refused,
+    );
+    expect(await ask({ plan_id: "pro", overrides: { free_money: true } })).toEqual(
+      refused,
+    );
+    expect(await ask({ plan_id: "pro", overrides: { members: -1 } })).toEqual(refused);
+    expect(await ask({ plan_id: "pro", overrides: { members: 1e12 } })).toEqual(refused);
+    expect(await ask({ plan_id: "nope", overrides: {} })).toEqual({
+      ok: false,
+      code: "invalid",
+      why: "bad_plan",
     });
-    expect(bad).toMatchObject({ ok: false, code: "error" });
-    const unknown = await change("workspace.plan", "workspace", workspaceId, {
-      plan_id: "pro",
-      overrides: { free_money: true },
-    });
-    expect(unknown).toMatchObject({ ok: false, code: "error" });
+    expect(
+      await ask({ plan_id: "pro", overrides: { members: 5, api_access: true } }),
+    ).toEqual({ ok: false, code: "invalid", why: "no_change" });
   });
 
   it("changes a plan's entitlements for every workspace on it", async () => {

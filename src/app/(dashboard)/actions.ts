@@ -54,7 +54,9 @@ import { planBlocks } from "@/domains/billing/entitlements";
 
 export async function createFormAction(): Promise<void> {
   const { supabase, user, workspace } = await getCurrentWorkspace();
-  if (!canEdit(workspace.role) || cannotCreate(workspace)) redirect("/dashboard");
+  if (!canEdit(workspace.role)) redirect("/dashboard");
+  // Said, not silent (QA AR1-30): the dashboard explains why.
+  if (cannotCreate(workspace)) redirect("/dashboard?blocked=create");
   const { id } = await createFormWithDraft(
     supabase,
     workspace.id,
@@ -73,7 +75,9 @@ export async function createFormAction(): Promise<void> {
 /** A blank form: only a welcome screen (QA FC4-26). */
 export async function createBlankFormAction(): Promise<void> {
   const { supabase, user, workspace } = await getCurrentWorkspace();
-  if (!canEdit(workspace.role) || cannotCreate(workspace)) redirect("/dashboard");
+  if (!canEdit(workspace.role)) redirect("/dashboard");
+  // Said, not silent (QA AR1-30): the dashboard explains why.
+  if (cannotCreate(workspace)) redirect("/dashboard?blocked=create");
   const { id } = await createFormWithDraft(
     supabase,
     workspace.id,
@@ -107,7 +111,9 @@ export async function createSampleFormAction(): Promise<void> {
 
 export async function createFormFromTemplateAction(templateId: string): Promise<void> {
   const { supabase, user, workspace } = await getCurrentWorkspace();
-  if (!canEdit(workspace.role) || cannotCreate(workspace)) redirect("/dashboard");
+  if (!canEdit(workspace.role)) redirect("/dashboard");
+  // Said, not silent (QA AR1-30): the dashboard explains why.
+  if (cannotCreate(workspace)) redirect("/dashboard?blocked=create");
   const template = await getTemplateById(supabase, templateId);
   if (!template) redirect("/templates");
 

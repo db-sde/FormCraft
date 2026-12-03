@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { showStaffError } from "../staff-error";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { requestPlanChangeAction } from "../../actions";
@@ -31,7 +32,7 @@ export function PlanEditor({
           if (result.ok) {
             toast.success("Requested. Someone else approves it on Approvals.");
             setReason("");
-          } else toast.error(result.error);
+          } else showStaffError(result);
         });
       }}
     >

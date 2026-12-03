@@ -3626,6 +3626,7 @@ export type Database = {
       admin_list_staff_invites: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_list_upgrade_requests: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_log_sentry_test: { Args: { p_event_id: string }; Returns: Json };
+      admin_message_audience_count: { Args: { p_audience: Json }; Returns: Json };
       admin_message_cancel: { Args: { p_id: string }; Returns: Json };
       admin_message_draft: {
         Args: { p_audience: Json; p_body: string; p_kind: string; p_subject: string };
@@ -3646,7 +3647,16 @@ export type Database = {
       };
       admin_privacy_overview: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_privacy_verify: { Args: { p_id: string; p_note: string }; Returns: Json };
-      admin_read_audit: { Args: { p_before?: number; p_limit?: number }; Returns: Json };
+      admin_read_audit: {
+        Args: {
+          p_action?: string;
+          p_before?: number;
+          p_limit?: number;
+          p_outcome?: string;
+          p_staff?: string;
+        };
+        Returns: Json;
+      };
       admin_record_access_review: {
         Args: { p_notes: string; p_reviewed: string[] };
         Returns: Json;
@@ -3710,6 +3720,8 @@ export type Database = {
         }[];
       };
       admin_whoami: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_withdraw_change: { Args: { p_id: string }; Returns: Json };
+      admin_workspace_requests: { Args: { p_workspace_id: string }; Returns: Json };
       ai_begin: {
         Args: { p_credit_limit: number; p_feature: string; p_workspace_id: string };
         Returns: Json;
@@ -4162,6 +4174,7 @@ export type Database = {
         Returns: undefined;
       };
       ops_phase4_checks: { Args: Record<PropertyKey, never>; Returns: undefined };
+      ops_expire_change_requests: { Args: Record<PropertyKey, never>; Returns: number };
       ops_phase5_checks: { Args: Record<PropertyKey, never>; Returns: undefined };
       ops_prune_api_usage: { Args: Record<PropertyKey, never>; Returns: number };
       ops_record_retention_run: {
@@ -4388,6 +4401,17 @@ export type Database = {
       };
       sso_satisfied: { Args: { target_workspace_id: string }; Returns: boolean };
       staff_email_active: { Args: { p_email: string }; Returns: boolean };
+      staff_log_auth_event: {
+        Args: {
+          p_details: Json;
+          p_email: string;
+          p_event: string;
+          p_ip: string;
+          p_outcome: string;
+          p_user_agent: string;
+        };
+        Returns: undefined;
+      };
       staff_invite_accept: {
         Args: { p_token_hash: string; p_user_id: string };
         Returns: Json;

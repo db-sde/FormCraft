@@ -3,6 +3,79 @@
 Record of choices made where the Phase 1 spec was ambiguous or left an
 implementation detail open. Newest first.
 
+## 2026-12-03 — Staff portal QA run 1 (AR1-01 to AR1-33, migration 96)
+
+The first full QA pass of `/admin` found 33 issues. Decisions:
+
+- **Requests are checked when they're made, not only when applied**
+  (`private.change_problem`). A request that could never be carried out
+  is refused at once, with a reason, and logged as denied:
+  - asking about your own account (AR1-13);
+  - a second request while one is open for the same thing, or any open
+    staff change for the same person (AR1-14);
+  - no change (same role, same status and message, same plan and
+    overrides);
+  - a role change or disable on a disabled account (AR1-02);
+  - overrides that aren't known entitlements of the right type, or a
+    number over 10,000,000 (AR1-12);
+  - leaving no active owner.
+    The apply step still re-checks everything, since state can change
+    between asking and applying.
+- **Re-enabling staff** (AR1-01) is its own change, `staff.enable`, with
+  the same two-person rule as disabling (Owner or Admin approves).
+- **A disabled or non-staff account stops at the password step** with
+  the same message as a wrong password (AR1-03). It never reaches the
+  code step, so no one learns who is staff.
+- **Rejecting needs a reason** of 5+ characters; approving takes an
+  optional note (AR1-04). Both show on Approvals and on the customer's
+  page (who asked, why, who decided, the note).
+- **Withdraw**: the person who asked can withdraw a pending or approved
+  request (new `withdrawn` state). Cancelling a notice withdraws its
+  send request (AR1-09).
+- **Step-up wording, not behaviour** (AR1-05): approving or applying
+  already needed a code from the last 10 minutes, so a fresh sign-in
+  covers it. The text now says so. A refused step-up goes straight to
+  the code screen instead of a toast with no link (AR1-21).
+- **Audit trail** (AR1-06/07/08):
+  - Sign-ins are logged by the server (`staff_log_auth_event`, service
+    role only): wrong passwords, wrong codes, lock-outs (once an hour),
+    sign-ins, step-ups and sign-outs. A failed attempt keeps the
+    address typed.
+  - Each expiry is logged as `change.expired` by "System". Stale
+    requests expire whenever approvals are read or decided, and in the
+    operations job.
+  - Entries show who (staff name, else the address, else System), and
+    filter by action, person and outcome.
+- **Privacy**:
+  - An erasure closes the person's other open requests with a note,
+    and the evidence says how many (AR1-10).
+  - Correction requests (AR1-11): FormCraft doesn't edit answers in a
+    customer's workspace. The workspace owner is the controller for
+    what they collected, so the request page lists each workspace's
+    owner and gives a note to send them. The request is closed once
+    they confirm.
+- **Errors reach Sentry through `/monitoring`** (AR1-16): a same-origin
+  tunnel that forwards only envelopes for our own DSN, rate-limited. The
+  admin CSP stays `connect-src 'self'`.
+- **Backups "Not connected"** (AR1-17) is configuration:
+  `SUPABASE_MANAGEMENT_TOKEN` and `SUPABASE_PROJECT_REF` must be set in
+  Vercel. The page now says exactly that.
+- **The code field shows its digits** (AR1-20) by design: it's a
+  one-time code (`autocomplete="one-time-code"`), not a password, and
+  seeing it avoids mistyped lock-outs.
+- **Times**: every staff page shows local time, and the header says
+  which zone (AR1-22). The server pass marks UTC until the browser takes
+  over.
+- **Smaller fixes**: staff 404 and error pages (AR1-18/27); "Joined" only
+  for used invites (AR1-23); live audience count on notices (AR1-24);
+  drill and restore "worked" boxes start unticked (AR1-25); next access
+  review due date (AR1-26); a "no account" message pointing to invites
+  (AR1-28); plurals, a 2-character search minimum and the Usage AI label
+  (AR1-29); a toast when New form is blocked by a restricted workspace
+  (AR1-30); tables stack into cards under 640px (AR1-31 to 33); Billing
+  doesn't see Approve on requests its role can't decide (AR1-15); long
+  notices wrap (AR1-19).
+
 ## 2026-12-01 — Staff "Forgot password?" (migration 95)
 
 Customers already had a reset; the staff portal had none. Now:

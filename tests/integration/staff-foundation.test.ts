@@ -285,12 +285,15 @@ describeLocal("Super Admin Phase 0: staff, gate, approvals, audit", () => {
     });
     expect(join.error?.message).toContain("staff accounts can't join workspaces");
 
-    const add = await staffChange(owner, adminStaff, "staff.add", customer, {
-      role: "support",
-      display_name: "Customer",
+    // Refused when asked (QA AR1-14), so no one approves a dead request.
+    const add = await call(owner, "admin_request_change", {
+      p_action: "staff.add",
+      p_target_type: "staff",
+      p_target_id: customer.id,
+      p_payload: { role: "support", display_name: "Customer" },
+      p_reason: "Customer as staff",
     });
-    expect(add.applied).toMatchObject({ ok: false, code: "error" });
-    expect(String(add.applied.message)).toContain("customer workspace");
+    expect(add).toEqual({ ok: false, code: "invalid", why: "customer_account" });
   });
 
   it("disabling someone cuts them off at once", async () => {

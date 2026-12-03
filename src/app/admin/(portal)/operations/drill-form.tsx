@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { showStaffError } from "../staff-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -21,7 +22,8 @@ export function DrillForm() {
   const [outcome, setOutcome] = useState("");
   const [followUps, setFollowUps] = useState("");
   const [evidence, setEvidence] = useState("");
-  const [succeeded, setSucceeded] = useState(true);
+  // Nothing ticked for you: a pass is something you say (QA AR1-25).
+  const [succeeded, setSucceeded] = useState(false);
   return (
     <form
       className="border-border grid gap-3 rounded-lg border-[1.5px] p-4 sm:grid-cols-2"
@@ -43,7 +45,7 @@ export function DrillForm() {
             setFollowUps("");
             setEvidence("");
             router.refresh();
-          } else toast.error(result.error);
+          } else showStaffError(result);
         });
       }}
     >

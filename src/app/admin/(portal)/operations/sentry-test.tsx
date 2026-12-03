@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { showStaffError } from "../staff-error";
 import { Button } from "@/components/ui/button";
 import { sendSentryTestAction } from "../../actions";
 
@@ -29,7 +30,7 @@ export function SentryTest({ configured }: { configured: boolean }) {
                 if (result.ok) {
                   setEventId(result.eventId);
                   toast.success("Test error sent to Sentry.");
-                } else toast.error(result.error);
+                } else showStaffError(result);
               })
             }
           >

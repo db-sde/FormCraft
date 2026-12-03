@@ -53,7 +53,25 @@ function formatUtc(date: Date, variant: Variant): string {
     variant === "datetime"
       ? { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }
       : { dateStyle: "medium", timeZone: "UTC" };
-  return date.toLocaleString("en-US", options);
+  // Labelled, so the moment before the local time appears never passes
+  // for local time (QA AR1-22).
+  return date.toLocaleString("en-US", options) + (variant === "datetime" ? " UTC" : "");
+}
+
+/** The viewer's time zone, for a "times are in …" note. */
+export function TimeZoneNote({ className }: { className?: string }) {
+  const zone = useSyncExternalStore(
+    subscribe,
+    () => {
+      const parts = new Intl.DateTimeFormat(undefined, { timeZoneName: "short" })
+        .formatToParts(new Date())
+        .find((p) => p.type === "timeZoneName");
+      return parts?.value ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+    },
+    () => null,
+  );
+  if (!zone) return null;
+  return <span className={className}>Times in {zone} (your time zone)</span>;
 }
 
 /** "Today, 2:32 PM" · "Yesterday, 6:48 PM" · "Sep 28, 9:31 AM" (the

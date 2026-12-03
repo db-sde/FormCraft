@@ -318,6 +318,8 @@ async function route(request: NextRequest) {
   // Font library stylesheets and files (public, cached, no session): on
   // the app and on custom domains, where forms load them too.
   if (path.startsWith("/fonts/")) return NextResponse.next();
+  // Browser error reports (src/app/monitoring): no session, any host.
+  if (path === "/monitoring") return NextResponse.next();
   if (!isAppHost(host)) return customDomain(request, host);
 
   if (path.startsWith("/api/")) {
@@ -357,6 +359,8 @@ async function route(request: NextRequest) {
 async function adminRoute(request: NextRequest, path: string) {
   // The emailed link of a staff password reset (1 Dec 2026) signs in here.
   if (path === "/auth/confirm") return updateSession(request, {});
+  // The portal's browser error reports (src/app/monitoring).
+  if (path === "/monitoring") return NextResponse.next();
   if (!isAdminPath(path)) {
     if (path.startsWith("/api/")) return new NextResponse("Not found", { status: 404 });
     return NextResponse.redirect(new URL("/admin", request.url));

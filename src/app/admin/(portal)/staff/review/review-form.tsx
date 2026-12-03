@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { showStaffError } from "../../staff-error";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { recordAccessReviewAction } from "../../../actions";
@@ -33,7 +34,7 @@ export function AccessReviewForm({
             setTicked(new Set());
             setNotes("");
             router.refresh();
-          } else toast.error(result.error);
+          } else showStaffError(result);
         });
       }}
     >

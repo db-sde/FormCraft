@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { adminCall, requireStaff } from "@/lib/admin/staff";
+import { plural } from "@/lib/admin/plural";
+import { LocalTime } from "@/components/local-time";
 import { DraftNoticeForm, NoticeActions } from "./notice-forms";
 
 export const metadata: Metadata = { title: "Notices" };
@@ -32,7 +34,7 @@ const KIND: Record<string, string> = {
 function audienceText(a: Notice["audience"]) {
   if (a.type === "all") return "every workspace owner";
   if (a.type === "plans") return `owners on ${a.plans?.join(", ")}`;
-  return `owners of ${a.ids?.length ?? 0} chosen workspace(s)`;
+  return `owners of ${plural(a.ids?.length ?? 0, "chosen workspace")}`;
 }
 
 /** Service notices to customers (ADM-098): each needs someone else's
@@ -56,10 +58,10 @@ export default async function NoticesPage() {
         {list.messages.map((m) => (
           <article
             key={m.id}
-            className="border-border flex flex-col gap-2 rounded-lg border-[1.5px] p-4"
+            className="border-border flex min-w-0 flex-col gap-2 rounded-lg border-[1.5px] p-4 [overflow-wrap:anywhere]"
           >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="font-semibold">
+              <h3 className="min-w-0 font-semibold">
                 {KIND[m.kind] ?? m.kind}: {m.subject}
               </h3>
               <span className="text-muted-foreground text-sm">
@@ -76,9 +78,11 @@ export default async function NoticesPage() {
             </div>
             <p className="text-muted-foreground text-xs">
               To {audienceText(m.audience)} ({m.recipients} now) · written by{" "}
-              {m.created_by_name ?? "—"} on {m.created_at.slice(0, 10)}
+              {m.created_by_name ?? "—"} <LocalTime iso={m.created_at} variant="day" />
             </p>
-            <p className="text-sm whitespace-pre-wrap">{m.body}</p>
+            <p className="max-h-72 overflow-y-auto text-sm whitespace-pre-wrap">
+              {m.body}
+            </p>
             <NoticeActions
               id={m.id}
               canSend={m.status === "draft" && !m.pending_request}

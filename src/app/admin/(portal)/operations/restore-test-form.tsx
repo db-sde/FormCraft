@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { showStaffError } from "../staff-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -16,7 +17,8 @@ export function RestoreTestForm() {
   const [restoredTo, setRestoredTo] = useState("");
   const [checks, setChecks] = useState("");
   const [evidence, setEvidence] = useState("");
-  const [succeeded, setSucceeded] = useState(true);
+  // Nothing ticked for you: a pass is something you say (QA AR1-25).
+  const [succeeded, setSucceeded] = useState(false);
   const field = "flex flex-col gap-1";
   return (
     <form
@@ -25,7 +27,9 @@ export function RestoreTestForm() {
         e.preventDefault();
         start(async () => {
           const result = await recordRestoreTestAction({
-            backupTime: backupTime || null,
+            // The time as typed, in this browser's zone (the server's would
+            // shift it).
+            backupTime: backupTime ? new Date(backupTime).toISOString() : null,
             restoredTo,
             checks,
             evidenceUrl: evidence || null,
@@ -36,7 +40,7 @@ export function RestoreTestForm() {
             setChecks("");
             setEvidence("");
             router.refresh();
-          } else toast.error(result.error);
+          } else showStaffError(result);
         });
       }}
     >

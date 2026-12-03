@@ -45,6 +45,34 @@ type Profile = {
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
+type WorkspaceRequest = {
+  id: string;
+  action: string;
+  status: string;
+  payload: Record<string, unknown>;
+  reason: string;
+  requested_at: string;
+  requested_by_name: string | null;
+  decided_by_name: string | null;
+  decided_at: string | null;
+  decision_note: string | null;
+  emergency: boolean;
+};
+
+const REQUEST_LABEL: Record<string, string> = {
+  "workspace.status": "Status",
+  "workspace.plan": "Plan",
+};
+
+/** What a request asks for, in words: "suspended", "pro + {members: 5}". */
+function asked(r: WorkspaceRequest) {
+  if (r.action === "workspace.status") return String(r.payload.status ?? "");
+  const overrides = r.payload.overrides as Record<string, unknown> | undefined;
+  const extra =
+    overrides && Object.keys(overrides).length ? ` + ${JSON.stringify(overrides)}` : "";
+  return `${String(r.payload.plan_id ?? "")}${extra}`;
+}
+
 /** One customer's 360 view (ADM-009/010/012). No answers, files or
  * secrets; opening it is recorded in the audit trail. */
 export default async function CustomerPage({
@@ -55,13 +83,17 @@ export default async function CustomerPage({
   const { staff } = await requireStaff("customers.read");
   const { id } = await params;
   if (!UUID.test(id)) notFound();
-  const [profile, plans] = await Promise.all([
+  const [profile, plans, history] = await Promise.all([
     adminCall<Profile>("admin_customer_profile", { p_workspace_id: id }),
     staff.permissions.includes("plans.read")
       ? adminCall<{ plans: { id: string; name: string }[] }>("admin_list_plans")
       : Promise.resolve(null),
+    adminCall<{ requests: WorkspaceRequest[] }>("admin_workspace_requests", {
+      p_workspace_id: id,
+    }),
   ]);
   if (!profile.ok) notFound();
+  const requests = history.ok ? history.requests : [];
   const { workspace: w, counts, integrations } = profile;
   const mb = (n: number) => `${(n / 1_048_576).toFixed(1)} MB`;
   return (
@@ -170,13 +202,28 @@ export default async function CustomerPage({
           canPlan={staff.permissions.includes("plans.change")}
         />
       )}
-      {profile.requests.length > 0 && (
+      {requests.length > 0 && (
         <section className="text-sm">
           <h2 className="mb-1 font-semibold">Change requests</h2>
-          <ul>
-            {profile.requests.map((r) => (
-              <li key={r.id}>
-                <LocalTime iso={r.requested_at} variant="day" /> · {r.action} · {r.status}
+          {/* Who asked, for what and why, and who decided (QA AR1-08). */}
+          <ul className="divide-border divide-y">
+            {requests.map((r) => (
+              <li key={r.id} className="flex flex-col gap-0.5 py-2">
+                <span>
+                  <LocalTime iso={r.requested_at} variant="day" /> ·{" "}
+                  <b>{REQUEST_LABEL[r.action] ?? r.action}</b> →{" "}
+                  <code className="[overflow-wrap:anywhere]">{asked(r)}</code> ·{" "}
+                  {r.status}
+                </span>
+                <span className="text-muted-foreground [overflow-wrap:anywhere]">
+                  Asked by {r.requested_by_name ?? "—"}: “{r.reason}”
+                  {r.emergency
+                    ? " · approved by an owner as an emergency"
+                    : r.decided_by_name
+                      ? ` · ${r.status === "rejected" ? "rejected" : "approved"} by ${r.decided_by_name}`
+                      : ""}
+                  {r.decision_note ? `: “${r.decision_note}”` : ""}
+                </span>
               </li>
             ))}
           </ul>

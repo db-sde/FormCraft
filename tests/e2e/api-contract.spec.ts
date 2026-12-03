@@ -299,3 +299,20 @@ test("the health check reports on the background jobs, and only to the cron secr
   });
   expect(res.status()).toBe(body.status === "ok" ? 200 : 503);
 });
+
+test("error-report pass-through: only this deployment's own DSN (QA AR1-16)", async ({
+  request,
+}) => {
+  // A report for some other Sentry project, or no envelope at all, is
+  // never forwarded. (Without a DSN configured the route is a 404.)
+  const foreign = await request.post("/monitoring", {
+    data: '{"dsn":"https://k@o1.ingest.sentry.io/999"}\n{"type":"event"}\n{}',
+    headers: { "Content-Type": "text/plain" },
+  });
+  expect([400, 404]).toContain(foreign.status());
+  const junk = await request.post("/monitoring", {
+    data: "not an envelope",
+    headers: { "Content-Type": "text/plain" },
+  });
+  expect([400, 404]).toContain(junk.status());
+});

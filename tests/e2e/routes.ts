@@ -29,6 +29,7 @@ export const ADMIN_PAGE_ROUTES = [
   "/admin/join/[token]",
   "/admin/forgot-password",
   "/admin/reset-password",
+  "/admin/[...missing]",
 ];
 
 export const PAGE_ROUTES = [
@@ -137,4 +138,5 @@ export const HANDLER_ROUTES: Record<string, string> = {
   "/api/integrations/google/authorize": "access-control.spec.ts",
   "/api/integrations/google/callback": "access-control.spec.ts",
   "/auth/confirm": "password-reset.spec.ts",
+  "/monitoring": "api-contract.spec.ts",
 };

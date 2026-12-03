@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { adminCall, requireStaff } from "@/lib/admin/staff";
+import { plural } from "@/lib/admin/plural";
 import { PlanEditor } from "./plan-editor";
 
 export const metadata: Metadata = { title: "Plans" };
@@ -34,7 +35,9 @@ export default async function PlansPage() {
               {plans.map((p) => (
                 <th key={p.id} className="px-3 py-2">
                   {p.name}
-                  <div className="font-normal normal-case">{p.workspaces} workspaces</div>
+                  <div className="font-normal normal-case">
+                    {plural(p.workspaces, "workspace")}
+                  </div>
                 </th>
               ))}
             </tr>

@@ -57,14 +57,20 @@ export default async function AccessReviewPage() {
           (due < now ? (
             <b className="text-destructive">A review is due now.</b>
           ) : (
+            // A month after the last review (QA AR1-26): the date, and how far off.
             <>
-              Next one due <LocalTime iso={review.due_at!} variant="day" />.
+              Next one due by <LocalTime iso={review.due_at!} variant="date" /> (in{" "}
+              {Math.max(1, Math.ceil((due - now) / 86_400_000))} days).
             </>
           ))}
       </p>
 
-      <div className="border-border overflow-x-auto rounded-lg border-[1.5px]">
-        <table className="w-full text-left text-sm">
+      <p className="text-muted-foreground text-sm">
+        “Worth a look” flags what to check: an owner (full control, so confirm it&apos;s
+        still needed), anyone not seen for 30 days, many refusals, a disabled account.
+      </p>
+      <div className="border-border rounded-lg border-[1.5px] sm:overflow-x-auto">
+        <table className="fc-stack-table w-full text-left text-sm">
           <thead className="bg-background text-muted-foreground text-xs uppercase">
             <tr>
               <th className="px-3 py-2">Name</th>
@@ -84,16 +90,19 @@ export default async function AccessReviewPage() {
                 s.status === "active" && (seen === null || now - seen > 30 * 86_400_000)
                   ? "not seen for 30 days"
                   : null,
-                s.denied_30d > 20 ? "many refusals" : null,
-                s.role === "owner" ? "owner" : null,
+                s.denied_30d > 20 ? "more than 20 refusals in 30 days" : null,
+                s.role === "owner"
+                  ? "owner: full control, including staff. Still needed?"
+                  : null,
+                s.status === "disabled" ? "disabled: re-enable or leave off" : null,
               ].filter(Boolean);
               return (
                 <tr key={s.user_id} className="border-border border-t">
-                  <td className="px-3 py-2">
+                  <td data-label="Name" className="px-3 py-2">
                     {s.display_name}
                     <div className="text-muted-foreground text-xs">{s.email}</div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td data-label="Role" className="px-3 py-2">
                     {s.role.replace("_", " ")}
                     {s.removed_permissions.length > 0 && (
                       <div className="text-muted-foreground text-xs">
@@ -101,18 +110,28 @@ export default async function AccessReviewPage() {
                       </div>
                     )}
                   </td>
-                  <td className="px-3 py-2">{s.status}</td>
-                  <td className="px-3 py-2">
+                  <td data-label="Status" className="px-3 py-2">
+                    {s.status}
+                  </td>
+                  <td data-label="Last seen" className="px-3 py-2">
                     {s.last_seen_at ? (
                       <LocalTime iso={s.last_seen_at} variant="day" />
                     ) : (
                       "Never"
                     )}
                   </td>
-                  <td className="px-3 py-2">{s.actions_30d}</td>
-                  <td className="px-3 py-2">{s.denied_30d}</td>
-                  <td className="px-3 py-2">{s.addresses}</td>
-                  <td className="px-3 py-2">{flags.join(", ") || "—"}</td>
+                  <td data-label="Actions (30 d)" className="px-3 py-2">
+                    {s.actions_30d}
+                  </td>
+                  <td data-label="Refused (30 d)" className="px-3 py-2">
+                    {s.denied_30d}
+                  </td>
+                  <td data-label="Addresses" className="px-3 py-2">
+                    {s.addresses}
+                  </td>
+                  <td data-label="Worth a look" className="px-3 py-2">
+                    {flags.join(", ") || "—"}
+                  </td>
                 </tr>
               );
             })}

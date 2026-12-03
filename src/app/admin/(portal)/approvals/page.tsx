@@ -18,8 +18,10 @@ export default async function ApprovalsPage() {
     <main className="flex flex-col gap-6">
       <h1 className="font-heading text-2xl font-bold">Approvals</h1>
       <p className="text-muted-foreground text-sm">
-        High-risk changes need a second person. Approving asks for a fresh authenticator
-        code. Requests expire after 24 hours.
+        High-risk changes need a second person. Approving, rejecting and applying need a
+        code from your authenticator in the last 10 minutes: if yours is older,
+        you&apos;re asked for a new one first. Rejecting needs a reason. Requests expire
+        after 24 hours; you can withdraw your own before then.
       </p>
       <section className="flex flex-col gap-3">
         <h2 className="font-semibold">Waiting for a decision</h2>
@@ -35,11 +37,6 @@ export default async function ApprovalsPage() {
           requests={approved.ok ? approved.requests : []}
           mode="approved"
           isOwner={staff.role === "owner"}
-          canApply={
-            staff.permissions.includes("staff.manage") ||
-            staff.permissions.includes("customers.status") ||
-            staff.permissions.includes("plans.change")
-          }
         />
       </section>
     </main>

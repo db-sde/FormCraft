@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { adminCall, requireStaff } from "@/lib/admin/staff";
+import { plural } from "@/lib/admin/plural";
 import { PLAN_ENTITLEMENTS, type PlanId } from "@/domains/billing/catalog";
 
 /** The plan's fair-use response level (pricing doc), or null. Responses
@@ -47,7 +48,8 @@ const ADOPTION_LABEL: Record<string, string> = {
   sso: "Single sign-on",
   bookings: "Bookings",
   experiments: "A/B tests",
-  ai_this_month: "AI (this month)",
+  // Workspaces that spent AI credits this month: not the AI page's call count.
+  ai_this_month: "Spent AI credits this month",
 };
 
 /** The last 30 days as bars, missing days as zero. */
@@ -125,7 +127,7 @@ export default async function UsagePage({
           ["Responses", t.responses],
           [
             "Active 7 / 30 days",
-            `${overview.active["7d"].workspaces} / ${overview.active["30d"].workspaces} workspaces`,
+            `${overview.active["7d"].workspaces} / ${plural(overview.active["30d"].workspaces, "workspace")}`,
           ],
         ].map(([label, value]) => (
           <div

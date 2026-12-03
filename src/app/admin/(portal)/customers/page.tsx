@@ -109,9 +109,14 @@ export default async function CustomersPage({
           Search
         </button>
       </form>
+      {query.length > 0 && query.length < 2 && (
+        <p className="text-muted-foreground text-sm" role="status">
+          Type at least 2 characters to search.
+        </p>
+      )}
       {query.length >= 2 && (
-        <div className="border-border overflow-x-auto rounded-lg border-[1.5px]">
-          <table className="w-full text-left text-sm">
+        <div className="border-border rounded-lg border-[1.5px] sm:overflow-x-auto">
+          <table className="fc-stack-table w-full text-left text-sm">
             <thead className="bg-background text-muted-foreground text-xs uppercase">
               <tr>
                 <th className="px-3 py-2">Workspace</th>
@@ -126,7 +131,7 @@ export default async function CustomersPage({
             <tbody>
               {customers.map((c) => (
                 <tr key={c.id} className="border-border border-t">
-                  <td className="px-3 py-2">
+                  <td data-label="Workspace" className="px-3 py-2">
                     <Link
                       className="font-semibold underline"
                       href={`/admin/customers/${c.id}`}
@@ -135,19 +140,33 @@ export default async function CustomersPage({
                     </Link>
                     <div className="text-muted-foreground text-xs">{c.slug}</div>
                   </td>
-                  <td className="px-3 py-2">{c.owner_email ?? "—"}</td>
-                  <td className="px-3 py-2">{c.plan_id}</td>
-                  <td className="px-3 py-2">{c.status}</td>
-                  <td className="px-3 py-2">{c.members}</td>
-                  <td className="px-3 py-2">{c.forms}</td>
-                  <td className="px-3 py-2">
+                  <td data-label="Owner" className="px-3 py-2">
+                    {c.owner_email ?? "—"}
+                  </td>
+                  <td data-label="Plan" className="px-3 py-2">
+                    {c.plan_id}
+                  </td>
+                  <td data-label="Status" className="px-3 py-2">
+                    {c.status}
+                  </td>
+                  <td data-label="Members" className="px-3 py-2">
+                    {c.members}
+                  </td>
+                  <td data-label="Forms" className="px-3 py-2">
+                    {c.forms}
+                  </td>
+                  <td data-label="Since" className="px-3 py-2">
                     <LocalTime iso={c.created_at} variant="date" />
                   </td>
                 </tr>
               ))}
               {customers.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="text-muted-foreground px-3 py-4">
+                  <td
+                    colSpan={7}
+                    data-label=""
+                    className="text-muted-foreground px-3 py-4"
+                  >
                     No workspace matches “{query}”.
                   </td>
                 </tr>

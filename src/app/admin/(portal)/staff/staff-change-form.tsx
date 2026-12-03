@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { showStaffError } from "../staff-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -10,13 +11,22 @@ import { requestStaffChangeAction } from "../../actions";
 
 const ROLES = ["owner", "admin", "support", "billing", "privacy", "read_only"] as const;
 
-export function StaffChangeForm() {
+export type StaffChange =
+  "staff.add" | "staff.set_role" | "staff.disable" | "staff.enable";
+
+/** Asks for a staff change (approved by someone else). A row's action on
+ * the Staff table opens it filled in. */
+export function StaffChangeForm({
+  initialAction = "staff.add",
+  initialEmail = "",
+}: {
+  initialAction?: StaffChange;
+  initialEmail?: string;
+}) {
   const router = useRouter();
   const [pending, start] = useTransition();
-  const [action, setAction] = useState<"staff.add" | "staff.set_role" | "staff.disable">(
-    "staff.add",
-  );
-  const [email, setEmail] = useState("");
+  const [action, setAction] = useState<StaffChange>(initialAction);
+  const [email, setEmail] = useState(initialEmail);
   const [role, setRole] = useState<(typeof ROLES)[number]>("support");
   const [displayName, setDisplayName] = useState("");
   const [reason, setReason] = useState("");
@@ -30,7 +40,8 @@ export function StaffChangeForm() {
           const result = await requestStaffChangeAction({
             action,
             email,
-            role: action === "staff.disable" ? undefined : role,
+            role:
+              action === "staff.add" || action === "staff.set_role" ? role : undefined,
             displayName: displayName || undefined,
             reason,
           });
@@ -39,7 +50,7 @@ export function StaffChangeForm() {
             setEmail("");
             setReason("");
             router.refresh();
-          } else toast.error(result.error);
+          } else showStaffError(result);
         });
       }}
     >
@@ -57,6 +68,7 @@ export function StaffChangeForm() {
           <option value="staff.add">Add staff</option>
           <option value="staff.set_role">Change role</option>
           <option value="staff.disable">Disable</option>
+          <option value="staff.enable">Re-enable</option>
         </select>
       </div>{" "}
       <div className="flex flex-col gap-1">
@@ -71,7 +83,7 @@ export function StaffChangeForm() {
           onChange={(e) => setEmail(e.target.value)}
         />
       </div>
-      {action !== "staff.disable" && (
+      {(action === "staff.add" || action === "staff.set_role") && (
         <div className="flex flex-col gap-1">
           <label htmlFor="staff-role" className="text-sm font-semibold">
             Role

@@ -1,13 +1,15 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { showStaffError } from "../staff-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
   cancelNoticeAction,
+  countNoticeAudienceAction,
   draftNoticeAction,
   requestNoticeSendAction,
 } from "../../actions";
@@ -25,6 +27,31 @@ export function DraftNoticeForm({ plans }: { plans: string[] }) {
   const [audience, setAudience] = useState("all");
   const [planList, setPlanList] = useState("");
   const [workspaceIds, setWorkspaceIds] = useState("");
+  // How many owners it would reach, before saving (QA AR1-24).
+  const [reach, setReach] = useState<{ key: string; text: string } | null>(null);
+  const reachKey = `${audience}|${planList}|${workspaceIds}`;
+  useEffect(() => {
+    let live = true;
+    const timer = setTimeout(async () => {
+      const result = await countNoticeAudienceAction({
+        audience,
+        plans: planList,
+        workspaceIds,
+      });
+      if (!live) return;
+      setReach({
+        key: reachKey,
+        text: result.ok
+          ? `It would reach ${result.recipients} owner${result.recipients === 1 ? "" : "s"} now.`
+          : result.error,
+      });
+    }, 400);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [audience, planList, workspaceIds, reachKey]);
+  const reachText = reach?.key === reachKey ? reach.text : "Counting…";
   return (
     <form
       className="border-border grid gap-3 rounded-lg border-[1.5px] p-4 sm:grid-cols-2"
@@ -40,11 +67,13 @@ export function DraftNoticeForm({ plans }: { plans: string[] }) {
             workspaceIds,
           });
           if (result.ok) {
-            toast.success(`Saved. It would reach ${result.recipients ?? 0} owner(s).`);
+            toast.success(
+              `Saved. It would reach ${result.recipients ?? 0} owner${result.recipients === 1 ? "" : "s"}.`,
+            );
             setSubject("");
             setBody("");
             router.refresh();
-          } else toast.error(result.error);
+          } else showStaffError(result);
         });
       }}
     >
@@ -84,6 +113,12 @@ export function DraftNoticeForm({ plans }: { plans: string[] }) {
           <option value="workspaces">Owners of chosen workspaces</option>
         </select>
       </div>
+      <p
+        role="status"
+        className={`text-sm sm:col-span-2 ${audience === "all" ? "rounded-sm bg-[var(--alert-warning-bg)] px-3 py-2 font-semibold" : "text-muted-foreground"}`}
+      >
+        {audience === "all" ? `Every workspace owner. ${reachText}` : reachText}
+      </p>
       {audience === "plans" && (
         <div className={`${field} sm:col-span-2`}>
           <label htmlFor="nt-plans" className="text-sm font-semibold">
@@ -172,7 +207,7 @@ export function NoticeActions({
               if (result.ok) {
                 toast.success("Requested. Someone else approves it on Approvals.");
                 router.refresh();
-              } else toast.error(result.error);
+              } else showStaffError(result);
             });
           }}
         >
@@ -205,7 +240,7 @@ export function NoticeActions({
               if (result.ok) {
                 toast.success("Cancelled.");
                 router.refresh();
-              } else toast.error(result.error);
+              } else showStaffError(result);
             })
           }
         >

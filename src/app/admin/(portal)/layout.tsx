@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireStaff, type StaffPermission } from "@/lib/admin/staff";
 import { Button } from "@/components/ui/button";
+import { TimeZoneNote } from "@/components/local-time";
 import { staffSignOutAction } from "../actions";
 
 const NAV: { href: string; label: string; permission: StaffPermission }[] = [
@@ -15,6 +16,7 @@ const NAV: { href: string; label: string; permission: StaffPermission }[] = [
   { href: "/admin/messages", label: "Notices", permission: "comms.send" },
   { href: "/admin/approvals", label: "Approvals", permission: "approvals.decide" },
   { href: "/admin/staff", label: "Staff", permission: "staff.manage" },
+  { href: "/admin/staff/review", label: "Access review", permission: "staff.manage" },
   { href: "/admin/audit", label: "Audit trail", permission: "audit.read" },
 ];
 
@@ -36,8 +38,11 @@ export default async function PortalLayout({ children }: { children: React.React
             </Link>
           ))}
         </nav>
-        <span className="text-muted-foreground ml-auto text-sm">
-          {staff.displayName} · {staff.role.replace("_", " ")}
+        <span className="text-muted-foreground ml-auto flex flex-col text-right text-sm">
+          <span>
+            {staff.displayName} · {staff.role.replace("_", " ")}
+          </span>
+          <TimeZoneNote className="text-xs" />
         </span>
         <form action={staffSignOutAction}>
           <Button type="submit" variant="outline" size="sm">

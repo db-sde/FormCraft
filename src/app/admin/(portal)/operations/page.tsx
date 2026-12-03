@@ -187,8 +187,11 @@ export default async function OperationsPage() {
           <h2 className="mb-2 font-semibold">Backups</h2>
           {!backups.configured ? (
             <p className="text-sm">
-              Not connected: set SUPABASE_MANAGEMENT_TOKEN (read-only backups) and
-              SUPABASE_PROJECT_REF on this deployment.
+              Not connected yet. An owner sets two values on the hosting (Vercel) for this
+              deployment: SUPABASE_PROJECT_REF (the project&apos;s id) and
+              SUPABASE_MANAGEMENT_TOKEN (a Supabase access token, used only to read backup
+              status). Until then, check backups in the Supabase dashboard (Database →
+              Backups).
             </p>
           ) : !backups.ok ? (
             <p className="text-sm">Couldn&apos;t check: {backups.error}.</p>
@@ -220,8 +223,15 @@ export default async function OperationsPage() {
             <ul className="text-sm">
               {health.restore_tests.map((t, i) => (
                 <li key={i}>
-                  <LocalTime iso={t.tested_at} variant="day" /> ·{" "}
+                  Recorded <LocalTime iso={t.tested_at} variant="day" /> ·{" "}
                   {t.succeeded ? "worked" : "failed"} · {t.restored_to}
+                  {t.backup_time && (
+                    // The backup's own time, as typed (QA AR1-25).
+                    <>
+                      {" "}
+                      · backup from <LocalTime iso={t.backup_time} />
+                    </>
+                  )}
                   {t.evidence_url && (
                     <>
                       {" "}
