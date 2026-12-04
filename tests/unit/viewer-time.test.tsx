@@ -41,6 +41,33 @@ describe("server-rendered times", () => {
     expect(html).toContain("Times in GMT+5:30");
   });
 
+  it("name the zone on each time of day in the staff portal (labelZone)", () => {
+    const html = renderToString(
+      <ViewerProvider value={kolkata} labelZone>
+        <LocalTime iso={iso} />|<LocalTime iso={iso} variant="date" />
+      </ViewerProvider>,
+    );
+    expect(html).toContain("Dec 2, 2026, 12:37 PM GMT+5:30");
+    // A date alone has no time of day to label.
+    expect(html).toMatch(/>Dec 2, 2026<\/time>/);
+    // An Indian-English browser gets "IST".
+    expect(
+      renderToString(
+        <ViewerProvider value={{ timeZone: "Asia/Kolkata", locale: "en-IN" }} labelZone>
+          <LocalTime iso={iso} />
+        </ViewerProvider>,
+      ),
+    ).toMatch(/12:37\s?pm IST/i);
+    // Elsewhere (the customer app) times stay unlabelled.
+    expect(
+      renderToString(
+        <ViewerProvider value={kolkata}>
+          <LocalTime iso={iso} />
+        </ViewerProvider>,
+      ),
+    ).not.toContain("GMT");
+  });
+
   it("fall back to labelled UTC when it hasn't", () => {
     const html = renderToString(<LocalTime iso={iso} />);
     expect(html).toContain("Dec 2, 2026, 7:07");

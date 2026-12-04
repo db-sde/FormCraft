@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { useRefreshThenToast } from "../use-refresh-then-toast";
 import { showStaffError } from "../staff-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,7 +14,7 @@ const select = "border-input bg-field h-9 rounded-sm border-[1.5px] px-2 text-sm
 
 /** Asks for a settings change; someone else approves it on Approvals. */
 export function AiChangeForm({ models }: { models: string[] }) {
-  const router = useRouter();
+  const refreshThen = useRefreshThenToast();
   const [pending, start] = useTransition();
   const [feature, setFeature] = useState("*");
   const [enabled, setEnabled] = useState("keep");
@@ -39,9 +38,8 @@ export function AiChangeForm({ models }: { models: string[] }) {
             reason,
           });
           if (result.ok) {
-            toast.success("Requested. Someone else approves it on Approvals.");
             setReason("");
-            router.refresh();
+            refreshThen("Requested. Someone else approves it on Approvals.");
           } else showStaffError(result);
         });
       }}
@@ -154,7 +152,7 @@ export function AiChangeForm({ models }: { models: string[] }) {
 
 /** Turns AI off for everyone now. Turning it back on needs an approved request. */
 export function PauseAiForm() {
-  const router = useRouter();
+  const refreshThen = useRefreshThenToast();
   const [pending, start] = useTransition();
   const [reason, setReason] = useState("");
   return (
@@ -165,9 +163,8 @@ export function PauseAiForm() {
         start(async () => {
           const result = await pauseAiAction({ reason });
           if (result.ok) {
-            toast.success("AI is paused for every customer.");
             setReason("");
-            router.refresh();
+            refreshThen("AI is paused for every customer.");
           } else showStaffError(result);
         });
       }}

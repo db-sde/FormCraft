@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { useRefreshThenToast } from "../../use-refresh-then-toast";
 import { showStaffError } from "../../staff-error";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -15,7 +14,7 @@ export function AccessReviewForm({
 }: {
   people: { user_id: string; display_name: string; role: string }[];
 }) {
-  const router = useRouter();
+  const refreshThen = useRefreshThenToast();
   const [pending, start] = useTransition();
   const [ticked, setTicked] = useState<Set<string>>(new Set());
   const [notes, setNotes] = useState("");
@@ -30,10 +29,9 @@ export function AccessReviewForm({
             notes,
           });
           if (result.ok) {
-            toast.success("Access review recorded.");
             setTicked(new Set());
             setNotes("");
-            router.refresh();
+            refreshThen("Access review recorded.");
           } else showStaffError(result);
         });
       }}

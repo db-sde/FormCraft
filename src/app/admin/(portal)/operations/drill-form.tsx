@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { useRefreshThenToast } from "../use-refresh-then-toast";
 import { showStaffError } from "../staff-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,7 +14,7 @@ const select = "border-input bg-field h-9 rounded-sm border-[1.5px] px-2 text-sm
 
 /** Records an outage, lockout or incident drill (restores have their own). */
 export function DrillForm() {
-  const router = useRouter();
+  const refreshThen = useRefreshThenToast();
   const [pending, start] = useTransition();
   const [kind, setKind] = useState("webhook_outage");
   const [scenario, setScenario] = useState("");
@@ -39,12 +38,11 @@ export function DrillForm() {
             evidenceUrl: evidence || null,
           });
           if (result.ok) {
-            toast.success("Drill recorded.");
             setScenario("");
             setOutcome("");
             setFollowUps("");
             setEvidence("");
-            router.refresh();
+            refreshThen("Drill recorded.");
           } else showStaffError(result);
         });
       }}

@@ -3,6 +3,22 @@
 Record of choices made where the Phase 1 spec was ambiguous or left an
 implementation detail open. Newest first.
 
+## 2026-12-04 — Staff portal QA run 1, retest 3
+
+- **Each time names its zone** in the staff portal (RT2-02 leftover):
+  "Dec 4, 2026, 10:17 PM GMT+5:30". The name is the browser's own short
+  form for its locale: "IST" in an Indian-English browser, "GMT+5:30" in
+  a US-English one (Intl has no "IST" for en-US). Dates without a time
+  stay unlabelled, and the customer app is unchanged.
+- **Confirmations wait for the page** (RT3-01): a staff action's toast
+  ("Request closed.") showed as soon as the action returned, while the
+  refreshed page was still a round trip away, so the page said Open
+  under it. Every staff form now refreshes and confirms in one
+  transition (`useRefreshThenToast`), so the message and the new page
+  appear together. The pending toast lives in the portal layout, since
+  the form that asked is often gone from the refreshed page.
+- **AR1-17 (Backups)** is still configuration only.
+
 ## 2026-12-04 — Staff portal QA run 1, retest 2
 
 The second retest confirmed everything open this morning fixed except

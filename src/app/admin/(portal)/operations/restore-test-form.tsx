@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { useRefreshThenToast } from "../use-refresh-then-toast";
 import { showStaffError } from "../staff-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,7 +10,7 @@ import { recordRestoreTestAction } from "../../actions";
 
 /** Record a restore drill: which backup, where it went, what was checked. */
 export function RestoreTestForm() {
-  const router = useRouter();
+  const refreshThen = useRefreshThenToast();
   const [pending, start] = useTransition();
   const [backupTime, setBackupTime] = useState("");
   const [restoredTo, setRestoredTo] = useState("");
@@ -36,10 +35,9 @@ export function RestoreTestForm() {
             succeeded,
           });
           if (result.ok) {
-            toast.success("Restore drill recorded.");
             setChecks("");
             setEvidence("");
-            router.refresh();
+            refreshThen("Restore drill recorded.");
           } else showStaffError(result);
         });
       }}

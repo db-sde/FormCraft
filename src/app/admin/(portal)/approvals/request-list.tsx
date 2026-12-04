@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useRefreshThenToast } from "../use-refresh-then-toast";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { LocalTime } from "@/components/local-time";
@@ -76,6 +77,7 @@ export function RequestList({
   isOwner: boolean;
 }) {
   const router = useRouter();
+  const refreshThen = useRefreshThenToast();
   const path = usePathname();
   const [pending, start] = useTransition();
   const [emergencyFor, setEmergencyFor] = useState<string | null>(null);
@@ -99,12 +101,11 @@ export function RequestList({
         action,
       });
       if (result.ok) {
-        toast.success(result.message ?? DONE[decision] ?? "Done.");
         setEmergencyFor(null);
         setApplyFor(null);
         setNote("");
         setNotes((n) => ({ ...n, [id]: "" }));
-        router.refresh();
+        refreshThen(result.message ?? DONE[decision] ?? "Done.");
       } else if (result.why === "step_up_required") {
         router.push(`/admin/two-factor?next=${encodeURIComponent(path)}`);
       } else if (result.why === "session_idle" || result.why === "session_expired") {

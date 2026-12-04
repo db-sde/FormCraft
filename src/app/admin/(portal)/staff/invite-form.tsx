@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useRefreshThenToast } from "../use-refresh-then-toast";
 import { showStaffError } from "../staff-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -203,7 +204,7 @@ const STATUS: Record<InviteRow["status"], string> = {
 };
 
 export function InviteList({ invites }: { invites: InviteRow[] }) {
-  const router = useRouter();
+  const refreshThen = useRefreshThenToast();
   const [pending, start] = useTransition();
   if (invites.length === 0) {
     return <p className="text-muted-foreground text-sm">No invites yet.</p>;
@@ -271,8 +272,7 @@ export function InviteList({ invites }: { invites: InviteRow[] }) {
                       start(async () => {
                         const result = await revokeStaffInviteAction({ id: i.id });
                         if (result.ok) {
-                          toast.success("Invite revoked.");
-                          router.refresh();
+                          refreshThen("Invite revoked.");
                         } else showStaffError(result);
                       });
                     }}

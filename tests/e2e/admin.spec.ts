@@ -626,7 +626,18 @@ test.describe("Super Admin portal", () => {
     await page
       .getByLabel("What was done, or why it was refused")
       .fill("Owner corrected the name and confirmed");
+    // On a slow connection the confirmation waits for the refreshed page:
+    // it never shows over a page that still says Open (QA RT3-01).
+    await page.route("**/admin/privacy/**", async (route) => {
+      await new Promise((r) => setTimeout(r, 1500));
+      await route.continue().catch(() => {});
+    });
     await page.getByRole("button", { name: "Close request" }).click();
+    await page.getByText("Request closed.").waitFor();
+    expect(await page.locator("dt:text('Status') + dd").textContent()).toMatch(
+      /^Done on /,
+    );
+    await page.unrouteAll({ behavior: "wait" });
     await expect(page.getByText(/^Done on /)).toBeVisible();
 
     await nav.getByRole("link", { name: "Notices", exact: true }).click();

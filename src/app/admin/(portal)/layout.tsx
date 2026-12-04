@@ -3,6 +3,7 @@ import { requireStaff, type StaffPermission } from "@/lib/admin/staff";
 import { Button } from "@/components/ui/button";
 import { TimeZoneNote } from "@/components/local-time";
 import { staffSignOutAction } from "../actions";
+import { RefreshToastProvider } from "./use-refresh-then-toast";
 
 const NAV: { href: string; label: string; permission: StaffPermission }[] = [
   { href: "/admin", label: "Home", permission: "portal.access" },
@@ -50,7 +51,7 @@ export default async function PortalLayout({ children }: { children: React.React
           </Button>
         </form>
       </header>
-      {children}
+      <RefreshToastProvider>{children}</RefreshToastProvider>
     </div>
   );
 }

@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { useRefreshThenToast } from "../use-refresh-then-toast";
 import { showStaffError } from "../staff-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,7 +22,7 @@ export function StaffChangeForm({
   initialAction?: StaffChange;
   initialEmail?: string;
 }) {
-  const router = useRouter();
+  const refreshThen = useRefreshThenToast();
   const [pending, start] = useTransition();
   const [action, setAction] = useState<StaffChange>(initialAction);
   const [email, setEmail] = useState(initialEmail);
@@ -46,10 +45,9 @@ export function StaffChangeForm({
             reason,
           });
           if (result.ok) {
-            toast.success("Requested. Someone else approves it on Approvals.");
             setEmail("");
             setReason("");
-            router.refresh();
+            refreshThen("Requested. Someone else approves it on Approvals.");
           } else showStaffError(result);
         });
       }}

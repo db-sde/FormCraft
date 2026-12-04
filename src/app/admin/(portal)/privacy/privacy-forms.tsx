@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { showStaffError } from "../staff-error";
+import { useRefreshThenToast } from "../use-refresh-then-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -112,21 +113,23 @@ export function OpenRequestForm() {
   );
 }
 
+/** Runs an action; on success, refreshes and confirms (useRefreshThenToast). */
 function useRun() {
-  const router = useRouter();
+  const refreshThen = useRefreshThenToast();
   const [pending, start] = useTransition();
   const run = (
     action: () => Promise<{ ok: boolean; error?: string }>,
-    done: string,
+    message: string,
     after?: () => void,
   ) =>
     start(async () => {
       const result = await action();
-      if (result.ok) {
-        toast.success(done);
-        after?.();
-        router.refresh();
-      } else showStaffError(result);
+      if (!result.ok) {
+        showStaffError(result);
+        return;
+      }
+      after?.();
+      refreshThen(message);
     });
   return { pending, run };
 }

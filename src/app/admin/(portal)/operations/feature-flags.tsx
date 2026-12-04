@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { useRefreshThenToast } from "../use-refresh-then-toast";
 import { showStaffError } from "../staff-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,7 +28,7 @@ export function FeatureFlags({
   overrides: OverrideRow[];
   canChange: boolean;
 }) {
-  const router = useRouter();
+  const refreshThen = useRefreshThenToast();
   const [pending, start] = useTransition();
   const [reason, setReason] = useState("");
   const [workspaceId, setWorkspaceId] = useState("");
@@ -43,8 +42,7 @@ export function FeatureFlags({
         reason,
       });
       if (result.ok) {
-        toast.success("Switch changed. It applies within 30 seconds.");
-        router.refresh();
+        refreshThen("Switch changed. It applies within 30 seconds.");
       } else showStaffError(result);
     });
   }

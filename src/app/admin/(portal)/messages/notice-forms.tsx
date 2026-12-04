@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { useRefreshThenToast } from "../use-refresh-then-toast";
 import { showStaffError } from "../staff-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,7 +18,7 @@ const select = "border-input bg-field h-9 rounded-sm border-[1.5px] px-2 text-sm
 
 /** Writes a notice (it can't be edited afterwards: cancel and rewrite). */
 export function DraftNoticeForm({ plans }: { plans: string[] }) {
-  const router = useRouter();
+  const refreshThen = useRefreshThenToast();
   const [pending, start] = useTransition();
   const [kind, setKind] = useState("service");
   const [subject, setSubject] = useState("");
@@ -67,12 +66,11 @@ export function DraftNoticeForm({ plans }: { plans: string[] }) {
             workspaceIds,
           });
           if (result.ok) {
-            toast.success(
-              `Saved. It would reach ${result.recipients ?? 0} owner${result.recipients === 1 ? "" : "s"}.`,
-            );
             setSubject("");
             setBody("");
-            router.refresh();
+            refreshThen(
+              `Saved. It would reach ${result.recipients ?? 0} owner${result.recipients === 1 ? "" : "s"}.`,
+            );
           } else showStaffError(result);
         });
       }}
@@ -192,7 +190,7 @@ export function NoticeActions({
   canSend: boolean;
   canCancel: boolean;
 }) {
-  const router = useRouter();
+  const refreshThen = useRefreshThenToast();
   const [pending, start] = useTransition();
   const [reason, setReason] = useState("");
   return (
@@ -205,8 +203,7 @@ export function NoticeActions({
             start(async () => {
               const result = await requestNoticeSendAction({ id, reason });
               if (result.ok) {
-                toast.success("Requested. Someone else approves it on Approvals.");
-                router.refresh();
+                refreshThen("Requested. Someone else approves it on Approvals.");
               } else showStaffError(result);
             });
           }}
@@ -238,8 +235,7 @@ export function NoticeActions({
             start(async () => {
               const result = await cancelNoticeAction({ id });
               if (result.ok) {
-                toast.success("Cancelled.");
-                router.refresh();
+                refreshThen("Cancelled.");
               } else showStaffError(result);
             })
           }

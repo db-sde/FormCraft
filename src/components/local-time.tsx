@@ -12,18 +12,25 @@ type Variant = "datetime" | "date" | "relative" | "day";
  * the server reads, lib/time/viewer.ts). With it, the server renders times
  * the way the browser will, so nothing jumps from UTC to local time after
  * the page loads (QA RT2-02). Without it, the old labelled-UTC fallback.
+ * With `labelZone`, every time of day carries its zone's short name
+ * ("10:17 PM GMT+5:30", or "IST" in an Indian-English browser; QA RT2-02).
  */
-const ViewerContext = createContext<Viewer | null>(null);
+const ViewerContext = createContext<{ viewer: Viewer | null; labelZone: boolean }>({
+  viewer: null,
+  labelZone: false,
+});
 
 export function ViewerProvider({
   value,
+  labelZone = false,
   children,
 }: {
   value: Viewer | null;
+  labelZone?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <ViewerContext.Provider value={value}>
+    <ViewerContext.Provider value={{ viewer: value, labelZone }}>
       <RememberViewer known={value} />
       {children}
     </ViewerContext.Provider>
@@ -70,14 +77,20 @@ export function LocalTime({
   variant?: Variant;
   className?: string;
 }) {
-  const viewer = useContext(ViewerContext);
+  const { viewer, labelZone } = useContext(ViewerContext);
   const isClient = useIsClient();
   const date = new Date(iso);
-  const text = isClient
-    ? format(date, variant)
-    : viewer
-      ? format(date, variant, viewer)
-      : formatUtc(date, variant);
+  const where = isClient ? undefined : (viewer ?? undefined);
+  let text = isClient || viewer ? format(date, variant, where) : formatUtc(date, variant);
+  // The UTC fallback is labelled already; "date" and "relative" have no time of day.
+  if (
+    labelZone &&
+    (isClient || viewer) &&
+    (variant === "datetime" || variant === "day")
+  ) {
+    const zone = zoneName(date, where?.locale, where?.timeZone);
+    if (zone) text = `${text} ${zone}`;
+  }
 
   return (
     <time
@@ -95,7 +108,7 @@ export function LocalTime({
  * that leaves the page (a note to copy). Same rules as LocalTime.
  */
 export function useZonedStamp(iso: string | null | undefined): string {
-  const viewer = useContext(ViewerContext);
+  const { viewer } = useContext(ViewerContext);
   const isClient = useIsClient();
   if (!iso) return "";
   const date = new Date(iso);
@@ -142,7 +155,7 @@ function formatUtc(date: Date, variant: Variant): string {
 
 /** The viewer's time zone, for a "times are in …" note. */
 export function TimeZoneNote({ className }: { className?: string }) {
-  const viewer = useContext(ViewerContext);
+  const { viewer } = useContext(ViewerContext);
   const zone = useSyncExternalStore(
     subscribe,
     () => zoneName(new Date()) ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
