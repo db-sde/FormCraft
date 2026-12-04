@@ -597,6 +597,37 @@ test.describe("Super Admin portal", () => {
       .fill("Nothing held beyond the account");
     await page.getByRole("button", { name: "Close request" }).click();
     await expect(page.getByText("Outcome:")).toBeVisible();
+    // A closed request reads "Done on <date>" (QA RT2-02).
+    await expect(page.getByText(/^Done on \w{3} \d+, \d{4}/)).toBeVisible();
+    await expect(page.getByText("[object Object]")).toHaveCount(0);
+
+    // A correction request, through the step that used to fail (QA RT2-01).
+    await nav.getByRole("link", { name: "Privacy", exact: true }).click();
+    await page.getByLabel("The person asks to").selectOption("rectification");
+    await page.getByLabel("Their email address").fill(customer.email);
+    await page.getByRole("button", { name: "Log request" }).click();
+    await expect(page).toHaveURL(/\/admin\/privacy\/[0-9a-f-]{36}$/);
+    await page.getByLabel("How you checked").fill("Replied from the address");
+    await page.getByRole("button", { name: "Record identity check" }).click();
+    await page.getByRole("button", { name: "Find their data" }).click();
+    await expect(
+      page.getByRole("heading", { name: "3. Get it corrected" }),
+    ).toBeVisible();
+    await page.reload();
+    await expect(
+      page.getByRole("heading", { name: "3. Get it corrected" }),
+    ).toBeVisible();
+    // Times in the browser's zone from the first paint, not UTC.
+    await expect(page.getByText(/UTC/)).toHaveCount(0);
+    await page.getByLabel("What they want changed").fill("Their name should be Ann Lee");
+    await expect(
+      page.getByText(/What they want changed: Their name should be Ann Lee/),
+    ).toBeVisible();
+    await page
+      .getByLabel("What was done, or why it was refused")
+      .fill("Owner corrected the name and confirmed");
+    await page.getByRole("button", { name: "Close request" }).click();
+    await expect(page.getByText(/^Done on /)).toBeVisible();
 
     await nav.getByRole("link", { name: "Notices", exact: true }).click();
     await page.getByLabel("Kind").selectOption("incident");

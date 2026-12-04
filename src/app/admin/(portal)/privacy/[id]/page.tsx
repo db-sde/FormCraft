@@ -85,7 +85,8 @@ export default async function PrivacyRequestPage({
         <dt className="text-muted-foreground">Status</dt>
         <dd>
           {open ? "Open" : r.status === "completed" ? "Done" : "Refused"}
-          {r.completed_at ? ` on ${when(r.completed_at)}` : ""}
+          {/* An element, not a string: "Done on [object Object]" (QA RT2-02). */}
+          {r.completed_at && <> on {when(r.completed_at)}</>}
         </dd>
         <dt className="text-muted-foreground">Logged by</dt>
         <dd>{r.created_by_name ?? "—"}</dd>
@@ -177,15 +178,21 @@ export default async function PrivacyRequestPage({
             FormCraft doesn&apos;t edit a customer&apos;s responses: the workspace that
             collected them corrects them (it owns that data). Send each workspace owner
             listed above the note below with what the person wants changed, and tell the
-            person who will make the change. Their own FormCraft account details (name,
-            email) they change themselves in Settings.
+            person who will make the change. Write what they asked for in the box below
+            and it goes into the note. Their own FormCraft account details (name, email)
+            they change themselves in Settings.
           </p>
           <CopyText
             label="Copy note for the workspace owner"
             when={r.received_at}
+            fill={{
+              label: "What they want changed",
+              placeholder:
+                "For example: their name in the March booking form should be Priya Shah, not Priya Sha.",
+            }}
             text={`Hello,
 
-A person who answered one of your FormCraft forms has asked for their data to be corrected (a data protection request, received {when}). Their email: ${r.requester_email}. What they want changed: [fill in].
+A person who answered one of your FormCraft forms has asked for their data to be corrected (a data protection request, received {when}). Their email: ${r.requester_email}. What they want changed: {fill}
 
 You can edit or delete their responses in FormCraft under the form's Responses. Please make the change and reply to confirm, so we can let them know.
 
@@ -193,8 +200,8 @@ Thank you,
 FormCraft support`}
           />
           <p className="text-muted-foreground text-sm">
-            When the owners have confirmed, close the request below as done, saying who
-            made the change.
+            When the owners have confirmed, close the request below as done, saying what
+            was changed and who made the change.
           </p>
         </section>
       )}

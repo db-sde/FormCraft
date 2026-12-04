@@ -3,6 +3,27 @@
 Record of choices made where the Phase 1 spec was ambiguous or left an
 implementation detail open. Newest first.
 
+## 2026-12-04 — Staff portal QA run 1, retest 2
+
+The second retest confirmed everything open this morning fixed except
+Backups (configuration) and found two new issues:
+
+- **Correction request page error** (RT2-01): the copyable owner note
+  formatted its date with `dateStyle` and `timeZoneName` together, which
+  `Intl` refuses, so the page threw once the "Get it corrected" step
+  showed. The zone's name is now worked out separately
+  (`useZonedStamp`). No data was affected; the stuck test request opens
+  again once this is deployed.
+- **Times from the first paint** (RT2-02): the browser remembers its
+  time zone and locale in a cookie (`fc_tz`, not sensitive, a year), and
+  the staff portal renders times in that zone on the server, so nothing
+  jumps from UTC to local time. Before the first visit sets the cookie,
+  the labelled-UTC fallback stays. "Done on" shows the date, not
+  "[object Object]".
+- **Correction requests** (AR1-11) get a "What they want changed" box
+  that fills the note to the workspace owner. Staff still don't edit
+  answers in a customer's workspace, as decided on 3 Dec.
+
 ## 2026-12-04 — Staff portal QA run 1 retest (migration 97)
 
 The retest confirmed 24 of 33 fixed. Decisions on the rest and on its new
