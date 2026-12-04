@@ -72,7 +72,7 @@ export function AddressInput({
             <label htmlFor={id} className="text-[13px] font-semibold text-(--st-muted)">
               {ADDRESS_FIELD_LABELS[field]}
               {required ? (
-                <span aria-hidden className="text-(--st-primary)">
+                <span aria-hidden className="text-(--st-primary-ink)">
                   {" "}
                   *
                 </span>
@@ -485,7 +485,7 @@ export function RankingInput({
                 }
                 className="fc-choice flex w-full items-center gap-3 rounded-(--st-tile-br) border-[1.5px] border-dashed border-(--st-line) bg-(--st-field) px-3 py-2.5 text-left text-(length:--st-tile) hover:bg-(--st-hover)"
               >
-                <Plus aria-hidden className="size-4 shrink-0 text-(--st-primary)" />
+                <Plus aria-hidden className="size-4 shrink-0 text-(--st-primary-ink)" />
                 {option.label}
               </button>
             </li>

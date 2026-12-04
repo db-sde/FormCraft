@@ -70,7 +70,7 @@ export function PasswordGate({
       className={embedded ? "min-h-[480px]" : "min-h-dvh"}
       data-testid="password-gate"
     >
-      <LockKeyhole aria-hidden className="size-9 text-(--st-primary)" />
+      <LockKeyhole aria-hidden className="size-9 text-(--st-primary-ink)" />
       <h1 className={stageTitleClass}>{title}</h1>
       <p className={stageDescClass}>
         This form is protected. Enter the password to open it.

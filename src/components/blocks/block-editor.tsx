@@ -5,7 +5,11 @@ import { useRouter } from "next/navigation";
 import { ChevronDown, ChevronUp, Trash2 } from "lucide-react";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
 import { QuestionV1 as QuestionSchema } from "@/domains/forms/schema/v1";
-import { createQuestion, pictureChoiceQuestion } from "@/domains/forms/builder";
+import {
+  createQuestion,
+  npsQuestion,
+  pictureChoiceQuestion,
+} from "@/domains/forms/builder";
 import { publishBlockVersionAction } from "@/app/(dashboard)/blocks/actions";
 import { SettingsPanel } from "@/components/builder/settings-panel";
 import { AddQuestionMenu } from "@/components/builder/add-question-menu";
@@ -188,7 +192,9 @@ export function BlockEditor({
               const q =
                 kind === "picture_choice"
                   ? pictureChoiceQuestion(questions.length)
-                  : createQuestion(kind, questions.length);
+                  : kind === "nps"
+                    ? npsQuestion(questions.length)
+                    : createQuestion(kind, questions.length);
               setQuestions((qs) => [...qs, q]);
               setOpen(q.id);
             }}

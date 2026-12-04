@@ -36,6 +36,16 @@ export function onPrimaryColor(theme: ThemeV1): string {
   return onDark > onWhite ? "#141414" : "#ffffff";
 }
 
+/** The theme colour where it's used as text or an icon on the background
+ * (question numbers, required stars, links): the colour itself when it
+ * reads at 3:1 or better, otherwise the text colour. A light accent such
+ * as FormCraft Classic's yellow stays for fills only. */
+export function primaryInkColor(theme: ThemeV1): string {
+  const [a, b] = [luminance(theme.primaryColor), luminance(theme.backgroundColor)];
+  const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  return ratio >= 3 ? theme.primaryColor : stageTextColor(theme);
+}
+
 /**
  * Everything a respondent screen derives from the creator's theme (Part 6
  * "Theme derivation"): selected = primary at 16%, hover = primary at 8%,
@@ -55,6 +65,7 @@ export function stageVars(theme: ThemeV1): React.CSSProperties {
     "--st-text": text,
     "--st-primary": theme.primaryColor,
     "--st-on-primary": onPrimaryColor(theme),
+    "--st-primary-ink": primaryInkColor(theme),
     "--st-line": mix(text, 26, theme.backgroundColor),
     "--st-muted": mix(text, 66, theme.backgroundColor),
     "--st-sel": mix(theme.primaryColor, 16, theme.backgroundColor),

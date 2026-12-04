@@ -83,6 +83,8 @@ export default defineConfig({
         "phase1.spec.ts",
         "phase5.spec.ts",
         "file-upload.spec.ts",
+        // Question types §6: typed boxes and the calendar's bottom sheet.
+        "date-question.spec.ts",
       ],
     },
   ],

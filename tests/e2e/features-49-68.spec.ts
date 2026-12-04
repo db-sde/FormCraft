@@ -109,7 +109,9 @@ test.describe("features 49–68", () => {
       await expect(page.getByText("Question 2 of 4")).toBeVisible();
       await page.getByLabel("Check-in").fill("2027-03-10");
       await page.getByLabel("Check-out").fill("2027-03-11");
-      await page.getByRole("button", { name: "OK" }).click();
+      // OK looks dimmed (aria-disabled) until the answer is good, but a
+      // tap still says why (question types §4).
+      await page.getByRole("button", { name: "OK" }).click({ force: true });
       await expect(page.getByText("Choose at least 2 nights.")).toBeVisible();
       await page.getByLabel("Check-out").fill("2027-03-12");
       await expect(page.getByText("2 nights")).toBeVisible();
@@ -119,7 +121,7 @@ test.describe("features 49–68", () => {
       await expect(
         page.getByRole("region", { name: "Notice" }).getByText("reply"),
       ).toHaveCSS("font-weight", "700");
-      await page.getByRole("button", { name: "OK" }).click();
+      await page.getByRole("button", { name: "OK" }).click({ force: true });
       await expect(page.getByText("Tick the box to go on.")).toBeVisible();
       await page.getByLabel("I accept the notice").check();
       await page.getByRole("button", { name: "OK" }).click();
@@ -305,7 +307,7 @@ test.describe("features 49–68", () => {
       await expect(r.getByLabel("Guest 1: Age")).toHaveCount(0);
 
       // Left empty: the message says which guest.
-      await r.getByRole("button", { name: "Submit" }).click();
+      await r.getByRole("button", { name: "Submit" }).click({ force: true });
       await expect(
         r.getByText("Guest 2: Age: This question requires an answer."),
       ).toBeVisible();
@@ -897,6 +899,7 @@ test.describe("F-52 / F-56 / F-60 on a phone, continued", () => {
       await r.goto(liveLink);
       await r
         .locator('input[type="file"]')
+        .first()
         .setInputFiles({ name: "taxi-receipt.png", mimeType: "image/png", buffer: png });
       await r.getByRole("button", { name: "Review answers" }).click();
       await expect(r.getByRole("heading", { name: "Check your answers" })).toBeVisible();

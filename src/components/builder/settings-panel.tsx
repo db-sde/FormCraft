@@ -8,6 +8,7 @@ import { NON_ANSWERABLE_TYPES } from "@/domains/forms/schema/question-types";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
 import { OptionsEditor } from "./options-editor";
 import { ConsentSettingsPanel, DateRangeSettingsPanel } from "./range-consent-settings";
+import { DateSettingsPanel } from "./date-settings";
 import { RepeatGroupSettingsPanel } from "./repeat-group-settings";
 import { ImageUploadField } from "./image-upload-field";
 import { ADDABLE_QUESTION_TYPES, QUESTION_TYPE_META, TypeTile } from "./question-meta";
@@ -794,41 +795,7 @@ export function SettingsPanel({
       )}
 
       {question.type === "date" && (
-        <>
-          <SectionHead>Limits</SectionHead>
-          <PanelField label="Earliest date" half>
-            <Input
-              className={PANEL_INPUT}
-              type="date"
-              value={question.settings.minDate ?? ""}
-              onChange={(e) =>
-                onChange({
-                  ...question,
-                  settings: {
-                    ...question.settings,
-                    minDate: e.target.value || undefined,
-                  },
-                })
-              }
-            />
-          </PanelField>
-          <PanelField label="Latest date" half>
-            <Input
-              className={PANEL_INPUT}
-              type="date"
-              value={question.settings.maxDate ?? ""}
-              onChange={(e) =>
-                onChange({
-                  ...question,
-                  settings: {
-                    ...question.settings,
-                    maxDate: e.target.value || undefined,
-                  },
-                })
-              }
-            />
-          </PanelField>
-        </>
+        <DateSettingsPanel question={question} onChange={onChange} />
       )}
 
       {question.type === "date_range" && (
@@ -876,32 +843,41 @@ export function SettingsPanel({
               }
             />
           )}
-          <PanelField label="Min" half>
-            <Input
-              className={cn(PANEL_INPUT, bad)}
-              type="number"
-              value={question.settings.min}
-              onChange={(e) =>
-                onChange({
-                  ...question,
-                  settings: { ...question.settings, min: Number(e.target.value) },
-                })
-              }
-            />
-          </PanelField>
-          <PanelField label="Max" half>
-            <Input
-              className={cn(PANEL_INPUT, bad)}
-              type="number"
-              value={question.settings.max}
-              onChange={(e) =>
-                onChange({
-                  ...question,
-                  settings: { ...question.settings, max: Number(e.target.value) },
-                })
-              }
-            />
-          </PanelField>
+          {question.settings.nps === true && isNpsQuestion(question) ? (
+            // NPS is 0–10 by definition; turn reporting off to change it.
+            <PanelNote>
+              Net Promoter Score runs 0–10. Turn off Report as NPS to change the range.
+            </PanelNote>
+          ) : (
+            <>
+              <PanelField label="Min" half>
+                <Input
+                  className={cn(PANEL_INPUT, bad)}
+                  type="number"
+                  value={question.settings.min}
+                  onChange={(e) =>
+                    onChange({
+                      ...question,
+                      settings: { ...question.settings, min: Number(e.target.value) },
+                    })
+                  }
+                />
+              </PanelField>
+              <PanelField label="Max" half>
+                <Input
+                  className={cn(PANEL_INPUT, bad)}
+                  type="number"
+                  value={question.settings.max}
+                  onChange={(e) =>
+                    onChange({
+                      ...question,
+                      settings: { ...question.settings, max: Number(e.target.value) },
+                    })
+                  }
+                />
+              </PanelField>
+            </>
+          )}
           <PanelField label="Left label" half>
             <Input
               className={PANEL_INPUT}
@@ -985,6 +961,19 @@ export function SettingsPanel({
               </p>
             )}
           </PanelField>
+          {question.settings.acceptedMimeTypes.some((m) => m.startsWith("image/")) && (
+            <SwitchRow
+              label="Shrink large photos"
+              hint="Phone photos over the size limit are made smaller before they upload, instead of being refused"
+              checked={question.settings.shrinkLargePhotos !== false}
+              onCheckedChange={(shrinkLargePhotos) =>
+                onChange({
+                  ...question,
+                  settings: { ...question.settings, shrinkLargePhotos },
+                })
+              }
+            />
+          )}
         </>
       )}
       {question.type !== "welcome_screen" &&

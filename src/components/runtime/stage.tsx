@@ -40,7 +40,9 @@ export function Stage({
     <div
       {...props}
       data-mode={mode === "canvas" ? undefined : mode}
-      className={cn("fc-stage relative flex flex-col overflow-hidden", className)}
+      // Clipped, not hidden: overflow-hidden would make the stage a scroll
+      // container and stop the phone answer bar sticking to the screen.
+      className={cn("fc-stage relative flex flex-col overflow-clip", className)}
       style={stageVars(theme)}
     >
       <CustomFontFace theme={theme} />
@@ -105,6 +107,9 @@ export function Stage({
         <div
           className={cn(
             "m-auto flex w-full max-w-(--st-maxw) flex-col gap-(--st-gap)",
+            // Phones: the column fills the screen, so the answer bar can sit
+            // at the bottom while the question stays centred above it.
+            "in-data-[mode=phone]:my-0 in-data-[mode=phone]:flex-1 max-md:in-data-[mode=auto]:my-0 max-md:in-data-[mode=auto]:flex-1",
             contentClassName,
           )}
         >
@@ -232,7 +237,7 @@ export function NoticeBanner({ children }: { children: React.ReactNode }) {
 /** "3 →" above a question. */
 export function StageNumber({ n }: { n: number }) {
   return (
-    <div className="flex items-center gap-1.5 text-(length:--st-num) font-semibold text-(--st-primary)">
+    <div className="flex items-center gap-1.5 text-(length:--st-num) font-semibold text-(--st-primary-ink)">
       {n}
       <ArrowRight aria-hidden className="size-3.5" />
     </div>
@@ -293,7 +298,12 @@ export function StageActions({
   inert = false,
   backLabel = "Back",
   busyLabel = "Submitting…",
+  unanswered = false,
 }: {
+  /** A required question with no answer yet: OK looks dimmed but stays
+   * tappable (aria-disabled), so a tap says what's missing instead of
+   * doing nothing (question types §4). */
+  unanswered?: boolean;
   /** What the button says while `submitting`. */
   busyLabel?: string;
   backLabel?: string;
@@ -309,7 +319,17 @@ export function StageActions({
   inert?: boolean;
 }) {
   return (
-    <div className="mt-1 flex items-center gap-3 in-data-[mode=phone]:mt-1.5">
+    <div
+      className={cn(
+        "mt-1 flex items-center gap-3",
+        // Phones (question types §4): a bar stuck to the bottom of the
+        // screen, lifted above the on-screen keyboard (--st-kb, set by the
+        // runtime from visualViewport), clear of the home bar.
+        "in-data-[mode=phone]:order-last in-data-[mode=phone]:mt-auto max-md:in-data-[mode=auto]:order-last max-md:in-data-[mode=auto]:mt-auto",
+        "in-data-[mode=phone]:sticky in-data-[mode=phone]:bottom-[var(--st-kb,0px)] in-data-[mode=phone]:z-10 in-data-[mode=phone]:-mx-(--st-pad-x) in-data-[mode=phone]:-mb-7 in-data-[mode=phone]:border-t in-data-[mode=phone]:border-(--st-line) in-data-[mode=phone]:bg-(--st-bg) in-data-[mode=phone]:px-4 in-data-[mode=phone]:pt-3 in-data-[mode=phone]:pb-[calc(12px+env(safe-area-inset-bottom))]",
+        "max-md:in-data-[mode=auto]:sticky max-md:in-data-[mode=auto]:bottom-[var(--st-kb,0px)] max-md:in-data-[mode=auto]:z-10 max-md:in-data-[mode=auto]:-mx-(--st-pad-x) max-md:in-data-[mode=auto]:-mb-7 max-md:in-data-[mode=auto]:border-t max-md:in-data-[mode=auto]:border-(--st-line) max-md:in-data-[mode=auto]:bg-(--st-bg) max-md:in-data-[mode=auto]:px-4 max-md:in-data-[mode=auto]:pt-3 max-md:in-data-[mode=auto]:pb-[calc(12px+env(safe-area-inset-bottom))]",
+      )}
+    >
       {showBack && (
         <button
           type="button"
@@ -326,8 +346,10 @@ export function StageActions({
         onClick={onNext}
         disabled={submitting || disabled}
         aria-busy={submitting || undefined}
+        aria-disabled={unanswered || undefined}
         tabIndex={inert ? -1 : undefined}
         className={cn(
+          unanswered && !submitting && "opacity-55",
           "in-data-[mode=phone]:flex-1",
           // The public form is phone-sized below 768px.
           "max-md:in-data-[mode=auto]:flex-1",

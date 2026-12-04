@@ -65,6 +65,7 @@ import {
   rulesBrokenByTypeChange,
   questionsWithPlaceholders,
   pictureChoiceQuestion,
+  npsQuestion,
   welcomeTakesNewName,
 } from "@/domains/forms/builder";
 import {
@@ -872,7 +873,9 @@ export function FormBuilder({
     const question =
       kind === "picture_choice"
         ? pictureChoiceQuestion(schema.questions.length)
-        : createQuestion(kind, schema.questions.length);
+        : kind === "nps"
+          ? npsQuestion(schema.questions.length)
+          : createQuestion(kind, schema.questions.length);
     // New questions go after the selected one, or at the end when nothing
     // is selected or it's the welcome screen, which isn't a question (QA
     // FC18-06, the product owner's call on 30 Nov 2026).

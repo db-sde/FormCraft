@@ -3,6 +3,70 @@
 Record of choices made where the Phase 1 spec was ambiguous or left an
 implementation detail open. Newest first.
 
+## 2026-12-04 — Redesign handoff, pack 2: question types
+
+The product owner's calls: build the packs here in handoff order, and
+the brand theme is the default for new forms only.
+
+- **Keys while the form moves on are dropped.** After an auto-advance,
+  printable keys and Enter are ignored until the next question is up,
+  plus 150 ms. That grace applies only to steps reached by auto-advance,
+  so fast typing elsewhere is never eaten.
+- **"1" waits 600 ms for a "0"** when the question has a 10 (rating or
+  scale). Any other key settles on 1 and is used up.
+- **Picked, hover and focus never share a look.** Picked is the theme
+  colour with an ink border, shadow, lift and check badge. Hover only
+  applies on a mouse. Letter and number keys are hidden on touch.
+- **Phones**: 0–10 scales wrap onto a 6-column grid. Back and OK sit in
+  a sticky bar that rides above the keyboard (`visualViewport`).
+- **OK on an unanswered required question looks dimmed** (`aria-disabled`)
+  but still works. A tap shows the reason and focuses the field.
+- **"2 of 3 chosen"** shows once a multiple-answer question has a limit.
+- **File upload**: real progress through `XMLHttpRequest` (fetch can't
+  report upload progress), Cancel, size, and a thumbnail for pictures.
+  - Phones get "Take a photo" (`capture="environment"`) and "Choose from
+    photos" when pictures are allowed. The drop zone reads "Browse files".
+  - "Shrink large photos" (on unless switched off) redraws a JPEG, PNG
+    or WebP over the size limit at most 3000 px on its longest side, as
+    JPEG, before uploading. If it's still too big, the usual refusal
+    shows. The server still checks type and size.
+  - Progress is announced at 25% steps. Errors aren't repeated in the
+    live region, as they already use `role="alert"`.
+- **Date question**: three typed boxes plus a themed calendar instead of
+  the browser's date input.
+  - New settings: format (box order), separator, earliest (none, today,
+    from next week, a set date), latest (none, a set date, N days
+    ahead), days people can pick, and week start.
+  - There's no workspace country, so a new date question takes its order
+    from the creator's browser region. Older questions without a format
+    follow the respondent's browser region, as the old input did.
+  - Answers stay ISO `YYYY-MM-DD` everywhere.
+  - Relative limits are counted from the respondent's today. The server
+    allows a day either side for them (its today is UTC). Set dates get
+    no leeway.
+  - Errors: "That date doesn't exist.", "Pick a date on or after 8 Dec
+    2026.", "Weekends aren't available.", and "Enter the day, month and
+    year." for a half-typed date.
+  - The calendar is a popover on desktop and a bottom sheet on phones,
+    following the WAI-ARIA date picker dialog.
+- **Net Promoter Score is its own entry** in Add question, like Picture
+  choice: a 0–10 opinion scale with the standard wording, end labels and
+  NPS reporting on. It isn't a new stored type, so exports, logic,
+  integrations and older forms need no change. Its range is fixed while
+  NPS reporting is on.
+- **FormCraft Classic** (cream `#F6EFE4`, ink `#1E1A16`, yellow
+  `#F2B233`, DM Sans) is the theme for new, imported and AI-drafted
+  forms. Existing forms keep white and navy, now also the "White & navy"
+  preset. The handoff's `--q-*` tokens map onto the existing `--st-*`
+  stage variables, so creators' own themes still win.
+- **The theme colour as text only where it reads.** Question numbers,
+  required stars, links and icons use `--st-primary-ink`: the theme
+  colour when it reaches 3:1 on the background, otherwise the text
+  colour. A light accent like the FormCraft yellow stays for fills.
+- **Phones: the answer bar sits at the bottom of the screen**, with the
+  "saved as you go" note above it and the question centred in the space
+  left. It stays sticky when a question is taller than the screen.
+
 ## 2026-12-04 — Staff portal QA run 1, retest 3
 
 - **Each time names its zone** in the staff portal (RT2-02 leftover):

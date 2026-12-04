@@ -1,3 +1,4 @@
+import { FORMCRAFT_CLASSIC } from "@/domains/themes/presets";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import { customAlphabet, nanoid } from "nanoid";
@@ -181,12 +182,9 @@ export function starterFormSchema(title: string): FormSchemaV1 {
   return {
     schemaVersion: 1,
     meta: { title },
-    theme: {
-      primaryColor: "#0f172a",
-      backgroundColor: "#ffffff",
-      fontFamily: "inter",
-      buttonStyle: "rounded",
-    },
+    // New forms only: ones made before keep white and navy (the
+    // "White & navy" preset), as their published versions are frozen.
+    theme: { ...FORMCRAFT_CLASSIC, preset: "formcraft" },
     endings: [{ id: "ending_default", title: "Thank you!", isDefault: true }],
     questions: [
       {

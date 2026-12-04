@@ -203,6 +203,16 @@ maxSeconds: 5–300 (60), consentText? }`. The answer is the id of the
 - `email` question `settings.verify?: boolean` (#8) — the address must be
   confirmed with an emailed code before the form can be submitted.
   Ignored while the site has no email service.
+- `date` question settings (question types §6, 2026-12-04) gain
+  `format?: "DMY" | "MDY" | "YMD"` (box order; unset follows the
+  respondent's region), `separator?: "/" | "." | "-"`,
+  `minRelative?: "today" | "next_week"` (wins over `minDate`),
+  `maxInDays?: 1–3650` (wins over `maxDate`), `allowedDays?: 0–6[]`
+  (0 = Sunday; unset is every day) and `weekStart?: "mon" | "sun"`. The
+  answer is still ISO `YYYY-MM-DD`.
+- `file_upload` settings `shrinkLargePhotos?: boolean` (on unless
+  `false`): pictures over `maxSizeMb` are redrawn in the browser before
+  uploading. The server's checks are unchanged.
 
 ## Validation pipeline (matches `ARCHITECTURE.md`)
 

@@ -139,7 +139,7 @@ export const ReviewScreen = forwardRef<
                       onClick={() => onEdit(question.id)}
                       disabled={submitting}
                       aria-label={`${t.edit}: ${label}`}
-                      className="shrink-0 rounded-(--st-br) px-2.5 py-1 text-sm font-semibold text-(--st-primary) underline-offset-2 hover:underline disabled:opacity-50"
+                      className="shrink-0 rounded-(--st-br) px-2.5 py-1 text-sm font-semibold text-(--st-primary-ink) underline-offset-2 hover:underline disabled:opacity-50"
                     >
                       {t.edit}
                     </button>

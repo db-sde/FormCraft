@@ -1,4 +1,5 @@
 import { orderProblem } from "@/domains/forms/products";
+import { dateProblem, todayIso } from "@/domains/forms/date-question";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
 import {
   ADDRESS_FIELD_LABELS,
@@ -484,15 +485,16 @@ export function validateAnswer(question: QuestionV1, value: unknown): AnswerVali
       return typeof value === "boolean" ? OK : fail("Choose yes or no.");
 
     case "date": {
-      if (typeof value !== "string" || !isValidDate(value))
-        return fail("Enter a valid date.");
-      const { minDate, maxDate } = question.settings;
-      // ISO YYYY-MM-DD strings compare correctly as plain strings.
-      if (minDate && value < minDate)
-        return fail(`Choose a date on or after ${displayDate(minDate)}.`);
-      if (maxDate && value > maxDate)
-        return fail(`Choose a date on or before ${displayDate(maxDate)}.`);
-      return OK;
+      if (typeof value !== "string") return fail("Enter the day, month and year.");
+      // The server's "today" (UTC) can be a day either side of the
+      // respondent's, so it allows a day's leeway on relative limits.
+      const problem = dateProblem(
+        value,
+        question.settings,
+        todayIso(),
+        typeof window === "undefined" ? 1 : 0,
+      );
+      return problem ? fail(problem) : OK;
     }
 
     case "rating":

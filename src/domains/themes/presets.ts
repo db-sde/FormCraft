@@ -12,6 +12,20 @@ export const THEME_GROUPS = [
 ] as const;
 export type ThemeGroup = (typeof THEME_GROUPS)[number]["id"];
 
+/** The respondent theme new forms start with (question types §4). */
+export const FORMCRAFT_CLASSIC: Omit<ThemeV1, "preset"> = {
+  primaryColor: "#F2B233",
+  backgroundColor: "#F6EFE4",
+  textColor: "#1E1A16",
+  fontFamily: "library",
+  libraryFont: "DM Sans",
+  headingFont: "DM Sans",
+  headingWeight: 700,
+  buttonStyle: "rounded",
+  cornerRadius: 10,
+  spacing: "comfortable",
+};
+
 export type ThemePreset = {
   id: string;
   name: string;
@@ -29,6 +43,27 @@ export type ThemePreset = {
  * ones a link's ?theme= accepts besides the form's own saved looks.
  */
 export const THEME_PRESETS: ThemePreset[] = [
+  // The default for new forms (question types §4, the product owner's
+  // call on 4 Dec 2026): cream, ink and the FormCraft yellow.
+  {
+    id: "formcraft",
+    name: "FormCraft Classic",
+    group: "minimal",
+    theme: FORMCRAFT_CLASSIC,
+  },
+  // The default before 4 Dec 2026; forms made earlier keep it.
+  {
+    id: "white_navy",
+    name: "White & navy",
+    group: "minimal",
+    theme: {
+      primaryColor: "#0f172a",
+      backgroundColor: "#ffffff",
+      textColor: "#1c1c1c",
+      fontFamily: "inter",
+      buttonStyle: "rounded",
+    },
+  },
   {
     id: "classic",
     name: "Classic",

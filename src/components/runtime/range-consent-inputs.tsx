@@ -287,7 +287,7 @@ export function ConsentInput({
         <span>
           {s.acknowledgeLabel}
           {question.required && (
-            <span aria-hidden className="text-(--st-primary)">
+            <span aria-hidden className="text-(--st-primary-ink)">
               {" "}
               *
             </span>

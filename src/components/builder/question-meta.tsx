@@ -269,8 +269,9 @@ export const QUESTION_TYPE_META: Record<QuestionType, TypeMeta> = {
 };
 
 /** What the Add question menu can add: every type, plus "Picture
- * choice" — a multiple-choice question shown as image cards (F-12). */
-export type AddKind = QuestionType | "picture_choice";
+ * choice" — a multiple-choice question shown as image cards (F-12) —
+ * and "Net Promoter Score", a 0–10 scale reported as NPS. */
+export type AddKind = QuestionType | "picture_choice" | "nps";
 
 export const ADD_KIND_META: Record<AddKind, TypeMeta> = {
   ...QUESTION_TYPE_META,
@@ -280,6 +281,13 @@ export const ADD_KIND_META: Record<AddKind, TypeMeta> = {
     group: "answer",
     tint: "Choice",
     description: "Options with images",
+  },
+  nps: {
+    label: "Net Promoter Score",
+    icon: Gauge,
+    group: "answer",
+    tint: "Scale",
+    description: "How likely they are to recommend you, 0–10",
   },
 };
 
@@ -321,6 +329,7 @@ export const ADD_GROUPS: { name: string; types: AddKind[] }[] = [
     types: [
       "rating",
       "opinion_scale",
+      "nps",
       "date",
       "date_range",
       "time",
@@ -378,5 +387,7 @@ export function questionTypeLabel(question: QuestionV1): string {
   ) {
     return ADD_KIND_META.picture_choice.label;
   }
+  if (question.type === "opinion_scale" && question.settings.nps === true)
+    return ADD_KIND_META.nps.label;
   return QUESTION_TYPE_META[question.type].label;
 }

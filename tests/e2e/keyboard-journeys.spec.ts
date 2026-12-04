@@ -102,6 +102,9 @@ test("a respondent can finish a form without touching the mouse", async ({ page 
     await page.keyboard.press("Space");
 
     await expect(page.getByText("Anything else?")).toBeVisible();
+    // Keys in the first 150 ms after a pick moves the form on are dropped
+    // on purpose (question types §3); a person never types that fast.
+    await page.waitForTimeout(200);
     await page.keyboard.type("all good");
     await page.keyboard.press("Enter");
     await expect(page.getByText("Thanks!")).toBeVisible();
@@ -117,6 +120,75 @@ test("a respondent can finish a form without touching the mouse", async ({ page 
     ]);
     expect(data?.every((a) => a.responses?.status === "completed")).toBe(true);
     expect(data?.find((a) => a.question_id === "q_pick")?.value).toBe("b");
+  } finally {
+    await deleteUser(user.userId);
+  }
+});
+
+test("a 0–10 scale takes 10 from the keyboard, and keys never leak into the next question", async ({
+  page,
+}) => {
+  const user = await createConfirmedUser("e2e-kb-scale");
+  const scale = (id: string, order: number, label: string) => ({
+    id,
+    type: "opinion_scale" as const,
+    order,
+    label,
+    required: true,
+    settings: { min: 0, max: 10 },
+  });
+  try {
+    const { formId, liveLink } = await createPublishedForm(user, {
+      ...schema,
+      questions: [
+        scale("q_a", 0, "Score A"),
+        scale("q_b", 1, "Score B"),
+        {
+          id: "q_note",
+          type: "short_text",
+          order: 2,
+          label: "Why?",
+          required: false,
+          settings: {},
+        },
+      ],
+    });
+    await page.goto(liveLink);
+    await expect(page.getByRole("radio", { name: "10" })).toBeVisible();
+
+    // "1" then "0" is 10, not 1 followed by a stray 0.
+    await page.keyboard.press("1");
+    await expect(page.getByRole("radio", { name: "1", exact: true })).toHaveAttribute(
+      "data-waiting",
+      "true",
+    );
+    await page.keyboard.press("0");
+    await expect(page.getByRole("radio", { name: "10" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    // Typed while the form moves on: dropped.
+    await page.keyboard.type("99");
+
+    // "1" alone settles on 1 after a moment.
+    await expect(page.getByRole("heading", { name: /Score B/ })).toBeVisible();
+    await page.waitForTimeout(200);
+    await page.keyboard.press("1");
+
+    // Nothing typed earlier reached the text box.
+    await expect(page.getByRole("heading", { name: /Why\?/ })).toBeVisible();
+    await expect(page.getByRole("textbox")).toHaveValue("");
+    await page.waitForTimeout(200);
+    await page.keyboard.type("ok");
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("Thanks!")).toBeVisible();
+
+    const { data } = await adminClient()
+      .from("answers")
+      .select("question_id, value, responses!inner(form_id)")
+      .eq("responses.form_id", formId);
+    const value = (id: string) => data?.find((a) => a.question_id === id)?.value;
+    expect([value("q_a"), value("q_b"), value("q_note")]).toEqual([10, 1, "ok"]);
   } finally {
     await deleteUser(user.userId);
   }

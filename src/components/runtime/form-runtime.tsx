@@ -62,7 +62,18 @@ export type CompleteOutcome =
     }
   | { ok: false; message: string; errors?: { questionId: string; message: string }[] };
 
-const AUTO_ADVANCE_DELAY_MS = 350;
+/** How long a pick shows before the form moves on (question types §3). */
+const AUTO_ADVANCE_DELAY_MS = 450;
+/** Keys are dropped from a pick until the next question shows, and for
+ * this long after it does, so a typed digit or letter never lands in the
+ * next question's text box. */
+const KEY_GRACE_MS = 150;
+/** After "1" on a scale or rating that reaches 10, how long to wait for
+ * a "0" (so 10 can be typed). */
+const SECOND_DIGIT_MS = 600;
+
+/** A "1" waiting to see whether a "0" follows. */
+type PendingDigit = { tile: HTMLElement; timer: ReturnType<typeof setTimeout> };
 
 /**
  * Progressive profiling: starting at `id`, fills in answers this visitor
@@ -103,8 +114,26 @@ export function isEntryScreen(question: QuestionV1) {
 }
 
 /** A–Z picks a choice tile, Y/N answers yes/no, 0–9 sets a rating or
- * scale value — unless the respondent is typing in a field. */
-function pickByKey(e: KeyboardEvent, container: HTMLElement | null) {
+ * scale value — unless the respondent is typing in a field. On a scale
+ * that reaches 10, "1" waits briefly for a "0" (QA: 10 couldn't be typed,
+ * and the 0 landed in the next question). */
+function pickByKey(
+  e: KeyboardEvent,
+  container: HTMLElement | null,
+  pending: { current: PendingDigit | null },
+) {
+  const waiting = pending.current;
+  if (waiting && !e.metaKey && !e.ctrlKey && !e.altKey && e.key !== "Tab") {
+    // "1" then "0" is 10; any other key settles on 1 and is used up.
+    pending.current = null;
+    clearTimeout(waiting.timer);
+    waiting.tile.removeAttribute("data-waiting");
+    e.preventDefault();
+    const ten =
+      e.key === "0" ? container?.querySelector<HTMLElement>('[data-key="10"]') : null;
+    choose(ten ?? waiting.tile);
+    return;
+  }
   if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1) return;
   const target = e.target as HTMLElement | null;
   if (!container || !target) return;
@@ -124,6 +153,23 @@ function pickByKey(e: KeyboardEvent, container: HTMLElement | null) {
   const tile = container.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`);
   if (!tile) return;
   e.preventDefault();
+  if (key === "1" && container.querySelector('[data-key="10"]')) {
+    tile.setAttribute("data-waiting", "true");
+    tile.focus({ preventScroll: true });
+    pending.current = {
+      tile,
+      timer: setTimeout(() => {
+        pending.current = null;
+        tile.removeAttribute("data-waiting");
+        choose(tile);
+      }, SECOND_DIGIT_MS),
+    };
+    return;
+  }
+  choose(tile);
+}
+
+function choose(tile: HTMLElement) {
   tile.click();
   tile.focus({ preventScroll: true });
 }
@@ -326,6 +372,10 @@ export function FormRuntime({
   // Which way the last step moved, for the slide direction.
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const advanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Keys are dropped while the form moves on after a pick, and briefly
+  // once the next question shows (KEY_GRACE_MS).
+  const keyLockRef = useRef({ moving: false, until: 0 });
+  const pendingDigitRef = useRef<PendingDigit | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const questionHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const endingHeadingRef = useRef<HTMLHeadingElement | null>(null);
@@ -497,6 +547,21 @@ export function FormRuntime({
     const validation = validateAnswer(question, currentAnswers[question.id]);
     if (!validation.ok) {
       setError(validation.message);
+      // A tap on the dimmed OK says what's missing and puts the cursor
+      // where it's needed (question types §4).
+      containerRef.current
+        ?.querySelector<HTMLElement>(
+          [
+            'input:not([type="hidden"]):not([disabled])',
+            "textarea",
+            '[role="radio"]',
+            '[role="checkbox"]',
+            "button",
+          ]
+            .map((f) => `[data-slot="question-body"] ${f}`)
+            .join(", "),
+        )
+        ?.focus({ preventScroll: true });
       return;
     }
     // The form's own conditional / cross-field checks.
@@ -676,7 +741,13 @@ export function FormRuntime({
     // Never auto-submit: the last step always waits for an explicit
     // click on Submit, so a stray tap can't end the form early.
     if (autoAdvances(question, compiled.schema.meta) && !isTypingOther && !willEnd) {
-      advanceTimerRef.current = setTimeout(() => goNext(next), AUTO_ADVANCE_DELAY_MS);
+      keyLockRef.current.moving = true;
+      advanceTimerRef.current = setTimeout(() => {
+        // Stays locked if it can't move on (an error shows instead) only
+        // for the grace period.
+        keyLockRef.current = { moving: false, until: performance.now() + KEY_GRACE_MS };
+        goNext(next);
+      }, AUTO_ADVANCE_DELAY_MS);
     }
   }
 
@@ -690,6 +761,7 @@ export function FormRuntime({
     if (history.length === 0 || submitting || thinkingRef.current) return;
     setFollowUp(null);
     if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
+    keyLockRef.current.moving = false;
     // Back to the last question they answered themselves; ones that were
     // filled in for them are stepped over (and never shown).
     let back = history.length - 1;
@@ -760,8 +832,8 @@ export function FormRuntime({
     // question's input unmounts.
     function handleKeyDown(e: KeyboardEvent) {
       if (e.isComposing) return;
-      if (e.key !== "Enter") {
-        pickByKey(e, containerRef.current);
+      if (e.key !== "Enter" || pendingDigitRef.current) {
+        pickByKey(e, containerRef.current, pendingDigitRef);
         return;
       }
       const target = e.target as HTMLElement | null;
@@ -807,6 +879,67 @@ export function FormRuntime({
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, []);
+
+  // Drops keys while the form moves on after a pick and for the first
+  // moments of the next question. Capture phase, before any field or
+  // React handler sees them, so nothing types into the next question.
+  useEffect(() => {
+    function drop(e: KeyboardEvent) {
+      const lock = keyLockRef.current;
+      if (!lock.moving && performance.now() >= lock.until) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || e.key === "Tab") return;
+      if (e.key.length !== 1 && e.key !== "Enter") return;
+      const target = e.target as HTMLElement | null;
+      const container = containerRef.current;
+      if (!target || !container) return;
+      if (!(
+        target === document.body ||
+        container.contains(target) ||
+        target.contains(container)
+      ))
+        return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+    document.addEventListener("keydown", drop, true);
+    return () => document.removeEventListener("keydown", drop, true);
+  }, []);
+
+  // Phones: keep the sticky answer bar above the on-screen keyboard. iOS
+  // Safari doesn't shrink the layout viewport for the keyboard, so a bar
+  // at bottom: 0 would sit behind it (question types §4).
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const container = containerRef.current;
+    if (!viewport || !container) return;
+    const place = () => {
+      const covered = Math.max(
+        0,
+        window.innerHeight - viewport.height - viewport.offsetTop,
+      );
+      container.style.setProperty("--st-kb", `${Math.round(covered)}px`);
+    };
+    place();
+    viewport.addEventListener("resize", place);
+    viewport.addEventListener("scroll", place);
+    return () => {
+      viewport.removeEventListener("resize", place);
+      viewport.removeEventListener("scroll", place);
+    };
+  }, []);
+
+  // A new step: stop moving and forget a "1" still waiting for its "0".
+  // The grace period after an auto-advance was set when it fired; a step
+  // reached with Enter or OK gets none, so fast typing isn't cut.
+  useEffect(() => {
+    keyLockRef.current.moving = false;
+    const waiting = pendingDigitRef.current;
+    if (waiting) {
+      clearTimeout(waiting.timer);
+      waiting.tile.removeAttribute("data-waiting");
+      pendingDigitRef.current = null;
+    }
+  }, [currentId, contactStep]);
 
   useEffect(
     () => () => {
@@ -965,6 +1098,10 @@ export function FormRuntime({
               key={contactFields ? `${question.id}:${contactStep}` : question.id}
               className={cn(
                 "fc-question flex flex-col gap-(--st-gap)",
+                // Phones: the question centred in the space above the answer
+                // bar, which goes last and to the bottom (stage.tsx).
+                "in-data-[mode=phone]:flex-1 in-data-[mode=phone]:before:mt-auto in-data-[mode=phone]:before:content-[''] in-data-[mode=phone]:after:mb-auto in-data-[mode=phone]:after:content-['']",
+                "max-md:in-data-[mode=auto]:flex-1 max-md:in-data-[mode=auto]:before:mt-auto max-md:in-data-[mode=auto]:before:content-[''] max-md:in-data-[mode=auto]:after:mb-auto max-md:in-data-[mode=auto]:after:content-['']",
                 direction === "back" ? "fc-step-in-back" : "fc-step-in",
               )}
             >
@@ -1041,7 +1178,7 @@ export function FormRuntime({
                       {recall(question.label)}
                       {question.required && question.type !== "contact_info" && (
                         <>
-                          <span aria-hidden className="text-(--st-primary)">
+                          <span aria-hidden className="text-(--st-primary-ink)">
                             {" "}
                             *
                           </span>
@@ -1056,19 +1193,21 @@ export function FormRuntime({
                     )}
                   </div>
 
-                  <RuntimeQuestionInput
-                    key={question.id}
-                    contactField={
-                      contactFields && contactFields.length > 1
-                        ? contactFields[contactStep]
-                        : undefined
-                    }
-                    question={withDisplayOrder(question, seed, answers)}
-                    value={answers[question.id]}
-                    onChange={setAnswer}
-                    getResponseId={getResponseId}
-                    invalid={!!error}
-                  />
+                  <div data-slot="question-body" className="contents">
+                    <RuntimeQuestionInput
+                      key={question.id}
+                      contactField={
+                        contactFields && contactFields.length > 1
+                          ? contactFields[contactStep]
+                          : undefined
+                      }
+                      question={withDisplayOrder(question, seed, answers)}
+                      value={answers[question.id]}
+                      onChange={setAnswer}
+                      getResponseId={getResponseId}
+                      invalid={!!error}
+                    />
+                  </div>
 
                   {followUp?.questionId === question.id && (
                     <div className="flex flex-col gap-1.5">
@@ -1109,6 +1248,12 @@ export function FormRuntime({
                     submitting={submitting || thinking}
                     busyLabel={thinking ? t.thinking : undefined}
                     showCheck={!isLastStep && !movesOnByItself}
+                    unanswered={
+                      // Lead capture checks each detail as it goes.
+                      question.required &&
+                      question.type !== "contact_info" &&
+                      !validateAnswer(question, answers[question.id]).ok
+                    }
                     enterHint={enterHint}
                   />
                 </>
@@ -1207,7 +1352,7 @@ export function FinishLater({
                 () => undefined,
               );
             }}
-            className="rounded-[6px] border border-(--st-primary) px-3 py-1.5 font-semibold text-(--st-primary)"
+            className="rounded-[6px] border border-(--st-primary-ink) px-3 py-1.5 font-semibold text-(--st-primary-ink)"
           >
             {state.copied ? "Copied" : "Copy"}
           </button>
@@ -1233,7 +1378,7 @@ export function FinishLater({
               : { kind: "error", message: result.message },
           );
         }}
-        className="font-semibold text-(--st-primary) underline underline-offset-2"
+        className="font-semibold text-(--st-primary-ink) underline underline-offset-2"
       >
         {state.kind === "pending" ? "…" : label}
       </button>

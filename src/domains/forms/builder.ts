@@ -1,3 +1,4 @@
+import { formatForLocale } from "./date-question";
 import { nanoid } from "nanoid";
 import type { QuestionType, LogicOperator } from "./schema/question-types";
 import { backwardJumpRules } from "./schema/validate";
@@ -78,7 +79,11 @@ function defaultSettings(type: QuestionType): QuestionV1["settings"] {
     case "yes_no":
       return {};
     case "date":
-      return {};
+      // Boxes in the order the creator's region writes dates (there's no
+      // workspace country to go by); they can change it in the panel.
+      return typeof navigator === "undefined"
+        ? {}
+        : { format: formatForLocale(navigator.language) };
     case "rating":
       return { scale: 5 };
     case "opinion_scale":
@@ -174,6 +179,28 @@ export function pictureChoiceQuestion(order: number): QuestionV1 {
     ...question,
     label: "Pick a picture",
     settings: { ...question.settings, layout: "pictures" },
+  };
+}
+
+/** "Net Promoter Score" in the Add question menu (question types §1): a
+ * 0–10 opinion scale with the standard wording, end labels and NPS
+ * reporting on. Its range stays fixed while reporting is on. */
+export function npsQuestion(order: number): QuestionV1 {
+  const question = createQuestion("opinion_scale", order) as Extract<
+    QuestionV1,
+    { type: "opinion_scale" }
+  >;
+  return {
+    ...question,
+    label: "How likely are you to recommend us to a friend or colleague?",
+    settings: {
+      ...question.settings,
+      min: 0,
+      max: 10,
+      leftLabel: "Not at all likely",
+      rightLabel: "Extremely likely",
+      nps: true,
+    },
   };
 }
 

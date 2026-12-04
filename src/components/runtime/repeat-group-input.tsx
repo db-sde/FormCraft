@@ -128,7 +128,7 @@ export function RepeatGroupInput({
                   >
                     {field.label}
                     {field.required ? (
-                      <span aria-hidden className="text-(--st-primary)">
+                      <span aria-hidden className="text-(--st-primary-ink)">
                         {" "}
                         *
                       </span>
@@ -186,7 +186,7 @@ export function RepeatGroupInput({
             focusNext.current = entry.id;
             update([...entries, entry]);
           }}
-          className="flex w-fit items-center gap-1.5 rounded-(--st-br) border-[1.5px] border-dashed border-(--st-line) px-3.5 py-2 text-sm font-semibold text-(--st-primary) hover:border-(--st-primary)"
+          className="flex w-fit items-center gap-1.5 rounded-(--st-br) border-[1.5px] border-dashed border-(--st-line) px-3.5 py-2 text-sm font-semibold text-(--st-primary-ink) hover:border-(--st-primary)"
         >
           <Plus className="size-4" />
           {add}

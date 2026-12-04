@@ -1047,7 +1047,7 @@ export function PublicFormRuntime({
       >
         <div
           role="status"
-          className="flex flex-col items-center gap-3.5 text-(--st-primary)"
+          className="flex flex-col items-center gap-3.5 text-(--st-primary-ink)"
         >
           <span className="size-9 animate-spin rounded-full border-[3px] border-current border-t-transparent" />
           <span className="text-sm text-(--st-muted)">Loading…</span>

@@ -162,9 +162,20 @@ const YesNoSettings = z.object({
   noLabel: optionalSafeText(50),
 });
 
+/** Question types §6. Answers stay ISO `YYYY-MM-DD` whatever is shown. */
 const DateSettings = z.object({
   minDate: z.string().optional(),
   maxDate: z.string().optional(),
+  /** Box order and read-back. Unset (older forms): the respondent's region. */
+  format: z.enum(["DMY", "MDY", "YMD"]).optional(),
+  separator: z.enum(["/", ".", "-"]).optional(),
+  /** Earliest date relative to the day someone answers; wins over minDate. */
+  minRelative: z.enum(["today", "next_week"]).optional(),
+  /** Latest date, this many days after the day someone answers; wins over maxDate. */
+  maxInDays: z.number().int().min(1).max(3650).optional(),
+  /** Weekdays people can pick, 0 = Sunday. Unset: every day. */
+  allowedDays: z.array(z.number().int().min(0).max(6)).min(1).max(7).optional(),
+  weekStart: z.enum(["mon", "sun"]).optional(),
 });
 
 const RatingSettings = z.object({
@@ -277,6 +288,10 @@ const PageBreakSettings = z.object({});
 const FileUploadSettings = z.object({
   acceptedMimeTypes: z.array(z.string()).min(1),
   maxSizeMb: z.number().int().min(1).max(100).default(10),
+  /** Photos over the size limit are made smaller (at most 3000 px on the
+   * longest side) in the browser before uploading. On unless set to
+   * false (question types §5). */
+  shrinkLargePhotos: z.boolean().optional(),
 });
 
 /** E-signature (F-10): drawn with a finger, stylus or mouse, or typed

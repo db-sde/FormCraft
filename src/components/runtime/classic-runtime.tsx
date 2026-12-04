@@ -738,7 +738,7 @@ function ClassicItem({
         {label}
         {question.required && !screen && question.type !== "contact_info" && (
           <>
-            <span aria-hidden className="text-(--st-primary)">
+            <span aria-hidden className="text-(--st-primary-ink)">
               {" "}
               *
             </span>

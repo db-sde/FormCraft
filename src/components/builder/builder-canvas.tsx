@@ -183,7 +183,7 @@ export function BuilderCanvas({
             <div className="flex flex-col gap-2">
               <h2 className={stageLabelClass}>
                 {SAMPLE_QUESTION.label}
-                <span aria-hidden className="text-(--st-primary)">
+                <span aria-hidden className="text-(--st-primary-ink)">
                   {" "}
                   *
                 </span>
@@ -427,7 +427,10 @@ function QuestionStage({
         <div className="flex items-start">
           {label}
           {question.required && question.type !== "contact_info" && (
-            <span aria-hidden className={cn(stageLabelClass, "pl-1 text-(--st-primary)")}>
+            <span
+              aria-hidden
+              className={cn(stageLabelClass, "pl-1 text-(--st-primary-ink)")}
+            >
               *
             </span>
           )}
@@ -450,7 +453,7 @@ function QuestionStage({
               className={cn(
                 "rounded-full border px-2.5 py-0.5 font-semibold transition-colors",
                 i === screen
-                  ? "border-(--st-primary) text-(--st-primary)"
+                  ? "border-(--st-primary-ink) text-(--st-primary-ink)"
                   : "border-(--st-line) text-(--st-muted) hover:text-(--st-text)",
               )}
             >

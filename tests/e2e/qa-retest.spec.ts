@@ -278,7 +278,8 @@ test("respondent: Enter after typing Other moves on, and a wrong file is turned 
     page.on("request", (r) => {
       if (r.url().includes("/uploads/")) uploads += 1;
     });
-    const input = page.locator('input[type="file"]');
+    // The main picker; phones also get camera and photo-library ones.
+    const input = page.locator('input[type="file"]').first();
     await input.setInputFiles({
       name: "notes.txt",
       mimeType: "text/plain",

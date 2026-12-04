@@ -219,8 +219,8 @@ test.describe("roadmap v3.1", () => {
     const page = await (await browser.newContext()).newPage();
     await page.goto(liveLink);
     await page.getByLabel("Your email").fill(address);
-    // Not confirmed yet: it won't submit.
-    await page.getByRole("button", { name: "Submit" }).click();
+    // Not confirmed yet: it won't submit (Submit looks dimmed, a tap says why).
+    await page.getByRole("button", { name: "Submit" }).click({ force: true });
     await expect(page.getByText("This question requires an answer.")).toBeVisible();
 
     await page.getByRole("button", { name: "Send code" }).click();

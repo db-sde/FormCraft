@@ -1,3 +1,4 @@
+import { FORMCRAFT_CLASSIC } from "@/domains/themes/presets";
 import { nanoid } from "nanoid";
 import { QuestionV1, type EndingV1, type FormSchemaV1 } from "@/domains/forms/schema/v1";
 import type { QuestionType } from "@/domains/forms/schema/question-types";
@@ -58,12 +59,7 @@ export type ImportedForm = {
 export const MAX_IMPORTED_QUESTIONS = 200;
 
 /** A blank form's look; the source's styling isn't copied (see report). */
-const starterTheme = {
-  primaryColor: "#0f172a",
-  backgroundColor: "#ffffff",
-  fontFamily: "inter",
-  buttonStyle: "rounded",
-} as const;
+const starterTheme = { ...FORMCRAFT_CLASSIC, preset: "formcraft" };
 
 export const clip = (text: unknown, max: number): string =>
   typeof text === "string"

@@ -25,7 +25,7 @@ export function FormClosedScreen({
       className={embedded ? "min-h-[480px]" : "min-h-dvh"}
       data-testid="form-closed"
     >
-      <CalendarX2 aria-hidden className="size-9 text-(--st-primary)" />
+      <CalendarX2 aria-hidden className="size-9 text-(--st-primary-ink)" />
       <h1 className={stageTitleClass}>{title}</h1>
       <p role="status" className={`${stageDescClass} whitespace-pre-line`}>
         {message}

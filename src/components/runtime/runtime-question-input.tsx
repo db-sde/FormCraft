@@ -4,25 +4,15 @@ import { EmailVerifyInput } from "./email-verify-input";
 import { MediaInput } from "./media-input";
 import { ConsentInput, DateRangeInput } from "./range-consent-inputs";
 import { RepeatGroupInput } from "./repeat-group-input";
-import { useUploadNames } from "./upload-names";
 import { useRuntimeStrings } from "./runtime-strings";
 import { useEffect, useId, useRef, useState } from "react";
-import {
-  Calendar,
-  Check,
-  ChevronDown,
-  FileCheck,
-  FileX,
-  ImageOff,
-  Search,
-  Star,
-  Upload,
-  X,
-} from "lucide-react";
+import { Check, ChevronDown, ImageOff, Search, Star } from "lucide-react";
 import { AddressInput, MatrixInput, RankingInput } from "./structured-inputs";
 import { DateTimeInput, TimeInput } from "./time-inputs";
 import { ProductsInput, SignatureInput } from "./signature-products-inputs";
 import { BookingInput } from "./booking-input";
+import { FileUploadInput } from "./file-upload-input";
+import { DateInput } from "./date-input";
 import { Checkbox as CheckboxPrimitive, RadioGroup as RadioPrimitive } from "radix-ui";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
 import { DEFAULT_LONG_TEXT_MAX, OTHER_PREFIX } from "@/domains/logic";
@@ -31,13 +21,6 @@ import {
   CONTACT_FIELD_LABELS,
   type ContactField,
 } from "@/domains/forms/schema/question-types";
-import { StageError } from "./stage";
-import {
-  describeAcceptedTypes,
-  precheckUpload,
-  uploadRefusalMessage,
-} from "@/domains/uploads/precheck";
-import { beginPendingSave } from "./pending-saves";
 
 /** Radio item value for the "Other" choice only — never stored. */
 const OTHER_OPTION_ID = "__other__";
@@ -48,11 +31,33 @@ const UNDERLINE =
   "fc-input w-full min-w-0 rounded-none border-0 border-b-2 border-(--st-line) bg-transparent py-2 text-(length:--st-input) text-(--st-text) outline-none placeholder:text-(--st-muted) focus:border-(--st-primary) focus-visible:shadow-none aria-invalid:border-[#c8372d]";
 
 /** A choice tile: primary border + 16% fill when chosen, 8% wash on hover. */
+/**
+ * A choice tile (question types §3): idle, hover (mouse only: Tailwind's
+ * hover needs a hover-capable pointer, so a tap never leaves a "second
+ * pick" behind), keyboard focus (an outline), and picked: the theme's
+ * primary colour, a hard shadow, lifted 1px. No two states look alike.
+ */
 const TILE =
-  "fc-choice group/tile relative flex w-full cursor-pointer flex-col gap-2 rounded-(--st-tile-br) border-[1.5px] border-(--st-line) bg-(--st-field) p-(--st-tile-pad) text-left text-(length:--st-tile) text-(--st-text) transition-colors hover:bg-(--st-hover) data-[state=checked]:border-(--st-primary) data-[state=checked]:bg-(--st-sel) data-[beat=true]:[animation:fc-beat_350ms_cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:data-[beat=true]:animate-none";
+  "fc-choice group/tile relative flex w-full cursor-pointer flex-col gap-2 rounded-(--st-tile-br) border-[1.5px] border-(--st-line) bg-(--st-field) p-(--st-tile-pad) text-left text-(length:--st-tile) text-(--st-text) transition-[background-color,box-shadow,translate] not-data-[state=checked]:hover:bg-(--st-hover) focus-visible:shadow-none focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-(--st-text) data-[state=checked]:border-(--st-text) data-[state=checked]:bg-(--st-primary) data-[state=checked]:font-semibold data-[state=checked]:text-(--st-on-primary) data-[state=checked]:shadow-[2px_2px_0_var(--st-text)] data-[state=checked]:[translate:-1px_-1px] data-[state=checked]:focus-visible:shadow-[2px_2px_0_var(--st-text)] data-[beat=true]:[animation:fc-beat_450ms_cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:data-[beat=true]:animate-none in-data-[mode=phone]:min-h-14 max-md:in-data-[mode=auto]:min-h-14";
+
+/** Letter keys: only where there's a keyboard to press them (none on a
+ * phone or in the phone preview). */
+const KEY_ON_KEYBOARDS = "pointer-coarse:hidden in-data-[mode=phone]:hidden";
+
+/** The picked option's check, in a badge that reads on any primary. */
+function PickedCheck() {
+  return (
+    <span
+      aria-hidden
+      className="grid size-[22px] shrink-0 place-items-center rounded-full bg-(--st-text) text-(--st-bg)"
+    >
+      <Check className="size-3.5" strokeWidth={3} />
+    </span>
+  );
+}
 
 const KEY =
-  "grid size-6 shrink-0 place-items-center rounded-(--st-key-br) border border-(--st-line) text-xs font-bold group-data-[state=checked]/tile:border-(--st-primary) group-data-[state=checked]/tile:bg-(--st-primary) group-data-[state=checked]/tile:text-(--st-on-primary)";
+  "grid size-6 shrink-0 place-items-center rounded-(--st-key-br) border border-(--st-line) text-xs font-bold group-data-[state=checked]/tile:border-(--st-text) group-data-[state=checked]/tile:bg-(--st-text) group-data-[state=checked]/tile:text-(--st-bg)";
 
 /** Picture choice (F-12): image cards in a grid, two across on a phone. */
 const PICTURE_GRID =
@@ -90,7 +95,7 @@ function useBeat(): [string | null, (id: string) => void] {
     (id) => {
       setBeat(id);
       clearTimeout(timer.current);
-      timer.current = setTimeout(() => setBeat(null), 350);
+      timer.current = setTimeout(() => setBeat(null), 450);
     },
   ];
 }
@@ -370,28 +375,13 @@ export function RuntimeQuestionInput({
 
       case "date":
         return (
-          <div className="flex max-w-(--st-tile-max) items-end gap-2.5">
-            <input
-              autoFocus={focus}
-              type="date"
-              aria-invalid={invalid || undefined}
-              aria-label={question.label}
-              value={text}
-              min={question.settings.minDate}
-              max={question.settings.maxDate}
-              onChange={(e) => onChange(e.target.value)}
-              className={cn(
-                UNDERLINE,
-                "w-auto [color-scheme:light_dark] [&::-webkit-calendar-picker-indicator]:opacity-0",
-              )}
-            />
-            <span
-              aria-hidden
-              className="mb-1.5 grid size-[38px] place-items-center rounded-(--st-tile-br) border-[1.5px] border-(--st-line)"
-            >
-              <Calendar className="size-[18px]" />
-            </span>
-          </div>
+          <DateInput
+            question={question}
+            value={value}
+            onChange={onChange}
+            invalid={invalid}
+            autoFocus={focus}
+          />
         );
 
       case "single_select":
@@ -548,15 +538,11 @@ function SingleSelect({
               <PictureFace imageUrl={o.imageUrl} imageAlt={o.imageAlt} />
             )}
             <span className="flex items-center gap-3">
-              <span aria-hidden className={KEY}>
+              <span aria-hidden className={cn(KEY, KEY_ON_KEYBOARDS)}>
                 {KEYS[i]}
               </span>
-              <span className="flex-1 group-data-[state=checked]/tile:font-semibold">
-                {o.label}
-              </span>
-              {checked && (
-                <Check aria-hidden className="size-[18px] text-(--st-primary)" />
-              )}
+              <span className="flex-1">{o.label}</span>
+              {checked && <PickedCheck />}
             </span>
             {o.id === OTHER_OPTION_ID && isOther && (
               <input
@@ -662,15 +648,17 @@ function MultiSelect({
               <PictureFace imageUrl={o.imageUrl} imageAlt={o.imageAlt} />
             )}
             <span className="flex items-center gap-3">
-              <span aria-hidden className={KEY}>
-                {o.checked ? "✓" : KEYS[i]}
+              {/* The square on the left is the checkbox, so several answers
+              read differently from one (a check on the right). On a
+              keyboard it also shows the letter. */}
+              <span aria-hidden className={cn(KEY, "rounded-[5px]")}>
+                {o.checked ? (
+                  <Check className="size-3.5" strokeWidth={3} />
+                ) : (
+                  <span className={KEY_ON_KEYBOARDS}>{KEYS[i]}</span>
+                )}
               </span>
-              <span className="flex-1 group-data-[state=checked]/tile:font-semibold">
-                {o.label}
-              </span>
-              {o.checked && (
-                <Check aria-hidden className="size-[18px] text-(--st-primary)" />
-              )}
+              <span className="flex-1">{o.label}</span>
             </span>
             {o.id === OTHER_OPTION_ID && otherEntry !== undefined && (
               <input
@@ -697,7 +685,18 @@ function MultiSelect({
           </CheckboxPrimitive.Root>
         ))}
       </div>
-      <p className="text-[13.5px] text-(--st-muted)">{hint}</p>
+      <p className="text-[13.5px] text-(--st-muted)">
+        {hint}
+        {/* "2 of 3 chosen" once there's a limit (question types §4). */}
+        {maxSelections && selected.length > 0 && (
+          <span aria-live="polite">
+            {" · "}
+            <b className="font-semibold text-(--st-text)">
+              {selected.length} of {maxSelections} chosen
+            </b>
+          </span>
+        )}
+      </p>
     </div>
   );
 }
@@ -885,7 +884,7 @@ function YesNo({
               "h-(--st-yn-h) items-center justify-center gap-2.5 text-center font-semibold",
             )}
           >
-            <span aria-hidden className={cn(KEY, "size-[26px]")}>
+            <span aria-hidden className={cn(KEY, KEY_ON_KEYBOARDS, "size-[26px]")}>
               {key}
             </span>
             {label}
@@ -958,10 +957,10 @@ function Rating({
           // One Tab stop: the chosen star, or the first.
           tabIndex={rating === n || (rating === 0 && n === 1) ? 0 : -1}
           aria-label={`${n} star${n === 1 ? "" : "s"}`}
-          data-key={n <= 9 ? String(n) : undefined}
+          data-key={n <= 10 ? String(n) : undefined}
           onMouseEnter={() => setHover(n)}
           onClick={() => onChange(n)}
-          className="flex flex-col items-center gap-1 rounded-sm"
+          className="flex flex-col items-center gap-1 rounded-sm data-[waiting=true]:outline-2 data-[waiting=true]:outline-offset-[3px] data-[waiting=true]:outline-(--st-text) data-[waiting=true]:outline-dashed"
         >
           <Star
             className={cn(
@@ -1000,7 +999,13 @@ function OpinionScale({
         role="radiogroup"
         aria-label={question.label}
         onKeyDown={moveFocusInGroup}
-        className="flex gap-(--st-cell-gap)"
+        className={cn(
+          "flex gap-(--st-cell-gap)",
+          // A long scale (0–10) wraps to two rows on a phone, 0–5 and
+          // 6–10 on one 6-column grid, so every cell is big enough to tap.
+          nums.length > 7 &&
+            "in-data-[mode=phone]:grid in-data-[mode=phone]:grid-cols-6 max-[559px]:in-data-[mode=auto]:grid max-[559px]:in-data-[mode=auto]:grid-cols-6",
+        )}
       >
         {nums.map((n) => {
           const checked = chosen === n;
@@ -1011,20 +1016,30 @@ function OpinionScale({
               role="radio"
               aria-checked={checked}
               tabIndex={checked || (chosen === undefined && n === nums[0]) ? 0 : -1}
-              data-key={n >= 0 && n <= 9 ? String(n) : undefined}
+              data-key={n >= 0 && n <= 10 ? String(n) : undefined}
               data-beat={beat === String(n) || undefined}
               onClick={() => {
                 pulse(String(n));
                 onChange(n);
               }}
               className={cn(
-                "grid h-(--st-cell-h) min-w-0 flex-1 place-items-center rounded-(--st-cell-br) border-[1.5px] text-(length:--st-cell-font) font-semibold transition-colors data-[beat=true]:[animation:fc-beat_350ms_cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:data-[beat=true]:animate-none",
+                "relative grid h-(--st-cell-h) min-w-0 flex-1 place-items-center rounded-(--st-cell-br) border-[1.5px] text-(length:--st-cell-font) font-semibold transition-[background-color,box-shadow,translate] focus-visible:shadow-none focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-(--st-text) data-[beat=true]:[animation:fc-beat_450ms_cubic-bezier(0.2,0.8,0.2,1)] data-[waiting=true]:bg-(--st-hover) data-[waiting=true]:outline-2 data-[waiting=true]:outline-offset-[3px] data-[waiting=true]:outline-(--st-text) data-[waiting=true]:outline-dashed motion-reduce:data-[beat=true]:animate-none",
+                nums.length > 7 &&
+                  "in-data-[mode=phone]:h-[52px] max-[559px]:in-data-[mode=auto]:h-[52px]",
                 checked
-                  ? "border-(--st-primary) bg-(--st-primary) text-(--st-on-primary)"
+                  ? "[translate:-1px_-1px] border-(--st-text) bg-(--st-primary) text-(--st-on-primary) shadow-[2px_2px_0_var(--st-text)] focus-visible:shadow-[2px_2px_0_var(--st-text)]"
                   : "border-(--st-line) bg-(--st-field) hover:bg-(--st-hover)",
               )}
             >
               {n}
+              {checked && (
+                <span
+                  aria-hidden
+                  className="absolute -top-[7px] -right-[7px] grid size-4 place-items-center rounded-full bg-(--st-text) text-(--st-bg)"
+                >
+                  <Check className="size-2.5" strokeWidth={3.5} />
+                </span>
+              )}
             </button>
           );
         })}
@@ -1035,208 +1050,6 @@ function OpinionScale({
           <span>{question.settings.rightLabel}</span>
         </div>
       )}
-    </div>
-  );
-}
-
-const UPLOAD_ID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-function FileUploadInput({
-  question,
-  value,
-  onChange,
-  getResponseId,
-}: {
-  question: Extract<QuestionV1, { type: "file_upload" }>;
-  value: unknown;
-  onChange: (value: unknown) => void;
-  getResponseId?: () => Promise<string>;
-}) {
-  // After a refresh the answer is just the upload's id (the browser
-  // doesn't have the file any more), so never show that as a "name".
-  const [fileName, setFileName] = useState<string | null>(
-    typeof value === "string" && !UPLOAD_ID_PATTERN.test(value) ? value : null,
-  );
-  const hasStoredFile = typeof value === "string" && value.length > 0;
-  const [status, setStatus] = useState<"idle" | "uploading" | "error">("idle");
-  const [errorMessage, setErrorMessage] = useState("");
-  const [dragging, setDragging] = useState(false);
-  const uploadNames = useUploadNames();
-  const inputRef = useRef<HTMLInputElement>(null);
-  const accepted = describeAcceptedTypes(question.settings.acceptedMimeTypes);
-  // Never "up to 0 MB" while the builder's field holds a value it will
-  // refuse (QA run 20): the hint shows a size only once it's a real one.
-  const sizeMb = question.settings.maxSizeMb;
-  const limits = sizeMb >= 1 ? `${accepted} · up to ${sizeMb} MB` : accepted;
-
-  async function handleFile(file: File | undefined) {
-    if (!file) return;
-    // A refused file's name isn't shown as if it were chosen (QA FC15-35):
-    // the field goes back to what it held before.
-    const before = fileName;
-
-    // Too big or the wrong kind: say so now, without uploading it.
-    const refused = precheckUpload(file, question.settings);
-    if (refused) {
-      setErrorMessage(refused);
-      setStatus("error");
-      if (!hasStoredFile) onChange(undefined);
-      return;
-    }
-    setFileName(file.name);
-
-    if (!getResponseId) {
-      // Preview mode: no network calls at all (see FormRuntime's
-      // module doc) — just reflect the filename locally so required-
-      // field validation and the visual state behave sensibly.
-      onChange(file.name);
-      return;
-    }
-
-    setStatus("uploading");
-    // Moving on waits for the upload, rather than calling the question
-    // unanswered meanwhile (QA FC5-10).
-    const endPending = beginPendingSave();
-    try {
-      const responseId = await getResponseId();
-      const body = new FormData();
-      body.set("file", file);
-      const res = await fetch(`/api/responses/${responseId}/uploads/${question.id}`, {
-        method: "POST",
-        body,
-      });
-      if (!res.ok) {
-        // Keep an earlier successful upload as the answer; only a field
-        // with nothing valid in it goes back to empty.
-        const body = (await res.json().catch(() => null)) as {
-          error?: { code?: string };
-        } | null;
-        setErrorMessage(uploadRefusalMessage(body?.error?.code, question.settings));
-        setStatus("error");
-        setFileName(hasStoredFile ? before : null);
-        if (!hasStoredFile) onChange(undefined);
-        return;
-      }
-      const data = (await res.json()) as { uploadId: string };
-      uploadNames?.set(data.uploadId, file.name);
-      setStatus("idle");
-      // The answer value is the upload reference id, never the raw
-      // file or a public URL — see docs/api.md.
-      onChange(data.uploadId);
-    } catch {
-      setErrorMessage(uploadRefusalMessage(undefined, question.settings));
-      setStatus("error");
-      setFileName(hasStoredFile ? before : null);
-      if (!hasStoredFile) onChange(undefined);
-    } finally {
-      endPending();
-    }
-  }
-
-  const picker = (
-    <input
-      ref={inputRef}
-      type="file"
-      accept={question.settings.acceptedMimeTypes.join(",")}
-      className="sr-only"
-      disabled={status === "uploading"}
-      onChange={(e) => {
-        void handleFile(e.target.files?.[0]);
-        e.target.value = "";
-      }}
-    />
-  );
-
-  if (status === "uploading") {
-    return (
-      <div className="flex max-w-(--st-tile-max) flex-col gap-2.5 rounded-(--st-tile-br) border-[1.5px] border-(--st-line) bg-(--st-field) p-4">
-        <div className="flex justify-between gap-3 text-[14.5px]">
-          <span className="truncate">{fileName}</span>
-        </div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-(--st-line)">
-          <div className="h-full w-1/2 animate-pulse rounded-full bg-(--st-primary)" />
-        </div>
-        <span className="text-[13px] text-(--st-muted)">
-          Uploading… you can keep going.
-        </span>
-        {picker}
-      </div>
-    );
-  }
-
-  if (hasStoredFile && status !== "error") {
-    return (
-      <div className="flex max-w-(--st-tile-max) items-center gap-3 rounded-(--st-tile-br) border-[1.5px] border-(--st-primary) bg-(--st-sel) px-4 py-3.5">
-        <span className="grid size-9 shrink-0 place-items-center rounded-[8px] bg-(--st-primary) text-(--st-on-primary)">
-          <FileCheck aria-hidden className="size-[18px]" />
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <b className="truncate text-[14.5px]">{fileName ?? "File uploaded"}</b>
-          <span className="text-[12.5px] text-(--st-muted)">
-            {fileName ? "Uploaded" : "Choose another to replace it"}
-          </span>
-        </span>
-        <label className="cursor-pointer text-[13.5px] font-semibold underline">
-          Replace
-          {picker}
-        </label>
-        <button
-          type="button"
-          aria-label="Remove file"
-          onClick={() => {
-            setFileName(null);
-            onChange(undefined);
-          }}
-          className="grid size-7 place-items-center rounded-sm"
-        >
-          <X className="size-[18px]" />
-        </button>
-      </div>
-    );
-  }
-
-  const error = status === "error";
-  return (
-    <div className="flex max-w-(--st-tile-max) flex-col gap-2">
-      <label
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragging(true);
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setDragging(false);
-          void handleFile(e.dataTransfer.files?.[0]);
-        }}
-        className={cn(
-          "flex cursor-pointer flex-col items-center gap-2 rounded-(--st-tile-br) border-2 border-dashed px-5 py-8 text-center in-data-[mode=phone]:px-4 in-data-[mode=phone]:py-7",
-          error
-            ? "border-[#c8372d]"
-            : dragging
-              ? "border-(--st-primary) bg-(--st-sel)"
-              : "border-(--st-line) bg-(--st-field)",
-        )}
-      >
-        {error ? (
-          <FileX aria-hidden className="size-7 text-[#c8372d]" />
-        ) : (
-          <Upload aria-hidden className="size-7 text-(--st-primary)" />
-        )}
-        <span className="text-[15px] font-semibold">
-          {error
-            ? (fileName ?? "Not uploaded")
-            : dragging
-              ? "Drop it here"
-              : "Choose a file or drag it here"}
-        </span>
-        <span className="text-[13px] text-(--st-muted)">
-          {error ? `Choose another file · ${limits}` : limits}
-        </span>
-        {picker}
-      </label>
-      {error && <StageError>{errorMessage}</StageError>}
     </div>
   );
 }
@@ -1320,7 +1133,7 @@ function ContactInfoInput({
             <label htmlFor={id} className="text-[13px] font-semibold text-(--st-muted)">
               {CONTACT_FIELD_LABELS[field]}
               {required ? (
-                <span aria-hidden className="text-(--st-primary)">
+                <span aria-hidden className="text-(--st-primary-ink)">
                   {" "}
                   *
                 </span>

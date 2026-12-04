@@ -143,7 +143,7 @@ export function EmailVerifyInput({
       >
         {verified ? (
           <span className="inline-flex items-center gap-1.5 text-[14px] font-semibold">
-            <CheckCircle2 aria-hidden className="size-4 text-(--st-primary)" /> Email
+            <CheckCircle2 aria-hidden className="size-4 text-(--st-primary-ink)" /> Email
             confirmed
           </span>
         ) : sentTo === address ? (

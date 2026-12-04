@@ -88,6 +88,7 @@ test("a respondent's uploaded file opens as a download for the creator", async (
     await r.goto(liveLink);
     await r
       .locator('input[type="file"]')
+      .first()
       .setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: PNG });
     await expect(r.getByText("Uploaded", { exact: true })).toBeVisible();
     await r.getByRole("button", { name: "Submit" }).click();

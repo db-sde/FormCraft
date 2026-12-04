@@ -1,3 +1,4 @@
+import { FORMCRAFT_CLASSIC } from "@/domains/themes/presets";
 import { z } from "zod";
 import { nanoid } from "nanoid";
 import { variableName, type VariableV1 } from "@/domains/forms/schema/logic-model";
@@ -87,12 +88,7 @@ export type FormBuildResult =
   { ok: true; schema: FormSchemaV1; warnings: string[] } | { ok: false; message: string };
 
 /** Same as a blank form's (domains/forms/queries.ts starterFormSchema). */
-const starterTheme = {
-  primaryColor: "#0f172a",
-  backgroundColor: "#ffffff",
-  fontFamily: "inter",
-  buttonStyle: "rounded",
-} as const;
+const starterTheme = { ...FORMCRAFT_CLASSIC, preset: "formcraft" };
 
 const MAX_QUESTIONS = 40;
 const MAX_ENDINGS = 10;
