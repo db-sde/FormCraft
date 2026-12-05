@@ -241,7 +241,7 @@ export async function listFormsForWorkspace(
   let query = supabase
     .from("forms")
     .select(
-      "id, title, slug, updated_at, created_at, created_by, folder_id, closes_at, response_cap, archived_at, form_versions(status), draft:form_versions(schema), completed:responses(count), incomplete:responses(count), accepted:responses(count)",
+      "id, title, slug, updated_at, created_at, created_by, folder_id, closes_at, response_cap, archived_at, staff_paused_at, form_versions(status), draft:form_versions(schema), completed:responses(count), incomplete:responses(count), accepted:responses(count)",
     )
     .eq("workspace_id", workspaceId)
     .is("deleted_at", null);
@@ -264,6 +264,7 @@ export async function listFormsForWorkspace(
   return (data ?? []).map((form) => {
     const availability = availabilityOf(
       {
+        pausedByStaff: form.staff_paused_at !== null,
         closesAt: form.closes_at,
         closedMessage: null,
         responseCap: form.response_cap,

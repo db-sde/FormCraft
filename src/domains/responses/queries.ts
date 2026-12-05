@@ -35,6 +35,7 @@ import { lookupPlan } from "@/domains/integrations/lookups";
 import {
   checkAvailability,
   getAvailabilitySettings,
+  UNAVAILABLE_MESSAGE,
   refusalMessage,
 } from "@/domains/forms/availability";
 import { parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js/max";
@@ -634,6 +635,19 @@ export async function completeResponse(
     p_idempotency_key: idempotencyKey,
     p_spam: options.spamSuspected ?? false,
   });
+  // Paused by staff or suspended while this person was answering: the
+  // database refused it, so say the form isn't available, not "error".
+  if (
+    completeError &&
+    /\b(form_paused|workspace_suspended)\b/.test(completeError.message)
+  ) {
+    return {
+      ok: false,
+      code: "form_closed",
+      reason: "closed",
+      message: UNAVAILABLE_MESSAGE,
+    };
+  }
   if (completeError) throw completeError;
 
   const result = data?.[0];

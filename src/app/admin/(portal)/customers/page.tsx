@@ -1,7 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { adminCall, requireStaff } from "@/lib/admin/staff";
-import { count, planName, planTone, usd, workspaceStatus } from "@/lib/admin/format";
+import {
+  count,
+  planName,
+  planTone,
+  trialDaysLeft,
+  trialLeft,
+  usd,
+  workspaceStatus,
+} from "@/lib/admin/format";
+import { requestNow } from "@/lib/time/now";
 import { AdminTime } from "@/components/admin/admin-time";
 import { FilterForm } from "@/components/admin/filter-form";
 import {
@@ -28,6 +37,7 @@ type Customer = {
   plan_name: string | null;
   status: string;
   billing_status: string | null;
+  trial_ends_at: string | null;
   created_at: string;
   owner_email: string | null;
   monthly_usd: number | null;
@@ -35,7 +45,13 @@ type Customer = {
   responses_30d: number;
 };
 
-type Counts = { all: number; paying: number; payment_failed: number; held: number };
+type Counts = {
+  all: number;
+  paying: number;
+  trial: number;
+  payment_failed: number;
+  held: number;
+};
 
 type UpgradeRequest = {
   id: string;
@@ -51,6 +67,7 @@ const PAGE = 25;
 const VIEWS = [
   { id: "all", label: "All" },
   { id: "paying", label: "Paying" },
+  { id: "trial", label: "On trial" },
   { id: "payment_failed", label: "Payment failed" },
   { id: "held", label: "Suspended or restricted" },
 ] as const;
@@ -134,8 +151,9 @@ export default async function CustomersPage({
   const total = result.ok ? result.total : 0;
   const counts = result.ok
     ? result.counts
-    : { all: 0, paying: 0, payment_failed: 0, held: 0 };
+    : { all: 0, paying: 0, trial: 0, payment_failed: 0, held: 0 };
   const requests = upgrades.ok ? upgrades.requests : [];
+  const now = requestNow();
   const planList = plans?.ok ? plans.plans : [];
   const from = total === 0 ? 0 : (page - 1) * PAGE + 1;
   const to = Math.min(total, page * PAGE);
@@ -287,7 +305,14 @@ export default async function CustomersPage({
               </thead>
               <tbody>
                 {rows.map((c) => {
-                  const status = workspaceStatus(c.status, c.billing_status);
+                  const status = c.trial_ends_at
+                    ? c.status === "active"
+                      ? {
+                          label: trialLeft(trialDaysLeft(c.trial_ends_at, now)),
+                          tone: "info" as const,
+                        }
+                      : workspaceStatus(c.status)
+                    : workspaceStatus(c.status, c.billing_status);
                   return (
                     <tr key={c.id} className="relative hover:bg-[#FBFAF8]">
                       <td className={td}>
@@ -302,8 +327,9 @@ export default async function CustomersPage({
                         </div>
                       </td>
                       <td className={td}>
-                        <Pill tone={planTone(c.plan_id)}>
+                        <Pill tone={c.trial_ends_at ? "info" : planTone(c.plan_id)}>
                           {planName(c.plan_id, c.plan_name)}
+                          {c.trial_ends_at ? " trial" : ""}
                         </Pill>
                       </td>
                       <td className={`${td} ${num}`}>{count(c.forms)}</td>

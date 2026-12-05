@@ -82,6 +82,11 @@ const PLAIN: Record<string, string> = {
   "privacy.erase": "had a person's data erased by Haikuform staff",
   "message.send": "were sent a notice by Haikuform staff",
   "ai.settings": "had AI settings changed by Haikuform staff",
+  "support.form_paused": "had a form paused by Haikuform staff",
+  "support.form_resumed": "had a form resumed by Haikuform staff",
+  "support.trial_started": "were put on a trial by Haikuform staff",
+  "support.trial_ended": "had their trial ended by Haikuform staff",
+  "support.trial_converted": "kept their paid plan after a trial, by Haikuform staff",
 };
 
 const ROLE: Record<string, string> = {

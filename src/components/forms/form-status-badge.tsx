@@ -6,13 +6,23 @@ import { StatusChip } from "@/components/ui/status-chip";
 export function FormStatusBadge({
   state,
   hasChanges = false,
+  paused = false,
   className,
 }: {
   state: PublishState;
+  /** Paused by Haikuform staff: it takes no responses, whatever else. */
+  paused?: boolean;
   /** Live, but the draft has edits that aren't published yet. */
   hasChanges?: boolean;
   className?: string;
 }) {
+  if (paused && state === "live") {
+    return (
+      <StatusChip tone="failed" className={className}>
+        Paused by Haikuform
+      </StatusChip>
+    );
+  }
   if (state === "live" && hasChanges) {
     return (
       <StatusChip tone="changes" className={className}>

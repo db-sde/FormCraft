@@ -92,6 +92,10 @@ export function requestTitle(r: RequestLike): string {
       const to =
         (r.context?.after?.plan_name as string) ?? planName(String(p.plan_id ?? ""));
       const from = r.context?.before?.plan_id;
+      if (p.trial_days !== undefined) {
+        const days = Number(p.trial_days);
+        return `${from === p.plan_id ? "Extend" : "Start"} a ${days}-day ${to} trial for ${name}`;
+      }
       return from === p.plan_id ? `Change ${name}'s limits` : `Change ${name} to ${to}`;
     }
     case "workspace.status":
@@ -162,6 +166,11 @@ export function requestDiff(r: RequestLike): DiffRow[] {
           label: "Plan",
           before: planName(String(before.plan_id ?? ""), before.plan_name as string),
           after: planName(String(p.plan_id ?? ""), after.plan_name as string),
+        });
+      if (p.trial_days !== undefined)
+        rows.push({
+          label: "Trial",
+          after: `${Number(p.trial_days)} ${Number(p.trial_days) === 1 ? "day" : "days"}, then back to the plan before, unless they start paying`,
         });
       if (before.monthly_usd !== after.monthly_usd && after.monthly_usd !== undefined)
         rows.push({

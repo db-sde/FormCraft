@@ -19,6 +19,7 @@ export const ADMIN_PAGE_ROUTES = [
   "/admin/customers/[id]",
   "/admin/plans",
   "/admin/forms",
+  "/admin/forms/[id]/preview",
   "/admin/usage",
   "/admin/operations",
   "/admin/operations/setup",

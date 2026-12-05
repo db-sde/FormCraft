@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { adminCall, requireStaff } from "@/lib/admin/staff";
+import { requestNow } from "@/lib/time/now";
+import { trialDaysLeft, trialLeft } from "@/lib/admin/format";
 import { count, planName, planTone, workspaceStatus } from "@/lib/admin/format";
 import { megabytes, type Values } from "@/lib/admin/entitlements";
 import { customerSentence, type CustomerEvent } from "@/lib/admin/customer-events";
@@ -60,6 +62,15 @@ type Profile = {
   };
 };
 
+type Trial = {
+  paying: boolean;
+  trial: {
+    ends_at: string;
+    return_plan_id: string;
+    return_plan_name: string | null;
+  } | null;
+};
+
 type WorkspaceRequest = {
   id: string;
   action: string;
@@ -114,7 +125,7 @@ export default async function CustomerPage({
   if (!UUID.test(id)) notFound();
   const can = (p: Parameters<typeof staff.permissions.includes>[0]) =>
     staff.permissions.includes(p);
-  const [profile, plans, history, activity] = await Promise.all([
+  const [profile, plans, history, activity, trialInfo] = await Promise.all([
     adminCall<Profile>("admin_customer_profile", { p_workspace_id: id }),
     can("plans.read") ? adminCall<{ plans: PlanOption[] }>("admin_list_plans") : null,
     adminCall<{ requests: WorkspaceRequest[] }>("admin_workspace_requests", {
@@ -124,6 +135,7 @@ export default async function CustomerPage({
       p_workspace_id: id,
       p_limit: 40,
     }),
+    adminCall<Trial>("admin_workspace_trial", { p_workspace_id: id }),
   ]);
   if (!profile.ok) notFound();
   const tab = TABS.some((t) => t.id === rawTab) ? rawTab! : "overview";
@@ -150,6 +162,9 @@ export default async function CustomerPage({
   const tabHref = (t: string) =>
     t === "overview" ? `/admin/customers/${id}` : `/admin/customers/${id}?tab=${t}`;
   const planText = planName(w.plan_id, profile.plan?.name);
+  const trial = trialInfo.ok ? trialInfo.trial : null;
+  const paying = trialInfo.ok ? trialInfo.paying : false;
+  const daysLeft = trial ? trialDaysLeft(trial.ends_at, requestNow()) : 0;
 
   const activityList = (limit: number) =>
     events.length === 0 ? (
@@ -192,7 +207,9 @@ export default async function CustomerPage({
         }
         subtitle={
           <span className="flex flex-wrap items-center gap-2 text-sm">
-            <Pill tone={planTone(w.plan_id)}>{planText}</Pill>
+            <Pill tone={trial ? "info" : planTone(w.plan_id)}>
+              {trial ? `${planText} trial` : planText}
+            </Pill>
             <Pill tone={status.tone}>{status.label}</Pill>
             <span>Owner: {owner?.email ?? "none"}</span>
             <span aria-hidden>·</span>
@@ -226,6 +243,19 @@ export default async function CustomerPage({
             </>
           )}
           .{w.status_message && <> Told the customer: “{w.status_message}”</>}
+        </div>
+      )}
+
+      {trial && (
+        <div
+          role="note"
+          className="rounded-[12px] border border-[#1E3A5F] bg-[#EEF3F9] px-[18px] py-3.5 text-sm"
+        >
+          <b>{trialLeft(daysLeft)}</b> on {planText}, until{" "}
+          <AdminTime iso={trial.ends_at} mode="day" />.{" "}
+          {paying
+            ? "They've started paying, so they keep this plan."
+            : `Then they go back to ${planName(trial.return_plan_id, trial.return_plan_name ?? undefined)}, unless they start paying first.`}
         </div>
       )}
 
@@ -329,6 +359,8 @@ export default async function CustomerPage({
             plans={plans.plans}
             currentPlan={w.plan_id}
             now={effective}
+            onTrial={trial !== null}
+            paying={paying}
           />
         ) : (
           <Card className="p-5 text-sm text-[#3D4048]">

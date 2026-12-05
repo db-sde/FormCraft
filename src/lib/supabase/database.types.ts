@@ -1707,6 +1707,9 @@ export type Database = {
           seo: Json;
           seo_live: Json;
           slug: string;
+          staff_pause_message: string | null;
+          staff_paused_at: string | null;
+          staff_paused_by: string | null;
           tiktok_pixel_id: string | null;
           title: string;
           updated_at: string;
@@ -1748,6 +1751,9 @@ export type Database = {
           seo?: Json;
           seo_live?: Json;
           slug: string;
+          staff_pause_message?: string | null;
+          staff_paused_at?: string | null;
+          staff_paused_by?: string | null;
           tiktok_pixel_id?: string | null;
           title: string;
           updated_at?: string;
@@ -1788,6 +1794,9 @@ export type Database = {
           seo?: Json;
           seo_live?: Json;
           slug?: string;
+          staff_pause_message?: string | null;
+          staff_paused_at?: string | null;
+          staff_paused_by?: string | null;
           tiktok_pixel_id?: string | null;
           title?: string;
           updated_at?: string;
@@ -3560,6 +3569,9 @@ export type Database = {
           status: string;
           status_changed_at: string | null;
           status_message: string | null;
+          trial_ends_at: string | null;
+          trial_return_overrides: Json | null;
+          trial_return_plan: string | null;
           updated_at: string;
         };
         ComputedFields: never;
@@ -3576,6 +3588,9 @@ export type Database = {
           status?: string;
           status_changed_at?: string | null;
           status_message?: string | null;
+          trial_ends_at?: string | null;
+          trial_return_overrides?: Json | null;
+          trial_return_plan?: string | null;
           updated_at?: string;
         };
         Update: {
@@ -3591,6 +3606,9 @@ export type Database = {
           status?: string;
           status_changed_at?: string | null;
           status_message?: string | null;
+          trial_ends_at?: string | null;
+          trial_return_overrides?: Json | null;
+          trial_return_plan?: string | null;
           updated_at?: string;
         };
         Relationships: [
@@ -3608,6 +3626,13 @@ export type Database = {
             referencedRelation: "plans";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "workspaces_trial_return_plan_fkey";
+            columns: ["trial_return_plan"];
+            isOneToOne: false;
+            referencedRelation: "plans";
+            referencedColumns: ["id"];
+          },
         ];
       };
     };
@@ -3616,6 +3641,7 @@ export type Database = {
     };
     Functions: {
       admin_access_review: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_ack_alert: { Args: { p_id: number; p_note: string }; Returns: Json };
       admin_ai_overview: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_ai_pause: { Args: { p_reason: string }; Returns: Json };
       admin_apply: { Args: { p_note?: string; p_request_id: string }; Returns: Json };
@@ -3624,6 +3650,18 @@ export type Database = {
       admin_apply_message_send: { Args: { p_request_id: string }; Returns: Json };
       admin_apply_privacy_erasure: { Args: { p_request_id: string }; Returns: Json };
       admin_apply_staff_change: { Args: { p_request_id: string }; Returns: Json };
+      admin_audit_feed: {
+        Args: {
+          p_before?: number;
+          p_changes_only?: boolean;
+          p_limit?: number;
+          p_query?: string;
+          p_since?: string;
+          p_staff?: string;
+          p_workspace?: string;
+        };
+        Returns: Json;
+      };
       admin_audit_status: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_bootstrap_owner: {
         Args: { p_display_name: string; p_user_id: string };
@@ -3639,6 +3677,10 @@ export type Database = {
         };
         Returns: Json;
       };
+      admin_customer_activity: {
+        Args: { p_limit?: number; p_workspace_id: string };
+        Returns: Json;
+      };
       admin_customer_profile: { Args: { p_workspace_id: string }; Returns: Json };
       admin_decide_change: {
         Args: { p_approve: boolean; p_id: string; p_note: string };
@@ -3648,14 +3690,55 @@ export type Database = {
         Args: { p_id: string; p_reason: string };
         Returns: Json;
       };
+      admin_export_audit: {
+        Args: {
+          p_changes_only?: boolean;
+          p_query?: string;
+          p_since?: string;
+          p_staff?: string;
+          p_workspace?: string;
+        };
+        Returns: Json;
+      };
+      admin_export_customers: {
+        Args: { p_plan?: string; p_query?: string; p_since?: string; p_view?: string };
+        Returns: Json;
+      };
       admin_find_account: { Args: { p_email: string }; Returns: Json };
+      admin_form_detail: { Args: { p_form_id: string }; Returns: Json };
       admin_form_inventory: {
         Args: { p_limit?: number; p_offset?: number; p_query?: string; p_state?: string };
         Returns: Json;
       };
+      admin_form_preview: { Args: { p_form_id: string }; Returns: Json };
+      admin_home: { Args: { p_tz?: string }; Returns: Json };
       admin_list_change_requests: { Args: { p_status?: string }; Returns: Json };
+      admin_list_customers: {
+        Args: {
+          p_limit?: number;
+          p_offset?: number;
+          p_plan?: string;
+          p_query?: string;
+          p_since?: string;
+          p_sort?: string;
+          p_view?: string;
+        };
+        Returns: Json;
+      };
       admin_list_drills: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_list_feature_flags: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_list_forms: {
+        Args: {
+          p_desc?: boolean;
+          p_hide_test?: boolean;
+          p_limit?: number;
+          p_offset?: number;
+          p_query?: string;
+          p_sort?: string;
+          p_state?: string;
+        };
+        Returns: Json;
+      };
       admin_list_plans: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_list_staff: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_list_staff_invites: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -3668,7 +3751,19 @@ export type Database = {
         Returns: Json;
       };
       admin_message_list: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_open_alerts: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_ops_health: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_ops_jobs: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_pause_form: {
+        Args: {
+          p_form_id: string;
+          p_message?: string;
+          p_pause: boolean;
+          p_reason: string;
+        };
+        Returns: Json;
+      };
+      admin_portal_counts: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_privacy_close: {
         Args: { p_id: string; p_note: string; p_status: string };
         Returns: Json;
@@ -3757,6 +3852,7 @@ export type Database = {
       admin_whoami: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_withdraw_change: { Args: { p_id: string }; Returns: Json };
       admin_workspace_requests: { Args: { p_workspace_id: string }; Returns: Json };
+      admin_workspace_trial: { Args: { p_workspace_id: string }; Returns: Json };
       ai_begin: {
         Args: { p_credit_limit: number; p_feature: string; p_workspace_id: string };
         Returns: Json;
@@ -4082,6 +4178,9 @@ export type Database = {
           status: string;
           status_changed_at: string | null;
           status_message: string | null;
+          trial_ends_at: string | null;
+          trial_return_overrides: Json | null;
+          trial_return_plan: string | null;
           updated_at: string;
         };
         SetofOptions: {
@@ -4199,6 +4298,7 @@ export type Database = {
         Args: { p_form_id: string; p_workspace_id: string };
         Returns: undefined;
       };
+      ops_end_trials: { Args: Record<PropertyKey, never>; Returns: number };
       ops_expire_change_requests: { Args: Record<PropertyKey, never>; Returns: number };
       ops_mark_notified: { Args: { p_ids: number[] }; Returns: undefined };
       ops_message_claim: {

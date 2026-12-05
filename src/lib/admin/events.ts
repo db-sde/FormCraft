@@ -85,7 +85,8 @@ function typeOf(e: AuditEntry): keyof typeof TYPES {
     const kind = text(e.details?.action);
     return a === "change.requested" && /plan/.test(kind) ? "plan" : "approval";
   }
-  if (a === "workspace.plan" || a === "plan.update") return "plan";
+  if (a === "workspace.plan" || a === "plan.update" || a.startsWith("workspace.trial_"))
+    return "plan";
   if (a === "workspace.status") return "customer";
   if (a.startsWith("feature.")) return "switch";
   if (a.startsWith("form.")) return "form";
@@ -104,7 +105,12 @@ function askedFor(e: AuditEntry, ws: Part[]): Part[] {
   const p = (d.payload ?? {}) as Record<string, unknown>;
   switch (text(d.action)) {
     case "workspace.plan":
-      return ["change ", ...ws, ` to ${planName(text(p.plan_id))}`];
+      return p.trial_days !== undefined
+        ? [
+            `start a ${text(p.trial_days)}-day ${planName(text(p.plan_id))} trial for `,
+            ...ws,
+          ]
+        : ["change ", ...ws, ` to ${planName(text(p.plan_id))}`];
     case "workspace.status": {
       const verb = { suspended: "suspend ", restricted: "restrict ", active: "restore " }[
         text(p.status)
@@ -262,8 +268,24 @@ export function describe(e: AuditEntry): Described {
       parts = [`couldn't decide ${aLabel} request`];
       break;
     case "workspace.plan":
-      parts = ["changed the plan of ", ...ws, ` to ${planName(text(d.plan_id))}`];
+      parts =
+        d.trial_days !== undefined
+          ? [
+              `started a ${text(d.trial_days)}-day ${planName(text(d.plan_id))} trial for `,
+              ...ws,
+            ]
+          : ["changed the plan of ", ...ws, ` to ${planName(text(d.plan_id))}`];
       rows = overrideRows(d.overrides as Values);
+      break;
+    case "workspace.trial_ended":
+      parts = ["ended the trial of ", ...ws, `: back to ${planName(text(d.to))}`];
+      break;
+    case "workspace.trial_converted":
+      parts = [
+        "ended the trial of ",
+        ...ws,
+        `: they pay, so ${planName(text(d.to))} stays`,
+      ];
       break;
     case "workspace.status":
       parts =
@@ -314,6 +336,16 @@ export function describe(e: AuditEntry): Described {
       break;
     case "customers.exported":
       parts = [`exported ${text(d.rows)} customers to a CSV file`];
+      break;
+    case "form.paused":
+    case "form.resumed":
+    case "form.previewed":
+      parts = [
+        `${e.action.slice("form.".length)} the form “${e.target_form_title ?? (text(d.title) || "a form")}”`,
+        ...(ws.length ? [" in ", ...ws] : []),
+      ];
+      if (e.action === "form.paused" && d.message)
+        rows = [{ label: "Note to the owners", after: text(d.message) }];
       break;
     case "form.viewed":
       parts = [

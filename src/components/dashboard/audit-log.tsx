@@ -58,6 +58,13 @@ const LABEL: Record<string, string> = {
   "security.mfa_enabled": "Turned on two-step sign-in",
   "security.mfa_disabled": "Turned off two-step sign-in",
   "security.recovery_code_used": "Used a recovery code",
+  "support.status_changed": "Changed the workspace's status",
+  "support.plan_changed": "Changed the plan",
+  "support.form_paused": "Paused a form",
+  "support.form_resumed": "Resumed a form",
+  "support.trial_started": "Started a trial",
+  "support.trial_ended": "Ended the trial and returned the plan before it",
+  "support.trial_converted": "Ended the trial: the paid plan stays",
 };
 
 function details(record: AuditRecord): string {

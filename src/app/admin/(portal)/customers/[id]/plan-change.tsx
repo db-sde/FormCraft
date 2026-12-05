@@ -21,6 +21,7 @@ import {
 import { ReasonField } from "@/components/admin/confirm-dialog";
 import { Card, buttonClass, inputClass, labelClass } from "@/components/admin/ui";
 import { requestWorkspaceChangeAction } from "../../../actions";
+import { cn } from "cn";
 
 export type PlanOption = {
   id: string;
@@ -42,18 +43,26 @@ export function PlanChange({
   plans,
   currentPlan,
   now,
+  onTrial,
+  paying,
 }: {
   workspaceId: string;
   plans: PlanOption[];
   currentPlan: string;
   /** The workspace's values now: its plan plus its overrides. */
   now: Values;
+  /** On a trial of its current plan now (it can be extended). */
+  onTrial: boolean;
+  /** Has a live subscription: no trials for paying customers. */
+  paying: boolean;
 }) {
   const refreshThen = useRefreshThenToast();
   const [pending, start] = useTransition();
   const [planId, setPlanId] = useState(currentPlan);
   const [draft, setDraft] = useState<Draft>(() => draftFrom(now, ENTITLEMENT_KEYS));
   const [reason, setReason] = useState("");
+  const [asTrial, setAsTrial] = useState(false);
+  const [days, setDays] = useState("14");
   const { values, errors } = useMemo(() => readDraft(draft), [draft]);
   const changed = useMemo(
     () => (Object.keys(errors).length ? [] : changedKeys(now, values)),
@@ -62,8 +71,14 @@ export function PlanChange({
   const from = plans.find((p) => p.id === currentPlan);
   const to = plans.find((p) => p.id === planId);
   const planChanged = planId !== currentPlan;
-  const changes = changed.length + (planChanged ? 1 : 0);
-  const hasErrors = Object.keys(errors).length > 0;
+  // A trial: a paid plan for 1 to 30 days, then back to the plan before
+  // (staff-granted only). Extending one keeps the same plan.
+  const canTrial = !paying && planId !== "free" && (planChanged || onTrial);
+  const trial = asTrial && canTrial;
+  const trialDays = /^[0-9]{1,2}$/.test(days) ? Number(days) : NaN;
+  const daysBad = trial && !(trialDays >= 1 && trialDays <= 30);
+  const changes = changed.length + (planChanged || trial ? 1 : 0);
+  const hasErrors = Object.keys(errors).length > 0 || daysBad;
   const ready = changes > 0 && !hasErrors && reason.trim().length >= 5;
   const featureChanges = changed.filter(
     (k) => ENTITLEMENTS[k]!.kind === "feature",
@@ -82,6 +97,8 @@ export function PlanChange({
     setPlanId(currentPlan);
     setDraft(draftFrom(now, ENTITLEMENT_KEYS));
     setReason("");
+    setAsTrial(false);
+    setDays("14");
   }
 
   return (
@@ -149,6 +166,45 @@ export function PlanChange({
         </div>
       </details>
 
+      <fieldset className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[12px] border border-[#E6E3DD] px-4 py-3 text-sm">
+        <legend className="sr-only">Trial</legend>
+        <label className="flex min-h-11 items-center gap-2.5 font-medium">
+          <input
+            type="checkbox"
+            className="size-4 accent-[#17181C]"
+            checked={trial}
+            disabled={!canTrial}
+            onChange={(e) => setAsTrial(e.target.checked)}
+          />
+          {onTrial && !planChanged ? "Extend the trial" : "Make it a trial"}
+        </label>
+        <label className="flex items-center gap-2">
+          <span>for</span>
+          <input
+            type="text"
+            inputMode="numeric"
+            aria-label="Trial length in days (1 to 30)"
+            aria-invalid={daysBad || undefined}
+            disabled={!trial}
+            value={days}
+            onChange={(e) => setDays(e.target.value.trim())}
+            className={cn(inputClass, "w-20 text-center")}
+          />
+          <span className="whitespace-nowrap">days (1 to 30)</span>
+        </label>
+        <span className="basis-full text-[13px] text-[#5E626B]">
+          {paying
+            ? "They pay for a subscription, so they can't be put on a trial."
+            : planId === "free"
+              ? "Pick a paid plan to offer it as a trial."
+              : !canTrial
+                ? "Pick a different plan to offer it as a trial."
+                : onTrial && !planChanged
+                  ? "The trial restarts from today; it still goes back to the plan they had before."
+                  : `When it ends, they go back to ${planName(currentPlan, from?.name)} with today's limits, unless they've started paying.`}
+        </span>
+      </fieldset>
+
       <div className="grid gap-4 md:grid-cols-2">
         <div
           role="status"
@@ -159,7 +215,9 @@ export function PlanChange({
               : "flex flex-col gap-1.5 rounded-[12px] border border-dashed border-[#C9C6BF] bg-[#FBFAF8] p-4 text-sm text-[#5E626B]"
           }
         >
-          {hasErrors ? (
+          {daysBad ? (
+            <b className="text-[#B42318]">A trial lasts 1 to 30 days.</b>
+          ) : hasErrors ? (
             <b className="text-[#B42318]">Fix the values marked in red first.</b>
           ) : changes === 0 ? (
             <span>Nothing changed yet. Pick a plan or edit a value.</span>
@@ -170,9 +228,11 @@ export function PlanChange({
               </b>
               <span>
                 {[
-                  planChanged
-                    ? `Plan ${planName(currentPlan, from?.name)} to ${planName(planId, to?.name)}`
-                    : null,
+                  trial
+                    ? `${planName(planId, to?.name)} trial for ${trialDays} ${trialDays === 1 ? "day" : "days"}`
+                    : planChanged
+                      ? `Plan ${planName(currentPlan, from?.name)} to ${planName(planId, to?.name)}`
+                      : null,
                   ...changed.map(
                     (k) => `${label(k)} ${show(k, now[k])} to ${show(k, values[k])}`,
                   ),
@@ -233,10 +293,12 @@ export function PlanChange({
                   workspaceId,
                   planId,
                   limits: values,
+                  ...(trial ? { trialDays } : {}),
                   reason: reason.trim(),
                 });
                 if (result.ok) {
                   setReason("");
+                  setAsTrial(false);
                   refreshThen(
                     "Sent for approval. Someone else approves it on Approvals.",
                   );

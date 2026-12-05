@@ -22,7 +22,7 @@ const loadForm = cache(async (formId: string) => {
   const { supabase, workspace, user } = await getCurrentWorkspace();
   const { data: form } = await supabase
     .from("forms")
-    .select("id, title, slug, archived_at")
+    .select("id, title, slug, archived_at, staff_paused_at")
     .eq("id", formId)
     .eq("workspace_id", workspace.id)
     .is("deleted_at", null)
@@ -45,6 +45,8 @@ const loadForm = cache(async (formId: string) => {
     // Suspended by Haikuform: read-only, like a viewer.
     viewOnly: !canEdit(workspace.role) || workspace.status === "suspended",
     isLive: publishInfo?.isPublished ?? false,
+    // Paused by Haikuform staff (migration 102): takes no responses.
+    staffPaused: form.staff_paused_at !== null,
     hasUnpublishedChanges: publishInfo?.hasUnpublishedChanges ?? false,
   };
 });

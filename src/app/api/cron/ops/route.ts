@@ -28,6 +28,8 @@ async function run(request: NextRequest) {
   await admin.rpc("ops_phase5_checks");
   // Stale change requests expire, each logged in the audit trail (QA AR1-07).
   await admin.rpc("ops_expire_change_requests");
+  // Trials that are due go back to the plan before; paying ones just end.
+  await admin.rpc("ops_end_trials");
 
   // Background work; a failure here is logged and doesn't stop the alerts.
   const send = defaultSender();

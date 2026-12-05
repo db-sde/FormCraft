@@ -87,6 +87,8 @@ export type WorkspacePlan = {
   planId: string;
   planName: string;
   entitlements: Entitlements;
+  /** On a trial of this plan (granted by Haikuform staff) until then. */
+  trialEndsAt?: string | null;
 };
 
 /** Plan values over the defaults, overrides over both; values of the
@@ -119,7 +121,9 @@ export async function getWorkspacePlan(
 ): Promise<WorkspacePlan> {
   const { data, error } = await supabase
     .from("workspaces")
-    .select("plan_id, entitlement_overrides, plans(name, entitlements)")
+    .select(
+      "plan_id, entitlement_overrides, trial_ends_at, plans!workspaces_plan_id_fkey(name, entitlements)",
+    )
     .eq("id", workspaceId)
     .single();
   if (error) throw error;
@@ -128,6 +132,7 @@ export async function getWorkspacePlan(
     planId: data.plan_id,
     planName: plan?.name ?? "Free",
     entitlements: resolveEntitlements(plan?.entitlements, data.entitlement_overrides),
+    trialEndsAt: data.trial_ends_at,
   };
 }
 

@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "@playwright/test";
 import {
   adminClient,
   createConfirmedUser,
@@ -475,12 +475,126 @@ test.describe("Super Admin portal", () => {
     await again.context().close();
   });
 
+  /** Previews a form without counting, pauses and resumes it, and grants
+   * a trial (5 Dec 2026). Signed in already. */
+  async function pauseAndTrial(page: Page, browser: Browser) {
+    const nav = portalNav(page);
+    const dialog = page.getByRole("dialog");
+    const counted = () =>
+      sql(
+        `select (select count(*) from public.analytics_events where form_id = '${customerForm.formId}') || '/' ||
+                (select count(*) from public.responses where form_id = '${customerForm.formId}')`,
+      );
+    const before = counted();
+
+    await nav.getByRole("link", { name: "Forms", exact: true }).click();
+    await page.getByLabel(/Hide test and QA forms/).uncheck();
+    await page
+      .getByLabel("Search forms by title, link or workspace")
+      .fill("Customer survey");
+    await page.getByLabel("Search forms by title, link or workspace").press("Enter");
+    await expect(page).toHaveURL(/[?&]q=/);
+    await page.getByRole("link", { name: "Customer survey" }).click();
+    await expect(page).toHaveURL(/[?&]open=/);
+    const panelUrl = page.url();
+
+    // Preview: the live version inside the portal, never a view or a start.
+    await page.getByRole("link", { name: "Preview public form" }).click();
+    await expect(
+      page.getByText("Nothing you do here is saved or counted."),
+    ).toBeVisible();
+    await expect(page.getByText("Your name")).toBeVisible();
+    await expect(page.getByRole("link", { name: /\/f\// })).toHaveCount(0);
+    expect(counted()).toBe(before);
+
+    // Pause: reason and code; the form closes to visitors at once.
+    await page.goto(panelUrl);
+    await page.getByRole("button", { name: "Pause form…" }).click();
+    await expect(dialog.getByRole("button", { name: "Pause form" })).toBeDisabled();
+    await dialog
+      .getByLabel("Note the form's owners see (optional)")
+      .fill("It was reported as phishing.");
+    await dialog.getByLabel(/^Reason/).fill("Reported as phishing by a visitor");
+    await dialog.getByLabel("Authenticator code").fill(code(owner));
+    await dialog.getByRole("button", { name: "Pause form" }).click();
+    await expect(page.getByText("Form paused.")).toBeVisible();
+    await expect(
+      page.getByText("Owners see: It was reported as phishing."),
+    ).toBeVisible();
+    await page.getByRole("link", { name: /^Paused by staff/ }).click();
+    await expect(page.getByRole("link", { name: "Customer survey" })).toBeVisible();
+
+    const visitor = await (await browser.newContext()).newPage();
+    await visitor.goto(customerForm.liveLink);
+    await expect(visitor.getByText("This form isn't available right now.")).toBeVisible();
+    await loginViaUI(visitor, customer.email, customer.password);
+    await visitor.goto(`/forms/${customerForm.formId}/responses`);
+    await expect(visitor.getByText(/Haikuform has paused this form/)).toBeVisible();
+    await expect(visitor.getByText(/It was reported as phishing\./)).toBeVisible();
+
+    // Resume: open again.
+    await page.goto(panelUrl);
+    await page.getByRole("button", { name: "Resume form…" }).click();
+    await dialog.getByLabel(/^Reason/).fill("Owner removed the bank questions");
+    await dialog.getByLabel("Authenticator code").fill(code(owner));
+    await dialog.getByRole("button", { name: "Resume form" }).click();
+    await expect(page.getByText("Form resumed.")).toBeVisible();
+    await visitor.goto(customerForm.liveLink);
+    await expect(visitor.getByText("Your name")).toBeVisible();
+    await visitor.context().close();
+
+    // Trial: staff-granted through the plan change, then "On trial".
+    await nav.getByRole("link", { name: "Customers", exact: true }).click();
+    await page
+      .getByLabel("Search by workspace name, owner email or workspace id")
+      .fill(customer.email);
+    await page
+      .getByLabel("Search by workspace name, owner email or workspace id")
+      .press("Enter");
+    await expect(page).toHaveURL(/[?&]q=/);
+    await page.getByRole("link", { name: "E2E workspace" }).click();
+    await page.getByRole("link", { name: "Plan and limits" }).click();
+    await expect(page.getByLabel("Make it a trial")).toBeDisabled();
+    await page.getByLabel("New plan").selectOption("pro");
+    await page.getByLabel("Make it a trial").check();
+    await page.getByLabel("Trial length in days (1 to 30)").fill("40");
+    await expect(page.getByText("A trial lasts 1 to 30 days.")).toBeVisible();
+    await page.getByLabel("Trial length in days (1 to 30)").fill("14");
+    await expect(page.getByText(/Pro trial for 14 days/)).toBeVisible();
+    await page.getByLabel(/^Reason/).fill("Sales offered a two-week Pro trial");
+    await page.getByRole("button", { name: "Send for approval" }).click();
+    await expect(page.getByText(/^Sent for approval/)).toBeVisible();
+    await expect(
+      page.getByText(/^Start a 14-day Pro trial for E2E workspace/).first(),
+    ).toBeVisible();
+    await emergencyApplyMine(page, owner, "Sales call is today, no second approver");
+
+    await nav.getByRole("link", { name: "Customers", exact: true }).click();
+    await page.getByRole("link", { name: /^On trial/ }).click();
+    await page
+      .getByLabel("Search by workspace name, owner email or workspace id")
+      .fill(customer.email);
+    await page
+      .getByLabel("Search by workspace name, owner email or workspace id")
+      .press("Enter");
+    await expect(page).toHaveURL(/[?&]q=/);
+    await expect(page.getByText("Trial, 14 days left")).toBeVisible();
+    await page.getByRole("link", { name: "E2E workspace" }).click();
+    await expect(page.getByText("Pro trial", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText(/go back to Free, unless they start paying/),
+    ).toBeVisible();
+  }
+
   test("finds a customer, suspends them with an approval, and the customer sees it", async ({
     page,
     browser,
   }) => {
+    test.setTimeout(120_000);
+    // One sign-in for both parts: staff get 8 password sign-ins an hour.
     await signIn(page, owner);
     const dialog = page.getByRole("dialog");
+    await pauseAndTrial(page, browser);
     await portalNav(page).getByRole("link", { name: "Customers", exact: true }).click();
     await page
       .getByLabel("Search by workspace name, owner email or workspace id")

@@ -329,6 +329,12 @@ function explain(result: AdminResult, fallback: string): ActionResult {
     bad_role: "Choose a valid role.",
     not_an_approver:
       "Your role can't approve this kind of request. It needs one of the roles shown on it.",
+    already_paused: "That form is already paused.",
+    not_paused: "That form isn't paused.",
+    bad_trial_days: "A trial lasts from 1 to 30 days.",
+    trial_of_free: "Choose a paid plan for the trial.",
+    already_paying:
+      "This workspace already pays for a plan, so it can't start a trial. Change the plan instead.",
   };
   const key = result.why && result.why !== "not_permitted" ? result.why : result.code;
   return {
@@ -569,6 +575,9 @@ const WorkspaceChange = z.discriminatedUnion("action", [
     planId: z.string().regex(/^[a-z][a-z0-9_]{0,31}$/),
     /** Every value the workspace should have after the change. */
     limits: Limits,
+    /** A trial of the plan for this many days (1 to 30), then back to
+     * the plan it's on now (migration 102). */
+    trialDays: z.number().int().min(1).max(30).optional(),
     reason: z.string().trim().min(5).max(500),
   }),
 ]);
@@ -598,7 +607,11 @@ export async function requestWorkspaceChangeAction(
     if (!plans.ok) return explain(plans, "Couldn't load the plans.");
     const plan = plans.plans.find((p) => p.id === v.planId);
     if (!plan) return { ok: false, error: "Choose an existing plan." };
-    payload = { plan_id: v.planId, overrides: overridesFor(plan.entitlements, v.limits) };
+    payload = {
+      plan_id: v.planId,
+      overrides: overridesFor(plan.entitlements, v.limits),
+      ...(v.trialDays ? { trial_days: v.trialDays } : {}),
+    };
   }
   const result = await adminCall("admin_request_change", {
     p_action: v.action,
@@ -614,7 +627,7 @@ export async function requestWorkspaceChangeAction(
 
 const CustomerFilter = z.object({
   q: z.string().max(120).optional(),
-  view: z.enum(["all", "paying", "payment_failed", "held"]).optional(),
+  view: z.enum(["all", "paying", "trial", "payment_failed", "held"]).optional(),
   plan: z
     .string()
     .regex(/^[a-z][a-z0-9_]{0,31}$/)
@@ -1207,6 +1220,41 @@ export async function recordDrillAction(input: unknown): Promise<ActionResult> {
   });
   revalidatePath("/admin/operations");
   return explain(result, "Couldn't record the drill.");
+}
+
+const FormPause = z.object({
+  formId: z.string().uuid(),
+  pause: z.boolean(),
+  reason: z.string().trim().min(5).max(500),
+  message: z.string().trim().max(500).optional(),
+  code: z.string().max(12),
+});
+
+/** Pauses or resumes one form (handoff §5.5): one staff member, with a
+ * reason and a fresh code typed into the dialog, like a feature switch.
+ * Quick containment, undone as quickly (DECISIONS.md, 5 Dec 2026). */
+export async function pauseFormAction(input: unknown): Promise<ActionResult> {
+  const parsed = FormPause.safeParse(input);
+  if (!parsed.success)
+    return { ok: false, error: "Give a reason (5 characters or more) and the code." };
+  const v = parsed.data;
+  const checked = await freshCode(v.code);
+  if (!checked.ok) return checked;
+  const result = await adminCall(
+    "admin_pause_form",
+    {
+      p_form_id: v.formId,
+      p_pause: v.pause,
+      p_reason: v.reason,
+      p_message: v.pause ? v.message || null : null,
+    },
+    checked.client,
+  );
+  revalidatePath("/admin/forms");
+  return explain(
+    result,
+    v.pause ? "Couldn't pause the form." : "Couldn't resume the form.",
+  );
 }
 
 const FlagChange = z.object({

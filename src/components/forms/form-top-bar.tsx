@@ -30,8 +30,14 @@ export async function FormSectionHeader({
   actions?: React.ReactNode;
 }) {
   const trail = [{ label: title, href: `/forms/${formId}/responses` }, ...crumbs];
-  const { workspace } = await getCurrentWorkspace();
+  const { supabase, workspace } = await getCurrentWorkspace();
   const viewOnly = !canEdit(workspace.role);
+  const { data: pause } = await supabase
+    .from("forms")
+    .select("staff_paused_at")
+    .eq("id", formId)
+    .eq("workspace_id", workspace.id)
+    .maybeSingle();
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
       <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-sm">
@@ -70,7 +76,11 @@ export async function FormSectionHeader({
           <h1 className="font-heading min-w-0 text-[28px] leading-[1.1] font-bold tracking-[-0.02em] break-words sm:text-[36px] sm:leading-[1.05]">
             {title}
           </h1>
-          <FormStatusBadge state={state} hasChanges={hasChanges} />
+          <FormStatusBadge
+            state={state}
+            hasChanges={hasChanges}
+            paused={Boolean(pause?.staff_paused_at)}
+          />
         </div>
         <div className="flex min-w-0 shrink-0 items-center gap-2">
           {viewOnly ? (

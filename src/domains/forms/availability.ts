@@ -16,6 +16,9 @@ export type AvailabilitySettings = {
   /** The workspace was suspended by Haikuform (Super Admin): its forms
    * take no responses. The database refuses them too. */
   workspaceSuspended?: boolean;
+  /** Paused by Haikuform staff (admin_pause_form): no responses until
+   * resumed. The database refuses them too. */
+  pausedByStaff?: boolean;
   /** Archived by its workspace: closed until it's restored. */
   archived?: boolean;
   closesAt: string | null;
@@ -56,7 +59,7 @@ export function availabilityOf(
   accepted: number,
   now: Date = new Date(),
 ): Availability {
-  if (settings.workspaceSuspended || settings.archived) {
+  if (settings.workspaceSuspended || settings.pausedByStaff || settings.archived) {
     return { open: false, reason: "closed", message: UNAVAILABLE_MESSAGE };
   }
   if (settings.closesAt && now.getTime() >= new Date(settings.closesAt).getTime()) {
@@ -111,7 +114,7 @@ export async function getAvailabilitySettings(
   const { data, error } = await admin
     .from("forms")
     .select(
-      "closes_at, closed_message, closed_title, closed_button_label, closed_button_url, response_cap, full_message, archived_at, workspaces(status)",
+      "closes_at, closed_message, closed_title, closed_button_label, closed_button_url, response_cap, full_message, archived_at, staff_paused_at, workspaces(status)",
     )
     .eq("id", formId)
     .maybeSingle();
@@ -120,6 +123,7 @@ export async function getAvailabilitySettings(
     ? {
         workspaceSuspended:
           (data.workspaces as { status: string } | null)?.status === "suspended",
+        pausedByStaff: data.staff_paused_at !== null,
         archived: data.archived_at !== null,
         closesAt: data.closes_at,
         closedMessage: data.closed_message,

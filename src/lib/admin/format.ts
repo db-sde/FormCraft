@@ -32,6 +32,18 @@ export function planTone(id: string | null | undefined): Tone {
   return "info";
 }
 
+/** Whole days left on a trial, rounded up; 0 once it's due. */
+export function trialDaysLeft(endsAt: string, now: number): number {
+  const ms = new Date(endsAt).getTime() - now;
+  return Number.isFinite(ms) ? Math.max(0, Math.ceil(ms / 86_400_000)) : 0;
+}
+
+/** "Trial, 12 days left" (admin handoff §5.3). */
+export function trialLeft(days: number): string {
+  if (days <= 0) return "Trial ends today";
+  return `Trial, ${days} ${days === 1 ? "day" : "days"} left`;
+}
+
 const STATUS: Record<string, { label: string; tone: Tone }> = {
   active: { label: "Active", tone: "good" },
   restricted: { label: "Restricted", tone: "warn" },
@@ -48,6 +60,7 @@ const FORM_STATE: Record<string, { label: string; tone: Tone }> = {
   live: { label: "Live", tone: "good" },
   draft: { label: "Draft", tone: "neutral" },
   closed: { label: "Closed", tone: "warn" },
+  paused: { label: "Paused by staff", tone: "bad" },
 };
 
 export function formState(state: string) {

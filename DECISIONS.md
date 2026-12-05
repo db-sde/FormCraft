@@ -3,6 +3,39 @@
 Record of choices made where the Phase 1 spec was ambiguous or left an
 implementation detail open. Newest first.
 
+## 2026-12-05 — Pause form, staff preview and trials (migration 102)
+
+- **A staff look at a form isn't a view.** The Forms panel no longer
+  links to the public `/f/` page. Hiding the view beacon there wouldn't
+  be enough: starting the form also records a view and a start
+  (`startNeedsView`). Staff see the published version inside the portal
+  instead (`admin_form_preview`, the same `VersionPreview` the owner's
+  version history uses): nothing saved, sent or counted. Opening it is
+  in the staff audit trail.
+- **Pausing a form is one person with a reason and a fresh code**
+  (`customers.status` plus step-up), like the feature switches, not a
+  two-person approval: it's quick containment (a phishing report) and
+  undone just as quickly. The database refuses responses while a form
+  is paused, on insert and on completion, so no path around the app
+  check gets through; a respondent half-way through gets the closed
+  message. Members can't set or clear the pause (trigger). The owners
+  see that Haikuform paused it, with the optional note, on every form
+  page and in their audit log on every plan (`support.form_paused`).
+- **Trials are staff-granted only.** There's no self-serve trial (not
+  in Phase 1; the pricing page doesn't offer one). A trial is a plan
+  change with `trial_days` (1 to 30), approved like any plan change.
+  Not of Free, and not for a workspace with a live subscription (it
+  already has a paid plan). Extending one restarts it from today and
+  keeps the plan it goes back to.
+- **When a trial ends** (the 5-minute ops cron, `ops_end_trials`): the
+  workspace goes back to the plan and overrides it had before the
+  trial, unless it has an active or past-due subscription, in which
+  case the trial just ends and the plan stays. A paid checkout that
+  changes the plan clears the trial at once (trigger on `plan_id`).
+  Both outcomes are in the staff trail and the customer's audit log.
+- **A trial isn't "paying"** in the customer list: it has its own
+  "On trial" view, and the Paying view leaves trials out.
+
 ## 2026-12-05 — Haikuform step 3: staff portal redesign (migration 101)
 
 The admin handoff (`haikuform-handoff/admin-redesign`): a new shell

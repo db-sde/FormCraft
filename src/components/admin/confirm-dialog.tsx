@@ -49,7 +49,9 @@ export function ConfirmDialog({
     <Dialog open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
       <DialogContent
         className={cn(
-          "gap-4 rounded-[14px] border-[#E6E3DD] p-6 max-[520px]:top-auto max-[520px]:bottom-0 max-[520px]:max-w-none max-[520px]:translate-y-0 max-[520px]:rounded-b-none sm:max-w-[460px]",
+          // Long ones (a plan change lists every limit) scroll inside the
+          // screen, so the buttons are always reachable.
+          "max-h-[calc(100dvh-2rem)] gap-4 overflow-y-auto overscroll-contain rounded-[14px] border-[#E6E3DD] p-6 max-[520px]:top-auto max-[520px]:bottom-0 max-[520px]:max-w-none max-[520px]:translate-y-0 max-[520px]:rounded-b-none sm:max-w-[460px]",
           wide && "sm:max-w-[640px]",
           danger && "border-[#B42318]",
         )}

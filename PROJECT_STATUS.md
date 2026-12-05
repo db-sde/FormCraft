@@ -4,6 +4,41 @@ Last updated: 2026-12-05
 
 ## Current milestone
 
+**Pause form, staff preview and trials** (2026-12-05, migration 102):
+the three admin-handoff pieces the owner asked for ("build it", and a
+staff look at a form must not count as a view). See DECISIONS.md
+(2026-12-05, pause form, staff preview and trials).
+
+- **Staff preview:** "Preview public form" in the Forms panel opens
+  `/admin/forms/[id]/preview`, the published version inside the portal
+  (`admin_form_preview`, logged as `form.previewed`). Nothing is saved,
+  sent or counted: no view, no start, no response.
+- **Pause form:** "Pause form…" / "Resume form…" in the Forms panel,
+  with what it does, an optional note for the owners, a reason and the
+  authenticator code (`admin_pause_form`, `customers.status` + step-up).
+  The database refuses responses while paused (`form_paused`); visitors
+  see "This form isn't available right now."; the owners see a notice
+  with the note, a "Paused by Haikuform" chip and their audit log entry.
+  "Paused by staff" is a state and a tab in the Forms list.
+- **Trials:** "Make it a trial for N days (1 to 30)" on Change plan, a
+  `workspace.plan` request with `trial_days` (second-person approval as
+  usual). Not for Free, not for paying customers. "Pro trial" pill,
+  "Trial, N days left" on the customer and in the list, an "On trial"
+  view. The 5-minute ops cron runs `ops_end_trials`: due trials go back
+  to the plan (and overrides) from before; a customer who started paying
+  keeps the plan. The customer's Settings → Plan says until when.
+- **Also fixed:** the new trial column made the `plans(...)` embed in
+  `getWorkspacePlan` ambiguous (now `plans!workspaces_plan_id_fkey`);
+  long staff dialogs scroll inside the screen (a plan change listing
+  every limit pushed the buttons off a 720px screen).
+- **To deploy:** `npx supabase db push --linked` (100, 101 and 102), deploy.
+- **Tested:** `npm run check` (872 unit tests), all 64 integration files
+  (398 tests, including the new `pause-and-trials.test.ts`), and
+  `admin.spec.ts` (13 passed) against `shared-admin-3011` with
+  `prod-3007`. Screenshots in `docs/screenshots/pause-and-trials`
+  (not committed).
+- **Next:** nothing open from the admin handoff.
+
 **Haikuform, step 3 of 3** (2026-12-05, migration 101): the staff portal
 redesign. New shell and screens, typed plan limits instead of JSON,
 codes in the approval dialogs, the audit trail in sentences, operations
@@ -15,8 +50,7 @@ with switches behind dialogs, and the §6 fixes. See DECISIONS.md
   `shared-admin-3011` build with `E2E_SENTRY_INGEST=http://127.0.0.1:4606`.
   Restart that server between back-to-back runs: its in-process sign-in
   limits outlive the database reset in global setup.
-- **Next:** the "Pause form" and trial ideas from the handoff need a
-  product decision first (not built).
+- **Next:** pause form, staff preview and trials (done above).
 
 **Haikuform, step 2 of 3** (2026-12-05, no migration): builder fixes.
 Answer options edited on the question, jumps added from an answer (read

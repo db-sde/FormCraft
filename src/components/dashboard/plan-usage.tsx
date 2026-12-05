@@ -84,7 +84,21 @@ export function PlanUsage({
         title="Plan"
         description="What this workspace can use. Compare plans on the pricing page."
       >
-        <p className="font-heading text-[28px] leading-none font-bold">{plan.planName}</p>
+        <p className="font-heading text-[28px] leading-none font-bold">
+          {plan.planName}
+          {plan.trialEndsAt ? " trial" : ""}
+        </p>
+        {plan.trialEndsAt && (
+          <p role="status" className="text-muted-foreground text-[13.5px]">
+            Haikuform gave this workspace a trial of {plan.planName} until{" "}
+            {new Date(plan.trialEndsAt).toLocaleDateString("en", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            })}
+            . Then it goes back to the plan it had before, unless you subscribe first.
+          </p>
+        )}
         {warnings.map((w) => (
           <p
             key={w.metric}

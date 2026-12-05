@@ -4,6 +4,7 @@ import { adminCall, requireStaff } from "@/lib/admin/staff";
 import { count, formState, plural } from "@/lib/admin/format";
 import { AdminTime } from "@/components/admin/admin-time";
 import { FilterForm } from "@/components/admin/filter-form";
+import { PauseForm } from "./pause-form";
 import {
   Card,
   Empty,
@@ -33,7 +34,14 @@ type Row = {
   workspace_name: string;
 };
 
-type Counts = { all: number; live: number; draft: number; closed: number; test: number };
+type Counts = {
+  all: number;
+  live: number;
+  draft: number;
+  closed: number;
+  paused: number;
+  test: number;
+};
 
 type Detail = {
   form: {
@@ -43,6 +51,9 @@ type Detail = {
     created_at: string;
     closes_at: string | null;
     state: string;
+    published: boolean;
+    paused_at: string | null;
+    pause_message: string | null;
     questions: number | null;
     file_questions: number | null;
   };
@@ -63,6 +74,7 @@ const STATES = [
   { id: "live", label: "Live" },
   { id: "draft", label: "Draft" },
   { id: "closed", label: "Closed" },
+  { id: "paused", label: "Paused by staff" },
 ] as const;
 const COLUMNS = [
   { id: "title", label: "Form" },
@@ -115,7 +127,7 @@ export default async function FormsPage({
 }: {
   searchParams: Promise<Search>;
 }) {
-  await requireStaff("customers.read");
+  const { staff } = await requireStaff("customers.read");
   const sp = await searchParams;
   const q = (sp.q ?? "").trim().slice(0, 120);
   const state = STATES.some((s) => s.id === sp.state) ? sp.state! : "";
@@ -151,7 +163,7 @@ export default async function FormsPage({
   const total = result.ok ? result.total : 0;
   const counts = result.ok
     ? result.counts
-    : { all: 0, live: 0, draft: 0, closed: 0, test: 0 };
+    : { all: 0, live: 0, draft: 0, closed: 0, paused: 0, test: 0 };
   const from = total === 0 ? 0 : (page - 1) * PAGE + 1;
   const to = Math.min(total, page * PAGE);
 
@@ -324,7 +336,11 @@ export default async function FormsPage({
         </Card>
 
         {open && (
-          <FormPanel detail={detail} closeHref={href(current, { open: undefined })} />
+          <FormPanel
+            detail={detail}
+            closeHref={href(current, { open: undefined })}
+            canPause={staff.permissions.includes("customers.status")}
+          />
         )}
       </div>
       {!open && rows.length > 0 && (
@@ -339,9 +355,11 @@ export default async function FormsPage({
 function FormPanel({
   detail,
   closeHref,
+  canPause,
 }: {
   detail: Awaited<ReturnType<typeof adminCall<Detail>>> | null;
   closeHref: string;
+  canPause: boolean;
 }) {
   if (!detail || !detail.ok)
     return (
@@ -382,6 +400,18 @@ function FormPanel({
     ["Sends to", sendsTo.length ? sendsTo.join(", ") : "Nowhere else"],
     ["Marked as spam", `${count(detail.spam_7d)} this week`],
   ];
+  if (form.paused_at)
+    facts.push([
+      "Paused",
+      <span key="p">
+        <AdminTime iso={form.paused_at} mode="day" />
+        {form.pause_message ? (
+          <span className="block text-[13px] text-[#5E626B]">
+            Owners see: {form.pause_message}
+          </span>
+        ) : null}
+      </span>,
+    ]);
   if (form.closes_at)
     facts.push([
       form.state === "closed" ? "Closed" : "Closes",
@@ -429,19 +459,24 @@ function FormPanel({
         ))}
       </dl>
       <div className="flex flex-wrap gap-2.5">
-        {form.state !== "draft" && (
-          <a
-            href={`/f/${encodeURIComponent(form.slug)}`}
-            target="_blank"
-            rel="noreferrer"
-            className={buttonClass()}
-          >
-            Open public form<span className="sr-only"> (opens in a new tab)</span>
-          </a>
+        {form.published && (
+          // The live version inside the portal: nothing is saved, and it
+          // never counts as a view, a start or a response.
+          <Link href={`/admin/forms/${form.id}/preview`} className={buttonClass()}>
+            Preview public form
+          </Link>
         )}
         <Link href={`/admin/customers/${workspace.id}`} className={buttonClass()}>
           Go to workspace
         </Link>
+        {canPause && (
+          <PauseForm
+            formId={form.id}
+            title={form.title}
+            paused={form.paused_at !== null}
+            responses7d={detail.responses_7d}
+          />
+        )}
       </div>
     </Card>
   );

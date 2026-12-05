@@ -38,7 +38,10 @@ function crumbsFor(groups: NavGroup[], path: string): string[] {
   const group = groups.find((g) => g.items.some((i) => i.href === href));
   const item = group?.items.find((i) => i.href === href);
   if (!item) return [];
-  const extra = path !== href && path.startsWith(`${href}/`) ? ["Details"] : [];
+  const extra =
+    path !== href && path.startsWith(`${href}/`)
+      ? [path.endsWith("/preview") ? "Preview" : "Details"]
+      : [];
   if (href === "/admin") return ["Home"];
   // "Customers / Customers" says the same thing twice: once is enough.
   const head = group!.label === item.label ? [item.label] : [group!.label, item.label];

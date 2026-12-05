@@ -309,6 +309,7 @@ export default async function ResponsesPage({
     publishState,
     hasUnpublishedChanges,
     viewOnly,
+    staffPaused,
   } = await loadFormForPage(formId);
 
   // Granular permissions (P3.15): row-level security hides the data;
@@ -581,6 +582,13 @@ export default async function ResponsesPage({
                 <Link href={`/forms/${formId}`}>Open the builder to publish</Link>
               </Button>
             }
+          />
+        ) : staffPaused ? (
+          <EmptyState
+            icon={Inbox}
+            tint="var(--chip-failed-bg)"
+            title="No responses while it's paused"
+            description="Its link takes no responses until Haikuform support resumes it."
           />
         ) : (
           <EmptyState
