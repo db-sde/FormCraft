@@ -12,6 +12,7 @@ import { FormsBrowser } from "@/components/dashboard/forms-browser";
 import { OnboardingDialog } from "@/components/dashboard/onboarding-dialog";
 import { getUsage, getWorkspacePlan, usageWarnings } from "@/domains/billing";
 import { canEdit } from "@/domains/workspaces";
+import { formsWithEmailWarning } from "@/domains/notifications";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { workspace } = await getCurrentWorkspace();
@@ -25,12 +26,20 @@ export default async function DashboardPage({
 }) {
   const archivedView = (await searchParams).archived === "1";
   const { supabase, workspace, user } = await getCurrentWorkspace();
-  const [forms, plan, usage, folders] = await Promise.all([
+  const [listed, plan, usage, folders] = await Promise.all([
     listFormsForWorkspace(supabase, workspace.id, { archived: archivedView }),
     getWorkspacePlan(supabase, workspace.id),
     getUsage(supabase, workspace.id),
     listFolders(supabase, workspace.id),
   ]);
+  // A coral dot on forms whose notification emails stopped going.
+  const warned = archivedView
+    ? new Set<string>()
+    : await formsWithEmailWarning(
+        supabase,
+        listed.map((f) => f.id),
+      ).catch(() => new Set<string>());
+  const forms = listed.map((f) => (warned.has(f.id) ? { ...f, emailWarning: true } : f));
 
   if (archivedView) {
     return (

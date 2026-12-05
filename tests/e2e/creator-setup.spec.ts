@@ -133,7 +133,7 @@ test.describe("creator setup screens", () => {
       "rzp_test_e2eSetup0001 (test mode)",
     );
     await loginViaUI(page, user.email, user.password);
-    await page.goto(`/forms/${formId}/integrations`);
+    await page.goto(`/forms/${formId}/integrations?section=payments`);
     await page.getByLabel("Take a payment when people submit").check();
     // Razorpay takes INR only: the currency is fixed.
     await expect(page.getByRole("combobox", { name: "Currency" })).toBeDisabled();
@@ -186,7 +186,7 @@ test.describe("creator setup screens", () => {
   }) => {
     test.skip(!process.env.RESEND_BASE_URL, "needs the suite's stand-in email API");
     await loginViaUI(page, user.email, user.password);
-    await page.goto(`/forms/${formId}/integrations`);
+    await page.goto(`/forms/${formId}/integrations?section=email`);
     await page.getByRole("button", { name: "Add a rule" }).click();
     await page.locator("#rule-new-name").fill("Big teams");
     await page.locator("#rule-new-subject").fill(`Rule alert ${formId.slice(0, 8)}`);

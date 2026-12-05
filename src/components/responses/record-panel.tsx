@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MessageSquare, RotateCw } from "lucide-react";
 import { toast } from "@/lib/toast";
@@ -295,6 +296,14 @@ export function ResponseTimeline({
                 </p>
               )}
             </div>
+            {entry.fix && (
+              <Link
+                href={`/forms/${formId}/${entry.fix.section}`}
+                className="shrink-0 self-center text-xs font-semibold underline underline-offset-2"
+              >
+                {entry.fix.label}
+              </Link>
+            )}
             {entry.replay && canReplay && (
               <Button
                 size="sm"

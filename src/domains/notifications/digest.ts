@@ -226,7 +226,7 @@ export async function sendDueDigests(
       completed,
       started,
       responsesUrl: `${appUrl}/forms/${digest.form_id}/responses`,
-      settingsUrl: `${appUrl}/forms/${digest.form_id}/integrations`,
+      settingsUrl: `${appUrl}/forms/${digest.form_id}/integrations?section=email`,
     });
     const result = await send({ ...email, to });
     if (result.ok) sent += 1;

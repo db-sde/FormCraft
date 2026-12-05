@@ -421,6 +421,22 @@ ciphertext }`, bound to their row; older values have no `v`.
   the last day that an enabled link has no job for (spam and
   confidential forms excluded); the cron queues them (service role).
 
+## Webhook delivery log and closed screen (migrations 98–99)
+
+- **98** — `webhook_deliveries` gains `duration_ms`, `is_test` and
+  `redelivery_of` (the delivery it re-sends), with an index on
+  `(endpoint_id, created_at desc)` for the log. `webhook_endpoints`
+  gains `custom_headers` (jsonb array, at most 10; not readable by
+  members), `consecutive_failures` and `paused_at`.
+  `record_webhook_attempt(endpoint, ok)` (service role) counts failures
+  in a row and pauses the endpoint at 20, returning true only for the
+  attempt that paused it; turning an endpoint on clears both (trigger).
+  Deliveries are pruned 15 days after they were created, whatever their
+  state.
+- **99** — `forms` gains `closed_title` (≤120), `closed_button_label`
+  (≤40) and `closed_button_url` (≤500, http or https only) for the
+  closed screen.
+
 ## Identity & versioning rules encoded in schema
 
 - Question ids are `text` (short nanoid), generated client-side at

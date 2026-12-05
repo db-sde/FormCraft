@@ -285,6 +285,20 @@ const AvailabilityInput = z.object({
   closedMessage: z.string().max(MAX_MESSAGE_LENGTH).nullable(),
   responseCap: z.number().int().min(1).max(MAX_RESPONSE_CAP).nullable(),
   fullMessage: z.string().max(MAX_MESSAGE_LENGTH).nullable(),
+  // The closed screen (other screens §5); left as they are when absent.
+  closedTitle: z.string().max(120).nullable().optional(),
+  closedButton: z
+    .object({
+      label: z.string().trim().min(1).max(40),
+      url: z
+        .string()
+        .trim()
+        .max(500)
+        .url()
+        .refine((u) => /^https?:\/\//i.test(u), "Use a web address."),
+    })
+    .nullable()
+    .optional(),
 });
 
 export async function updateAvailabilityAction(
@@ -304,9 +318,27 @@ export async function updateAvailabilityAction(
     const closesAt = parsed.data.closesAt
       ? new Date(parsed.data.closesAt).toISOString()
       : null;
+    const keep =
+      parsed.data.closedTitle === undefined || parsed.data.closedButton === undefined
+        ? await ctx.supabase
+            .from("forms")
+            .select("closed_title, closed_button_label, closed_button_url")
+            .eq("id", formId)
+            .single()
+        : null;
     await updateAvailabilitySettings(ctx.supabase, formId, ctx.workspace.id, {
       ...parsed.data,
       closesAt,
+      closedTitle:
+        parsed.data.closedTitle !== undefined
+          ? parsed.data.closedTitle
+          : (keep?.data?.closed_title ?? null),
+      closedButton:
+        parsed.data.closedButton !== undefined
+          ? parsed.data.closedButton
+          : keep?.data?.closed_button_label && keep.data.closed_button_url
+            ? { label: keep.data.closed_button_label, url: keep.data.closed_button_url }
+            : null,
     });
     await recordAudit({
       workspaceId: ctx.workspace.id,
@@ -320,6 +352,29 @@ export async function updateAvailabilityAction(
   } catch {
     return { ok: false, message: "Couldn't save the setting. Please try again." };
   }
+}
+
+/** "Accept responses" off (other screens §5): closes the form now,
+ * without waiting for Save, as it's urgent. Everything else is kept. */
+export async function closeFormNowAction(formId: string): Promise<SettingsResult> {
+  const ctx = await publisherOrFail(formId);
+  if (!ctx) return { ok: false, message: "You don't have permission to change this." };
+  const closesAt = new Date().toISOString();
+  const { error } = await ctx.supabase
+    .from("forms")
+    .update({ closes_at: closesAt })
+    .eq("id", formId)
+    .eq("workspace_id", ctx.workspace.id);
+  if (error) return { ok: false, message: "Couldn't close the form. Please try again." };
+  await recordAudit({
+    workspaceId: ctx.workspace.id,
+    actorId: ctx.userId,
+    action: "form.availability_changed",
+    target: { type: "form", id: formId },
+    metadata: { closes_at: closesAt, closed_now: true },
+  });
+  revalidatePath(`/forms/${formId}/settings`);
+  return { ok: true };
 }
 
 const PasswordInput = z

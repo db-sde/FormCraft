@@ -210,9 +210,16 @@ type Payload = {
 };
 
 /** The state-signing key: its own, derived from APP_SECRET. */
-function secret(value = process.env.APP_SECRET): Buffer {
-  return signingKey("connect-state", value);
+function secret(
+  value = process.env.APP_SECRET,
+  purpose: ConnectStatePurpose = "connect-state",
+): Buffer {
+  return signingKey(purpose, value);
 }
+
+/** Which flow a state belongs to: connectors, or Stripe Connect (its own
+ * key, so neither callback accepts the other's state). */
+type ConnectStatePurpose = "connect-state" | "stripe-connect-state";
 
 const sign = (body: string, key: Buffer) =>
   createHmac("sha256", key).update(body).digest("base64url");
@@ -223,9 +230,9 @@ export function safeReturnPath(path: string | null | undefined): string {
 
 export function createConnectState(
   input: ConnectState,
-  options: { secret?: string; now?: number } = {},
+  options: { secret?: string; now?: number; purpose?: ConnectStatePurpose } = {},
 ): { state: string; nonce: string } {
-  const key = secret(options.secret);
+  const key = secret(options.secret, options.purpose);
   const nonce = randomBytes(16).toString("base64url");
   const payload: Payload = {
     p: input.provider,
@@ -243,9 +250,9 @@ export function createConnectState(
 export function verifyConnectState(
   state: string | null | undefined,
   expected: { userId: string; cookieNonce: string | null | undefined },
-  options: { secret?: string; now?: number } = {},
+  options: { secret?: string; now?: number; purpose?: ConnectStatePurpose } = {},
 ): { ok: true; value: ConnectState; nonce: string } | { ok: false; reason: string } {
-  const key = secret(options.secret);
+  const key = secret(options.secret, options.purpose);
   const [body, signature, ...rest] = (state ?? "").split(".");
   if (!body || !signature || rest.length) return { ok: false, reason: "malformed" };
   const good = Buffer.from(sign(body, key));

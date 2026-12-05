@@ -11,14 +11,24 @@ import {
 import { cn } from "cn";
 
 /** "Export" with a choice of CSV or Excel — the same table either way. */
-export function ExportMenu({ href, className }: { href: string; className?: string }) {
+export function ExportMenu({
+  href,
+  className,
+  label = "Export",
+  size,
+}: {
+  href: string;
+  className?: string;
+  label?: string;
+  size?: "sm";
+}) {
   const excelHref = `${href}${href.includes("?") ? "&" : "?"}format=xlsx`;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" className={cn("font-semibold", className)}>
+        <Button variant="outline" size={size} className={cn("font-semibold", className)}>
           <Download />
-          Export
+          {label}
           <ChevronDown className="size-3.5 opacity-70" />
         </Button>
       </DropdownMenuTrigger>

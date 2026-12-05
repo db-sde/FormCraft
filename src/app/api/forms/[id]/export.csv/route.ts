@@ -38,6 +38,10 @@ export async function GET(
     a: search.get("a"),
     search: search.get("search"),
     source: search.get("source"),
+    status: search.get("status"),
+    assignee: search.get("assignee"),
+    // "Export selected" on the responses table.
+    ids: search.get("ids"),
   });
   const { supabase, workspace } = await getCurrentWorkspace();
   if (!(await hasPermission(supabase, workspace.id, "export_responses"))) {
@@ -76,12 +80,21 @@ export async function GET(
   try {
     const { columns, rows } = await buildResponsesTable(supabase, formId, view, filters);
     const base = form.title.replace(/[^a-z0-9-]+/gi, "-").toLowerCase() || "form";
-    const filename = `${base}-${view === "completed" ? "responses" : "incomplete"}.${excel ? "xlsx" : "csv"}`;
+    const kind = filters.ids
+      ? "selected"
+      : view === "completed"
+        ? "responses"
+        : "incomplete";
+    const filename = `${base}-${kind}.${excel ? "xlsx" : "csv"}`;
 
     trackEvent({
       formId,
       eventType: "export_completed",
-      metadata: { kind: view, format: excel ? "xlsx" : "csv" },
+      metadata: {
+        kind: view,
+        format: excel ? "xlsx" : "csv",
+        selected: filters.ids?.length ?? null,
+      },
     });
     void recordAudit({
       workspaceId: workspace.id,

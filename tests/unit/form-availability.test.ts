@@ -29,6 +29,21 @@ describe("form availability (F-46 close date, F-47 response cap)", () => {
       open: false,
       reason: "closed",
       message: DEFAULT_CLOSED_MESSAGE,
+      title: null,
+      button: null,
+    });
+  });
+
+  it("carries the creator's closed-screen title and button", () => {
+    const settings = {
+      ...open,
+      closesAt: "2026-10-28T12:00:00Z",
+      closedTitle: "  Registration has closed ",
+      closedButton: { label: "Visit our site", url: "https://example.com" },
+    };
+    expect(availabilityOf(settings, 0, now)).toMatchObject({
+      title: "Registration has closed",
+      button: { label: "Visit our site", url: "https://example.com" },
     });
   });
 

@@ -106,7 +106,7 @@ export async function notifyFormOwnerOfCompletedResponse(
               formTitle: form.title,
               submittedAt: new Date().toISOString(),
               dashboardUrl: `${appUrl}/forms/${formId}/responses/${responseId}`,
-              settingsUrl: `${appUrl}/forms/${formId}/integrations`,
+              settingsUrl: `${appUrl}/forms/${formId}/integrations?section=email`,
               recipient: ownerEmail,
             }),
             fromName,

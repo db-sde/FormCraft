@@ -9,6 +9,10 @@ import { NotificationRuleInput } from "@/domains/notifications/rules";
 import { isValidTimeZone } from "@/domains/logic/datetime";
 import type { Json } from "@/lib/supabase/database.types";
 import { planBlocks } from "@/domains/billing/entitlements";
+import { cleanAddress, defaultSender } from "@/domains/notifications/mailer";
+import { getOwnerEmailHealth } from "@/domains/notifications/health";
+import { getNotificationsEnabled } from "@/domains/notifications/queries";
+import { resendNotificationsAction } from "../responses/actions";
 
 type Result = { ok: true; id?: string } | { ok: false; message: string };
 
@@ -142,4 +146,56 @@ export async function saveDigestAction(
   }
   revalidatePath(`/forms/${formId}/integrations`);
   return { ok: true };
+}
+
+/**
+ * "Send test email" (other screens §3): one email to the signed-in
+ * editor, through the same sender as real notifications, to show email
+ * works. Never includes response data.
+ */
+export async function sendTestEmailAction(formId: string): Promise<Result> {
+  const ctx = await editable(formId);
+  if (!ctx) return { ok: false, message: "You can't change this form." };
+  const send = defaultSender();
+  if (!send) {
+    return { ok: false, message: "Email isn't set up yet, so there's nothing to test." };
+  }
+  const {
+    data: { user },
+  } = await ctx.supabase.auth.getUser();
+  const to = cleanAddress(user?.email);
+  if (!to) return { ok: false, message: "Your account has no email address." };
+  const result = await send({
+    to: [to],
+    subject: "FormCraft test email",
+    text: "This is a test from FormCraft. New-response emails for your form can reach this address.",
+    html: "<p>This is a test from FormCraft. New-response emails for your form can reach this address.</p>",
+  });
+  return result.ok
+    ? { ok: true }
+    : { ok: false, message: "The email service refused it. Try again in a minute." };
+}
+
+/** "Resend skipped": the owner's notifications that didn't go since the
+ * last one that did (other screens §3). */
+export async function resendSkippedNotificationsAction(
+  formId: string,
+): Promise<{ ok: boolean; sent: number; failed: number; message?: string }> {
+  const ctx = await editable(formId);
+  if (!ctx)
+    return { ok: false, sent: 0, failed: 0, message: "You can't change this form." };
+  const health = await getOwnerEmailHealth(ctx.supabase, formId, {
+    configured: Boolean(process.env.RESEND_API_KEY),
+    enabled: await getNotificationsEnabled(ctx.supabase, formId),
+  });
+  if (health.state === "off" || health.state === "not_set_up") {
+    return { ok: false, sent: 0, failed: 0, message: "Set up email first." };
+  }
+  if (health.skipped.length === 0) return { ok: true, sent: 0, failed: 0 };
+  const result = await resendNotificationsAction(
+    formId,
+    health.skipped.map((s) => s.responseId),
+  );
+  revalidatePath(`/forms/${formId}/integrations`);
+  return result;
 }

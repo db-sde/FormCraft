@@ -90,11 +90,15 @@ export async function getFunnelSummaryForForm(
     .eq("form_id", formId)
     .eq("event_type", "form_viewed")
     .eq("is_preview", false);
+  // A start is a view where the first answer was saved (other screens
+  // §1): someone who opened the form and answered nothing has a response
+  // row (in_progress) but hasn't started.
   const startsQuery = supabase
     .from("responses")
     .select("id", { count: "exact", head: true })
     .eq("form_id", formId)
-    .eq("is_preview", false);
+    .eq("is_preview", false)
+    .neq("status", "in_progress");
   const completionsQuery = supabase
     .from("responses")
     .select("id", { count: "exact", head: true })
@@ -102,7 +106,7 @@ export async function getFunnelSummaryForForm(
     .eq("is_preview", false)
     .eq("status", "completed");
 
-  const [rawViews, starts, completions] = await Promise.all(
+  const [rawViews, answeredStarts, completions] = await Promise.all(
     [
       sinceIso ? viewsQuery.gte("created_at", sinceIso) : viewsQuery,
       sinceIso ? startsQuery.gte("started_at", sinceIso) : startsQuery,
@@ -123,11 +127,30 @@ export async function getFunnelSummaryForForm(
   if (rolled.error) throw rolled.error;
   const views = rawViews + Number(rolled.data ?? 0);
 
+  // Every start comes from a view, so Starts never shows above Views.
+  // Older data breaks that (views before tracking, responses added by the
+  // API or by tests), so the figure is capped and the gap logged.
+  const shownStarts = Math.min(answeredStarts, views);
+  if (answeredStarts > views) {
+    console.warn(
+      JSON.stringify({
+        level: "warn",
+        operation: "analytics.funnel",
+        outcome: "starts_capped",
+        formId,
+        views,
+        starts: answeredStarts,
+      }),
+    );
+  }
+  // Completions can't exceed what's shown as started either.
+  const shownCompletions = Math.min(completions, Math.max(shownStarts, 0));
   return {
     views,
-    starts,
+    starts: shownStarts,
     completions,
-    completionRate: starts === 0 ? null : (completions / starts) * 100,
+    completionRate:
+      shownStarts === 0 ? null : Math.min(100, (shownCompletions / shownStarts) * 100),
   };
 }
 

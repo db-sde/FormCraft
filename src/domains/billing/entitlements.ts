@@ -294,6 +294,12 @@ export const MINIMUM_PLAN_HINT: Record<Feature, string> = {
   scim: "Available on the Business plan.",
 };
 
+/** "Starter", "Pro" or "Business": the plan a feature starts on, for a
+ * plan badge (other screens §7). Null when every plan has it. */
+export function minimumPlan(feature: Feature): string | null {
+  return /on (?:the )?(\w+)/.exec(MINIMUM_PLAN_HINT[feature])?.[1] ?? null;
+}
+
 export function featureName(feature: Feature): string {
   return FEATURE_NAMES[feature];
 }

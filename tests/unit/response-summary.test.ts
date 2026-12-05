@@ -118,12 +118,16 @@ describe("summarizeAnswers", () => {
     if (stars.kind !== "rating") throw new Error("expected a rating summary");
     expect(stars.answered).toBe(2);
     expect(stars.average).toBe(4.5);
+    expect(stars.median).toBe(4.5);
+    // Everyone gave one of the top two values (4 or 5 of 5).
+    expect(stars.topShare).toBe(100);
+    expect(stars.counts.map((c) => c.count)).toEqual([0, 0, 0, 1, 1]);
   });
 
   it("quotes the newest text answers first", () => {
     const notes = byId.notes;
     if (notes.kind !== "text") throw new Error("expected a text summary");
-    expect(notes.quotes).toEqual(["Newest", "Second", "Third"]);
+    expect(notes.latest.map((a) => a.text)).toEqual(["Newest", "Second", "Third"]);
     expect(notes.answered).toBe(4);
   });
 

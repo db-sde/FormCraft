@@ -6,8 +6,10 @@ import { buildLeadsCsv, countLeads, listLeads } from "@/domains/leads";
 import {
   completeResponse,
   deleteResponse,
+  deleteResponses,
   getAdjacentResponseIds,
   listResponses,
+  matchingResponseIds,
   purgeDeletedForms,
   purgeExpiredUnfinishedResponses,
   saveResponseAnswers,
@@ -177,6 +179,43 @@ describe("deleting a response", () => {
     const { data } = await admin.from("responses").select("id").eq("id", responseId);
     expect(data).toHaveLength(1);
     expect(await objectExists(path)).toBe(true);
+  });
+
+  it("deletes several at once, files too, and only what the caller may (other screens §1)", async () => {
+    const formId = await makeForm(owner, "del-bulk");
+    const ids: string[] = [];
+    for (let i = 0; i < 3; i++) ids.push((await startResponse(admin, formId)).responseId);
+    const path = `${ids[0]}/q_file/bulk.txt`;
+    await putObject(path);
+    await addUpload(ids[0], path);
+    const foreign = (await startResponse(admin, await makeForm(other, "del-bulk-x")))
+      .responseId;
+
+    // Unfinished ones, so the table's "incomplete" view lists them.
+    const { error } = await admin
+      .from("responses")
+      .update({ status: "partial" })
+      .in("id", ids);
+    expect(error).toBeNull();
+    // "All matching" reads the rows through the filters and the caller's
+    // own access: the other workspace's id isn't among them.
+    expect(
+      (
+        await matchingResponseIds(owner.client, formId, "incomplete", {
+          ids: [ids[0], ids[1], foreign],
+        })
+      ).sort(),
+    ).toEqual([ids[0], ids[1]].sort());
+    expect(await deleteResponses(owner.client, [ids[0], ids[1], foreign], admin)).toEqual(
+      expect.arrayContaining([ids[0], ids[1]]),
+    );
+
+    const { data } = await admin
+      .from("responses")
+      .select("id")
+      .in("id", [...ids, foreign]);
+    expect(data?.map((r) => r.id).sort()).toEqual([ids[2], foreign].sort());
+    expect(await objectExists(path)).toBe(false);
   });
 });
 

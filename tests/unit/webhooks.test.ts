@@ -9,6 +9,9 @@ import {
   nextBackoffDelayMs,
   isExhausted,
   MAX_DELIVERY_ATTEMPTS,
+  MAX_WEBHOOK_ATTEMPTS,
+  nextWebhookRetryMs,
+  isRetryableStatus,
 } from "@/domains/webhooks/backoff";
 import { buildWebhookPayload, serializeWebhookPayload } from "@/domains/webhooks/payload";
 import {
@@ -76,6 +79,25 @@ describe("backoff schedule", () => {
 
   it("is not exhausted before the max", () => {
     expect(isExhausted(1)).toBe(false);
+  });
+});
+
+describe("webhook retry rules (other screens §4)", () => {
+  it("retries after 1, 5 and 30 minutes, then stops", () => {
+    expect([1, 2, 3].map((n) => nextWebhookRetryMs(n, true))).toEqual([
+      60_000, 300_000, 1_800_000,
+    ]);
+    expect(nextWebhookRetryMs(MAX_WEBHOOK_ATTEMPTS, true)).toBeNull();
+  });
+
+  it("retries timeouts, 5xx and 429 but not other answers", () => {
+    expect(isRetryableStatus(null)).toBe(true);
+    expect(isRetryableStatus(503)).toBe(true);
+    expect(isRetryableStatus(429)).toBe(true);
+    expect(isRetryableStatus(404)).toBe(false);
+    expect(isRetryableStatus(400)).toBe(false);
+    expect(isRetryableStatus(301)).toBe(false);
+    expect(nextWebhookRetryMs(1, false)).toBeNull();
   });
 });
 

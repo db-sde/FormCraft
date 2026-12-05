@@ -6,6 +6,7 @@ import type { WebhookEvent } from "@/domains/webhooks";
 import { setWebhookEventsAction } from "@/app/(form)/forms/[id]/(sections)/integrations/actions";
 import { Button, ButtonSpinner } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PlanBadge } from "@/components/shared/plan-badge";
 
 const EVENTS: { event: WebhookEvent; label: string; hint: string }[] = [
   {
@@ -39,6 +40,7 @@ export function WebhookEventsEditor({
   abandonAfterMinutes,
   keepsUnfinished,
   unfinishedOnPlan = true,
+  unfinishedPlan = "Starter",
   onSaved,
 }: {
   formId: string;
@@ -48,6 +50,8 @@ export function WebhookEventsEditor({
   keepsUnfinished: boolean;
   /** Unfinished-response events need Starter and up (QA FC15-69). */
   unfinishedOnPlan?: boolean;
+  /** The plan that includes them, for the badge. */
+  unfinishedPlan?: string;
   onSaved: (events: WebhookEvent[], abandonAfterMinutes: number) => void;
 }) {
   const [chosen, setChosen] = useState<Set<WebhookEvent>>(new Set(events));
@@ -60,7 +64,9 @@ export function WebhookEventsEditor({
   const unfinishedChosen = [...chosen].some((e) => e !== "response.completed");
 
   function save() {
-    const list = EVENTS.map((e) => e.event).filter((e) => chosen.has(e));
+    const list = EVENTS.map((e) => e.event).filter(
+      (e) => chosen.has(e) && (unfinishedOnPlan || e === "response.completed"),
+    );
     const n = Number(minutes);
     start(async () => {
       const result = await setWebhookEventsAction(formId, endpointId, {
@@ -79,37 +85,35 @@ export function WebhookEventsEditor({
       <legend className="text-muted-foreground float-left pb-1 text-[11px] font-bold tracking-[0.08em] uppercase">
         Events
       </legend>
-      {!unfinishedOnPlan && (
-        <p className="text-muted-foreground text-[12.5px]">
-          Events about unfinished responses are available on Starter and up.
-        </p>
-      )}
-      {EVENTS.map(({ event, label, hint }) => (
-        <label
-          key={event}
-          className={`flex items-start gap-2.5 text-[13.5px] ${
-            !unfinishedOnPlan && event !== "response.completed" ? "opacity-60" : ""
-          }`}
-        >
-          <input
-            type="checkbox"
-            className="mt-0.5 size-4"
-            disabled={!unfinishedOnPlan && event !== "response.completed"}
-            checked={chosen.has(event)}
-            onChange={(e) => {
-              const next = new Set(chosen);
-              if (e.target.checked) next.add(event);
-              else next.delete(event);
-              setChosen(next);
-            }}
-          />
-          <span>
-            <b className="font-semibold">{label}</b>{" "}
-            <span className="text-muted-foreground font-mono text-[12px]">{event}</span>
-            <span className="text-muted-foreground block text-[12.5px]">{hint}</span>
-          </span>
-        </label>
-      ))}
+      {EVENTS.map(({ event, label, hint }) => {
+        // Not on the plan: shown unticked (ticked and disabled reads as
+        // "on"), with the plan that has it.
+        const locked = !unfinishedOnPlan && event !== "response.completed";
+        return (
+          <label key={event} className="flex items-start gap-2.5 text-[13.5px]">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4"
+              disabled={locked}
+              checked={!locked && chosen.has(event)}
+              onChange={(e) => {
+                const next = new Set(chosen);
+                if (e.target.checked) next.add(event);
+                else next.delete(event);
+                setChosen(next);
+              }}
+            />
+            <span className={locked ? "text-muted-foreground" : undefined}>
+              <b className="font-semibold">{label}</b>{" "}
+              <span className="text-muted-foreground font-mono text-[12px]">{event}</span>
+              {locked && (
+                <PlanBadge plan={unfinishedPlan} className="ml-1.5 align-middle" />
+              )}
+              <span className="text-muted-foreground block text-[12.5px]">{hint}</span>
+            </span>
+          </label>
+        );
+      })}
       {chosen.has("response.abandoned") && (
         <label className="flex items-center gap-2 pl-6 text-[13px]">
           Idle for

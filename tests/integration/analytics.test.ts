@@ -121,7 +121,7 @@ describe("analytics events (integration)", () => {
     await recordAnalyticsEvent(supabase, { formId, eventType: "form_viewed" });
     await recordAnalyticsEvent(supabase, { formId, eventType: "form_viewed" });
 
-    // Three people start; one finishes.
+    // Three people open it; one answers and finishes.
     const finished = await startResponse(supabase, formId);
     await startResponse(supabase, formId);
     await startResponse(supabase, formId);
@@ -137,12 +137,14 @@ describe("analytics events (integration)", () => {
     const events = await listAnalyticsEventsForForm(supabase, formId);
     expect(events.length).toBe(2);
 
+    // A start is a saved first answer (other screens §1): the two who
+    // opened it and answered nothing haven't started.
     const funnel = await getFunnelSummaryForForm(supabase, formId);
     expect(funnel).toEqual({
       views: 2,
-      starts: 3,
+      starts: 1,
       completions: 1,
-      completionRate: (1 / 3) * 100,
+      completionRate: 100,
     });
 
     // The pure helper agrees on the event-derived part.
@@ -170,9 +172,13 @@ describe("analytics events (integration)", () => {
 
   it("limits the funnel to the selected period, by when responses started", async () => {
     const old = await startResponse(supabase, formId);
+    // Answered something (partial), 40 days ago.
     await supabase
       .from("responses")
-      .update({ started_at: new Date(Date.now() - 40 * 86_400_000).toISOString() })
+      .update({
+        status: "partial",
+        started_at: new Date(Date.now() - 40 * 86_400_000).toISOString(),
+      })
       .eq("id", old.responseId);
 
     const all = await getFunnelSummaryForForm(supabase, formId);

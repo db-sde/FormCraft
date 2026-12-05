@@ -17,6 +17,11 @@ import { DomainSettings } from "@/components/dashboard/domain-settings";
 import { ApiKeySettings } from "@/components/dashboard/api-key-settings";
 import { ApiUsage, type ApiUsageSummary } from "@/components/dashboard/api-usage";
 import { ConnectionSettings } from "@/components/dashboard/connection-settings";
+import {
+  paymentProviderUsage,
+  stripeAccountSummary,
+  stripeConnectConfig,
+} from "@/domains/payments/stripe-connect";
 import { RetentionSettings } from "@/components/dashboard/retention-settings";
 import { AuditLog } from "@/components/dashboard/audit-log";
 import { listAuditLog } from "@/domains/audit";
@@ -78,6 +83,7 @@ export default async function SettingsPage({
     checkout?: string;
     session_id?: string;
     plan?: string;
+    stripe_connect?: string;
   }>;
 }) {
   const {
@@ -88,6 +94,7 @@ export default async function SettingsPage({
     checkout: checkoutReturn,
     session_id: checkoutSession,
     plan: wantedPlan,
+    stripe_connect: stripeConnectResult,
   } = await searchParams;
   const tab: Tab = TABS.some(([key]) => key === rawTab) ? (rawTab as Tab) : "account";
   const { supabase, user, workspace } = await getCurrentWorkspace();
@@ -124,6 +131,8 @@ export default async function SettingsPage({
       ? await Promise.all([
           supabase.rpc("integration_status", { p_workspace_id: workspace.id }),
           getWorkspacePlan(supabase, workspace.id),
+          paymentProviderUsage(supabase, workspace.id),
+          stripeAccountSummary(createAdminClient(), workspace.id),
         ])
       : null;
 
@@ -396,6 +405,10 @@ export default async function SettingsPage({
           payments={connectionData[1].entitlements.payments}
           crm={connectionData[1].entitlements.business_apps}
           isAdmin={canAdmin(workspace.role)}
+          stripeAccount={connectionData[3]}
+          usage={connectionData[2]}
+          stripeConnect={stripeConnectConfig() !== null}
+          connectResult={stripeConnectResult ?? null}
           stripeWebhookUrl={`${process.env.NEXT_PUBLIC_APP_URL ?? ""}/api/payments/stripe/${workspace.id}`}
           razorpayWebhookUrl={`${process.env.NEXT_PUBLIC_APP_URL ?? ""}/api/payments/razorpay/${workspace.id}`}
         />

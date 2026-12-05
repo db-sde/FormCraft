@@ -24,7 +24,8 @@ import { DeleteResponseButton } from "@/components/responses/delete-response-but
 import { SearchBox } from "@/components/shared/search-box";
 import { ExportMenu } from "@/components/shared/export-menu";
 import { canEdit } from "@/domains/workspaces";
-import { planBlocks } from "@/domains/billing/entitlements";
+import { minimumPlan, planBlocks } from "@/domains/billing/entitlements";
+import { LockedPreview } from "@/components/shared/locked-preview";
 
 export const metadata: Metadata = { title: "Leads" };
 
@@ -38,11 +39,27 @@ export default async function LeadsPage({
   // The leads list is a Pro-and-up report (pricing doc).
   const blocked = await planBlocks(supabase, workspace.id, "advanced_reports");
   if (blocked) {
+    // Not a dead end (other screens §7): the page as it would look, with
+    // sample people, and what the plan adds.
+    const plan = minimumPlan("advanced_reports") ?? "Pro";
     return (
-      <main className="mx-auto flex max-w-3xl flex-col gap-3 px-4 py-10">
-        <h1 className="font-heading text-2xl font-bold">Leads</h1>
-        <p className="text-muted-foreground">{blocked}</p>
-      </main>
+      <>
+        <PageHeader
+          title="Leads"
+          description="Everyone who left their contact details in one of your forms — including people who didn't finish."
+        />
+        <LockedPreview
+          plan={plan}
+          title="Every contact from every form, in one list"
+          description="A Contact info step saves the name, email and phone the moment someone gets past it, even if they never submit. Your current plan doesn't include it."
+          bullets={[
+            "People who didn't finish, with how far they got",
+            "Search and filter by form",
+            "Export to CSV for your CRM or mailing list",
+          ]}
+          sample={<SampleLeads />}
+        />
+      </>
     );
   }
   const editable = canEdit(workspace.role);
@@ -208,5 +225,50 @@ export default async function LeadsPage({
         </>
       )}
     </>
+  );
+}
+
+/** Made-up people for the locked preview: never real data. */
+const SAMPLE_LEADS = [
+  ["Priya Raman", "priya@example.com", "Workshop sign-up", "Completed", "2 min ago"],
+  ["Tom Okafor", "tom@example.com", "Product feedback", "Stopped at Q4", "1 hour ago"],
+  ["Lena Fischer", "lena@example.com", "Workshop sign-up", "Completed", "Yesterday"],
+  ["Arjun Mehta", "+91 98200 00000", "Demo request", "Stopped at Q2", "2 days ago"],
+] as const;
+
+function SampleLeads() {
+  return (
+    <div className="border-border bg-card overflow-hidden rounded-md border-[1.5px] text-[13px]">
+      <div className="text-muted-foreground border-border grid grid-cols-[1.1fr_1.3fr_1fr_0.9fr] gap-3 border-b px-3 py-2 text-[11.5px] font-semibold">
+        <span>Name</span>
+        <span>Contact</span>
+        <span>Form</span>
+        <span>Status</span>
+      </div>
+      {SAMPLE_LEADS.map(([name, contact, form, status, when]) => (
+        <div
+          key={name}
+          className="border-border grid grid-cols-[1.1fr_1.3fr_1fr_0.9fr] gap-3 border-b px-3 py-2.5 last:border-b-0"
+        >
+          <span className="truncate font-semibold">
+            {name}
+            <span className="text-muted-foreground block text-[11.5px] font-normal">
+              {when}
+            </span>
+          </span>
+          <span className="truncate">{contact}</span>
+          <span className="text-muted-foreground truncate">{form}</span>
+          <span
+            className={
+              status === "Completed"
+                ? "text-[var(--chip-live-fg)]"
+                : "text-[var(--chip-pending-fg)]"
+            }
+          >
+            {status}
+          </span>
+        </div>
+      ))}
+    </div>
   );
 }

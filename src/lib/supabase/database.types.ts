@@ -1677,7 +1677,10 @@ export type Database = {
           archived_at: string | null;
           archived_by: string | null;
           captcha_required: boolean;
+          closed_button_label: string | null;
+          closed_button_url: string | null;
           closed_message: string | null;
+          closed_title: string | null;
           closes_at: string | null;
           confidential: Json | null;
           created_at: string;
@@ -1715,7 +1718,10 @@ export type Database = {
           archived_at?: string | null;
           archived_by?: string | null;
           captcha_required?: boolean;
+          closed_button_label?: string | null;
+          closed_button_url?: string | null;
           closed_message?: string | null;
+          closed_title?: string | null;
           closes_at?: string | null;
           confidential?: Json | null;
           created_at?: string;
@@ -1752,7 +1758,10 @@ export type Database = {
           archived_at?: string | null;
           archived_by?: string | null;
           captcha_required?: boolean;
+          closed_button_label?: string | null;
+          closed_button_url?: string | null;
           closed_message?: string | null;
+          closed_title?: string | null;
           closes_at?: string | null;
           confidential?: Json | null;
           created_at?: string;
@@ -3196,14 +3205,17 @@ export type Database = {
           attempt_count: number;
           created_at: string;
           dedupe_key: string;
+          duration_ms: number | null;
           endpoint_id: string;
           event_id: string;
           event_type: string;
           id: string;
+          is_test: boolean;
           last_error: string | null;
           last_status_code: number | null;
           next_attempt_at: string;
           payload: Json;
+          redelivery_of: string | null;
           response_id: string | null;
           status: Database["public"]["Enums"]["webhook_delivery_status"];
           updated_at: string;
@@ -3213,14 +3225,17 @@ export type Database = {
           attempt_count?: number;
           created_at?: string;
           dedupe_key?: string;
+          duration_ms?: number | null;
           endpoint_id: string;
           event_id?: string;
           event_type: string;
           id?: string;
+          is_test?: boolean;
           last_error?: string | null;
           last_status_code?: number | null;
           next_attempt_at?: string;
           payload: Json;
+          redelivery_of?: string | null;
           response_id?: string | null;
           status?: Database["public"]["Enums"]["webhook_delivery_status"];
           updated_at?: string;
@@ -3229,14 +3244,17 @@ export type Database = {
           attempt_count?: number;
           created_at?: string;
           dedupe_key?: string;
+          duration_ms?: number | null;
           endpoint_id?: string;
           event_id?: string;
           event_type?: string;
           id?: string;
+          is_test?: boolean;
           last_error?: string | null;
           last_status_code?: number | null;
           next_attempt_at?: string;
           payload?: Json;
+          redelivery_of?: string | null;
           response_id?: string | null;
           status?: Database["public"]["Enums"]["webhook_delivery_status"];
           updated_at?: string;
@@ -3247,6 +3265,13 @@ export type Database = {
             columns: ["endpoint_id"];
             isOneToOne: false;
             referencedRelation: "webhook_endpoints";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "webhook_deliveries_redelivery_of_fkey";
+            columns: ["redelivery_of"];
+            isOneToOne: false;
+            referencedRelation: "webhook_deliveries";
             referencedColumns: ["id"];
           },
           {
@@ -3262,11 +3287,14 @@ export type Database = {
         Row: {
           api_key_id: string | null;
           config: Json;
+          consecutive_failures: number;
           created_at: string;
+          custom_headers: Json;
           enabled: boolean;
           form_id: string;
           id: string;
           kind: string;
+          paused_at: string | null;
           signing_secret: string;
           updated_at: string;
           url: string;
@@ -3275,11 +3303,14 @@ export type Database = {
         Insert: {
           api_key_id?: string | null;
           config?: Json;
+          consecutive_failures?: number;
           created_at?: string;
+          custom_headers?: Json;
           enabled?: boolean;
           form_id: string;
           id?: string;
           kind?: string;
+          paused_at?: string | null;
           signing_secret: string;
           updated_at?: string;
           url: string;
@@ -3287,11 +3318,14 @@ export type Database = {
         Update: {
           api_key_id?: string | null;
           config?: Json;
+          consecutive_failures?: number;
           created_at?: string;
+          custom_headers?: Json;
           enabled?: boolean;
           form_id?: string;
           id?: string;
           kind?: string;
+          paused_at?: string | null;
           signing_secret?: string;
           updated_at?: string;
           url?: string;
@@ -3882,14 +3916,17 @@ export type Database = {
           attempt_count: number;
           created_at: string;
           dedupe_key: string;
+          duration_ms: number | null;
           endpoint_id: string;
           event_id: string;
           event_type: string;
           id: string;
+          is_test: boolean;
           last_error: string | null;
           last_status_code: number | null;
           next_attempt_at: string;
           payload: Json;
+          redelivery_of: string | null;
           response_id: string | null;
           status: Database["public"]["Enums"]["webhook_delivery_status"];
           updated_at: string;
@@ -3927,14 +3964,17 @@ export type Database = {
           attempt_count: number;
           created_at: string;
           dedupe_key: string;
+          duration_ms: number | null;
           endpoint_id: string;
           event_id: string;
           event_type: string;
           id: string;
+          is_test: boolean;
           last_error: string | null;
           last_status_code: number | null;
           next_attempt_at: string;
           payload: Json;
+          redelivery_of: string | null;
           response_id: string | null;
           status: Database["public"]["Enums"]["webhook_delivery_status"];
           updated_at: string;
@@ -4264,6 +4304,10 @@ export type Database = {
       record_payment_paid: {
         Args: { p_provider_payment_id: string; p_provider_ref: string };
         Returns: string;
+      };
+      record_webhook_attempt: {
+        Args: { p_endpoint_id: string; p_ok: boolean };
+        Returns: boolean;
       };
       request_plan_upgrade: {
         Args: { p_note: string; p_plan_id: string; p_workspace_id: string };

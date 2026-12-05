@@ -247,8 +247,17 @@ added; Integrations → ↻ makes a new one, and the old one stops working):
 Receivers should recompute the HMAC over the timestamp, a dot and the
 exact body bytes, compare in constant time, and reject a timestamp more
 than five minutes away from their clock (replays). Reference:
-`verifySignature` in `src/domains/webhooks/signing.ts`. Retries with bounded exponential backoff; duplicate
-deliveries are possible by design — consumers must dedupe on
+`verifySignature` in `src/domains/webhooks/signing.ts`. Each request
+also carries `X-FormCraft-Delivery: <delivery id>`, plus any custom
+headers the creator added (up to 10; they can't override ours).
+
+Retries (webhooks only): a timeout, a network error, a 5xx or a 429 is
+tried again after 1 minute, 5 minutes and 30 minutes (4 attempts in
+all); any other 4xx, a blocked address or a redirect is not retried.
+After 20 failed attempts in a row the endpoint is paused and the owner
+is emailed; turning it back on clears the count. Deliveries (including
+tests, marked) are kept 15 days and can be redelivered from the log.
+Duplicate deliveries are possible by design — consumers must dedupe on
 `eventId`. This is documented for creators in-product, not just here.
 
 ## Integrations (inbound, OAuth)
@@ -262,6 +271,19 @@ account to your form.
 invalid_state` otherwise), exchanges the code, stores tokens, never
 returns them to the client. Disconnecting is a server action in the
 form's Integrations tab.
+
+`GET /api/integrations/stripe/authorize` — "Connect with Stripe"
+(Stripe Connect, Standard accounts). Owner or admin, on a plan with
+payments, and only when `STRIPE_CONNECT_CLIENT_ID` is set. Sets an
+`httpOnly` nonce cookie and sends a signed `state` (its own signing
+key) bound to the user, the workspace and that cookie.
+`GET /api/integrations/stripe/callback` — verifies all of that again,
+exchanges the code with the platform key, creates the webhook endpoint
+on the connected account (`/api/payments/stripe/:workspaceId`,
+`checkout.session.*` and `charge.refunded`) and stores the account's
+key and the endpoint's signing secret encrypted. Always redirects to
+Settings → Connections with `stripe_connect=<result>`. Disconnecting
+deletes that endpoint and revokes FormCraft's access in Stripe.
 
 ## Payments (Stripe, P2.17)
 

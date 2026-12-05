@@ -191,14 +191,20 @@ test.describe("who can respond", () => {
     const { formId } = await createPublishedForm(user, schema);
     await loginViaUI(page, user.email, user.password);
     await page.goto(`/forms/${formId}/settings`);
-    const panel = page.getByTestId("form-access-panel");
 
-    await panel.getByRole("switch", { name: "Limit the number of responses" }).click();
-    await panel.getByLabel("Maximum responses").fill("50");
-    await panel.getByRole("switch", { name: "Close on a date" }).click();
-    await panel.getByLabel("Closes at").fill("2030-01-15T17:30");
-    await panel.getByRole("button", { name: "Save closing settings" }).click();
+    // Open & closing: one save bar for everything (other screens §5).
+    await page.getByRole("switch", { name: "Close after a number of responses" }).click();
+    await page.getByLabel("Maximum responses").fill("50");
+    await page.getByRole("switch", { name: "Close on a date" }).click();
+    await page.getByLabel("Closes at").fill("2030-01-15T17:30");
+    const bar = page.getByRole("region", { name: "Unsaved changes" });
+    await expect(bar).toContainText("2 unsaved changes");
+    await bar.getByRole("button", { name: "Save changes" }).click();
     await expect(page.getByText("Saved.").first()).toBeVisible();
+    await expect(bar).toHaveCount(0);
+
+    await page.goto(`/forms/${formId}/settings?section=password`);
+    const panel = page.getByTestId("form-access-panel");
 
     await panel.getByLabel("Password", { exact: true }).fill("letmein");
     await panel.getByRole("button", { name: "Set password" }).click();

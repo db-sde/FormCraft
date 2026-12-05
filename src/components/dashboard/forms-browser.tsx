@@ -109,6 +109,20 @@ function meta(form: FormListItem) {
   );
 }
 
+/** Coral dot and words: this form's notification emails stopped going. */
+function EmailWarning({ form }: { form: FormListItem }) {
+  if (!form.emailWarning) return null;
+  return (
+    <Link
+      href={`/forms/${form.id}/integrations?section=email`}
+      className="fc-focus text-foreground relative z-10 inline-flex items-center gap-1.5 rounded-xs text-xs font-semibold hover:underline"
+    >
+      <span aria-hidden className="bg-destructive size-2 shrink-0 rounded-full" />
+      Emails not sending
+    </Link>
+  );
+}
+
 function FormCard({
   form,
   onDuplicating,
@@ -144,6 +158,7 @@ function FormCard({
           <p className="text-muted-foreground mt-1.5 truncate text-[13px]">
             {meta(form)}
           </p>
+          <EmailWarning form={form} />
         </div>
         <FormActionsMenu form={form} onDuplicating={onDuplicating} />
       </div>
@@ -182,9 +197,12 @@ function FormListRow({ form }: { form: FormListItem }) {
       >
         {form.title}
       </Link>
-      <StatusChip tone={status.tone} size="sm">
-        {status.label}
-      </StatusChip>
+      <div className="flex flex-col items-start gap-1">
+        <StatusChip tone={status.tone} size="sm">
+          {status.label}
+        </StatusChip>
+        <EmailWarning form={form} />
+      </div>
       <span>{form.responseCount.toLocaleString()}</span>
       <span className="text-muted-foreground">
         <LocalTime iso={form.updatedAt} variant="relative" />

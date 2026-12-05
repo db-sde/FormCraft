@@ -19,6 +19,7 @@ import { createHash, hkdfSync } from "node:crypto";
 export type SigningPurpose =
   | "connect-state"
   | "connect-pkce"
+  | "stripe-connect-state"
   | "sheets-state"
   | "sheets-pkce"
   | "form-unlock"

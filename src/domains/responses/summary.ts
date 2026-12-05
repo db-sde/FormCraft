@@ -1,3 +1,4 @@
+import { questionNumbers } from "@/domains/forms/question-numbers";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { compileFormSchema, parseFormSchema } from "@/domains/forms/schema";
@@ -30,7 +31,16 @@ type Base = { questionId: string; number: number; label: string; answered: numbe
 
 export type QuestionSummary =
   | (Base & { kind: "choice"; bars: { label: string; count: number; percent: number }[] })
-  | (Base & { kind: "rating"; scale: number; average: number | null })
+  | (Base & {
+      kind: "rating";
+      scale: number;
+      average: number | null;
+      median: number | null;
+      /** How many gave each value, 1 to `scale`. */
+      counts: { value: number; count: number }[];
+      /** Share (0–100) who gave one of the top two values. */
+      topShare: number;
+    })
   | (Base & {
       kind: "scale";
       min: number;
@@ -46,7 +56,13 @@ export type QuestionSummary =
       min: number | null;
       max: number | null;
     })
-  | (Base & { kind: "text"; quotes: string[] })
+  | (Base & {
+      kind: "text";
+      /** The newest answers, with when they were sent. */
+      latest: { text: string; at: string | null }[];
+      /** Email questions: how many different domains answered. */
+      domains?: number;
+    })
   | (Base & {
       kind: "matrix";
       columns: string[];
@@ -165,6 +181,13 @@ const percent = (part: number, whole: number) =>
 const mean = (values: number[]) =>
   values.length === 0 ? null : values.reduce((a, b) => a + b, 0) / values.length;
 
+function median(values: number[]): number | null {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
 /**
  * Per-question summaries for a set of completed responses (Part 5,
  * Summary view). Questions come from the latest schema and are matched
@@ -179,23 +202,24 @@ export function summarizeAnswers(
   completedAt: (string | null)[] = [],
 ): QuestionSummary[] {
   const summaries: QuestionSummary[] = [];
-  let number = 0;
+  const numbers = questionNumbers(schema.questions);
 
   for (const question of schema.questions) {
-    if (question.type === "welcome_screen" || question.type === "page_break") continue;
-    number += 1;
-    if (question.type === "statement") continue;
+    const number = numbers.get(question.id);
+    if (number === undefined || question.type === "statement") continue;
 
-    const values = answers
-      .map((a) => a.get(question.id))
-      .filter((v) => hasAnswer(question, v));
+    const answered = answers.flatMap((a, i) => {
+      const v = a.get(question.id);
+      return hasAnswer(question, v) ? [{ value: v, at: completedAt[i] ?? null }] : [];
+    });
+    const values = answered.map((a) => a.value);
     const base: Base = {
       questionId: question.id,
       number,
       label: questionColumnLabel(question),
       answered: values.length,
     };
-    const summary = summarizeQuestion(question, values, base);
+    const summary = summarizeQuestion(question, values, base, answered);
     if (summary.kind === "scale" && summary.nps) {
       summary.nps.trend = npsTrend(
         answers.flatMap((a, i) => {
@@ -215,6 +239,11 @@ function summarizeQuestion(
   question: QuestionV1,
   values: unknown[],
   base: Base,
+  /** The same answers with when each was sent, newest first. */
+  timed: { value: unknown; at: string | null }[] = values.map((value) => ({
+    value,
+    at: null,
+  })),
 ): QuestionSummary {
   switch (question.type) {
     case "single_select":
@@ -265,13 +294,24 @@ function summarizeQuestion(
       };
     }
 
-    case "rating":
+    case "rating": {
+      const scale = question.settings.scale;
+      const given = values.filter((v): v is number => typeof v === "number");
+      const counts = Array.from({ length: scale }, (_, i) => ({
+        value: i + 1,
+        count: given.filter((v) => v === i + 1).length,
+      }));
+      const top = given.filter((v) => v >= scale - 1).length;
       return {
         ...base,
         kind: "rating",
-        scale: question.settings.scale,
-        average: mean(values.filter((v): v is number => typeof v === "number")),
+        scale,
+        average: mean(given),
+        median: median(given),
+        counts,
+        topShare: percent(top, given.length),
       };
+    }
 
     case "opinion_scale": {
       const { min, max } = question.settings;
@@ -307,13 +347,26 @@ function summarizeQuestion(
 
     case "short_text":
     case "long_text":
+    case "email":
+    case "phone":
+    case "url": {
+      const texts = timed.filter(
+        (a): a is { value: string; at: string | null } => typeof a.value === "string",
+      );
       return {
         ...base,
         kind: "text",
-        quotes: values
-          .filter((v): v is string => typeof v === "string")
-          .slice(0, QUOTE_COUNT),
+        latest: texts.slice(0, QUOTE_COUNT).map((a) => ({ text: a.value, at: a.at })),
+        domains:
+          question.type === "email"
+            ? new Set(
+                texts
+                  .map((a) => a.value.split("@")[1]?.trim().toLowerCase())
+                  .filter(Boolean),
+              ).size
+            : undefined,
       };
+    }
 
     case "matrix": {
       const { rows, columns } = question.settings;

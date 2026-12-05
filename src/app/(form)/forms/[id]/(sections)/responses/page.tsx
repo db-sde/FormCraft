@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   BarChart3,
   Calendar,
+  Clock,
   Flag,
   Inbox,
   Lightbulb,
@@ -35,7 +36,12 @@ import {
 import { getFunnelSummaryForForm } from "@/domains/analytics";
 import type { Insight } from "@/domains/analytics/insights";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
-import { DeleteResponseButton } from "@/components/responses/delete-response-button";
+import { ResponsesTable, type TableRow } from "@/components/responses/responses-table";
+import { ColumnsMenu, type TableColumn } from "@/components/responses/table-columns";
+import type { ResponseListPage } from "@/domains/responses";
+import { getNotificationsEnabled } from "@/domains/notifications";
+import { questionTypeLabel } from "@/components/builder/question-meta";
+import { LockedCard, LockedPreview } from "@/components/shared/locked-preview";
 import { ActivityChip } from "@/components/responses/activity-chip";
 import { FilterChip, type FilterGroup } from "@/components/responses/filter-chip";
 import { ReviewChip } from "@/components/responses/review-chip";
@@ -51,7 +57,7 @@ import {
   REVIEW_STATUS_LABEL,
   REVIEW_STATUSES,
 } from "@/domains/responses/review";
-import { SummaryView, responseColumnId } from "@/components/responses/summary-view";
+import { SummaryView } from "@/components/responses/summary-view";
 import { AiInsightsPanel } from "@/components/responses/ai-insights-panel";
 import { getFormSummary, insightTotals } from "@/domains/responses/ai-insights";
 import { aiConfigured } from "@/domains/ai/config";
@@ -69,7 +75,7 @@ import { loadFormForPage } from "../../load-form";
 import { ABANDONED_AFTER_MINUTES } from "@/domains/responses/activity";
 import { cn } from "cn";
 import { hasPermission } from "@/domains/workspaces/permissions";
-import { getWorkspacePlan, notOnPlanMessage } from "@/domains/billing/entitlements";
+import { getWorkspacePlan } from "@/domains/billing/entitlements";
 
 const PAGE_SIZE = 25;
 
@@ -499,6 +505,39 @@ export default async function ResponsesPage({
     (sp.view === "incomplete" ? counts.partial : counts.completed);
   const hasAnyResponses = counts.completed + counts.partial > 0;
 
+  // The table (other screens §1): columns, server-rendered cells, and
+  // what its bulk bar and row menu may do.
+  const questionTypes = new Map((latest?.questions ?? []).map((q) => [q.id, q.type]));
+  const table = responses
+    ? buildTable(responses, {
+        completed,
+        workflow,
+        questionTypes,
+        memberName: new Map(members.map((m) => [m.id, m.name])),
+      })
+    : null;
+  const notifyBlocked =
+    responses && completed && !viewOnly
+      ? !process.env.RESEND_API_KEY
+        ? "Email sending isn't set up yet, so there's nothing to resend."
+        : !(await getNotificationsEnabled(supabase, formId))
+          ? "Response emails are off for this form. Turn them on under Integrations."
+          : null
+      : null;
+  const exportHref = `/api/forms/${formId}/export.csv${href({ tab: undefined, page: undefined }).slice(base.length)}`;
+  const filterParams = Object.fromEntries(
+    Object.entries({
+      period: current.period,
+      ending: current.ending,
+      q: current.q,
+      a: current.a,
+      search: current.search,
+      status: current.status,
+      assignee: current.assignee,
+      source: current.source,
+    }).filter((e): e is [string, string] => typeof e[1] === "string"),
+  );
+
   return (
     <div className="flex flex-col gap-5">
       <RefreshOnFocus />
@@ -573,30 +612,7 @@ export default async function ResponsesPage({
               </div>
               <div className="text-muted-foreground mt-1.5 text-sm">
                 {completed ? (
-                  counts.partial > 0 ? (
-                    <>
-                      Everyone who reached an ending. Plus{" "}
-                      {counts.partial.toLocaleString()} unfinished session
-                      {counts.partial === 1 ? "" : "s"}, not shown below.{" "}
-                      {!entitlements.partial_responses ? (
-                        notOnPlanMessage("partial_responses")
-                      ) : (
-                        <Link
-                          href={href({
-                            view: "incomplete",
-                            tab: undefined,
-                            ending: undefined,
-                            page: undefined,
-                          })}
-                          className="text-foreground decoration-primary font-semibold underline decoration-2 underline-offset-2"
-                        >
-                          Show partial responses
-                        </Link>
-                      )}
-                    </>
-                  ) : (
-                    "Everyone who reached an ending."
-                  )
+                  "Everyone who reached an ending. Click a name to open the full response."
                 ) : (
                   <>
                     People who answered something but didn&apos;t submit.{" "}
@@ -610,39 +626,57 @@ export default async function ResponsesPage({
                 )}
               </div>
             </div>
-            {tab === "table" && totalCount > 0 && (
-              <ExportMenu
-                href={`/api/forms/${formId}/export.csv${href({ tab: undefined, page: undefined }).slice(base.length)}`}
-              />
-            )}
           </div>
 
           {completed && (
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            <section
+              aria-label="Form performance"
+              className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
+            >
               <StatCard
                 label="Views"
                 value={funnel.views.toLocaleString()}
-                hint="Times the form was opened"
+                hint="People who opened the form"
+                info={{
+                  label: "What counts as a view",
+                  text: (
+                    <>
+                      <b>View</b>: one visit that loaded the form. Counted once per
+                      visitor session, so a refresh doesn&apos;t add a view.
+                    </>
+                  ),
+                }}
               />
               <StatCard
                 label="Starts"
                 value={funnel.starts.toLocaleString()}
                 hint={
-                  // What a start is made of, so the numbers add up (QA FC15-59).
-                  // (All-time counts, so only without a date filter.)
-                  (period.id === "all"
-                    ? startsBreakdown(funnel.starts, funnel.completions, counts.partial)
-                    : null) ??
-                  (funnel.views > 0
-                    ? // Older data can hold more starts than views (QA FC15-59).
-                      `${Math.min(100, Math.round((funnel.starts / funnel.views) * 100))}% of views`
-                    : "Began answering")
+                  funnel.views > 0
+                    ? `${percentOf(funnel.starts, funnel.views)}% of views answered a question`
+                    : "Answered a question"
                 }
+                bar={funnel.views > 0 ? percentOf(funnel.starts, funnel.views) : 0}
+                info={{
+                  label: "What counts as a start",
+                  text: (
+                    <>
+                      <b>Start</b>: a view where the first answer was saved. A start
+                      always comes from a view, so Starts can never be higher than Views.
+                      {funnel.views > funnel.starts &&
+                        ` ${(funnel.views - funnel.starts).toLocaleString()} ${
+                          funnel.views - funnel.starts === 1
+                            ? "visitor left"
+                            : "visitors left"
+                        } before answering.`}
+                    </>
+                  ),
+                }}
               />
               <StatCard
                 label="Completions"
                 value={funnel.completions.toLocaleString()}
                 hint="Reached an ending"
+                bar={funnel.views > 0 ? percentOf(funnel.completions, funnel.views) : 0}
               />
               <StatCard
                 label="Completion rate"
@@ -651,10 +685,14 @@ export default async function ResponsesPage({
                     ? "—"
                     : `${Math.round(funnel.completionRate)}%`
                 }
-                hint={`${funnel.completions.toLocaleString()} of ${funnel.starts.toLocaleString()} starts`}
+                hint={
+                  funnel.views > 0
+                    ? `of starts · ${percentOf(funnel.completions, funnel.views)}% of views`
+                    : "of starts"
+                }
                 className="shadow-card"
               />
-            </div>
+            </section>
           )}
 
           <div className="flex flex-wrap items-center gap-2.5">
@@ -818,6 +856,15 @@ export default async function ResponsesPage({
                 />
               </>
             )}
+            {tab === "table" && table && totalCount > 0 && (
+              <div className="ml-auto hidden items-center gap-2 md:flex">
+                <ColumnsMenu formId={formId} view={view} columns={table.columns} />
+                <ExportMenu href={exportHref} size="sm" />
+              </div>
+            )}
+            {tab === "table" && totalCount > 0 && (
+              <ExportMenu href={exportHref} size="sm" className="ml-auto md:hidden" />
+            )}
           </div>
 
           {!completed && dropoff && <DropoffCard {...dropoff} />}
@@ -838,9 +885,17 @@ export default async function ResponsesPage({
           )}
 
           {tab === "crosstab" && !crossAllowed && (
-            <p className="text-muted-foreground text-sm">
-              {notOnPlanMessage("advanced_reports")}
-            </p>
+            <LockedPreview
+              plan="Pro"
+              title="Compare two questions side by side"
+              description="See how answers to one question change with another. For example, which reason for visiting gives the lowest ratings."
+              bullets={[
+                "Any two choice, rating or score questions",
+                "Counts or row percentages",
+                "Filter by date and source, export to CSV",
+              ]}
+              sample={<SampleCrossTab />}
+            />
           )}
           {tab === "crosstab" && crossAllowed && (
             <CrossTabView
@@ -866,14 +921,23 @@ export default async function ResponsesPage({
 
           {summary && !entitlements.advanced_analytics && (
             // Said up front, so it isn't taken for missing (QA FC15-64).
-            <p className="text-muted-foreground text-sm">
-              {notOnPlanMessage("advanced_analytics")}
-            </p>
+            <LockedCard
+              plan="Starter"
+              title="Where people drop off"
+              meta={`Starts ${funnel.starts.toLocaleString()} → completions ${funnel.completions.toLocaleString()}`}
+              pitch="See the question people leave at"
+              description="Drop-off by question, devices and sources for this form."
+              sample={<SampleDropoff />}
+            />
           )}
           {summary && (
             <SummaryView
               summary={summary}
               tableHref={href({ tab: undefined, page: undefined })}
+              editHref={viewOnly ? undefined : (id) => `/forms/${formId}?question=${id}`}
+              typeLabels={Object.fromEntries(
+                (latest?.questions ?? []).map((q) => [q.id, questionTypeLabel(q)]),
+              )}
             />
           )}
 
@@ -967,196 +1031,23 @@ export default async function ResponsesPage({
                   })}
                 </ul>
 
-                <div className="border-ink bg-card relative hidden overflow-x-auto rounded-lg border-[1.5px] md:block">
-                  {/* One column per question: wide forms scroll sideways. (No
-                      pinned column: a sticky cell would trap the link that
-                      makes the whole row clickable.) */}
-                  <table className="w-max min-w-full table-fixed border-collapse text-sm">
-                    <thead>
-                      <tr className="bg-background border-ink text-muted-foreground border-b-[1.5px] text-left text-[11.5px] font-bold tracking-[0.08em] uppercase">
-                        <th scope="col" className="w-[170px] px-4 py-2.5 font-bold">
-                          {completed ? "Submitted" : "Last active"}
-                        </th>
-                        {responses.previewColumns.map((col) => (
-                          <th
-                            key={col.questionId}
-                            id={responseColumnId(col.questionId)}
-                            scope="col"
-                            title={col.label}
-                            className="w-[200px] truncate px-4 py-2.5 font-bold target:bg-[var(--qt-text-bg)]"
-                          >
-                            {col.label}
-                          </th>
-                        ))}
-                        {completed ? (
-                          <>
-                            <th scope="col" className="w-[160px] px-4 py-2.5 font-bold">
-                              Ending
-                            </th>
-                            {responses.resultColumns.map((name) => (
-                              <th
-                                key={name}
-                                scope="col"
-                                title={name}
-                                className="w-[120px] truncate px-4 py-2.5 font-bold"
-                              >
-                                {name}
-                              </th>
-                            ))}
-                          </>
-                        ) : (
-                          <>
-                            <th scope="col" className="w-[130px] px-4 py-2.5 font-bold">
-                              Progress
-                            </th>
-                            <th scope="col" className="w-[180px] px-4 py-2.5 font-bold">
-                              Stopped at
-                            </th>
-                            <th scope="col" className="w-[130px] px-4 py-2.5 font-bold">
-                              Status
-                            </th>
-                          </>
-                        )}
-                        <th scope="col" className="w-[130px] px-4 py-2.5 font-bold">
-                          Review
-                        </th>
-                        <th scope="col" className="w-[150px] px-4 py-2.5 font-bold">
-                          Assignee
-                        </th>
-                        <th scope="col" className="w-[60px] px-2">
-                          <span className="sr-only">Actions</span>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {responses.items.map((item) => (
-                        <tr
-                          key={item.id}
-                          className="group border-border hover:bg-accent relative h-[50px] border-b last:border-b-0"
-                        >
-                          <td className="px-4 whitespace-nowrap">
-                            {/* ::after stretches this link over the whole row;
-                                the delete button sits above it (z-10). */}
-                            <Link
-                              href={`${base}/${item.id}`}
-                              className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:shadow-[inset_0_0_0_2px_var(--ring)]"
-                            >
-                              <LocalTime
-                                variant="day"
-                                iso={
-                                  completed
-                                    ? (item.completedAt ?? item.lastActiveAt)
-                                    : item.lastActiveAt
-                                }
-                              />
-                            </Link>
-                          </td>
-                          {responses.previewColumns.map((col) => (
-                            <td
-                              key={col.questionId}
-                              className="px-4"
-                              title={item.preview[col.questionId] || undefined}
-                            >
-                              {/* A width on the content, not just the cell: the
-                                  table sizes to its content, so one long word
-                                  would otherwise widen the column (QA FC4-21). */}
-                              <div
-                                className={cn(
-                                  "max-w-[168px]",
-                                  // An address keeps its lines (QA FC11-02).
-                                  item.preview[col.questionId]?.includes("\n")
-                                    ? "line-clamp-3 leading-snug whitespace-pre-line"
-                                    : "truncate",
-                                )}
-                              >
-                                {item.previewLinks[col.questionId] ? (
-                                  // Above the row's own link (z-10), like the
-                                  // delete button: opens the file itself.
-                                  <a
-                                    href={item.previewLinks[col.questionId]}
-                                    target="_blank"
-                                    rel="noopener"
-                                    className="relative z-10 underline underline-offset-2"
-                                  >
-                                    {item.preview[col.questionId] === "Signed"
-                                      ? "View signature"
-                                      : item.preview[col.questionId]}
-                                  </a>
-                                ) : item.previewTimes[col.questionId] ? (
-                                  <>
-                                    {item.preview[col.questionId]} ·{" "}
-                                    <LocalTime iso={item.previewTimes[col.questionId]} />
-                                  </>
-                                ) : (
-                                  item.preview[col.questionId] || (
-                                    <span className="text-subtle-foreground">—</span>
-                                  )
-                                )}
-                              </div>
-                            </td>
-                          ))}
-                          {completed ? (
-                            <>
-                              <td className="px-4" title={item.endingTitle ?? undefined}>
-                                <div className="max-w-[128px] truncate">
-                                  {item.endingTitle ?? (
-                                    <span className="text-subtle-foreground">—</span>
-                                  )}
-                                </div>
-                              </td>
-                              {responses.resultColumns.map((name) => (
-                                <td key={name} className="px-4 tabular-nums">
-                                  <div className="max-w-[88px] truncate">
-                                    {item.results[name] || (
-                                      <span className="text-subtle-foreground">—</span>
-                                    )}
-                                  </div>
-                                </td>
-                              ))}
-                            </>
-                          ) : (
-                            <>
-                              <td className="px-4">
-                                <ProgressBar {...item.progress} />
-                              </td>
-                              <td className="text-muted-foreground px-4">
-                                <div className="max-w-[148px] truncate">
-                                  {item.lastQuestionLabel ?? "—"}
-                                </div>
-                              </td>
-                              <td className="px-4">
-                                <ActivityChip
-                                  activity={responseActivity({
-                                    status: item.status,
-                                    lastActiveAt: item.lastActiveAt,
-                                  })}
-                                />
-                              </td>
-                            </>
-                          )}
-                          <td className="px-4 whitespace-nowrap">
-                            <ReviewChip status={item.reviewStatus} />
-                          </td>
-                          <td className="text-muted-foreground truncate px-4">
-                            {item.assigneeId
-                              ? (memberName.get(item.assigneeId) ?? "Former teammate")
-                              : "—"}
-                          </td>
-                          <td className="relative z-10 px-2 text-right">
-                            <span className="opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
-                              {!viewOnly && (
-                                <DeleteResponseButton
-                                  formId={formId}
-                                  responseId={item.id}
-                                />
-                              )}
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                {table && (
+                  <div className="hidden md:block">
+                    <ResponsesTable
+                      formId={formId}
+                      view={view}
+                      columns={table.columns}
+                      rows={table.rows}
+                      totalCount={responses.totalCount}
+                      exportHref={exportHref}
+                      filterParams={filterParams}
+                      sortedColumn={completed ? "submitted" : "last_active"}
+                      canDelete={!viewOnly}
+                      notifyBlocked={notifyBlocked}
+                      pdfLockedPlan={entitlements.pdf_documents ? null : "Starter"}
+                    />
+                  </div>
+                )}
                 <Pagination
                   page={responses.page}
                   pageCount={responses.pageCount}
@@ -1168,16 +1059,280 @@ export default async function ResponsesPage({
                 />
               </>
             ))}
+
+          {tab === "table" && completed && counts.partial > 0 && (
+            <div className="border-muted-foreground bg-background flex flex-wrap items-center gap-x-2.5 gap-y-2 rounded-lg border-[1.5px] border-dashed px-3.5 py-2.5 text-[13px]">
+              <Clock className="text-muted-foreground size-4 shrink-0" aria-hidden />
+              <div className="min-w-0 flex-1">
+                <b>
+                  {counts.partial.toLocaleString()} unfinished response
+                  {counts.partial === 1 ? "" : "s"}
+                </b>{" "}
+                <span className="text-muted-foreground">
+                  People who started but didn&apos;t reach an ending.
+                  {!entitlements.partial_responses &&
+                    " The Starter plan shows what they answered before leaving."}
+                </span>
+              </div>
+              <Button asChild variant="outline" size="sm" className="font-semibold">
+                <Link
+                  href={
+                    entitlements.partial_responses
+                      ? href({
+                          view: "incomplete",
+                          tab: undefined,
+                          ending: undefined,
+                          page: undefined,
+                        })
+                      : "/settings?tab=plan"
+                  }
+                >
+                  {entitlements.partial_responses
+                    ? "See what they answered"
+                    : "See plans"}
+                </Link>
+              </Button>
+            </div>
+          )}
         </>
       )}
     </div>
   );
 }
 
-/** "5 finished · 1 unfinished · 1 left before answering": how the starts
- * split, when some never answered anything (QA FC15-59). */
-function startsBreakdown(starts: number, completions: number, unfinished: number) {
-  const silent = starts - completions - unfinished;
-  if (silent <= 0) return null;
-  return `${completions.toLocaleString()} finished · ${unfinished.toLocaleString()} unfinished · ${silent.toLocaleString()} left before answering`;
+/** A whole percentage, never over 100. */
+function percentOf(part: number, whole: number): number {
+  return whole > 0 ? Math.min(100, Math.round((part / whole) * 100)) : 0;
+}
+
+/** "4 min 12 s", "45 s", "1 h 3 min". */
+function duration(fromIso: string, toIso: string | null): string | null {
+  if (!toIso) return null;
+  const seconds = Math.round((Date.parse(toIso) - Date.parse(fromIso)) / 1000);
+  if (!Number.isFinite(seconds) || seconds < 0) return null;
+  if (seconds < 60) return `${seconds} s`;
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes} min ${seconds % 60} s`;
+  return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+}
+
+const MUTED_DASH = <span className="text-subtle-foreground">—</span>;
+
+/** Questions shown before someone picks their own columns. */
+const DEFAULT_QUESTION_COLUMNS = 6;
+
+/**
+ * The table's columns and cells (other screens §1): the questions first,
+ * numbered as in the builder, then when, where from and where it ended.
+ * Long answers and anything past the first few questions start hidden;
+ * people choose their own in Columns.
+ */
+function buildTable(
+  responses: ResponseListPage,
+  options: {
+    completed: boolean;
+    workflow: boolean;
+    questionTypes: Map<string, string>;
+    memberName: Map<string, string>;
+  },
+): { columns: TableColumn[]; rows: TableRow[] } {
+  const { completed, workflow, questionTypes, memberName } = options;
+  const columns: TableColumn[] = [
+    ...responses.previewColumns.map((c, i) => ({
+      key: `q:${c.questionId}`,
+      label: c.label,
+      number: c.number,
+      width: 200,
+      hiddenByDefault:
+        i > 0 &&
+        (i >= DEFAULT_QUESTION_COLUMNS ||
+          questionTypes.get(c.questionId) === "long_text"),
+    })),
+    ...(completed
+      ? [
+          { key: "submitted", label: "Submitted", width: 150 },
+          { key: "source", label: "Source", width: 150 },
+          { key: "ending", label: "Ending", width: 170 },
+          { key: "time", label: "Time taken", width: 120, hiddenByDefault: true },
+          ...responses.resultColumns.map((name) => ({
+            key: `result:${name}`,
+            label: name,
+            width: 120,
+          })),
+        ]
+      : [
+          { key: "last_active", label: "Last active", width: 150 },
+          { key: "progress", label: "Progress", width: 140 },
+          { key: "stopped", label: "Stopped at", width: 180 },
+          { key: "status", label: "Status", width: 140 },
+          { key: "source", label: "Source", width: 150, hiddenByDefault: true },
+        ]),
+    ...(workflow
+      ? [
+          { key: "review", label: "Review", width: 130 },
+          { key: "assignee", label: "Assignee", width: 150 },
+        ]
+      : []),
+  ];
+
+  const firstQuestion = responses.previewColumns[0]?.questionId;
+  const rows: TableRow[] = responses.items.map((item) => {
+    const cells: Record<string, React.ReactNode> = {};
+    const titles: Record<string, string | undefined> = {};
+    for (const col of responses.previewColumns) {
+      const key = `q:${col.questionId}`;
+      const text = item.preview[col.questionId];
+      titles[key] = text || undefined;
+      const link = item.previewLinks[col.questionId];
+      const time = item.previewTimes[col.questionId];
+      cells[key] = link ? (
+        <a
+          href={link}
+          target="_blank"
+          rel="noopener"
+          className="underline underline-offset-2"
+        >
+          {text === "Signed" ? "View signature" : text}
+        </a>
+      ) : time ? (
+        <>
+          {text} · <LocalTime iso={time} />
+        </>
+      ) : (
+        text || MUTED_DASH
+      );
+    }
+    const when = completed ? (item.completedAt ?? item.lastActiveAt) : item.lastActiveAt;
+    cells[completed ? "submitted" : "last_active"] = (
+      <span className="text-muted-foreground">
+        <LocalTime variant="day" iso={when} />
+      </span>
+    );
+    cells.source = <span className="text-muted-foreground">{item.source}</span>;
+    titles.source = item.source;
+    if (completed) {
+      cells.ending = item.endingTitle ? (
+        <span className="bg-accent border-border rounded-full border px-2 py-0.5 text-[11.5px] font-bold">
+          {item.endingTitle}
+        </span>
+      ) : (
+        MUTED_DASH
+      );
+      titles.ending = item.endingTitle ?? undefined;
+      cells.time = duration(item.startedAt, item.completedAt) ?? MUTED_DASH;
+      for (const name of responses.resultColumns) {
+        cells[`result:${name}`] = (
+          <span className="tabular-nums">{item.results[name] || MUTED_DASH}</span>
+        );
+      }
+    } else {
+      cells.progress = <ProgressBar {...item.progress} />;
+      cells.stopped = (
+        <span className="text-muted-foreground">{item.lastQuestionLabel ?? "—"}</span>
+      );
+      titles.stopped = item.lastQuestionLabel ?? undefined;
+      cells.status = (
+        <ActivityChip
+          activity={responseActivity({
+            status: item.status,
+            lastActiveAt: item.lastActiveAt,
+          })}
+        />
+      );
+    }
+    if (workflow) {
+      cells.review = <ReviewChip status={item.reviewStatus} />;
+      cells.assignee = (
+        <span className="text-muted-foreground">
+          {item.assigneeId ? (memberName.get(item.assigneeId) ?? "Former teammate") : "—"}
+        </span>
+      );
+    }
+    const name = (firstQuestion && item.preview[firstQuestion]?.split("\n")[0]) || "";
+    return {
+      id: item.id,
+      who: name || "an anonymous respondent",
+      linkText: name || (firstQuestion ? "Anonymous" : "Open response"),
+      cells,
+      titles,
+    };
+  });
+  return { columns, rows };
+}
+
+/** Sample numbers behind the locked cross-tab (other screens §7). */
+function SampleCrossTab() {
+  const columns = ["1–2 ★", "3 ★", "4 ★", "5 ★"];
+  const rows: [string, number[]][] = [
+    ["Sales", [12, 10, 28, 42]],
+    ["Support", [5, 9, 30, 27]],
+    ["Partnerships", [0, 2, 8, 18]],
+  ];
+  return (
+    <div className="flex flex-col gap-3.5">
+      <div className="flex flex-wrap items-center gap-2.5 text-[13px] font-semibold">
+        <span className="border-ink rounded-lg border-[1.5px] px-2.5 py-1">
+          Rows: What brings you here?
+        </span>
+        ×
+        <span className="border-ink rounded-lg border-[1.5px] px-2.5 py-1">
+          Columns: How would you rate us so far?
+        </span>
+      </div>
+      <table className="w-full max-w-[640px] text-[13px] tabular-nums">
+        <thead>
+          <tr className="text-muted-foreground">
+            <th />
+            {columns.map((c) => (
+              <th key={c} className="px-2 py-1.5 font-semibold">
+                {c}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([label, counts]) => (
+            <tr key={label} className="border-border border-t">
+              <td className="py-1.5 pr-2 font-medium">{label}</td>
+              {counts.map((n, i) => (
+                <td key={i} className="px-2 py-1.5 text-center">
+                  <span
+                    className="inline-block min-w-9 rounded-[4px] px-1 py-0.5"
+                    style={{
+                      background: `color-mix(in oklab, var(--primary) ${Math.min(60, n * 1.4)}%, transparent)`,
+                    }}
+                  >
+                    {n}
+                  </span>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** Sample bars behind the locked drop-off card. */
+function SampleDropoff() {
+  return (
+    <div className="flex flex-col gap-1.5">
+      {[100, 91, 86, 80, 74, 71].map((pct, i) => (
+        <div
+          key={i}
+          className="grid grid-cols-[24px_1fr_40px] items-center gap-2 text-[12.5px]"
+        >
+          <span>Q{i + 1}</span>
+          <div className="bg-accent h-4 overflow-hidden rounded-[4px]">
+            <i
+              className="bg-muted-foreground block h-full"
+              style={{ width: `${pct}%` }}
+            />
+          </div>
+          <span className="text-right">{pct}%</span>
+        </div>
+      ))}
+    </div>
+  );
 }

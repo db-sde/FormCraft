@@ -3,6 +3,70 @@
 Record of choices made where the Phase 1 spec was ambiguous or left an
 implementation detail open. Newest first.
 
+## 2026-12-05 — Redesign handoff, pack 3: other screens (migrations 98–99)
+
+Built from `other-screens/README.md` and the seven mockups. Where the
+build differs from the mockups, and why:
+
+- **Email owners can't miss**: the timeline's failed or skipped owner
+  email links to the email section ("Fix email"), and the dashboard
+  shows a coral "Emails not sending" note on a form whose latest owner
+  email didn't go out (forms with notifications off are left alone).
+- **Webhook detail is a section of Integrations** (`?section=webhooks&
+webhook=<id>`), not a separate page with Headers and Settings tabs:
+  events, custom headers, retries and the secret sit in a side column
+  next to the delivery log, so there are two tabs (Deliveries,
+  Payload).
+- **The response body isn't shown or stored.** The mockup shows what
+  the receiver answered. Storing arbitrary bodies from creator-chosen
+  URLs means keeping third-party data and widens what a pointed-at
+  internal address could leak, so the log keeps the status code, time
+  and our own error text, and says so.
+- **Webhook retries are their own schedule**: 1 m, 5 m, 30 m (4
+  attempts), and only for timeouts, network errors, 5xx and 429.
+  Sheets and the business-app connectors keep the longer shared
+  schedule. After 20 failures in a row the endpoint pauses and the
+  owner gets one email. Deliveries are kept 15 days.
+- **The signing secret can be revealed again** (admins, audited)
+  instead of only at creation, since it's needed to set up a receiver
+  later; rotating still asks first.
+- **One save bar covers Open & closing and Link** in form settings.
+  The other sections (password, spam, unfinished responses, SEO,
+  kiosk, confidential, A/B) keep their own Save buttons: each is one
+  or two fields, and mixing instant toggles with a bar confused more
+  than it helped. Leaving with unsaved changes asks first.
+- **The closed screen's title and button** show when the form is
+  loaded closed. A respondent already in the form when it closes gets
+  the closed message from the server (410), without the button.
+- **Time zones** shown next to closing dates are the browser's.
+- **Stripe Connect (Standard, OAuth)** is built and off until
+  `STRIPE_CONNECT_CLIENT_ID` is set (product owner will set up Connect).
+  The account's OAuth key and the webhook endpoint we create on it are
+  stored like pasted keys, so checkout and the webhook receiver didn't
+  change. Disconnecting (or replacing with keys) deletes that endpoint
+  and revokes access. The waiting window hears back from Stripe's tab
+  over a same-origin BroadcastChannel, since Stripe's pages may cut
+  `window.opener`. Pasted keys stay, folded under "Use your own API
+  keys instead".
+- **Mode is the account's**, not per form: the mockup says "switched
+  per form", but payment questions have no test switch yet, so the card
+  shows the connected account's mode and doesn't promise more.
+- **Razorpay keeps keys only**: Razorpay's partner OAuth needs a
+  partner account we don't have. Its card gets the same connected
+  details (mode, last event, forms using it) and the same disconnect
+  confirmation listing those forms.
+- **Leads on Free** is a preview with made-up people and what Pro adds,
+  like Cross-tab, instead of one sentence.
+- **Font library fix (found while testing)**: Google sometimes answers
+  a stylesheet with "kit" font URLs (`fonts.gstatic.com/l/font?kit=…`)
+  instead of plain `.woff2` paths, and the font route refused those
+  with a 502, so the font didn't load. Both forms are now mapped to
+  `/fonts/file` paths (`font-proxy.ts`), still served from our domain
+  and still limited to Google's font host.
+- **Not built**: "Try it for 7 days" on locked previews (there's no
+  trial mechanism), "Export summary", and logic-aware meta text in the
+  settings nav.
+
 ## 2026-12-04 — Redesign handoff, pack 2: question types
 
 The product owner's calls: build the packs here in handoff order, and

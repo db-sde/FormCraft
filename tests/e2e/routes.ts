@@ -103,6 +103,7 @@ export const HANDLER_ROUTES: Record<string, string> = {
   "/api/billing/razorpay": "gap-features.spec.ts",
   "/api/forms/[id]/seo-asset": "gap-features.spec.ts",
   "/api/forms/[id]/draft": "autosave-conflict.spec.ts",
+  "/api/forms/[id]/responses/delete": "responses-table.spec.ts",
   "/api/forms/[id]/builder-event": "autosave-conflict.spec.ts",
   "/api/v1/forms/[id]/archive": "gap-features.spec.ts",
   "/api/v1/forms/[id]/restore": "gap-features.spec.ts",
@@ -137,6 +138,8 @@ export const HANDLER_ROUTES: Record<string, string> = {
   "/api/cron/webhooks/dispatch": "api-contract.spec.ts",
   "/api/integrations/google/authorize": "access-control.spec.ts",
   "/api/integrations/google/callback": "access-control.spec.ts",
+  "/api/integrations/stripe/authorize": "payments.spec.ts",
+  "/api/integrations/stripe/callback": "payments.spec.ts",
   "/auth/confirm": "password-reset.spec.ts",
   "/monitoring": "api-contract.spec.ts",
 };

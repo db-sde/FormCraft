@@ -16,7 +16,14 @@ export function reportError(
     workspaceId?: string;
   },
 ): void {
-  const message = error instanceof Error ? error.message : String(error);
+  // Supabase and provider errors are plain objects with a message, not
+  // Errors: say what they say, not "[object Object]".
+  const message =
+    error instanceof Error
+      ? error.message
+      : typeof error === "object" && error !== null && "message" in error
+        ? String((error as { message: unknown }).message)
+        : String(error);
   // With the request it happened in (foundations §1), so the line, the
   // Sentry event and the X-Request-Id the caller saw can be matched.
   void currentRequestId().then((requestId) => {

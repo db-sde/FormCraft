@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { cn } from "cn";
+import { InfoTip } from "./info-tip";
 
 /** Stat card (Part 1 §3): caps label, a big Space Grotesk number, a
- * one-line hint. */
+ * one-line hint. Optionally an (i) definition and a funnel bar (other
+ * screens §1: how much of the views this number is). */
 export function StatCard({
   label,
   value,
@@ -10,10 +12,16 @@ export function StatCard({
   icon: Icon,
   href,
   className,
+  info,
+  bar,
 }: {
   label: string;
   value: React.ReactNode;
   hint?: React.ReactNode;
+  /** A definition behind an (i) button. */
+  info?: { label: string; text: React.ReactNode };
+  /** 0–100: a bar under the hint. */
+  bar?: number;
   icon?: React.ComponentType<{ className?: string }>;
   href?: string;
   className?: string;
@@ -21,8 +29,9 @@ export function StatCard({
   const body = (
     <>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-muted-foreground text-xs font-bold tracking-[0.08em] uppercase">
+        <span className="text-muted-foreground flex items-center gap-1 text-xs font-bold tracking-[0.08em] uppercase">
           {label}
+          {info && <InfoTip label={info.label}>{info.text}</InfoTip>}
         </span>
         {Icon && <Icon className="text-muted-foreground size-4" />}
       </div>
@@ -30,6 +39,14 @@ export function StatCard({
         {value}
       </div>
       {hint && <div className="text-muted-foreground text-[12.5px]">{hint}</div>}
+      {bar !== undefined && (
+        <div className="bg-accent mt-0.5 h-1.5 overflow-hidden rounded-[3px]" aria-hidden>
+          <i
+            className="bg-ink block h-full"
+            style={{ width: `${Math.max(0, Math.min(100, bar))}%` }}
+          />
+        </div>
+      )}
     </>
   );
   const classes = cn(

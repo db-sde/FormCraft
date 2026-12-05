@@ -13,11 +13,14 @@ export function FormClosedScreen({
   title,
   message,
   embedded = false,
+  button = null,
 }: {
   theme: ThemeV1;
   title: string;
   message: string;
   embedded?: boolean;
+  /** The creator's website (other screens §5). */
+  button?: { label: string; url: string } | null;
 }) {
   return (
     <Stage
@@ -30,6 +33,16 @@ export function FormClosedScreen({
       <p role="status" className={`${stageDescClass} whitespace-pre-line`}>
         {message}
       </p>
+      {button && /^https?:\/\//.test(button.url) && (
+        <a
+          href={button.url}
+          target={embedded ? "_top" : undefined}
+          rel="noopener noreferrer"
+          className="mt-2 inline-flex h-11 items-center rounded-[8px] bg-(--st-primary) px-5 font-semibold text-(--st-on-primary)"
+        >
+          {button.label}
+        </a>
+      )}
     </Stage>
   );
 }

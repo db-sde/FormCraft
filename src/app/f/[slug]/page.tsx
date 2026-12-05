@@ -180,8 +180,9 @@ export default async function PublicFormPage({
     return (
       <FormClosedScreen
         theme={theme}
-        title={schema.meta.title}
+        title={availability.title || schema.meta.title}
         message={availability.message}
+        button={availability.button}
         embedded={embedded}
       />
     );

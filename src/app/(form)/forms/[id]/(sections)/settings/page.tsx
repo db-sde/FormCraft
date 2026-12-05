@@ -4,6 +4,12 @@ import { getFormSettings } from "@/domains/forms";
 import { FormSectionHeader } from "@/components/forms/form-top-bar";
 import { FormPageActions } from "@/components/forms/form-page-actions";
 import { FormSettingsPanel } from "@/components/forms/form-settings-panel";
+import { OpenClosingEditor } from "@/components/forms/open-closing-editor";
+import {
+  SettingsNav,
+  isSettingsSection,
+  type SettingsSectionKey,
+} from "@/components/forms/settings-nav";
 import { VersionHistory } from "@/components/forms/version-history";
 import { listVersions } from "@/domains/forms/versions/history";
 import { AbTestPanel } from "@/components/forms/ab-test-panel";
@@ -38,12 +44,22 @@ export async function generateMetadata({
   return { title: `${form.title} · Settings` };
 }
 
+function hasPassed(iso: string | null): boolean {
+  return iso !== null && Date.parse(iso) <= Date.now();
+}
+
 export default async function FormSettingsPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ section?: string }>;
 }) {
   const { id: formId } = await params;
+  const sectionParam = (await searchParams).section;
+  const section: SettingsSectionKey = isSettingsSection(sectionParam)
+    ? sectionParam
+    : "open";
   const { supabase, workspace, form, isLive, publishState, hasUnpublishedChanges } =
     await loadFormForPage(formId, { editorsOnly: true });
   const settings = await getFormSettings(supabase, formId, workspace.id);
@@ -77,7 +93,7 @@ export default async function FormSettingsPage({
     supabase
       .from("forms")
       .select(
-        "closes_at, closed_message, response_cap, full_message, captcha_required, kiosk_config, confidential, seo, archived_at",
+        "closes_at, closed_message, closed_title, closed_button_label, closed_button_url, response_cap, full_message, captcha_required, kiosk_config, confidential, seo, archived_at",
       )
       .eq("id", formId)
       .single(),
@@ -120,80 +136,149 @@ export default async function FormSettingsPage({
           />
         }
       />
-      <FormSettingsPanel
-        formId={formId}
-        appUrl={process.env.NEXT_PUBLIC_APP_URL ?? ""}
-        initial={settings}
-      />
-      {access && (
-        <FormAccessPanel
+      <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
+        <SettingsNav
           formId={formId}
-          initial={{
-            closesAt: access.closes_at,
-            closedMessage: access.closed_message,
-            responseCap: access.response_cap,
-            fullMessage: access.full_message,
-            captchaRequired: access.captcha_required,
-            passwordProtected: passwordHash !== null,
-            accepted,
+          current={section}
+          meta={{
+            open: access?.archived_at
+              ? "Archived"
+              : hasPassed(access?.closes_at ?? null)
+                ? "Closed"
+                : undefined,
+            password: passwordHash !== null ? "On" : undefined,
+            spam: access?.captcha_required ? "On" : undefined,
+            unfinished: settings.savePartialResponses ? "On" : "Off",
+            ab:
+              tests.some((t) => t.status === "running") || openTest
+                ? "Running"
+                : undefined,
           }}
-          captchaAvailable={isTurnstileConfigured()}
-          canManage={canPublish}
         />
-      )}
-      {access && (
-        <FormSeoPanel
-          formId={formId}
-          formTitle={form.title}
-          defaultDescription={draftForm ? (defaultShareDescription(draftForm) ?? "") : ""}
-          host={new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://formcraft.app").host}
-          initial={readSeo(access.seo)}
-          allowed={plan.entitlements.custom_seo}
-          canManage={canPublish}
-        />
-      )}
-      {access && (
-        <FormKioskPanel
-          formId={formId}
-          kioskLink={`${process.env.NEXT_PUBLIC_APP_URL ?? ""}/f/${settings.slug}?kiosk=1`}
-          initial={readKioskConfig(access.kiosk_config)}
-          hasPin={kioskPinHash !== null}
-          canManage={canPublish}
-        />
-      )}
-      <AbTestPanel
-        formId={formId}
-        formTitle={form.title}
-        tests={tests}
-        candidates={(others ?? []).map((f) => ({ id: f.id, title: f.title }))}
-        allowed={plan.entitlements.ab_testing}
-        canManage={canPublish}
-      />
-      {draftForm && (
-        <VariantTestPanel
-          formId={formId}
-          draft={draftForm}
-          publishedVariantIds={(liveForm?.variants ?? []).map((v) => v.id)}
-          hasLogic={hasLogic(draftForm)}
-          test={openTest && openResults ? { ...openTest, results: openResults } : null}
-          history={variantTests}
-          allowed={plan.entitlements.ab_testing}
-          canManage={canPublish}
-        />
-      )}
-      {access && draftForm && (
-        <ConfidentialPanel
-          formId={formId}
-          initial={readConfidential(access.confidential)}
-          hasResponses={accepted > 0}
-          groupQuestions={draftForm.questions
-            .filter((q) => q.type === "single_select" || q.type === "dropdown")
-            .map((q) => ({ id: q.id, label: q.label.trim() || "Untitled" }))}
-          canManage={canPublish}
-        />
-      )}
-      <VersionHistory formId={formId} versions={versions} />
-      <ArchiveFormSection formId={formId} archived={Boolean(access?.archived_at)} />
+        <div className="min-w-0">
+          {(section === "open" || section === "link") && access && (
+            <OpenClosingEditor
+              key={JSON.stringify([
+                access,
+                settings.slug,
+                passwordHash !== null,
+                accepted,
+              ])}
+              formId={formId}
+              appUrl={process.env.NEXT_PUBLIC_APP_URL ?? ""}
+              part={section}
+              canManage={canPublish}
+              initial={{
+                formTitle: form.title,
+                closesAt: access.closes_at,
+                closedNow: hasPassed(access.closes_at),
+                closedTitle: access.closed_title,
+                closedMessage: access.closed_message,
+                closedButton:
+                  access.closed_button_label && access.closed_button_url
+                    ? { label: access.closed_button_label, url: access.closed_button_url }
+                    : null,
+                responseCap: access.response_cap,
+                fullMessage: access.full_message,
+                accepted,
+                passwordProtected: passwordHash !== null,
+                archived: Boolean(access.archived_at),
+                slug: settings.slug,
+              }}
+            />
+          )}
+          {(section === "password" || section === "spam") && access && (
+            <FormAccessPanel
+              formId={formId}
+              only={section}
+              initial={{
+                captchaRequired: access.captcha_required,
+                passwordProtected: passwordHash !== null,
+              }}
+              captchaAvailable={isTurnstileConfigured()}
+              canManage={canPublish}
+            />
+          )}
+          {section === "unfinished" && (
+            <FormSettingsPanel formId={formId} initial={settings} />
+          )}
+          {section === "confidential" && access && draftForm && (
+            <ConfidentialPanel
+              formId={formId}
+              initial={readConfidential(access.confidential)}
+              hasResponses={accepted > 0}
+              groupQuestions={draftForm.questions
+                .filter((q) => q.type === "single_select" || q.type === "dropdown")
+                .map((q) => ({ id: q.id, label: q.label.trim() || "Untitled" }))}
+              canManage={canPublish}
+            />
+          )}
+          {section === "seo" && access && (
+            <FormSeoPanel
+              formId={formId}
+              formTitle={form.title}
+              defaultDescription={
+                draftForm ? (defaultShareDescription(draftForm) ?? "") : ""
+              }
+              host={
+                new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://formcraft.app").host
+              }
+              initial={readSeo(access.seo)}
+              allowed={plan.entitlements.custom_seo}
+              canManage={canPublish}
+            />
+          )}
+          {section === "kiosk" && access && (
+            <FormKioskPanel
+              formId={formId}
+              kioskLink={`${process.env.NEXT_PUBLIC_APP_URL ?? ""}/f/${settings.slug}?kiosk=1`}
+              initial={readKioskConfig(access.kiosk_config)}
+              hasPin={kioskPinHash !== null}
+              canManage={canPublish}
+            />
+          )}
+          {section === "ab" && (
+            <div className="flex flex-col gap-6">
+              <div>
+                <h2 className="font-heading text-2xl font-bold">A/B testing</h2>
+                <p className="text-muted-foreground mt-1.5 max-w-[640px] text-sm">
+                  Split visitors between two versions and see which one more people
+                  finish: another of your forms, or a variant of this one with different
+                  wording.
+                </p>
+              </div>
+              <AbTestPanel
+                formId={formId}
+                formTitle={form.title}
+                tests={tests}
+                candidates={(others ?? []).map((f) => ({ id: f.id, title: f.title }))}
+                allowed={plan.entitlements.ab_testing}
+                canManage={canPublish}
+              />
+              {draftForm && (
+                <VariantTestPanel
+                  formId={formId}
+                  draft={draftForm}
+                  publishedVariantIds={(liveForm?.variants ?? []).map((v) => v.id)}
+                  hasLogic={hasLogic(draftForm)}
+                  test={
+                    openTest && openResults ? { ...openTest, results: openResults } : null
+                  }
+                  history={variantTests}
+                  allowed={plan.entitlements.ab_testing}
+                  canManage={canPublish}
+                />
+              )}
+            </div>
+          )}
+          {section === "versions" && (
+            <VersionHistory formId={formId} versions={versions} />
+          )}
+          {section === "archive" && (
+            <ArchiveFormSection formId={formId} archived={Boolean(access?.archived_at)} />
+          )}
+        </div>
+      </div>
     </div>
   );
 }

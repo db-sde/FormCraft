@@ -14,6 +14,8 @@ import {
   exportAnswerCells,
 } from "./format";
 import { hasAnswer } from "@/domains/logic/validate-answer";
+import { questionNumbers } from "@/domains/forms/question-numbers";
+import { isReviewStatus } from "./review";
 import { ABANDONED_AFTER_MINUTES, describeSource } from "./activity";
 import {
   computeResponseResults,
@@ -53,6 +55,14 @@ export const RESPONSE_PERIODS = [
 /** Longest search the responses page accepts. */
 export const MAX_RESPONSE_SEARCH = 100;
 
+/** Most rows one "selected" export or bulk action takes by id. */
+export const MAX_SELECTED_IDS = 100;
+
+/** "Delete all matching" stops here, so one request stays quick. */
+export const MAX_BULK_DELETE = 5000;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 /** The responses page's filters from its URL (`period`, `ending`, `q` +
  * `a`, `search`) — shared with the exports so they hold exactly what's
  * shown. Unknown ids simply match nothing; access is still scoped by RLS. */
@@ -63,11 +73,27 @@ export function filtersFromParams(params: {
   a?: string | null;
   search?: string | null;
   source?: string | null;
+  /** The records view (F-03): a review status, and "none" or a member id. */
+  status?: string | null;
+  assignee?: string | null;
+  /** Chosen rows, comma-separated (export selected). */
+  ids?: string | null;
 }): ResponseFilters {
   const period = RESPONSE_PERIODS.find((p) => p.id === params.period);
   const search = params.search?.trim().slice(0, MAX_RESPONSE_SEARCH);
   const source = params.source?.trim().slice(0, 100);
+  const ids = params.ids
+    ?.split(",")
+    .map((id) => id.trim())
+    .filter((id) => UUID.test(id))
+    .slice(0, MAX_SELECTED_IDS);
   return {
+    ids: ids?.length ? ids : undefined,
+    reviewStatus: isReviewStatus(params.status) ? params.status : undefined,
+    assigneeId:
+      params.assignee === "none" || (params.assignee && UUID.test(params.assignee))
+        ? params.assignee
+        : undefined,
     search: search || undefined,
     source: source && /^[\w .:/-]+$/.test(source) ? source : undefined,
     since: period?.days ? new Date(Date.now() - period.days * 86_400_000) : undefined,
@@ -98,6 +124,8 @@ export type ResponseFilters = {
   /** Where respondents came from (F-30): a UTM source, "direct" (no
    * source, no referrer) or "referral" (another site, no UTM source). */
   source?: string;
+  /** Only these responses (the rows someone ticked). */
+  ids?: string[];
 };
 
 /** Narrows a responses query to one source (see ResponseFilters.source). */
@@ -187,7 +215,7 @@ export type ResponseListPage = {
   totalCount: number;
   page: number;
   pageCount: number;
-  previewColumns: { questionId: string; label: string }[];
+  previewColumns: { questionId: string; number: number | null; label: string }[];
   /** The form's scores and results (variables), a column each, so the
    * creator sees why someone got their ending (QA FC4-12). */
   resultColumns: string[];
@@ -221,15 +249,12 @@ export async function getLatestSchema(
   return data ? parseFormSchema(data.schema) : null;
 }
 
-/** Columns shown in the list: every answerable question, the lead
- * (contact) block first when the form has one — it's what identifies a
- * respondent. The table scrolls sideways; every answer the single
- * response shows is in it. */
+/** Columns shown in the list: every answerable question, in form order
+ * with the builder's numbers (other screens §1), so a column reads the
+ * same as the question it came from. People can reorder and hide them;
+ * every answer the single response shows is in it. */
 function pickPreviewQuestions(schema: FormSchemaV1 | null): QuestionV1[] {
-  const answerable = (schema?.questions ?? []).filter(isAnswerable);
-  const contact = answerable.filter((q) => q.type === "contact_info");
-  const rest = answerable.filter((q) => q.type !== "contact_info");
-  return [...contact, ...rest];
+  return (schema?.questions ?? []).filter(isAnswerable);
 }
 
 /**
@@ -274,6 +299,7 @@ function filteredResponses<Row = ResponseRow>(
     query = query.ilike("search_match.search_text", searchPattern(filters.search));
   }
   query = withSource(query, filters.source);
+  if (filters.ids) query = query.in("id", filters.ids);
   if (filters.reviewStatus) query = query.eq("review_status", filters.reviewStatus);
   if (filters.assigneeId === "none") query = query.is("assignee_id", null);
   else if (filters.assigneeId) query = query.eq("assignee_id", filters.assigneeId);
@@ -341,6 +367,7 @@ export async function listResponses(
   // Same column rule as CSV export: the latest version's questions.
   const latest = await getLatestSchema(supabase, formId);
   const previewQuestions = pickPreviewQuestions(latest);
+  const numbers = questionNumbers(latest?.questions ?? []);
   const resultColumns =
     view === "completed" ? (latest?.variables ?? []).map((v) => v.name) : [];
 
@@ -466,7 +493,8 @@ export async function listResponses(
     pageCount: Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE)),
     previewColumns: previewQuestions.map((q) => ({
       questionId: q.id,
-      label: q.type === "contact_info" ? "Contact" : questionColumnLabel(q),
+      number: numbers.get(q.id) ?? null,
+      label: questionColumnLabel(q),
     })),
     resultColumns,
   };
@@ -696,6 +724,71 @@ export async function deleteResponse(
     );
   }
   return true;
+}
+
+/**
+ * Deletes several responses and their uploaded files, the same way as
+ * `deleteResponse`: the caller's session decides what may go (RLS), the
+ * service-role client only removes the files afterwards. Returns the ids
+ * that were deleted; an id the caller can't touch is simply left out.
+ */
+export async function deleteResponses(
+  supabase: Client,
+  responseIds: string[],
+  admin: Client,
+): Promise<string[]> {
+  const deleted: string[] = [];
+  for (let i = 0; i < responseIds.length; i += ID_BATCH) {
+    const batch = responseIds.slice(i, i + ID_BATCH);
+    const { data: uploads, error: uploadsError } = await supabase
+      .from("uploads")
+      .select("storage_path, response_id")
+      .in("response_id", batch);
+    if (uploadsError) throw uploadsError;
+
+    const { data, error } = await supabase
+      .from("responses")
+      .delete()
+      .in("id", batch)
+      .select("id");
+    if (error) throw error;
+    const gone = new Set((data ?? []).map((r) => r.id));
+    deleted.push(...gone);
+
+    const paths = (uploads ?? [])
+      .filter((u) => u.response_id && gone.has(u.response_id))
+      .map((u) => u.storage_path);
+    if (paths.length) await removeFromBucketSafely(admin, paths);
+  }
+  return deleted;
+}
+
+/** The ids of every response the filters match (for "delete all
+ * matching"), up to `limit`. */
+export async function matchingResponseIds(
+  supabase: Client,
+  formId: string,
+  view: ResponseView,
+  filters: ResponseFilters,
+  limit = MAX_BULK_DELETE,
+): Promise<string[]> {
+  const ids: string[] = [];
+  for (let from = 0; from < limit; from += FETCH_PAGE) {
+    const { data, error } = await filteredResponses<{ id: string }>(
+      supabase,
+      formId,
+      view,
+      filters,
+      "id",
+      undefined,
+    )
+      .order("id", { ascending: true })
+      .range(from, Math.min(from + FETCH_PAGE, limit) - 1);
+    if (error) throw error;
+    ids.push(...data.map((r) => r.id));
+    if (data.length < FETCH_PAGE) break;
+  }
+  return ids;
 }
 
 async function removeFromBucketSafely(admin: Client, paths: string[]) {

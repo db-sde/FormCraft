@@ -92,6 +92,11 @@ test("another workspace's data is invisible and untouchable", async ({
 
     await page.goto(`/leads?form=${formId}`);
     await expect(page.getByText("secret-lead@example.com")).toHaveCount(0);
+    // On Free, Leads is a preview with made-up people and what Pro adds.
+    await expect(
+      page.getByRole("region", { name: "Every contact from every form, in one list" }),
+    ).toBeVisible();
+    await expect(page.getByRole("link", { name: "See Pro plan" })).toBeVisible();
 
     const authorize = await page.request.get(
       `/api/integrations/google/authorize?formId=${formId}`,

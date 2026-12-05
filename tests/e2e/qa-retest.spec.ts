@@ -116,9 +116,16 @@ test("responses: every question has a column, endings show the real score, and t
     await submit(request, formId);
     await loginViaUI(page, user.email, user.password);
 
-    // FC-06: a column for every question, not just the first few.
+    // FC-06: a column for every question, not just the first few —
+    // numbered and titled as in the builder (other screens §1).
     await page.goto(`/forms/${formId}/responses`);
-    for (const label of ["Contact", "QA short", "QA phone", "QA website", "QA date"]) {
+    for (const label of [
+      "1 Where can we reach you?",
+      "2 QA short",
+      "3 QA phone",
+      "4 QA website",
+      "5 QA date",
+    ]) {
       await expect(page.getByRole("columnheader", { name: label })).toBeVisible();
     }
     // FC-09: the ending reads as the respondent saw it.
@@ -214,20 +221,30 @@ test("builder: deletes can be undone, the publish button keeps one label, and un
     // suite runs with a stand-in email API (so email is on) and without
     // Google credentials (so Sheets is off, and the checklist doesn't ask
     // for it).
-    await page.goto(`/forms/${formId}/integrations`);
+    // Each integration has its own section (other screens §3).
+    const integrations = (section: string) =>
+      page.goto(`/forms/${formId}/integrations?section=${section}`);
+    await integrations("webhooks");
     await expect(page.getByRole("heading", { name: "Webhooks" })).toBeVisible();
+    await integrations("sheets");
     await expect(page.getByRole("heading", { name: "Google Sheets" })).toBeVisible();
     await expect(
       page.getByText("Google Sheets isn't set up on this site yet"),
     ).toBeVisible();
-    for (const name of ["Email notifications", "Confirmation email"]) {
-      await expect(page.getByRole("heading", { name })).toBeVisible();
-      await expect(
-        page.getByText(new RegExp(`^${name} (isn't|aren't) set up on this site yet$`)),
-      ).toHaveCount(process.env.RESEND_API_KEY ? 0 : 1);
-    }
-    await expect(page.getByText("Get your first response").first()).toBeVisible();
     await expect(page.getByText("Connect Google Sheets")).toHaveCount(0);
+    await integrations("confirmation");
+    await expect(page.getByRole("heading", { name: "Confirmation email" })).toBeVisible();
+    await expect(
+      page.getByText(/^Confirmation email isn't set up on this site yet$/),
+    ).toHaveCount(process.env.RESEND_API_KEY ? 0 : 1);
+    await integrations("email");
+    await expect(
+      page.getByRole("heading", { name: "Email notifications" }),
+    ).toBeVisible();
+    await expect(page.getByText(/^Email isn't set up on this site yet/)).toHaveCount(
+      process.env.RESEND_API_KEY ? 0 : 1,
+    );
+    await expect(page.getByText("Get your first response").first()).toBeVisible();
   } finally {
     await deleteUser(user.userId);
   }

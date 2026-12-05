@@ -5,3 +5,5 @@ export * from "./url-safety";
 export * from "./queries";
 export * from "./slack";
 export * from "./partial";
+export * from "./headers";
+export * from "./log";

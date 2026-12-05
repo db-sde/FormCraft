@@ -50,10 +50,10 @@ export default async function FormBuilderPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ leadCapture?: string; preview?: string }>;
+  searchParams: Promise<{ leadCapture?: string; preview?: string; question?: string }>;
 }) {
   const { id } = await params;
-  const { leadCapture, preview } = await searchParams;
+  const { leadCapture, preview, question } = await searchParams;
   const { supabase, workspace } = await getCurrentWorkspace();
 
   const [draft, publishInfo, { entitlements }, { data: imported }] = await Promise.all([
@@ -77,6 +77,7 @@ export default async function FormBuilderPage({
       <FormBuilder
         addLeadCaptureOnOpen={leadCapture === "1"}
         openPreviewOnLoad={preview === "1"}
+        selectQuestionOnOpen={question}
         formTitle={draft.formTitle}
         workspaceId={workspace.id}
         formId={draft.formId}

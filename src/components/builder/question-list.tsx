@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { questionNumbers } from "@/domains/forms/question-numbers";
 import { ChevronUp, ChevronDown, Copy, GripVertical, Trash2 } from "lucide-react";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
 import { QUESTION_TYPE_META, TypeTile } from "./question-meta";
@@ -37,12 +38,7 @@ export function QuestionList({
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [overIndex, setOverIndex] = useState<number | null>(null);
   // Respondent-facing numbers: the welcome screen and page breaks have none.
-  const numbers = new Map<string, number>();
-  let counter = 0;
-  for (const q of questions) {
-    if (q.type !== "welcome_screen" && q.type !== "page_break")
-      numbers.set(q.id, ++counter);
-  }
+  const numbers = questionNumbers(questions);
 
   return (
     <ol className="flex flex-col gap-0.5" aria-label="Questions">

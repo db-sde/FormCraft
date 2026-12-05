@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { featureEnabled } from "@/domains/flags";
 import { findFontFamily } from "@/domains/themes/font-refresh";
+import { rewriteFontCss } from "@/domains/themes/font-proxy";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -43,14 +44,9 @@ export async function GET(request: NextRequest) {
   } catch {
     return new NextResponse("Font unavailable", { status: 502 });
   }
-  // Keep only font-face rules pointing at Google's font host, moved to ours.
-  const rewritten = css.replace(
-    /url\(https:\/\/fonts\.gstatic\.com\/([A-Za-z0-9/_.-]+\.woff2)\)/g,
-    "url(/fonts/file/$1)",
-  );
-  if (/https?:\/\//.test(rewritten.replace(/\/\*[\s\S]*?\*\//g, ""))) {
-    return new NextResponse("Font unavailable", { status: 502 });
-  }
+  // Every file moved to our own domain, or nothing (font-proxy.ts).
+  const rewritten = rewriteFontCss(css);
+  if (rewritten === null) return new NextResponse("Font unavailable", { status: 502 });
   return new NextResponse(rewritten, {
     headers: {
       "Content-Type": "text/css; charset=utf-8",

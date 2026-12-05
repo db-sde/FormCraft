@@ -130,7 +130,7 @@ test.describe("phase 6", () => {
     });
 
     await loginViaUI(page, user.email, user.password);
-    await page.goto(`/forms/${formId}/integrations`);
+    await page.goto(`/forms/${formId}/integrations?section=apps`);
     await expect(page.getByRole("heading", { name: "Apps" })).toBeVisible();
     const card = page.getByRole("group", { name: "Airtable" });
     await expect(card.getByText("Connected as ops@example.com")).toBeVisible();

@@ -1,16 +1,13 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "@/lib/toast";
 import {
-  updateSlugAction,
   updateUnfinishedSettingsAction,
   setResumeLinksAction,
 } from "@/app/(form)/forms/[id]/(sections)/settings/actions";
 import type { FormSettings } from "@/domains/forms";
 import { SettingsSection } from "@/components/dashboard/account-settings";
-import { Button, ButtonSpinner } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -29,20 +26,17 @@ const RETENTION_OPTIONS = [
   { value: "365", label: "Delete after 1 year" },
 ];
 
-/** A form's own settings: unfinished responses and its public link.
- * (Email notifications live on the Integrations page.) */
+/** Unfinished responses: saving answers as people go, finishing later,
+ * and how long they're kept. (The link is in Link & URL; email
+ * notifications live on the Integrations page.) */
 export function FormSettingsPanel({
   formId,
-  appUrl,
   initial,
 }: {
   formId: string;
-  appUrl: string;
   initial: FormSettings;
 }) {
-  const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [savingSlug, startSavingSlug] = useTransition();
   const [savePartial, setSavePartial] = useState(initial.savePartialResponses);
   const [retention, setRetention] = useState<number | null>(initial.partialRetentionDays);
   const [resumeLinks, setResumeLinks] = useState(initial.resumeLinksEnabled);
@@ -59,14 +53,6 @@ export function FormSettingsPanel({
       }
     });
   }
-  const [slug, setSlug] = useState(initial.slug);
-  const [savedSlug, setSavedSlug] = useState(initial.slug);
-  // The server's rule, checked as it's typed (QA FC17-09). Capitals are
-  // fine: they're lowered when saved.
-  const slugValid = /^[a-z0-9](?:[a-z0-9-]{1,58}[a-z0-9])$/.test(
-    slug.trim().toLowerCase(),
-  );
-
   function saveUnfinished(next: {
     savePartialResponses: boolean;
     partialRetentionDays: number | null;
@@ -82,22 +68,6 @@ export function FormSettingsPanel({
         setSavePartial(previous.savePartial);
         setRetention(previous.retention);
         toast.error("Couldn't save that.", { description: result.message });
-      }
-    });
-  }
-
-  function saveSlug() {
-    startSavingSlug(async () => {
-      const result = await updateSlugAction(formId, slug);
-      if (result.ok && result.slug) {
-        setSlug(result.slug);
-        setSavedSlug(result.slug);
-        toast.success("Link updated.", {
-          description: "The old link no longer works. Update anywhere you shared it.",
-        });
-        router.refresh();
-      } else if (!result.ok) {
-        toast.error("Couldn't change the link.", { description: result.message });
       }
     });
   }
@@ -175,65 +145,6 @@ export function FormSettingsPanel({
             </p>
           </div>
         </div>
-      </SettingsSection>
-
-      <SettingsSection
-        title="Public link"
-        description="The address people use to open this form."
-      >
-        <form
-          className="flex flex-col gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            saveSlug();
-          }}
-        >
-          <Label htmlFor="slug">Link</Label>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <div className="border-input bg-field focus-within:shadow-focus flex h-[42px] min-w-0 flex-1 items-center overflow-hidden rounded-sm border-[1.5px]">
-              <span className="text-muted-foreground bg-background border-input hidden h-full shrink-0 items-center border-r-[1.5px] px-3 font-mono text-[13px] sm:flex">
-                {(appUrl || "").replace(/^https?:\/\//, "")}/f/
-              </span>
-              <input
-                id="slug"
-                value={slug}
-                onChange={(e) => setSlug(e.target.value)}
-                spellCheck={false}
-                className="h-full min-w-0 flex-1 bg-transparent px-3 font-mono text-[13.5px] outline-none"
-              />
-            </div>
-            <Button
-              type="submit"
-              className="h-[42px]"
-              data-loading={savingSlug || undefined}
-              disabled={savingSlug || slug.trim() === savedSlug || !slugValid}
-            >
-              {savingSlug && <ButtonSpinner />}
-              Save link
-            </Button>
-          </div>
-          {/* Whenever Save is off for a reason, the reason shows (QA FC17-B07). */}
-          {slug.trim() === "" ? (
-            <p role="alert" className="text-destructive text-xs">
-              Enter a link.
-            </p>
-          ) : (
-            !slugValid && (
-              <p role="alert" className="text-destructive text-xs">
-                Use 3–60 lowercase letters, numbers and hyphens, starting and ending with
-                a letter or number.
-              </p>
-            )
-          )}
-          {slugValid && slug.trim() !== slug.trim().toLowerCase() && (
-            <p className="text-muted-foreground text-xs">
-              Saved in lowercase: {slug.trim().toLowerCase()}
-            </p>
-          )}
-          <p className="text-muted-foreground text-xs">
-            Changing it breaks the old link, including existing embeds.
-          </p>
-        </form>
       </SettingsSection>
     </div>
   );

@@ -9,6 +9,9 @@ process.env.NEXT_PUBLIC_APP_URL = baseURL;
 // (never the real API). The test server inherits this.
 export const FAKE_STRIPE_PORT = 4600;
 process.env.STRIPE_API_BASE ??= `http://127.0.0.1:${FAKE_STRIPE_PORT}`;
+// Stripe Connect is on in tests, against the same fake.
+process.env.STRIPE_CONNECT_CLIENT_ID ??= "ca_e2e_fake_client";
+process.env.STRIPE_CONNECT_SECRET_KEY ??= "sk_test_e2e_platform";
 
 // Likewise the AI features talk to a stand-in Messages API that
 // ai.spec.ts runs. The base URL is always overridden, so a real key in

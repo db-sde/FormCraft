@@ -55,6 +55,8 @@ export type AuditAction =
   | "integration.connected"
   | "integration.disconnected"
   | "integration.secret_rotated"
+  | "integration.secret_revealed"
+  | "integration.headers_changed"
   | "api_key.created"
   | "api_key.revoked"
   | "api.hook_created"

@@ -83,7 +83,7 @@ test("a lookup's values reach recall and the ending; the creator sets one up", a
 
     // The creator adds the lookup on the Integrations page.
     await loginViaUI(page, user.email, user.password);
-    await page.goto(`/forms/${formId}/integrations`);
+    await page.goto(`/forms/${formId}/integrations?section=lookups`);
     await page.getByRole("button", { name: "Add a lookup" }).click();
     await page.getByLabel("Name", { exact: true }).fill("Company");
     await page

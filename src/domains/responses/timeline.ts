@@ -30,6 +30,8 @@ export type TimelineEntry = {
   actor?: string | null;
   /** A failed integration attempt that may be sent again. */
   replay?: { target: "webhook" | "sheets" | "connector"; id: string };
+  /** Where to fix what stopped it, as a path under the form. */
+  fix?: { label: string; section: string };
 };
 
 export type TimelineSources = {
@@ -185,6 +187,10 @@ function eventEntry(event: TimelineSources["events"][number]): TimelineEntry {
         ...base,
         title: "Notification email to the form owner",
         detail: str(d.reason),
+        fix:
+          base.outcome === "failed" || base.outcome === "skipped"
+            ? { label: "Fix email", section: "integrations?section=email" }
+            : undefined,
       };
     case "email_respondent":
       return {

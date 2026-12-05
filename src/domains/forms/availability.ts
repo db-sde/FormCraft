@@ -22,10 +22,26 @@ export type AvailabilitySettings = {
   closedMessage: string | null;
   responseCap: number | null;
   fullMessage: string | null;
+  /** The closed screen's title and website button (other screens §5). */
+  closedTitle?: string | null;
+  closedButton?: ClosedButton | null;
 };
 
+export type ClosedButton = { label: string; url: string };
+
 export type Availability =
-  { open: true } | { open: false; reason: "closed" | "full"; message: string };
+  | { open: true }
+  | {
+      open: false;
+      reason: "closed" | "full";
+      message: string;
+      /** The creator's own title for the closed screen, when set. */
+      title?: string | null;
+      button?: ClosedButton | null;
+    };
+
+export const MAX_CLOSED_TITLE = 120;
+export const MAX_BUTTON_LABEL = 40;
 
 export const DEFAULT_CLOSED_MESSAGE = "This form is no longer accepting responses.";
 export const UNAVAILABLE_MESSAGE = "This form isn't available right now.";
@@ -48,6 +64,8 @@ export function availabilityOf(
       open: false,
       reason: "closed",
       message: settings.closedMessage?.trim() || DEFAULT_CLOSED_MESSAGE,
+      title: settings.closedTitle?.trim() || null,
+      button: settings.closedButton ?? null,
     };
   }
   if (settings.responseCap !== null && accepted >= settings.responseCap) {
@@ -93,7 +111,7 @@ export async function getAvailabilitySettings(
   const { data, error } = await admin
     .from("forms")
     .select(
-      "closes_at, closed_message, response_cap, full_message, archived_at, workspaces(status)",
+      "closes_at, closed_message, closed_title, closed_button_label, closed_button_url, response_cap, full_message, archived_at, workspaces(status)",
     )
     .eq("id", formId)
     .maybeSingle();
@@ -107,6 +125,11 @@ export async function getAvailabilitySettings(
         closedMessage: data.closed_message,
         responseCap: data.response_cap,
         fullMessage: data.full_message,
+        closedTitle: data.closed_title,
+        closedButton:
+          data.closed_button_label && data.closed_button_url
+            ? { label: data.closed_button_label, url: data.closed_button_url }
+            : null,
       }
     : null;
 }
@@ -140,6 +163,9 @@ export async function updateAvailabilitySettings(
       closed_message: settings.closedMessage?.trim() || null,
       response_cap: settings.responseCap,
       full_message: settings.fullMessage?.trim() || null,
+      closed_title: settings.closedTitle?.trim() || null,
+      closed_button_label: settings.closedButton?.label.trim() || null,
+      closed_button_url: settings.closedButton?.url.trim() || null,
     })
     .eq("id", formId)
     .eq("workspace_id", workspaceId);

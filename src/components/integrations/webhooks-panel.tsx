@@ -10,15 +10,13 @@ import {
   deleteWebhookEndpointAction,
   sendTestDeliveryAction,
   rotateWebhookSecretAction,
-  retryDeliveryAction,
   setWebhookNameAction,
 } from "@/app/(form)/forms/[id]/(sections)/integrations/actions";
 import { Button, ButtonSpinner } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { LocalTime } from "@/components/local-time";
-import { DeliveryRow } from "./delivery-row";
-import { WebhookEventsEditor } from "./webhook-events-editor";
+import Link from "next/link";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -31,6 +29,13 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
+const EVENT_NAMES: Record<string, string> = {
+  "response.completed": "Completed",
+  "response.partial_saved": "Answers saved",
+  "response.abandoned": "Abandoned",
+  "response.resumed": "Resumed",
+};
+
 function host(url: string) {
   try {
     return new URL(url).host;
@@ -40,40 +45,20 @@ function host(url: string) {
 }
 
 /** Webhook endpoints (Part 5 §5.7): add, one-time secret, enable,
- * test, delete, and each endpoint's last five deliveries. */
+ * test, delete; each opens its own page for deliveries and settings. */
 export function WebhooksPanel({
   formId,
   initialEndpoints,
   initialDeliveries,
-  keepsUnfinished = false,
-  unfinishedOnPlan = true,
 }: {
   formId: string;
   initialEndpoints: WebhookEndpoint[];
   initialDeliveries: Record<string, DeliveryLogEntry[]>;
-  /** Whether the form keeps unfinished responses (F-53's privacy switch). */
-  keepsUnfinished?: boolean;
-  /** Whether the plan includes unfinished responses (Starter and up). */
-  unfinishedOnPlan?: boolean;
 }) {
   // A plain webhook, or an n8n workflow's Webhook node (F-49).
   const [kind, setKind] = useState<"webhook" | "n8n">("webhook");
   const [endpoints, setEndpoints] = useState(initialEndpoints);
-  const [deliveries, setDeliveries] = useState(initialDeliveries);
-  const [retrying, startRetry] = useTransition();
-  function retry(endpointId: string, deliveryId: string) {
-    startRetry(async () => {
-      const result = await retryDeliveryAction(formId, deliveryId);
-      if (!result.ok) return void toast.error(result.message);
-      toast.success("Sent again.");
-      setDeliveries((all) => ({
-        ...all,
-        [endpointId]: (all[endpointId] ?? []).map((d) =>
-          d.id === deliveryId ? { ...d, status: "pending" } : d,
-        ),
-      }));
-    });
-  }
+  const deliveries = initialDeliveries;
   const [url, setUrl] = useState("");
   const [revealedSecret, setRevealedSecret] = useState<{
     endpointId: string;
@@ -103,6 +88,8 @@ export function WebhooksPanel({
             events: ["response.completed"],
             abandonAfterMinutes: 30,
             name: null,
+            pausedAt: null,
+            consecutiveFailures: 0,
           },
         ]);
         setSecretCopied(false);
@@ -272,7 +259,8 @@ export function WebhooksPanel({
           <div className="flex items-center gap-2.5">
             <KeyRound className="size-[18px] shrink-0 text-[#f2b233]" />
             <b className="text-[15px]">
-              Signing secret. Save this now, it won&apos;t be shown again.
+              Signing secret. Save it now; you can reveal it again on the webhook&apos;s
+              page.
             </b>
           </div>
           <div className="flex h-[42px] items-center overflow-hidden rounded-sm border-[1.5px] border-[#6f6254]">
@@ -377,69 +365,35 @@ export function WebhooksPanel({
                   <Trash2 className="size-4" />
                 </Button>
               </div>
-              <WebhookEventsEditor
-                formId={formId}
-                endpointId={endpoint.id}
-                events={endpoint.events}
-                abandonAfterMinutes={endpoint.abandonAfterMinutes}
-                keepsUnfinished={keepsUnfinished}
-                unfinishedOnPlan={unfinishedOnPlan}
-                onSaved={(events, abandonAfterMinutes) =>
-                  setEndpoints((eps) =>
-                    eps.map((e) =>
-                      e.id === endpoint.id ? { ...e, events, abandonAfterMinutes } : e,
-                    ),
-                  )
-                }
-              />
-              <div className="flex flex-col gap-0.5 px-3.5 pt-2.5 pb-3">
-                <span className="text-muted-foreground pb-1 text-[11px] font-bold tracking-[0.08em] uppercase">
-                  Last 5 deliveries
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3.5 py-2.5 text-[13px]">
+                <span className="text-muted-foreground">
+                  Sends{" "}
+                  {endpoint.events
+                    .map((e) => EVENT_NAMES[e] ?? e)
+                    .join(", ")
+                    .toLowerCase()}
                 </span>
-                {log.length === 0 ? (
-                  <span className="text-muted-foreground py-2 text-[13.5px]">
-                    No deliveries yet. The next completed response will show up here.
-                  </span>
-                ) : (
-                  log.slice(0, 5).map((delivery) => (
-                    <DeliveryRow
-                      key={delivery.id}
-                      when={<LocalTime iso={delivery.createdAt} variant="day" />}
-                      detail={[
-                        // Every delivery names its event, completed too
-                        // (QA FC11-04).
-                        delivery.eventType.replace("response.", ""),
-                        delivery.statusCode ? `HTTP ${delivery.statusCode}` : "",
-                        delivery.attemptCount > 1
-                          ? `attempt ${delivery.attemptCount}`
-                          : "",
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                      error={
-                        delivery.status !== "succeeded" &&
-                        delivery.lastError !== `HTTP ${delivery.statusCode}`
-                          ? delivery.lastError
-                          : null
-                      }
-                      status={delivery.status}
-                      action={
-                        delivery.status === "failed" ||
-                        delivery.status === "exhausted" ? (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="h-7 px-2.5 text-[12.5px]"
-                            disabled={retrying}
-                            onClick={() => retry(endpoint.id, delivery.id)}
-                          >
-                            Retry
-                          </Button>
-                        ) : null
-                      }
-                    />
-                  ))
-                )}
+                <span className="text-muted-foreground">
+                  {endpoint.pausedAt ? (
+                    <b className="text-destructive">Paused after 20 failures</b>
+                  ) : log[0] ? (
+                    <>
+                      Last delivery <LocalTime iso={log[0].createdAt} variant="day" />
+                      {log[0].statusCode ? ` · ${log[0].statusCode}` : ""}
+                      {log[0].status === "failed" || log[0].status === "exhausted"
+                        ? " · failed"
+                        : ""}
+                    </>
+                  ) : (
+                    "No deliveries yet"
+                  )}
+                </span>
+                <Link
+                  href={`/forms/${formId}/integrations?section=webhooks&webhook=${endpoint.id}`}
+                  className="ml-auto font-semibold underline underline-offset-2"
+                >
+                  Deliveries and settings
+                </Link>
               </div>
             </div>
           );

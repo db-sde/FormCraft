@@ -13,6 +13,11 @@ import {
   resolvesToDisallowedAddress,
   isSlackWebhookUrl,
   WEBHOOK_EVENTS,
+  customHeaderProblem,
+  customHeadersFrom,
+  redeliverDelivery,
+  maskHeaderValue,
+  MAX_CUSTOM_HEADERS,
 } from "@/domains/webhooks";
 import { z } from "zod";
 import type { Json } from "@/lib/supabase/database.types";
@@ -211,11 +216,16 @@ async function manageableEndpoint(endpointId: string) {
 
 export async function sendTestDeliveryAction(
   endpointId: string,
-): Promise<{ ok: boolean; error?: string }> {
+): Promise<{ ok: boolean; error?: string; statusCode?: number }> {
   const access = await manageableEndpoint(endpointId);
   if (!access) return { ok: false, error: "Webhook not found." };
   const result = await sendTestDelivery(createAdminClient(), endpointId);
-  return { ok: result.status === "succeeded", error: result.error };
+  revalidatePath(`/forms/${access.endpoint.form_id}/integrations`);
+  return {
+    ok: result.status === "succeeded",
+    error: result.error,
+    statusCode: result.statusCode,
+  };
 }
 
 /** Replaces an endpoint's signing secret; the new one is shown once. */
@@ -801,4 +811,131 @@ export async function setWebhookNameAction(
   if (error) return { ok: false, message: "Couldn't save. Please try again." };
   revalidatePath(`/forms/${formId}/integrations`);
   return { ok: true };
+}
+
+/** "Redeliver now" from the delivery log (other screens §4): the same
+ * payload as a new delivery at the top of the log. */
+export async function redeliverAction(
+  formId: string,
+  deliveryId: string,
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  const { supabase, workspace } = await getCurrentWorkspace();
+  if (
+    !canEdit(workspace.role) ||
+    !(await hasPermission(supabase, workspace.id, "manage_integrations"))
+  ) {
+    return { ok: false, message: "You can't change this form's integrations." };
+  }
+  // Read as the caller: row-level security decides whether it's theirs.
+  const { data: delivery } = await supabase
+    .from("webhook_deliveries")
+    .select("id, webhook_endpoints!inner(form_id)")
+    .eq("id", deliveryId)
+    .eq("webhook_endpoints.form_id", formId)
+    .maybeSingle();
+  if (!delivery) return { ok: false, message: "Delivery not found." };
+  const result = await redeliverDelivery(createAdminClient(), deliveryId);
+  if (!result.ok) return result;
+  revalidatePath(`/forms/${formId}/integrations`);
+  return { ok: true };
+}
+
+const HeaderRows = z
+  .array(
+    z.object({
+      name: z.string().trim().max(64),
+      // null keeps the saved value of the header called `keep`.
+      value: z.string().max(1000).nullable(),
+      keep: z.string().max(64).optional(),
+    }),
+  )
+  .max(MAX_CUSTOM_HEADERS);
+
+/** A webhook's own headers (other screens §4). Saved values aren't sent
+ * back to the browser, so an unchanged row says which one to keep. */
+export async function saveCustomHeadersAction(
+  formId: string,
+  endpointId: string,
+  rows: z.infer<typeof HeaderRows>,
+): Promise<
+  | { ok: true; headers: { name: string; masked: string }[] }
+  | { ok: false; message: string }
+> {
+  const parsed = HeaderRows.safeParse(rows);
+  if (!parsed.success) return { ok: false, message: "Up to 10 headers." };
+  const access = await manageableEndpoint(endpointId);
+  if (!access || access.endpoint.form_id !== formId) {
+    return { ok: false, message: "Webhook not found." };
+  }
+  const admin = createAdminClient();
+  const { data: current } = await admin
+    .from("webhook_endpoints")
+    .select("custom_headers")
+    .eq("id", endpointId)
+    .single();
+  const saved = new Map(
+    customHeadersFrom(current?.custom_headers).map((h) => [h.name, h.value]),
+  );
+  const next: { name: string; value: string }[] = [];
+  const seen = new Set<string>();
+  for (const row of parsed.data) {
+    if (!row.name && !row.value) continue;
+    const value = row.value ?? saved.get(row.keep ?? row.name) ?? "";
+    const header = { name: row.name, value };
+    const problem = customHeaderProblem(header);
+    if (problem) return { ok: false, message: problem };
+    if (seen.has(row.name.toLowerCase())) {
+      return { ok: false, message: `${row.name} is listed twice.` };
+    }
+    seen.add(row.name.toLowerCase());
+    next.push(header);
+  }
+  // Written as the caller: row-level security checks it's theirs.
+  const { error } = await access.supabase
+    .from("webhook_endpoints")
+    .update({ custom_headers: next as unknown as Json })
+    .eq("id", endpointId);
+  if (error) return { ok: false, message: "Couldn't save. Please try again." };
+  await recordAudit({
+    workspaceId: access.workspace.id,
+    actorId: access.user.id,
+    action: "integration.headers_changed",
+    target: { type: "form", id: formId },
+    // Names only: values may be keys.
+    metadata: { endpointId, headers: next.map((h) => h.name).join(", ") },
+  });
+  revalidatePath(`/forms/${formId}/integrations`);
+  return {
+    ok: true,
+    headers: next.map((h) => ({
+      name: h.name,
+      masked: maskHeaderValue(h.value),
+    })),
+  };
+}
+
+/** Shows a webhook's signing secret to someone who manages it, and
+ * records that they looked. */
+export async function revealWebhookSecretAction(
+  formId: string,
+  endpointId: string,
+): Promise<{ ok: true; secret: string } | { ok: false; message: string }> {
+  const access = await manageableEndpoint(endpointId);
+  if (!access || access.endpoint.form_id !== formId) {
+    return { ok: false, message: "Webhook not found." };
+  }
+  const { data } = await createAdminClient()
+    .from("webhook_endpoints")
+    .select("signing_secret, kind")
+    .eq("id", endpointId)
+    .single();
+  if (!data || data.kind === "slack") return { ok: false, message: "No secret to show." };
+  await recordAudit({
+    workspaceId: access.workspace.id,
+    actorId: access.user.id,
+    action: "integration.secret_revealed",
+    target: { type: "form", id: formId },
+    metadata: { endpointId },
+  });
+  return { ok: true, secret: data.signing_secret };
 }

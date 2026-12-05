@@ -68,6 +68,8 @@ export type FormListItem = {
   closed: "closed" | "full" | null;
   /** Archived: hidden from the main list and closed to responses. */
   archived: boolean;
+  /** Its last new-response email didn't go (set by the dashboard). */
+  emailWarning?: boolean;
 };
 
 /** The first real question of a form, drawn in the form's own theme on

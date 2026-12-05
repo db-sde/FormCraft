@@ -145,7 +145,7 @@ test.describe("phase 4", () => {
       .toEqual(["v_b"]);
 
     await loginViaUI(page, user.email, user.password);
-    await page.goto(`/forms/${formId}/settings`);
+    await page.goto(`/forms/${formId}/settings?section=ab`);
     await expect(page.getByText("Casual vs original")).toBeVisible();
     await expect(page.getByText(/Too early to tell/)).toBeVisible();
   });

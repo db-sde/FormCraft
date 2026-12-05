@@ -10,7 +10,9 @@ import {
   type WebhookPayload,
 } from "./payload";
 import { signatureHeaders } from "./signing";
-import { nextBackoffDelayMs, isExhausted } from "./backoff";
+import { isRetryableStatus, nextWebhookRetryMs } from "./backoff";
+import { customHeadersFrom, maskHeaderValue, type CustomHeader } from "./headers";
+import { sendWebhookPausedEmail } from "./paused-email";
 import { outboundUrlProblem, resolvesToDisallowedAddress, safeFetch } from "./url-safety";
 import { buildSlackMessage } from "./slack";
 import { sendToHubspot } from "@/domains/integrations/hubspot";
@@ -36,6 +38,9 @@ export type WebhookEndpoint = {
   abandonAfterMinutes: number;
   /** The creator's own name for it, to tell several apart (QA FC15-70). */
   name: string | null;
+  /** When it paused itself after 20 failures in a row (migration 98). */
+  pausedAt: string | null;
+  consecutiveFailures: number;
 };
 
 export const DEFAULT_ABANDON_MINUTES = 30;
@@ -59,7 +64,9 @@ export async function listWebhookEndpoints(
 ): Promise<WebhookEndpoint[]> {
   const { data, error } = await supabase
     .from("webhook_endpoints")
-    .select("id, form_id, url, enabled, created_at, kind, config")
+    .select(
+      "id, form_id, url, enabled, created_at, kind, config, paused_at, consecutive_failures",
+    )
     .eq("form_id", formId)
     .order("created_at", { ascending: true });
   if (error) throw error;
@@ -80,6 +87,8 @@ export async function listWebhookEndpoints(
       typeof (row.config as { name?: unknown } | null)?.name === "string"
         ? ((row.config as { name: string }).name as string)
         : null,
+    pausedAt: row.paused_at,
+    consecutiveFailures: row.consecutive_failures,
   }));
 }
 
@@ -167,6 +176,8 @@ export async function listDeliveries(
       "id, event_type, status, attempt_count, last_error, last_status_code, created_at, updated_at",
     )
     .eq("endpoint_id", endpointId)
+    // Real deliveries only: a test doesn't make a webhook healthy.
+    .eq("is_test", false)
     .order("created_at", { ascending: false })
     .limit(50);
   if (error) throw error;
@@ -339,6 +350,10 @@ export type DeliveryAttemptResult = {
   error?: string;
   /** The HTTP status the endpoint answered with (QA FC15-70). */
   statusCode?: number;
+  /** How long the request took, when one was made. */
+  durationMs?: number;
+  /** False when trying again can't help (a bad or blocked address). */
+  retryable?: boolean;
 };
 
 async function attemptDelivery(
@@ -355,13 +370,16 @@ async function attemptDelivery(
   try {
     parsedUrl = new URL(url);
   } catch {
-    return { status: "failed", error: "invalid URL" };
+    return { status: "failed", error: "invalid URL", retryable: false };
   }
   const problem = outboundUrlProblem(parsedUrl);
-  if (problem) return { status: "failed", error: problem };
+  if (problem) return { status: "failed", error: problem, retryable: false };
   if (await resolvesToDisallowedAddress(parsedUrl.hostname)) {
-    return { status: "failed", error: "endpoint host not allowed" };
+    return { status: "failed", error: "endpoint host not allowed", retryable: false };
   }
+
+  const started = performance.now();
+  const took = () => Math.round(performance.now() - started);
 
   try {
     const controller = new AbortController();
@@ -378,19 +396,35 @@ async function attemptDelivery(
     clearTimeout(timeout);
     void res.body?.cancel();
 
-    if (res.ok) return { status: "succeeded", statusCode: res.status };
+    const durationMs = took();
+    if (res.ok) return { status: "succeeded", statusCode: res.status, durationMs };
     if (res.status >= 300 && res.status < 400) {
       return {
         status: "failed",
         statusCode: res.status,
+        durationMs,
+        retryable: false,
         error: `HTTP ${res.status} redirect — webhooks don't follow redirects; use the final URL`,
       };
     }
-    return { status: "failed", statusCode: res.status, error: `HTTP ${res.status}` };
-  } catch (error) {
     return {
       status: "failed",
-      error: error instanceof Error ? error.message : "network error",
+      statusCode: res.status,
+      durationMs,
+      retryable: isRetryableStatus(res.status),
+      error: `HTTP ${res.status}`,
+    };
+  } catch (error) {
+    const aborted = error instanceof Error && error.name === "AbortError";
+    return {
+      status: "failed",
+      durationMs: took(),
+      retryable: true,
+      error: aborted
+        ? "timed out after 10 seconds"
+        : error instanceof Error
+          ? error.message
+          : "network error",
     };
   }
 }
@@ -432,36 +466,48 @@ export async function dispatchDueDeliveries(
     try {
       await processDelivery(admin, delivery);
     } catch (jobError) {
-      await recordFailure(
-        admin,
-        delivery.id,
-        delivery.attempt_count + 1,
-        jobError instanceof Error ? jobError.message : "delivery failed",
-      );
+      await recordFailure(admin, delivery.id, delivery.attempt_count + 1, {
+        error: jobError instanceof Error ? jobError.message : "delivery failed",
+        status: "failed",
+      });
     }
   }
 
   return { processed: due.length };
 }
 
+/** A failed attempt: due again per the retry rules, or given up. */
 async function recordFailure(
   admin: Client,
   deliveryId: string,
   attemptCount: number,
-  message: string,
-  statusCode: number | null = null,
+  result: DeliveryAttemptResult,
 ) {
-  const delayMs = nextBackoffDelayMs(attemptCount);
+  const delayMs = nextWebhookRetryMs(
+    attemptCount,
+    result.retryable ?? isRetryableStatus(result.statusCode),
+  );
   await admin
     .from("webhook_deliveries")
     .update({
-      status: isExhausted(attemptCount) ? "exhausted" : "failed",
+      status: delayMs === null ? "exhausted" : "failed",
       attempt_count: attemptCount,
-      last_error: message.slice(0, 500),
-      last_status_code: statusCode,
+      last_error: (result.error ?? "unknown error").slice(0, 500),
+      last_status_code: result.statusCode ?? null,
+      duration_ms: result.durationMs ?? null,
       next_attempt_at: new Date(Date.now() + (delayMs ?? 0)).toISOString(),
     })
     .eq("id", deliveryId);
+}
+
+/** Counts the attempt on its endpoint; the 20th failure in a row pauses
+ * it, and its owner hears about it once. */
+async function countAttempt(admin: Client, endpointId: string, ok: boolean) {
+  const { data: paused } = await admin.rpc("record_webhook_attempt", {
+    p_endpoint_id: endpointId,
+    p_ok: ok,
+  });
+  if (paused) await sendWebhookPausedEmail(admin, endpointId).catch(() => false);
 }
 
 async function processDelivery(
@@ -470,7 +516,7 @@ async function processDelivery(
 ) {
   const { data: endpoint } = await admin
     .from("webhook_endpoints")
-    .select("url, signing_secret, enabled, kind, config")
+    .select("url, signing_secret, enabled, kind, config, custom_headers")
     .eq("id", delivery.endpoint_id)
     .maybeSingle();
 
@@ -494,20 +540,28 @@ async function processDelivery(
         .update({ status: "succeeded", attempt_count: attemptCount, last_error: null })
         .eq("id", delivery.id);
     } else {
-      await recordFailure(
-        admin,
-        delivery.id,
-        attemptCount,
-        result.error ?? "HubSpot failed",
-      );
+      await recordFailure(admin, delivery.id, attemptCount, {
+        status: "failed",
+        error: result.error ?? "HubSpot failed",
+        retryable: true,
+      });
     }
+    await countAttempt(admin, delivery.endpoint_id, result.status === "succeeded");
     return;
   }
   const request =
     endpoint.kind === "slack"
       ? await slackRequest(admin, payload, endpoint.config)
-      : signedRequest(endpoint.signing_secret, payload);
-  const result = await attemptDelivery(endpoint.url, request.body, request.headers);
+      : signedRequest(
+          endpoint.signing_secret,
+          payload,
+          customHeadersFrom(endpoint.custom_headers),
+        );
+  const result = await attemptDelivery(endpoint.url, request.body, {
+    ...request.headers,
+    // Differs on a redelivery; the payload's eventId doesn't.
+    ...(endpoint.kind === "slack" ? {} : { "X-FormCraft-Delivery": delivery.id }),
+  });
 
   if (result.status === "succeeded") {
     await admin
@@ -517,25 +571,27 @@ async function processDelivery(
         attempt_count: attemptCount,
         last_error: null,
         last_status_code: result.statusCode ?? null,
+        duration_ms: result.durationMs ?? null,
       })
       .eq("id", delivery.id);
-    return;
+  } else {
+    await recordFailure(admin, delivery.id, attemptCount, result);
   }
-  await recordFailure(
-    admin,
-    delivery.id,
-    attemptCount,
-    result.error ?? "unknown error",
-    result.statusCode ?? null,
-  );
+  await countAttempt(admin, delivery.endpoint_id, result.status === "succeeded");
 }
 
-/** The signed JSON body every webhook / Zapier / Make delivery gets. */
-function signedRequest(signingSecret: string, payload: WebhookPayload) {
+/** The signed JSON body every webhook / Zapier / Make delivery gets,
+ * with the endpoint's own headers (which can't replace ours). */
+function signedRequest(
+  signingSecret: string,
+  payload: WebhookPayload,
+  custom: CustomHeader[] = [],
+) {
   const body = serializeWebhookPayload(payload);
   return {
     body,
     headers: {
+      ...Object.fromEntries(custom.map((h) => [h.name, h.value])),
       ...signatureHeaders(signingSecret, body),
       "X-FormCraft-Event": payload.eventType,
     },
@@ -594,17 +650,18 @@ async function slackRequest(admin: Client, payload: WebhookPayload, config: Json
 }
 
 /** Sends a synthetic test payload immediately (no enqueue/retry) so a
- * creator can verify their endpoint works. Not recorded in the
- * delivery log — it's a connectivity check, not a real event. Needs the
- * service-role client (signing secrets aren't readable by members); the
- * caller checks the person may manage this endpoint first. */
+ * creator can verify their endpoint works. Recorded in the delivery log
+ * as a test (other screens §4), so "Tests" can be filtered; tests don't
+ * count towards pausing the endpoint. Needs the service-role client
+ * (signing secrets aren't readable by members); the caller checks the
+ * person may manage this endpoint first. */
 export async function sendTestDelivery(
   admin: Client,
   endpointId: string,
 ): Promise<DeliveryAttemptResult> {
   const { data: endpoint, error } = await admin
     .from("webhook_endpoints")
-    .select("url, signing_secret, form_id, kind")
+    .select("url, signing_secret, form_id, kind, custom_headers")
     .eq("id", endpointId)
     .single();
   if (error) throw error;
@@ -633,6 +690,90 @@ export async function sendTestDelivery(
     answers: { example_question: "example answer" },
   });
 
-  const request = signedRequest(endpoint.signing_secret, payload);
-  return attemptDelivery(endpoint.url, request.body, request.headers);
+  const request = signedRequest(
+    endpoint.signing_secret,
+    payload,
+    customHeadersFrom(endpoint.custom_headers),
+  );
+  const result = await attemptDelivery(endpoint.url, request.body, request.headers);
+  await admin.from("webhook_deliveries").insert({
+    endpoint_id: endpointId,
+    response_id: null,
+    event_id: payload.eventId,
+    event_type: payload.eventType,
+    dedupe_key: `test:${payload.eventId}`,
+    payload: payload as unknown as Json,
+    is_test: true,
+    status: result.status === "succeeded" ? "succeeded" : "exhausted",
+    attempt_count: 1,
+    last_error: result.status === "succeeded" ? null : (result.error ?? null),
+    last_status_code: result.statusCode ?? null,
+    duration_ms: result.durationMs ?? null,
+  });
+  return result;
+}
+
+/**
+ * "Redeliver now" (other screens §4): the same payload again as a new
+ * delivery, linked to the one it repeats and listed at the top of the
+ * log. A test is simply sent again. Returns the new delivery's id.
+ */
+export async function redeliverDelivery(
+  admin: Client,
+  deliveryId: string,
+): Promise<{ ok: true; id: string | null } | { ok: false; message: string }> {
+  const { data: original } = await admin
+    .from("webhook_deliveries")
+    .select("id, endpoint_id, response_id, event_id, event_type, payload, is_test")
+    .eq("id", deliveryId)
+    .maybeSingle();
+  if (!original) return { ok: false, message: "Delivery not found." };
+  const { data: endpoint } = await admin
+    .from("webhook_endpoints")
+    .select("enabled")
+    .eq("id", original.endpoint_id)
+    .maybeSingle();
+  if (!endpoint?.enabled) {
+    return { ok: false, message: "Turn the webhook on to send it again." };
+  }
+  if (original.is_test || !original.response_id) {
+    await sendTestDelivery(admin, original.endpoint_id);
+    return { ok: true, id: null };
+  }
+  const { data: created, error } = await admin
+    .from("webhook_deliveries")
+    .insert({
+      endpoint_id: original.endpoint_id,
+      response_id: original.response_id,
+      event_id: original.event_id,
+      event_type: original.event_type,
+      dedupe_key: `redeliver:${crypto.randomUUID()}`,
+      payload: original.payload,
+      redelivery_of: original.id,
+      status: "pending",
+    })
+    .select("id")
+    .single();
+  if (error || !created) return { ok: false, message: "Couldn't send it again." };
+  await dispatchDueDeliveries(admin, { responseId: original.response_id }).catch(
+    () => null,
+  );
+  return { ok: true, id: created.id };
+}
+
+/** An endpoint's own headers with the values masked, for the screen.
+ * Service-role read: members can't select the column. */
+export async function maskedCustomHeaders(
+  admin: Client,
+  endpointId: string,
+): Promise<{ name: string; masked: string }[]> {
+  const { data } = await admin
+    .from("webhook_endpoints")
+    .select("custom_headers")
+    .eq("id", endpointId)
+    .maybeSingle();
+  return customHeadersFrom(data?.custom_headers).map((h) => ({
+    name: h.name,
+    masked: maskHeaderValue(h.value),
+  }));
 }

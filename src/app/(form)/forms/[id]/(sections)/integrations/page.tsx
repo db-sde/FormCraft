@@ -4,13 +4,36 @@ import { notOnPlanMessage } from "@/domains/billing/entitlements";
 import { UPLOAD_ANSWER_TYPES } from "@/domains/forms/schema/question-types";
 import type { Metadata } from "next";
 import { Bell, CircleAlert, CircleCheck, Sheet, ShieldX, Webhook } from "lucide-react";
-import { listWebhookEndpoints, listDeliveries } from "@/domains/webhooks";
+import {
+  buildWebhookPayload,
+  listDeliveries,
+  listDeliveryLog,
+  listWebhookEndpoints,
+  maskedCustomHeaders,
+  parseDeliveryQuery,
+  RETRY_RULES,
+} from "@/domains/webhooks";
+import { createAdminClient } from "@/lib/supabase/admin";
+import {
+  WebhookDetail,
+  type WebhookHealth,
+} from "@/components/integrations/webhook-detail";
 import {
   getConnectionForForm,
   listSyncLog,
   isGoogleOAuthConfigured,
 } from "@/domains/sheets";
-import { getNotificationsEnabled } from "@/domains/notifications";
+import { getNotificationsEnabled, getOwnerEmailHealth } from "@/domains/notifications";
+import { minimumPlan } from "@/domains/billing/entitlements";
+import {
+  EmailHealthPanel,
+  IntegrationsNav,
+  IntegrationsOverview,
+  hostOf,
+  isSectionKey,
+  sectionStatuses,
+  type SectionKey,
+} from "@/components/integrations/integrations-overview";
 import { WebhooksPanel } from "@/components/integrations/webhooks-panel";
 import { SheetsPanel } from "@/components/integrations/sheets-panel";
 import { NotificationsPanel } from "@/components/integrations/notifications-panel";
@@ -102,7 +125,6 @@ function Section({
   tint,
   title,
   description,
-  first = false,
   children,
 }: {
   icon: React.ReactNode;
@@ -113,12 +135,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section
-      className={cn(
-        "grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-8",
-        !first && "border-border border-t-[1.5px] pt-6",
-      )}
-    >
+    <section className="flex flex-col gap-4">
       <div>
         <div className="flex items-center gap-2.5">
           <span
@@ -133,7 +150,7 @@ function Section({
           </span>
           <h2 className="font-heading text-2xl font-bold">{title}</h2>
         </div>
-        <div className="text-muted-foreground mt-2.5 text-sm leading-[1.55]">
+        <div className="text-muted-foreground mt-2.5 max-w-[640px] text-sm leading-[1.55]">
           {description}
         </div>
       </div>
@@ -152,6 +169,12 @@ export default async function IntegrationsPage({
     sheets_connected?: string;
     connected?: string;
     connect_error?: string;
+    section?: string;
+    webhook?: string;
+    filter?: string;
+    range?: string;
+    q?: string;
+    before?: string;
   }>;
 }) {
   const { id: formId } = await params;
@@ -160,6 +183,9 @@ export default async function IntegrationsPage({
     sheets_connected: sheetsConnected,
     connected: appConnected,
     connect_error: connectError,
+    section: sectionParam,
+    webhook: webhookParam,
+    ...logParams
   } = await searchParams;
   const { supabase, user, workspace, form, isLive, publishState, hasUnpublishedChanges } =
     await loadFormForPage(formId, { editorsOnly: true });
@@ -283,6 +309,532 @@ export default async function IntegrationsPage({
   const sheetsBanner = sheetsError
     ? (SHEETS_ERRORS[sheetsError] ?? SHEETS_ERRORS.exchange_failed)
     : null;
+  const emailHealth = await getOwnerEmailHealth(supabase, formId, {
+    configured: emailAvailable,
+    enabled: notificationsEnabled,
+  });
+
+  // Which section is open (other screens §3): the overview unless one is
+  // asked for, or an app or Google sign-in has just come back.
+  const section: SectionKey = isSectionKey(sectionParam)
+    ? sectionParam
+    : sheetsError || sheetsConnected
+      ? "sheets"
+      : appConnected || connectError
+        ? "apps"
+        : "overview";
+  const lastOf = <T extends { status: string; createdAt: string }>(log: T[]) => log[0];
+
+  // One webhook's page (other screens §4): its delivery log and settings.
+  const openEndpoint =
+    section === "webhooks" ? endpoints.find((e) => e.id === webhookParam) : undefined;
+  const mayManage =
+    canAdmin(workspace.role) ||
+    (await hasPermission(supabase, workspace.id, "manage_integrations"));
+  const webhookDetail = openEndpoint
+    ? await (async () => {
+        const query = parseDeliveryQuery(logParams);
+        const [log, headers] = await Promise.all([
+          listDeliveryLog(supabase, openEndpoint.id, formId, query),
+          maskedCustomHeaders(createAdminClient(), openEndpoint.id),
+        ]);
+        const last = lastOf(deliveriesByEndpoint[openEndpoint.id] ?? []);
+        const health: WebhookHealth = openEndpoint.pausedAt
+          ? "paused"
+          : !openEndpoint.enabled
+            ? "off"
+            : !last
+              ? "new"
+              : last.status === "failed" || last.status === "exhausted"
+                ? "failing"
+                : "healthy";
+        return { query, log, headers, health };
+      })()
+    : null;
+  const statuses = sectionStatuses({
+    emailHealth,
+    endpoints: endpoints.map((e) => ({
+      enabled: e.enabled,
+      last: lastOf(deliveriesByEndpoint[e.id] ?? []),
+    })),
+    sheets: sheetsConnection
+      ? {
+          on: sheetsConnection.enabled && !!sheetsConnection.spreadsheetId,
+          failing: ["failed", "exhausted"].includes(sheetsSyncLog[0]?.status ?? ""),
+        }
+      : null,
+    slack: slackEndpoints.length > 0,
+    confirmation: confirmation.enabled,
+    payments: !!readPaymentConfig(tracking?.payment_config ?? null),
+    hubspot: !!hubspotEndpoint,
+    apps: appStates.filter((a) => a.link?.enabled).length,
+    lookups: lookups.length,
+    pdf: documents.some((d) => d.enabled),
+    analytics: !!(
+      tracking?.ga_measurement_id ||
+      tracking?.gtm_container_id ||
+      tracking?.meta_pixel_id ||
+      tracking?.linkedin_partner_id ||
+      tracking?.tiktok_pixel_id
+    ),
+    locks: {
+      slack: entitlements.slack ? null : minimumPlan("slack"),
+      confirmation: entitlements.confirmation_emails
+        ? null
+        : minimumPlan("confirmation_emails"),
+      payments: entitlements.payments ? null : minimumPlan("payments"),
+      hubspot: entitlements.business_apps ? null : minimumPlan("business_apps"),
+      lookups: entitlements.data_lookups ? null : minimumPlan("data_lookups"),
+      pdf: entitlements.pdf_documents ? null : minimumPlan("pdf_documents"),
+      analytics: entitlements.tracking_pixels ? null : minimumPlan("tracking_pixels"),
+    },
+  });
+  const sectionHref = (key: SectionKey) =>
+    key === "overview"
+      ? `/forms/${formId}/integrations`
+      : `/forms/${formId}/integrations?section=${key}`;
+
+  const renderSection = (key: Exclude<SectionKey, "overview">) => {
+    switch (key) {
+      case "webhooks":
+        if (openEndpoint && webhookDetail) {
+          return (
+            <WebhookDetail
+              formId={formId}
+              endpoint={openEndpoint}
+              health={webhookDetail.health}
+              log={webhookDetail.log}
+              query={webhookDetail.query}
+              baseHref={`/forms/${formId}/integrations?section=webhooks&webhook=${openEndpoint.id}`}
+              headers={webhookDetail.headers}
+              retryRules={RETRY_RULES}
+              samplePayload={JSON.stringify(
+                buildWebhookPayload({
+                  eventId: "6f1c2b9e-0d3a-4c55-9a51-8f2e7d4c1a90",
+                  formId,
+                  responseId: "3b7e9a12-5c4d-4e8f-a1b2-c3d4e5f60718",
+                  submittedAt: "2026-12-04T10:42:00.000Z",
+                  endingId: null,
+                  answers: Object.fromEntries(
+                    numbered
+                      .slice(0, 3)
+                      .map(({ question }) => [
+                        question.id,
+                        question.type === "contact_info"
+                          ? { name: "Asha Rao", email: "asha@example.com" }
+                          : "Example answer",
+                      ]),
+                  ),
+                }),
+                null,
+                2,
+              )}
+              keepsUnfinished={!!tracking?.save_partial_responses}
+              unfinishedOnPlan={entitlements.partial_responses}
+              unfinishedPlan={minimumPlan("partial_responses") ?? "Starter"}
+              canManage={mayManage}
+            />
+          );
+        }
+        return (
+          <Section
+            icon={<Webhook />}
+            tint="choice"
+            title="Webhooks"
+            description="Send responses to your own server, or to an n8n workflow, as signed JSON requests. Completed ones by default; unfinished ones if you choose. A failed delivery never loses a response; it's always kept here too."
+          >
+            <WebhooksPanel
+              formId={formId}
+              initialEndpoints={endpoints}
+              initialDeliveries={deliveriesByEndpoint}
+            />
+          </Section>
+        );
+      case "sheets":
+        return (
+          <Section
+            icon={<Sheet />}
+            tint="live"
+            title="Google Sheets"
+            description="Add a row to a spreadsheet each time someone completes this form."
+          >
+            {!sheetsAvailable ? (
+              <NotSetUpYet feature="Google Sheets">
+                Meanwhile, you can download every response as a CSV from Responses.
+              </NotSetUpYet>
+            ) : (
+              <div className="flex flex-col gap-3.5">
+                {sheetsConnected && (
+                  <div
+                    role="status"
+                    className="flex gap-2.5 rounded-sm border-[1.5px] border-[var(--alert-success-border)] bg-[var(--alert-success-bg)] px-3 py-[11px] text-[13.5px] text-[var(--alert-success-fg)]"
+                  >
+                    <CircleCheck className="mt-px size-[17px] shrink-0" />
+                    <span>
+                      <b>Google Sheets connected.</b> Add a spreadsheet ID below to start
+                      syncing.
+                    </span>
+                  </div>
+                )}
+                {sheetsBanner && (
+                  <div
+                    role="alert"
+                    className={cn(
+                      "flex gap-2.5 rounded-sm border-[1.5px] px-3 py-[11px] text-[13.5px] leading-[1.45]",
+                      sheetsBanner.tone === "warning"
+                        ? "border-warning bg-[var(--chip-draft-bg)] text-[var(--chip-draft-fg)]"
+                        : "border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] text-[var(--alert-error-fg)]",
+                    )}
+                  >
+                    {sheetsBanner.tone === "warning" ? (
+                      <ShieldX className="mt-px size-[17px] shrink-0" />
+                    ) : (
+                      <CircleAlert className="mt-px size-[17px] shrink-0" />
+                    )}
+                    <span>{sheetsBanner.text}</span>
+                  </div>
+                )}
+                <SheetsPanel
+                  formId={formId}
+                  configured={sheetsAvailable}
+                  connection={sheetsConnection}
+                  initialSyncLog={sheetsSyncLog}
+                />
+              </div>
+            )}
+          </Section>
+        );
+      case "slack":
+        return (
+          <Section
+            icon={<MessageSquare />}
+            tint="choice"
+            title="Slack"
+            description="Post each completed response to a Slack channel."
+          >
+            <SlackPanel
+              formId={formId}
+              endpoints={slackEndpoints}
+              allowed={entitlements.slack}
+              questions={numbered
+                .filter(({ question: q }) => q.type !== "statement")
+                .map(({ question: q, number }) => ({
+                  id: q.id,
+                  number,
+                  label: q.label.trim() || "Untitled",
+                }))}
+            />
+          </Section>
+        );
+      case "payments":
+        return (
+          <Section
+            icon={<CreditCard />}
+            tint="live"
+            title="Payment"
+            description="Charge respondents when they submit, with your Razorpay (INR: cards, UPI…) or Stripe account — a fixed price, a calculated total or their order, with coupons."
+          >
+            <PaymentPanel
+              formId={formId}
+              initial={readPaymentConfig(tracking?.payment_config ?? null)}
+              allowed={entitlements.payments}
+              stripeConnected={!!connections?.some((c) => c.provider === "stripe")}
+              razorpayConnected={!!connections?.some((c) => c.provider === "razorpay")}
+              orderCurrency={
+                schema ? (formCurrencies(schema.questions)[0] ?? null) : null
+              }
+              coupons={(coupons ?? []).map(couponFromRow)}
+              numberVariables={(schema?.variables ?? [])
+                .filter((v) => v.type === "number")
+                .map((v) => ({ id: v.id, name: v.name }))}
+            />
+          </Section>
+        );
+      case "hubspot":
+        return (
+          <Section
+            icon={<Contact />}
+            tint="choice"
+            title="HubSpot"
+            description="Create or update a HubSpot contact for each response."
+          >
+            <HubspotPanel
+              formId={formId}
+              allowed={entitlements.business_apps}
+              connected={!!connections?.some((c) => c.provider === "hubspot")}
+              initial={
+                (hubspotConfig?.config as { mapping?: Record<string, string> } | null)
+                  ?.mapping ?? null
+              }
+              sources={numbered.flatMap(({ question: q, number }) => {
+                const label = `${number} · ${q.label.trim() || "Untitled"}`;
+                if (q.type === "contact_info") {
+                  return ((q.settings as { fields?: string[] }).fields ?? []).map(
+                    (field) => ({
+                      value: `${q.id}.${field}`,
+                      label: `${label} → ${field}`,
+                    }),
+                  );
+                }
+                if (q.type === "address") {
+                  return ((q.settings as { fields?: string[] }).fields ?? []).map(
+                    (field) => ({
+                      value: `${q.id}.${field}`,
+                      label: `${label} → ${field}`,
+                    }),
+                  );
+                }
+                if (
+                  q.type === "statement" ||
+                  UPLOAD_ANSWER_TYPES.has(q.type) ||
+                  q.type === "matrix"
+                )
+                  return [];
+                return [{ value: q.id, label }];
+              })}
+            />
+          </Section>
+        );
+      case "apps":
+        return (
+          <Section
+            icon={<Blocks />}
+            tint="live"
+            title="Apps"
+            description="Send each completed response to Airtable, Notion, Mailchimp or your CRM. Connect an app once for the workspace, then choose here where this form's responses go. A failed sync never loses a response; it's on the response's timeline, where you can send it again."
+          >
+            {appStates.length === 0 ? (
+              <NotSetUpYet feature="Apps" plural>
+                That&apos;s {new Intl.ListFormat("en").format(comingApps)}. Webhooks
+                (above) work now, including to an n8n workflow.
+              </NotSetUpYet>
+            ) : (
+              <div className="flex flex-col gap-3.5">
+                {appConnected && appStates.some((a) => a.provider === appConnected) && (
+                  <div
+                    role="status"
+                    className="flex gap-2.5 rounded-sm border-[1.5px] border-[var(--alert-success-border)] bg-[var(--alert-success-bg)] px-3 py-[11px] text-[13.5px] text-[var(--alert-success-fg)]"
+                  >
+                    <CircleCheck className="mt-px size-[17px] shrink-0" />
+                    <span>
+                      <b>Connected.</b> Choose where this form&apos;s responses go below.
+                    </span>
+                  </div>
+                )}
+                {connectError && (
+                  <div
+                    role="alert"
+                    className="flex gap-2.5 rounded-sm border-[1.5px] border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] px-3 py-[11px] text-[13.5px] text-[var(--alert-error-fg)]"
+                  >
+                    <CircleAlert className="mt-px size-[17px] shrink-0" />
+                    <span>
+                      {CONNECT_ERRORS[connectError] ?? CONNECT_ERRORS.exchange_failed}
+                    </span>
+                  </div>
+                )}
+                <AppsPanel
+                  formId={formId}
+                  apps={appStates}
+                  canManage={mayManageApps}
+                  schema={schema}
+                  sources={schema ? sourceOptions(schema) : []}
+                  questions={numbered.map(({ question: q, number }) => ({
+                    id: q.id,
+                    type: q.type,
+                    label: `${number} · ${q.label.trim() || "Untitled"}`,
+                  }))}
+                />
+                {comingApps.length > 0 && (
+                  <p className="text-muted-foreground text-[13px]">
+                    Not set up on this site yet (no Connect button until they are):{" "}
+                    {new Intl.ListFormat("en").format(comingApps)}.
+                  </p>
+                )}
+              </div>
+            )}
+            {/* Google Calendar belongs to bookings (#43 is part of #27): each
+                  host connects their own calendar there (QA run 14). */}
+            <p className="text-muted-foreground mt-3 text-[13px]">
+              Looking for Google Calendar? Each host connects their own calendar in{" "}
+              <Link
+                href="/bookings"
+                className="text-foreground underline underline-offset-2"
+              >
+                Bookings
+              </Link>
+              , for forms with a Booking question.
+            </p>
+          </Section>
+        );
+      case "lookups":
+        return (
+          <Section
+            icon={<DatabaseZap />}
+            tint="choice"
+            title="Data lookups"
+            description="Call your own API after a question and use what it returns in the form's logic."
+          >
+            <LookupsPanel
+              formId={formId}
+              allowed={entitlements.data_lookups}
+              lookups={lookups}
+              questions={numbered
+                .filter(({ question: q }) => q.type !== "statement")
+                .map(({ question: q, number }) => ({
+                  id: q.id,
+                  number,
+                  label: q.label.trim() || "Untitled",
+                }))}
+              fields={(schema?.hiddenFields ?? []).map((f) => f.name)}
+            />
+          </Section>
+        );
+      case "confirmation":
+        return (
+          <Section
+            icon={<MailCheck />}
+            tint="text"
+            title="Confirmation email"
+            description="Email respondents a copy or a thank-you after they submit."
+          >
+            {!emailAvailable ? (
+              <NotSetUpYet feature="Confirmation email">
+                Respondents still see your thank-you screen as soon as they submit.
+              </NotSetUpYet>
+            ) : (
+              <ConfirmationPanel
+                formId={formId}
+                initial={confirmation}
+                allowed={entitlements.confirmation_emails}
+                emailConfigured={emailAvailable}
+                emailQuestions={(schema ? emailQuestions(schema) : []).map((q) => ({
+                  id: q.id,
+                  label: `${numbered.find((x) => x.question.id === q.id)?.number ?? ""} · ${q.label.trim() || "Untitled"}`,
+                }))}
+              />
+            )}
+          </Section>
+        );
+      case "pdf":
+        return (
+          <Section
+            icon={<FileText />}
+            tint="choice"
+            title="PDF documents"
+            description="A response summary, order confirmation, registration confirmation or certificate, numbered per form. Download any of them from a response, or email them on submit."
+          >
+            <DocumentsPanel
+              formId={formId}
+              workspaceId={workspace.id}
+              emailConfigured={emailAvailable}
+              initial={documents.map((d) => ({
+                kind: d.kind,
+                enabled: d.enabled,
+                settings: d.settings,
+                recipients: d.recipients,
+                memberIds: d.memberIds,
+              }))}
+              emailQuestions={(schema ? emailQuestions(schema) : []).map((q) => ({
+                id: q.id,
+                label: `${numbered.find((x) => x.question.id === q.id)?.number ?? ""} · ${q.label.trim() || "Untitled"}`,
+              }))}
+              nameQuestions={numbered
+                .filter(
+                  ({ question: q }) =>
+                    q.type === "short_text" ||
+                    (q.type === "contact_info" && q.settings.fields.includes("name")),
+                )
+                .map(({ question: q, number }) => ({
+                  id: q.id,
+                  label: `${number} · ${q.label.trim() || "Untitled"}`,
+                }))}
+              endings={(schema?.endings ?? []).map((e) => ({
+                id: e.id,
+                label: e.title.trim() || "Untitled ending",
+              }))}
+              variables={(schema?.variables ?? [])
+                .filter((v) => v.type === "number")
+                .map((v) => ({ id: v.id, label: v.name }))}
+              members={members.map((m) => ({ id: m.id, label: m.name }))}
+            />
+          </Section>
+        );
+      case "analytics":
+        return (
+          <Section
+            icon={<ChartLine />}
+            tint="live"
+            title="Analytics and ad pixels"
+            description="Measure visits, starts and submissions in Google Analytics, Tag Manager, Meta, LinkedIn or TikTok."
+          >
+            <TrackingPanel
+              formId={formId}
+              allowed={entitlements.tracking_pixels}
+              advancedAllowed={entitlements.advanced_pixels}
+              initial={{
+                gaMeasurementId: tracking?.ga_measurement_id ?? "",
+                gtmContainerId: tracking?.gtm_container_id ?? "",
+                metaPixelId: tracking?.meta_pixel_id ?? "",
+                linkedinPartnerId: tracking?.linkedin_partner_id ?? "",
+                linkedinConversionId: tracking?.linkedin_conversion_id ?? "",
+                tiktokPixelId: tracking?.tiktok_pixel_id ?? "",
+                consent: tracking?.pixel_consent === "ask" ? "ask" : "none",
+              }}
+            />
+          </Section>
+        );
+      case "email":
+        return (
+          <Section
+            icon={<Bell />}
+            tint="text"
+            title="Email notifications"
+            description="An email to you for each response, rules that email teammates when answers match, and a daily digest."
+          >
+            <EmailHealthPanel
+              formId={formId}
+              health={emailHealth}
+              configured={emailAvailable}
+              ownerEmail={user.email ?? ""}
+            />
+            {emailAvailable && (
+              <div className="mt-4 flex flex-col gap-4">
+                <NotificationsPanel
+                  formId={formId}
+                  initialEnabled={notificationsEnabled}
+                  ownerEmail={user.email ?? ""}
+                  emailConfigured={emailAvailable}
+                />
+                <NotificationRulesPanel
+                  lockedReason={
+                    entitlements.team_notifications
+                      ? null
+                      : notOnPlanMessage("team_notifications")
+                  }
+                  formId={formId}
+                  schema={schema}
+                  members={members.map((m) => ({ id: m.id, label: m.name }))}
+                  documents={documents
+                    .filter((d) => d.enabled && d.kind !== "receipt")
+                    .map((d) => d.kind as Exclude<typeof d.kind, "receipt">)}
+                  initialRules={rules}
+                  initialDigest={
+                    digest
+                      ? {
+                          enabled: digest.enabled,
+                          memberIds: digest.member_ids,
+                          timeZone: digest.time_zone,
+                          frequency: digest.frequency === "weekly" ? "weekly" : "daily",
+                        }
+                      : null
+                  }
+                />
+              </div>
+            )}
+          </Section>
+        );
+    }
+  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -309,377 +861,38 @@ export default async function IntegrationsPage({
         </p>
       ) : null}
 
-      <Section
-        first
-        icon={<Webhook />}
-        tint="choice"
-        title="Webhooks"
-        description="Send responses to your own server, or to an n8n workflow, as signed JSON requests. Completed ones by default; unfinished ones if you choose. A failed delivery never loses a response; it's always kept here too."
-      >
-        <WebhooksPanel
-          formId={formId}
-          initialEndpoints={endpoints}
-          initialDeliveries={deliveriesByEndpoint}
-          keepsUnfinished={!!tracking?.save_partial_responses}
-          unfinishedOnPlan={entitlements.partial_responses}
-        />
-      </Section>
-
-      <Section
-        icon={<Sheet />}
-        tint="live"
-        title="Google Sheets"
-        description="Add a row to a spreadsheet each time someone completes this form."
-      >
-        {!sheetsAvailable ? (
-          <NotSetUpYet feature="Google Sheets">
-            Meanwhile, you can download every response as a CSV from Responses.
-          </NotSetUpYet>
-        ) : (
-          <div className="flex flex-col gap-3.5">
-            {sheetsConnected && (
-              <div
-                role="status"
-                className="flex gap-2.5 rounded-sm border-[1.5px] border-[var(--alert-success-border)] bg-[var(--alert-success-bg)] px-3 py-[11px] text-[13.5px] text-[var(--alert-success-fg)]"
-              >
-                <CircleCheck className="mt-px size-[17px] shrink-0" />
-                <span>
-                  <b>Google Sheets connected.</b> Add a spreadsheet ID below to start
-                  syncing.
-                </span>
-              </div>
-            )}
-            {sheetsBanner && (
-              <div
-                role="alert"
-                className={cn(
-                  "flex gap-2.5 rounded-sm border-[1.5px] px-3 py-[11px] text-[13.5px] leading-[1.45]",
-                  sheetsBanner.tone === "warning"
-                    ? "border-warning bg-[var(--chip-draft-bg)] text-[var(--chip-draft-fg)]"
-                    : "border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] text-[var(--alert-error-fg)]",
-                )}
-              >
-                {sheetsBanner.tone === "warning" ? (
-                  <ShieldX className="mt-px size-[17px] shrink-0" />
-                ) : (
-                  <CircleAlert className="mt-px size-[17px] shrink-0" />
-                )}
-                <span>{sheetsBanner.text}</span>
-              </div>
-            )}
-            <SheetsPanel
-              formId={formId}
-              configured={sheetsAvailable}
-              connection={sheetsConnection}
-              initialSyncLog={sheetsSyncLog}
-            />
-          </div>
-        )}
-      </Section>
-
-      <Section
-        icon={<MessageSquare />}
-        tint="choice"
-        title="Slack"
-        description="Post each completed response to a Slack channel."
-      >
-        <SlackPanel
-          formId={formId}
-          endpoints={slackEndpoints}
-          allowed={entitlements.slack}
-          questions={numbered
-            .filter(({ question: q }) => q.type !== "statement")
-            .map(({ question: q, number }) => ({
-              id: q.id,
-              number,
-              label: q.label.trim() || "Untitled",
-            }))}
-        />
-      </Section>
-
-      <Section
-        icon={<CreditCard />}
-        tint="live"
-        title="Payment"
-        description="Charge respondents when they submit, with your Razorpay (INR: cards, UPI…) or Stripe account — a fixed price, a calculated total or their order, with coupons."
-      >
-        <PaymentPanel
-          formId={formId}
-          initial={readPaymentConfig(tracking?.payment_config ?? null)}
-          allowed={entitlements.payments}
-          stripeConnected={!!connections?.some((c) => c.provider === "stripe")}
-          razorpayConnected={!!connections?.some((c) => c.provider === "razorpay")}
-          orderCurrency={schema ? (formCurrencies(schema.questions)[0] ?? null) : null}
-          coupons={(coupons ?? []).map(couponFromRow)}
-          numberVariables={(schema?.variables ?? [])
-            .filter((v) => v.type === "number")
-            .map((v) => ({ id: v.id, name: v.name }))}
-        />
-      </Section>
-
-      <Section
-        icon={<Contact />}
-        tint="choice"
-        title="HubSpot"
-        description="Create or update a HubSpot contact for each response."
-      >
-        <HubspotPanel
-          formId={formId}
-          allowed={entitlements.business_apps}
-          connected={!!connections?.some((c) => c.provider === "hubspot")}
-          initial={
-            (hubspotConfig?.config as { mapping?: Record<string, string> } | null)
-              ?.mapping ?? null
-          }
-          sources={numbered.flatMap(({ question: q, number }) => {
-            const label = `${number} · ${q.label.trim() || "Untitled"}`;
-            if (q.type === "contact_info") {
-              return ((q.settings as { fields?: string[] }).fields ?? []).map(
-                (field) => ({
-                  value: `${q.id}.${field}`,
-                  label: `${label} → ${field}`,
-                }),
-              );
-            }
-            if (q.type === "address") {
-              return ((q.settings as { fields?: string[] }).fields ?? []).map(
-                (field) => ({
-                  value: `${q.id}.${field}`,
-                  label: `${label} → ${field}`,
-                }),
-              );
-            }
-            if (
-              q.type === "statement" ||
-              UPLOAD_ANSWER_TYPES.has(q.type) ||
-              q.type === "matrix"
-            )
-              return [];
-            return [{ value: q.id, label }];
-          })}
-        />
-      </Section>
-
-      <Section
-        icon={<Blocks />}
-        tint="live"
-        title="Apps"
-        description="Send each completed response to Airtable, Notion, Mailchimp or your CRM. Connect an app once for the workspace, then choose here where this form's responses go. A failed sync never loses a response; it's on the response's timeline, where you can send it again."
-      >
-        {appStates.length === 0 ? (
-          <NotSetUpYet feature="Apps" plural>
-            That&apos;s {new Intl.ListFormat("en").format(comingApps)}. Webhooks (above)
-            work now, including to an n8n workflow.
-          </NotSetUpYet>
-        ) : (
-          <div className="flex flex-col gap-3.5">
-            {appConnected && appStates.some((a) => a.provider === appConnected) && (
-              <div
-                role="status"
-                className="flex gap-2.5 rounded-sm border-[1.5px] border-[var(--alert-success-border)] bg-[var(--alert-success-bg)] px-3 py-[11px] text-[13.5px] text-[var(--alert-success-fg)]"
-              >
-                <CircleCheck className="mt-px size-[17px] shrink-0" />
-                <span>
-                  <b>Connected.</b> Choose where this form&apos;s responses go below.
-                </span>
-              </div>
-            )}
-            {connectError && (
-              <div
-                role="alert"
-                className="flex gap-2.5 rounded-sm border-[1.5px] border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] px-3 py-[11px] text-[13.5px] text-[var(--alert-error-fg)]"
-              >
-                <CircleAlert className="mt-px size-[17px] shrink-0" />
-                <span>
-                  {CONNECT_ERRORS[connectError] ?? CONNECT_ERRORS.exchange_failed}
-                </span>
-              </div>
-            )}
-            <AppsPanel
-              formId={formId}
-              apps={appStates}
-              canManage={mayManageApps}
-              schema={schema}
-              sources={schema ? sourceOptions(schema) : []}
-              questions={numbered.map(({ question: q, number }) => ({
-                id: q.id,
-                type: q.type,
-                label: `${number} · ${q.label.trim() || "Untitled"}`,
-              }))}
-            />
-            {comingApps.length > 0 && (
-              <p className="text-muted-foreground text-[13px]">
-                Not set up on this site yet (no Connect button until they are):{" "}
-                {new Intl.ListFormat("en").format(comingApps)}.
-              </p>
-            )}
-          </div>
-        )}
-        {/* Google Calendar belongs to bookings (#43 is part of #27): each
-            host connects their own calendar there (QA run 14). */}
-        <p className="text-muted-foreground mt-3 text-[13px]">
-          Looking for Google Calendar? Each host connects their own calendar in{" "}
-          <Link href="/bookings" className="text-foreground underline underline-offset-2">
-            Bookings
-          </Link>
-          , for forms with a Booking question.
-        </p>
-      </Section>
-
-      <Section
-        icon={<DatabaseZap />}
-        tint="choice"
-        title="Data lookups"
-        description="Call your own API after a question and use what it returns in the form's logic."
-      >
-        <LookupsPanel
-          formId={formId}
-          allowed={entitlements.data_lookups}
-          lookups={lookups}
-          questions={numbered
-            .filter(({ question: q }) => q.type !== "statement")
-            .map(({ question: q, number }) => ({
-              id: q.id,
-              number,
-              label: q.label.trim() || "Untitled",
-            }))}
-          fields={(schema?.hiddenFields ?? []).map((f) => f.name)}
-        />
-      </Section>
-
-      <Section
-        icon={<MailCheck />}
-        tint="text"
-        title="Confirmation email"
-        description="Email respondents a copy or a thank-you after they submit."
-      >
-        {!emailAvailable ? (
-          <NotSetUpYet feature="Confirmation email">
-            Respondents still see your thank-you screen as soon as they submit.
-          </NotSetUpYet>
-        ) : (
-          <ConfirmationPanel
-            formId={formId}
-            initial={confirmation}
-            allowed={entitlements.confirmation_emails}
-            emailConfigured={emailAvailable}
-            emailQuestions={(schema ? emailQuestions(schema) : []).map((q) => ({
-              id: q.id,
-              label: `${numbered.find((x) => x.question.id === q.id)?.number ?? ""} · ${q.label.trim() || "Untitled"}`,
-            }))}
-          />
-        )}
-      </Section>
-
-      <Section
-        icon={<FileText />}
-        tint="choice"
-        title="PDF documents"
-        description="A response summary, order confirmation, registration confirmation or certificate, numbered per form. Download any of them from a response, or email them on submit."
-      >
-        <DocumentsPanel
-          formId={formId}
-          workspaceId={workspace.id}
-          emailConfigured={emailAvailable}
-          initial={documents.map((d) => ({
-            kind: d.kind,
-            enabled: d.enabled,
-            settings: d.settings,
-            recipients: d.recipients,
-            memberIds: d.memberIds,
-          }))}
-          emailQuestions={(schema ? emailQuestions(schema) : []).map((q) => ({
-            id: q.id,
-            label: `${numbered.find((x) => x.question.id === q.id)?.number ?? ""} · ${q.label.trim() || "Untitled"}`,
-          }))}
-          nameQuestions={numbered
-            .filter(
-              ({ question: q }) =>
-                q.type === "short_text" ||
-                (q.type === "contact_info" && q.settings.fields.includes("name")),
-            )
-            .map(({ question: q, number }) => ({
-              id: q.id,
-              label: `${number} · ${q.label.trim() || "Untitled"}`,
-            }))}
-          endings={(schema?.endings ?? []).map((e) => ({
-            id: e.id,
-            label: e.title.trim() || "Untitled ending",
-          }))}
-          variables={(schema?.variables ?? [])
-            .filter((v) => v.type === "number")
-            .map((v) => ({ id: v.id, label: v.name }))}
-          members={members.map((m) => ({ id: m.id, label: m.name }))}
-        />
-      </Section>
-
-      <Section
-        icon={<ChartLine />}
-        tint="live"
-        title="Analytics and ad pixels"
-        description="Measure visits, starts and submissions in Google Analytics, Tag Manager, Meta, LinkedIn or TikTok."
-      >
-        <TrackingPanel
-          formId={formId}
-          allowed={entitlements.tracking_pixels}
-          advancedAllowed={entitlements.advanced_pixels}
-          initial={{
-            gaMeasurementId: tracking?.ga_measurement_id ?? "",
-            gtmContainerId: tracking?.gtm_container_id ?? "",
-            metaPixelId: tracking?.meta_pixel_id ?? "",
-            linkedinPartnerId: tracking?.linkedin_partner_id ?? "",
-            linkedinConversionId: tracking?.linkedin_conversion_id ?? "",
-            tiktokPixelId: tracking?.tiktok_pixel_id ?? "",
-            consent: tracking?.pixel_consent === "ask" ? "ask" : "none",
-          }}
-        />
-      </Section>
-
-      <Section
-        icon={<Bell />}
-        tint="text"
-        title="Email notifications"
-        description="An email to you for each response, rules that email teammates when answers match, and a daily digest."
-      >
-        {!emailAvailable ? (
-          <NotSetUpYet feature="Email notifications" plural>
-            Every response is still saved and waiting for you in Responses.
-          </NotSetUpYet>
-        ) : (
-          <div className="flex flex-col gap-4">
-            <NotificationsPanel
-              formId={formId}
-              initialEnabled={notificationsEnabled}
+      <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
+        <IntegrationsNav current={section} statuses={statuses} hrefFor={sectionHref} />
+        <div className="min-w-0">
+          {section === "overview" ? (
+            <IntegrationsOverview
+              statuses={statuses}
+              hrefFor={sectionHref}
+              emailHealth={emailHealth}
+              notificationsOn={notificationsEnabled}
               ownerEmail={user.email ?? ""}
-              emailConfigured={emailAvailable}
-            />
-            <NotificationRulesPanel
-              lockedReason={
-                entitlements.team_notifications
-                  ? null
-                  : notOnPlanMessage("team_notifications")
-              }
-              formId={formId}
-              schema={schema}
-              members={members.map((m) => ({ id: m.id, label: m.name }))}
-              documents={documents
-                .filter((d) => d.enabled && d.kind !== "receipt")
-                .map((d) => d.kind as Exclude<typeof d.kind, "receipt">)}
-              initialRules={rules}
-              initialDigest={
-                digest
+              webhooks={endpoints.map((e) => ({
+                id: e.id,
+                name: e.name || hostOf(e.url),
+                enabled: e.enabled,
+                events: e.events,
+                deliveries: deliveriesByEndpoint[e.id] ?? [],
+              }))}
+              sheets={
+                sheetsConnection?.spreadsheetId
                   ? {
-                      enabled: digest.enabled,
-                      memberIds: digest.member_ids,
-                      timeZone: digest.time_zone,
-                      frequency: digest.frequency === "weekly" ? "weekly" : "daily",
+                      on: sheetsConnection.enabled,
+                      spreadsheetId: sheetsConnection.spreadsheetId,
+                      last: sheetsSyncLog[0] ?? null,
                     }
                   : null
               }
             />
-          </div>
-        )}
-      </Section>
+          ) : (
+            renderSection(section)
+          )}
+        </div>
+      </div>
     </div>
   );
 }

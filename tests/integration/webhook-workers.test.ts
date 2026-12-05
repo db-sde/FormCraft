@@ -7,6 +7,7 @@ import {
   dispatchDueDeliveries,
   enqueueWebhookDeliveries,
   recoverMissingWebhookDeliveries,
+  redeliverDelivery,
 } from "@/domains/webhooks";
 
 /**
@@ -46,7 +47,12 @@ const schema = {
 } as unknown as Json;
 
 // ---- fake receiver -------------------------------------------------------
-type Received = { path: string; eventId: string | null; body: string };
+type Received = {
+  path: string;
+  eventId: string | null;
+  body: string;
+  headers: Record<string, string | string[] | undefined>;
+};
 const received: Received[] = [];
 let server: Server;
 let base: string;
@@ -65,7 +71,7 @@ function receiver(): Promise<void> {
         } catch {
           // not JSON
         }
-        received.push({ path: req.url ?? "", eventId, body });
+        received.push({ path: req.url ?? "", eventId, body, headers: req.headers });
         const respond = (status: number) => {
           res.writeHead(status);
           res.end();
@@ -74,6 +80,7 @@ function receiver(): Promise<void> {
         else if (req.url === "/500") respond(500);
         else if (req.url === "/flaky") respond(flakyDown ? 503 : 200);
         else if (req.url === "/429") respond(429);
+        else if (req.url === "/404") respond(404);
         else respond(200);
       });
     });
@@ -385,13 +392,122 @@ describe("dispatching", () => {
     const [delivery] = await deliveriesFor(endpointId);
     await admin
       .from("webhook_deliveries")
-      .update({ attempt_count: 5, status: "failed" })
+      .update({ attempt_count: 3, status: "failed" })
       .eq("id", delivery.id);
 
     await dispatchDueDeliveries(admin);
     const [after] = await deliveriesFor(endpointId);
+    // Retried after 1, 5 and 30 minutes, then given up (other screens §4).
     expect(after.status).toBe("exhausted");
-    expect(after.attempt_count).toBe(6);
+    expect(after.attempt_count).toBe(4);
+  });
+
+  it("an answer retrying won't fix, like 404, isn't retried", async () => {
+    await retireEarlierWork();
+    const endpointId = await newEndpoint("/404");
+    await enqueueWebhookDeliveries(admin, await completedResponse());
+    await dispatchDueDeliveries(admin);
+    const [delivery] = await deliveriesFor(endpointId);
+    expect(delivery.status).toBe("exhausted");
+    expect(delivery.attempt_count).toBe(1);
+    expect(delivery.last_error).toMatch(/HTTP 404/);
+  });
+
+  it("pauses an endpoint after 20 failed attempts in a row; turning it on clears that", async () => {
+    await retireEarlierWork();
+    const endpointId = await newEndpoint("/500");
+    await admin
+      .from("webhook_endpoints")
+      .update({ consecutive_failures: 19 })
+      .eq("id", endpointId);
+    await enqueueWebhookDeliveries(admin, await completedResponse());
+    await dispatchDueDeliveries(admin);
+
+    const { data: paused } = await admin
+      .from("webhook_endpoints")
+      .select("enabled, paused_at, consecutive_failures")
+      .eq("id", endpointId)
+      .single();
+    expect(paused).toMatchObject({ enabled: false, consecutive_failures: 20 });
+    expect(paused!.paused_at).not.toBeNull();
+
+    await admin.from("webhook_endpoints").update({ enabled: true }).eq("id", endpointId);
+    const { data: resumed } = await admin
+      .from("webhook_endpoints")
+      .select("paused_at, consecutive_failures")
+      .eq("id", endpointId)
+      .single();
+    expect(resumed).toEqual({ paused_at: null, consecutive_failures: 0 });
+    await admin.from("webhook_endpoints").update({ enabled: false }).eq("id", endpointId);
+  });
+
+  it("a success resets the failure count", async () => {
+    await retireEarlierWork();
+    const endpointId = await newEndpoint("/ok");
+    await admin
+      .from("webhook_endpoints")
+      .update({ consecutive_failures: 7 })
+      .eq("id", endpointId);
+    await enqueueWebhookDeliveries(admin, await completedResponse());
+    await dispatchDueDeliveries(admin);
+    const { data } = await admin
+      .from("webhook_endpoints")
+      .select("consecutive_failures")
+      .eq("id", endpointId)
+      .single();
+    expect(data!.consecutive_failures).toBe(0);
+  });
+
+  it("sends custom headers (never over FormCraft's own), and records the time taken", async () => {
+    await retireEarlierWork();
+    const endpointId = await newEndpoint("/ok?headers");
+    await admin
+      .from("webhook_endpoints")
+      .update({
+        custom_headers: [
+          { name: "X-Api-Key", value: "key_123" },
+          // Stored by hand: refused when read, never sent.
+          { name: "X-FormCraft-Event", value: "spoofed" },
+        ],
+      })
+      .eq("id", endpointId);
+    received.length = 0;
+    await enqueueWebhookDeliveries(admin, await completedResponse());
+    await dispatchDueDeliveries(admin);
+    const hit = received.find((r) => r.path === "/ok?headers");
+    expect(hit?.headers["x-api-key"]).toBe("key_123");
+    expect(hit?.headers["x-formcraft-event"]).toBe("response.completed");
+    const { data } = await admin
+      .from("webhook_deliveries")
+      .select("status, duration_ms, last_status_code")
+      .eq("endpoint_id", endpointId)
+      .single();
+    expect(data).toMatchObject({ status: "succeeded", last_status_code: 200 });
+    expect(data!.duration_ms).toBeGreaterThanOrEqual(0);
+  });
+
+  it("redeliver sends the same payload as a new delivery at the top of the log", async () => {
+    await retireEarlierWork();
+    const endpointId = await newEndpoint("/ok?redeliver");
+    received.length = 0;
+    await enqueueWebhookDeliveries(admin, await completedResponse());
+    await dispatchDueDeliveries(admin);
+    const [first] = await deliveriesFor(endpointId);
+
+    const result = await redeliverDelivery(admin, first.id);
+    expect(result.ok).toBe(true);
+    const rows = await deliveriesFor(endpointId);
+    expect(rows).toHaveLength(2);
+    const again = rows.find((r) => r.id !== first.id)!;
+    expect(again.status).toBe("succeeded");
+    expect(again.payload).toEqual(first.payload);
+
+    const hits = received.filter((r) => r.path === "/ok?redeliver");
+    expect(hits).toHaveLength(2);
+    expect(hits[0].eventId).toBe(hits[1].eventId);
+    expect(hits[0].headers["x-formcraft-delivery"]).not.toBe(
+      hits[1].headers["x-formcraft-delivery"],
+    );
   });
 
   it("an unreachable destination is recorded without affecting other deliveries", async () => {

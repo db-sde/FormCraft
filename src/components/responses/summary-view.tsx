@@ -7,7 +7,14 @@ import type {
 } from "@/domains/responses";
 import { SUMMARY_RESPONSE_LIMIT } from "@/domains/responses";
 import { EmptyState } from "@/components/shared/empty-state";
+import { LocalTime } from "@/components/local-time";
+import { CountModeArea } from "./count-mode";
 import { cn } from "cn";
+
+/** Counts hide when the summary shows percentages only, and the other
+ * way round (see CountModeArea). */
+const CNT = "in-data-[count-mode=pct]:hidden";
+const PCT = "in-data-[count-mode=cnt]:hidden";
 
 const fmt = (n: number | null, digits = 1) =>
   n === null ? "—" : Number.isInteger(n) ? String(n) : n.toFixed(digits);
@@ -21,10 +28,16 @@ export function responseColumnId(questionId: string): string {
 export function SummaryView({
   summary,
   tableHref,
+  editHref,
+  typeLabels = {},
 }: {
   summary: ResponseSummary;
   /** The table with the same filters — "See all N answers". */
   tableHref: string;
+  /** The builder with a question open ("Edit question"), for editors. */
+  editHref?: (questionId: string) => string;
+  /** Each question's type, as the builder names it. */
+  typeLabels?: Record<string, string>;
 }) {
   if (summary.total === 0) {
     return (
@@ -36,7 +49,7 @@ export function SummaryView({
     );
   }
   return (
-    <div className="flex flex-col gap-3">
+    <CountModeArea>
       {summary.capped && (
         <p className="text-muted-foreground text-sm">
           Based on the newest {SUMMARY_RESPONSE_LIMIT.toLocaleString()} of{" "}
@@ -46,29 +59,60 @@ export function SummaryView({
       <Outcomes outcomes={summary.outcomes} />
       <div className="grid gap-[18px] md:grid-cols-2">
         {summary.questions.map((q) => (
-          <SummaryCard key={q.questionId} question={q} tableHref={tableHref} />
+          <SummaryCard
+            key={q.questionId}
+            question={q}
+            tableHref={tableHref}
+            editHref={editHref?.(q.questionId)}
+            typeLabel={typeLabels[q.questionId]}
+          />
         ))}
       </div>
-    </div>
+    </CountModeArea>
   );
 }
 
 function SummaryCard({
   question: q,
   tableHref,
+  editHref,
+  typeLabel,
 }: {
   question: QuestionSummary;
   tableHref: string;
+  editHref?: string;
+  typeLabel?: string;
 }) {
+  const kind =
+    q.kind === "rating" ? `${typeLabel ?? "Rating"} 1 to ${q.scale}` : typeLabel;
   return (
-    <section className="border-ink bg-card flex min-w-0 flex-col gap-3 rounded-lg border-[1.5px] p-[18px]">
-      <div className="flex items-start justify-between gap-2.5">
-        <h3 className="font-heading min-w-0 text-base font-bold">
-          {q.number} · {q.label}
+    <section className="border-ink bg-card flex min-w-0 flex-col gap-3 rounded-lg border-[1.5px] p-4">
+      <div className="flex flex-col gap-1">
+        <h3 className="font-heading flex min-w-0 items-center gap-2 text-base font-bold">
+          <span className="border-ink inline-flex size-[22px] shrink-0 items-center justify-center rounded-[5px] border text-[11.5px]">
+            {q.number}
+          </span>{" "}
+          <span className="min-w-0">{q.label}</span>
         </h3>
-        <span className="text-muted-foreground shrink-0 text-[13px]">
-          {q.answered.toLocaleString()} answered
-        </span>
+        <div className="text-muted-foreground flex flex-wrap items-center gap-x-2.5 text-[12.5px]">
+          <span>
+            {kind && `${kind} · `}
+            {q.answered.toLocaleString()} answered
+            {q.kind === "text" &&
+              q.domains !== undefined &&
+              q.domains > 0 &&
+              ` · ${q.domains.toLocaleString()} unique domain${q.domains === 1 ? "" : "s"}`}
+          </span>
+          {editHref && (
+            <Link
+              href={editHref}
+              className="text-foreground ml-auto font-semibold underline underline-offset-2"
+            >
+              Edit question
+              <span className="sr-only"> {q.number}</span>
+            </Link>
+          )}
+        </div>
       </div>
       {q.answered === 0 ? (
         <p className="text-muted-foreground text-sm">No answers yet.</p>
@@ -82,30 +126,59 @@ function SummaryCard({
 function Body({ q, tableHref }: { q: QuestionSummary; tableHref: string }) {
   switch (q.kind) {
     case "choice":
-      return <Bars bars={q.bars} />;
+      return <Bars bars={q.bars} total={q.answered} />;
 
     case "rating": {
-      const filled = q.average === null ? 0 : Math.round(q.average);
+      const peak = Math.max(1, ...q.counts.map((c) => c.count));
       return (
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="font-heading text-[40px] leading-none font-bold">
-            {fmt(q.average)}
-          </span>
-          <span className="flex gap-[3px]" aria-hidden>
-            {Array.from({ length: q.scale }, (_, i) => (
-              <Star
-                key={i}
-                className={cn(
-                  "size-5",
-                  i < filled ? "fill-primary text-primary" : "fill-border text-border",
+        <>
+          <div className="flex flex-wrap gap-5 text-[12.5px]">
+            <div className="text-muted-foreground">
+              <b className="font-heading text-foreground block text-[22px]">
+                {fmt(q.average)}
+              </b>
+              Average
+            </div>
+            <div className="text-muted-foreground">
+              <b className="font-heading text-foreground block text-[22px]">
+                {fmt(q.median)}
+              </b>
+              Median
+            </div>
+            {q.scale >= 3 && (
+              <div className="text-muted-foreground">
+                <b className="font-heading text-foreground block text-[22px]">
+                  {q.topShare}%
+                </b>
+                gave {q.scale} or {q.scale - 1}
+              </div>
+            )}
+          </div>
+          <ul className="flex h-[120px] items-end gap-2.5 px-1">
+            {q.counts.map((c) => (
+              <li
+                key={c.value}
+                aria-label={`${c.value} star${c.value === 1 ? "" : "s"}: ${c.count} of ${q.answered}`}
+                className="flex h-full flex-1 flex-col items-center justify-end gap-1.5 text-[12.5px]"
+              >
+                <b className="text-xs tabular-nums" aria-hidden>
+                  {c.count}
+                </b>
+                {c.count > 0 && (
+                  <i
+                    aria-hidden
+                    className="border-ink block w-full rounded-t-[5px] border-[1.5px] bg-[var(--qt-scale-bg)]"
+                    style={{ height: `${Math.max(4, (c.count / peak) * 100)}%` }}
+                  />
                 )}
-              />
+                <span aria-hidden className="flex items-center gap-0.5 whitespace-nowrap">
+                  {c.value}
+                  <Star className="fill-primary text-primary size-3" />
+                </span>
+              </li>
             ))}
-          </span>
-          <span className="text-muted-foreground text-[13px]">
-            average of {q.answered.toLocaleString()}
-          </span>
-        </div>
+          </ul>
+        </>
       );
     }
 
@@ -215,20 +288,27 @@ function Body({ q, tableHref }: { q: QuestionSummary; tableHref: string }) {
     case "text":
       return (
         <>
-          {q.quotes.map((quote, i) => (
-            <blockquote
-              key={i}
-              className="bg-background line-clamp-3 rounded-sm px-3 py-2.5 text-sm leading-[1.45]"
-            >
-              “{quote}”
-            </blockquote>
-          ))}
-          {q.answered > q.quotes.length && (
+          <ul className="flex flex-col gap-1.5" aria-label="Latest answers">
+            {q.latest.map((a, i) => (
+              <li
+                key={i}
+                className="border-border bg-background flex gap-2.5 rounded-lg border px-3 py-2 text-[13.5px]"
+              >
+                <span className="line-clamp-3 min-w-0 flex-1 break-words">{a.text}</span>
+                {a.at && (
+                  <small className="text-subtle-foreground shrink-0 text-xs whitespace-nowrap">
+                    <LocalTime variant="day" iso={a.at} />
+                  </small>
+                )}
+              </li>
+            ))}
+          </ul>
+          {q.answered > q.latest.length && (
             <Link
               href={tableHref}
               className="decoration-primary self-start text-sm font-semibold underline decoration-2 underline-offset-2"
             >
-              See all {q.answered.toLocaleString()} answers
+              See all {q.answered.toLocaleString()} answers in the table
             </Link>
           )}
         </>
@@ -312,25 +392,50 @@ function Body({ q, tableHref }: { q: QuestionSummary; tableHref: string }) {
   }
 }
 
-function Bars({ bars }: { bars: { label: string; count: number; percent: number }[] }) {
+/**
+ * One bar per answer (other screens §2): the most chosen in ink, the
+ * rest marigold; any answer someone gave keeps a sliver of bar however
+ * small its share. Each bar reads out as "Sales: 92 of 191, 48%".
+ */
+function Bars({
+  bars,
+  total,
+}: {
+  bars: { label: string; count: number; percent: number }[];
+  total: number;
+}) {
+  const top = Math.max(0, ...bars.map((b) => b.count));
   return (
-    <ul className="flex flex-col gap-2.5">
-      {bars.map((bar, i) => (
-        <li key={bar.label} className="flex flex-col gap-1">
-          <div className="flex justify-between gap-3 text-[13.5px]">
-            <span className="min-w-0 truncate">{bar.label}</span>
-            <b className="tabular-nums">{bar.percent}%</b>
+    <ul className="flex flex-col gap-2">
+      {bars.map((bar) => (
+        <li
+          key={bar.label}
+          className="grid grid-cols-[minmax(0,150px)_1fr_auto] items-center gap-2.5 text-[13.5px]"
+        >
+          <span className="min-w-0 truncate" title={bar.label}>
+            {bar.label}
+          </span>
+          <div
+            role="img"
+            aria-label={`${bar.label}: ${bar.count.toLocaleString()} of ${total.toLocaleString()}, ${bar.percent}%`}
+            className="bg-accent border-border h-[22px] overflow-hidden rounded-[5px] border"
+          >
+            {bar.count > 0 && (
+              <div
+                className={cn(
+                  "border-ink h-full min-w-[3px] border-r-[1.5px]",
+                  bar.count === top ? "bg-ink" : "bg-primary",
+                )}
+                style={{ width: `${bar.percent}%` }}
+              />
+            )}
           </div>
-          <div className="bg-muted h-[22px] overflow-hidden rounded-[5px]">
-            <div
-              className={cn(
-                "border-ink h-full",
-                bar.percent > 0 && "border-r-[1.5px]",
-                i === 0 && bar.count > 0 ? "bg-primary" : "bg-card",
-              )}
-              style={{ width: `${bar.percent}%` }}
-            />
-          </div>
+          <span className="text-right whitespace-nowrap tabular-nums" aria-hidden>
+            <b className={CNT}>{bar.count.toLocaleString()}</b>
+            <span className={cn("text-muted-foreground ml-1.5", PCT)}>
+              {bar.percent}%
+            </span>
+          </span>
         </li>
       ))}
     </ul>
@@ -363,15 +468,19 @@ function Outcomes({ outcomes }: { outcomes: OutcomeSummary }) {
                 count: e.count,
                 percent: e.percent,
               }))}
+              total={outcomes.endings.reduce((n, e) => n + e.count, 0)}
             />
           </section>
         )}
         {outcomes.variables.map((v) => (
           <section key={v.variableId} className={card}>
-            <div className="flex items-start justify-between gap-2.5">
-              <h3 className="min-w-0 font-mono text-[15px] font-bold">{v.name}</h3>
-              <span className="text-muted-foreground shrink-0 text-[13px]">
-                {v.count.toLocaleString()} response{v.count === 1 ? "" : "s"}
+            <div className="flex flex-col gap-1">
+              <h3 className="font-heading min-w-0 text-[15px] font-bold">
+                {readableName(v.name)}
+              </h3>
+              <span className="text-muted-foreground text-[12.5px]">
+                Worked out by your logic · {v.count.toLocaleString()}{" "}
+                {v.kind === "number" ? "scored" : "set"}
               </span>
             </div>
             {v.count === 0 ? (
@@ -386,11 +495,17 @@ function Outcomes({ outcomes }: { outcomes: OutcomeSummary }) {
                 </span>
               </div>
             ) : (
-              <Bars bars={v.bars} />
+              <Bars bars={v.bars} total={v.count} />
             )}
           </section>
         ))}
       </div>
     </section>
   );
+}
+
+/** "lead_score" → "Lead score": a variable's name, as a title. */
+function readableName(name: string): string {
+  const words = name.replace(/[_-]+/g, " ").trim();
+  return words ? words[0].toUpperCase() + words.slice(1) : name;
 }

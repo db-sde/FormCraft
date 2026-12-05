@@ -12,6 +12,7 @@ import {
 } from "@/domains/integrations/credentials";
 import { isHubspotToken, verifyHubspotToken } from "@/domains/integrations/hubspot";
 import { isStripeSecretKey, isStripeWebhookSecret } from "@/domains/payments";
+import { releaseStripe } from "@/domains/payments/stripe-connect";
 import {
   isRazorpayKeyId,
   isRazorpaySecret,
@@ -64,11 +65,16 @@ export async function connectStripeAction(
     headers: { Authorization: `Bearer ${key}` },
   }).catch(() => null);
   if (!check?.ok) return { ok: false, message: "Stripe didn't accept that key." };
+  // Replacing an account connected by signing in: take down its webhook
+  // endpoint and FormCraft's access there first.
+  await releaseStripe(createAdminClient(), allowed.ctx.workspace.id, {
+    keepCredential: true,
+  });
   await saveCredential(
     createAdminClient(),
     allowed.ctx.workspace.id,
     "stripe",
-    { secretKey: key, webhookSecret: whsec },
+    { secretKey: key, webhookSecret: whsec, via: "keys" },
     `${maskSecret(key)}${key.includes("_test_") ? " (test mode)" : ""}`,
   );
   await recordAudit({
@@ -170,7 +176,8 @@ export async function disconnectAction(provider: Provider): Promise<ConnectionRe
   const ctx = await getCurrentWorkspace();
   if (!canAdmin(ctx.workspace.role))
     return { ok: false, message: "Only the owner and admins can do this." };
-  await deleteCredential(createAdminClient(), ctx.workspace.id, provider);
+  if (provider === "stripe") await releaseStripe(createAdminClient(), ctx.workspace.id);
+  else await deleteCredential(createAdminClient(), ctx.workspace.id, provider);
   await recordAudit({
     workspaceId: ctx.workspace.id,
     actorId: ctx.user.id,

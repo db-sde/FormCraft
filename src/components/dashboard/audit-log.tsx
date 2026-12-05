@@ -40,6 +40,8 @@ const LABEL: Record<string, string> = {
   "integration.connected": "Connected an integration",
   "integration.disconnected": "Disconnected an integration",
   "integration.secret_rotated": "Made a new webhook signing secret",
+  "integration.secret_revealed": "Revealed a webhook signing secret",
+  "integration.headers_changed": "Changed a webhook's headers",
   "api_key.created": "Created an API key",
   "api_key.revoked": "Revoked an API key",
   "api.hook_created": "API subscribed a hook",

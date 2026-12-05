@@ -67,7 +67,7 @@ test.describe("phase 3", () => {
     await expect(page.getByRole("heading", { name: "You're in" })).toBeVisible();
 
     await loginViaUI(page, user.email, user.password);
-    await page.goto(`/forms/${formId}/integrations`);
+    await page.goto(`/forms/${formId}/integrations?section=pdf`);
     await page
       .getByRole("button", { name: "Set up" })
       .nth(2) // summary, order, registration, certificate

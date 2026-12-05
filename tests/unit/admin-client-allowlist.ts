@@ -26,22 +26,26 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "account deletion (Auth admin API); retention set by admins (RLS lets only the owner update workspaces)",
   "src/app/(dashboard)/settings/api-key-actions.ts":
     "creating API keys (hashed, server-only table)",
+  "src/app/api/integrations/stripe/callback/route.ts":
+    "storing the Stripe account connected by signing in (encrypted, no client access)",
   "src/app/(dashboard)/settings/connection-actions.ts":
     "storing provider credentials (encrypted, no client access)",
   "src/app/(dashboard)/settings/domain-actions.ts":
     "custom domain registration and DNS verification (server-written)",
   "src/app/(dashboard)/settings/page.tsx":
-    "counting the user's remaining MFA recovery codes (server-only)",
+    "counting the user's remaining MFA recovery codes (server-only) and the connected Stripe account's name and mode (decrypted on the server; no key leaves it)",
   "src/app/(dashboard)/settings/security-actions.ts":
     "SCIM tokens (hashed, server-only) and audit entries",
   "src/app/(dashboard)/settings/team-actions.ts":
     "invitations and acceptance across workspaces (Auth admin API)",
   "src/app/(form)/forms/[id]/(sections)/integrations/actions.ts":
-    "data lookups' encrypted headers and webhook test deliveries (server-only)",
+    "data lookups' encrypted headers, webhook test deliveries, redeliveries, custom headers and the signing secret (server-only)",
+  "src/app/(form)/forms/[id]/(sections)/integrations/page.tsx":
+    "a webhook's custom headers, shown masked (the column isn't readable by members)",
   "src/app/(form)/forms/[id]/(sections)/integrations/connector-actions.ts":
     "app connections (encrypted tokens, no client access)",
   "src/app/(form)/forms/[id]/(sections)/responses/actions.ts":
-    "removing a deleted response's stored files (private storage)",
+    "removing a deleted response's stored files (private storage); resending the owner's notification email (server-only send path)",
   "src/app/(form)/forms/[id]/(sections)/responses/ai-actions.ts":
     "AI credit accounting and response analysis (server-only)",
   "src/app/(form)/forms/[id]/(sections)/responses/page.tsx":
@@ -72,6 +76,8 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
   "src/app/api/cron/webhooks/dispatch/route.ts": "scheduled worker: no user, CRON_SECRET",
   "src/app/api/embed/events/route.ts":
     "anonymous respondent: authorised by the response id or token, not a session",
+  "src/app/api/forms/[id]/responses/delete/route.ts":
+    "removing deleted responses' stored files (private storage), after the session's own delete",
   "src/app/api/forms/[id]/responses/[responseId]/documents/[kind]/route.ts":
     "document numbering (service-only function) and signature images (private storage)",
   "src/app/api/payments/quote/route.ts":

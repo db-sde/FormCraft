@@ -278,7 +278,7 @@ export async function sendRuleEmails(
               ctx,
               {
                 response: `${appUrl}/forms/${ctx.form.id}/responses/${responseId}`,
-                settings: `${appUrl}/forms/${ctx.form.id}/integrations`,
+                settings: `${appUrl}/forms/${ctx.form.id}/integrations?section=email`,
               },
               brand,
             ),

@@ -241,6 +241,7 @@ export function FormBuilder({
   onRename,
   addLeadCaptureOnOpen = false,
   openPreviewOnLoad = false,
+  selectQuestionOnOpen,
   aiEnabled = false,
   placesAvailable = false,
   emailCodesAvailable = false,
@@ -292,6 +293,8 @@ export function FormBuilder({
   >;
   /** Opened from a dashboard "Preview" (`?preview=1`). */
   openPreviewOnLoad?: boolean;
+  /** Opened from "Edit question" on the responses summary (`?question=`). */
+  selectQuestionOnOpen?: string;
   /** Opened from "Add lead capture" elsewhere (`?leadCapture=1`). */
   addLeadCaptureOnOpen?: boolean;
   formTitle: string;
@@ -328,9 +331,10 @@ export function FormBuilder({
       const { questions, id } = insertLeadCapture(initialSchema.questions);
       return { schema: { ...initialSchema, questions }, selectedId: id, added: true };
     }
+    const asked = initialSchema.questions.find((q) => q.id === selectQuestionOnOpen);
     return {
       schema: initialSchema,
-      selectedId: initialSchema.questions[0]?.id,
+      selectedId: asked?.id ?? initialSchema.questions[0]?.id,
       added: false,
     };
   });
