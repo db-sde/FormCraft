@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { requestNow } from "@/lib/time/now";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { adminCall, requireStaff } from "@/lib/admin/staff";
 import { plural } from "@/lib/admin/plural";
 import { LocalTime } from "@/components/local-time";
+import { PageHead, Pill } from "@/components/admin/ui";
 import { CopyText } from "./copy-text";
 import {
   CloseForm,
@@ -68,15 +70,56 @@ export default async function PrivacyRequestPage({
   const r = result.request;
   const open = r.status === "open";
   const verified = Boolean(r.identity_verified_at);
+  // Older searches may lack a field: read them as empty, never crash.
+  const scope: Scope | null = r.scope
+    ? {
+        responses: Number(r.scope.responses ?? 0),
+        bookings: Number(r.scope.bookings ?? 0),
+        account_exists: Boolean(r.scope.account_exists),
+        workspaces: Array.isArray(r.scope.workspaces) ? r.scope.workspaces : [],
+      }
+    : null;
+  const daysLeft = Math.ceil((new Date(r.due_at).getTime() - requestNow()) / 86_400_000);
 
   return (
-    <main className="flex flex-col gap-5">
-      <Link href="/admin/privacy" className="text-sm underline">
-        ← Privacy
-      </Link>
-      <h1 className="font-heading text-2xl font-bold">
-        {TYPE_LABEL[r.type] ?? r.type}: {r.requester_email}
-      </h1>
+    <>
+      <PageHead
+        crumbs={[
+          { href: "/admin/privacy", label: "Privacy requests" },
+          { label: r.requester_email },
+        ]}
+        title={
+          <span className="[overflow-wrap:anywhere]">{TYPE_LABEL[r.type] ?? r.type}</span>
+        }
+        subtitle={
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="[overflow-wrap:anywhere]">{r.requester_email}</span>
+            <Pill
+              tone={
+                open
+                  ? daysLeft < 0
+                    ? "bad"
+                    : daysLeft <= 7
+                      ? "warn"
+                      : "info"
+                  : r.status === "completed"
+                    ? "good"
+                    : "neutral"
+              }
+            >
+              {open
+                ? daysLeft < 0
+                  ? `Overdue by ${plural(-daysLeft, "day")}`
+                  : daysLeft === 0
+                    ? "Due today"
+                    : `${plural(daysLeft, "day")} left`
+                : r.status === "completed"
+                  ? "Done"
+                  : "Refused"}
+            </Pill>
+          </span>
+        }
+      />
       <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-[max-content_1fr]">
         <dt className="text-muted-foreground">Received</dt>
         <dd>{when(r.received_at)}</dd>
@@ -110,26 +153,26 @@ export default async function PrivacyRequestPage({
 
       {open && !verified && <VerifyForm id={r.id} />}
 
-      <section className="border-border flex flex-col gap-3 rounded-lg border p-4">
+      <section className="flex flex-col gap-3 rounded-[14px] border border-[#E6E3DD] bg-white p-5 shadow-[0_1px_2px_rgba(23,24,28,.04),0_6px_20px_rgba(23,24,28,.06)]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold">2. Where their data is</h2>
-          {open && <FindButton id={r.id} again={Boolean(r.scope)} />}
+          {open && <FindButton id={r.id} again={Boolean(scope)} />}
         </div>
-        {!r.scope ? (
+        {!scope ? (
           <p className="text-muted-foreground text-sm">Not searched yet.</p>
         ) : (
           <>
             <p className="text-sm">
-              {plural(r.scope.responses, "response")} and{" "}
-              {plural(r.scope.bookings, "booking")} in{" "}
-              {plural(r.scope.workspaces.length, "workspace")}, searched{" "}
-              {when(r.scoped_at)}.
-              {r.scope.account_exists &&
+              {plural(scope.responses, "response")} and{" "}
+              {plural(scope.bookings, "booking")} in{" "}
+              {plural(scope.workspaces.length, "workspace")}, searched {when(r.scoped_at)}
+              .
+              {scope.account_exists &&
                 " They also have a Haikuform account: they delete it themselves in Settings, or ask support."}
             </p>
-            {r.scope.workspaces.length > 0 && (
+            {scope.workspaces.length > 0 && (
               <ul className="text-sm">
-                {r.scope.workspaces.map((w) => (
+                {scope.workspaces.map((w) => (
                   <li key={w.id} className="flex justify-between gap-2 border-b py-1">
                     <span>
                       <Link className="underline" href={`/admin/customers/${w.id}`}>
@@ -157,8 +200,8 @@ export default async function PrivacyRequestPage({
         )}
       </section>
 
-      {open && verified && r.scope && r.type === "access" && (
-        <section className="border-border flex flex-col gap-3 rounded-lg border p-4">
+      {open && verified && scope && r.type === "access" && (
+        <section className="flex flex-col gap-3 rounded-[14px] border border-[#E6E3DD] bg-white p-5 shadow-[0_1px_2px_rgba(23,24,28,.04),0_6px_20px_rgba(23,24,28,.06)]">
           <h2 className="font-semibold">3. Give them a copy</h2>
           <p className="text-muted-foreground text-sm">
             Every response and booking with their address, as JSON. Downloading it is
@@ -170,9 +213,9 @@ export default async function PrivacyRequestPage({
         </section>
       )}
 
-      {open && verified && r.scope && r.type === "rectification" && (
+      {open && verified && scope && r.type === "rectification" && (
         // QA AR1-11: corrections are made by whoever collected the data.
-        <section className="border-border flex flex-col gap-3 rounded-lg border p-4">
+        <section className="flex flex-col gap-3 rounded-[14px] border border-[#E6E3DD] bg-white p-5 shadow-[0_1px_2px_rgba(23,24,28,.04),0_6px_20px_rgba(23,24,28,.06)]">
           <h2 className="font-semibold">3. Get it corrected</h2>
           <p className="text-sm">
             Haikuform doesn&apos;t edit a customer&apos;s responses: the workspace that
@@ -208,7 +251,7 @@ Haikuform support`}
 
       {open &&
         verified &&
-        r.scope &&
+        scope &&
         r.type === "erasure" &&
         (r.erasure_pending ? (
           <p className="text-sm font-semibold">
@@ -223,7 +266,7 @@ Haikuform support`}
         ))}
 
       {r.evidence && (
-        <section className="border-border flex flex-col gap-2 rounded-lg border p-4">
+        <section className="flex flex-col gap-2 rounded-[14px] border border-[#E6E3DD] bg-white p-5">
           <h2 className="font-semibold">What was erased</h2>
           <ul className="text-sm">
             {[
@@ -253,6 +296,6 @@ Haikuform support`}
       )}
 
       {open && <CloseForm id={r.id} canComplete={r.type !== "erasure"} />}
-    </main>
+    </>
   );
 }

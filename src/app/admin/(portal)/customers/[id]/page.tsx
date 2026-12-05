@@ -1,8 +1,27 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { adminCall, requireStaff } from "@/lib/admin/staff";
-import { LocalTime } from "@/components/local-time";
-import { WorkspaceChangeForms } from "./change-forms";
+import { count, planName, planTone, workspaceStatus } from "@/lib/admin/format";
+import { megabytes, type Values } from "@/lib/admin/entitlements";
+import { customerSentence, type CustomerEvent } from "@/lib/admin/customer-events";
+import { actionLabel, outcome, requestDiff, requestTitle } from "@/lib/admin/requests";
+import { AdminTime } from "@/components/admin/admin-time";
+import {
+  Card,
+  Diff,
+  Empty,
+  PageHead,
+  Pill,
+  SectionTitle,
+  StatTile,
+  UnderlineTabs,
+  buttonClass,
+  td,
+  th,
+} from "@/components/admin/ui";
+import { PlanChange, type PlanOption } from "./plan-change";
+import { CopyId, StatusActions } from "./status-actions";
 
 export const metadata: Metadata = { title: "Customer" };
 
@@ -13,12 +32,12 @@ type Profile = {
     slug: string;
     created_at: string;
     plan_id: string;
-    overrides: Record<string, unknown>;
+    overrides: Values;
     status: string;
     status_message: string | null;
     status_changed_at: string | null;
   };
-  plan: { id: string; name: string; entitlements: Record<string, unknown> } | null;
+  plan: { id: string; name: string; entitlements: Values } | null;
   members: {
     email: string;
     role: string;
@@ -39,11 +58,7 @@ type Profile = {
     connections: string[];
     custom_domains: string[];
   };
-  recent_activity: { at: string; action: string; outcome: string }[];
-  requests: { id: string; action: string; status: string; requested_at: string }[];
 };
-
-const UUID = /^[0-9a-f-]{36}$/i;
 
 type WorkspaceRequest = {
   id: string;
@@ -59,176 +74,374 @@ type WorkspaceRequest = {
   emergency: boolean;
 };
 
-const REQUEST_LABEL: Record<string, string> = {
-  "workspace.status": "Status",
-  "workspace.plan": "Plan",
+const UUID = /^[0-9a-f-]{36}$/i;
+const TABS = [
+  { id: "overview", label: "Overview" },
+  { id: "plan", label: "Plan and limits" },
+  { id: "activity", label: "Activity" },
+  { id: "team", label: "Team" },
+] as const;
+
+const APP_NAME: Record<string, string> = {
+  webhook: "Webhook",
+  n8n: "n8n",
+  slack: "Slack",
+  stripe: "Stripe",
+  razorpay: "Razorpay",
+  google_sheets: "Google Sheets",
+  airtable: "Airtable",
+  hubspot: "HubSpot",
+  notion: "Notion",
 };
 
-/** What a request asks for, in words: "suspended", "pro + {members: 5}". */
-function asked(r: WorkspaceRequest) {
-  if (r.action === "workspace.status") return String(r.payload.status ?? "");
-  const overrides = r.payload.overrides as Record<string, unknown> | undefined;
-  const extra =
-    overrides && Object.keys(overrides).length ? ` + ${JSON.stringify(overrides)}` : "";
-  return `${String(r.payload.plan_id ?? "")}${extra}`;
+function over(used: number, limit: number | null | undefined): string | null {
+  if (limit === null || limit === undefined || limit <= 0 || used <= limit) return null;
+  return `over by ${Math.round(((used - limit) / limit) * 100)}%`;
 }
 
-/** One customer's 360 view (ADM-009/010/012). No answers, files or
- * secrets; opening it is recorded in the audit trail. */
+/** One customer (admin handoff §5.3). No answers, files or secrets;
+ * opening it is recorded in the audit trail. */
 export default async function CustomerPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ tab?: string }>;
 }) {
   const { staff } = await requireStaff("customers.read");
   const { id } = await params;
+  const { tab: rawTab } = await searchParams;
   if (!UUID.test(id)) notFound();
-  const [profile, plans, history] = await Promise.all([
+  const can = (p: Parameters<typeof staff.permissions.includes>[0]) =>
+    staff.permissions.includes(p);
+  const [profile, plans, history, activity] = await Promise.all([
     adminCall<Profile>("admin_customer_profile", { p_workspace_id: id }),
-    staff.permissions.includes("plans.read")
-      ? adminCall<{ plans: { id: string; name: string }[] }>("admin_list_plans")
-      : Promise.resolve(null),
+    can("plans.read") ? adminCall<{ plans: PlanOption[] }>("admin_list_plans") : null,
     adminCall<{ requests: WorkspaceRequest[] }>("admin_workspace_requests", {
       p_workspace_id: id,
     }),
+    adminCall<{ activity: CustomerEvent[] }>("admin_customer_activity", {
+      p_workspace_id: id,
+      p_limit: 40,
+    }),
   ]);
   if (!profile.ok) notFound();
-  const requests = history.ok ? history.requests : [];
+  const tab = TABS.some((t) => t.id === rawTab) ? rawTab! : "overview";
   const { workspace: w, counts, integrations } = profile;
-  const mb = (n: number) => `${(n / 1_048_576).toFixed(1)} MB`;
+  const effective: Values = {
+    ...(profile.plan?.entitlements ?? {}),
+    ...(w.overrides ?? {}),
+  };
+  const status = workspaceStatus(w.status);
+  const owner = profile.members.find((m) => m.role === "owner");
+  const responsesMonth = Number(profile.usage.completed_responses ?? 0);
+  const responseLimit = effective.responses_per_month as number | null | undefined;
+  const memberLimit = effective.members as number | null | undefined;
+  const storageLimit = effective.storage_mb as number | null | undefined;
+  const storageMb = Number(counts.storage_bytes) / 1_000_000;
+  const requests = history.ok ? history.requests : [];
+  const events = activity.ok ? activity.activity : [];
+  const apps = [
+    ...Object.entries(integrations.webhooks).map(
+      ([kind, n]) => `${APP_NAME[kind] ?? kind}${n > 1 ? ` (${n})` : ""}`,
+    ),
+    ...integrations.connections.map((c) => APP_NAME[c] ?? c),
+  ];
+  const tabHref = (t: string) =>
+    t === "overview" ? `/admin/customers/${id}` : `/admin/customers/${id}?tab=${t}`;
+  const planText = planName(w.plan_id, profile.plan?.name);
+
+  const activityList = (limit: number) =>
+    events.length === 0 ? (
+      <Empty>No activity recorded yet.</Empty>
+    ) : (
+      <ul className="flex flex-col">
+        {events.slice(0, limit).map((e, i) => {
+          const s = customerSentence(e);
+          return (
+            <li
+              key={`${e.at}-${i}`}
+              className="grid grid-cols-[150px_minmax(0,1fr)] gap-3 border-b border-[#E6E3DD] py-2.5 text-sm last:border-b-0 max-sm:grid-cols-1 max-sm:gap-0.5"
+            >
+              <span className="text-[#5E626B]">
+                <AdminTime iso={e.at} mode="day" />
+              </span>
+              <span className="[overflow-wrap:anywhere]">
+                <b className="font-medium">{s.actor}</b> {s.text}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    );
+
   return (
-    <main className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-baseline gap-3">
-        <h1 className="font-heading text-2xl font-bold">{w.name}</h1>
-        <span className="text-muted-foreground text-sm">{w.slug}</span>
-        <span className="rounded-full border px-2 py-0.5 text-xs font-semibold">
-          {w.status}
-        </span>
-      </div>
-      {w.status !== "active" && w.status_message && (
-        <p className="text-sm">Told the customer: “{w.status_message}”</p>
-      )}
-      <section className="grid gap-3 sm:grid-cols-4">
-        {[
-          ["Plan", profile.plan?.name ?? w.plan_id],
-          ["Forms (live)", `${counts.forms} (${counts.live_forms})`],
-          ["Responses (30 days)", `${counts.responses} (${counts.responses_30d})`],
-          ["Storage", mb(Number(counts.storage_bytes))],
-        ].map(([label, value]) => (
-          <div key={label} className="border-border rounded-lg border p-3">
-            <div className="text-muted-foreground text-xs">{label}</div>
-            <div className="text-lg font-semibold">{value}</div>
-          </div>
-        ))}
-      </section>
-      {Object.keys(w.overrides ?? {}).length > 0 && (
-        <p className="text-sm">
-          Overrides: <code>{JSON.stringify(w.overrides)}</code>
-        </p>
-      )}
-      <section className="flex flex-col gap-2">
-        <h2 className="font-semibold">Members</h2>
-        <div className="border-border overflow-x-auto rounded-lg border">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-background text-muted-foreground text-xs uppercase">
-              <tr>
-                <th className="px-3 py-2">Email</th>
-                <th className="px-3 py-2">Role</th>
-                <th className="px-3 py-2">Two-factor</th>
-                <th className="px-3 py-2">Last sign-in</th>
-              </tr>
-            </thead>
-            <tbody>
-              {profile.members.map((m) => (
-                <tr key={m.email} className="border-border border-t">
-                  <td className="px-3 py-2">{m.email}</td>
-                  <td className="px-3 py-2">{m.role}</td>
-                  <td className="px-3 py-2">{m.second_factor ? "On" : "Off"}</td>
-                  <td className="px-3 py-2">
-                    {m.last_sign_in_at ? <LocalTime iso={m.last_sign_in_at} /> : "—"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-      <section className="grid gap-3 text-sm sm:grid-cols-3">
-        <div>
-          <h2 className="mb-1 font-semibold">Usage this month</h2>
-          {Object.keys(profile.usage).length === 0 ? (
-            <p className="text-muted-foreground">None yet.</p>
-          ) : (
-            <ul>
-              {Object.entries(profile.usage).map(([k, v]) => (
-                <li key={k}>
-                  {k.replace(/_/g, " ")}: {v}
-                </li>
-              ))}
-            </ul>
+    <>
+      <PageHead
+        crumbs={[{ href: "/admin/customers", label: "Customers" }, { label: w.name }]}
+        title={
+          <span className="flex items-center gap-4">
+            <span
+              aria-hidden
+              className="grid size-14 shrink-0 place-items-center rounded-[14px] bg-[#E3EAF3] text-2xl font-bold text-[#1E3A5F]"
+            >
+              {w.name.trim().charAt(0).toUpperCase() || "?"}
+            </span>
+            <span className="min-w-0 [overflow-wrap:anywhere]">{w.name}</span>
+          </span>
+        }
+        subtitle={
+          <span className="flex flex-wrap items-center gap-2 text-sm">
+            <Pill tone={planTone(w.plan_id)}>{planText}</Pill>
+            <Pill tone={status.tone}>{status.label}</Pill>
+            <span>Owner: {owner?.email ?? "none"}</span>
+            <span aria-hidden>·</span>
+            <span>
+              Customer since <AdminTime iso={w.created_at} mode="date" />
+            </span>
+          </span>
+        }
+        actions={
+          <>
+            <CopyId id={w.id} />
+            {can("audit.read") && (
+              <Link href={`/admin/audit?workspace=${w.id}`} className={buttonClass()}>
+                View in audit trail
+              </Link>
+            )}
+          </>
+        }
+      />
+
+      {w.status !== "active" && (
+        <div
+          role="note"
+          className="rounded-[12px] border border-[#B42318] bg-[#FEF5F3] px-[18px] py-3.5 text-sm"
+        >
+          <b>{status.label}</b>
+          {w.status_changed_at && (
+            <>
+              {" "}
+              since <AdminTime iso={w.status_changed_at} mode="day" />
+            </>
           )}
+          .{w.status_message && <> Told the customer: “{w.status_message}”</>}
         </div>
-        <div>
-          <h2 className="mb-1 font-semibold">Integrations</h2>
-          <p>
-            Webhooks:{" "}
-            {Object.entries(integrations.webhooks)
-              .map(([k, n]) => `${k} ×${n}`)
-              .join(", ") || "none"}
-          </p>
-          <p>Connections: {integrations.connections.join(", ") || "none"}</p>
-          <p>Domains: {integrations.custom_domains.join(", ") || "none"}</p>
-        </div>
-        <div>
-          <h2 className="mb-1 font-semibold">Recent activity</h2>
-          <ul className="flex flex-col gap-0.5">
-            {profile.recent_activity.slice(0, 8).map((a, i) => (
-              <li key={i}>
-                <LocalTime iso={a.at} variant="day" /> · <code>{a.action}</code>
-              </li>
-            ))}
-          </ul>
-        </div>
+      )}
+
+      <section aria-label="At a glance" className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <StatTile
+          label="Forms"
+          value={count(counts.forms)}
+          sub={`${count(counts.live_forms)} live, ${count(counts.forms - counts.live_forms)} drafts`}
+        />
+        <StatTile
+          label="Responses this month"
+          value={count(responsesMonth)}
+          sub={
+            responseLimit === null || responseLimit === undefined
+              ? "No monthly limit"
+              : `Of ${count(responseLimit)} included${over(responsesMonth, responseLimit) ? `: ${over(responsesMonth, responseLimit)}` : ""}`
+          }
+          subTone={over(responsesMonth, responseLimit) ? "bad" : "muted"}
+        />
+        <StatTile
+          label="Team members"
+          value={count(profile.members.length)}
+          sub={
+            memberLimit === null || memberLimit === undefined
+              ? `No limit on ${planText}`
+              : `Limit is ${count(memberLimit)} on ${planText}${profile.members.length > memberLimit ? ": over" : ""}`
+          }
+          subTone={
+            memberLimit != null && profile.members.length > memberLimit ? "bad" : "muted"
+          }
+        />
+        <StatTile
+          label="File storage"
+          value={megabytes(Math.round(storageMb * 10) / 10)}
+          sub={
+            storageLimit === null || storageLimit === undefined
+              ? "No storage limit"
+              : `Of ${megabytes(storageLimit)}${over(storageMb, storageLimit) ? `: ${over(storageMb, storageLimit)}` : ""}`
+          }
+          subTone={over(storageMb, storageLimit) ? "bad" : "muted"}
+        />
       </section>
-      {(staff.permissions.includes("customers.status") ||
-        staff.permissions.includes("plans.change")) && (
-        <WorkspaceChangeForms
+
+      <UnderlineTabs
+        label="Customer sections"
+        items={TABS.map((t) => ({
+          href: tabHref(t.id),
+          label: t.label,
+          on: tab === t.id,
+        }))}
+      />
+
+      {tab === "overview" && (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Card as="section" aria-labelledby="recent" className="flex flex-col gap-2 p-5">
+            <SectionTitle id="recent" className="text-base">
+              Recent activity
+            </SectionTitle>
+            {activityList(6)}
+            {events.length > 6 && (
+              <Link
+                href={tabHref("activity")}
+                className="hk-focus self-start rounded-xs text-sm font-bold underline"
+              >
+                All activity
+              </Link>
+            )}
+          </Card>
+          <Card as="section" aria-labelledby="apps" className="flex flex-col gap-3 p-5">
+            <SectionTitle id="apps" className="text-base">
+              Connected apps
+            </SectionTitle>
+            {apps.length === 0 ? (
+              <p className="text-sm text-[#5E626B]">No apps or webhooks connected.</p>
+            ) : (
+              <ul className="flex flex-wrap gap-2">
+                {apps.map((a) => (
+                  <li
+                    key={a}
+                    className="flex min-h-10 items-center gap-2 rounded-full border border-[#E6E3DD] px-3.5 text-sm font-medium"
+                  >
+                    <span aria-hidden className="size-2.5 rounded-full bg-[#1A6B43]" />
+                    {a}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {integrations.custom_domains.length > 0 && (
+              <p className="text-sm text-[#3D4048]">
+                Custom domains: {integrations.custom_domains.join(", ")}
+              </p>
+            )}
+          </Card>
+        </div>
+      )}
+
+      {tab === "plan" &&
+        (can("plans.change") && plans?.ok ? (
+          <PlanChange
+            workspaceId={w.id}
+            plans={plans.plans}
+            currentPlan={w.plan_id}
+            now={effective}
+          />
+        ) : (
+          <Card className="p-5 text-sm text-[#3D4048]">
+            {can("plans.change")
+              ? "Couldn't load the plans. Refresh to try again."
+              : `This workspace is on ${planText}. Your role can't change plans.`}
+          </Card>
+        ))}
+
+      {(tab === "plan" || tab === "activity") && requests.length > 0 && (
+        <Card as="section" aria-labelledby="requests" className="flex flex-col gap-2 p-5">
+          <SectionTitle id="requests" className="text-base">
+            Change requests
+          </SectionTitle>
+          <ul className="flex flex-col">
+            {requests.map((r) => {
+              const o = outcome(r);
+              const req = {
+                ...r,
+                target_type: "workspace",
+                target_id: w.id,
+                context: { target_name: w.name },
+              };
+              return (
+                <li
+                  key={r.id}
+                  className="flex flex-col gap-1.5 border-b border-[#E6E3DD] py-3 last:border-b-0"
+                >
+                  <span className="flex flex-wrap items-center gap-2 text-sm">
+                    <b>{requestTitle(req)}</b>
+                    <Pill tone={r.status === "pending" ? "warn" : o.tone}>
+                      {r.status === "pending" ? "Waiting for approval" : o.label}
+                    </Pill>
+                    <span className="text-[#5E626B]">
+                      <AdminTime iso={r.requested_at} mode="day" />
+                    </span>
+                  </span>
+                  <Diff rows={requestDiff(req)} className="max-w-xl" />
+                  <span className="text-[13px] [overflow-wrap:anywhere] text-[#5E626B]">
+                    {actionLabel(r.action)} asked by {r.requested_by_name ?? "a teammate"}
+                    : “{r.reason}”{r.decision_note ? ` · Note: “${r.decision_note}”` : ""}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
+      )}
+
+      {tab === "activity" && (
+        <Card
+          as="section"
+          aria-labelledby="all-activity"
+          className="flex flex-col gap-2 p-5"
+        >
+          <SectionTitle id="all-activity" className="text-base">
+            Activity
+          </SectionTitle>
+          {activityList(40)}
+        </Card>
+      )}
+
+      {tab === "team" && (
+        <Card as="section" aria-labelledby="team" className="overflow-hidden">
+          <SectionTitle id="team" className="px-5 pt-5 pb-2 text-base">
+            Team ({profile.members.length})
+          </SectionTitle>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[560px] border-collapse">
+              <thead>
+                <tr>
+                  <th className={th}>Email</th>
+                  <th className={th}>Role</th>
+                  <th className={th}>Two-factor</th>
+                  <th className={th}>Last sign-in</th>
+                </tr>
+              </thead>
+              <tbody>
+                {profile.members.map((m) => (
+                  <tr key={m.email}>
+                    <td className={td}>{m.email}</td>
+                    <td className={td}>
+                      {m.role.charAt(0).toUpperCase() + m.role.slice(1)}
+                    </td>
+                    <td className={td}>
+                      <Pill tone={m.second_factor ? "good" : "neutral"}>
+                        {m.second_factor ? "On" : "Off"}
+                      </Pill>
+                    </td>
+                    <td className={td}>
+                      {m.last_sign_in_at ? (
+                        <AdminTime iso={m.last_sign_in_at} />
+                      ) : (
+                        "Never"
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
+
+      {can("customers.status") && (
+        <StatusActions
           workspaceId={w.id}
-          currentStatus={w.status}
-          currentPlan={w.plan_id}
-          currentOverrides={w.overrides ?? {}}
-          plans={plans?.ok ? plans.plans : []}
-          canStatus={staff.permissions.includes("customers.status")}
-          canPlan={staff.permissions.includes("plans.change")}
+          name={w.name}
+          status={w.status}
+          liveForms={counts.live_forms}
+          members={profile.members.length}
         />
       )}
-      {requests.length > 0 && (
-        <section className="text-sm">
-          <h2 className="mb-1 font-semibold">Change requests</h2>
-          {/* Who asked, for what and why, and who decided (QA AR1-08). */}
-          <ul className="divide-border divide-y">
-            {requests.map((r) => (
-              <li key={r.id} className="flex flex-col gap-0.5 py-2">
-                <span>
-                  <LocalTime iso={r.requested_at} variant="day" /> ·{" "}
-                  <b>{REQUEST_LABEL[r.action] ?? r.action}</b> →{" "}
-                  <code className="[overflow-wrap:anywhere]">{asked(r)}</code> ·{" "}
-                  {r.status}
-                </span>
-                <span className="text-muted-foreground [overflow-wrap:anywhere]">
-                  Asked by {r.requested_by_name ?? "—"}: “{r.reason}”
-                  {r.emergency
-                    ? " · approved by an owner as an emergency"
-                    : r.decided_by_name
-                      ? ` · ${r.status === "rejected" ? "rejected" : "approved"} by ${r.decided_by_name}`
-                      : ""}
-                  {r.decision_note ? `: “${r.decision_note}”` : ""}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-    </main>
+    </>
   );
 }

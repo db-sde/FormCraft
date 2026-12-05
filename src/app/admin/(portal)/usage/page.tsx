@@ -1,7 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { adminCall, requireStaff } from "@/lib/admin/staff";
-import { plural } from "@/lib/admin/plural";
+import { count, planName, planTone, workspaceStatus } from "@/lib/admin/format";
+import { megabytes } from "@/lib/admin/entitlements";
+import { BarChart } from "@/components/admin/bar-chart";
+import {
+  Card,
+  Empty,
+  PageHead,
+  Pill,
+  SectionTitle,
+  StatTile,
+  ViewTabs,
+  num,
+  td,
+  th,
+} from "@/components/admin/ui";
+import { cn } from "cn";
 import { PLAN_ENTITLEMENTS, type PlanId } from "@/domains/billing/catalog";
 
 /** The plan's fair-use response level (pricing doc), or null. Responses
@@ -52,51 +67,55 @@ const ADOPTION_LABEL: Record<string, string> = {
   ai_this_month: "Spent AI credits this month",
 };
 
-/** The last 30 days as bars, missing days as zero. */
-function Days({
-  data,
-  label,
-  today,
-}: {
-  data: { day: string; count: number }[];
-  label: string;
-  today: string;
-}) {
+/** The last 30 days, missing days as zero, ending on the database's day. */
+function last30(data: { day: string; count: number }[], today: string) {
   const byDay = new Map(data.map((d) => [d.day, Number(d.count)]));
-  const days = Array.from({ length: 30 }, (_, i) => {
-    const d = new Date(Date.parse(`${today}T00:00:00Z`) - (29 - i) * 86_400_000)
+  return Array.from({ length: 30 }, (_, i) => {
+    const day = new Date(Date.parse(`${today}T00:00:00Z`) - (29 - i) * 86_400_000)
       .toISOString()
       .slice(0, 10);
-    return { day: d, count: byDay.get(d) ?? 0 };
+    return { day, value: byDay.get(day) ?? 0 };
   });
-  const max = Math.max(1, ...days.map((d) => d.count));
-  const total = days.reduce((n, d) => n + d.count, 0);
+}
+
+function Breakdown({
+  id,
+  title,
+  rows,
+}: {
+  id: string;
+  title: string;
+  rows: [React.ReactNode, number, string][];
+}) {
   return (
-    <figure className="border-border flex flex-col gap-2 rounded-lg border p-4">
-      <figcaption className="flex justify-between text-sm">
-        <b>{label}</b>
-        <span className="text-muted-foreground">{total} in 30 days</span>
-      </figcaption>
-      <div
-        className="flex h-24 items-end gap-[3px]"
-        role="img"
-        aria-label={`${label}: ${total} in 30 days`}
-      >
-        {days.map((d) => (
-          <div
-            key={d.day}
-            title={`${d.day}: ${d.count}`}
-            className="bg-sumi min-h-px flex-1 rounded-t-[2px]"
-            style={{ height: `${(d.count / max) * 100}%` }}
-          />
+    <Card as="section" aria-labelledby={id} className="flex flex-col gap-2 p-5">
+      <SectionTitle id={id} className="text-base">
+        {title}
+      </SectionTitle>
+      <ul className="flex flex-col text-sm">
+        {rows.map(([label, n, key]) => (
+          <li
+            key={key}
+            className="flex items-center justify-between gap-3 border-b border-[#E6E3DD] py-2 last:border-b-0"
+          >
+            <span>{label}</span>
+            <b className="tabular-nums">{count(n)}</b>
+          </li>
         ))}
-      </div>
-    </figure>
+      </ul>
+    </Card>
   );
 }
 
-/** Active users and workspaces, adoption, volume and the heaviest
- * workspaces (ADM-043/044/052/055), counted from the real tables. */
+const SORTS = [
+  ["responses", "Responses"],
+  ["ai_credits", "AI credits"],
+  ["storage", "Storage"],
+  ["forms", "Forms"],
+] as const;
+
+/** Usage (admin handoff §6 Usage): totals, 30-day charts with axes and
+ * dates, adoption and the heaviest workspaces, from the real tables. */
 export default async function UsagePage({
   searchParams,
 }: {
@@ -104,9 +123,7 @@ export default async function UsagePage({
 }) {
   await requireStaff("ops.read");
   const { sort: rawSort } = await searchParams;
-  const sort = ["responses", "ai_credits", "storage", "forms"].includes(rawSort ?? "")
-    ? rawSort!
-    : "responses";
+  const sort = SORTS.some(([k]) => k === rawSort) ? rawSort! : "responses";
   const [overview, heavy] = await Promise.all([
     adminCall<Overview>("admin_usage_overview"),
     adminCall<{ workspaces: Heavy[] }>("admin_resource_usage", {
@@ -114,144 +131,184 @@ export default async function UsagePage({
       p_limit: 25,
     }),
   ]);
-  if (!overview.ok) return <p>Couldn&apos;t load usage.</p>;
+  if (!overview.ok)
+    return (
+      <>
+        <PageHead title="Usage" />
+        <Card>
+          <Empty>Couldn&apos;t load usage. Refresh to try again.</Empty>
+        </Card>
+      </>
+    );
   const t = overview.totals;
+  const a = overview.active;
+  const submissions = last30(overview.submissions_by_day, overview.today);
+  const signups = last30(overview.signups_by_day, overview.today);
+  const sum = (d: { value: number }[]) => d.reduce((n, x) => n + x.value, 0);
   return (
-    <main className="flex flex-col gap-5">
-      <h1 className="font-heading text-2xl font-bold">Usage</h1>
-      <section className="grid gap-3 sm:grid-cols-5">
-        {[
-          ["Workspaces", t.workspaces],
-          ["Users", t.users],
-          ["Forms (live)", `${t.forms} (${t.live_forms})`],
-          ["Responses", t.responses],
-          [
-            "Active 7 / 30 days",
-            `${overview.active["7d"].workspaces} / ${plural(overview.active["30d"].workspaces, "workspace")}`,
-          ],
-        ].map(([label, value]) => (
-          <div key={String(label)} className="border-border rounded-lg border p-3">
-            <div className="text-muted-foreground text-xs">{label}</div>
-            <div className="text-lg font-semibold">{value}</div>
-          </div>
-        ))}
-      </section>
-      <p className="text-muted-foreground text-sm">
-        Active users: {overview.active["7d"].users} signed in this week,{" "}
-        {overview.active["30d"].users} this month. A workspace is active when it received
-        a response, changed a form or had a member sign in.
-      </p>
-      <section className="grid gap-3 sm:grid-cols-2">
-        <Days
-          data={overview.submissions_by_day}
-          label="Submissions"
-          today={overview.today}
+    <>
+      <PageHead
+        crumbs={[{ label: "Platform" }, { label: "Usage" }]}
+        title="Usage"
+        subtitle="Counted from the live tables. Days are in UTC, ending today."
+      />
+      <section aria-label="Totals" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <StatTile
+          label="Workspaces"
+          value={count(t.workspaces)}
+          sub={`${count(t.users)} users`}
         />
-        <Days data={overview.signups_by_day} label="Sign-ups" today={overview.today} />
+        <StatTile
+          label="Forms"
+          value={count(t.forms)}
+          sub={`${count(t.live_forms)} live`}
+        />
+        <StatTile label="Responses, all time" value={count(t.responses)} />
+        <StatTile
+          label="Active workspaces"
+          value={count(a["7d"].workspaces)}
+          sub={`This week · ${count(a["30d"].workspaces)} this month`}
+        />
       </section>
-      <section className="grid gap-4 sm:grid-cols-3">
-        <div>
-          <h2 className="mb-2 font-semibold">Feature adoption (workspaces)</h2>
-          <ul className="text-sm">
-            {Object.entries(overview.adoption).map(([k, n]) => (
-              <li key={k} className="flex justify-between border-b py-1">
-                <span>{ADOPTION_LABEL[k] ?? k}</span>
-                <b>{n}</b>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <h2 className="mb-2 font-semibold">Plans</h2>
-          <ul className="text-sm">
-            {Object.entries(overview.plans).map(([k, n]) => (
-              <li key={k} className="flex justify-between border-b py-1">
-                <span>{k}</span>
-                <b>{n}</b>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <h2 className="mb-2 font-semibold">Account status</h2>
-          <ul className="text-sm">
-            {Object.entries(overview.statuses).map(([k, n]) => (
-              <li key={k} className="flex justify-between border-b py-1">
-                <span>{k}</span>
-                <b>{n}</b>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <p className="text-[13px] text-[#5E626B]">
+        Active users: {count(a["7d"].users)} signed in this week, {count(a["30d"].users)}{" "}
+        this month. A workspace is active when it received a response, changed a form or
+        had a member sign in.
+      </p>
+      <section className="grid gap-4 lg:grid-cols-2">
+        <Card as="figure" className="flex flex-col gap-3 p-5">
+          <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
+            <b>Responses per day</b>
+            <span className="text-[13px] text-[#5E626B]">
+              {count(sum(submissions))} in 30 days
+            </span>
+          </figcaption>
+          <BarChart
+            data={submissions}
+            label="Responses per day, last 30 days"
+            unit="responses"
+          />
+        </Card>
+        <Card as="figure" className="flex flex-col gap-3 p-5">
+          <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
+            <b>Sign-ups per day</b>
+            <span className="text-[13px] text-[#5E626B]">
+              {count(sum(signups))} in 30 days
+            </span>
+          </figcaption>
+          <BarChart
+            data={signups}
+            label="Sign-ups per day, last 30 days"
+            unit="sign-ups"
+          />
+        </Card>
       </section>
-      <section className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-baseline gap-3">
-          <h2 className="font-semibold">Heaviest workspaces this month</h2>
-          <nav aria-label="Sort by" className="flex gap-2 text-sm">
-            {[
-              ["responses", "Responses"],
-              ["ai_credits", "AI credits"],
-              ["storage", "Storage"],
-              ["forms", "Forms"],
-            ].map(([key, label]) => (
-              <Link
-                key={key}
-                href={`/admin/usage?sort=${key}`}
-                aria-current={sort === key ? "page" : undefined}
-                className={
-                  sort === key
-                    ? "font-semibold underline"
-                    : "underline-offset-2 hover:underline"
-                }
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
+      <section className="grid gap-4 lg:grid-cols-3">
+        <Breakdown
+          id="adoption"
+          title="Feature adoption (workspaces)"
+          rows={Object.entries(overview.adoption).map(([k, n]) => [
+            ADOPTION_LABEL[k] ?? k,
+            n,
+            k,
+          ])}
+        />
+        <Breakdown
+          id="by-plan"
+          title="Workspaces by plan"
+          rows={Object.entries(overview.plans).map(([k, n]) => [
+            <Pill key={k} tone={planTone(k)}>
+              {planName(k)}
+            </Pill>,
+            n,
+            k,
+          ])}
+        />
+        <Breakdown
+          id="by-status"
+          title="Workspaces by status"
+          rows={Object.entries(overview.statuses).map(([k, n]) => {
+            const s = workspaceStatus(k);
+            return [
+              <Pill key={k} tone={s.tone}>
+                {s.label}
+              </Pill>,
+              n,
+              k,
+            ];
+          })}
+        />
+      </section>
+      <Card as="section" aria-labelledby="heaviest" className="overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 pb-3">
+          <SectionTitle id="heaviest">Heaviest workspaces this month</SectionTitle>
+          <ViewTabs
+            label="Sort by"
+            items={SORTS.map(([key, label]) => ({
+              href: key === "responses" ? "/admin/usage" : `/admin/usage?sort=${key}`,
+              label,
+              on: sort === key,
+            }))}
+          />
         </div>
-        <div className="border-border overflow-x-auto rounded-lg border">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-background text-muted-foreground text-xs uppercase">
-              <tr>
-                <th className="px-3 py-2">Workspace</th>
-                <th className="px-3 py-2">Plan</th>
-                <th className="px-3 py-2">Responses</th>
-                <th className="px-3 py-2">AI credits</th>
-                <th className="px-3 py-2">Storage</th>
-                <th className="px-3 py-2">Forms</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(heavy.ok ? heavy.workspaces : []).map((w) => (
-                <tr key={w.id} className="border-border border-t">
-                  <td className="px-3 py-2">
-                    <Link className="underline" href={`/admin/customers/${w.id}`}>
-                      {w.name}
-                    </Link>
-                  </td>
-                  <td className="px-3 py-2">{w.plan_id}</td>
-                  <td className="px-3 py-2">
-                    {w.responses}
-                    {fairUse(w.plan_id) !== null && w.responses > fairUse(w.plan_id)! && (
-                      <span
-                        className="ml-1.5 rounded-sm bg-[var(--chip-draft-bg)] px-1.5 py-px text-xs font-semibold text-[var(--chip-draft-fg)]"
-                        title={`Above the ${w.plan_id} plan's fair-use level of ${fairUse(w.plan_id)!.toLocaleString()}`}
-                      >
-                        Over fair use
-                      </span>
-                    )}
-                  </td>
-                  <td className="px-3 py-2">{w.ai_credits}</td>
-                  <td className="px-3 py-2">
-                    {(Number(w.storage) / 1_048_576).toFixed(1)} MB
-                  </td>
-                  <td className="px-3 py-2">{w.forms}</td>
+        {!heavy.ok ? (
+          <Empty>Couldn&apos;t load the list.</Empty>
+        ) : heavy.workspaces.length === 0 ? (
+          <Empty>No usage this month yet.</Empty>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[720px] border-collapse">
+              <thead>
+                <tr>
+                  <th className={th}>Workspace</th>
+                  <th className={th}>Plan</th>
+                  <th className={cn(th, num)}>Responses</th>
+                  <th className={cn(th, num)}>AI credits</th>
+                  <th className={cn(th, num)}>Storage</th>
+                  <th className={cn(th, num)}>Forms</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </main>
+              </thead>
+              <tbody>
+                {heavy.workspaces.map((w) => {
+                  const fair = fairUse(w.plan_id);
+                  return (
+                    <tr key={w.id} className="relative hover:bg-[#FBFAF8]">
+                      <td className={td}>
+                        <Link
+                          className="hk-focus rounded-xs font-bold underline after:absolute after:inset-0"
+                          href={`/admin/customers/${w.id}`}
+                        >
+                          {w.name}
+                        </Link>
+                      </td>
+                      <td className={td}>
+                        <Pill tone={planTone(w.plan_id)}>{planName(w.plan_id)}</Pill>
+                      </td>
+                      <td className={cn(td, num)}>
+                        {count(w.responses)}
+                        {fair !== null && w.responses > fair && (
+                          <Pill
+                            tone="warn"
+                            className="ml-2"
+                            title={`Above the plan's fair-use level of ${count(fair)}`}
+                          >
+                            Over fair use
+                          </Pill>
+                        )}
+                      </td>
+                      <td className={cn(td, num)}>{count(w.ai_credits)}</td>
+                      <td className={cn(td, num)}>
+                        {megabytes(Math.round(Number(w.storage) / 100_000) / 10)}
+                      </td>
+                      <td className={cn(td, num)}>{count(w.forms)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+    </>
   );
 }

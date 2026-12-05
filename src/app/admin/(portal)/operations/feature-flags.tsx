@@ -3,10 +3,25 @@
 import { useState, useTransition } from "react";
 import { useRefreshThenToast } from "../use-refresh-then-toast";
 import { showStaffError } from "../staff-error";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import {
+  CodeField,
+  ConfirmDialog,
+  Field,
+  ReasonField,
+  codeReady,
+} from "@/components/admin/confirm-dialog";
+import {
+  Card,
+  Pill,
+  SectionTitle,
+  buttonClass,
+  inputClass,
+  td,
+  th,
+} from "@/components/admin/ui";
 import { setFeatureFlagAction } from "../../actions";
 import { FLAG_LABEL, type FeatureFlag } from "@/domains/flag-labels";
+import { cn } from "cn";
 
 export type FlagRow = { key: FeatureFlag; enabled: boolean; reason: string | null };
 export type OverrideRow = {
@@ -17,8 +32,32 @@ export type OverrideRow = {
   reason: string | null;
 };
 
-/** Feature switches (kill switches): on or off for every customer, or
- * for one workspace. Changes apply within 30 seconds. */
+/** What turning each switch off does, in the customer's terms. */
+const OFF_EFFECT: Record<FeatureFlag, string> = {
+  form_archiving:
+    "Customers can't archive or restore forms. Forms already archived stay archived.",
+  link_preview_seo:
+    "Custom link previews and search settings stop applying. Public forms show the default preview.",
+  api_free: "API keys on the Free plan stop working. Paid plans aren't affected.",
+  font_library: "Library fonts stop loading. Forms show their fallback font.",
+  email_templates:
+    "Custom email templates aren't used. Emails go out with the default design.",
+  checkout: "Customers can't start a subscription or change plan from Billing.",
+};
+
+type Change = {
+  key: FeatureFlag;
+  enabled: boolean | null;
+  workspace: { id: string; name: string } | null;
+};
+
+const UUID = /^[0-9a-f-]{36}$/i;
+
+/**
+ * Feature switches (admin handoff §5.6): for emergencies. Every change,
+ * on or off, for everyone or one workspace, goes through a dialog that
+ * says who it affects and takes a reason and the authenticator code.
+ */
 export function FeatureFlags({
   flags,
   overrides,
@@ -30,113 +69,250 @@ export function FeatureFlags({
 }) {
   const refreshThen = useRefreshThenToast();
   const [pending, start] = useTransition();
-  const [reason, setReason] = useState("");
+  const [change, setChange] = useState<Change | null>(null);
+  const [scope, setScope] = useState<"everyone" | "workspace">("everyone");
   const [workspaceId, setWorkspaceId] = useState("");
+  const [reason, setReason] = useState("");
+  const [code, setCode] = useState("");
+  const [error, setError] = useState<string | null>(null);
 
-  function change(key: FeatureFlag, enabled: boolean | null, ws: string | null) {
-    start(async () => {
-      const result = await setFeatureFlagAction({
-        key,
-        enabled,
-        workspaceId: ws,
-        reason,
-      });
-      if (result.ok) {
-        refreshThen("Switch changed. It applies within 30 seconds.");
-      } else showStaffError(result);
-    });
+  function openFor(next: Change) {
+    setChange(next);
+    setScope(next.workspace ? "workspace" : "everyone");
+    setWorkspaceId(next.workspace?.id ?? "");
+    setReason("");
+    setCode("");
+    setError(null);
   }
 
+  const label = change ? FLAG_LABEL[change.key] : "";
+  const clearing = change?.enabled === null;
+  const forOne = scope === "workspace";
+  const verb = clearing ? "Clear" : change?.enabled ? "Turn on" : "Turn off";
+  const title = !change
+    ? ""
+    : clearing
+      ? `Go back to the platform setting for ${label} in ${change.workspace?.name ?? "this workspace"}?`
+      : `${verb} ${label.toLowerCase()} for ${forOne ? (change.workspace?.name ?? "one workspace") : "everyone"}?`;
+  const workspaceOk = !forOne || UUID.test(workspaceId.trim());
+
   return (
-    <section className="flex flex-col gap-3" aria-labelledby="feature-switches">
-      <h2 id="feature-switches" className="font-semibold">
-        Feature switches
-      </h2>
-      <ul className="border-border divide-border divide-y rounded-lg border text-sm">
-        {flags.map((f) => (
-          <li key={f.key} className="flex flex-wrap items-center gap-3 px-3 py-2">
-            <span className="min-w-[220px] font-semibold">{FLAG_LABEL[f.key]}</span>
-            <span
-              className={f.enabled ? "" : "font-semibold text-[var(--alert-error-fg)]"}
-            >
-              {f.enabled ? "On for everyone" : "Off for everyone"}
-            </span>
-            {f.reason && (
-              <span className="text-muted-foreground text-xs">{f.reason}</span>
-            )}
-            <span className="flex-1" />
-            {canChange && (
-              <>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={pending}
-                  onClick={() => change(f.key, !f.enabled, null)}
-                >
-                  {f.enabled ? "Turn off for everyone" : "Turn on for everyone"}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  disabled={pending || !workspaceId}
-                  onClick={() => change(f.key, false, workspaceId)}
-                >
-                  Off for workspace
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  disabled={pending || !workspaceId}
-                  onClick={() => change(f.key, true, workspaceId)}
-                >
-                  On for workspace
-                </Button>
-              </>
-            )}
-          </li>
-        ))}
-      </ul>
-      {canChange && (
-        <div className="grid gap-2 sm:grid-cols-2">
-          <Input
-            aria-label="Reason"
-            placeholder="Reason (needed for every change)"
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-          />
-          <Input
-            aria-label="Workspace id"
-            placeholder="Workspace id (for one workspace only)"
-            value={workspaceId}
-            onChange={(e) => setWorkspaceId(e.target.value.trim())}
-          />
+    <Card as="section" aria-labelledby="feature-switches" className="overflow-hidden">
+      <div className="flex flex-col gap-1 px-5 pt-5 pb-3">
+        <SectionTitle id="feature-switches">Feature switches</SectionTitle>
+        <p className="text-sm text-[#5E626B]">
+          For emergencies. Every change asks you to confirm, with a reason and your code.
+          It applies within 30 seconds.
+        </p>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[640px] border-collapse">
+          <thead>
+            <tr>
+              <th className={th}>Feature</th>
+              <th className={th}>State</th>
+              <th className={th}>Who it affects</th>
+              {canChange && (
+                <th className={th}>
+                  <span className="sr-only">Action</span>
+                </th>
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {flags.map((f) => {
+              const mine = overrides.filter((o) => o.key === f.key);
+              const against = mine.filter((o) => o.enabled !== f.enabled).length;
+              const state = against
+                ? f.enabled
+                  ? "Partly off"
+                  : "Partly on"
+                : f.enabled
+                  ? "On"
+                  : "Off";
+              return (
+                <tr key={f.key}>
+                  <th scope="row" className={cn(td, "text-left font-medium")}>
+                    {FLAG_LABEL[f.key]}
+                    {f.reason && !f.enabled && (
+                      <div className="text-[13px] font-normal [overflow-wrap:anywhere] text-[#5E626B]">
+                        {f.reason}
+                      </div>
+                    )}
+                  </th>
+                  <td className={td}>
+                    <Pill tone={against ? "warn" : f.enabled ? "good" : "bad"}>
+                      {state}
+                    </Pill>
+                  </td>
+                  <td className={cn(td, "text-[#3D4048]")}>
+                    {f.enabled ? "On for everyone" : "Off for everyone"}
+                    {mine.length > 0 &&
+                      `, except ${mine.length} ${mine.length === 1 ? "workspace" : "workspaces"}`}
+                  </td>
+                  {canChange && (
+                    <td className={cn(td, "text-right")}>
+                      <span className="inline-flex flex-wrap justify-end gap-2">
+                        <button
+                          type="button"
+                          className={buttonClass(
+                            f.enabled ? "danger" : "secondary",
+                            "sm",
+                          )}
+                          onClick={() =>
+                            openFor({ key: f.key, enabled: !f.enabled, workspace: null })
+                          }
+                        >
+                          {f.enabled ? "Turn off…" : "Turn on…"}
+                        </button>
+                      </span>
+                    </td>
+                  )}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {overrides.length > 0 && (
+        <div className="flex flex-col gap-2 border-t border-[#E6E3DD] p-5">
+          <h3 className="text-sm font-bold">Set for one workspace</h3>
+          <ul className="flex flex-col text-sm">
+            {overrides.map((o) => (
+              <li
+                key={`${o.workspace_id}-${o.key}`}
+                className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-[#E6E3DD] py-2 last:border-b-0"
+              >
+                <b>{o.workspace}</b>
+                <span>
+                  {FLAG_LABEL[o.key]}: {o.enabled ? "on" : "off"}
+                </span>
+                {o.reason && (
+                  <span className="text-[13px] [overflow-wrap:anywhere] text-[#5E626B]">
+                    “{o.reason}”
+                  </span>
+                )}
+                {canChange && (
+                  <button
+                    type="button"
+                    className={cn(buttonClass("ghost", "sm"), "ml-auto")}
+                    onClick={() =>
+                      openFor({
+                        key: o.key,
+                        enabled: null,
+                        workspace: { id: o.workspace_id, name: o.workspace },
+                      })
+                    }
+                  >
+                    Clear…
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
         </div>
       )}
-      {overrides.length > 0 && (
-        <ul className="text-sm">
-          {overrides.map((o) => (
-            <li
-              key={`${o.workspace_id}-${o.key}`}
-              className="flex flex-wrap items-center gap-2 py-1"
-            >
-              <b>{o.workspace}</b> · {FLAG_LABEL[o.key]}: {o.enabled ? "on" : "off"}
-              {o.reason && (
-                <span className="text-muted-foreground text-xs">({o.reason})</span>
-              )}
-              {canChange && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  disabled={pending}
-                  onClick={() => change(o.key, null, o.workspace_id)}
+
+      {change && (
+        <ConfirmDialog
+          open
+          onOpenChange={(next) => !next && setChange(null)}
+          danger={change.enabled === false && !forOne}
+          eyebrow="Feature switch"
+          title={title}
+          description={
+            clearing
+              ? "This workspace follows the platform setting again."
+              : change.enabled === false
+                ? `${OFF_EFFECT[change.key]} ${forOne ? "Only this workspace is affected." : "This affects every workspace."}`
+                : `${label} works again ${forOne ? "for this workspace" : "for everyone"}.`
+          }
+          confirmLabel={
+            pending
+              ? "Checking…"
+              : clearing
+                ? "Clear"
+                : `${verb} for ${forOne ? "this workspace" : "everyone"}`
+          }
+          pending={pending}
+          disabled={!codeReady(code) || reason.trim().length < 5 || !workspaceOk}
+          error={error}
+          onConfirm={() =>
+            start(async () => {
+              const result = await setFeatureFlagAction({
+                key: change.key,
+                enabled: change.enabled,
+                workspaceId: forOne ? workspaceId.trim() : null,
+                reason: reason.trim(),
+                code,
+              });
+              if (result.ok) {
+                setChange(null);
+                refreshThen("Switch changed. It applies within 30 seconds.");
+              } else if (
+                result.why === "session_idle" ||
+                result.why === "session_expired"
+              ) {
+                showStaffError(result);
+              } else {
+                setCode("");
+                setError(result.error);
+              }
+            })
+          }
+        >
+          {!clearing && (
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-1 text-[13px] font-bold">
+                Who should it apply to
+              </legend>
+              <span className="flex flex-wrap gap-2">
+                {(["everyone", "workspace"] as const).map((s) => (
+                  <label
+                    key={s}
+                    className={cn(
+                      "flex min-h-11 cursor-pointer items-center gap-2 rounded-[12px] border px-4 text-sm font-medium has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#17181C]",
+                      scope === s
+                        ? "border-[#17181C] bg-[#17181C] text-white"
+                        : "border-[#C9C6BF]",
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name="flag-scope"
+                      value={s}
+                      checked={scope === s}
+                      onChange={() => setScope(s)}
+                      className="sr-only"
+                    />
+                    {s === "everyone" ? "Everyone" : "One workspace"}
+                  </label>
+                ))}
+              </span>
+              {forOne && !change.workspace && (
+                <Field
+                  label="Workspace id"
+                  hint="Copy it from the customer's page."
+                  error={
+                    workspaceId && !workspaceOk ? "That isn't a workspace id." : null
+                  }
                 >
-                  Clear
-                </Button>
+                  {(props) => (
+                    <input
+                      {...props}
+                      value={workspaceId}
+                      onChange={(e) => setWorkspaceId(e.target.value)}
+                      className={cn(inputClass, "font-mono text-[13px]")}
+                    />
+                  )}
+                </Field>
               )}
-            </li>
-          ))}
-        </ul>
+            </fieldset>
+          )}
+          <ReasonField value={reason} onChange={setReason} label="Reason (required)" />
+          <CodeField value={code} onChange={setCode} />
+        </ConfirmDialog>
       )}
-    </section>
+    </Card>
   );
 }

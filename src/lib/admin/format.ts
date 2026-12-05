@@ -1,0 +1,108 @@
+/**
+ * Plain formatting for the staff portal (admin handoff §2, §3): numbers
+ * with separators, money, plan and status pills, and times in the staff
+ * member's own zone. Pure, so pages and tests share it.
+ */
+
+export type Tone = "good" | "bad" | "warn" | "info" | "neutral" | "strong";
+
+export function count(n: number | null | undefined): string {
+  return (Number(n) || 0).toLocaleString("en-US");
+}
+
+export function usd(n: number | null | undefined, digits?: number): string {
+  const value = Number(n) || 0;
+  const places = digits ?? (Number.isInteger(value) ? 0 : 2);
+  return `$${value.toLocaleString("en-US", {
+    minimumFractionDigits: places,
+    maximumFractionDigits: places,
+  })}`;
+}
+
+/** "Pro", "Business": plan ids become names, capitalised. */
+export function planName(id: string | null | undefined, name?: string | null): string {
+  if (name) return name;
+  if (!id) return "No plan";
+  return id.charAt(0).toUpperCase() + id.slice(1).replace(/_/g, " ");
+}
+
+export function planTone(id: string | null | undefined): Tone {
+  if (id === "business" || id === "enterprise") return "strong";
+  if (id === "free" || !id) return "neutral";
+  return "info";
+}
+
+const STATUS: Record<string, { label: string; tone: Tone }> = {
+  active: { label: "Active", tone: "good" },
+  restricted: { label: "Restricted", tone: "warn" },
+  suspended: { label: "Suspended", tone: "bad" },
+};
+
+export function workspaceStatus(status: string, billing?: string | null) {
+  if (status === "active" && billing === "past_due")
+    return { label: "Payment failed", tone: "bad" as Tone };
+  return STATUS[status] ?? { label: humanize(status), tone: "neutral" as Tone };
+}
+
+const FORM_STATE: Record<string, { label: string; tone: Tone }> = {
+  live: { label: "Live", tone: "good" },
+  draft: { label: "Draft", tone: "neutral" },
+  closed: { label: "Closed", tone: "warn" },
+};
+
+export function formState(state: string) {
+  return FORM_STATE[state] ?? { label: humanize(state), tone: "neutral" as Tone };
+}
+
+/** "form.deleted" → "Form deleted"; "staff_new_ip" → "Staff new ip". */
+export function humanize(code: string): string {
+  const words = code.replace(/[._:]+/g, " ").trim();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+export function plural(n: number, one: string, many = `${one}s`): string {
+  return `${count(n)} ${n === 1 ? one : many}`;
+}
+
+/** "12 min ago", "3 h ago", "Yesterday", then a date. */
+export function relative(iso: string, now = Date.now(), timeZone?: string): string {
+  const then = new Date(iso).getTime();
+  const minutes = Math.round((now - then) / 60_000);
+  if (minutes < 0) return "just now";
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours} h ago`;
+  const day = (t: number) => new Date(t).toLocaleDateString("en-CA", { timeZone });
+  if (day(then) === day(now - 86_400_000)) return "Yesterday";
+  const days = Math.round(hours / 24);
+  if (days < 7) return `${days} days ago`;
+  return new Date(then).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    timeZone,
+    ...(day(then).slice(0, 4) === day(now).slice(0, 4) ? {} : { year: "numeric" }),
+  });
+}
+
+/** "Expires in 8 min", "Expires in 3 h", or "Expired". */
+export function expiresIn(iso: string, now = Date.now()): string {
+  const minutes = Math.round((new Date(iso).getTime() - now) / 60_000);
+  if (minutes <= 0) return "Expired";
+  if (minutes < 60) return `Expires in ${minutes} min`;
+  return `Expires in ${Math.round(minutes / 60)} h`;
+}
+
+/** "IST (UTC+5:30)" or "UTC+5:30" when the zone has no short name. */
+export function zoneLabel(timeZone: string, locale = "en-US", at = new Date()): string {
+  const part = (style: "short" | "shortOffset", loc: string) =>
+    new Intl.DateTimeFormat(loc, { timeZone, timeZoneName: style })
+      .formatToParts(at)
+      .find((p) => p.type === "timeZoneName")?.value ?? "";
+  const offset = part("shortOffset", "en-US").replace(/^GMT/, "UTC") || "UTC";
+  const shown = offset === "UTC" ? "UTC" : offset;
+  // Try the viewer's locale, then English for India and the like.
+  const names = [part("short", locale), part("short", "en-IN"), part("short", "en-US")];
+  const name = names.find((n) => n && !/^(GMT|UTC)/.test(n));
+  return name ? `${name} (${shown})` : shown;
+}

@@ -1,44 +1,158 @@
 import type { Metadata } from "next";
 import { adminCall, requireStaff } from "@/lib/admin/staff";
-import { RequestList, type ChangeRequest } from "./request-list";
+import { outcome, requestTitle } from "@/lib/admin/requests";
+import { AdminTime } from "@/components/admin/admin-time";
+import {
+  Card,
+  Empty,
+  PageHead,
+  Pill,
+  SectionTitle,
+  UnderlineTabs,
+  td,
+  th,
+} from "@/components/admin/ui";
+import { RequestCards, type ChangeRequest } from "./request-list";
 
 export const metadata: Metadata = { title: "Approvals" };
 
-export default async function ApprovalsPage() {
+const TABS = ["waiting", "mine", "history"] as const;
+type Tab = (typeof TABS)[number];
+
+/** Approvals (admin handoff §5.5): risky changes need two people. */
+export default async function ApprovalsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
   const { staff } = await requireStaff("approvals.decide");
-  const [pending, approved] = await Promise.all([
+  const { tab: raw } = await searchParams;
+  const tab: Tab = TABS.includes(raw as Tab) ? (raw as Tab) : "waiting";
+  const isOwner = staff.role === "owner";
+  const [pending, approved, history] = await Promise.all([
     adminCall<{ requests: ChangeRequest[] }>("admin_list_change_requests", {
       p_status: "pending",
     }),
     adminCall<{ requests: ChangeRequest[] }>("admin_list_change_requests", {
       p_status: "approved",
     }),
+    adminCall<{ requests: ChangeRequest[] }>("admin_list_change_requests", {
+      p_status: "history",
+    }),
   ]);
+  const open = [
+    ...(pending.ok ? pending.requests : []),
+    ...(approved.ok ? approved.requests : []),
+  ];
+  // Waiting for me: someone else's request I can decide, or an approved
+  // one I can carry out. Mine: what I asked for, until it's done.
+  const waiting = open.filter(
+    (r) =>
+      !r.mine && (r.status === "pending" || (r.can_apply && r.action !== "staff.invite")),
+  );
+  const mine = open.filter((r) => r.mine);
+  const actionable = waiting.filter((r) =>
+    r.status === "pending" ? r.can_decide : r.can_apply,
+  ).length;
+  const past = history.ok ? history.requests : [];
+  const failed = !pending.ok || !approved.ok;
+
   return (
-    <main className="flex flex-col gap-6">
-      <h1 className="font-heading text-2xl font-bold">Approvals</h1>
-      <p className="text-muted-foreground text-sm">
-        High-risk changes need a second person. Approving, rejecting and applying need a
-        code from your authenticator in the last 10 minutes: if yours is older,
-        you&apos;re asked for a new one first. Rejecting needs a reason. Requests expire
-        after 24 hours; you can withdraw your own before then.
-      </p>
-      <section className="flex flex-col gap-3">
-        <h2 className="font-semibold">Waiting for a decision</h2>
-        <RequestList
-          requests={pending.ok ? pending.requests : []}
-          mode="pending"
-          isOwner={staff.role === "owner"}
+    <>
+      <PageHead
+        crumbs={[{ href: "/admin", label: "Overview" }, { label: "Approvals" }]}
+        title="Approvals"
+        subtitle="Risky changes need two people. Approving asks for your authenticator code."
+      />
+      <UnderlineTabs
+        label="Approval lists"
+        items={[
+          {
+            href: "/admin/approvals",
+            label: "Waiting for me",
+            badge: actionable,
+            on: tab === "waiting",
+          },
+          {
+            href: "/admin/approvals?tab=mine",
+            label: `Asked by me (${mine.length})`,
+            on: tab === "mine",
+          },
+          {
+            href: "/admin/approvals?tab=history",
+            label: "History",
+            on: tab === "history",
+          },
+        ]}
+      />
+      {failed && tab !== "history" ? (
+        <Card>
+          <Empty>Couldn&apos;t load approvals. Refresh to try again.</Empty>
+        </Card>
+      ) : tab === "waiting" ? (
+        <RequestCards
+          requests={waiting}
+          isOwner={isOwner}
+          empty="Nothing is waiting for you."
         />
-      </section>
-      <section className="flex flex-col gap-3">
-        <h2 className="font-semibold">Approved, ready to apply</h2>
-        <RequestList
-          requests={approved.ok ? approved.requests : []}
-          mode="approved"
-          isOwner={staff.role === "owner"}
+      ) : tab === "mine" ? (
+        <RequestCards
+          requests={mine}
+          isOwner={isOwner}
+          empty="You haven't asked for anything that's still open."
         />
-      </section>
-    </main>
+      ) : null}
+
+      {(tab === "history" || tab === "waiting") && (
+        <Card as="section" aria-labelledby="decided" className="overflow-hidden">
+          <SectionTitle id="decided" className="px-5 pt-5 pb-2 text-base">
+            {tab === "history" ? "History" : "Recently decided"}
+          </SectionTitle>
+          {!history.ok ? (
+            <Empty>Couldn&apos;t load the history. Refresh to try again.</Empty>
+          ) : past.length === 0 ? (
+            <Empty>Nothing decided yet.</Empty>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[640px] border-collapse">
+                <thead>
+                  <tr>
+                    <th className={th}>When</th>
+                    <th className={th}>Request</th>
+                    <th className={th}>Outcome</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(tab === "history" ? past : past.slice(0, 5)).map((r) => {
+                    const o = outcome(r);
+                    return (
+                      <tr key={r.id}>
+                        <td className={`${td} whitespace-nowrap text-[#3D4048]`}>
+                          <AdminTime
+                            iso={r.executed_at ?? r.decided_at ?? r.expires_at}
+                            mode="day"
+                          />
+                        </td>
+                        <td className={`${td} [overflow-wrap:anywhere]`}>
+                          {requestTitle(r)}
+                          {r.decision_note && (
+                            <div className="text-[13px] text-[#5E626B]">
+                              Note: “{r.decision_note}”
+                            </div>
+                          )}
+                        </td>
+                        <td className={td}>
+                          <Pill tone={o.tone}>{o.label}</Pill>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+      )}
+    </>
   );
 }

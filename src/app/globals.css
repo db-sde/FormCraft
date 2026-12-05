@@ -615,3 +615,19 @@
     transition-duration: 120ms !important;
   }
 }
+
+/*
+ * Staff portal redesign (admin handoff §8): a visible 2px ink focus ring
+ * with a 2px gap on every control.
+ */
+@layer components {
+  .hk-focus:focus-visible,
+  .hk-admin :is(a, button, summary, [tabindex]):focus-visible {
+    outline: 2px solid #17181c;
+    outline-offset: 2px;
+  }
+  .hk-field:focus-visible {
+    outline: 3px solid rgb(30 58 95 / 0.2);
+    outline-offset: 0;
+  }
+}

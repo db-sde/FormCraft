@@ -3,6 +3,52 @@
 Record of choices made where the Phase 1 spec was ambiguous or left an
 implementation detail open. Newest first.
 
+## 2026-12-05 — Haikuform step 3: staff portal redesign (migration 101)
+
+The admin handoff (`haikuform-handoff/admin-redesign`): a new shell
+(grouped sidebar with counts, a header with breadcrumb, search and a
+"Live data" pill, phone tabs and drawer) and redrawn Home, Customers,
+Customer, Forms, Approvals, Operations and Audit trail, plus the §6
+fixes for Plans, Usage, AI, Notices, Staff, Privacy and sign-in.
+
+- **No JSON anywhere.** Plan limits and features are typed (number with
+  its unit, an Unlimited box, a switch for features), the same table on
+  a customer and on Plans. The browser sends typed values; the server
+  works out the overrides from the plan (`overridesFor`) and, for a plan
+  change, sends the whole set, because applying `plan.update` replaces
+  the plan's entitlements.
+- **Codes in the dialog.** "Approve with code", "Apply now with code",
+  emergency approval, feature switches and "Pause AI" take the 6-digit
+  code in the dialog. The server checks it (same five-wrong-codes
+  lock-out as the code page) and calls the database with the refreshed
+  session; the database's own 10-minute check is unchanged. A right code
+  in a dialog doesn't spend one of the 10 attempts per account (30 per
+  address) in 10 minutes, a wrong one does: with a code on every
+  decision, an owner clearing a queue of approvals would otherwise be
+  signed out as if they'd guessed. Sign-in codes still spend one each.
+- **Feature switches stay one person** (as before), now behind a dialog
+  with who it affects, a reason and the code.
+- **"It was me"** closes only one-off alerts (a new sign-in address, an
+  emergency approval, an executed change). Conditions close themselves.
+- **Not built, on purpose (rule 9):** the "On trial" view (there are no
+  trials), "Paused by staff" and "Pause form…" (no such feature). Paying
+  means a plan other than Free; "monthly" is the plan's list price.
+- **Test forms:** hidden by default on Forms when the title or workspace
+  starts with "test", "qa" or "e2e" (then a space, `_`, `:` or `-`), or
+  the link starts with `e2e-`. The handoff left this rule to the product
+  owner; change `private.is_test_form` to change it.
+- **Audit trail in sentences**, grouped by the viewer's day, with page
+  views hidden unless asked for; the raw record is one click away. The
+  export (up to 5,000 rows) is itself recorded (`audit.exported`).
+- **Sidebar counts** (`admin_portal_counts`) are not audit-logged: they
+  load on every page and would bury the trail.
+- **Missing permission** goes to Home with "Your role (X) can't open Y.
+  Ask an owner." instead of a silent bounce.
+- **Privacy request page:** older searches without a field no longer
+  break the page; it shows days left before the due date.
+- **Alerts** in the sidebar link to Operations#alerts. "Live data"
+  means `VERCEL_ENV=production`.
+
 ## 2026-12-05 — Haikuform step 2: builder fixes (options and logic on the canvas)
 
 Built from `haikuform-handoff/builder-fixes` (9 screens). No migration.

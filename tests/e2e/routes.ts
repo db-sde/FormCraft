@@ -21,6 +21,8 @@ export const ADMIN_PAGE_ROUTES = [
   "/admin/forms",
   "/admin/usage",
   "/admin/operations",
+  "/admin/operations/setup",
+  "/admin/search",
   "/admin/ai",
   "/admin/privacy",
   "/admin/privacy/[id]",

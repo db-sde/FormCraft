@@ -43,7 +43,9 @@ export default async function AccessReviewPage() {
       <Link href="/admin/staff" className="text-sm underline">
         ← Staff
       </Link>
-      <h1 className="font-heading text-2xl font-bold">Access review</h1>
+      <h1 className="text-[32px] leading-tight font-bold tracking-[-0.02em] text-[#17181C] max-sm:text-[26px]">
+        Access review
+      </h1>
       <p className="text-sm">
         {review.last_review ? (
           <>

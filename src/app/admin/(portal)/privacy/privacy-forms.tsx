@@ -19,7 +19,8 @@ import {
 
 const field = "flex flex-col gap-1";
 const select = "border-input bg-field h-9 rounded-sm border px-2 text-sm";
-const box = "border-border flex flex-col gap-3 rounded-lg border p-4";
+const box =
+  "flex flex-col gap-3 rounded-[14px] border border-[#E6E3DD] bg-white p-5 shadow-[0_1px_2px_rgba(23,24,28,.04),0_6px_20px_rgba(23,24,28,.06)]";
 
 /** Logs a request as it arrived. */
 export function OpenRequestForm() {

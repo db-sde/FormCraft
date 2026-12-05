@@ -10,8 +10,17 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { rateLimit, rateLimitUsedUp } from "@/domains/abuse/limit";
 import { getClientIpFromHeaders } from "@/lib/http/client-ip";
 import { adminSurfaceEnabled } from "@/lib/admin/surface";
+import { toCsv } from "@/lib/admin/csv";
+import { sentence, type AuditEntry } from "@/lib/admin/events";
 import { adminCall, type AdminResult } from "@/lib/admin/staff";
 import { isActiveStaffEmail, logStaffAuth } from "@/lib/admin/auth-log";
+import {
+  ENTITLEMENTS,
+  changedKeys,
+  LIMIT_MAX,
+  overridesFor,
+  type Values,
+} from "@/lib/admin/entitlements";
 
 /**
  * Super Admin portal actions. Each one is a thin call: the database
@@ -83,7 +92,15 @@ export async function staffSignInAction(
   redirect("/admin/two-factor");
 }
 
-async function signedIn() {
+/** Code attempts per account and per address, in 10 minutes. */
+const ATTEMPTS = { user: 10, ip: 30, windowMs: 10 * 60 * 1000 };
+
+/** The signed-in staff session, and whether another code may be tried.
+ * Sign-in and set-up spend an attempt every time. A code in a confirm
+ * dialog (`spend: false`) only reads the limits, and spends one only
+ * when it's wrong: every decision now takes a code, so an owner working
+ * through a queue of approvals must not run out of right ones. */
+async function signedIn({ spend = true }: { spend?: boolean } = {}) {
   if (!adminSurfaceEnabled()) redirect("/admin/login");
   const supabase = await createServerSupabaseClient();
   const {
@@ -91,10 +108,19 @@ async function signedIn() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/admin/login");
   const ip = await getClientIpFromHeaders();
-  const allowed =
-    (await rateLimit(`admin-mfa:${user.id}`, 10, 10 * 60 * 1000)).allowed &&
-    (await rateLimit(`admin-mfa-ip:${ip}`, 30, 10 * 60 * 1000)).allowed;
-  return { supabase, user, allowed };
+  const userKey = `admin-mfa:${user.id}`;
+  const ipKey = `admin-mfa-ip:${ip}`;
+  const allowed = spend
+    ? (await rateLimit(userKey, ATTEMPTS.user, ATTEMPTS.windowMs)).allowed &&
+      (await rateLimit(ipKey, ATTEMPTS.ip, ATTEMPTS.windowMs)).allowed
+    : !(await rateLimitUsedUp(userKey, ATTEMPTS.user, ATTEMPTS.windowMs)) &&
+      !(await rateLimitUsedUp(ipKey, ATTEMPTS.ip, ATTEMPTS.windowMs));
+  /** Spends an attempt after a wrong code (dialog checks only). */
+  const spendAttempt = async () => {
+    await rateLimit(userKey, ATTEMPTS.user, ATTEMPTS.windowMs);
+    await rateLimit(ipKey, ATTEMPTS.ip, ATTEMPTS.windowMs);
+  };
+  return { supabase, user, allowed, spendAttempt };
 }
 
 /** Sets up an authenticator for a staff account that has none yet. */
@@ -210,6 +236,54 @@ async function lockOut(
     await logStaffAuth("staff.locked_out", "denied", email, { step: "code", why });
   await supabase.auth.signOut({ scope: "local" });
   redirect("/admin/login?locked=1");
+}
+
+/**
+ * A fresh code typed into a confirm dialog (admin handoff §4), checked
+ * inside the action instead of on the code page. Same limits, lock-out
+ * and logging as verifyCodeAction. Returns the client whose session the
+ * check refreshed (so the database sees the fresh code), or a problem.
+ */
+async function freshCode(
+  code: string,
+): Promise<
+  | { ok: true; client: Awaited<ReturnType<typeof createServerSupabaseClient>> }
+  | { ok: false; error: string; why?: string }
+> {
+  const clean = code.replace(/\s/g, "");
+  if (!/^\d{6}$/.test(clean))
+    return {
+      ok: false,
+      error: "Enter the 6-digit code from your authenticator.",
+      why: "bad_code",
+    };
+  const { supabase, user, allowed, spendAttempt } = await signedIn({ spend: false });
+  const failures = `admin-mfa-fail:${user.id}`;
+  if (!allowed || (await rateLimitUsedUp(failures, CODE_FAILURES, CODE_LOCK_MS))) {
+    return lockOut(supabase, user.email, allowed ? "wrong_codes" : "too_many");
+  }
+  const { data: factors } = await supabase.auth.mfa.listFactors();
+  const factor = factors?.totp?.find((f) => f.status === "verified");
+  if (!factor) return { ok: false, error: "Set up an authenticator first." };
+  const { error } = await supabase.auth.mfa.challengeAndVerify({
+    factorId: factor.id,
+    code: clean,
+  });
+  if (error) {
+    await logStaffAuth("staff.step_up", "failed", user.email, { step: "code" });
+    await spendAttempt();
+    await rateLimit(failures, CODE_FAILURES, CODE_LOCK_MS);
+    if (await rateLimitUsedUp(failures, CODE_FAILURES, CODE_LOCK_MS)) {
+      return lockOut(supabase, user.email, "wrong_codes");
+    }
+    return {
+      ok: false,
+      error: "That code didn't work. Codes change every 30 seconds.",
+      why: "bad_code",
+    };
+  }
+  await logStaffAuth("staff.step_up", "succeeded", user.email, { step: "code" });
+  return { ok: true, client: supabase };
 }
 
 // --- approvals and staff changes ------------------------------------------
@@ -403,28 +477,42 @@ const Decision = z.object({
    * function that carries it out from the request itself). */
   action: z.string().max(40).optional(),
   note: z.string().trim().max(500).optional(),
+  /** The authenticator code from the dialog; checked first when given. */
+  code: z.string().max(12).optional(),
 });
 
 export async function decideAction(input: unknown): Promise<ActionResult> {
   const parsed = Decision.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Invalid request." };
-  const { id, decision, note } = parsed.data;
+  const { id, decision, note, code } = parsed.data;
   if (decision === "reject" && (note ?? "").length < 5)
-    return { ok: false, error: "Say why you're rejecting it (5 characters or more)." };
+    return { ok: false, error: "Say why you're declining it (5 characters or more)." };
+  if (decision === "emergency" && (note ?? "").length < 10)
+    return { ok: false, error: "Say why it can't wait (10 characters or more)." };
+  let client: Awaited<ReturnType<typeof createServerSupabaseClient>> | undefined;
+  if (code !== undefined) {
+    const checked = await freshCode(code);
+    if (!checked.ok) return checked;
+    client = checked.client;
+  }
   const result =
     decision === "withdraw"
-      ? await adminCall("admin_withdraw_change", { p_id: id })
+      ? await adminCall("admin_withdraw_change", { p_id: id }, client)
       : decision === "apply"
         ? // One call picks the function for the request's kind, and keeps
           // the note with it (QA AR1-04).
-          await adminCall("admin_apply", { p_request_id: id, p_note: note ?? "" })
+          await adminCall("admin_apply", { p_request_id: id, p_note: note ?? "" }, client)
         : decision === "emergency"
-          ? await adminCall("admin_emergency_approve", { p_id: id, p_reason: note ?? "" })
-          : await adminCall("admin_decide_change", {
-              p_id: id,
-              p_approve: decision === "approve",
-              p_note: note ?? "",
-            });
+          ? await adminCall(
+              "admin_emergency_approve",
+              { p_id: id, p_reason: note ?? "" },
+              client,
+            )
+          : await adminCall(
+              "admin_decide_change",
+              { p_id: id, p_approve: decision === "approve", p_note: note ?? "" },
+              client,
+            );
   revalidatePath("/admin/approvals");
   revalidatePath("/admin/staff");
   revalidatePath("/admin/customers", "layout");
@@ -446,6 +534,27 @@ export async function decideAction(input: unknown): Promise<ActionResult> {
 
 // --- customers and plans (Phase 1) --------------------------------------------
 
+/** A typed limit or feature value: a whole number, null (unlimited) or on/off. */
+const EntitlementValue = z.union([
+  z.number().int().min(0).max(LIMIT_MAX),
+  z.null(),
+  z.boolean(),
+]);
+
+/** Only known keys, each with the kind of value it takes (handoff §9:
+ * the plan-change API takes typed fields, never JSON from the browser). */
+const Limits = z.record(z.string(), EntitlementValue).refine(
+  (values) =>
+    Object.entries(values).every(([key, value]) => {
+      const e = ENTITLEMENTS[key];
+      if (!e) return false;
+      return e.kind === "feature"
+        ? typeof value === "boolean"
+        : typeof value !== "boolean";
+    }),
+  "Unknown limit",
+);
+
 const WorkspaceChange = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("workspace.status"),
@@ -458,7 +567,8 @@ const WorkspaceChange = z.discriminatedUnion("action", [
     action: z.literal("workspace.plan"),
     workspaceId: z.string().uuid(),
     planId: z.string().regex(/^[a-z][a-z0-9_]{0,31}$/),
-    overrides: z.string().max(4000),
+    /** Every value the workspace should have after the change. */
+    limits: Limits,
     reason: z.string().trim().min(5).max(500),
   }),
 ]);
@@ -470,25 +580,25 @@ export async function requestWorkspaceChangeAction(
 ): Promise<ActionResult> {
   const parsed = WorkspaceChange.safeParse(input);
   if (!parsed.success)
-    return { ok: false, error: "Fill in every field (a reason of 5+ characters)." };
+    return {
+      ok: false,
+      error:
+        "Check the values (whole numbers of 0 or more) and give a reason of 5+ characters.",
+    };
   const v = parsed.data;
   let payload: Record<string, unknown>;
   if (v.action === "workspace.status") {
     payload = { status: v.status, ...(v.message ? { message: v.message } : {}) };
   } else {
-    let overrides: unknown;
-    try {
-      overrides = v.overrides.trim() ? JSON.parse(v.overrides) : {};
-    } catch {
-      return {
-        ok: false,
-        error: 'Overrides must be a JSON object, like {"members": 5}.',
-      };
-    }
-    if (!overrides || typeof overrides !== "object" || Array.isArray(overrides)) {
-      return { ok: false, error: "Overrides must be a JSON object." };
-    }
-    payload = { plan_id: v.planId, overrides };
+    // The overrides are only what differs from the chosen plan, worked
+    // out here from typed values; the database checks them again.
+    const plans = await adminCall<{ plans: { id: string; entitlements: Values }[] }>(
+      "admin_list_plans",
+    );
+    if (!plans.ok) return explain(plans, "Couldn't load the plans.");
+    const plan = plans.plans.find((p) => p.id === v.planId);
+    if (!plan) return { ok: false, error: "Choose an existing plan." };
+    payload = { plan_id: v.planId, overrides: overridesFor(plan.entitlements, v.limits) };
   }
   const result = await adminCall("admin_request_change", {
     p_action: v.action,
@@ -498,12 +608,134 @@ export async function requestWorkspaceChangeAction(
     p_reason: v.reason,
   });
   revalidatePath(`/admin/customers/${v.workspaceId}`);
+  revalidatePath("/admin/approvals");
   return explain(result, "Couldn't file the request.");
+}
+
+const CustomerFilter = z.object({
+  q: z.string().max(120).optional(),
+  view: z.enum(["all", "paying", "payment_failed", "held"]).optional(),
+  plan: z
+    .string()
+    .regex(/^[a-z][a-z0-9_]{0,31}$/)
+    .optional(),
+  since: z.enum(["7d", "30d", "90d", "365d"]).optional(),
+});
+
+/** The current customer filter as CSV (recorded in the audit trail). */
+export async function exportCustomersAction(
+  input: unknown,
+): Promise<{ ok: true; csv: string; rows: number } | { ok: false; error: string }> {
+  const parsed = CustomerFilter.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Invalid filter." };
+  const f = parsed.data;
+  const result = await adminCall<{ customers: Record<string, unknown>[] }>(
+    "admin_export_customers",
+    {
+      p_query: f.q ?? null,
+      p_view: f.view ?? "all",
+      p_plan: f.plan ?? null,
+      p_since: f.since ?? null,
+    },
+  );
+  if (!result.ok) {
+    const e = explain(result, "Couldn't export.");
+    return { ok: false, error: e.ok ? "Couldn't export." : e.error };
+  }
+  const columns = [
+    ["id", "Workspace id"],
+    ["name", "Workspace"],
+    ["owner_email", "Owner email"],
+    ["plan_name", "Plan"],
+    ["status", "Status"],
+    ["billing_status", "Billing"],
+    ["forms", "Forms"],
+    ["members", "Members"],
+    ["responses_30d", "Responses (30 days)"],
+    ["monthly_usd", "List price (USD a month)"],
+    ["created_at", "Signed up (UTC)"],
+  ] as const;
+  const csv = toCsv(
+    columns.map(
+      ([key, title]) => [title, (row: Record<string, unknown>) => row[key]] as const,
+    ),
+    result.customers,
+  );
+  return { ok: true, csv, rows: result.customers.length };
+}
+
+const AuditFilter = z.object({
+  q: z.string().max(120).optional(),
+  staff: z.string().uuid().optional(),
+  changesOnly: z.boolean(),
+  since: z.string().datetime().optional(),
+  workspace: z.string().uuid().optional(),
+});
+
+/** The audit trail as filtered, as CSV with each entry in words and the
+ * raw code beside it (the export is itself recorded). */
+export async function exportAuditAction(
+  input: unknown,
+): Promise<{ ok: true; csv: string; rows: number } | { ok: false; error: string }> {
+  const parsed = AuditFilter.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Invalid filter." };
+  const f = parsed.data;
+  const result = await adminCall<{ entries: AuditEntry[] }>("admin_export_audit", {
+    p_query: f.q ?? null,
+    p_staff: f.staff ?? null,
+    p_changes_only: f.changesOnly,
+    p_since: f.since ?? null,
+    p_workspace: f.workspace ?? null,
+  });
+  if (!result.ok) {
+    const e = explain(result, "Couldn't export.");
+    return { ok: false, error: e.ok ? "Couldn't export." : e.error };
+  }
+  const csv = toCsv<AuditEntry>(
+    [
+      ["Entry", (e) => e.id],
+      ["When (UTC)", (e) => e.at],
+      ["What happened", (e) => sentence(e)],
+      ["Reason", (e) => e.reason],
+      ["Outcome", (e) => e.outcome],
+      ["Code", (e) => e.action],
+      ["Workspace id", (e) => e.workspace_id],
+      ["Target", (e) => (e.target_type ? `${e.target_type}:${e.target_id ?? ""}` : "")],
+      [
+        "Details",
+        (e) =>
+          e.details && Object.keys(e.details).length ? JSON.stringify(e.details) : "",
+      ],
+    ],
+    result.entries,
+  );
+  return { ok: true, csv, rows: result.entries.length };
+}
+
+/** "It was me": closes a one-off alert, with who and why in the trail. */
+export async function acknowledgeAlertAction(input: unknown): Promise<ActionResult> {
+  const parsed = z
+    .object({ id: z.number().int().positive(), note: z.string().trim().min(2).max(500) })
+    .safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Say what it was (2+ characters)." };
+  const result = await adminCall("admin_ack_alert", {
+    p_id: parsed.data.id,
+    p_note: parsed.data.note,
+  });
+  revalidatePath("/admin/operations");
+  revalidatePath("/admin");
+  if (!result.ok && result.code === "not_one_off")
+    return {
+      ok: false,
+      error: "This alert closes on its own once the problem is fixed.",
+    };
+  return explain(result, "Couldn't close the alert.");
 }
 
 const PlanChange = z.object({
   planId: z.string().regex(/^[a-z][a-z0-9_]{0,31}$/),
-  entitlements: z.string().max(8000),
+  /** Only the values that change, typed. */
+  entitlements: Limits,
   reason: z.string().trim().min(5).max(500),
 });
 
@@ -580,16 +812,24 @@ export async function sendSentryTestAction(): Promise<
 export async function requestPlanChangeAction(input: unknown): Promise<ActionResult> {
   const parsed = PlanChange.safeParse(input);
   if (!parsed.success)
-    return { ok: false, error: "Fill in every field (a reason of 5+ characters)." };
-  let entitlements: unknown;
-  try {
-    entitlements = JSON.parse(parsed.data.entitlements);
-  } catch {
-    return { ok: false, error: "Entitlements must be a JSON object." };
-  }
-  if (!entitlements || typeof entitlements !== "object" || Array.isArray(entitlements)) {
-    return { ok: false, error: "Entitlements must be a JSON object." };
-  }
+    return {
+      ok: false,
+      error:
+        "Check the values (whole numbers of 0 or more) and give a reason of 5+ characters.",
+    };
+  // Applying replaces the plan's whole set, so the request carries the
+  // plan as it is now with the typed changes on top.
+  const plans = await adminCall<{ plans: { id: string; entitlements: Values }[] }>(
+    "admin_list_plans",
+  );
+  const plan = plans.ok
+    ? plans.plans.find((p) => p.id === parsed.data.planId)
+    : undefined;
+  if (!plan)
+    return { ok: false, error: "That plan wasn't found. Refresh and try again." };
+  const entitlements = { ...plan.entitlements, ...parsed.data.entitlements };
+  if (changedKeys(plan.entitlements, parsed.data.entitlements).length === 0)
+    return { ok: false, error: "Change at least one value first." };
   const result = await adminCall("admin_request_change", {
     p_action: "plan.update",
     p_target_type: "plan",
@@ -674,9 +914,17 @@ export async function requestAiChangeAction(input: unknown): Promise<ActionResul
 
 /** Turns AI off for every customer at once. */
 export async function pauseAiAction(input: unknown): Promise<ActionResult> {
-  const parsed = z.object({ reason: z.string().trim().min(5).max(500) }).safeParse(input);
+  const parsed = z
+    .object({ reason: z.string().trim().min(5).max(500), code: z.string().max(12) })
+    .safeParse(input);
   if (!parsed.success) return { ok: false, error: "Give a reason (5+ characters)." };
-  const result = await adminCall("admin_ai_pause", { p_reason: parsed.data.reason });
+  const checked = await freshCode(parsed.data.code);
+  if (!checked.ok) return checked;
+  const result = await adminCall(
+    "admin_ai_pause",
+    { p_reason: parsed.data.reason },
+    checked.client,
+  );
   revalidatePath("/admin/ai");
   return explain(result, "Couldn't pause AI.");
 }
@@ -973,24 +1221,32 @@ const FlagChange = z.object({
   enabled: z.boolean().nullable(),
   workspaceId: z.string().uuid().nullable(),
   reason: z.string().trim().min(5).max(500),
+  code: z.string().max(12),
 });
 
 /** Turns a feature on or off for everyone or one workspace (kill
- * switch; one staff member, with a reason). */
+ * switch; one staff member, with a reason and a fresh authenticator code
+ * typed into the confirm dialog). */
 export async function setFeatureFlagAction(input: unknown): Promise<ActionResult> {
   const parsed = FlagChange.safeParse(input);
   if (!parsed.success)
     return {
       ok: false,
-      error: "Give a reason (5 characters or more) and a valid workspace id.",
+      error: "Give a reason (5 characters or more), the code and a valid workspace.",
     };
   const v = parsed.data;
-  const result = await adminCall("admin_set_feature_flag", {
-    p_key: v.key,
-    p_enabled: v.enabled,
-    p_workspace_id: v.workspaceId,
-    p_reason: v.reason,
-  });
+  const checked = await freshCode(v.code);
+  if (!checked.ok) return checked;
+  const result = await adminCall(
+    "admin_set_feature_flag",
+    {
+      p_key: v.key,
+      p_enabled: v.enabled,
+      p_workspace_id: v.workspaceId,
+      p_reason: v.reason,
+    },
+    checked.client,
+  );
   revalidatePath("/admin/operations");
   return explain(result, "Couldn't change the switch.");
 }

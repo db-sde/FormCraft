@@ -4,6 +4,20 @@ Last updated: 2026-12-05
 
 ## Current milestone
 
+**Haikuform, step 3 of 3** (2026-12-05, migration 101): the staff portal
+redesign. New shell and screens, typed plan limits instead of JSON,
+codes in the approval dialogs, the audit trail in sentences, operations
+with switches behind dialogs, and the §6 fixes. See DECISIONS.md
+(2026-12-05, step 3).
+
+- **To deploy:** `npx supabase db push --linked` (100 and 101), deploy.
+- **Tested:** unit tests, and `admin.spec.ts` against the
+  `shared-admin-3011` build with `E2E_SENTRY_INGEST=http://127.0.0.1:4606`.
+  Restart that server between back-to-back runs: its in-process sign-in
+  limits outlive the database reset in global setup.
+- **Next:** the "Pause form" and trial ideas from the handoff need a
+  product decision first (not built).
+
 **Haikuform, step 2 of 3** (2026-12-05, no migration): builder fixes.
 Answer options edited on the question, jumps added from an answer (read
 back as a sentence, forward only), logic marks in the question list, a
@@ -13,7 +27,7 @@ issues to fix. Also fixes the default font (Zen Kaku Gothic New) not
 loading on forms. See DECISIONS.md (2026-12-05, step 2).
 
 - **To deploy:** deploy. Nothing else.
-- **Next:** step 3, admin redesign (8 screens).
+- **Next:** step 3 (done above).
 
 **Haikuform, step 1 of 3** (2026-12-05, migration 100): FormCraft is
 now Haikuform. New font, colours, logo, favicon, pill headers, landing

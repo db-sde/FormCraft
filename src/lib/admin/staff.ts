@@ -74,17 +74,22 @@ export async function requireStaff(permission?: StaffPermission) {
     displayName: me.display_name,
     permissions: me.permissions,
   };
-  if (permission && !staff.permissions.includes(permission)) redirect("/admin");
+  // Home says which page and why (admin handoff §7), not a silent bounce.
+  if (permission && !staff.permissions.includes(permission))
+    redirect(`/admin?denied=${encodeURIComponent(permission)}`);
   return { supabase, staff };
 }
 
-/** Calls an admin_* function as the signed-in staff member. */
+/** Calls an admin_* function as the signed-in staff member. Pass the
+ * client that just checked a fresh authenticator code, so the call uses
+ * the session that check produced. */
 export async function adminCall<T = Record<string, unknown>>(
   fn: string,
   args: Record<string, unknown> = {},
+  client?: Awaited<ReturnType<typeof createServerSupabaseClient>>,
 ): Promise<AdminResult<T>> {
   if (!adminSurfaceEnabled()) return { ok: false, code: "not_found" };
-  const supabase = await createServerSupabaseClient();
+  const supabase = client ?? (await createServerSupabaseClient());
   const { data, error } = await supabase.rpc(fn as never, args as never);
   if (error) return { ok: false, code: "error" };
   return data as unknown as AdminResult<T>;

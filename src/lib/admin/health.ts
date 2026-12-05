@@ -1,0 +1,166 @@
+/**
+ * System health in a few plain checks (admin handoff §5.1, §5.6), worked
+ * out from what Operations already reads. Shared by Home and Operations.
+ */
+import type { Tone } from "./format";
+
+type Queue = {
+  pending: number;
+  retrying: number;
+  exhausted_24h: number;
+  succeeded_24h: number;
+  oldest_due: string | null;
+};
+
+export type OpsHealth = {
+  queues: { webhooks: Queue; sheets: Queue; apps: Queue };
+  scheduler: { calls_60m: number; ok_60m: number; last_ok_at: string | null };
+};
+
+export type OpsJobs = {
+  jobs: {
+    name: string;
+    schedule: string;
+    active: boolean;
+    last_status: string | null;
+    last_start: string | null;
+    last_ms: number | null;
+    failed_24h: number;
+  }[];
+  email_60m: { sent: number; failed: number };
+  drills: { last_restore: string | null; last_drill: string | null };
+};
+
+export type Alert = {
+  id: number;
+  kind: string;
+  severity: "critical" | "warning" | "info";
+  message: string;
+  details?: Record<string, unknown>;
+  first_seen_at: string;
+  last_seen_at: string;
+  seen: number;
+};
+
+export type Check = {
+  key: string;
+  label: string;
+  state: string;
+  tone: Tone;
+  detail: string;
+  /** Needs a look: shown on Home's "Needs your attention". */
+  degraded: boolean;
+};
+
+const DAY = 86_400_000;
+
+export function healthChecks(
+  health: OpsHealth | null,
+  jobs: OpsJobs | null,
+  alerts: Alert[],
+  now = Date.now(),
+): Check[] {
+  const checks: Check[] = [];
+  checks.push({
+    key: "database",
+    label: "Database",
+    state: health ? "Healthy" : "Not answering",
+    tone: health ? "good" : "bad",
+    detail: health ? "Answering normally" : "Couldn't read the health checks",
+    degraded: !health,
+  });
+
+  const email = jobs?.email_60m ?? { sent: 0, failed: 0 };
+  const sent = email.sent + email.failed;
+  const rate = sent ? (email.sent / sent) * 100 : 100;
+  checks.push({
+    key: "email",
+    label: "Email delivery",
+    state:
+      sent === 0
+        ? "Quiet"
+        : rate >= 99
+          ? "Healthy"
+          : rate >= 95
+            ? `${rate.toFixed(1)}%, slower`
+            : `${rate.toFixed(1)}%, failing`,
+    tone: sent === 0 || rate >= 99 ? "good" : rate >= 95 ? "warn" : "bad",
+    detail:
+      sent === 0
+        ? "No confirmation emails in the last hour"
+        : `${rate.toFixed(1)}% delivered, last hour`,
+    degraded: sent > 0 && rate < 99,
+  });
+
+  const list = jobs?.jobs ?? [];
+  const ran = list.filter((j) => j.last_status === "succeeded").length;
+  const failing = list.filter((j) => j.last_status === "failed" || j.failed_24h > 0);
+  checks.push({
+    key: "jobs",
+    label: "Scheduled jobs",
+    state:
+      list.length === 0
+        ? "Not set up"
+        : failing.length
+          ? `${failing.length} failing`
+          : `${ran} of ${list.length} ran`,
+    tone: list.length === 0 ? "neutral" : failing.length ? "bad" : "good",
+    detail:
+      list.length === 0
+        ? "The database scheduler isn't running here"
+        : failing.length
+          ? `Failed in the last day: ${failing.length}`
+          : "Every job's last run worked",
+    degraded: failing.length > 0,
+  });
+
+  const q = health?.queues;
+  const stuck = q
+    ? q.webhooks.exhausted_24h + q.sheets.exhausted_24h + q.apps.exhausted_24h
+    : 0;
+  const retrying = q ? q.webhooks.retrying + q.sheets.retrying + q.apps.retrying : 0;
+  checks.push({
+    key: "deliveries",
+    label: "Integrations",
+    state: stuck ? `${stuck} gave up` : retrying ? `${retrying} retrying` : "Healthy",
+    tone: stuck ? "bad" : retrying ? "warn" : "good",
+    detail: stuck
+      ? "Webhook, Sheets or app deliveries stopped retrying in the last day"
+      : retrying
+        ? "Some deliveries are being retried"
+        : "Webhooks, Sheets and apps are delivering",
+    degraded: stuck > 0,
+  });
+
+  const last = jobs?.drills.last_restore
+    ? new Date(jobs.drills.last_restore).getTime()
+    : null;
+  const overdue = last === null || now - last > 90 * DAY;
+  checks.push({
+    key: "backups",
+    label: "Restore drills",
+    state: last === null ? "None yet" : overdue ? "Overdue" : "Done",
+    tone: overdue ? "warn" : "good",
+    detail:
+      last === null
+        ? "No restore drill recorded"
+        : `Last one ${Math.round((now - last) / DAY)} days ago (due every 90)`,
+    degraded: false,
+  });
+
+  const ai = alerts.find((a) => /^ai/.test(a.kind));
+  checks.push({
+    key: "ai",
+    label: "AI providers",
+    state: ai ? (ai.severity === "critical" ? "Failing" : "Slower") : "Healthy",
+    tone: ai ? (ai.severity === "critical" ? "bad" : "warn") : "good",
+    detail: ai ? ai.message : "No AI alerts open",
+    degraded: Boolean(ai),
+  });
+  return checks;
+}
+
+/** Alerts a person should confirm ("It was me"), not a condition. */
+export function isOneOff(kind: string): boolean {
+  return /^(staff_new_ip|emergency_approval|change_executed):/.test(kind);
+}

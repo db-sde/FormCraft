@@ -1,234 +1,372 @@
 import type { Metadata } from "next";
+import { requestNow } from "@/lib/time/now";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { adminCall, requireStaff } from "@/lib/admin/staff";
-import { LocalTime } from "@/components/local-time";
+import { VIEWER_COOKIE, parseViewer } from "@/lib/time/viewer";
+import { describe, type AuditEntry } from "@/lib/admin/events";
+import { count, plural } from "@/lib/admin/format";
+import { AdminTime } from "@/components/admin/admin-time";
+import { FilterForm } from "@/components/admin/filter-form";
+import { Card, Diff, Empty, PageHead, Pill, inputClass } from "@/components/admin/ui";
+import { ExportAudit } from "./export-button";
+import { cn } from "cn";
 
 export const metadata: Metadata = { title: "Audit trail" };
 
-type Entry = {
-  id: number;
-  at: string;
-  action: string;
-  outcome: string;
-  reason: string | null;
-  target_type: string | null;
-  target_id: string | null;
-  staff_id: string | null;
-  staff_name: string | null;
-  actor_user_id: string | null;
-  actor_email: string | null;
-  approval_id: string | null;
-  ip: string | null;
-  details: Record<string, unknown>;
+const PAGE = 50;
+const UUID = /^[0-9a-f-]{36}$/i;
+const SINCE: Record<string, { label: string; ms: number }> = {
+  "24h": { label: "Last 24 hours", ms: 86_400_000 },
+  "7d": { label: "Last 7 days", ms: 7 * 86_400_000 },
+  "30d": { label: "Last 30 days", ms: 30 * 86_400_000 },
+  "90d": { label: "Last 90 days", ms: 90 * 86_400_000 },
 };
 
-const PAGE = 100;
-const UUID = /^[0-9a-f-]{36}$/;
-const OUTCOMES = ["succeeded", "failed", "denied"] as const;
+type Search = {
+  q?: string;
+  staff?: string;
+  views?: string;
+  since?: string;
+  workspace?: string;
+  before?: string;
+};
 
-/** Who an entry is about: the staff member, else the account (a sign-in
- * attempt), else the system (an expiry, a scheduled job). */
-function who(e: Entry) {
-  if (e.staff_name) return e.staff_name;
-  const typed = typeof e.details.email === "string" ? e.details.email : null;
-  if (e.actor_email ?? typed) return e.actor_email ?? typed;
-  return e.action === "change.expired" ? "System (expired)" : "System";
+type Feed = {
+  entries: AuditEntry[];
+  hidden_views: number | null;
+  staff: { user_id: string; display_name: string }[];
+};
+
+function href(base: Search, change: Partial<Search>): string {
+  const params = new URLSearchParams();
+  for (const [k, v] of Object.entries({ ...base, ...change })) if (v) params.set(k, v);
+  const q = params.toString();
+  return q ? `/admin/audit?${q}` : "/admin/audit";
 }
 
-/** The details worth reading, without repeating the reason. */
-function detail(e: Entry) {
-  const rest: Record<string, unknown> = { ...e.details };
-  delete rest.email;
-  const parts: string[] = [];
-  if (e.reason) parts.push(`“${e.reason}”`);
-  if (Object.keys(rest).length) parts.push(JSON.stringify(rest));
-  return parts.join(" · ") || "—";
-}
-
+/** Audit trail (admin handoff §5.7): every staff view and change, in
+ * plain words, grouped by day. Page views are hidden unless asked for. */
 export default async function AuditPage({
   searchParams,
 }: {
-  searchParams: Promise<{
-    before?: string;
-    action?: string;
-    staff?: string;
-    outcome?: string;
-  }>;
+  searchParams: Promise<Search>;
 }) {
   await requireStaff("audit.read");
-  const params = await searchParams;
-  const beforeId =
-    params.before && /^\d+$/.test(params.before) ? Number(params.before) : null;
-  const action = (params.action ?? "").trim().slice(0, 60);
-  const staffId = params.staff && UUID.test(params.staff) ? params.staff : "";
-  const outcome = OUTCOMES.find((o) => o === params.outcome) ?? "";
-  const [status, trail] = await Promise.all([
-    adminCall<{
-      first_broken_id: number | null;
-      entries: number;
-      head_hash: string | null;
-    }>("admin_audit_status"),
-    adminCall<{ entries: Entry[]; staff: { user_id: string; display_name: string }[] }>(
-      "admin_read_audit",
-      {
-        p_limit: PAGE,
-        p_before: beforeId,
-        p_action: action || null,
-        p_staff: staffId || null,
-        p_outcome: outcome || null,
-      },
-    ),
+  const sp = await searchParams;
+  const viewer = parseViewer((await cookies()).get(VIEWER_COOKIE)?.value) ?? {
+    timeZone: "UTC",
+    locale: "en-US",
+  };
+  const q = (sp.q ?? "").trim().slice(0, 120);
+  const staffId = sp.staff && UUID.test(sp.staff) ? sp.staff : undefined;
+  const workspace = sp.workspace && UUID.test(sp.workspace) ? sp.workspace : undefined;
+  const changesOnly = sp.views !== "1";
+  const since = sp.since && SINCE[sp.since] ? sp.since : undefined;
+  // Rounded to the minute, so the export asks for the same window.
+  const sinceIso = since
+    ? new Date(
+        Math.floor((requestNow() - SINCE[since]!.ms) / 60_000) * 60_000,
+      ).toISOString()
+    : undefined;
+  const before = sp.before && /^\d+$/.test(sp.before) ? Number(sp.before) : null;
+  const current: Search = {
+    q: q || undefined,
+    staff: staffId,
+    views: changesOnly ? undefined : "1",
+    since,
+    workspace,
+  };
+
+  const [status, feed] = await Promise.all([
+    adminCall<{ first_broken_id: number | null; entries: number }>("admin_audit_status"),
+    adminCall<Feed>("admin_audit_feed", {
+      p_limit: PAGE,
+      p_before: before,
+      p_query: q || null,
+      p_staff: staffId ?? null,
+      p_changes_only: changesOnly,
+      p_since: sinceIso ?? null,
+      p_workspace: workspace ?? null,
+    }),
   ]);
-  const entries = trail.ok ? trail.entries : [];
-  const staff = trail.ok ? trail.staff : [];
-  const filtered = Boolean(action || staffId || outcome);
-  const keep = new URLSearchParams({
-    ...(action ? { action } : {}),
-    ...(staffId ? { staff: staffId } : {}),
-    ...(outcome ? { outcome } : {}),
-  });
-  const field = "border-input bg-field h-9 rounded-sm border px-2 text-sm";
+  const entries = feed.ok ? feed.entries : [];
+  const staff = feed.ok ? feed.staff : [];
+  const workspaceName = workspace
+    ? entries.find((e) => e.workspace_id === workspace)?.workspace_name
+    : null;
+
+  // Group by the viewer's calendar day.
+  const dayKey = (iso: string) =>
+    new Date(iso).toLocaleDateString("en-CA", { timeZone: viewer.timeZone });
+  const days: { key: string; first: string; items: AuditEntry[] }[] = [];
+  for (const e of entries) {
+    const key = dayKey(e.at);
+    const last = days[days.length - 1];
+    if (last && last.key === key) last.items.push(e);
+    else days.push({ key, first: e.at, items: [e] });
+  }
+  const todayKey = dayKey(new Date().toISOString());
+  const yesterdayKey = dayKey(new Date(requestNow() - 86_400_000).toISOString());
+  const dayTitle = (key: string, iso: string) => {
+    const date = new Date(iso).toLocaleDateString("en-GB", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      timeZone: viewer.timeZone,
+    });
+    return key === todayKey
+      ? `Today, ${date}`
+      : key === yesterdayKey
+        ? `Yesterday, ${date}`
+        : date;
+  };
+
   return (
-    <main className="flex flex-col gap-4">
-      <h1 className="font-heading text-2xl font-bold">Audit trail</h1>
-      {status.ok && (
-        <p
-          role="status"
-          className={
-            status.first_broken_id === null
-              ? "rounded-sm border border-[var(--alert-success-border)] bg-[var(--alert-success-bg)] px-3 py-2 text-sm"
-              : "rounded-sm border border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] px-3 py-2 text-sm"
-          }
-        >
-          {status.first_broken_id === null
-            ? `Intact: ${status.entries} entries, each linked to the one before.`
-            : `Entry ${status.first_broken_id} was changed after it was written. Tell an owner now.`}{" "}
-          {status.head_hash && (
-            <span className="text-muted-foreground break-all">
-              Latest fingerprint <code>{status.head_hash.slice(0, 16)}…</code>
-            </span>
-          )}
-        </p>
-      )}
-      <form action="/admin/audit" className="flex flex-wrap items-end gap-2">
-        <label className="flex flex-col gap-1 text-xs font-semibold">
-          Action contains
-          <input
-            name="action"
-            defaultValue={action}
-            maxLength={60}
-            placeholder="sign_in, change., staff."
-            className={`${field} w-48`}
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-xs font-semibold">
-          Who
-          <select name="staff" defaultValue={staffId} className={field}>
-            <option value="">Anyone</option>
-            {staff.map((s) => (
-              <option key={s.user_id} value={s.user_id}>
-                {s.display_name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1 text-xs font-semibold">
-          Outcome
-          <select name="outcome" defaultValue={outcome} className={field}>
-            <option value="">Any</option>
-            {OUTCOMES.map((o) => (
-              <option key={o} value={o}>
-                {o}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button
-          type="submit"
-          className="fc-focus border-ink h-9 rounded-sm border px-4 text-sm font-semibold"
-        >
-          Filter
-        </button>
-        {filtered && (
-          <Link className="h-9 self-end text-sm leading-9 underline" href="/admin/audit">
-            Clear
-          </Link>
-        )}
-      </form>
-      <div className="border-border rounded-lg border sm:overflow-x-auto">
-        <table className="fc-stack-table w-full text-left text-sm">
-          <thead className="bg-background text-muted-foreground text-xs uppercase">
-            <tr>
-              <th className="px-3 py-2">When</th>
-              <th className="px-3 py-2">Who</th>
-              <th className="px-3 py-2">Action</th>
-              <th className="px-3 py-2">Outcome</th>
-              <th className="px-3 py-2">Target</th>
-              <th className="px-3 py-2">Reason / detail</th>
-              <th className="px-3 py-2">IP</th>
-            </tr>
-          </thead>
-          <tbody>
-            {entries.length === 0 && (
-              <tr>
-                <td colSpan={7} data-label="" className="text-muted-foreground px-3 py-4">
-                  {filtered ? "No entries match." : "No entries yet."}
-                </td>
-              </tr>
+    <>
+      <PageHead
+        crumbs={[{ label: "Trust and compliance" }, { label: "Audit trail" }]}
+        title="Audit trail"
+        subtitle="Every staff view and change, in plain words."
+        actions={
+          <>
+            {status.ok && (
+              <Pill
+                tone={status.first_broken_id === null ? "good" : "bad"}
+                title={`${count(status.entries)} entries, each linked to the one before`}
+              >
+                {status.first_broken_id === null
+                  ? "Record chain checked: no gaps"
+                  : `Entry ${status.first_broken_id} was changed. Tell an owner now.`}
+              </Pill>
             )}
-            {entries.map((e) => (
-              <tr key={e.id} className="border-border border-t align-top">
-                <td data-label="When" className="px-3 py-2 whitespace-nowrap">
-                  <LocalTime iso={e.at} />
-                </td>
-                <td data-label="Who" className="px-3 py-2">
-                  {who(e)}
-                </td>
-                <td data-label="Action" className="px-3 py-2">
-                  <code>{e.action}</code>
-                </td>
-                <td data-label="Outcome" className="px-3 py-2">
-                  {e.outcome}
-                </td>
-                <td data-label="Target" className="px-3 py-2">
-                  {e.target_type
-                    ? `${e.target_type} ${e.target_id?.slice(0, 8) ?? ""}`
-                    : "—"}
-                  {e.approval_id && (
-                    <div className="text-muted-foreground text-xs">
-                      request {e.approval_id.slice(0, 8)}
-                    </div>
-                  )}
-                </td>
-                <td
-                  data-label="Reason / detail"
-                  className="px-3 py-2 [overflow-wrap:anywhere]"
-                >
-                  {detail(e)}
-                </td>
-                <td data-label="IP" className="text-muted-foreground px-3 py-2">
-                  {e.ip ?? "—"}
-                </td>
-              </tr>
+            <ExportAudit
+              filter={{
+                q: q || undefined,
+                staff: staffId,
+                changesOnly,
+                since: sinceIso,
+                workspace,
+              }}
+            />
+          </>
+        }
+      />
+
+      <Card className="overflow-hidden">
+        <FilterForm
+          action="/admin/audit"
+          label="Filter the audit trail"
+          className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[#E6E3DD] p-4"
+        >
+          {workspace && <input type="hidden" name="workspace" value={workspace} />}
+          <label className="sr-only" htmlFor="audit-q">
+            Search the audit trail
+          </label>
+          <input
+            id="audit-q"
+            name="q"
+            type="search"
+            defaultValue={q}
+            maxLength={120}
+            placeholder="Search the audit trail"
+            className={`${inputClass} min-w-[220px] flex-1`}
+          />
+          <label className="flex items-center gap-2 text-[13px] text-[#5E626B]">
+            Who
+            <select
+              name="staff"
+              defaultValue={staffId ?? ""}
+              className={`${inputClass} w-auto`}
+            >
+              <option value="">Anyone</option>
+              {staff.map((s) => (
+                <option key={s.user_id} value={s.user_id}>
+                  {s.display_name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-2 text-[13px] text-[#5E626B]">
+            Type
+            <select
+              name="views"
+              defaultValue={changesOnly ? "" : "1"}
+              className={`${inputClass} w-auto`}
+            >
+              <option value="">Changes only</option>
+              <option value="1">Changes and views</option>
+            </select>
+          </label>
+          <label className="flex items-center gap-2 text-[13px] text-[#5E626B]">
+            When
+            <select
+              name="since"
+              defaultValue={since ?? ""}
+              className={`${inputClass} w-auto`}
+            >
+              <option value="">Any time</option>
+              {Object.entries(SINCE).map(([id, s]) => (
+                <option key={id} value={id}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </FilterForm>
+        {workspace && (
+          <div className="flex flex-wrap items-center gap-3 border-b border-[#E6E3DD] px-4 py-2.5 text-sm">
+            <span>
+              Showing one workspace:{" "}
+              <Link
+                href={`/admin/customers/${workspace}`}
+                className="hk-focus rounded-xs font-bold underline"
+              >
+                {workspaceName ?? "this workspace"}
+              </Link>
+            </span>
+            <Link
+              href={href(current, { workspace: undefined })}
+              className="hk-focus rounded-xs underline"
+            >
+              Show every workspace
+            </Link>
+          </div>
+        )}
+
+        {!feed.ok ? (
+          <Empty>Couldn&apos;t load the audit trail. Refresh to try again.</Empty>
+        ) : entries.length === 0 ? (
+          <Empty>
+            {q ? `Nothing matches “${q}”.` : "Nothing recorded for these filters."}
+            {changesOnly
+              ? " Page views are hidden; choose Changes and views to see them."
+              : ""}
+          </Empty>
+        ) : (
+          <div className="flex flex-col">
+            {days.map((day) => (
+              <section key={day.key} aria-label={dayTitle(day.key, day.first)}>
+                <h2 className="sticky top-0 z-[1] border-b border-[#E6E3DD] bg-[#FBFAF8] px-5 py-2 text-[13px] font-bold text-[#3D4048]">
+                  {dayTitle(day.key, day.first)}
+                </h2>
+                <ol className="flex flex-col">
+                  {day.items.map((e) => {
+                    const d = describe(e);
+                    return (
+                      <li
+                        key={e.id}
+                        className={cn(
+                          "grid grid-cols-[88px_minmax(0,1fr)_auto] gap-x-4 gap-y-2 border-b border-[#E6E3DD] px-5 py-3.5 last:border-b-0 max-sm:grid-cols-[minmax(0,1fr)_auto]",
+                          e.is_view && "bg-[#FBFAF8]",
+                        )}
+                      >
+                        <span className="text-[13px] text-[#5E626B] tabular-nums max-sm:col-span-2">
+                          <AdminTime iso={e.at} mode="time" />
+                        </span>
+                        <div className="flex min-w-0 flex-col gap-2">
+                          <p className="text-sm [overflow-wrap:anywhere]">
+                            <b className="font-bold">{d.actor}</b>{" "}
+                            {d.parts.map((p, i) =>
+                              typeof p === "string" ? (
+                                <span key={i}>{p}</span>
+                              ) : (
+                                <Link
+                                  key={i}
+                                  href={p.href}
+                                  className="hk-focus rounded-xs font-medium underline"
+                                >
+                                  {p.text}
+                                </Link>
+                              ),
+                            )}
+                            {e.outcome !== "succeeded" && (
+                              <Pill tone="bad" className="ml-2">
+                                {e.outcome === "denied" ? "Refused" : "Failed"}
+                              </Pill>
+                            )}
+                          </p>
+                          {(d.rows.length > 0 || e.reason) && (
+                            <Diff
+                              rows={[
+                                ...d.rows,
+                                ...(e.reason
+                                  ? [{ label: "Reason", after: e.reason }]
+                                  : []),
+                              ]}
+                              className="max-w-xl rounded-[10px] border border-[#E6E3DD] px-3.5"
+                            />
+                          )}
+                          <details className="text-[13px]">
+                            <summary className="hk-focus inline-flex cursor-pointer rounded-xs text-[#5E626B] underline">
+                              View raw record
+                            </summary>
+                            <pre className="mt-2 overflow-x-auto rounded-[10px] bg-[#F4F2EE] p-3 text-xs leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap">
+                              {JSON.stringify(
+                                {
+                                  id: e.id,
+                                  at: e.at,
+                                  action: e.action,
+                                  outcome: e.outcome,
+                                  target: e.target_type
+                                    ? `${e.target_type}:${e.target_id ?? ""}`
+                                    : null,
+                                  workspace_id: e.workspace_id,
+                                  details: e.details,
+                                },
+                                null,
+                                2,
+                              )}
+                            </pre>
+                          </details>
+                        </div>
+                        <Pill tone={d.type.tone} className="self-start">
+                          {d.type.label}
+                        </Pill>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </section>
             ))}
-          </tbody>
-        </table>
-      </div>
-      <div className="flex gap-4 text-sm">
-        {beforeId !== null && (
-          <Link className="underline" href={`/admin/audit${keep.size ? `?${keep}` : ""}`}>
-            Newest entries
-          </Link>
+          </div>
         )}
-        {entries.length === PAGE && (
-          <Link
-            className="underline"
-            href={`/admin/audit?${new URLSearchParams({ ...Object.fromEntries(keep), before: String(entries[PAGE - 1].id) })}`}
-          >
-            Older entries
-          </Link>
+        {feed.ok && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E6E3DD] px-5 py-3 text-[13px] text-[#5E626B]">
+            <span>
+              {plural(
+                entries.length,
+                changesOnly ? "change" : "entry",
+                changesOnly ? "changes" : "entries",
+              )}{" "}
+              shown
+              {changesOnly && feed.hidden_views
+                ? ` · ${count(feed.hidden_views)} page views hidden`
+                : ""}
+            </span>
+            <span className="flex gap-2">
+              {before !== null && (
+                <Link
+                  href={href(current, {})}
+                  className="hk-focus rounded-xs font-medium text-[#17181C] underline"
+                >
+                  Back to newest
+                </Link>
+              )}
+              {entries.length === PAGE && (
+                <Link
+                  href={href(current, {
+                    before: String(entries[entries.length - 1]!.id),
+                  })}
+                  className="hk-focus rounded-xs font-bold text-[#17181C] underline"
+                >
+                  Show earlier
+                </Link>
+              )}
+            </span>
+          </div>
         )}
-      </div>
-    </main>
+      </Card>
+    </>
   );
 }

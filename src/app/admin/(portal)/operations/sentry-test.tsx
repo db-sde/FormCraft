@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { showStaffError } from "../staff-error";
-import { Button } from "@/components/ui/button";
+import { Card, SectionTitle, buttonClass } from "@/components/admin/ui";
 import { sendSentryTestAction } from "../../actions";
 
 /** Sends a test error to Sentry and shows the id to look for there. */
@@ -11,18 +11,24 @@ export function SentryTest({ configured }: { configured: boolean }) {
   const [pending, start] = useTransition();
   const [eventId, setEventId] = useState<string | null>(null);
   return (
-    <section className="border-border flex flex-col gap-2 rounded-lg border p-4">
-      <h2 className="font-semibold">Error reporting</h2>
-      <p className="text-muted-foreground text-sm">
+    <Card
+      as="section"
+      aria-labelledby="error-reporting"
+      className="flex flex-col gap-2 p-5"
+    >
+      <SectionTitle id="error-reporting" className="text-base">
+        Error reporting
+      </SectionTitle>
+      <p className="text-sm text-[#3D4048]">
         {configured
           ? "Send a test error to check that Sentry receives them. It appears in Sentry's Issues as “SentryTestError”, tagged source: staff_portal."
           : "Sentry isn't set up: NEXT_PUBLIC_SENTRY_DSN is empty, so errors are only logged."}
       </p>
       {configured && (
         <div>
-          <Button
+          <button
             type="button"
-            variant="outline"
+            className={buttonClass()}
             disabled={pending}
             onClick={() =>
               start(async () => {
@@ -35,7 +41,7 @@ export function SentryTest({ configured }: { configured: boolean }) {
             }
           >
             {pending ? "Sending…" : "Send test error"}
-          </Button>
+          </button>
         </div>
       )}
       {eventId && (
@@ -43,6 +49,6 @@ export function SentryTest({ configured }: { configured: boolean }) {
           Sent. In Sentry, search Issues for event id <code>{eventId}</code>.
         </p>
       )}
-    </section>
+    </Card>
   );
 }

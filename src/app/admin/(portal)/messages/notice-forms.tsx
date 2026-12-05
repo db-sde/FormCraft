@@ -53,7 +53,7 @@ export function DraftNoticeForm({ plans }: { plans: string[] }) {
   const reachText = reach?.key === reachKey ? reach.text : "Counting…";
   return (
     <form
-      className="border-border grid gap-3 rounded-lg border p-4 sm:grid-cols-2"
+      className="grid gap-3 rounded-[14px] border border-[#E6E3DD] bg-white p-5 shadow-[0_1px_2px_rgba(23,24,28,.04),0_6px_20px_rgba(23,24,28,.06)] sm:grid-cols-2"
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {

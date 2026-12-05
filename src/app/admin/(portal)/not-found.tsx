@@ -8,7 +8,9 @@ export const metadata: Metadata = { title: "Not found" };
 export default function PortalNotFound() {
   return (
     <main className="flex flex-col items-start gap-3 py-6">
-      <h1 className="font-heading text-2xl font-bold">Not found</h1>
+      <h1 className="text-[32px] leading-tight font-bold tracking-[-0.02em] text-[#17181C] max-sm:text-[26px]">
+        Not found
+      </h1>
       <p className="text-muted-foreground max-w-[60ch]">
         There&apos;s no staff page or record at this address. It may have been removed, or
         the link is mistyped.

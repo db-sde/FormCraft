@@ -104,6 +104,20 @@ export function LocalTime({
 }
 
 /**
+ * The zone and locale to format in: the browser's own once on the client,
+ * the reported one (or UTC) on the server, so both passes agree.
+ */
+export function useViewerZone(): Viewer {
+  const { viewer } = useContext(ViewerContext);
+  const isClient = useIsClient();
+  if (isClient) {
+    const options = Intl.DateTimeFormat().resolvedOptions();
+    return { timeZone: options.timeZone, locale: navigator.language || options.locale };
+  }
+  return viewer ?? { timeZone: "UTC", locale: "en-US" };
+}
+
+/**
  * "Dec 4, 2026, 12:56 PM GMT+5:30": a moment with its zone named, for text
  * that leaves the page (a note to copy). Same rules as LocalTime.
  */

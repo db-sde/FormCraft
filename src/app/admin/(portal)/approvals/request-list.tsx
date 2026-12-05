@@ -1,315 +1,373 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { usePathname, useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { showStaffError } from "../staff-error";
 import { useRefreshThenToast } from "../use-refresh-then-toast";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { LocalTime } from "@/components/local-time";
-import { decideAction, type ActionResult } from "../../actions";
+import { AdminTime, ExpiresIn } from "@/components/admin/admin-time";
+import {
+  CodeField,
+  ConfirmDialog,
+  Field,
+  ReasonField,
+  codeReady,
+} from "@/components/admin/confirm-dialog";
+import { Card, Diff, Pill, buttonClass, inputClass } from "@/components/admin/ui";
+import {
+  requestDiff,
+  requestRisk,
+  requestTitle,
+  roleLabel,
+  type RequestLike,
+} from "@/lib/admin/requests";
+import { decideAction } from "../../actions";
+import { cn } from "cn";
 
-export type ChangeRequest = {
+export type ChangeRequest = RequestLike & {
   id: string;
-  action: string;
-  target_email: string | null;
-  target_type: string;
-  target_id: string;
-  payload: Record<string, unknown>;
+  status: string;
   reason: string;
   requested_by_name: string | null;
   requested_at: string;
   expires_at: string;
+  executed_at?: string | null;
+  decided_at?: string | null;
   emergency: boolean;
   mine: boolean;
   decided_by_name: string | null;
   decision_note: string | null;
   approver_roles: string[] | null;
-  /** The caller may approve or reject it (the right role, not theirs). */
+  /** The caller may approve or decline it (the right role, not theirs). */
   can_decide: boolean;
   /** The caller may carry it out once approved. */
   can_apply: boolean;
 };
 
-const ACTION_LABEL: Record<string, string> = {
-  "staff.add": "Add staff",
-  "staff.set_role": "Change staff role",
-  "staff.disable": "Disable staff",
-  "staff.enable": "Re-enable staff",
-  "staff.invite": "Invite staff",
-  "workspace.status": "Change account status",
-  "workspace.plan": "Change workspace plan",
-  "plan.update": "Change plan entitlements",
-  "ai.settings": "Change AI settings",
-  "privacy.erase": "Erase a person's data",
-  "message.send": "Send a customer notice",
-};
+type Decision = "approve" | "reject" | "apply" | "emergency" | "withdraw";
 
-const ROLE_NAME: Record<string, string> = {
-  owner: "Owner",
-  admin: "Admin",
-  billing: "Billing",
-  privacy: "Privacy",
-};
-
-function rolesText(roles: string[] | null) {
-  const names = (roles ?? []).map((r) => ROLE_NAME[r] ?? r);
-  return names.length > 1
-    ? `${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}`
-    : (names[0] ?? "another approver");
-}
-
-const DONE: Record<string, string> = {
-  approve: "Approved.",
-  reject: "Rejected.",
-  apply: "Carried out.",
-  emergency: "Approved as an emergency.",
+const DONE: Record<Decision, string> = {
+  approve: "Approved. The person who asked can now apply it.",
+  reject: "Declined. The person who asked can see your note.",
+  apply: "Done. The change is live.",
+  emergency: "Approved as an emergency. Every owner has been told.",
   withdraw: "Withdrawn.",
 };
 
-export function RequestList({
+const DIALOG: Record<
+  Exclude<Decision, "withdraw">,
+  {
+    eyebrow: string;
+    title: string;
+    confirm: string;
+    danger?: boolean;
+    noteLabel: string;
+    min: number;
+  }
+> = {
+  approve: {
+    eyebrow: "Second person's approval",
+    title: "Approve this change?",
+    confirm: "Approve",
+    noteLabel: "Note (optional, kept in the audit trail)",
+    min: 0,
+  },
+  reject: {
+    eyebrow: "Decline",
+    title: "Decline this change?",
+    confirm: "Decline",
+    danger: true,
+    noteLabel: "Why you're declining it (the person who asked sees this)",
+    min: 5,
+  },
+  apply: {
+    eyebrow: "Approved, ready to apply",
+    title: "Apply this change now?",
+    confirm: "Apply now",
+    noteLabel: "Note (optional), for example the ticket it closes",
+    min: 0,
+  },
+  emergency: {
+    eyebrow: "Emergency approval",
+    title: "Approve your own request as an emergency?",
+    confirm: "Approve as emergency",
+    danger: true,
+    noteLabel: "Why this can't wait for a second person",
+    min: 10,
+  },
+};
+
+function rolesText(roles: string[] | null) {
+  const names = (roles ?? []).map(roleLabel);
+  if (names.length === 0) return "another approver";
+  return names.length > 1
+    ? `an ${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}`
+    : `an ${names[0]}`;
+}
+
+/**
+ * Approval cards (admin handoff §5.5): what changes as before → after,
+ * who asked and why, and when it expires. Every decision happens in a
+ * dialog that takes the authenticator code; the database checks the code
+ * is fresh again before anything changes.
+ */
+export function RequestCards({
   requests,
-  mode,
   isOwner,
+  empty,
 }: {
   requests: ChangeRequest[];
-  mode: "pending" | "approved";
   isOwner: boolean;
+  empty: string;
 }) {
-  const router = useRouter();
   const refreshThen = useRefreshThenToast();
-  const path = usePathname();
   const [pending, start] = useTransition();
-  const [emergencyFor, setEmergencyFor] = useState<string | null>(null);
-  // Apply asks to confirm, with an optional note (QA AR1-04).
-  const [applyFor, setApplyFor] = useState<string | null>(null);
+  const [open, setOpen] = useState<{
+    id: string;
+    decision: Exclude<Decision, "withdraw">;
+  } | null>(null);
+  const [withdrawing, setWithdrawing] = useState<string | null>(null);
   const [note, setNote] = useState("");
-  // The note or reason typed for each request (QA AR1-04).
-  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [code, setCode] = useState("");
+  const [error, setError] = useState<string | null>(null);
 
-  const run = (
-    id: string,
-    decision: "approve" | "reject" | "apply" | "emergency" | "withdraw",
-    text?: string,
-    action?: string,
-  ) =>
+  function close() {
+    setOpen(null);
+    setWithdrawing(null);
+    setNote("");
+    setCode("");
+    setError(null);
+  }
+
+  function run(id: string, decision: Decision, action: string) {
     start(async () => {
-      const result: ActionResult = await decideAction({
+      const result = await decideAction({
         id,
         decision,
-        note: text,
         action,
+        note: note.trim() || undefined,
+        code: decision === "withdraw" ? undefined : code,
       });
       if (result.ok) {
-        setEmergencyFor(null);
-        setApplyFor(null);
-        setNote("");
-        setNotes((n) => ({ ...n, [id]: "" }));
-        refreshThen(result.message ?? DONE[decision] ?? "Done.");
-      } else if (result.why === "step_up_required") {
-        router.push(`/admin/two-factor?next=${encodeURIComponent(path)}`);
+        close();
+        refreshThen(result.message ?? DONE[decision]);
       } else if (result.why === "session_idle" || result.why === "session_expired") {
-        router.push("/admin/login?expired=1");
+        showStaffError(result);
       } else {
-        toast.error(result.error);
+        setCode("");
+        setError(result.error);
       }
     });
-
-  if (requests.length === 0) {
-    return <p className="text-muted-foreground text-sm">Nothing here.</p>;
   }
+
+  if (requests.length === 0)
+    return <Card className="p-8 text-center text-[15px] text-[#3D4048]">{empty}</Card>;
+
+  const current = open ? requests.find((r) => r.id === open.id) : null;
+  const dialog = open ? DIALOG[open.decision] : null;
+  const withdrawReq = withdrawing ? requests.find((r) => r.id === withdrawing) : null;
+
   return (
-    <ul className="flex flex-col gap-3">
-      {requests.map((r) => (
-        <li
-          key={r.id}
-          className="border-border flex flex-col gap-2 rounded-lg border p-3.5"
-        >
-          <div className="flex flex-wrap items-baseline gap-2">
-            <b>{ACTION_LABEL[r.action] ?? r.action}</b>
-            <span className="text-sm">
-              {r.target_type === "staff_invite" ? (
-                // Who and as what, not the invite's id (1 Dec 2026).
-                <>
-                  {String(r.payload.display_name ?? "")} ({String(r.payload.email ?? "")})
-                  as {String(r.payload.role ?? "").replace("_", " ")}
-                </>
-              ) : (
-                (r.target_email ??
-                (r.target_type === "workspace" ? (
-                  <a className="underline" href={`/admin/customers/${r.target_id}`}>
-                    workspace {r.target_id.slice(0, 8)}
-                  </a>
-                ) : (
-                  r.target_id
-                )))
+    <>
+      <ul className="flex flex-col gap-4">
+        {requests.map((r) => {
+          const risk = requestRisk(r);
+          const title = requestTitle(r);
+          const diff = requestDiff(r);
+          const approved = r.status === "approved";
+          return (
+            <Card
+              as="li"
+              key={r.id}
+              className="flex flex-col gap-4 p-5"
+              aria-label={title}
+            >
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex min-w-0 flex-col gap-1">
+                  <h3 className="text-[17px] font-bold [overflow-wrap:anywhere]">
+                    {title}
+                  </h3>
+                  <span className="text-[13px] text-[#5E626B]">
+                    Asked by {r.mine ? "you" : (r.requested_by_name ?? "a teammate")} ·{" "}
+                    <AdminTime iso={r.requested_at} mode="day" />
+                    {approved && (
+                      <>
+                        {" "}
+                        · Approved by{" "}
+                        {r.emergency
+                          ? "an owner (emergency)"
+                          : (r.decided_by_name ?? "a teammate")}
+                      </>
+                    )}
+                  </span>
+                </div>
+                <span className="flex flex-wrap gap-2">
+                  {r.emergency && <Pill tone="bad">Emergency</Pill>}
+                  {approved ? (
+                    <Pill tone="good">Approved</Pill>
+                  ) : (
+                    <Pill tone={risk.tone}>{risk.label}</Pill>
+                  )}
+                  <Pill tone="warn">
+                    <ExpiresIn iso={r.expires_at} />
+                  </Pill>
+                </span>
+              </div>
+              {diff.length > 0 && (
+                <Diff
+                  rows={diff}
+                  className="rounded-[12px] border border-[#E6E3DD] px-4"
+                />
               )}
-            </span>
-            {Object.keys(r.payload).length > 0 && r.target_type !== "staff_invite" && (
-              <code className="text-muted-foreground text-xs">
-                {JSON.stringify(r.payload)}
-              </code>
-            )}
-            {r.emergency && (
-              <span className="rounded-full bg-[var(--alert-error-bg)] px-2 text-xs font-semibold text-[var(--alert-error-fg)]">
-                emergency
-              </span>
-            )}
-          </div>
-          <p className="text-sm [overflow-wrap:anywhere]">“{r.reason}”</p>
-          <p className="text-muted-foreground text-xs">
-            Asked by {r.mine ? "you" : (r.requested_by_name ?? "a teammate")}{" "}
-            <LocalTime iso={r.requested_at} /> · expires <LocalTime iso={r.expires_at} />
-            {mode === "approved" && (
-              <>
-                {" "}
-                · approved by{" "}
-                {r.emergency ? "an owner (emergency)" : (r.decided_by_name ?? "—")}
-              </>
-            )}
-          </p>
-          {mode === "approved" && r.decision_note && (
-            <p className="text-sm [overflow-wrap:anywhere]">
-              Approval note: “{r.decision_note}”
-            </p>
-          )}
-          {mode === "pending" && !r.mine && r.can_decide && (
-            <Textarea
-              rows={2}
-              maxLength={500}
-              value={notes[r.id] ?? ""}
-              onChange={(e) => setNotes((n) => ({ ...n, [r.id]: e.target.value }))}
-              placeholder="Note (optional to approve, needed to reject). Kept in the audit trail."
-              aria-label={`Note for ${ACTION_LABEL[r.action] ?? r.action}`}
+              <p className="text-sm [overflow-wrap:anywhere]">
+                <b>Reason:</b> {r.reason}
+              </p>
+              {approved && r.decision_note && (
+                <p className="text-sm [overflow-wrap:anywhere]">
+                  <b>Approval note:</b> {r.decision_note}
+                </p>
+              )}
+              <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[#E6E3DD] pt-4">
+                {!approved && r.mine && (
+                  <span className="mr-auto text-[13px] text-[#5E626B]">
+                    You asked for this, so someone else has to approve it.
+                  </span>
+                )}
+                {!approved && !r.mine && !r.can_decide && (
+                  <span className="mr-auto text-[13px] text-[#5E626B]">
+                    Needs {rolesText(r.approver_roles)} to approve.
+                  </span>
+                )}
+                {approved && r.action === "staff.invite" && (
+                  <span className="mr-auto text-[13px] text-[#5E626B]">
+                    Approved: their invite link works now.
+                  </span>
+                )}
+                {r.mine && (
+                  <button
+                    type="button"
+                    className={buttonClass("ghost")}
+                    disabled={pending}
+                    onClick={() => setWithdrawing(r.id)}
+                  >
+                    Withdraw…
+                  </button>
+                )}
+                {!approved && r.mine && isOwner && (
+                  <button
+                    type="button"
+                    className={buttonClass("danger")}
+                    disabled={pending}
+                    onClick={() => setOpen({ id: r.id, decision: "emergency" })}
+                  >
+                    Emergency approve…
+                  </button>
+                )}
+                {!approved && !r.mine && r.can_decide && (
+                  <>
+                    <button
+                      type="button"
+                      className={buttonClass()}
+                      disabled={pending}
+                      onClick={() => setOpen({ id: r.id, decision: "reject" })}
+                    >
+                      Decline…
+                    </button>
+                    <button
+                      type="button"
+                      className={buttonClass("primary")}
+                      disabled={pending}
+                      onClick={() => setOpen({ id: r.id, decision: "approve" })}
+                    >
+                      Approve with code
+                    </button>
+                  </>
+                )}
+                {approved && r.can_apply && r.action !== "staff.invite" && (
+                  <button
+                    type="button"
+                    className={buttonClass("primary")}
+                    disabled={pending}
+                    onClick={() => setOpen({ id: r.id, decision: "apply" })}
+                  >
+                    Apply now with code
+                  </button>
+                )}
+              </div>
+            </Card>
+          );
+        })}
+      </ul>
+
+      {open && current && dialog && (
+        <ConfirmDialog
+          open
+          onOpenChange={(next) => !next && close()}
+          eyebrow={dialog.eyebrow}
+          title={dialog.title}
+          danger={dialog.danger}
+          description={
+            <>
+              <b className="text-[#17181C]">{requestTitle(current)}</b>
+              {open.decision === "apply"
+                ? ". This carries it out now, as approved. Undoing it takes a new request."
+                : open.decision === "emergency"
+                  ? ". Only when no one else can approve. Every owner is told, and it's marked as an emergency in the audit trail."
+                  : `. Asked by ${current.requested_by_name ?? "a teammate"}: “${current.reason}”`}
+            </>
+          }
+          confirmLabel={pending ? "Checking…" : dialog.confirm}
+          pending={pending}
+          disabled={!codeReady(code) || note.trim().length < dialog.min}
+          error={error}
+          onConfirm={() => run(current.id, open.decision, current.action)}
+        >
+          {requestDiff(current).length > 0 && (
+            <Diff
+              rows={requestDiff(current)}
+              className="rounded-[12px] border border-[#E6E3DD] px-4"
             />
           )}
-          {mode === "pending" && !r.mine && !r.can_decide && (
-            // QA AR1-15: say who can, instead of a button that refuses.
-            <p className="text-muted-foreground text-sm">
-              Needs {rolesText(r.approver_roles)} to approve.
-            </p>
-          )}
-          <div className="flex flex-wrap gap-2">
-            {mode === "pending" && !r.mine && r.can_decide && (
-              <>
-                <Button
-                  size="sm"
-                  disabled={pending}
-                  onClick={() => run(r.id, "approve", notes[r.id]?.trim() || undefined)}
-                >
-                  Approve
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={pending || (notes[r.id] ?? "").trim().length < 5}
-                  title="Say why first (5 characters or more)"
-                  onClick={() => run(r.id, "reject", notes[r.id]?.trim())}
-                >
-                  Reject
-                </Button>
-              </>
-            )}
-            {r.mine && (
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={pending}
-                onClick={() => {
-                  if (
-                    window.confirm("Withdraw this request? It can't be approved after.")
-                  )
-                    run(r.id, "withdraw");
-                }}
-              >
-                Withdraw
-              </Button>
-            )}
-            {mode === "pending" && r.mine && isOwner && (
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={pending}
-                onClick={() => setEmergencyFor(r.id)}
-              >
-                Emergency approve…
-              </Button>
-            )}
-            {mode === "approved" && r.action === "staff.invite" && (
-              // An invite is carried out by the person opening their link.
-              <p className="text-muted-foreground text-sm">
-                Approved: their invite link works now.
-              </p>
-            )}
-            {mode === "approved" &&
-              r.can_apply &&
-              r.action !== "staff.invite" &&
-              applyFor !== r.id && (
-                <Button size="sm" disabled={pending} onClick={() => setApplyFor(r.id)}>
-                  Apply now…
-                </Button>
+          {dialog.min > 0 ? (
+            <ReasonField
+              value={note}
+              onChange={setNote}
+              label={dialog.noteLabel}
+              min={dialog.min}
+            />
+          ) : (
+            <Field label={dialog.noteLabel}>
+              {(props) => (
+                <textarea
+                  {...props}
+                  rows={2}
+                  maxLength={500}
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  className={cn(inputClass, "min-h-[64px] py-2.5")}
+                />
               )}
-          </div>
-          {applyFor === r.id && (
-            <div className="bg-background flex flex-col gap-2 rounded-sm border p-3">
-              <p className="text-sm">
-                This carries out “{ACTION_LABEL[r.action] ?? r.action}” now, as approved.
-                Undoing it takes a new request.
-              </p>
-              <Textarea
-                rows={2}
-                maxLength={500}
-                value={notes[r.id] ?? ""}
-                onChange={(e) => setNotes((n) => ({ ...n, [r.id]: e.target.value }))}
-                placeholder="Note (optional), for example the ticket it closes. Kept in the audit trail."
-                aria-label="Apply note"
-              />
-              <div className="flex gap-2">
-                <Button
-                  size="sm"
-                  disabled={pending}
-                  onClick={() =>
-                    run(r.id, "apply", notes[r.id]?.trim() || undefined, r.action)
-                  }
-                >
-                  Confirm and apply
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={pending}
-                  onClick={() => setApplyFor(null)}
-                >
-                  Cancel
-                </Button>
-              </div>
-            </div>
+            </Field>
           )}
-          {emergencyFor === r.id && (
-            <div className="flex flex-col gap-2 rounded-sm bg-[var(--alert-error-bg)] p-3">
-              <p className="text-sm">
-                Only when no one else can approve. Every owner is told, and it&apos;s
-                marked as an emergency in the audit trail.
-              </p>
-              <Textarea
-                rows={2}
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                placeholder="Why this can't wait for a second person"
-                aria-label="Emergency reason"
-              />
-              <Button
-                size="sm"
-                variant="destructive"
-                disabled={pending || note.trim().length < 10}
-                onClick={() => run(r.id, "emergency", note)}
-              >
-                Approve as emergency
-              </Button>
-            </div>
-          )}
-        </li>
-      ))}
-    </ul>
+          <CodeField value={code} onChange={setCode} />
+        </ConfirmDialog>
+      )}
+
+      {withdrawReq && (
+        <ConfirmDialog
+          open
+          onOpenChange={(next) => !next && close()}
+          title="Withdraw this request?"
+          description={
+            <>
+              <b className="text-[#17181C]">{requestTitle(withdrawReq)}</b> can&apos;t be
+              approved or applied after this. You can ask again later.
+            </>
+          }
+          confirmLabel="Withdraw"
+          pending={pending}
+          error={error}
+          onConfirm={() => run(withdrawReq.id, "withdraw", withdrawReq.action)}
+        />
+      )}
+    </>
   );
 }

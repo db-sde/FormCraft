@@ -51,7 +51,9 @@ export default async function PrivacyPage() {
 
   return (
     <main className="flex flex-col gap-5">
-      <h1 className="font-heading text-2xl font-bold">Privacy</h1>
+      <h1 className="text-[32px] leading-tight font-bold tracking-[-0.02em] text-[#17181C] max-sm:text-[26px]">
+        Privacy
+      </h1>
 
       <section className="flex flex-col gap-2">
         <h2 className="font-semibold">Open requests</h2>

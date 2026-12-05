@@ -20,7 +20,7 @@ export function AccessReviewForm({
   const [notes, setNotes] = useState("");
   return (
     <form
-      className="border-border flex flex-col gap-3 rounded-lg border p-4"
+      className="flex flex-col gap-3 rounded-[14px] border border-[#E6E3DD] bg-white p-5 shadow-[0_1px_2px_rgba(23,24,28,.04),0_6px_20px_rgba(23,24,28,.06)]"
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {

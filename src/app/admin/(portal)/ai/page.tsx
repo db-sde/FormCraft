@@ -1,8 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { adminCall, requireStaff } from "@/lib/admin/staff";
-import { plural } from "@/lib/admin/plural";
-import { AiChangeForm, PauseAiForm } from "./ai-forms";
+import { count, plural } from "@/lib/admin/format";
+import { BarChart } from "@/components/admin/bar-chart";
+import {
+  Card,
+  Empty,
+  PageHead,
+  Pill,
+  SectionTitle,
+  StatTile,
+  num,
+  td,
+  th,
+} from "@/components/admin/ui";
+import { AiChangeForm, PauseAi } from "./ai-forms";
+import { cn } from "cn";
 import { FEATURE_LABEL } from "./labels";
 
 export const metadata: Metadata = { title: "AI" };
@@ -51,108 +64,140 @@ function usd(micros: number) {
   return n < 0.01 ? `$${n.toPrecision(2)}` : `$${n.toFixed(2)}`;
 }
 
-const th = "px-3 py-2";
-const td = "px-3 py-2";
-
-/** AI settings, spend against the daily ceiling, and cost by feature, model
- * and workspace (ADM-064/065/068/069). Changes need someone else's approval;
- * pausing doesn't. */
+/** AI (admin handoff §6 AI): settings, spend against the daily cap, and
+ * cost by feature, model and workspace. Changes need someone else's
+ * approval; pausing is in the danger zone, behind a dialog. */
 export default async function AiPage() {
   const { staff } = await requireStaff("ops.read");
   const overview = await adminCall<Overview>("admin_ai_overview");
-  if (!overview.ok) return <p>Couldn&apos;t load AI.</p>;
+  if (!overview.ok)
+    return (
+      <>
+        <PageHead title="AI" />
+        <Card>
+          <Empty>Couldn&apos;t load AI. Refresh to try again.</Empty>
+        </Card>
+      </>
+    );
   const platform = overview.settings.find((s) => s.feature === "*")!;
   const features = overview.settings.filter((s) => s.feature !== "*");
   const ceilingMicros = Number(platform.daily_ceiling_usd ?? 0) * 1_000_000;
   const spent = Number(overview.spent_today_micros);
   const canChange = staff.permissions.includes("ai.settings");
-  const maxDay = Math.max(1, ...overview.by_day.map((d) => Number(d.cost_micros)));
   const month = overview.by_day.reduce((n, d) => n + Number(d.cost_micros), 0);
-
+  const capped = ceilingMicros > 0 && spent >= ceilingMicros;
   return (
-    <main className="flex flex-col gap-5">
-      <h1 className="font-heading text-2xl font-bold">AI</h1>
-
-      <section className="grid gap-3 sm:grid-cols-4">
-        {[
-          ["AI for customers", platform.enabled ? "On" : "Paused"],
-          ["Default model", platform.model],
-          [
-            "Spent today (UTC)",
+    <>
+      <PageHead
+        crumbs={[{ label: "Platform" }, { label: "AI" }]}
+        title="AI"
+        subtitle="Settings, spend and use. Days are in UTC."
+      />
+      <section
+        aria-label="AI at a glance"
+        className="grid grid-cols-2 gap-4 lg:grid-cols-4"
+      >
+        <StatTile
+          label="AI for customers"
+          value={platform.enabled ? "On" : "Paused"}
+          sub={
+            platform.enabled
+              ? "Every feature follows its own setting"
+              : "Turning it on needs an approved request"
+          }
+          subTone={platform.enabled ? "muted" : "bad"}
+        />
+        <StatTile
+          label="Default model"
+          value={<span className="text-lg">{platform.model}</span>}
+        />
+        <StatTile
+          label="Spent today"
+          value={usd(spent)}
+          sub={
             platform.daily_ceiling_usd
-              ? `${usd(spent)} of ${usd(ceilingMicros)}`
-              : usd(spent),
-          ],
-          ["Last 30 days", usd(month)],
-        ].map(([label, value]) => (
-          <div key={String(label)} className="border-border rounded-lg border p-3">
-            <div className="text-muted-foreground text-xs">{label}</div>
-            <div className="text-lg font-semibold">{value}</div>
-          </div>
-        ))}
+              ? `Cap is ${usd(ceilingMicros)} a day`
+              : "No daily cap"
+          }
+          subTone={capped ? "bad" : "muted"}
+        />
+        <StatTile
+          label="Last 30 days"
+          value={usd(month)}
+          sub={`${count(overview.by_day.reduce((n, d) => n + Number(d.calls), 0))} calls`}
+        />
       </section>
-      {ceilingMicros > 0 && spent >= ceilingMicros && (
-        <p role="alert" className="text-destructive text-sm font-semibold">
-          Today&apos;s ceiling is reached: AI is paused for every customer until midnight
-          UTC, or until the ceiling is raised.
-        </p>
-      )}
-
-      <figure className="border-border flex flex-col gap-2 rounded-lg border p-4">
-        <figcaption className="flex justify-between text-sm">
-          <b>Spend by day</b>
-          <span className="text-muted-foreground">{usd(month)} in 30 days</span>
-        </figcaption>
+      {capped && (
         <div
-          className="flex h-24 items-end gap-[3px]"
-          role="img"
-          aria-label={`AI spend: ${usd(month)} in 30 days`}
+          role="alert"
+          className="rounded-[12px] border border-[#B42318] bg-[#FEF5F3] px-[18px] py-3.5 text-sm font-bold text-[#8F1B12]"
         >
-          {overview.by_day.map((d) => (
-            <div
-              key={d.day}
-              title={`${d.day}: ${usd(d.cost_micros)}, ${plural(d.calls, "call")}`}
-              className="bg-sumi min-h-px flex-1 rounded-t-[2px]"
-              style={{ height: `${(Number(d.cost_micros) / maxDay) * 100}%` }}
-            />
-          ))}
+          Today&apos;s cap is reached: AI is paused for every customer until midnight UTC,
+          or until the cap is raised.
         </div>
-      </figure>
-
-      <section className="flex flex-col gap-2">
-        <h2 className="font-semibold">Features</h2>
-        <div className="border-border overflow-x-auto rounded-lg border">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-background text-muted-foreground text-xs uppercase">
+      )}
+      <Card as="figure" className="flex flex-col gap-3 p-5">
+        <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
+          <b>Spend per day</b>
+          <span className="text-[13px] text-[#5E626B]">{usd(month)} in 30 days</span>
+        </figcaption>
+        <BarChart
+          data={overview.by_day.map((d) => ({
+            day: d.day,
+            value: Number(d.cost_micros) / 1_000_000,
+          }))}
+          label={`AI spend per day: ${usd(month)} in 30 days`}
+          format={(n) => usd(n * 1_000_000)}
+        />
+      </Card>
+      <Card as="section" aria-labelledby="ai-features" className="overflow-hidden">
+        <SectionTitle id="ai-features" className="px-5 pt-5 pb-2">
+          Features, last 30 days
+        </SectionTitle>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[860px] border-collapse">
+            <thead>
               <tr>
                 <th className={th}>Feature</th>
-                <th className={th}>On</th>
+                <th className={th}>State</th>
                 <th className={th}>Model</th>
-                <th className={th}>Max tokens</th>
-                <th className={th}>Calls (30 d)</th>
-                <th className={th}>Cost (30 d)</th>
-                <th className={th}>Refused / failed / cut off</th>
-                <th className={th}>Avg time</th>
+                <th className={cn(th, num)}>Longest reply</th>
+                <th className={cn(th, num)}>Calls</th>
+                <th className={cn(th, num)}>Cost</th>
+                <th className={cn(th, num)}>Refused, failed, cut off</th>
+                <th className={cn(th, num)}>Average time</th>
               </tr>
             </thead>
             <tbody>
               {features.map((s) => {
                 const use = overview.by_feature.find((f) => f.feature === s.feature);
                 return (
-                  <tr key={s.feature} className="border-border border-t">
-                    <td className={td}>{FEATURE_LABEL[s.feature] ?? s.feature}</td>
-                    <td className={td}>{s.enabled ? "Yes" : "Off"}</td>
-                    <td className={td}>{s.model ?? `Default (${platform.model})`}</td>
-                    <td className={td}>{s.max_tokens ?? "—"}</td>
-                    <td className={td}>{use?.calls ?? 0}</td>
-                    <td className={td}>{usd(use?.cost_micros ?? 0)}</td>
+                  <tr key={s.feature}>
+                    <th scope="row" className={cn(td, "text-left font-medium")}>
+                      {FEATURE_LABEL[s.feature] ?? s.feature}
+                    </th>
                     <td className={td}>
-                      {use ? `${use.refusals} / ${use.errors} / ${use.truncated}` : "—"}
+                      <Pill tone={s.enabled ? "good" : "bad"}>
+                        {s.enabled ? "On" : "Off"}
+                      </Pill>
                     </td>
-                    <td className={td}>
+                    <td className={cn(td, "text-[#3D4048]")}>
+                      {s.model ?? `Default (${platform.model})`}
+                    </td>
+                    <td className={cn(td, num)}>
+                      {s.max_tokens === null ? "No cap" : `${count(s.max_tokens)} tokens`}
+                    </td>
+                    <td className={cn(td, num)}>{count(use?.calls ?? 0)}</td>
+                    <td className={cn(td, num)}>{usd(use?.cost_micros ?? 0)}</td>
+                    <td className={cn(td, num)}>
+                      {use
+                        ? `${count(use.refusals)}, ${count(use.errors)}, ${count(use.truncated)}`
+                        : "None"}
+                    </td>
+                    <td className={cn(td, num)}>
                       {use?.avg_latency_ms
                         ? `${(Number(use.avg_latency_ms) / 1000).toFixed(1)} s`
-                        : "—"}
+                        : "None yet"}
                     </td>
                   </tr>
                 );
@@ -160,77 +205,91 @@ export default async function AiPage() {
             </tbody>
           </table>
         </div>
-      </section>
-
-      <section className="grid gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-2">
-          <h2 className="font-semibold">Top workspaces by cost (30 days)</h2>
-          <ul className="text-sm">
-            {overview.top_workspaces.length === 0 && (
-              <li className="text-muted-foreground">No AI use yet.</li>
-            )}
-            {overview.top_workspaces.map((w) => (
-              <li key={w.id} className="flex justify-between gap-2 border-b py-1">
-                <Link className="underline" href={`/admin/customers/${w.id}`}>
-                  {w.name}
-                </Link>
-                <span>
-                  <b>{usd(w.cost_micros)}</b>{" "}
-                  <span className="text-muted-foreground">
-                    ({plural(w.calls, "call")})
+      </Card>
+      <section className="grid gap-4 lg:grid-cols-2">
+        <Card as="section" aria-labelledby="ai-top" className="flex flex-col gap-2 p-5">
+          <SectionTitle id="ai-top" className="text-base">
+            Top workspaces by cost, 30 days
+          </SectionTitle>
+          {overview.top_workspaces.length === 0 ? (
+            <p className="text-sm text-[#5E626B]">No AI use yet.</p>
+          ) : (
+            <ul className="flex flex-col text-sm">
+              {overview.top_workspaces.map((w) => (
+                <li
+                  key={w.id}
+                  className="flex items-center justify-between gap-3 border-b border-[#E6E3DD] py-2 last:border-b-0"
+                >
+                  <Link
+                    className="hk-focus rounded-xs font-medium underline"
+                    href={`/admin/customers/${w.id}`}
+                  >
+                    {w.name}
+                  </Link>
+                  <span className="tabular-nums">
+                    <b>{usd(w.cost_micros)}</b>{" "}
+                    <span className="text-[#5E626B]">({plural(w.calls, "call")})</span>
                   </span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="flex flex-col gap-2">
-          <h2 className="font-semibold">By model (30 days)</h2>
-          <ul className="text-sm">
-            {overview.by_model.map((m) => (
-              <li key={m.model} className="flex justify-between border-b py-1">
-                <span>{m.model}</span>
-                <span>
-                  <b>{usd(m.cost_micros)}</b>{" "}
-                  <span className="text-muted-foreground">
-                    ({plural(m.calls, "call")})
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ul>
-          <h2 className="mt-2 font-semibold">Prices (US$ per million tokens)</h2>
-          <table className="text-left text-sm">
-            <thead className="text-muted-foreground text-xs">
-              <tr>
-                <th className="py-1 pr-3">Model</th>
-                <th className="py-1 pr-3">In</th>
-                <th className="py-1 pr-3">Out</th>
-                <th className="py-1 pr-3">Cache read</th>
-                <th className="py-1">Cache write</th>
-              </tr>
-            </thead>
-            <tbody>
-              {overview.prices.map((p) => (
-                <tr key={p.model} className="border-border border-t">
-                  <td className="py-1 pr-3">{p.model}</td>
-                  <td className="py-1 pr-3">{Number(p.input)}</td>
-                  <td className="py-1 pr-3">{Number(p.output)}</td>
-                  <td className="py-1 pr-3">{Number(p.cache_read)}</td>
-                  <td className="py-1">{Number(p.cache_write)}</td>
-                </tr>
+                </li>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </ul>
+          )}
+        </Card>
+        <Card
+          as="section"
+          aria-labelledby="ai-models"
+          className="flex flex-col gap-2 p-5"
+        >
+          <SectionTitle id="ai-models" className="text-base">
+            By model, 30 days
+          </SectionTitle>
+          <ul className="flex flex-col text-sm">
+            {overview.by_model.map((m) => (
+              <li
+                key={m.model}
+                className="flex items-center justify-between gap-3 border-b border-[#E6E3DD] py-2 last:border-b-0"
+              >
+                <span>{m.model}</span>
+                <span className="tabular-nums">
+                  <b>{usd(m.cost_micros)}</b>{" "}
+                  <span className="text-[#5E626B]">({plural(m.calls, "call")})</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <details className="mt-2 text-sm">
+            <summary className="hk-focus inline-flex min-h-11 cursor-pointer items-center rounded-xs font-bold">
+              Prices (US dollars per million tokens)
+            </summary>
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse">
+                <thead>
+                  <tr>
+                    <th className={th}>Model</th>
+                    <th className={cn(th, num)}>In</th>
+                    <th className={cn(th, num)}>Out</th>
+                    <th className={cn(th, num)}>Cache read</th>
+                    <th className={cn(th, num)}>Cache write</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {overview.prices.map((p) => (
+                    <tr key={p.model}>
+                      <td className={td}>{p.model}</td>
+                      <td className={cn(td, num)}>{Number(p.input)}</td>
+                      <td className={cn(td, num)}>{Number(p.output)}</td>
+                      <td className={cn(td, num)}>{Number(p.cache_read)}</td>
+                      <td className={cn(td, num)}>{Number(p.cache_write)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </Card>
       </section>
-
-      {canChange && (
-        <section className="grid gap-4 lg:grid-cols-[2fr_1fr]">
-          <AiChangeForm models={SELECTABLE} />
-          {platform.enabled && <PauseAiForm />}
-        </section>
-      )}
-    </main>
+      {canChange && <AiChangeForm models={SELECTABLE} settings={overview.settings} />}
+      {canChange && platform.enabled && <PauseAi />}
+    </>
   );
 }
