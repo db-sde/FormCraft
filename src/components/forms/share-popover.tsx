@@ -75,7 +75,7 @@ export function SharePopover({
         </div>
         <div
           role="tablist"
-          className="border-border flex gap-5 border-b-[1.5px] px-4 pt-2.5"
+          className="bg-silk mx-4 mt-3 flex gap-0.5 rounded-full p-1 dark:bg-white/10"
         >
           {(
             [
@@ -91,10 +91,10 @@ export function SharePopover({
               aria-selected={tab === id}
               onClick={() => setTab(id)}
               className={cn(
-                "fc-focus py-2 text-sm",
+                "fc-focus flex-1 rounded-full px-3 py-1.5 text-sm",
                 tab === id
-                  ? "font-bold shadow-[inset_0_-3px_0_var(--primary)]"
-                  : "font-medium",
+                  ? "bg-sumi font-bold text-white dark:text-[#17181c]"
+                  : "text-ink-2 hover:bg-card font-medium",
               )}
             >
               {label}
@@ -179,7 +179,7 @@ function LinkTab({
         <span className="text-muted-foreground text-xs font-bold tracking-[0.08em] uppercase">
           Link preview in chat apps
         </span>
-        <div className="border-border bg-field flex overflow-hidden rounded-[8px] border-[1.5px]">
+        <div className="border-border bg-field flex overflow-hidden rounded-[8px] border">
           <span className="w-1 shrink-0" style={{ background: primaryColor }} />
           <div className="flex min-w-0 flex-1 flex-col gap-[3px] px-3 py-2.5 text-[13px]">
             <b className="truncate">{title}</b>
@@ -203,7 +203,7 @@ export function ShareQr({ slug }: { slug: string }) {
     void QRCode.toString(url, {
       type: "svg",
       margin: 1,
-      color: { dark: "#2b2118", light: "#ffffff" },
+      color: { dark: "#17181c", light: "#ffffff" },
     }).then((s) => !cancelled && setSvg(s));
     return () => {
       cancelled = true;
@@ -222,7 +222,7 @@ export function ShareQr({ slug }: { slug: string }) {
       <div
         aria-label={`QR code for ${url}`}
         role="img"
-        className="border-ink size-[170px] shrink-0 overflow-hidden rounded-[8px] border-[1.5px] bg-white p-1.5 [&_svg]:size-full"
+        className="border-ink size-[170px] shrink-0 overflow-hidden rounded-[8px] border bg-white p-1.5 [&_svg]:size-full"
         // The SVG is generated locally from our own URL by the qrcode library.
         dangerouslySetInnerHTML={svg ? { __html: svg } : undefined}
       />
@@ -236,7 +236,7 @@ export function ShareQr({ slug }: { slug: string }) {
               await QRCode.toDataURL(url, {
                 width: 1024,
                 margin: 2,
-                color: { dark: "#2b2118", light: "#ffffff" },
+                color: { dark: "#17181c", light: "#ffffff" },
               }),
               "png",
             )
@@ -309,7 +309,7 @@ export function ShareEmbed({
 
   return (
     <>
-      <div className="border-border bg-background flex flex-wrap gap-0.5 self-start rounded-[8px] border-[1.5px] p-[3px]">
+      <div className="border-border bg-background flex flex-wrap gap-0.5 self-start rounded-[8px] border p-[3px]">
         {(
           [
             ["standard", "Standard"],
@@ -344,7 +344,7 @@ export function ShareEmbed({
           <select
             value={theme}
             onChange={(e) => setTheme(e.target.value)}
-            className="border-input bg-field h-8 rounded-sm border-[1.5px] px-2 text-[13px] font-normal"
+            className="border-input bg-field h-8 rounded-sm border px-2 text-[13px] font-normal"
           >
             <option value="">The form&apos;s own</option>
             {themes.map((t) => (
@@ -362,7 +362,7 @@ export function ShareEmbed({
             value={label}
             maxLength={40}
             onChange={(e) => setLabel(e.target.value)}
-            className="border-input bg-field h-8 rounded-sm border-[1.5px] px-2 font-normal"
+            className="border-input bg-field h-8 rounded-sm border px-2 font-normal"
           />
         </label>
       )}
@@ -381,7 +381,7 @@ export function ShareEmbed({
                     : { kind: "click" },
               )
             }
-            className="border-input bg-field h-8 rounded-sm border-[1.5px] px-2 font-normal"
+            className="border-input bg-field h-8 rounded-sm border px-2 font-normal"
           >
             <option value="click">when the button is clicked</option>
             <option value="delay">after a delay</option>
@@ -402,7 +402,7 @@ export function ShareEmbed({
                     ),
                   )
                 }
-                className="border-input bg-field h-8 w-20 rounded-sm border-[1.5px] px-2 font-normal"
+                className="border-input bg-field h-8 w-20 rounded-sm border px-2 font-normal"
               />
               {trigger.kind === "delay" ? "seconds" : "% down the page"}
             </>
@@ -414,7 +414,7 @@ export function ShareEmbed({
           It opens on its own at most once per visit.
         </p>
       )}
-      <pre className="max-h-48 overflow-auto rounded-sm bg-[#2b2118] p-3 font-mono text-xs leading-[1.55] break-all whitespace-pre-wrap text-[#f3ebdf]">
+      <pre className="max-h-48 overflow-auto rounded-sm bg-[#17181c] p-3 font-mono text-xs leading-[1.55] break-all whitespace-pre-wrap text-[#edebe7]">
         {code}
       </pre>
       <Button

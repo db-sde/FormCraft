@@ -42,7 +42,7 @@ export function StatCard({
       {bar !== undefined && (
         <div className="bg-accent mt-0.5 h-1.5 overflow-hidden rounded-[3px]" aria-hidden>
           <i
-            className="bg-ink block h-full"
+            className="bg-sumi block h-full"
             style={{ width: `${Math.max(0, Math.min(100, bar))}%` }}
           />
         </div>
@@ -50,9 +50,8 @@ export function StatCard({
     </>
   );
   const classes = cn(
-    "flex flex-col gap-2 rounded-lg border-[1.5px] border-ink bg-card p-4",
-    href &&
-      "fc-focus transition-[transform,box-shadow] hover:-translate-x-px hover:-translate-y-px hover:shadow-raised",
+    "flex flex-col gap-2 rounded-lg border border-ink bg-card p-4",
+    href && "fc-focus transition-[transform,box-shadow] hover:shadow-raised",
     className,
   );
   return href ? (

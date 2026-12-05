@@ -105,7 +105,7 @@ export type UsageWarning = {
 export function usageWarnings(usage: Usage, entitlements: Entitlements): UsageWarning[] {
   const warnings: UsageWarning[] = [];
   const responses = entitlements.responses_per_month;
-  // Responses are never refused: above the fair-use level FormCraft may
+  // Responses are never refused: above the fair-use level Haikuform may
   // get in touch about a bigger plan (pricing doc).
   if (responses !== null && usage.completedResponses > responses) {
     warnings.push({

@@ -221,7 +221,7 @@ export default async function FormSettingsPage({
                 draftForm ? (defaultShareDescription(draftForm) ?? "") : ""
               }
               host={
-                new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://formcraft.app").host
+                new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://haikuform.app").host
               }
               initial={readSeo(access.seo)}
               allowed={plan.entitlements.custom_seo}

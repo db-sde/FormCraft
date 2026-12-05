@@ -1,10 +1,10 @@
 /**
- * Puts a workspace on a plan (PRD §7). Until FormCraft has its own
+ * Puts a workspace on a plan (PRD §7). Until Haikuform has its own
  * checkout, plans are assigned here, with the service role — the only
  * way plan_id and entitlement_overrides can change (see migration 25).
  *
  *   npm run plan:set -- <workspace id or slug> <plan id> ['{"members": 5}'] \
- *     --by you@formcraft.example --reason "Annual deal, ticket 123"
+ *     --by you@haikuform.example --reason "Annual deal, ticket 123"
  *
  * The optional JSON replaces the workspace's overrides (per-workspace
  * exceptions on top of the plan); omit it to keep the current ones.

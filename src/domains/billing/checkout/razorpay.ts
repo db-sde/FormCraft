@@ -46,7 +46,7 @@ async function providerPlan(
         period: input.interval === "month" ? "monthly" : "yearly",
         interval: 1,
         item: {
-          name: `FormCraft ${input.planName} (${input.interval === "month" ? "monthly" : "yearly"})`,
+          name: `Haikuform ${input.planName} (${input.interval === "month" ? "monthly" : "yearly"})`,
           amount: input.amountMinor,
           currency: "INR",
         },

@@ -35,7 +35,7 @@ export const PREFILL_QUESTION_TYPES = [
  * link carry them (links end up in browser history and server logs). */
 export const PERSONAL_PREFILL_TYPES = new Set<string>(["email", "phone"]);
 
-/** Names FormCraft itself reads from a form's link. */
+/** Names Haikuform itself reads from a form's link. */
 export const RESERVED_URL_PARAMS = new Set([
   "embed",
   "lang",

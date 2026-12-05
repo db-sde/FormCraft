@@ -1,4 +1,4 @@
-# FormCraft
+# Haikuform
 
 A Typeform-style form builder. Creators build, theme and publish
 one-question-at-a-time forms; respondents fill them in anonymously,

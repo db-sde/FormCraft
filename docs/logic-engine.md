@@ -1,6 +1,6 @@
 # Logic engine
 
-How FormCraft decides what a respondent sees next, what is required,
+How Haikuform decides what a respondent sees next, what is required,
 and what gets computed. Read this before changing anything in
 `src/domains/logic` or the logic parts of the form schema.
 

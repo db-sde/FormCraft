@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { handleStripeBillingWebhook } from "@/domains/billing/checkout/stripe";
 
-/** Stripe webhooks for FormCraft's own plans (checkout.session.completed,
+/** Stripe webhooks for Haikuform's own plans (checkout.session.completed,
  * customer.subscription.*). Signed with STRIPE_BILLING_WEBHOOK_SECRET;
  * each event is applied once. */
 export async function POST(request: Request) {

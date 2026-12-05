@@ -103,7 +103,7 @@ export const PipedriveSettings = z.object({
 
 /** Google Drive (F-50): where a response's files go. */
 export const GoogleDriveSettings = z.object({
-  /** A folder FormCraft made, or "new": one made for this form. */
+  /** A folder Haikuform made, or "new": one made for this form. */
   folderId: id,
   /** A folder per response inside it, so files stay together. */
   perResponseFolder: z.boolean().default(true),
@@ -291,7 +291,7 @@ APPS.push({
   provider: "google_drive",
   label: "Google Drive",
   description:
-    "Copy each response's uploaded files into a Drive folder. FormCraft only sees the folders it makes there.",
+    "Copy each response's uploaded files into a Drive folder. Haikuform only sees the folders it makes there.",
   noun: "file",
   settings: [
     {
@@ -299,7 +299,7 @@ APPS.push({
       label: "Folder",
       kind: "choice",
       source: "folders",
-      help: "A new folder for this form, or one FormCraft made for another.",
+      help: "A new folder for this form, or one Haikuform made for another.",
     },
     {
       key: "perResponseFolder",

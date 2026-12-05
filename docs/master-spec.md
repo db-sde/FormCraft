@@ -1,6 +1,6 @@
-# FormCraft — Developer-Ready Master Specification
+# Haikuform — Developer-Ready Master Specification
 
-**Source baseline:** _FormCraft Competitive Gap Report_ (October 28, 2026, nine pages) plus the 48 explicit user decisions and elaborations made in the review conversation.
+**Source baseline:** _Haikuform Competitive Gap Report_ (October 28, 2026, nine pages) plus the 48 explicit user decisions and elaborations made in the review conversation.
 **Document type:** implementation brief and acceptance checklist; not a statement that the features have already been built.
 **Version:** 1.0 | **Decision coverage:** 48/48 | **Roadmap categories:** 33 Build Now; 2 Build Now — At the End; 13 Build Later; 0 Skip.
 
@@ -10,7 +10,7 @@
 
 Deliver 35 approved feature entries during the current roadmap, of which **33 are ordinary Build Now entries and 2 are deliberately scheduled at the end**. There are **34 distinct current engineering workstreams**, because **#22 Payments and #35 Razorpay/UPI are the same work package**. In addition, **#43 Google Calendar is a sub-workstream of #27 Native Booking** rather than a second scheduling engine. Therefore a contractor should estimate effort by work package, not by raw feature-row count.
 
-**Source baseline [REPORT]:** FormCraft already has a conversational form renderer, strong conditional logic, partial responses, analytics, REST API, Stripe Checkout after submit, Google Sheets/HubSpot/Slack integrations, a webhook/retry system, and SSO/role management. The report is a code review, not a running-app verification, and notes some integrations have not been exercised against live accounts. Do **not** rebuild these existing capabilities or call them newly requested features.
+**Source baseline [REPORT]:** Haikuform already has a conversational form renderer, strong conditional logic, partial responses, analytics, REST API, Stripe Checkout after submit, Google Sheets/HubSpot/Slack integrations, a webhook/retry system, and SSO/role management. The report is a code review, not a running-app verification, and notes some integrations have not been exercised against live accounts. Do **not** rebuild these existing capabilities or call them newly requested features.
 
 ### 1.1 Governing rules
 
@@ -130,7 +130,7 @@ Add AI-assisted editing, controlled experimentation and richer analysis after da
 
 ### Phase 5 — Native bookings and calendars
 
-Deliver an actual FormCraft scheduling product with atomic slots and Google Calendar synchronization.
+Deliver an actual Haikuform scheduling product with atomic slots and Google Calendar synchronization.
 
 **Included features:** #27 Fully native booking system, #43 Google Calendar native booking integration.
 

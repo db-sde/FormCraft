@@ -10,12 +10,17 @@
   --color-board: var(--board);
   --color-board-dot: var(--board-dot);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-zen-kaku), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
-  --font-heading: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-zen-kaku), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-zen-kaku), ui-sans-serif, system-ui, sans-serif;
   --color-ink: var(--ink);
   --color-shadow-ink: var(--shadow-ink);
+  --color-sumi: var(--sumi);
+  --color-ink-2: var(--ink-2);
+  --color-silk: var(--silk);
+  --color-indigo: var(--indigo);
+  --color-vermilion: var(--vermilion);
   --color-body-secondary: var(--body-secondary);
   --color-subtle-foreground: var(--subtle-foreground);
   --color-field: var(--field);
@@ -30,11 +35,14 @@
   --color-disabled: var(--disabled);
   --color-disabled-foreground: var(--disabled-foreground);
   --color-disabled-border: var(--disabled-border);
-  --shadow-raised: 2px 2px 0 var(--shadow-ink);
-  --shadow-raised-hover: 3px 3px 0 var(--shadow-ink);
-  --shadow-card: 3px 3px 0 var(--shadow-ink);
-  --shadow-lift: 4px 4px 0 var(--shadow-ink);
-  --shadow-dialog: 6px 6px 0 var(--shadow-ink);
+  /* Haikuform: soft shadows, no hard offsets. */
+  --shadow-raised: 0 1px 2px var(--shadow-ink);
+  --shadow-raised-hover: 0 1px 2px var(--shadow-ink), 0 6px 16px var(--shadow-ink);
+  --shadow-card: 0 1px 2px var(--shadow-ink), 0 6px 20px var(--shadow-ink);
+  --shadow-lift: 0 2px 4px var(--shadow-ink), 0 10px 28px var(--shadow-ink);
+  --shadow-dialog: 0 24px 60px var(--shadow-ink-strong);
+  --shadow-pill: 0 8px 32px var(--shadow-ink);
+  --shadow-pop: 0 24px 60px var(--shadow-ink-strong);
   --shadow-focus: 0 0 0 2px var(--card), 0 0 0 4px var(--ring);
   --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
   /* Phone < 768 · Tablet 768–1279 · Desktop 1280+ · Wide 1440+ */
@@ -64,233 +72,251 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  /* XS 4 · SM 6 (buttons, inputs) · Card 10 · Dialog 14 · Pill 999 */
-  --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 6px;
-  --radius-lg: 10px;
-  --radius-xl: 14px;
-  --radius-2xl: 18px;
-  --radius-3xl: 22px;
-  --radius-4xl: 26px;
+  /* Haikuform: XS 6 · SM/MD 12 (buttons, inputs) · LG 14 (cards) · XL 18 (dialogs) · Pill 999 */
+  --radius-xs: 6px;
+  --radius-sm: 12px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-2xl: 20px;
+  --radius-3xl: 24px;
+  --radius-4xl: 28px;
 }
 
 /*
- * FormCraft brand tokens ("Index Card" direction — see the design
- * handoff, Part 1 Foundations). The whole creator app reads colour from
- * these variables; dark mode swaps the values only, layouts never change.
+ * Haikuform brand tokens (haikuform-handoff/tokens.css). The whole
+ * creator app reads colour from these variables; dark mode swaps the
+ * values only, layouts never change. White grounds with kinu silk panels,
+ * sumi ink text, ai indigo links and focus, and the deeper vermilion
+ * (#C93A23, white text 5.1:1) for buttons and picked states. The brand
+ * vermilion #E2452C is for the logo, seal and favicon only.
  * (Published forms don't use them: each form carries its creator's own
  * theme, see themeTokenOverrides in src/components/theme-styles.ts.)
  */
 :root {
-  --background: #f5efe4;
-  --foreground: #2b2118;
-  --card: #fffaf1;
-  --card-foreground: #2b2118;
-  --popover: #fffaf1;
-  --popover-foreground: #2b2118;
-  --primary: #f2b233;
-  --primary-foreground: #2b2118;
-  --secondary: #2b2118;
-  --secondary-foreground: #fffaf1;
-  --secondary-hover: #4a3b2e;
-  --muted: #efe6d6;
-  --muted-foreground: #6f6254;
-  --accent: #f8e6b8;
-  --accent-foreground: #2b2118;
-  --accent-pressed: #f2e2bf;
-  --destructive: #c8372d;
+  --sumi: #17181c;
+  --ink-2: #3d4048;
+  --silk: #f4f2ee;
+  --indigo: #1e3a5f;
+  --vermilion: #e2452c;
+  --background: #f4f2ee;
+  --foreground: #17181c;
+  --card: #ffffff;
+  --card-foreground: #17181c;
+  --popover: #ffffff;
+  --popover-foreground: #17181c;
+  --primary: #c93a23;
+  --primary-foreground: #ffffff;
+  --primary-hover: #a9301c;
+  --secondary: #17181c;
+  --secondary-foreground: #ffffff;
+  --secondary-hover: #3d4048;
+  --muted: #f4f2ee;
+  --muted-foreground: #5e626b;
+  --accent: #f4f2ee;
+  --accent-foreground: #17181c;
+  --accent-pressed: #ebe8e2;
+  --destructive: #b42318;
   --destructive-foreground: #ffffff;
-  --success: #2f9e5f;
-  --warning: #c99a2e;
-  --border: #e2d5c0;
-  --input: #cdbda4;
-  --ring: #2b2118;
-  /* Outlines on interactive components and cards, and the colour of
-   * every hard-offset shadow. */
-  --ink: #2b2118;
-  --shadow-ink: #2b2118;
+  --success: #1a6b43;
+  --warning: #7a4e00;
+  --border: #e6e3dd;
+  --input: #c9c6bf;
+  --ring: #1e3a5f;
+  /* Hairline outlines on interactive components and cards (was a thick
+   * ink outline), and the tint of every soft shadow. */
+  --ink: #d9d6cf;
+  --shadow-ink: rgba(23, 24, 28, 0.06);
+  --shadow-ink-strong: rgba(23, 24, 28, 0.14);
   /* Secondary body text on cards; quieter text such as placeholders. */
-  --body-secondary: #4d4236;
-  --subtle-foreground: #9a8c7a;
+  --body-secondary: #3d4048;
+  --subtle-foreground: #8b8f97;
   --field: #ffffff;
-  --scrim: rgba(43, 33, 24, 0.5);
-  --hover-wash: rgba(43, 33, 24, 0.07);
-  --hover-wash-strong: rgba(43, 33, 24, 0.12);
-  --disabled: #efe6d6;
-  --disabled-foreground: #a39684;
-  --disabled-border: #d8cab3;
-  --radius: 10px;
+  --scrim: rgba(23, 24, 28, 0.45);
+  --hover-wash: rgba(23, 24, 28, 0.05);
+  --hover-wash-strong: rgba(23, 24, 28, 0.09);
+  --disabled: #f4f2ee;
+  --disabled-foreground: #8b8f97;
+  --disabled-border: #e6e3dd;
+  --radius: 14px;
   /* App canvas behind cards (dashboard, responses, builder). */
-  --canvas: #f5efe4;
+  --canvas: #f4f2ee;
   /* The builder's dotted work surface. */
-  --board: #efe6d6;
-  --board-dot: #d9ccb6;
-  --sidebar: #fffaf1;
-  --sidebar-foreground: #2b2118;
-  --sidebar-primary: #2b2118;
-  --sidebar-primary-foreground: #fffaf1;
-  --sidebar-accent: rgba(43, 33, 24, 0.07);
-  --sidebar-accent-foreground: #2b2118;
-  --sidebar-border: #2b2118;
-  --sidebar-ring: #2b2118;
-  --chart-1: #f2b233;
-  --chart-2: #2b2118;
-  --chart-3: #e07b1a;
-  --chart-4: #2f9e5f;
-  --chart-5: #3a6fd8;
+  --board: #f4f2ee;
+  --board-dot: #dcd9d2;
+  --sidebar: #f4f2ee;
+  --sidebar-foreground: #17181c;
+  --sidebar-primary: #17181c;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgba(23, 24, 28, 0.05);
+  --sidebar-accent-foreground: #17181c;
+  --sidebar-border: #e6e3dd;
+  --sidebar-ring: #1e3a5f;
+  --chart-1: #c93a23;
+  --chart-2: #1e3a5f;
+  --chart-3: #8b8f97;
+  --chart-4: #1a6b43;
+  --chart-5: #b07a10;
 
   /* Status chips: background / text / dot. */
-  --chip-live-bg: #dcf1e3;
-  --chip-live-fg: #1f6b42;
-  --chip-live-dot: #2f9e5f;
-  --chip-draft-bg: #f5e9cc;
-  --chip-draft-fg: #7a5a17;
-  --chip-draft-dot: #c99a2e;
-  --chip-changes-bg: #fbe1c4;
-  --chip-changes-fg: #8a4b0f;
-  --chip-changes-dot: #e07b1a;
-  --chip-progress-bg: #dde7fb;
-  --chip-progress-fg: #244f9e;
-  --chip-progress-dot: #3a6fd8;
-  --chip-pending-bg: #ece6dc;
-  --chip-pending-fg: #5d5245;
-  --chip-pending-dot: #9a8c7a;
-  --chip-failed-bg: #f9dcd7;
-  --chip-failed-fg: #9c2a20;
-  --chip-failed-dot: #c8372d;
-  --chip-exhausted-bg: #2b2118;
-  --chip-exhausted-fg: #fffaf1;
-  --chip-exhausted-dot: #c8372d;
+  --chip-live-bg: #ddf0e3;
+  --chip-live-fg: #1a6b43;
+  --chip-live-dot: #1a6b43;
+  --chip-draft-bg: #fcebc4;
+  --chip-draft-fg: #7a4e00;
+  --chip-draft-dot: #b07a10;
+  --chip-changes-bg: #fce9e5;
+  --chip-changes-fg: #a9301c;
+  --chip-changes-dot: #c93a23;
+  --chip-progress-bg: #e3eaf3;
+  --chip-progress-fg: #1e3a5f;
+  --chip-progress-dot: #1e3a5f;
+  --chip-pending-bg: #eeece8;
+  --chip-pending-fg: #5e626b;
+  --chip-pending-dot: #8b8f97;
+  --chip-failed-bg: #fdecea;
+  --chip-failed-fg: #b42318;
+  --chip-failed-dot: #b42318;
+  --chip-exhausted-bg: #17181c;
+  --chip-exhausted-fg: #ffffff;
+  --chip-exhausted-dot: #e2452c;
 
   /* Inline alerts: info / success / error. */
-  --alert-info-bg: #dde7fb;
-  --alert-info-fg: #1b3d7a;
-  --alert-info-border: #3a6fd8;
-  --alert-success-bg: #dcf1e3;
-  --alert-success-fg: #17532f;
-  --alert-success-border: #2f9e5f;
-  --alert-error-bg: #f9dcd7;
-  --alert-error-fg: #7e2018;
-  --alert-error-border: #c8372d;
-  --alert-warning-bg: #fbe1c4;
-  --alert-warning-fg: #6e3b0c;
-  --alert-warning-border: #e07b1a;
+  --alert-info-bg: #e3eaf3;
+  --alert-info-fg: #1e3a5f;
+  --alert-info-border: #9fb3cc;
+  --alert-success-bg: #ddf0e3;
+  --alert-success-fg: #1a6b43;
+  --alert-success-border: #9cc9ad;
+  --alert-error-bg: #fdecea;
+  --alert-error-fg: #b42318;
+  --alert-error-border: #f0a8a0;
+  --alert-warning-bg: #fcebc4;
+  --alert-warning-fg: #7a4e00;
+  --alert-warning-border: #e3c27a;
 
   /* Question-type tiles, one tint per group. */
-  --qt-screens-bg: #e0e9d4;
-  --qt-screens-fg: #3f5b2a;
-  --qt-text-bg: #dbe8f7;
-  --qt-text-fg: #244f9e;
-  --qt-choice-bg: #f8e3b0;
-  --qt-choice-fg: #7a5a17;
-  --qt-scale-bg: #f6d3c9;
-  --qt-scale-fg: #9c3a20;
-  --qt-other-bg: #e8def2;
-  --qt-other-fg: #5b3d84;
+  --qt-screens-bg: #e4efe7;
+  --qt-screens-fg: #1a6b43;
+  --qt-text-bg: #e3eaf3;
+  --qt-text-fg: #1e3a5f;
+  --qt-choice-bg: #fcebc4;
+  --qt-choice-fg: #7a4e00;
+  --qt-scale-bg: #fce9e5;
+  --qt-scale-fg: #a9301c;
+  --qt-other-bg: #ece8f4;
+  --qt-other-fg: #4b3d74;
 }
 
 .dark {
-  --background: #1c1713;
-  --foreground: #f3ebdf;
-  --card: #26201a;
-  --card-foreground: #f3ebdf;
-  --popover: #26201a;
-  --popover-foreground: #f3ebdf;
-  --primary: #f2b233;
-  --primary-foreground: #1c1713;
-  --secondary: #f3ebdf;
-  --secondary-foreground: #1c1713;
-  --secondary-hover: #d9cfc1;
-  --muted: #2f2820;
-  --muted-foreground: #b0a18e;
-  --accent: #3a2f1d;
-  --accent-foreground: #f3ebdf;
-  --accent-pressed: #45381f;
-  --destructive: #ff7a66;
-  --destructive-foreground: #1c1713;
-  --success: #4cc27f;
+  --sumi: #edebe7;
+  --ink-2: #c4c7cd;
+  --silk: #1b1d22;
+  --indigo: #9db6d6;
+  --vermilion: #e2452c;
+  --background: #121316;
+  --foreground: #edebe7;
+  --card: #1b1d22;
+  --card-foreground: #edebe7;
+  --popover: #1b1d22;
+  --popover-foreground: #edebe7;
+  --primary: #ec7560;
+  --primary-foreground: #17181c;
+  --primary-hover: #f08f7c;
+  --secondary: #edebe7;
+  --secondary-foreground: #17181c;
+  --secondary-hover: #d2cfc9;
+  --muted: #23262c;
+  --muted-foreground: #a3a7af;
+  --accent: #23262c;
+  --accent-foreground: #edebe7;
+  --accent-pressed: #2b2e35;
+  --destructive: #ff8a7a;
+  --destructive-foreground: #17181c;
+  --success: #6fcf97;
   --warning: #e0b44f;
-  --border: #3d3229;
-  --input: #54463a;
-  --ring: #f3ebdf;
-  --ink: #54463a;
-  --shadow-ink: #000000;
-  --body-secondary: #cbbda9;
-  --subtle-foreground: #8d7f6d;
-  --field: #1f1a15;
+  --border: #2e3138;
+  --input: #464951;
+  --ring: #9db6d6;
+  --ink: #3a3d44;
+  --shadow-ink: rgba(0, 0, 0, 0.3);
+  --shadow-ink-strong: rgba(0, 0, 0, 0.5);
+  --body-secondary: #c9ccd2;
+  --subtle-foreground: #7d818a;
+  --field: #16181c;
   --scrim: rgba(0, 0, 0, 0.6);
-  --hover-wash: rgba(243, 235, 223, 0.07);
-  --hover-wash-strong: rgba(243, 235, 223, 0.12);
-  --disabled: #2f2820;
-  --disabled-foreground: #6f6254;
-  --disabled-border: #3d3229;
-  --canvas: #1c1713;
-  --board: #211b16;
-  --board-dot: #3a3027;
-  --sidebar: #26201a;
-  --sidebar-foreground: #f3ebdf;
-  --sidebar-primary: #f3ebdf;
-  --sidebar-primary-foreground: #1c1713;
-  --sidebar-accent: rgba(243, 235, 223, 0.07);
-  --sidebar-accent-foreground: #f3ebdf;
-  --sidebar-border: #3d3229;
-  --sidebar-ring: #f3ebdf;
-  --chart-1: #f2b233;
-  --chart-2: #f3ebdf;
-  --chart-3: #e07b1a;
-  --chart-4: #4cc27f;
-  --chart-5: #6f9bf0;
+  --hover-wash: rgba(237, 235, 231, 0.06);
+  --hover-wash-strong: rgba(237, 235, 231, 0.11);
+  --disabled: #23262c;
+  --disabled-foreground: #6b6f78;
+  --disabled-border: #2e3138;
+  --canvas: #121316;
+  --board: #16181c;
+  --board-dot: #2e3138;
+  --sidebar: #16181c;
+  --sidebar-foreground: #edebe7;
+  --sidebar-primary: #edebe7;
+  --sidebar-primary-foreground: #17181c;
+  --sidebar-accent: rgba(237, 235, 231, 0.06);
+  --sidebar-accent-foreground: #edebe7;
+  --sidebar-border: #2e3138;
+  --sidebar-ring: #9db6d6;
+  --chart-1: #ec7560;
+  --chart-2: #9db6d6;
+  --chart-3: #a3a7af;
+  --chart-4: #6fcf97;
+  --chart-5: #e0b44f;
 
-  --chip-live-bg: #1f3a2a;
+  --chip-live-bg: #1c3427;
   --chip-live-fg: #8fdcae;
-  --chip-live-dot: #4cc27f;
+  --chip-live-dot: #6fcf97;
   --chip-draft-bg: #3a2f17;
   --chip-draft-fg: #e8c879;
   --chip-draft-dot: #e0b44f;
-  --chip-changes-bg: #3d2a15;
-  --chip-changes-fg: #f3b77a;
-  --chip-changes-dot: #f0913a;
-  --chip-progress-bg: #1d2a45;
-  --chip-progress-fg: #a9c4f7;
-  --chip-progress-dot: #6f9bf0;
-  --chip-pending-bg: #322b23;
-  --chip-pending-fg: #c9bba8;
-  --chip-pending-dot: #9a8c7a;
+  --chip-changes-bg: #3d221c;
+  --chip-changes-fg: #f5a897;
+  --chip-changes-dot: #ec7560;
+  --chip-progress-bg: #1d2a3d;
+  --chip-progress-fg: #b9cbe3;
+  --chip-progress-dot: #9db6d6;
+  --chip-pending-bg: #26292f;
+  --chip-pending-fg: #c3c6cc;
+  --chip-pending-dot: #8b8f97;
   --chip-failed-bg: #42201b;
   --chip-failed-fg: #ffb0a3;
-  --chip-failed-dot: #ff7a66;
-  --chip-exhausted-bg: #f3ebdf;
-  --chip-exhausted-fg: #1c1713;
-  --chip-exhausted-dot: #c8372d;
+  --chip-failed-dot: #ff8a7a;
+  --chip-exhausted-bg: #edebe7;
+  --chip-exhausted-fg: #17181c;
+  --chip-exhausted-dot: #e2452c;
 
-  --alert-info-bg: #1d2a45;
-  --alert-info-fg: #c3d5fa;
-  --alert-info-border: #6f9bf0;
-  --alert-success-bg: #1f3a2a;
+  --alert-info-bg: #1d2a3d;
+  --alert-info-fg: #c8d7ea;
+  --alert-info-border: #4f6a8e;
+  --alert-success-bg: #1c3427;
   --alert-success-fg: #b5e8c9;
-  --alert-success-border: #4cc27f;
+  --alert-success-border: #3f8a60;
   --alert-error-bg: #42201b;
   --alert-error-fg: #ffc4ba;
-  --alert-error-border: #ff7a66;
-  --alert-warning-bg: #3d2a15;
-  --alert-warning-fg: #f7cf9f;
-  --alert-warning-border: #f0913a;
+  --alert-error-border: #b4574a;
+  --alert-warning-bg: #3a2f17;
+  --alert-warning-fg: #f3d99c;
+  --alert-warning-border: #9a7a2e;
 
-  --qt-screens-bg: #2c3622;
-  --qt-screens-fg: #b9d39d;
-  --qt-text-bg: #1f2c42;
-  --qt-text-fg: #a9c4f7;
+  --qt-screens-bg: #1f3328;
+  --qt-screens-fg: #a9dcbc;
+  --qt-text-bg: #1d2a3d;
+  --qt-text-fg: #b9cbe3;
   --qt-choice-bg: #3a2f17;
   --qt-choice-fg: #e8c879;
-  --qt-scale-bg: #3f2219;
-  --qt-scale-fg: #f2a58e;
-  --qt-other-bg: #2f2640;
-  --qt-other-fg: #cdb6ec;
+  --qt-scale-bg: #3d221c;
+  --qt-scale-fg: #f5a897;
+  --qt-other-bg: #2a2538;
+  --qt-other-fg: #cdc2ea;
 }
 
 @layer base {
@@ -313,7 +339,7 @@
   h2,
   h3 {
     font-family: var(--font-heading);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
   }
   ::selection {
     background: color-mix(in srgb, var(--primary) 45%, transparent);
@@ -321,7 +347,7 @@
 }
 
 @layer components {
-  /* Caption / label: DM Sans 700, 11.5px, +0.1em, uppercase. */
+  /* Caption / label: 700, 11.5px, +0.1em, uppercase. */
   .fc-caption {
     font-size: 11.5px;
     font-weight: 700;

@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { cn } from "cn";
 
 const base =
-  "fc-focus inline-flex h-9 items-center gap-1.5 rounded-sm border-[1.5px] px-3 text-sm font-semibold";
+  "fc-focus inline-flex h-9 items-center gap-1.5 rounded-sm border px-3 text-sm font-semibold";
 
 function PageLink({
   href,

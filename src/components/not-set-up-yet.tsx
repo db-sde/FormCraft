@@ -23,11 +23,11 @@ export function NotSetUpYet({
     <div
       role="note"
       className={cn(
-        "border-border flex gap-3 rounded-sm border-[1.5px] border-dashed bg-[var(--qt-other-bg)]/40 px-3.5 py-3 text-sm",
+        "border-border flex gap-3 rounded-sm border border-dashed bg-[var(--qt-other-bg)]/40 px-3.5 py-3 text-sm",
         className,
       )}
     >
-      <span className="border-ink grid size-8 shrink-0 place-items-center rounded-full border-[1.5px] bg-[var(--qt-other-bg)] text-[var(--qt-other-fg)]">
+      <span className="border-ink grid size-8 shrink-0 place-items-center rounded-full border bg-[var(--qt-other-bg)] text-[var(--qt-other-fg)]">
         <Sprout className="size-4" aria-hidden />
       </span>
       <div className="flex min-w-0 flex-col gap-1">

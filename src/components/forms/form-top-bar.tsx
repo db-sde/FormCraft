@@ -9,7 +9,7 @@ import { canEdit } from "@/domains/workspaces";
 /**
  * The top of a form's Responses / Integrations / Settings / Share pages
  * (Part 5): breadcrumb, the form's name, its publish state and the
- * section tabs, over an ink rule.
+ * section tabs as pills, over a hairline.
  */
 export async function FormSectionHeader({
   formId,
@@ -65,9 +65,9 @@ export async function FormSectionHeader({
           );
         })}
       </nav>
-      <div className="border-ink flex flex-col gap-4 border-b-[1.5px] pb-3.5 lg:flex-row lg:items-end lg:justify-between lg:gap-5">
+      <div className="border-ink flex flex-col gap-4 border-b pb-3.5 lg:flex-row lg:items-end lg:justify-between lg:gap-5">
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-          <h1 className="font-heading min-w-0 text-[30px] leading-[1.05] font-bold tracking-[-0.03em] break-words sm:text-[44px] sm:leading-none">
+          <h1 className="font-heading min-w-0 text-[28px] leading-[1.1] font-bold tracking-[-0.02em] break-words sm:text-[36px] sm:leading-[1.05]">
             {title}
           </h1>
           <FormStatusBadge state={state} hasChanges={hasChanges} />

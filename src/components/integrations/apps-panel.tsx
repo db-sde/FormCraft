@@ -150,7 +150,7 @@ function RemoteChoice({
   if (!state.choices.length) {
     return (
       <p className="text-muted-foreground text-sm">
-        Nothing found. Check it&apos;s shared with FormCraft in the app.
+        Nothing found. Check it&apos;s shared with Haikuform in the app.
       </p>
     );
   }
@@ -562,7 +562,7 @@ function AppCard({
 
   return (
     <div
-      className="border-border flex flex-col gap-3 rounded-sm border-[1.5px] p-3.5"
+      className="border-border flex flex-col gap-3 rounded-sm border p-3.5"
       aria-label={app.label}
       role="group"
     >

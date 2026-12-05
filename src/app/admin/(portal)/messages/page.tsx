@@ -58,7 +58,7 @@ export default async function NoticesPage() {
         {list.messages.map((m) => (
           <article
             key={m.id}
-            className="border-border flex min-w-0 flex-col gap-2 rounded-lg border-[1.5px] p-4 [overflow-wrap:anywhere]"
+            className="border-border flex min-w-0 flex-col gap-2 rounded-lg border p-4 [overflow-wrap:anywhere]"
           >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="min-w-0 font-semibold">

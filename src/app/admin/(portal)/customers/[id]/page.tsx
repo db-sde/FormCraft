@@ -115,7 +115,7 @@ export default async function CustomerPage({
           ["Responses (30 days)", `${counts.responses} (${counts.responses_30d})`],
           ["Storage", mb(Number(counts.storage_bytes))],
         ].map(([label, value]) => (
-          <div key={label} className="border-border rounded-lg border-[1.5px] p-3">
+          <div key={label} className="border-border rounded-lg border p-3">
             <div className="text-muted-foreground text-xs">{label}</div>
             <div className="text-lg font-semibold">{value}</div>
           </div>
@@ -128,7 +128,7 @@ export default async function CustomerPage({
       )}
       <section className="flex flex-col gap-2">
         <h2 className="font-semibold">Members</h2>
-        <div className="border-border overflow-x-auto rounded-lg border-[1.5px]">
+        <div className="border-border overflow-x-auto rounded-lg border">
           <table className="w-full text-left text-sm">
             <thead className="bg-background text-muted-foreground text-xs uppercase">
               <tr>

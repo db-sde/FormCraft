@@ -4,7 +4,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
  * Razorpay (master spec F-35) on the workspace's own account. Respondents
  * pay in Razorpay's Checkout (cards, UPI, netbanking, wallets — whichever
  * the merchant has activated), so card and UPI details never reach
- * FormCraft. A payment counts only when the server has checked it: the
+ * Haikuform. A payment counts only when the server has checked it: the
  * Checkout's signature (HMAC of `order_id|payment_id` with the key
  * secret) and Razorpay's own record of the payment, or a webhook signed
  * with the workspace's webhook secret.

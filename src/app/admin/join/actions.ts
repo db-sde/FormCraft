@@ -28,7 +28,7 @@ const STATUS_MESSAGE: Record<string, string> = {
   awaiting_approval:
     "This invite is waiting for a second person's approval. Try again later.",
   account_exists:
-    "That email already has a FormCraft account. Ask for an invite to a staff-only email.",
+    "That email already has a Haikuform account. Ask for an invite to a staff-only email.",
   wrong_account: "This invite is for a different email.",
 };
 

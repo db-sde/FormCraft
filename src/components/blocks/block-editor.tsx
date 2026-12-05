@@ -112,7 +112,7 @@ export function BlockEditor({
         </div>
         <ol className="flex flex-col gap-3" aria-label="Questions in the block">
           {questions.map((q, index) => (
-            <li key={q.id} className="border-ink bg-card rounded-lg border-[1.5px]">
+            <li key={q.id} className="border-ink bg-card rounded-lg border">
               <div className="flex items-center gap-2 p-3">
                 <TypeTile type={q.type} size={24} />
                 <Input

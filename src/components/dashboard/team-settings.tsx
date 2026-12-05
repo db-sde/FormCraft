@@ -185,7 +185,7 @@ export function TeamSettings({
         wide
         last={invitations.length === 0 && myRole === "owner"}
       >
-        <ul className="border-ink bg-card overflow-hidden rounded-lg border-[1.5px]">
+        <ul className="border-ink bg-card overflow-hidden rounded-lg border">
           {members.map((m) => {
             const isYou = m.userId === currentUserId;
             const display = isYou ? `${m.name || "You"} (you)` : m.name || "Teammate";
@@ -196,7 +196,7 @@ export function TeamSettings({
               >
                 <span
                   aria-hidden
-                  className="border-ink bg-primary text-primary-foreground grid size-[34px] shrink-0 place-items-center rounded-full border-[1.5px] text-xs font-bold"
+                  className="border-ink bg-primary text-primary-foreground grid size-[34px] shrink-0 place-items-center rounded-full border text-xs font-bold"
                 >
                   {(display.trim()[0] ?? "?").toUpperCase()}
                 </span>

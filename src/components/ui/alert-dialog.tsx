@@ -54,7 +54,7 @@ function AlertDialogContent({
         data-slot="alert-dialog-content"
         data-size={size}
         className={cn(
-          "group/alert-dialog-content bg-popover text-popover-foreground border-ink shadow-dialog data-open:animate-in data-open:fade-in-0 data-open:zoom-in-[0.96] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-[0.96] fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-3 rounded-xl border-[1.5px] p-6 outline-none data-closed:duration-120 data-open:duration-180 data-[size=default]:sm:max-w-[440px] data-[size=sm]:sm:max-w-sm",
+          "group/alert-dialog-content bg-popover text-popover-foreground border-ink shadow-dialog data-open:animate-in data-open:fade-in-0 data-open:zoom-in-[0.96] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-[0.96] fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-3 rounded-xl border p-6 outline-none data-closed:duration-120 data-open:duration-180 data-[size=default]:sm:max-w-[440px] data-[size=sm]:sm:max-w-sm",
           className,
         )}
         {...props}
@@ -91,7 +91,7 @@ function AlertDialogMedia({ className, ...props }: React.ComponentProps<"div">) 
     <div
       data-slot="alert-dialog-media"
       className={cn(
-        "border-ink text-destructive inline-flex size-10 items-center justify-center rounded-lg border-[1.5px] bg-[var(--chip-failed-bg)] *:[svg:not([class*='size-'])]:size-5",
+        "border-ink text-destructive inline-flex size-10 items-center justify-center rounded-lg border bg-[var(--chip-failed-bg)] *:[svg:not([class*='size-'])]:size-5",
         className,
       )}
       {...props}

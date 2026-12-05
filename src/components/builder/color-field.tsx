@@ -34,7 +34,7 @@ export function ColorField({
       </label>
       <div
         className={cn(
-          "bg-field focus-within:shadow-focus flex h-[38px] items-center gap-2 rounded-sm border-[1.5px] px-1.5",
+          "bg-field focus-within:shadow-focus flex h-[38px] items-center gap-2 rounded-sm border px-1.5",
           valid ? "border-input" : "border-destructive",
         )}
       >

@@ -82,7 +82,7 @@ export function ConfidentialPanel({
               <Label htmlFor="confidential-group">Rater group question</Label>
               <select
                 id="confidential-group"
-                className="border-input bg-field h-9 max-w-[280px] rounded-sm border-[1.5px] px-2 text-sm"
+                className="border-input bg-field h-9 max-w-[280px] rounded-sm border px-2 text-sm"
                 value={settings.groupQuestionId ?? ""}
                 onChange={(e) =>
                   setSettings((s) => ({

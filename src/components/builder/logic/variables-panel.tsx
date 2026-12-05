@@ -161,7 +161,7 @@ export function VariablesPanel({
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="border-ink bg-card flex flex-col gap-3 rounded-lg border-[1.5px] p-4">
+      <section className="border-ink bg-card flex flex-col gap-3 rounded-lg border p-4">
         <div className="flex items-start gap-2.5">
           <Braces className="mt-0.5 size-4 shrink-0" />
           <div className="flex-1">
@@ -261,13 +261,13 @@ export function VariablesPanel({
               },
             ])
           }
-          className="fc-focus border-ink hover:bg-hover-wash flex h-8 items-center gap-1.5 self-start rounded-sm border-[1.5px] border-dashed px-2.5 text-[13px] font-semibold"
+          className="fc-focus border-ink hover:bg-hover-wash flex h-8 items-center gap-1.5 self-start rounded-sm border border-dashed px-2.5 text-[13px] font-semibold"
         >
           <Plus className="size-[13px]" /> Add variable
         </button>
       </section>
 
-      <section className="border-ink bg-card flex flex-col gap-3 rounded-lg border-[1.5px] p-4">
+      <section className="border-ink bg-card flex flex-col gap-3 rounded-lg border p-4">
         <div className="flex items-start gap-2.5">
           <Link2 className="mt-0.5 size-4 shrink-0" />
           <div className="flex-1">
@@ -335,7 +335,7 @@ export function VariablesPanel({
               { name: suggestName(names, hidden.length ? "field" : "source") },
             ])
           }
-          className="fc-focus border-ink hover:bg-hover-wash flex h-8 items-center gap-1.5 self-start rounded-sm border-[1.5px] border-dashed px-2.5 text-[13px] font-semibold"
+          className="fc-focus border-ink hover:bg-hover-wash flex h-8 items-center gap-1.5 self-start rounded-sm border border-dashed px-2.5 text-[13px] font-semibold"
         >
           <Plus className="size-[13px]" /> Add URL field
         </button>

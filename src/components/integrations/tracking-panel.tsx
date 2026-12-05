@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "@/lib/toast";
 import { notOnPlanMessage } from "@/domains/billing/entitlements";
 
-/** Analytics and ad pixels (P2.12): only the IDs; FormCraft adds the
+/** Analytics and ad pixels (P2.12): only the IDs; Haikuform adds the
  * official snippet for each on the live form. */
 export function TrackingPanel({
   formId,

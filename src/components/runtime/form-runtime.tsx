@@ -236,12 +236,12 @@ export function FormRuntime({
     ask: (questionId: string, answer: string) => Promise<string | null>;
     reply: (questionId: string, text: string) => Promise<void>;
   };
-  /** The respondent's language, for FormCraft's own words (P2.21); the
+  /** The respondent's language, for Haikuform's own words (P2.21); the
    * form's text arrives already translated in `compiled`. */
   language?: string;
   /** The plan includes booking pages on endings (P2.16). */
   schedulingAllowed?: boolean;
-  /** The plan allows switching off the "Made with FormCraft" badge
+  /** The plan allows switching off the "Made with Haikuform" badge
    * (decided by the server for the live form). */
   brandingRemovable?: boolean;
   /** The response's random seed: which pool questions are asked and the

@@ -43,7 +43,7 @@ export function FilterChip({
   return (
     <span
       className={cn(
-        "flex h-[34px] items-center rounded-full border-[1.5px] text-[13.5px] font-semibold",
+        "flex h-[34px] items-center rounded-full border text-[13.5px] font-semibold",
         active
           ? "border-ink bg-accent text-foreground"
           : "border-subtle-foreground text-muted-foreground border-dashed",

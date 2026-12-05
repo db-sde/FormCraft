@@ -102,7 +102,7 @@ export function RepeatGroupInput({
             key={entry.id}
             data-fc="group-entry"
             data-entry={entry.id}
-            className="relative flex flex-col gap-3 rounded-(--st-tile-br) border-[1.5px] border-(--st-line) px-4 pt-2 pb-4"
+            className="relative flex flex-col gap-3 rounded-(--st-tile-br) border border-(--st-line) px-4 pt-2 pb-4"
           >
             <legend className="px-1 text-[13px] font-semibold text-(--st-muted)">
               {name}
@@ -146,7 +146,7 @@ export function RepeatGroupInput({
                         <label
                           key={String(choice)}
                           className={cn(
-                            "flex cursor-pointer items-center gap-2 rounded-(--st-tile-br) border-[1.5px] px-3 py-1.5 text-[15px]",
+                            "flex cursor-pointer items-center gap-2 rounded-(--st-tile-br) border px-3 py-1.5 text-[15px]",
                             entry.values[field.id] === choice
                               ? "border-(--st-primary)"
                               : "border-(--st-line)",
@@ -186,7 +186,7 @@ export function RepeatGroupInput({
             focusNext.current = entry.id;
             update([...entries, entry]);
           }}
-          className="flex w-fit items-center gap-1.5 rounded-(--st-br) border-[1.5px] border-dashed border-(--st-line) px-3.5 py-2 text-sm font-semibold text-(--st-primary-ink) hover:border-(--st-primary)"
+          className="flex w-fit items-center gap-1.5 rounded-(--st-br) border border-dashed border-(--st-line) px-3.5 py-2 text-sm font-semibold text-(--st-primary-ink) hover:border-(--st-primary)"
         >
           <Plus className="size-4" />
           {add}

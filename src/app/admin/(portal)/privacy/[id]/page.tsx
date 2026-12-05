@@ -110,7 +110,7 @@ export default async function PrivacyRequestPage({
 
       {open && !verified && <VerifyForm id={r.id} />}
 
-      <section className="border-border flex flex-col gap-3 rounded-lg border-[1.5px] p-4">
+      <section className="border-border flex flex-col gap-3 rounded-lg border p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold">2. Where their data is</h2>
           {open && <FindButton id={r.id} again={Boolean(r.scope)} />}
@@ -125,7 +125,7 @@ export default async function PrivacyRequestPage({
               {plural(r.scope.workspaces.length, "workspace")}, searched{" "}
               {when(r.scoped_at)}.
               {r.scope.account_exists &&
-                " They also have a FormCraft account: they delete it themselves in Settings, or ask support."}
+                " They also have a Haikuform account: they delete it themselves in Settings, or ask support."}
             </p>
             {r.scope.workspaces.length > 0 && (
               <ul className="text-sm">
@@ -158,7 +158,7 @@ export default async function PrivacyRequestPage({
       </section>
 
       {open && verified && r.scope && r.type === "access" && (
-        <section className="border-border flex flex-col gap-3 rounded-lg border-[1.5px] p-4">
+        <section className="border-border flex flex-col gap-3 rounded-lg border p-4">
           <h2 className="font-semibold">3. Give them a copy</h2>
           <p className="text-muted-foreground text-sm">
             Every response and booking with their address, as JSON. Downloading it is
@@ -172,14 +172,14 @@ export default async function PrivacyRequestPage({
 
       {open && verified && r.scope && r.type === "rectification" && (
         // QA AR1-11: corrections are made by whoever collected the data.
-        <section className="border-border flex flex-col gap-3 rounded-lg border-[1.5px] p-4">
+        <section className="border-border flex flex-col gap-3 rounded-lg border p-4">
           <h2 className="font-semibold">3. Get it corrected</h2>
           <p className="text-sm">
-            FormCraft doesn&apos;t edit a customer&apos;s responses: the workspace that
+            Haikuform doesn&apos;t edit a customer&apos;s responses: the workspace that
             collected them corrects them (it owns that data). Send each workspace owner
             listed above the note below with what the person wants changed, and tell the
             person who will make the change. Write what they asked for in the box below
-            and it goes into the note. Their own FormCraft account details (name, email)
+            and it goes into the note. Their own Haikuform account details (name, email)
             they change themselves in Settings.
           </p>
           <CopyText
@@ -192,12 +192,12 @@ export default async function PrivacyRequestPage({
             }}
             text={`Hello,
 
-A person who answered one of your FormCraft forms has asked for their data to be corrected (a data protection request, received {when}). Their email: ${r.requester_email}. What they want changed: {fill}
+A person who answered one of your Haikuform forms has asked for their data to be corrected (a data protection request, received {when}). Their email: ${r.requester_email}. What they want changed: {fill}
 
-You can edit or delete their responses in FormCraft under the form's Responses. Please make the change and reply to confirm, so we can let them know.
+You can edit or delete their responses in Haikuform under the form's Responses. Please make the change and reply to confirm, so we can let them know.
 
 Thank you,
-FormCraft support`}
+Haikuform support`}
           />
           <p className="text-muted-foreground text-sm">
             When the owners have confirmed, close the request below as done, saying what
@@ -223,7 +223,7 @@ FormCraft support`}
         ))}
 
       {r.evidence && (
-        <section className="border-border flex flex-col gap-2 rounded-lg border-[1.5px] p-4">
+        <section className="border-border flex flex-col gap-2 rounded-lg border p-4">
           <h2 className="font-semibold">What was erased</h2>
           <ul className="text-sm">
             {[

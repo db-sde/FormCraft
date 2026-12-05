@@ -39,7 +39,7 @@ export default async function BlockPage({ params }: { params: Promise<{ id: stri
         <ArrowLeft className="size-4" />
         All blocks
       </Link>
-      <h1 className="font-heading text-[34px] leading-none font-bold tracking-[-0.03em]">
+      <h1 className="font-heading text-[34px] leading-none font-bold tracking-[-0.015em]">
         {block.name}
         {block.archived_at && (
           <span className="text-muted-foreground ml-3 text-base font-semibold">

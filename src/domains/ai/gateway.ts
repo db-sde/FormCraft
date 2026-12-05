@@ -69,7 +69,7 @@ export const AI_PLAN_FEATURE: Record<AiFeature, Feature | null> = {
 export const AI_PAUSED: AiFailure = {
   ok: false,
   code: "limited",
-  message: "AI is paused on FormCraft right now. Please try again a little later.",
+  message: "AI is paused on Haikuform right now. Please try again a little later.",
 };
 
 /** What the caller sends: everything but the model and fallback, which

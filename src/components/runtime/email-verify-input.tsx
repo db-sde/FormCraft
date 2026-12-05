@@ -115,7 +115,7 @@ export function EmailVerifyInput({
   }
 
   const button =
-    "fc-focus inline-flex items-center rounded-(--st-br) border-[1.5px] border-(--st-line) bg-(--st-field) px-3.5 py-1.5 text-[14px] font-semibold disabled:opacity-50";
+    "fc-focus inline-flex items-center rounded-(--st-br) border border-(--st-line) bg-(--st-field) px-3.5 py-1.5 text-[14px] font-semibold disabled:opacity-50";
 
   return (
     <div className="flex flex-col gap-3">
@@ -163,7 +163,7 @@ export function EmailVerifyInput({
                 }
               }}
               placeholder="123456"
-              className="w-[8.5ch] rounded-(--st-br) border-[1.5px] border-(--st-line) bg-(--st-field) px-2.5 py-1.5 text-center font-mono text-[16px] tracking-[0.2em]"
+              className="w-[8.5ch] rounded-(--st-br) border border-(--st-line) bg-(--st-field) px-2.5 py-1.5 text-center font-mono text-[16px] tracking-[0.2em]"
             />
             <button
               type="button"

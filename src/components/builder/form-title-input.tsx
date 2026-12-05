@@ -61,7 +61,7 @@ export function FormTitleInput({
           requestAnimationFrame(() => input.blur());
         }
       }}
-      className="font-heading hover:bg-hover-wash focus:border-ink focus:bg-card focus:shadow-focus h-[34px] w-[300px] min-w-0 shrink truncate rounded-sm border-[1.5px] border-transparent bg-transparent px-2 text-[17px] font-bold outline-none max-xl:w-[200px]"
+      className="font-heading hover:bg-hover-wash focus:border-ink focus:bg-card focus:shadow-focus h-[34px] w-[300px] min-w-0 shrink truncate rounded-sm border border-transparent bg-transparent px-2 text-[17px] font-bold outline-none max-xl:w-[200px]"
     />
   );
 }

@@ -208,7 +208,7 @@ function Editor({
         <DialogDescription>
           {isCustom
             ? "This email uses your template."
-            : "This email uses FormCraft's standard email."}{" "}
+            : "This email uses Haikuform's standard email."}{" "}
           Every send counts against the workspace&apos;s monthly emails; test sends
           don&apos;t.
         </DialogDescription>
@@ -248,7 +248,7 @@ function Editor({
               <div className="flex flex-wrap gap-2">
                 <select
                   id="et-reply"
-                  className="border-input h-9 rounded-sm border-[1.5px] bg-transparent px-2 text-sm"
+                  className="border-input h-9 rounded-sm border bg-transparent px-2 text-sm"
                   value={
                     t.replyTo.mode === "answer"
                       ? `answer:${t.replyTo.questionId}`
@@ -291,7 +291,7 @@ function Editor({
             <span className="text-muted-foreground text-xs font-semibold">Insert:</span>
             <select
               aria-label="Insert a merge tag"
-              className="border-input h-8 rounded-sm border-[1.5px] bg-transparent px-1.5 text-xs"
+              className="border-input h-8 rounded-sm border bg-transparent px-1.5 text-xs"
               value=""
               onChange={(e) => e.target.value && insertTag(e.target.value)}
             >
@@ -330,7 +330,7 @@ function Editor({
             {t.blocks.map((block, i) => (
               <li
                 key={i}
-                className="border-border flex flex-col gap-2 rounded-sm border-[1.5px] p-2.5"
+                className="border-border flex flex-col gap-2 rounded-sm border p-2.5"
               >
                 <div className="flex items-center gap-1">
                   <span className="text-xs font-semibold">{BLOCK_LABEL[block.type]}</span>
@@ -464,11 +464,11 @@ function Editor({
                 <input
                   aria-label="Pick a button colour"
                   type="color"
-                  value={t.brand.accentColor ?? "#f2b233"}
+                  value={t.brand.accentColor ?? "#c93a23"}
                   onChange={(e) =>
                     set({ brand: { ...t.brand, accentColor: e.target.value } })
                   }
-                  className="border-input h-9 w-12 rounded-sm border-[1.5px]"
+                  className="border-input h-9 w-12 rounded-sm border"
                 />
                 {t.brand.accentColor && (
                   <Button
@@ -523,11 +523,11 @@ function Editor({
                 title="Email preview"
                 sandbox=""
                 srcDoc={preview.html}
-                className="border-border h-[520px] w-full rounded-sm border-[1.5px] bg-white"
+                className="border-border h-[520px] w-full rounded-sm border bg-white"
               />
             </>
           ) : (
-            <p className="text-muted-foreground border-border grid h-[200px] place-items-center rounded-sm border-[1.5px] border-dashed text-sm">
+            <p className="text-muted-foreground border-border grid h-[200px] place-items-center rounded-sm border border-dashed text-sm">
               Refresh to see it with your latest response, or sample answers.
             </p>
           )}
@@ -568,7 +568,7 @@ function Editor({
           {saved.length > 0 && (
             <select
               aria-label="Start from a saved template"
-              className="border-input h-9 rounded-sm border-[1.5px] bg-transparent px-2 text-sm"
+              className="border-input h-9 rounded-sm border bg-transparent px-2 text-sm"
               value=""
               onChange={(e) => {
                 const s = saved.find((x) => x.id === e.target.value);
@@ -618,7 +618,7 @@ function Editor({
                 run(async () => {
                   const r = await resetTemplateAction(target);
                   if (r.ok) {
-                    toast.success("Back to FormCraft's standard email.");
+                    toast.success("Back to Haikuform's standard email.");
                     onClose();
                   } else toast.error(r.message);
                 })

@@ -73,7 +73,7 @@ export function EmailHealthPanel({
     <section
       aria-label="Email status"
       className={cn(
-        "flex flex-col gap-3 rounded-lg border-[1.5px] p-3.5 text-[13.5px]",
+        "flex flex-col gap-3 rounded-lg border p-3.5 text-[13.5px]",
         sending || off
           ? "border-ink bg-card"
           : "border-[var(--alert-error-border)] bg-[var(--alert-error-bg)]",
@@ -108,7 +108,7 @@ export function EmailHealthPanel({
               : off
                 ? "Turn on “Email me about new responses” below to get them."
                 : health.state === "not_set_up"
-                  ? "Email isn't set up on this site yet, so FormCraft can't send it. Every response is still saved."
+                  ? "Email isn't set up on this site yet, so Haikuform can't send it. Every response is still saved."
                   : `${health.skipped[0]?.reason ?? "The email service refused it"}. Every response is still saved.`}
           </span>
           {health.lastTriedAt && (

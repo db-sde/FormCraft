@@ -197,8 +197,7 @@ function ValueEditor({
   onChange: (draft: unknown) => void;
 }) {
   const text = typeof draft === "string" ? draft : "";
-  const selectClass =
-    "border-input bg-field h-9 w-full rounded-sm border-[1.5px] px-2 text-sm";
+  const selectClass = "border-input bg-field h-9 w-full rounded-sm border px-2 text-sm";
   switch (question.type) {
     case "long_text":
       return (

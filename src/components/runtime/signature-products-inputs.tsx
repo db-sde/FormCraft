@@ -213,7 +213,7 @@ export function SignatureInput({
                 setMode(m);
               }}
               className={cn(
-                "fc-focus inline-flex items-center gap-1.5 rounded-(--st-br) border-[1.5px] px-3 py-1.5 text-[13.5px] font-semibold",
+                "fc-focus inline-flex items-center gap-1.5 rounded-(--st-br) border px-3 py-1.5 text-[13.5px] font-semibold",
                 mode === m
                   ? "border-(--st-primary) bg-(--st-sel)"
                   : "border-(--st-line) bg-(--st-field)",
@@ -243,7 +243,7 @@ export function SignatureInput({
           placeholder="Your full name"
         />
       )}
-      <div className="relative overflow-hidden rounded-(--st-tile-br) border-[1.5px] border-(--st-line) bg-white">
+      <div className="relative overflow-hidden rounded-(--st-tile-br) border border-(--st-line) bg-white">
         <canvas
           ref={canvasRef}
           role="img"
@@ -359,7 +359,7 @@ export function ProductsInput({
             <li
               key={item.id}
               className={cn(
-                "flex items-center gap-3 rounded-(--st-tile-br) border-[1.5px] p-2.5 pr-3",
+                "flex items-center gap-3 rounded-(--st-tile-br) border p-2.5 pr-3",
                 count > 0
                   ? "border-(--st-primary) bg-(--st-sel)"
                   : "border-(--st-line) bg-(--st-field)",
@@ -403,7 +403,7 @@ export function ProductsInput({
                   aria-label={`One fewer ${item.label}`}
                   disabled={count === 0}
                   onClick={() => set(item.id, count - 1)}
-                  className="fc-focus grid size-8 place-items-center rounded-(--st-br) border-[1.5px] border-(--st-line) bg-(--st-field) disabled:opacity-40"
+                  className="fc-focus grid size-8 place-items-center rounded-(--st-br) border border-(--st-line) bg-(--st-field) disabled:opacity-40"
                 >
                   <Minus aria-hidden className="size-4" />
                 </button>
@@ -425,7 +425,7 @@ export function ProductsInput({
                   aria-label={`One more ${item.label}`}
                   disabled={count >= max}
                   onClick={() => set(item.id, count + 1)}
-                  className="fc-focus grid size-8 place-items-center rounded-(--st-br) border-[1.5px] border-(--st-line) bg-(--st-field) disabled:opacity-40"
+                  className="fc-focus grid size-8 place-items-center rounded-(--st-br) border border-(--st-line) bg-(--st-field) disabled:opacity-40"
                 >
                   <Plus aria-hidden className="size-4" />
                 </button>
@@ -436,7 +436,7 @@ export function ProductsInput({
       </ul>
       <p
         role="status"
-        className="flex items-baseline justify-between border-t-[1.5px] border-(--st-line) pt-2.5 text-[15px]"
+        className="flex items-baseline justify-between border-t border-(--st-line) pt-2.5 text-[15px]"
       >
         <span className="text-(--st-muted)">Total</span>
         <b className="text-[19px]">{formatMoney(order.total, currency)}</b>

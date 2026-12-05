@@ -68,8 +68,8 @@ test("the standard embed fits the form and shows only the theme's colour", async
       }),
     );
     await page.goto(host);
-    const iframe = page.locator(`iframe[data-formcraft="${formId}"]`);
-    const frame = page.frameLocator(`iframe[data-formcraft="${formId}"]`);
+    const iframe = page.locator(`iframe[data-haikuform="${formId}"]`);
+    const frame = page.frameLocator(`iframe[data-haikuform="${formId}"]`);
     await expect(frame.getByText("First")).toBeVisible({ timeout: 15000 });
 
     const height = async () => (await iframe.boundingBox())?.height ?? 0;

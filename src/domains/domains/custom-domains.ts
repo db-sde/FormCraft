@@ -8,7 +8,7 @@ type Client = SupabaseClient<Database>;
 
 /**
  * Custom domains (PRD P2.2). A creator adds `forms.example.com`, points
- * it at FormCraft (CNAME) and proves they own it (TXT record with a
+ * it at Haikuform (CNAME) and proves they own it (TXT record with a
  * token). Only verified domains are routed (src/proxy.ts); the
  * scheduled re-check turns a domain whose record vanished to "error",
  * which stops routing until it's fixed. TLS certificates are issued by
@@ -74,7 +74,7 @@ export function normalizeHostname(input: string): string {
     throw new DomainError("That domain can't be reached from the internet.");
   }
   if (appHosts().some((h) => host === h || host.endsWith(`.${h}`))) {
-    throw new DomainError("That's FormCraft's own domain.");
+    throw new DomainError("That's Haikuform's own domain.");
   }
   return host;
 }
@@ -91,9 +91,22 @@ export function dnsInstructions(
   return {
     cname: { name: domain.hostname, value: target },
     txt: {
-      name: `_formcraft-challenge.${domain.hostname}`,
-      value: `formcraft-verify=${domain.verificationToken}`,
+      name: `_haikuform-challenge.${domain.hostname}`,
+      value: `haikuform-verify=${domain.verificationToken}`,
     },
+  };
+}
+
+/** The record domains were told to add before the rename (5 Dec 2026).
+ * Still accepted: domains are re-checked every few hours, and a verified
+ * domain must not fail because its owner added the record under the
+ * old name. */
+export function legacyTxtRecord(
+  domain: Pick<CustomDomain, "hostname" | "verificationToken">,
+) {
+  return {
+    name: `_formcraft-challenge.${domain.hostname}`,
+    value: `formcraft-verify=${domain.verificationToken}`,
   };
 }
 
@@ -189,6 +202,14 @@ export async function verifyDomain(
       problem = `The TXT record ${expected.name} doesn't contain the verification value yet.`;
   } catch {
     problem = `No TXT record found at ${expected.name} yet. DNS changes can take a while to appear.`;
+  }
+  if (!found) {
+    const legacy = legacyTxtRecord(domain);
+    const records = await resolver(legacy.name).catch(() => [] as string[][]);
+    if (records.some((chunks) => chunks.join("") === legacy.value)) {
+      found = true;
+      problem = null;
+    }
   }
 
   let status: DomainStatus = found

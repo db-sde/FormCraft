@@ -39,7 +39,7 @@ export function SaveBar({
     <div
       role="region"
       aria-label="Unsaved changes"
-      className="border-ink bg-ink text-background sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-lg border-[1.5px] px-4 py-2.5 shadow-[3px_3px_0_var(--primary)]"
+      className="border-sumi bg-sumi text-background shadow-card sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-lg border px-4 py-2.5"
     >
       <span className="min-w-0 flex-1 text-[13.5px]">
         <b>

@@ -5,9 +5,9 @@ Phase 5 (hardening: new-address and change alerts, access reviews, drills,
 the security checklist in `docs/admin-security-checklist.md`) is built
 (migration 76). Billing-provider sync and the admin Vercel project are
 not. See DECISIONS.md.
-Source: _FormCraft Super Admin Lean Launch Developer Roadmap_ v2.0
+Source: _Haikuform Super Admin Lean Launch Developer Roadmap_ v2.0
 (ADM-001–ADM-112, 32 Build Now). This document says **how** to build them
-on FormCraft's current stack, safely, with the fewest new moving parts.
+on Haikuform's current stack, safely, with the fewest new moving parts.
 
 ---
 
@@ -32,7 +32,7 @@ on FormCraft's current stack, safely, with the fewest new moving parts.
 - **High-risk actions need two people.** A request binds the exact
   change; a different staff member approves it after re-entering their
   second factor; the database refuses to run it otherwise.
-- **FormCraft stays the source of truth** for plans, entitlements,
+- **Haikuform stays the source of truth** for plans, entitlements,
   status and quotas. The billing provider owns invoices and dunning; its
   events are applied idempotently and order-independently, with nightly
   reconciliation.
@@ -49,7 +49,7 @@ on FormCraft's current stack, safely, with the fewest new moving parts.
 | Identity      | Supabase Auth; TOTP 2FA; SSO/SCIM for customer workspaces; `requireUser()` and the DB treat the proxy as UX only                    | No staff concept. 2FA is "when enrolled" (`mfa_satisfied()`), not mandatory         |
 | Authorization | RLS on every table, `has_permission()`, explicit grants (migration 61), service-role allowlist test                                 | Nothing cross-tenant by design, which is right for customers                        |
 | Audit         | `audit_logs` with reason, outcome, request id                                                                                       | Workspace-scoped only (`workspace_id not null`), editable by service role, no chain |
-| Plans         | `plans` table, `workspaces.plan_id` + `entitlement_overrides`; a trigger lets only the service role change them; `npm run plan:set` | No subscription provider for FormCraft's own revenue                                |
+| Plans         | `plans` table, `workspaces.plan_id` + `entitlement_overrides`; a trigger lets only the service role change them; `npm run plan:set` | No subscription provider for Haikuform's own revenue                                |
 | Usage         | `usage_counters`, `analytics_daily`, storage totals, account events                                                                 | No platform-wide reports                                                            |
 | AI            | Credits per plan, spent atomically (`spend_usage`)                                                                                  | Five modules call Anthropic directly; model is a constant; no token/cost record     |
 | Reliability   | Retried queues, `/api/cron/health`, request ids                                                                                     | No platform view; scheduler failures went unnoticed for days (CRON_SECRET)          |
@@ -108,7 +108,7 @@ PITR today).
 | Admin pages in the customer project under `/admin` | Simplest, but admin secrets sit in the public app's environment and its firewall can't allowlist one path's users without care                                                                             |
 | **Same repo, separate admin project**              | **Chosen.** Shared code and UI kit; separate env (billing and management secrets only there), domain, firewall rules, logs and deploy cadence. Customer build has the admin surface compiled out by a flag |
 | Separate admin app/repo                            | Duplicated domain code drifts; more to maintain                                                                                                                                                            |
-| Appsmith / Retool                                  | Fast screens, but a second auth system and broad DB credentials in a third party; violates "FormCraft owns authority" unless it only calls our API, at which point it saves little                         |
+| Appsmith / Retool                                  | Fast screens, but a second auth system and broad DB credentials in a third party; violates "Haikuform owns authority" unless it only calls our API, at which point it saves little                         |
 
 Mechanics: a build-time flag `ADMIN_SURFACE`. In the customer project,
 `src/app/(admin)` routes call `notFound()` before anything else and the
@@ -247,7 +247,7 @@ private.platform_audit_log(
 - Reading personal details (a customer's 360 view, an export) is logged
   as `customer.viewed`/`privacy.exported`, not only changes.
 - Customer-visible actions (plan change, suspension) are also written to
-  that workspace's own `audit_logs` as "FormCraft support", so customers
+  that workspace's own `audit_logs` as "Haikuform support", so customers
   see what staff did to their account.
 
 ### 3.6 Two-person approvals (ADM-112)
@@ -300,7 +300,7 @@ private.change_requests(id, action, target_type, target_id, payload jsonb,
 
 ### 3.8 Billing and entitlements (ADM-029/030/031/032/036/040)
 
-Keep FormCraft authoritative; treat the provider as an input.
+Keep Haikuform authoritative; treat the provider as an input.
 
 ```
 private.billing_customers(workspace_id, provider, provider_customer_id unique)
@@ -319,7 +319,7 @@ private.price_plans(provider, price_id, plan_id)   -- the only price→plan mapp
 - **Reconciliation**: nightly, list active/past-due subscriptions at the
   provider and compare; fix drift through the same function; alert if
   anything was off.
-- **Failed renewal (ADM-040)**: provider retries and emails; FormCraft
+- **Failed renewal (ADM-040)**: provider retries and emails; Haikuform
   marks `past_due` with a `grace_until` (proposal: 7 days), shows a
   banner, then applies Free entitlements (status `restricted` for
   over-limit features). Data is kept; paying restores everything.
@@ -488,7 +488,7 @@ the roadmap's own estimate review; billing depends on the provider.
 | Phase                   | Builds                                                                                                                                                                                      | Gate (automated tests unless noted)                                                                                                                                                                      | Days  |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
 | 0 Foundation            | Fix the 5 findings; admin project + flag; `staff_members`, `check_staff`, roles; audit log with chain and anchor; change requests; staff login with TOTP, session rules, step-up; CI checks | Non-staff and AAL1 get nothing; signed-out session refused at once; denied action logged; high-risk without approval fails in the DB; self-approval impossible; chain verification catches an edited row | 8–10  |
-| 1 Customers and revenue | Directory, 360, status enforcement; provider adapter, webhooks, reconciliation, grace; plans/overrides UI                                                                                   | Suspended workspace: forms closed, API refused, data intact; test-mode renewal and failure update FormCraft; duplicate/out-of-order events harmless; drift fixed by reconcile                            | 10–14 |
+| 1 Customers and revenue | Directory, 360, status enforcement; provider adapter, webhooks, reconciliation, grace; plans/overrides UI                                                                                   | Suspended workspace: forms closed, API refused, data intact; test-mode renewal and failure update Haikuform; duplicate/out-of-order events harmless; drift fixed by reconcile                            | 10–14 |
 | 2 Monitoring            | Usage/adoption/inventory/volume reports; ops screen with scheduler and delivery health; backups status; first restore drill                                                                 | Report counts equal direct SQL; a broken cron secret raises an alert; restore recorded (manual drill)                                                                                                    | 5–7   |
 | 3 AI                    | Gateway, usage/cost table, settings, quotas, ceiling                                                                                                                                        | Every AI call goes through the gateway (CI); cost per workspace correct; quota can't be beaten with parallel calls; model change audited and approval-gated                                              | 4–6   |
 | 4 Privacy and comms     | Request queue, cross-workspace export/erase, retention runs, broadcasts                                                                                                                     | A request completes with evidence; erasure needs approval; retention failure visible; broadcast approved, rate-limited, logged                                                                           | 5–7   |

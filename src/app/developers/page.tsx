@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Brand } from "@/components/app-shell/brand";
+import { SiteHeader } from "@/components/marketing/site-header";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { ApiLimitsTable } from "@/components/marketing/api-limits-table";
 
 export const metadata: Metadata = {
   title: "Developers",
   description:
-    "The FormCraft REST API: on every plan, with published rate limits. Works with Zapier, Make and n8n.",
+    "The Haikuform REST API: on every plan, with published rate limits. Works with Zapier, Make and n8n.",
 };
 
 const ENDPOINTS: [string, string, string][] = [
@@ -35,16 +35,14 @@ const ENDPOINTS: [string, string, string][] = [
 export default function DevelopersPage() {
   return (
     <div className="bg-background flex-1">
-      <header className="mx-auto box-content flex max-w-[1200px] items-center gap-4 px-[clamp(16px,4vw,40px)] py-[18px]">
-        <Brand />
-      </header>
+      <SiteHeader />
       <main className="mx-auto box-content flex max-w-[900px] flex-col gap-10 px-[clamp(16px,4vw,40px)] pt-6 pb-16">
         <div className="flex flex-col gap-3">
-          <h1 className="font-heading text-[clamp(36px,5vw,52px)] leading-none font-bold tracking-[-0.035em]">
+          <h1 className="font-heading text-[clamp(36px,5vw,52px)] leading-none font-bold tracking-[-0.015em]">
             Developers
           </h1>
           <p className="text-muted-foreground text-[17px]">
-            The FormCraft REST API is on every plan, Free included, so Zapier, Make and
+            The Haikuform REST API is on every plan, Free included, so Zapier, Make and
             n8n work everywhere. Create a key in Settings → API; it&apos;s shown once and
             stored hashed.
           </p>
@@ -54,7 +52,7 @@ export default function DevelopersPage() {
           <h2 id="auth" className="font-heading text-2xl font-bold">
             Authentication
           </h2>
-          <pre className="border-ink bg-card overflow-x-auto rounded-xl border-[1.5px] p-4 text-sm">
+          <pre className="border-ink bg-card overflow-x-auto rounded-xl border p-4 text-sm">
             {
               'curl https://form-craft-ivory.vercel.app/api/v1/forms \\\n  -H "Authorization: Bearer fc_live_…"'
             }
@@ -69,7 +67,7 @@ export default function DevelopersPage() {
           <h2 id="endpoints" className="font-heading text-2xl font-bold">
             Endpoints
           </h2>
-          <ul className="border-ink divide-border divide-y rounded-xl border-[1.5px] text-sm">
+          <ul className="border-ink divide-border divide-y rounded-xl border text-sm">
             {ENDPOINTS.map(([method, path, what]) => (
               <li
                 key={`${method} ${path}`}
@@ -104,7 +102,7 @@ export default function DevelopersPage() {
             <code>Allow</code>) carry the headers too, and 429 beyond that. Over a limit
             you get HTTP 429 with a <code>Retry-After</code> header and{" "}
             <code>{'{"error":"rate_limited","scope":"minute|day","retry_after":N}'}</code>
-            . Webhooks and integrations FormCraft sends, and form submissions, don&apos;t
+            . Webhooks and integrations Haikuform sends, and form submissions, don&apos;t
             count. Plan features still apply: a setting your plan doesn&apos;t include
             returns <code>403 plan_required</code>, naming the plan needed.
           </p>

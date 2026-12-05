@@ -52,7 +52,7 @@ function ConditionField({
           setDraft(value);
           setOpen(true);
         }}
-        className="fc-focus border-input bg-field hover:border-ink w-full rounded-sm border-[1.5px] px-2.5 py-2 text-left text-[13px] leading-snug"
+        className="fc-focus border-input bg-field hover:border-ink w-full rounded-sm border px-2.5 py-2 text-left text-[13px] leading-snug"
       >
         {value ? (
           describeCondition(value, schema)
@@ -180,7 +180,7 @@ export function QuestionLogicPanel({
         </span>
         {showable ? (
           <>
-            <div className="border-input bg-background flex gap-0.5 self-start rounded-[7px] border-[1.5px] p-[2px]">
+            <div className="border-input bg-background flex gap-0.5 self-start rounded-[7px] border p-[2px]">
               {(["always", "when"] as const).map((mode) => {
                 const active =
                   mode === "always" ? !question.visibleIf : !!question.visibleIf;
@@ -274,7 +274,7 @@ function ChecksEditor({
       {checks.map((check, i) => (
         <div
           key={check.id}
-          className="border-border bg-background flex flex-col gap-1.5 rounded-sm border-[1.5px] p-2.5"
+          className="border-border bg-background flex flex-col gap-1.5 rounded-sm border p-2.5"
         >
           <div className="flex items-center gap-1.5">
             <span className="text-muted-foreground flex-1 text-xs font-semibold">
@@ -336,7 +336,7 @@ function ChecksEditor({
             },
           ])
         }
-        className="fc-focus border-ink hover:bg-hover-wash flex h-8 items-center gap-1.5 self-start rounded-sm border-[1.5px] border-dashed px-2.5 text-[13px] font-semibold"
+        className="fc-focus border-ink hover:bg-hover-wash flex h-8 items-center gap-1.5 self-start rounded-sm border border-dashed px-2.5 text-[13px] font-semibold"
       >
         <Plus className="size-[13px]" /> Add check
       </button>
@@ -399,7 +399,7 @@ function ScoringEditor({
               ],
             })
           }
-          className="fc-focus border-ink hover:bg-hover-wash flex h-8 items-center gap-1.5 self-start rounded-sm border-[1.5px] border-dashed px-2.5 text-[13px] font-semibold"
+          className="fc-focus border-ink hover:bg-hover-wash flex h-8 items-center gap-1.5 self-start rounded-sm border border-dashed px-2.5 text-[13px] font-semibold"
         >
           <Plus className="size-[13px]" /> Create a score
         </button>
@@ -448,7 +448,7 @@ function ScoringEditor({
                       )
                     }
                     className={cn(
-                      "fc-focus grid size-6 place-items-center rounded-[5px] border-[1.5px]",
+                      "fc-focus grid size-6 place-items-center rounded-[5px] border",
                       option.correct
                         ? "border-ink bg-[var(--chip-live-bg)]"
                         : "border-input",

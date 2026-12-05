@@ -140,7 +140,7 @@ function Section({
         <div className="flex items-center gap-2.5">
           <span
             className={cn(
-              "border-ink grid size-[34px] shrink-0 place-items-center rounded-[8px] border-[1.5px] [&_svg]:size-[17px]",
+              "border-ink grid size-[34px] shrink-0 place-items-center rounded-[8px] border [&_svg]:size-[17px]",
               tint === "choice" && "bg-[var(--qt-choice-bg)] text-[var(--qt-choice-fg)]",
               tint === "live" && "bg-[var(--chip-live-bg)] text-[var(--chip-live-fg)]",
               tint === "text" && "bg-[var(--qt-text-bg)] text-[var(--qt-text-fg)]",
@@ -467,7 +467,7 @@ export default async function IntegrationsPage({
                 {sheetsConnected && (
                   <div
                     role="status"
-                    className="flex gap-2.5 rounded-sm border-[1.5px] border-[var(--alert-success-border)] bg-[var(--alert-success-bg)] px-3 py-[11px] text-[13.5px] text-[var(--alert-success-fg)]"
+                    className="flex gap-2.5 rounded-sm border border-[var(--alert-success-border)] bg-[var(--alert-success-bg)] px-3 py-[11px] text-[13.5px] text-[var(--alert-success-fg)]"
                   >
                     <CircleCheck className="mt-px size-[17px] shrink-0" />
                     <span>
@@ -480,7 +480,7 @@ export default async function IntegrationsPage({
                   <div
                     role="alert"
                     className={cn(
-                      "flex gap-2.5 rounded-sm border-[1.5px] px-3 py-[11px] text-[13.5px] leading-[1.45]",
+                      "flex gap-2.5 rounded-sm border px-3 py-[11px] text-[13.5px] leading-[1.45]",
                       sheetsBanner.tone === "warning"
                         ? "border-warning bg-[var(--chip-draft-bg)] text-[var(--chip-draft-fg)]"
                         : "border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] text-[var(--alert-error-fg)]",
@@ -613,7 +613,7 @@ export default async function IntegrationsPage({
                 {appConnected && appStates.some((a) => a.provider === appConnected) && (
                   <div
                     role="status"
-                    className="flex gap-2.5 rounded-sm border-[1.5px] border-[var(--alert-success-border)] bg-[var(--alert-success-bg)] px-3 py-[11px] text-[13.5px] text-[var(--alert-success-fg)]"
+                    className="flex gap-2.5 rounded-sm border border-[var(--alert-success-border)] bg-[var(--alert-success-bg)] px-3 py-[11px] text-[13.5px] text-[var(--alert-success-fg)]"
                   >
                     <CircleCheck className="mt-px size-[17px] shrink-0" />
                     <span>
@@ -624,7 +624,7 @@ export default async function IntegrationsPage({
                 {connectError && (
                   <div
                     role="alert"
-                    className="flex gap-2.5 rounded-sm border-[1.5px] border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] px-3 py-[11px] text-[13.5px] text-[var(--alert-error-fg)]"
+                    className="flex gap-2.5 rounded-sm border border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] px-3 py-[11px] text-[13.5px] text-[var(--alert-error-fg)]"
                   >
                     <CircleAlert className="mt-px size-[17px] shrink-0" />
                     <span>

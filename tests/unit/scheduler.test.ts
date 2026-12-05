@@ -31,7 +31,7 @@ describe("booking pages on endings (P2.16)", () => {
         { responseId: "r2" },
       )!,
     );
-    expect(cal.searchParams.get("metadata[formcraftResponseId]")).toBe("r2");
+    expect(cal.searchParams.get("metadata[haikuformResponseId]")).toBe("r2");
     expect(
       schedulerEmbedUrl({ provider: "cal", url: "https://evil.example/x" }, {}),
     ).toBeNull();

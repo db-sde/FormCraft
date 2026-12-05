@@ -120,7 +120,7 @@ export function DateRangeSettingsPanel({
       </PanelField>
       <div className="col-span-full grid gap-1.5">
         <span
-          className="text-ink text-[13px] font-semibold"
+          className="text-sumi text-[13px] font-semibold"
           id={`${question.id}-weekdays`}
         >
           Neither date on
@@ -146,8 +146,8 @@ export function DateRangeSettingsPanel({
                   set({ disabledWeekdays: next.length ? next : undefined });
                 }}
                 className={cn(
-                  "border-ink h-8 rounded-md border-[1.5px] px-2.5 text-xs font-semibold",
-                  on ? "bg-ink text-white" : "bg-white",
+                  "border-ink h-8 rounded-md border px-2.5 text-xs font-semibold",
+                  on ? "bg-sumi text-white" : "bg-white",
                 )}
               >
                 {name}
@@ -242,7 +242,7 @@ export function ConsentSettingsPanel({
         />
       </PanelField>
       <div className="col-span-full flex items-center justify-between gap-3">
-        <span className="text-ink text-[13px] font-semibold">Optional opt-in</span>
+        <span className="text-sumi text-[13px] font-semibold">Optional opt-in</span>
         <Switch
           aria-label="Optional opt-in"
           checked={s.optInLabel !== undefined}

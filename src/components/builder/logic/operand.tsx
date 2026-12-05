@@ -229,7 +229,7 @@ export function ValueInput({
         isField ? set(kind === "number" ? 0 : "") : onChange(otherOperand(schema, left))
       }
       className={cn(
-        "fc-focus flex h-[34px] shrink-0 items-center gap-1.5 rounded-sm border-[1.5px] px-2 text-[12px] font-semibold",
+        "fc-focus flex h-[34px] shrink-0 items-center gap-1.5 rounded-sm border px-2 text-[12px] font-semibold",
         isField ? "border-ink bg-accent" : "border-input hover:bg-hover-wash",
       )}
     >
@@ -284,7 +284,7 @@ export function ValueInput({
                   set(on ? chosen.filter((c) => c !== o.id) : [...chosen, o.id])
                 }
                 className={cn(
-                  "fc-focus h-[30px] max-w-40 truncate rounded-full border-[1.5px] px-2.5 text-[12.5px] font-semibold",
+                  "fc-focus h-[30px] max-w-40 truncate rounded-full border px-2.5 text-[12.5px] font-semibold",
                   on ? "border-ink bg-accent" : "border-input bg-card",
                 )}
               >

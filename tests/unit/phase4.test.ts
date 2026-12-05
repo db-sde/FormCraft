@@ -253,7 +253,8 @@ describe("AI form editing (F-23)", () => {
         "Removed “Anything else?”",
         "Reworded “Your role” → “What's your role?”",
         expect.stringMatching(/^Added “Work email” \(email\)/),
-        "Theme primary color: #0f172a → #14532d",
+        // The fixture was on the first default look, read as Haikuform's.
+        "Theme primary color: #C93A23 → #14532d",
       ]),
     );
     expect(before.questions).toHaveLength(4); // the original is untouched

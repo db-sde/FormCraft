@@ -64,7 +64,7 @@ type Drill = {
   recorded_by: string | null;
 };
 
-const box = "border-border rounded-lg border-[1.5px] p-4";
+const box = "border-border rounded-lg border p-4";
 
 /** Webhook operations, system health and backups (ADM-059/071/077). The
  * hosting, database and email consoles stay the place for the rest. */

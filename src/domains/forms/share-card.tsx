@@ -5,7 +5,7 @@ import type { ThemeV1 } from "./schema/v1";
 
 /**
  * The automatic share card (developer spec item 1): the form's title on
- * its theme's colours, 1200 × 630. Free forms carry the FormCraft badge.
+ * its theme's colours, 1200 × 630. Free forms carry the Haikuform badge.
  * Made once at publish time and stored, never per request.
  */
 export async function renderShareCard(input: {
@@ -16,10 +16,10 @@ export async function renderShareCard(input: {
   const hex = /^#[0-9a-fA-F]{6}$/;
   const bg = hex.test(input.theme.backgroundColor)
     ? input.theme.backgroundColor
-    : "#fffaf1";
+    : "#ffffff";
   const primary = hex.test(input.theme.primaryColor)
     ? input.theme.primaryColor
-    : "#f2b233";
+    : "#c93a23";
   const text = stageTextColor({ ...input.theme, backgroundColor: bg } as ThemeV1);
   const title = input.title.trim().slice(0, 120) || "Untitled form";
   const response = new ImageResponse(
@@ -73,7 +73,7 @@ export async function renderShareCard(input: {
         </div>
         {input.badge && (
           <div style={{ display: "flex", fontSize: 26, opacity: 0.75 }}>
-            Made with FormCraft
+            Made with Haikuform
           </div>
         )}
       </div>

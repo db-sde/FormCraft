@@ -1,4 +1,4 @@
-import { FORMCRAFT_CLASSIC } from "@/domains/themes/presets";
+import { HAIKUFORM_DEFAULT } from "@/domains/themes/presets";
 import { z } from "zod";
 import { nanoid } from "nanoid";
 import { variableName, type VariableV1 } from "@/domains/forms/schema/logic-model";
@@ -88,7 +88,7 @@ export type FormBuildResult =
   { ok: true; schema: FormSchemaV1; warnings: string[] } | { ok: false; message: string };
 
 /** Same as a blank form's (domains/forms/queries.ts starterFormSchema). */
-const starterTheme = { ...FORMCRAFT_CLASSIC, preset: "formcraft" };
+const starterTheme = { ...HAIKUFORM_DEFAULT, preset: "haikuform" };
 
 const MAX_QUESTIONS = 40;
 const MAX_ENDINGS = 10;

@@ -91,9 +91,9 @@ export function OnboardingDialog({ firstName }: { firstName: string }) {
       <DialogContent showCloseButton={false} className="gap-[22px] p-8 sm:max-w-[720px]">
         <div className="flex flex-col gap-2">
           <span className="dark:text-primary text-[11.5px] font-bold tracking-[0.1em] text-[var(--chip-draft-fg)] uppercase">
-            Welcome to FormCraft{firstName ? `, ${firstName}` : ""}
+            Welcome to Haikuform{firstName ? `, ${firstName}` : ""}
           </span>
-          <DialogTitle className="text-[34px] leading-[1.05] tracking-[-0.03em]">
+          <DialogTitle className="text-[34px] leading-[1.05] tracking-[-0.015em]">
             How do you want to start?
           </DialogTitle>
           <DialogDescription className="text-[15px]">
@@ -110,10 +110,10 @@ export function OnboardingDialog({ firstName }: { firstName: string }) {
                 disabled={pending}
                 data-loading={busy || undefined}
                 onClick={() => go(c.id)}
-                className="fc-focus border-ink bg-card hover:bg-accent hover:shadow-lift flex flex-col items-start gap-2.5 rounded-lg border-[1.5px] p-4 text-left transition-[transform,box-shadow] hover:-translate-x-0.5 hover:-translate-y-0.5 disabled:opacity-60 data-[loading=true]:opacity-100"
+                className="fc-focus border-ink bg-card hover:bg-accent hover:shadow-lift flex flex-col items-start gap-2.5 rounded-lg border p-4 text-left transition-[transform,box-shadow] hover:-translate-x-0.5 hover:-translate-y-0.5 disabled:opacity-60 data-[loading=true]:opacity-100"
               >
                 <span
-                  className="border-ink grid size-10 place-items-center rounded-lg border-[1.5px] text-[#2b2118]"
+                  className="border-ink grid size-10 place-items-center rounded-lg border text-[#17181c]"
                   style={{ background: c.tint }}
                 >
                   {busy ? <ButtonSpinner /> : <c.icon className="size-5 stroke-[1.75]" />}

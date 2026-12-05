@@ -1,6 +1,6 @@
 /**
  * The font library (developer spec item 3: 1,700+ fonts on every plan):
- * open-licensed Google Fonts families. They're served from FormCraft's own
+ * open-licensed Google Fonts families. They're served from Haikuform's own
  * domain (/fonts/…), so respondents' browsers never contact Google.
  */
 import { FONT_LIBRARY } from "./font-data";

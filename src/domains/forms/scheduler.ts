@@ -53,10 +53,10 @@ export function schedulerEmbedUrl(
   if (prefill.email) url.searchParams.set("email", prefill.email.slice(0, 254));
   if (prefill.responseId) {
     if (scheduler.provider === "calendly") {
-      url.searchParams.set("utm_source", "formcraft");
+      url.searchParams.set("utm_source", "haikuform");
       url.searchParams.set("utm_content", prefill.responseId);
     } else {
-      url.searchParams.set("metadata[formcraftResponseId]", prefill.responseId);
+      url.searchParams.set("metadata[haikuformResponseId]", prefill.responseId);
     }
   }
   if (scheduler.provider === "calendly") url.searchParams.set("embed_type", "Inline");

@@ -51,7 +51,7 @@ penetration test is still recommended before the portal holds real staff
 | Owner emergency path is visible                 | Every emergency approval needs a reason, is marked, and alerts owners                                                                                                                        | `operations-monitoring.test.ts`                              | Done   |
 | Every high-risk change carried out tells owners | One alert per change applied (migration 76)                                                                                                                                                  | `hardening-phase5.test.ts`                                   | Done   |
 | Regular access review                           | Monthly: the owner confirms each active staff member; a reminder when one is due                                                                                                             | `hardening-phase5.test.ts`, `admin.spec.ts`                  | Done   |
-| Customers see staff actions                     | Status, plan and erasure changes appear in the workspace's own audit log as "FormCraft support"                                                                                              | `customer-operations.test.ts`, `privacy-and-notices.test.ts` | Done   |
+| Customers see staff actions                     | Status, plan and erasure changes appear in the workspace's own audit log as "Haikuform support"                                                                                              | `customer-operations.test.ts`, `privacy-and-notices.test.ts` | Done   |
 
 ## V5 Validation and injection
 

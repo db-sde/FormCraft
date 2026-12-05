@@ -5,11 +5,11 @@
  * stylesheet or fonts and styles itself inline (Part 7: "Critical
  * error", always dark). */
 export default function GlobalError({ reset }: { error: Error; reset: () => void }) {
-  const ink = "#f3ebdf";
+  const ink = "#edebe7";
   return (
     <html lang="en">
       <head>
-        <title>FormCraft didn’t load</title>
+        <title>Haikuform didn’t load</title>
       </head>
       <body
         style={{
@@ -17,7 +17,7 @@ export default function GlobalError({ reset }: { error: Error; reset: () => void
           minHeight: "100dvh",
           display: "flex",
           flexDirection: "column",
-          background: "#1c1713",
+          background: "#121316",
           color: ink,
           fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif",
         }}
@@ -29,13 +29,13 @@ export default function GlobalError({ reset }: { error: Error; reset: () => void
             style={{
               width: 20,
               height: 20,
-              background: "#f2b233",
+              background: "#c93a23",
               borderRadius: 5,
               transform: "rotate(-8deg)",
               boxShadow: `2px 2px 0 ${ink}`,
             }}
           />
-          <b style={{ fontSize: 18 }}>FormCraft</b>
+          <b style={{ fontSize: 18 }}>Haikuform</b>
         </div>
         <main
           style={{
@@ -55,7 +55,7 @@ export default function GlobalError({ reset }: { error: Error; reset: () => void
                 inset: "10px 20px 30px 0",
                 border: `1.5px solid ${ink}`,
                 borderRadius: 14,
-                background: "#26201a",
+                background: "#1b1d22",
                 transform: "rotate(-8deg)",
               }}
             />
@@ -65,14 +65,14 @@ export default function GlobalError({ reset }: { error: Error; reset: () => void
                 inset: "30px 0 10px 30px",
                 border: `1.5px solid ${ink}`,
                 borderRadius: 14,
-                background: "#f2b233",
+                background: "#c93a23",
                 transform: "rotate(6deg)",
                 boxShadow: `4px 4px 0 ${ink}`,
                 display: "grid",
                 placeItems: "center",
                 fontSize: 48,
                 fontWeight: 700,
-                color: "#2b2118",
+                color: "#17181c",
               }}
             >
               ↻
@@ -89,9 +89,9 @@ export default function GlobalError({ reset }: { error: Error; reset: () => void
                 letterSpacing: "-0.035em",
               }}
             >
-              FormCraft didn’t load
+              Haikuform didn’t load
             </h1>
-            <p style={{ margin: 0, fontSize: 16, lineHeight: 1.55, color: "#b0a18e" }}>
+            <p style={{ margin: 0, fontSize: 16, lineHeight: 1.55, color: "#a3a7af" }}>
               Something broke before the app could start. Reloading usually fixes it. Your
               forms and responses are safe.
             </p>
@@ -107,8 +107,8 @@ export default function GlobalError({ reset }: { error: Error; reset: () => void
                   padding: "0 18px",
                   border: `1.5px solid ${ink}`,
                   borderRadius: 6,
-                  background: "#f2b233",
-                  color: "#2b2118",
+                  background: "#c93a23",
+                  color: "#17181c",
                   fontWeight: 700,
                   fontSize: 14.5,
                   boxShadow: `3px 3px 0 ${ink}`,

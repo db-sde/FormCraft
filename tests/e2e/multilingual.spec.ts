@@ -7,7 +7,7 @@ import {
   deleteUser,
 } from "./helpers";
 
-/** Multilingual forms (P2.21): ?lang= picks a language, FormCraft's own
+/** Multilingual forms (P2.21): ?lang= picks a language, Haikuform's own
  * words follow it, the respondent can switch, answers keep their ids and
  * the response records the language. */
 const schema: FormSchemaV1 = {

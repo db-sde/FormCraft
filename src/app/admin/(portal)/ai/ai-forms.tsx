@@ -10,7 +10,7 @@ import { pauseAiAction, requestAiChangeAction } from "../../actions";
 import { FEATURE_LABEL } from "./labels";
 
 const field = "flex flex-col gap-1";
-const select = "border-input bg-field h-9 rounded-sm border-[1.5px] px-2 text-sm";
+const select = "border-input bg-field h-9 rounded-sm border px-2 text-sm";
 
 /** Asks for a settings change; someone else approves it on Approvals. */
 export function AiChangeForm({ models }: { models: string[] }) {
@@ -25,7 +25,7 @@ export function AiChangeForm({ models }: { models: string[] }) {
   const platform = feature === "*";
   return (
     <form
-      className="border-border grid gap-3 rounded-lg border-[1.5px] p-4 sm:grid-cols-2"
+      className="border-border grid gap-3 rounded-lg border p-4 sm:grid-cols-2"
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {
@@ -157,7 +157,7 @@ export function PauseAiForm() {
   const [reason, setReason] = useState("");
   return (
     <form
-      className="border-border flex flex-col gap-3 rounded-lg border-[1.5px] p-4"
+      className="border-border flex flex-col gap-3 rounded-lg border p-4"
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {

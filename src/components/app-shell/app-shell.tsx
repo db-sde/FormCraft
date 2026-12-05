@@ -81,7 +81,7 @@ function ThemeSegment() {
     <span
       role="radiogroup"
       aria-label="Theme"
-      className="border-border flex gap-px rounded-sm border-[1.5px] p-0.5 text-[11.5px] font-semibold"
+      className="border-border flex gap-px rounded-sm border p-0.5 text-[11.5px] font-semibold"
     >
       {options.map(([value, label]) => (
         <button
@@ -119,7 +119,7 @@ function GettingStarted({ steps }: { steps: OnboardingStep[] }) {
   const next = steps.findIndex((s) => !s.done);
 
   return (
-    <div className="border-ink bg-background relative flex flex-col gap-2.5 rounded-lg border-[1.5px] border-dashed p-3.5">
+    <div className="border-ink bg-background relative flex flex-col gap-2.5 rounded-lg border border-dashed p-3.5">
       <div className="dark:text-primary text-[11px] leading-none font-bold tracking-[0.1em] text-[var(--chip-draft-fg)] uppercase">
         Getting started · {done} of {steps.length}
       </div>
@@ -132,7 +132,7 @@ function GettingStarted({ steps }: { steps: OnboardingStep[] }) {
             <Link
               href={step.href}
               className={cn(
-                "fc-focus flex items-center gap-2 rounded-sm border-[1.5px] px-2 py-1.5",
+                "fc-focus flex items-center gap-2 rounded-sm border px-2 py-1.5",
                 i === next
                   ? "border-ink bg-primary text-primary-foreground"
                   : "hover:bg-hover-wash border-transparent",
@@ -141,7 +141,7 @@ function GettingStarted({ steps }: { steps: OnboardingStep[] }) {
               <span
                 aria-hidden
                 className={cn(
-                  "border-ink grid size-[18px] shrink-0 place-items-center rounded-full border-[1.5px] text-[9px] font-bold",
+                  "border-ink grid size-[18px] shrink-0 place-items-center rounded-full border text-[9px] font-bold",
                   step.done ? "bg-secondary text-secondary-foreground" : "bg-card",
                 )}
               >
@@ -192,9 +192,9 @@ function WorkspaceSwitcher({
         <button
           type="button"
           aria-label="Workspace menu"
-          className="fc-focus border-border bg-background aria-expanded:border-ink flex w-full items-center gap-2.5 rounded-sm border-[1.5px] px-2.5 py-2 text-left"
+          className="fc-focus border-border bg-background aria-expanded:border-ink flex w-full items-center gap-2.5 rounded-sm border px-2.5 py-2 text-left"
         >
-          <span className="border-ink bg-primary font-heading text-primary-foreground grid size-[30px] shrink-0 place-items-center rounded-[8px] border-[1.5px] text-[13px] leading-none font-bold">
+          <span className="border-ink bg-primary font-heading text-primary-foreground grid size-[30px] shrink-0 place-items-center rounded-[8px] border text-[13px] leading-none font-bold">
             {(name.trim()[0] ?? "W").toUpperCase()}
           </span>
           <span className="flex min-w-0 flex-1 flex-col leading-tight">
@@ -221,7 +221,7 @@ function WorkspaceSwitcher({
                 if (!current) startSwitching(() => switchWorkspaceAction(w.id));
               }}
             >
-              <span className="border-ink bg-primary font-heading text-primary-foreground grid size-6 place-items-center rounded-[6px] border-[1.5px] text-[11px] font-bold">
+              <span className="border-ink bg-primary font-heading text-primary-foreground grid size-6 place-items-center rounded-[6px] border text-[11px] font-bold">
                 {(w.name.trim()[0] ?? "W").toUpperCase()}
               </span>
               <span className="flex min-w-0 flex-1 flex-col leading-tight">
@@ -261,7 +261,7 @@ function AccountMenu({ userName, userEmail }: { userName: string; userEmail: str
           aria-label="Account menu"
           className="fc-focus hover:bg-hover-wash aria-expanded:bg-hover-wash flex w-full items-center gap-2.5 rounded-sm p-1.5 text-left"
         >
-          <span className="border-ink bg-primary text-primary-foreground grid size-[34px] shrink-0 place-items-center rounded-full border-[1.5px] text-xs leading-none font-bold">
+          <span className="border-ink bg-primary text-primary-foreground grid size-[34px] shrink-0 place-items-center rounded-full border text-xs leading-none font-bold">
             {initials(userName || userEmail)}
           </span>
           <span className="flex min-w-0 flex-1 flex-col leading-tight">
@@ -452,7 +452,7 @@ export function AppShell({
       <Suspense fallback={null}>
         <BlockedCreateNotice />
       </Suspense>
-      <aside className="border-sidebar-border bg-sidebar sticky top-0 hidden h-dvh w-64 shrink-0 overflow-y-auto border-r-[1.5px] md:block">
+      <aside className="border-sidebar-border bg-sidebar sticky top-0 hidden h-dvh w-64 shrink-0 overflow-y-auto border-r md:block">
         <Sidebar
           nav={nav}
           workspaceName={workspaceName}
@@ -473,7 +473,7 @@ export function AppShell({
         <Dialog.Portal>
           <Dialog.Overlay className="bg-scrim data-open:animate-in data-open:fade-in-0 fixed inset-0 z-50 md:hidden" />
           <Dialog.Content
-            className="border-ink bg-card data-open:animate-in data-open:slide-in-from-bottom-6 fixed inset-x-0 bottom-0 z-50 flex flex-col gap-1.5 rounded-t-[20px] border-t-[1.5px] px-4 pt-3 pb-7 outline-none md:hidden"
+            className="border-ink bg-card data-open:animate-in data-open:slide-in-from-bottom-6 fixed inset-x-0 bottom-0 z-50 flex flex-col gap-1.5 rounded-t-[20px] border-t px-4 pt-3 pb-7 outline-none md:hidden"
             aria-describedby={undefined}
             onCloseAutoFocus={(event) => {
               // There's no Dialog.Trigger (the button lives in the top
@@ -487,8 +487,8 @@ export function AppShell({
               aria-hidden
               className="bg-input mb-2.5 h-1 w-10 self-center rounded-full"
             />
-            <div className="border-border bg-background mb-1.5 flex items-center gap-3 rounded-[8px] border-[1.5px] p-2.5">
-              <span className="border-ink bg-primary text-primary-foreground grid size-9 shrink-0 place-items-center rounded-full border-[1.5px] text-xs font-bold">
+            <div className="border-border bg-background mb-1.5 flex items-center gap-3 rounded-[8px] border p-2.5">
+              <span className="border-ink bg-primary text-primary-foreground grid size-9 shrink-0 place-items-center rounded-full border text-xs font-bold">
                 {initials(userName || userEmail)}
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
@@ -530,7 +530,7 @@ export function AppShell({
                 </Link>
               );
             })}
-            <form action={logOutAction} className="border-border border-t-[1.5px]">
+            <form action={logOutAction} className="border-border border-t">
               <button
                 type="submit"
                 className="fc-focus hover:bg-hover-wash flex h-[52px] w-full items-center gap-3.5 rounded-[8px] px-3.5 text-base"
@@ -544,7 +544,7 @@ export function AppShell({
       </Dialog.Root>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="border-ink bg-card sticky top-0 z-30 flex items-center gap-2.5 border-b-[1.5px] px-4 py-2.5 md:hidden">
+        <header className="border-ink bg-card sticky top-0 z-30 flex items-center gap-2.5 border-b px-4 py-2.5 md:hidden">
           <Brand href="/dashboard" size="sm" />
           <div className="flex-1" />
           <Link
@@ -559,7 +559,7 @@ export function AppShell({
             type="button"
             aria-label="Open menu"
             onClick={() => setMobileOpen(true)}
-            className="fc-focus border-ink grid size-11 place-items-center rounded-sm border-[1.5px]"
+            className="fc-focus border-ink grid size-11 place-items-center rounded-sm border"
           >
             <Menu className="size-5" />
           </button>

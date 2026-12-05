@@ -95,7 +95,7 @@ export function ShareImageCropper({
 
   if (!src) {
     return (
-      <label className="border-input hover:bg-muted flex h-[38px] cursor-pointer items-center justify-center rounded-sm border-[1.5px] border-dashed px-3 text-sm font-semibold">
+      <label className="border-input hover:bg-muted flex h-[38px] cursor-pointer items-center justify-center rounded-sm border border-dashed px-3 text-sm font-semibold">
         Choose a share image (JPG, PNG or WebP, up to 5 MB)
         <input
           type="file"
@@ -111,7 +111,7 @@ export function ShareImageCropper({
     <div className="flex flex-col gap-2">
       <div
         ref={frame}
-        className="border-ink relative w-full touch-none overflow-hidden rounded-sm border-[1.5px] bg-black/5 select-none"
+        className="border-ink relative w-full touch-none overflow-hidden rounded-sm border bg-black/5 select-none"
         style={{ aspectRatio: "1200 / 630", cursor: "grab" }}
         onPointerDown={(e) => {
           (e.target as HTMLElement).setPointerCapture(e.pointerId);

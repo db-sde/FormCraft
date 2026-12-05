@@ -235,7 +235,7 @@ export function FileUploadInput({
 
   if (status === "uploading" && chosen) {
     return (
-      <div className="flex max-w-(--st-tile-max) flex-col gap-2.5 rounded-(--st-tile-br) border-[1.5px] border-(--st-line) bg-(--st-field) p-4">
+      <div className="flex max-w-(--st-tile-max) flex-col gap-2.5 rounded-(--st-tile-br) border border-(--st-line) bg-(--st-field) p-4">
         <div className="flex items-center justify-between gap-3 text-[14.5px]">
           <span className="min-w-0 truncate font-semibold">{chosen.name}</span>
           <span className="shrink-0 text-[13px] text-(--st-muted) tabular-nums">
@@ -276,7 +276,7 @@ export function FileUploadInput({
   if (hasStoredFile && status !== "error") {
     return (
       <div className="flex max-w-(--st-tile-max) flex-col gap-2">
-        <div className="flex items-center gap-3 rounded-(--st-tile-br) border-[1.5px] border-(--st-text) bg-(--st-field) px-3.5 py-3">
+        <div className="flex items-center gap-3 rounded-(--st-tile-br) border border-(--st-text) bg-(--st-field) px-3.5 py-3">
           {chosen?.preview ? (
             // eslint-disable-next-line @next/next/no-img-element -- a local object URL for the file just picked
             <img
@@ -341,14 +341,14 @@ export function FileUploadInput({
         className={cn(
           "flex cursor-pointer flex-col items-center gap-2 rounded-(--st-tile-br) border-2 border-dashed px-5 py-8 text-center in-data-[mode=phone]:px-4 in-data-[mode=phone]:py-7",
           error
-            ? "border-[#c8372d]"
+            ? "border-[#b42318]"
             : dragging
               ? "border-(--st-primary) bg-(--st-sel)"
               : "border-(--st-line) bg-(--st-field)",
         )}
       >
         {error ? (
-          <FileX aria-hidden className="size-7 text-[#c8372d]" />
+          <FileX aria-hidden className="size-7 text-[#b42318]" />
         ) : (
           <Upload aria-hidden className="size-7 text-(--st-primary-ink)" />
         )}
@@ -377,12 +377,12 @@ export function FileUploadInput({
       {imagesAllowed && (
         // Phones: the camera, and the photo library, one tap away.
         <div className="hidden gap-2 in-data-[mode=phone]:flex pointer-coarse:flex">
-          <label className="flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-(--st-br) border-[1.5px] border-(--st-line) bg-(--st-field) px-3 text-[14.5px] font-semibold">
+          <label className="flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-(--st-br) border border-(--st-line) bg-(--st-field) px-3 text-[14.5px] font-semibold">
             <Camera aria-hidden className="size-[18px]" />
             Take a photo
             {picker("image/*", "environment")}
           </label>
-          <label className="flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-(--st-br) border-[1.5px] border-(--st-line) bg-(--st-field) px-3 text-[14.5px] font-semibold">
+          <label className="flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-(--st-br) border border-(--st-line) bg-(--st-field) px-3 text-[14.5px] font-semibold">
             <Images aria-hidden className="size-[18px]" />
             Choose from photos
             {picker("image/*")}

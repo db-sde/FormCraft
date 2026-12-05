@@ -91,7 +91,7 @@ describe("popup embed (P2.23)", () => {
     });
     const js = code.replace(/^<script>/, "").replace(/<\/script>$/, "");
     new Function(js)();
-    const host = document.querySelector('[data-formcraft-popup="f1"]')!;
+    const host = document.querySelector('[data-haikuform-popup="f1"]')!;
     const root = host.shadowRoot!;
     const button = root.querySelector("button")!;
     expect(button.textContent).toBe("Apply now");

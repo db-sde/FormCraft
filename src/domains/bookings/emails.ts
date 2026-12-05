@@ -57,9 +57,11 @@ export function bookingIcs(input: {
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//FormCraft//Bookings//EN",
+    "PRODID:-//Haikuform//Bookings//EN",
     `METHOD:${input.cancelled ? "CANCEL" : "PUBLISH"}`,
     "BEGIN:VEVENT",
+    // Pre-rename domain kept on purpose: a cancellation must carry the
+    // same UID as the invite it cancels, or calendars keep the event.
     `UID:${input.bookingId}@formcraft`,
     `SEQUENCE:${input.sequence ?? 0}`,
     `DTSTAMP:${icsDate(new Date().toISOString())}`,

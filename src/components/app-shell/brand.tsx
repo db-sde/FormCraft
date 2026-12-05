@@ -2,40 +2,69 @@ import Link from "next/link";
 import { cn } from "cn";
 
 /**
- * The FormCraft mark: a marigold index card tilted −8° with an ink
- * border and a hard offset shadow (Part 1 §0).
+ * The Haikuform seal: a vermilion square holding three lines in a 5, 7, 5
+ * rhythm (brand/README.md). The brand vermilion #E2452C is used here and
+ * in the favicon only; it never carries small text.
  */
 export function LogoMark({
   size = 22,
   className,
-  inverted = false,
 }: {
   size?: number;
   className?: string;
-  /** On ink backgrounds the shadow turns cream. */
+  /** Kept for older callers; the seal reads on light and dark grounds. */
   inverted?: boolean;
 }) {
-  const shadow = Math.max(2, Math.round(size / 10));
   return (
-    <span
+    <svg
       aria-hidden
-      className={cn(
-        "bg-primary inline-block shrink-0 border-[1.5px]",
-        inverted ? "border-transparent" : "border-ink",
-        className,
-      )}
-      style={{
-        width: size,
-        height: size,
-        borderRadius: Math.round(size * 0.26),
-        transform: "rotate(-8deg)",
-        boxShadow: `${shadow}px ${shadow}px 0 ${inverted ? "#fffaf1" : "var(--shadow-ink)"}`,
-      }}
-    />
+      viewBox="0 0 64 64"
+      width={size}
+      height={size}
+      className={cn("inline-block shrink-0", className)}
+    >
+      <rect x="2" y="2" width="60" height="60" rx="14" fill="#E2452C" />
+      <rect x="14" y="17.5" width="25.71" height="6.5" rx="3.25" fill="#FFFFFF" />
+      <rect x="14" y="28.75" width="36" height="6.5" rx="3.25" fill="#FFFFFF" />
+      <rect x="14" y="40" width="25.71" height="6.5" rx="3.25" fill="#FFFFFF" />
+    </svg>
   );
 }
 
-/** Mark + "FormCraft" wordmark (Space Grotesk 700, −2% tracking). */
+/** The horizontal logo (seal and outlined wordmark), with the white
+ * version in dark mode. Height sets the size; it never goes under the
+ * brand's 100px minimum width. */
+export function Logo({
+  height = 26,
+  className,
+}: {
+  height?: number;
+  className?: string;
+}) {
+  const width = Math.round((height * 579.2) / 110);
+  return (
+    <span className={cn("inline-flex shrink-0", className)}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG, no resizing to do */}
+      <img
+        src="/brand/haikuform-lockup-horizontal.svg"
+        alt="Haikuform"
+        width={width}
+        height={height}
+        className="dark:hidden"
+      />
+      {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG */}
+      <img
+        src="/brand/haikuform-lockup-horizontal-white.svg"
+        alt="Haikuform"
+        width={width}
+        height={height}
+        className="hidden dark:block"
+      />
+    </span>
+  );
+}
+
+/** The logo as a link (home by default). */
 export function Brand({
   href = "/",
   className,
@@ -45,30 +74,24 @@ export function Brand({
   className?: string;
   size?: "sm" | "default" | "lg";
 }) {
-  const mark = size === "lg" ? 26 : size === "sm" ? 20 : 22;
-  const text =
-    size === "lg" ? "text-[24px]" : size === "sm" ? "text-[19px]" : "text-[21px]";
+  const height = size === "lg" ? 30 : size === "sm" ? 22 : 26;
   return (
     <Link
       href={href}
-      className={cn(
-        "fc-focus font-heading flex items-center gap-2.5 rounded-xs leading-none font-bold tracking-[-0.02em]",
-        text,
-        className,
-      )}
+      className={cn("fc-focus flex items-center rounded-xs leading-none", className)}
     >
-      <LogoMark size={mark} />
-      FormCraft
+      <Logo height={height} />
     </Link>
   );
 }
 
-/** Full-page loading state: a spinner inside the logo tile. */
+/** Full-page loading state: a spinner beside the seal. */
 export function PageSpinner({ label = "Loading" }: { label?: string }) {
   return (
     <div role="status" className="grid min-h-[50vh] place-items-center">
-      <span className="border-ink bg-primary shadow-card grid size-12 place-items-center rounded-[12px] border-[1.5px]">
-        <span className="border-primary-foreground size-5 animate-spin rounded-full border-2 border-t-transparent" />
+      <span className="relative grid size-12 place-items-center">
+        <LogoMark size={36} />
+        <span className="border-primary absolute inset-0 animate-spin rounded-full border-2 border-t-transparent opacity-60" />
       </span>
       <span className="sr-only">{label}</span>
     </div>

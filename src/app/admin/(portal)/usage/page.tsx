@@ -5,7 +5,7 @@ import { plural } from "@/lib/admin/plural";
 import { PLAN_ENTITLEMENTS, type PlanId } from "@/domains/billing/catalog";
 
 /** The plan's fair-use response level (pricing doc), or null. Responses
- * are never refused; above it, FormCraft may suggest a bigger plan. */
+ * are never refused; above it, Haikuform may suggest a bigger plan. */
 function fairUse(planId: string): number | null {
   const plan = PLAN_ENTITLEMENTS[planId as PlanId];
   return plan ? plan.responses_per_month : null;
@@ -72,7 +72,7 @@ function Days({
   const max = Math.max(1, ...days.map((d) => d.count));
   const total = days.reduce((n, d) => n + d.count, 0);
   return (
-    <figure className="border-border flex flex-col gap-2 rounded-lg border-[1.5px] p-4">
+    <figure className="border-border flex flex-col gap-2 rounded-lg border p-4">
       <figcaption className="flex justify-between text-sm">
         <b>{label}</b>
         <span className="text-muted-foreground">{total} in 30 days</span>
@@ -86,7 +86,7 @@ function Days({
           <div
             key={d.day}
             title={`${d.day}: ${d.count}`}
-            className="bg-ink min-h-px flex-1 rounded-t-[2px]"
+            className="bg-sumi min-h-px flex-1 rounded-t-[2px]"
             style={{ height: `${(d.count / max) * 100}%` }}
           />
         ))}
@@ -130,10 +130,7 @@ export default async function UsagePage({
             `${overview.active["7d"].workspaces} / ${plural(overview.active["30d"].workspaces, "workspace")}`,
           ],
         ].map(([label, value]) => (
-          <div
-            key={String(label)}
-            className="border-border rounded-lg border-[1.5px] p-3"
-          >
+          <div key={String(label)} className="border-border rounded-lg border p-3">
             <div className="text-muted-foreground text-xs">{label}</div>
             <div className="text-lg font-semibold">{value}</div>
           </div>
@@ -212,7 +209,7 @@ export default async function UsagePage({
             ))}
           </nav>
         </div>
-        <div className="border-border overflow-x-auto rounded-lg border-[1.5px]">
+        <div className="border-border overflow-x-auto rounded-lg border">
           <table className="w-full text-left text-sm">
             <thead className="bg-background text-muted-foreground text-xs uppercase">
               <tr>

@@ -56,7 +56,7 @@ export default async function FormsInventoryPage({
           defaultValue={q}
           maxLength={120}
           placeholder="Title, link or workspace"
-          className="border-input bg-field h-10 w-full max-w-[380px] rounded-sm border-[1.5px] px-3 text-sm"
+          className="border-input bg-field h-10 w-full max-w-[380px] rounded-sm border px-3 text-sm"
         />
         <label htmlFor="form-state" className="sr-only">
           State
@@ -65,7 +65,7 @@ export default async function FormsInventoryPage({
           id="form-state"
           name="state"
           defaultValue={st ?? ""}
-          className="border-input bg-field h-10 rounded-sm border-[1.5px] px-2 text-sm"
+          className="border-input bg-field h-10 rounded-sm border px-2 text-sm"
         >
           <option value="">Any state</option>
           <option value="live">Live</option>
@@ -74,12 +74,12 @@ export default async function FormsInventoryPage({
         </select>
         <button
           type="submit"
-          className="fc-focus border-ink rounded-sm border-[1.5px] px-4 text-sm font-semibold"
+          className="fc-focus border-ink rounded-sm border px-4 text-sm font-semibold"
         >
           Filter
         </button>
       </form>
-      <div className="border-border overflow-x-auto rounded-lg border-[1.5px]">
+      <div className="border-border overflow-x-auto rounded-lg border">
         <table className="w-full text-left text-sm">
           <thead className="bg-background text-muted-foreground text-xs uppercase">
             <tr>

@@ -86,7 +86,7 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
       ) : (
         <div className="flex flex-col gap-[26px]">
           {hasUnpublishedChanges && (
-            <div className="flex flex-col gap-3 rounded-sm border-[1.5px] border-[var(--alert-warning-border)] bg-[var(--alert-warning-bg)] px-4 py-3 text-sm text-[var(--alert-warning-fg)] sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 rounded-sm border border-[var(--alert-warning-border)] bg-[var(--alert-warning-bg)] px-4 py-3 text-sm text-[var(--alert-warning-fg)] sm:flex-row sm:items-center sm:justify-between">
               <p>
                 <b>Unpublished changes.</b> Respondents still see the last published
                 version until you publish them.

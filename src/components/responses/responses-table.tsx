@@ -243,7 +243,7 @@ export function ResponsesTable({
         <div
           role="region"
           aria-label="Bulk actions"
-          className="bg-secondary text-secondary-foreground flex min-h-[46px] flex-wrap items-center gap-x-3 gap-y-2 rounded-lg px-3 py-2 shadow-[3px_3px_0_rgb(0_0_0/0.13)]"
+          className="bg-secondary text-secondary-foreground shadow-card flex min-h-[46px] flex-wrap items-center gap-x-3 gap-y-2 rounded-lg px-3 py-2"
         >
           <input
             type="checkbox"
@@ -301,13 +301,13 @@ export function ResponsesTable({
         </div>
       )}
 
-      <div className="border-ink bg-card relative overflow-x-auto rounded-lg border-[1.5px]">
+      <div className="border-ink bg-card relative overflow-x-auto rounded-lg border">
         <table className="w-max min-w-full table-fixed border-separate border-spacing-0 text-sm">
           <thead>
             <tr className="text-muted-foreground text-left text-[12.5px] font-semibold">
               <th
                 scope="col"
-                className="bg-background border-ink sticky top-0 w-[44px] border-b-[1.5px] pr-1 pl-3.5"
+                className="bg-background border-ink sticky top-0 w-[44px] border-b pr-1 pl-3.5"
               >
                 <input
                   ref={headerBox}
@@ -329,7 +329,7 @@ export function ResponsesTable({
                   style={{ width: c.width }}
                   aria-sort={c.key === sortedColumn ? "descending" : undefined}
                   title={c.label}
-                  className="bg-background border-ink truncate border-b-[1.5px] px-2.5 py-2.5 font-semibold target:bg-[var(--qt-text-bg)]"
+                  className="bg-background border-ink truncate border-b px-2.5 py-2.5 font-semibold target:bg-[var(--qt-text-bg)]"
                 >
                   {c.number != null && (
                     <span className="border-border bg-card text-foreground mr-1.5 inline-flex size-[18px] items-center justify-center rounded-[4px] border align-[1px] text-[10.5px] font-bold">
@@ -343,7 +343,7 @@ export function ResponsesTable({
               ))}
               <th
                 scope="col"
-                className="bg-background border-ink sticky right-0 w-[48px] border-b-[1.5px] px-2"
+                className="bg-background border-ink sticky right-0 w-[48px] border-b px-2"
               >
                 <span className="sr-only">Actions</span>
               </th>

@@ -29,10 +29,10 @@ export function StaffChangeForm({
   const [role, setRole] = useState<(typeof ROLES)[number]>("support");
   const [displayName, setDisplayName] = useState("");
   const [reason, setReason] = useState("");
-  const select = "border-input bg-field h-9 rounded-sm border-[1.5px] px-2 text-sm";
+  const select = "border-input bg-field h-9 rounded-sm border px-2 text-sm";
   return (
     <form
-      className="border-border grid gap-3 rounded-lg border-[1.5px] p-4 sm:grid-cols-2"
+      className="border-border grid gap-3 rounded-lg border p-4 sm:grid-cols-2"
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {

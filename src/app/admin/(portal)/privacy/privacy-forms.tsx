@@ -18,8 +18,8 @@ import {
 } from "../../actions";
 
 const field = "flex flex-col gap-1";
-const select = "border-input bg-field h-9 rounded-sm border-[1.5px] px-2 text-sm";
-const box = "border-border flex flex-col gap-3 rounded-lg border-[1.5px] p-4";
+const select = "border-input bg-field h-9 rounded-sm border px-2 text-sm";
+const box = "border-border flex flex-col gap-3 rounded-lg border p-4";
 
 /** Logs a request as it arrived. */
 export function OpenRequestForm() {
@@ -200,7 +200,7 @@ export function ExportButton({ id, email }: { id: string; email: string }) {
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
           a.href = url;
-          a.download = `formcraft-data-${email.replace(/[^a-z0-9]+/gi, "-")}.json`;
+          a.download = `haikuform-data-${email.replace(/[^a-z0-9]+/gi, "-")}.json`;
           a.click();
           URL.revokeObjectURL(url);
           toast.success("Downloaded. Send it to the person, then close the request.");

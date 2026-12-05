@@ -123,7 +123,7 @@ export function RequestList({
       {requests.map((r) => (
         <li
           key={r.id}
-          className="border-border flex flex-col gap-2 rounded-lg border-[1.5px] p-3.5"
+          className="border-border flex flex-col gap-2 rounded-lg border p-3.5"
         >
           <div className="flex flex-wrap items-baseline gap-2">
             <b>{ACTION_LABEL[r.action] ?? r.action}</b>
@@ -251,7 +251,7 @@ export function RequestList({
               )}
           </div>
           {applyFor === r.id && (
-            <div className="bg-background flex flex-col gap-2 rounded-sm border-[1.5px] p-3">
+            <div className="bg-background flex flex-col gap-2 rounded-sm border p-3">
               <p className="text-sm">
                 This carries out “{ACTION_LABEL[r.action] ?? r.action}” now, as approved.
                 Undoing it takes a new request.

@@ -1,5 +1,5 @@
 /**
- * Font library files are served from FormCraft's own domain (/fonts/file)
+ * Font library files are served from Haikuform's own domain (/fonts/file)
  * so respondents' browsers never contact Google. Google's stylesheets
  * point at fonts.gstatic.com in two forms, both mapped to safe paths:
  *

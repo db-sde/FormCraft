@@ -75,7 +75,7 @@ export function AuditLog({
 }: {
   records: AuditRecord[];
   olderHref: string | null;
-  /** The plan lacks the full log: only FormCraft support's access is
+  /** The plan lacks the full log: only Haikuform support's access is
    * listed, and the panel says so (QA FC15-15). */
   supportOnly?: boolean;
 }) {
@@ -84,7 +84,7 @@ export function AuditLog({
       title={supportOnly ? "Support access" : "Audit log"}
       description={
         supportOnly
-          ? "Anything FormCraft support does in this workspace, on every plan. Entries can't be edited."
+          ? "Anything Haikuform support does in this workspace, on every plan. Entries can't be edited."
           : "Security and admin activity in this workspace. Only owners and admins can see it; entries can't be edited."
       }
       wide
@@ -93,11 +93,11 @@ export function AuditLog({
       {records.length === 0 ? (
         <p className="text-muted-foreground text-sm">
           {supportOnly
-            ? "FormCraft support hasn't accessed this workspace."
+            ? "Haikuform support hasn't accessed this workspace."
             : "Nothing recorded yet."}
         </p>
       ) : (
-        <ol className="border-ink bg-card overflow-hidden rounded-lg border-[1.5px] text-[13.5px]">
+        <ol className="border-ink bg-card overflow-hidden rounded-lg border text-[13.5px]">
           {records.map((r) => (
             <li
               key={r.id}
@@ -116,7 +116,7 @@ export function AuditLog({
                 <b>
                   {r.actorName ||
                     r.actorEmail ||
-                    (r.metadata.apiKeyId ? "API key" : "FormCraft")}
+                    (r.metadata.apiKeyId ? "API key" : "Haikuform")}
                 </b>{" "}
                 {(LABEL[r.action] ?? r.action).toLowerCase()}
                 {r.outcome !== "succeeded" && (

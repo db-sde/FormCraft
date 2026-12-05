@@ -51,7 +51,7 @@ export function StatusChip({
       data-slot="status-chip"
       data-tone={tone}
       className={cn(
-        "inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border-[1.5px] font-bold whitespace-nowrap uppercase",
+        "inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border font-bold whitespace-nowrap uppercase",
         size === "sm"
           ? "px-2 py-0.5 text-[10.5px] leading-[1.3] tracking-[0.06em]"
           : "px-[9px] py-[3px] text-[11px] leading-[1.3] tracking-[0.05em]",

@@ -402,7 +402,7 @@ async function emailDocument(
     subject: `${content.heading}: ${ctx.form.title}`.slice(0, 200),
     html: renderEmailHtml({
       tag: label,
-      tagColor: "#e4ecfb",
+      tagColor: "#e3eaf3",
       title,
       body,
       fine: "This PDF was created from a form response.",

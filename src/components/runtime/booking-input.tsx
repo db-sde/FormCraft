@@ -54,7 +54,7 @@ export function BookingInput({
 
   if (!getResponseId && !(preview && bookingTypeId)) {
     return (
-      <div className="flex max-w-(--st-tile-max) items-center gap-3 rounded-(--st-tile-br) border-[1.5px] border-dashed border-(--st-line) p-4 text-[14.5px] text-(--st-muted)">
+      <div className="flex max-w-(--st-tile-max) items-center gap-3 rounded-(--st-tile-br) border border-dashed border-(--st-line) p-4 text-[14.5px] text-(--st-muted)">
         <CalendarCheck aria-hidden className="size-5 shrink-0" />
         {/* Preview shows them now (QA FC17-P11), so point there. */}
         Your booking type&apos;s free times show here in Preview and on the live form.

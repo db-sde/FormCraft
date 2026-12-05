@@ -363,7 +363,7 @@ export function TypeTile({
   return (
     <span
       aria-hidden
-      className={`grid shrink-0 place-items-center ${bordered ? "border-ink border-[1.5px]" : ""} ${className ?? ""}`}
+      className={`grid shrink-0 place-items-center ${bordered ? "border-ink border" : ""} ${className ?? ""}`}
       style={{
         width: size,
         height: size,

@@ -5,81 +5,85 @@ import { SiteFooter } from "@/components/marketing/site-footer";
 import {
   ArrowRight,
   AtSign,
+  BarChart3,
   Calendar,
+  CalendarClock,
   Check,
   CircleDot,
+  CreditCard,
   Gauge,
+  GitBranch,
+  LayoutList,
   Paperclip,
+  Plug,
   Plus,
+  Share2,
   Sheet,
+  Sparkles,
   Star,
   TextCursorInput,
   ToggleRight,
   Webhook,
 } from "lucide-react";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { Brand } from "@/components/app-shell/brand";
+import { SiteHeader } from "@/components/marketing/site-header";
+import { LogoMark } from "@/components/app-shell/brand";
 
-const CHIPS: [string, typeof Star, number][] = [
-  ["Short text", TextCursorInput, -3],
-  ["Multiple choice", CircleDot, 2],
-  ["Rating", Star, -1],
-  ["Email", AtSign, 3],
-  ["Opinion scale", Gauge, -2],
-  ["Yes / No", ToggleRight, 1],
-  ["File upload", Paperclip, -3],
-  ["Date", Calendar, 2],
-  ["+8 more", Plus, 0],
+const CHIPS: [string, typeof Star][] = [
+  ["Short text", TextCursorInput],
+  ["Multiple choice", CircleDot],
+  ["Rating", Star],
+  ["Email", AtSign],
+  ["Opinion scale", Gauge],
+  ["Yes / No", ToggleRight],
+  ["File upload", Paperclip],
+  ["Date", Calendar],
+  ["+8 more", Plus],
 ];
 
 const primaryCta =
-  "fc-focus inline-flex h-[52px] items-center gap-2 rounded-[8px] border-[1.5px] border-ink bg-primary px-6 text-base font-bold text-[#2b2118] shadow-lift transition-[transform,box-shadow] duration-[80ms] hover:-translate-x-px hover:-translate-y-px hover:shadow-[5px_5px_0_var(--shadow-ink)] active:translate-x-1 active:translate-y-1 active:shadow-none";
+  "fc-focus inline-flex h-[52px] items-center gap-2 rounded-full bg-primary px-7 text-base font-bold text-white transition-colors hover:bg-primary-hover";
 
-/** The two tilted form cards and the "+1 response" toast in the hero. */
+/** A question card, the "+1 response" toast and a progress card. */
 function HeroArt() {
   return (
     <div
       aria-hidden
-      className="relative h-[clamp(380px,44vw,500px)] max-w-[540px] min-w-0 flex-[1_1_380px]"
+      className="relative h-[clamp(380px,44vw,480px)] max-w-[540px] min-w-0 flex-[1_1_380px]"
     >
-      <div
-        className="absolute top-[6%] left-[4%] flex h-[70%] w-[62%] -rotate-7 flex-col gap-3 rounded-xl border-[1.5px] border-[#2b2118] bg-[#e4eff4] p-6 text-[#0f2f3b] shadow-[4px_4px_0_#2b2118]"
-        style={{ fontFamily: "system-ui, sans-serif" }}
-      >
-        <span className="text-xs opacity-70">2 →</span>
-        <span className="text-[17px] font-semibold">
+      <div className="bg-card shadow-card absolute top-[4%] left-0 flex w-[58%] flex-col gap-3 rounded-[18px] border p-6 max-sm:hidden">
+        <span className="text-muted-foreground text-xs font-medium">2 of 5</span>
+        <span className="text-[16px] leading-snug font-bold">
           How likely are you to recommend us?
         </span>
-        <div className="grid grid-cols-6 gap-1">
+        <div className="grid grid-cols-6 gap-1.5">
           {[0, 1, 2, 3, 4, 5].map((i) => (
             <span
               key={i}
-              className="aspect-square rounded-full border border-[#9fc1cf]"
-              style={
-                i === 4 ? { background: "#1d6f8c", borderColor: "#1d6f8c" } : undefined
+              className={
+                i === 4
+                  ? "border-primary bg-primary aspect-square rounded-full border"
+                  : "aspect-square rounded-full border border-[#c9c6bf]"
               }
             />
           ))}
         </div>
       </div>
-      <div
-        className="absolute top-0 right-0 flex w-[66%] rotate-4 flex-col gap-3.5 rounded-xl border-[1.5px] border-[#2b2118] bg-[#ffeee2] p-[26px] text-[#3a1c11] shadow-[6px_6px_0_#2b2118]"
-        style={{ fontFamily: "var(--font-inter), system-ui, sans-serif" }}
-      >
-        <div className="h-1 rounded-full bg-[#f3c9b6]">
-          <div className="h-full w-2/5 rounded-full bg-[#e05d36]" />
+      <div className="bg-card shadow-lift absolute top-[22%] right-0 flex w-[62%] flex-col gap-3.5 rounded-[18px] border p-[26px] max-sm:top-0 max-sm:w-[94%]">
+        <div className="bg-silk h-1 rounded-full">
+          <div className="bg-primary h-full w-3/5 rounded-full" />
         </div>
-        <span className="text-xs font-semibold text-[#a2533a]">3 →</span>
-        <span className="text-[clamp(17px,1.8vw,21px)] leading-[1.25] font-semibold">
-          How did you hear about us?<span className="text-[#e05d36]">*</span>
+        <span className="text-muted-foreground text-xs font-medium">3 of 5</span>
+        <span className="text-[clamp(17px,1.8vw,20px)] leading-[1.3] font-bold">
+          How did you hear about us?<span className="text-primary">*</span>
         </span>
         <div className="flex flex-col gap-[7px] text-sm">
-          <span className="flex items-center gap-2.5 rounded-[10px] border-[1.5px] border-[#e05d36] bg-[#fbd6c6] px-3 py-2.5 font-semibold">
-            <span className="grid size-5 place-items-center rounded-[5px] bg-[#e05d36] text-[11px] font-bold text-white">
+          <span className="border-primary text-sumi flex items-center gap-2.5 rounded-[12px] border bg-[#fce9e5] px-3 py-2.5 font-bold dark:text-[#17181c]">
+            <span className="bg-primary grid size-5 place-items-center rounded-[6px] text-[11px] font-bold text-white">
               A
             </span>
             A friend told me
-            <Check className="ml-auto size-4 text-[#e05d36]" />
+            <Check className="text-primary ml-auto size-4" />
           </span>
           {[
             ["B", "Search"],
@@ -87,33 +91,44 @@ function HeroArt() {
           ].map(([key, label]) => (
             <span
               key={key}
-              className="flex items-center gap-2.5 rounded-[10px] border-[1.5px] border-[#f3c9b6] px-3 py-2.5"
+              className="flex items-center gap-2.5 rounded-[12px] border px-3 py-2.5"
             >
-              <span className="grid size-5 place-items-center rounded-[5px] border border-[#e9a68c] text-[11px] font-bold">
+              <span className="grid size-5 place-items-center rounded-[6px] border border-[#c9c6bf] text-[11px] font-bold">
                 {key}
               </span>
               {label}
             </span>
           ))}
         </div>
-        <span className="self-start rounded-full bg-[#e05d36] px-[22px] py-2.5 text-sm font-semibold text-[#141414]">
-          OK ✓
+        <span className="bg-primary self-start rounded-full px-[22px] py-2.5 text-sm font-bold text-white">
+          OK
         </span>
       </div>
-      <div className="absolute bottom-[2%] left-0 flex -rotate-2 items-center gap-2.5 rounded-[10px] border-[1.5px] border-[#2b2118] bg-[#2b2118] px-4 py-3 text-sm text-[#fffaf1] shadow-[4px_4px_0_#f2b233]">
+      <div className="bg-sumi shadow-card absolute top-[50%] left-0 flex items-center gap-2.5 rounded-full px-4 py-2.5 text-sm text-white max-sm:top-auto max-sm:bottom-0 dark:bg-[#2a2d33]">
         <span className="size-2 rounded-full bg-[#4cc27f]" />
         <b>+1 response</b>
-        <span className="text-[#b0a18e]">just now</span>
+        <span className="text-[#a3a7af]">just now</span>
       </div>
     </div>
   );
 }
 
 const FEATURE_CARD =
-  "flex flex-col overflow-hidden rounded-xl border-[1.5px] border-ink bg-background shadow-lift";
+  "flex flex-col overflow-hidden rounded-[18px] border bg-card shadow-card";
+
+const MORE_FEATURES: [string, string, typeof Star][] = [
+  ["Form builder", "One question at a time, or the classic layout.", LayoutList],
+  ["Logic and branching", "Show the right next question, skip the rest.", GitBranch],
+  ["Responses and insights", "Table, summary and where people drop off.", BarChart3],
+  ["Integrations", "Google Sheets, Slack, signed webhooks and more.", Plug],
+  ["Payments", "Take a payment with Stripe or Razorpay.", CreditCard],
+  ["Bookings", "Let people pick a time slot.", CalendarClock],
+  ["Share and embed", "A link, a QR code or a form on your own site.", Share2],
+  ["AI form writer", "Describe the form and get a first draft.", Sparkles],
+];
 
 export const metadata: Metadata = {
-  title: { absolute: "FormCraft — Forms people enjoy filling out" },
+  title: { absolute: "Haikuform — Forms people enjoy filling out" },
   description: `Build conversational forms, quizzes and surveys with ${QUESTION_TYPES.length} question types, logic, payments and integrations. Unlimited responses on every plan, including Free.`,
 };
 
@@ -131,40 +146,8 @@ export default async function Home({
   const heroHref = user ? "/dashboard" : "/signup";
 
   return (
-    <div className="bg-background flex-1 overflow-hidden">
-      <header className="mx-auto box-content flex max-w-[1200px] items-center gap-4 px-[clamp(16px,4vw,40px)] py-[18px]">
-        <Brand />
-        <div className="flex-1" />
-        <Link
-          href="/pricing"
-          className="fc-focus rounded-xs px-1.5 py-2 text-[14.5px] font-semibold hover:underline"
-        >
-          Pricing
-        </Link>
-        {user ? (
-          <Link
-            href="/dashboard"
-            className="fc-focus border-ink bg-primary text-primary-foreground shadow-raised flex h-10 items-center rounded-sm border-[1.5px] px-4 text-[14.5px] font-bold whitespace-nowrap"
-          >
-            Go to dashboard
-          </Link>
-        ) : (
-          <>
-            <Link
-              href="/login"
-              className="fc-focus rounded-xs px-1.5 py-2 text-[14.5px] font-semibold hover:underline"
-            >
-              Log in
-            </Link>
-            <Link
-              href="/signup"
-              className="fc-focus border-ink bg-primary text-primary-foreground shadow-raised flex h-10 items-center rounded-sm border-[1.5px] px-4 text-[14.5px] font-bold whitespace-nowrap"
-            >
-              Sign up free
-            </Link>
-          </>
-        )}
-      </header>
+    <div className="bg-background flex-1 overflow-x-clip">
+      <SiteHeader signedIn={Boolean(user)} />
 
       {accountDeleted && (
         <p
@@ -176,22 +159,19 @@ export default async function Home({
       )}
 
       <main>
-        <section className="mx-auto box-content flex max-w-[1200px] flex-wrap items-center gap-[clamp(40px,6vw,72px)] px-[clamp(16px,4vw,40px)] pt-[clamp(32px,7vw,88px)] pb-[clamp(48px,8vw,104px)]">
+        <section className="mx-auto box-content flex max-w-[1200px] flex-wrap items-center gap-[clamp(40px,6vw,72px)] px-[clamp(16px,4vw,40px)] pt-[clamp(24px,5vw,64px)] pb-[clamp(48px,8vw,104px)]">
           <div className="flex min-w-0 flex-[1_1_440px] flex-col gap-6">
-            <span className="border-ink bg-card flex items-center gap-2 self-start rounded-full border-[1.5px] py-[5px] pr-3 pl-1.5 text-[13px] font-semibold">
-              <span className="text-primary rounded-full bg-[#2b2118] px-2 py-0.5 text-[11px] font-bold tracking-[0.06em]">
+            <span className="bg-card flex items-center gap-2 self-start rounded-full border py-[5px] pr-3 pl-1.5 text-[13px] font-medium">
+              <span className="rounded-full bg-[#fce9e5] px-2 py-0.5 text-[11px] font-bold tracking-[0.06em] text-[#a9301c]">
                 NEW
               </span>
               Branching logic you can actually read
             </span>
-            <h1 className="font-heading text-[clamp(46px,7.4vw,92px)] leading-[0.95] font-bold tracking-[-0.045em] text-balance">
-              Forms people{" "}
-              <span className="border-ink bg-primary shadow-lift inline-block -rotate-2 rounded-[12px] border-[1.5px] px-[0.12em] text-[#2b2118]">
-                actually
-              </span>{" "}
-              enjoy filling out.
+            <h1 className="font-heading text-[clamp(42px,6.6vw,80px)] leading-[1.02] font-bold tracking-[-0.015em] text-balance">
+              Forms people <span className="text-primary">actually</span> enjoy filling
+              out.
             </h1>
-            <p className="text-muted-foreground max-w-[520px] text-[clamp(16px,1.6vw,19px)] leading-[1.55] text-pretty">
+            <p className="text-muted-foreground max-w-[520px] text-[clamp(16px,1.6vw,19px)] leading-[1.6] text-pretty">
               One question at a time, in your colours and your font. Branching logic,
               responses as they come in, and a link you can share anywhere.
             </p>
@@ -202,7 +182,7 @@ export default async function Home({
               </Link>
               <Link
                 href="/templates"
-                className="fc-focus border-ink bg-card hover:bg-accent inline-flex h-[52px] items-center rounded-[8px] border-[1.5px] px-[22px] text-base font-semibold"
+                className="fc-focus bg-card hover:border-sumi inline-flex h-[52px] items-center rounded-full border px-[24px] text-base font-bold transition-colors"
               >
                 Browse templates
               </Link>
@@ -214,19 +194,18 @@ export default async function Home({
           <HeroArt />
         </section>
 
-        <section className="border-ink bg-card border-t-[1.5px]">
+        <section id="features" className="bg-card scroll-mt-24 border-t">
           <div className="mx-auto box-content flex max-w-[1200px] flex-col gap-10 px-[clamp(16px,4vw,40px)] py-[clamp(48px,7vw,88px)]">
-            <h2 className="font-heading max-w-[640px] text-[clamp(32px,4.4vw,52px)] leading-none font-bold tracking-[-0.035em] text-balance">
+            <h2 className="font-heading max-w-[640px] text-[clamp(30px,4.2vw,48px)] leading-[1.08] font-bold tracking-[-0.015em] text-balance">
               Everything a form needs. Nothing it doesn&apos;t.
             </h2>
             <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-5">
               <div className={FEATURE_CARD}>
-                <div className="border-ink flex h-[180px] flex-wrap content-center gap-2 border-b-[1.5px] bg-[#f8e3b0] p-5">
-                  {CHIPS.map(([name, Icon, rot]) => (
+                <div className="bg-silk flex h-[180px] flex-wrap content-center gap-2 border-b p-5">
+                  {CHIPS.map(([name, Icon]) => (
                     <span
                       key={name}
-                      className="flex items-center gap-1.5 rounded-full border-[1.5px] border-[#2b2118] bg-[#fffaf1] px-2.5 py-1.5 text-[12.5px] font-semibold text-[#2b2118]"
-                      style={{ transform: `rotate(${rot}deg)` }}
+                      className="bg-card flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[12.5px] font-medium"
                     >
                       <Icon className="size-[13px]" />
                       {name}
@@ -234,22 +213,22 @@ export default async function Home({
                   ))}
                 </div>
                 <div className="flex flex-col gap-2 p-[22px]">
-                  <h3 className="font-heading text-[22px] leading-[1.15] font-bold">
+                  <h3 className="font-heading text-[21px] leading-[1.2] font-bold">
                     Build in minutes
                   </h3>
-                  <p className="text-muted-foreground text-[15px] leading-[1.55]">
+                  <p className="text-muted-foreground text-[15px] leading-[1.6]">
                     {QUESTION_TYPES.length} question types, easy reordering, branching
                     logic and a theme that&apos;s actually yours.
                   </p>
                 </div>
               </div>
               <div className={FEATURE_CARD}>
-                <div className="border-ink flex h-[180px] items-end gap-2.5 border-b-[1.5px] bg-[#dbe8f7] px-6 py-5 text-[#2b2118]">
+                <div className="bg-silk flex h-[180px] items-end gap-2.5 border-b px-6 py-5">
                   <div className="flex flex-1 flex-col gap-1.5 self-center">
                     <span className="font-heading text-[40px] leading-none font-bold">
                       1,032
                     </span>
-                    <span className="text-[13px] font-semibold">
+                    <span className="text-muted-foreground text-[13px] font-medium">
                       responses · 68% complete
                     </span>
                   </div>
@@ -257,64 +236,87 @@ export default async function Home({
                     {[30, 55, 42, 78, 100].map((h, i) => (
                       <span
                         key={h}
-                        className="w-4 rounded-[3px] border-[1.5px] border-[#2b2118]"
-                        style={{
-                          height: `${h}%`,
-                          background: i >= 3 ? "#f2b233" : "#fffaf1",
-                        }}
+                        className={
+                          i >= 3
+                            ? "bg-primary w-4 rounded-[4px]"
+                            : "w-4 rounded-[4px] bg-[#d9d6cf] dark:bg-white/20"
+                        }
+                        style={{ height: `${h}%` }}
                       />
                     ))}
                   </div>
                 </div>
                 <div className="flex flex-col gap-2 p-[22px]">
-                  <h3 className="font-heading text-[22px] leading-[1.15] font-bold">
+                  <h3 className="font-heading text-[21px] leading-[1.2] font-bold">
                     See every response
                   </h3>
-                  <p className="text-muted-foreground text-[15px] leading-[1.55]">
+                  <p className="text-muted-foreground text-[15px] leading-[1.6]">
                     Completed and partial answers, a per-question summary, filters, and a
                     CSV whenever you want one.
                   </p>
                 </div>
               </div>
               <div className={FEATURE_CARD}>
-                <div className="border-ink flex h-[180px] items-center justify-center border-b-[1.5px] bg-[#e0e9d4] p-5 text-[#2b2118]">
-                  <span className="size-14 -rotate-8 rounded-[12px] border-[1.5px] border-[#2b2118] bg-[#f2b233] shadow-[3px_3px_0_#2b2118]" />
-                  <span className="w-12 border-t-[1.5px] border-dashed border-[#2b2118]" />
+                <div className="bg-silk flex h-[180px] items-center justify-center border-b p-5">
+                  <LogoMark size={52} />
+                  <span className="border-input w-12 border-t border-dashed" />
                   <div className="flex flex-col gap-2.5">
-                    <span className="flex items-center gap-2 rounded-[8px] border-[1.5px] border-[#2b2118] bg-[#fffaf1] px-3 py-2 text-[13px] font-semibold">
+                    <span className="bg-card flex items-center gap-2 rounded-[12px] border px-3 py-2 text-[13px] font-medium">
                       <Webhook className="size-[15px]" />
                       Webhook
                     </span>
-                    <span className="flex items-center gap-2 rounded-[8px] border-[1.5px] border-[#2b2118] bg-[#fffaf1] px-3 py-2 text-[13px] font-semibold">
-                      <Sheet className="size-[15px] text-[#2f9e5f]" />
+                    <span className="bg-card flex items-center gap-2 rounded-[12px] border px-3 py-2 text-[13px] font-medium">
+                      <Sheet className="size-[15px] text-[#1a6b43]" />
                       Google Sheets
                     </span>
                   </div>
                 </div>
                 <div className="flex flex-col gap-2 p-[22px]">
-                  <h3 className="font-heading text-[22px] leading-[1.15] font-bold">
+                  <h3 className="font-heading text-[21px] leading-[1.2] font-bold">
                     Connect your stack
                   </h3>
-                  <p className="text-muted-foreground text-[15px] leading-[1.55]">
+                  <p className="text-muted-foreground text-[15px] leading-[1.6]">
                     Signed webhooks to your own server, or a new row in Google Sheets for
                     every completed response.
                   </p>
                 </div>
               </div>
             </div>
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,250px),1fr))] gap-2">
+              {MORE_FEATURES.map(([name, line, Icon]) => (
+                <li
+                  key={name}
+                  className="flex items-start gap-3 rounded-[14px] border px-3.5 py-3"
+                >
+                  <span className="bg-silk grid size-9 shrink-0 place-items-center rounded-[10px]">
+                    <Icon aria-hidden className="size-[18px]" strokeWidth={1.8} />
+                  </span>
+                  <span>
+                    <span className="block text-sm leading-tight font-bold">{name}</span>
+                    <span className="text-muted-foreground block text-[13px] leading-snug">
+                      {line}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
-        <section className="bg-[#2b2118] text-[#fffaf1]">
+        <section className="bg-[#17181c] text-white">
           <div className="mx-auto box-content flex max-w-[1200px] flex-wrap items-center justify-between gap-6 px-[clamp(16px,4vw,40px)] py-[clamp(48px,7vw,80px)]">
-            <h2 className="font-heading max-w-[620px] text-[clamp(30px,4vw,48px)] leading-[1.02] font-bold tracking-[-0.035em]">
-              Your first form takes about two minutes.
-            </h2>
+            <div className="flex items-center gap-5">
+              <LogoMark size={48} className="max-sm:hidden" />
+              <h2 className="font-heading max-w-[620px] text-[clamp(28px,3.8vw,44px)] leading-[1.1] font-bold tracking-[-0.015em]">
+                Your first form takes about two minutes.
+              </h2>
+            </div>
             <Link
               href={heroHref}
-              className="inline-flex h-[52px] items-center rounded-[8px] border-[1.5px] border-[#fffaf1] bg-[#f2b233] px-6 text-base font-bold text-[#2b2118] shadow-[4px_4px_0_#fffaf1] outline-none focus-visible:shadow-[4px_4px_0_#fffaf1,0_0_0_2px_#2b2118,0_0_0_4px_#fffaf1]"
+              className="inline-flex h-[52px] items-center gap-2 rounded-full bg-[#c93a23] px-7 text-base font-bold text-white transition-colors outline-none hover:bg-[#a9301c] focus-visible:shadow-[0_0_0_2px_#17181c,0_0_0_4px_#ffffff]"
             >
               {heroCta}
+              <ArrowRight className="size-[18px]" />
             </Link>
           </div>
         </section>

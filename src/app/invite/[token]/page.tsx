@@ -31,7 +31,7 @@ export default async function InvitePage({
   return (
     <div className="bg-background flex min-h-dvh flex-col items-center gap-6 px-5 py-14">
       <Brand />
-      <main className="border-ink bg-card shadow-card flex w-full max-w-[420px] flex-col gap-4 rounded-lg border-[1.5px] p-7">
+      <main className="border-ink bg-card shadow-card flex w-full max-w-[420px] flex-col gap-4 rounded-lg border p-7">
         {!invitation ? (
           <>
             <h1 className="font-heading text-[26px] leading-tight font-bold">

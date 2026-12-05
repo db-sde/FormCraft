@@ -98,15 +98,15 @@ async function run(request: NextRequest) {
       to,
       subject:
         pending.length > 0
-          ? `FormCraft operations: ${pending.length} alert${pending.length === 1 ? "" : "s"}`
-          : "FormCraft operations: daily audit fingerprint",
+          ? `Haikuform operations: ${pending.length} alert${pending.length === 1 ? "" : "s"}`
+          : "Haikuform operations: daily audit fingerprint",
       text: `${lines.join("\n")}\n\nDetails in the staff portal, Operations.`,
       html: renderEmailHtml({
         tag: "Operations",
         tagColor: "#b42318",
         title: pending.length > 0 ? "Something needs a look" : "Daily audit fingerprint",
         body: lines.join("\n"),
-        fine: "Sent to FormCraft owners and admins. Details are in the staff portal under Operations.",
+        fine: "Sent to Haikuform owners and admins. Details are in the staff portal under Operations.",
       }),
     });
     sent = result.ok;

@@ -11,7 +11,7 @@ import { cn } from "cn";
 import { useAddressSuggestions } from "./address-lookup";
 
 const UNDERLINE =
-  "fc-input w-full min-w-0 rounded-none border-0 border-b-2 border-(--st-line) bg-transparent py-1.5 text-[calc(var(--st-input)*0.82)] text-(--st-text) outline-none placeholder:text-(--st-muted) focus:border-(--st-primary) focus-visible:shadow-none aria-invalid:border-[#c8372d]";
+  "fc-input w-full min-w-0 rounded-none border-0 border-b-2 border-(--st-line) bg-transparent py-1.5 text-[calc(var(--st-input)*0.82)] text-(--st-text) outline-none placeholder:text-(--st-muted) focus:border-(--st-primary) focus-visible:shadow-none aria-invalid:border-[#b42318]";
 
 function asRecord(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" && !Array.isArray(value)
@@ -146,7 +146,7 @@ export function AddressInput({
             />
             {field === "line1" && open && (
               <div className="relative">
-                <div className="absolute top-1 right-0 left-0 z-10 overflow-hidden rounded-(--st-tile-br) border-[1.5px] border-(--st-line) bg-(--st-bg) shadow-lg">
+                <div className="absolute top-1 right-0 left-0 z-10 overflow-hidden rounded-(--st-tile-br) border border-(--st-line) bg-(--st-bg) shadow-lg">
                   <ul id={listId} role="listbox" aria-label="Address suggestions">
                     {places.suggestions.map((s, i) => (
                       <li
@@ -285,7 +285,7 @@ export function MatrixInput({
                   <label
                     key={c.id}
                     className={cn(
-                      "fc-choice flex cursor-pointer items-center gap-2 rounded-(--st-tile-br) border-[1.5px] px-3 py-2 text-[14.5px]",
+                      "fc-choice flex cursor-pointer items-center gap-2 rounded-(--st-tile-br) border px-3 py-2 text-[14.5px]",
                       chosen
                         ? "border-(--st-primary) bg-(--st-sel) font-semibold"
                         : "border-(--st-line) bg-(--st-field)",
@@ -417,7 +417,7 @@ export function RankingInput({
                 else rowRefs.current.delete(id);
               }}
               className={cn(
-                "fc-choice flex items-center gap-2 rounded-(--st-tile-br) border-[1.5px] border-(--st-primary) bg-(--st-sel) py-2 pr-2 pl-1.5 text-(length:--st-tile)",
+                "fc-choice flex items-center gap-2 rounded-(--st-tile-br) border border-(--st-primary) bg-(--st-sel) py-2 pr-2 pl-1.5 text-(length:--st-tile)",
                 dragging === id && "opacity-70 shadow-md",
               )}
             >
@@ -483,7 +483,7 @@ export function RankingInput({
                     `${option.label} ranked ${ranked.length + 1}.`,
                   )
                 }
-                className="fc-choice flex w-full items-center gap-3 rounded-(--st-tile-br) border-[1.5px] border-dashed border-(--st-line) bg-(--st-field) px-3 py-2.5 text-left text-(length:--st-tile) hover:bg-(--st-hover)"
+                className="fc-choice flex w-full items-center gap-3 rounded-(--st-tile-br) border border-dashed border-(--st-line) bg-(--st-field) px-3 py-2.5 text-left text-(length:--st-tile) hover:bg-(--st-hover)"
               >
                 <Plus aria-hidden className="size-4 shrink-0 text-(--st-primary-ink)" />
                 {option.label}

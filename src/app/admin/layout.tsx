@@ -6,7 +6,7 @@ import { ViewerProvider } from "@/components/local-time";
 import { VIEWER_COOKIE, parseViewer } from "@/lib/time/viewer";
 
 export const metadata: Metadata = {
-  title: { default: "FormCraft staff", template: "%s · FormCraft staff" },
+  title: { default: "Haikuform staff", template: "%s · Haikuform staff" },
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";

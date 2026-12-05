@@ -97,7 +97,7 @@ export function ImageUploadField({
     <div className="col-span-full flex flex-col gap-1.5">
       <span className="text-[13.5px] font-semibold">{label}</span>
       {value ? (
-        <div className="border-ink flex items-center gap-2.5 rounded-[8px] border-[1.5px] p-2">
+        <div className="border-ink flex items-center gap-2.5 rounded-[8px] border p-2">
           {/* eslint-disable-next-line @next/next/no-img-element -- external, variable-origin Supabase Storage URL */}
           <img
             src={value}
@@ -118,7 +118,7 @@ export function ImageUploadField({
           </button>
         </div>
       ) : (
-        <label className="border-ink hover:bg-hover-wash focus-within:shadow-focus flex cursor-pointer items-center gap-3 rounded-[8px] border-[1.5px] border-dashed p-3">
+        <label className="border-ink hover:bg-hover-wash focus-within:shadow-focus flex cursor-pointer items-center gap-3 rounded-[8px] border border-dashed p-3">
           {uploading ? (
             <span className="border-ink size-5 shrink-0 animate-spin rounded-full border-2 border-t-transparent" />
           ) : (

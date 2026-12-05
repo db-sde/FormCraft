@@ -3,7 +3,7 @@ import Link from "next/link";
 import { QUESTION_TYPES } from "@/domains/forms/schema/question-types";
 import { Check, Minus } from "lucide-react";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { Brand } from "@/components/app-shell/brand";
+import { SiteHeader } from "@/components/marketing/site-header";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { ApiLimitsTable } from "@/components/marketing/api-limits-table";
 import { SOC2_SHORT } from "@/domains/marketing/claims";
@@ -18,7 +18,7 @@ import { cn } from "cn";
 export const metadata: Metadata = {
   title: "Pricing",
   description:
-    "Free forever for unlimited forms and responses. Starter, Pro and Business add branding, teamwork and control, with 0% FormCraft fee on payments.",
+    "Free forever for unlimited forms and responses. Starter, Pro and Business add branding, teamwork and control, with 0% Haikuform fee on payments.",
 };
 
 type Plan = {
@@ -85,7 +85,7 @@ const LIMIT_ROWS: { label: string; value: (e: Entitlements) => string }[] = [
     label: "Booking types",
     value: (e) => n(e.booking_types),
   },
-  { label: "FormCraft fee on payments", value: () => "0%" },
+  { label: "Haikuform fee on payments", value: () => "0%" },
 ];
 
 export default async function PricingPage({
@@ -117,7 +117,7 @@ export default async function PricingPage({
       aria-current={active ? "page" : undefined}
       className={cn(
         "fc-focus rounded-sm px-3 py-1.5 text-sm font-semibold",
-        active ? "bg-ink text-background" : "hover:underline",
+        active ? "bg-sumi text-background" : "hover:underline",
       )}
     >
       {label}
@@ -126,20 +126,11 @@ export default async function PricingPage({
 
   return (
     <div className="bg-background flex-1">
-      <header className="mx-auto box-content flex max-w-[1200px] items-center gap-4 px-[clamp(16px,4vw,40px)] py-[18px]">
-        <Brand />
-        <div className="flex-1" />
-        <Link
-          href={signedIn ? "/dashboard" : "/signup"}
-          className="fc-focus border-ink bg-primary text-primary-foreground shadow-raised flex h-10 items-center rounded-sm border-[1.5px] px-4 text-[14.5px] font-bold whitespace-nowrap"
-        >
-          {signedIn ? "Go to dashboard" : "Sign up free"}
-        </Link>
-      </header>
+      <SiteHeader signedIn={signedIn} current="pricing" />
 
       <main className="mx-auto box-content flex max-w-[1200px] flex-col gap-8 px-[clamp(16px,4vw,40px)] pt-6 pb-16">
         <div className="flex flex-col gap-3">
-          <h1 className="font-heading text-[clamp(36px,5vw,56px)] leading-none font-bold tracking-[-0.035em]">
+          <h1 className="font-heading text-[clamp(36px,5vw,56px)] leading-none font-bold tracking-[-0.015em]">
             Pricing
           </h1>
           <p className="text-muted-foreground max-w-[640px] text-[17px]">
@@ -147,7 +138,7 @@ export default async function PricingPage({
             teamwork and control, never for the number of submissions.
           </p>
           <div
-            className="border-ink flex self-start rounded-sm border-[1.5px] p-1"
+            className="border-ink flex self-start rounded-sm border p-1"
             role="group"
             aria-label="Billing period"
           >
@@ -164,7 +155,7 @@ export default async function PricingPage({
               <article
                 key={p.id}
                 className={cn(
-                  "border-ink bg-card flex flex-col gap-3 rounded-xl border-[1.5px] p-5",
+                  "border-ink bg-card flex flex-col gap-3 rounded-xl border p-5",
                   highlight && "shadow-lift",
                 )}
               >
@@ -218,7 +209,7 @@ export default async function PricingPage({
                       : "/signup"
                   }
                   className={cn(
-                    "fc-focus border-ink mt-auto flex h-10 items-center justify-center rounded-sm border-[1.5px] px-4 text-sm font-bold",
+                    "fc-focus border-ink mt-auto flex h-10 items-center justify-center rounded-sm border px-4 text-sm font-bold",
                     highlight ? "bg-primary" : "bg-background",
                   )}
                 >
@@ -242,7 +233,7 @@ export default async function PricingPage({
           <h2 id="compare" className="font-heading text-2xl font-bold">
             Compare plans
           </h2>
-          <div className="border-ink overflow-x-auto rounded-xl border-[1.5px]">
+          <div className="border-ink overflow-x-auto rounded-xl border">
             <table className="w-full min-w-[720px] text-left text-sm">
               <thead className="bg-card">
                 <tr>
@@ -297,7 +288,7 @@ export default async function PricingPage({
             <Link className="underline" href="/security">
               security
             </Link>{" "}
-            for how FormCraft protects your data.
+            for how Haikuform protects your data.
           </p>
           <h3 id="api-limits" className="font-heading mt-4 text-xl font-bold">
             API limits

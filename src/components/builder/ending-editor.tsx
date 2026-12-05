@@ -106,7 +106,7 @@ export function EndingSettingsPanel({
       </PanelField>
       <SchedulerField ending={ending} onChange={onChange} />
       <SwitchRow
-        label="Show “Made with FormCraft”"
+        label="Show “Made with Haikuform”"
         hint={brandingRemovable ? undefined : "Removing it starts on the Starter plan."}
         checked={showsMadeWith(ending, brandingRemovable)}
         disabled={!brandingRemovable}

@@ -26,8 +26,8 @@ export default async function PortalLayout({ children }: { children: React.React
   const { staff } = await requireStaff();
   return (
     <div className="mx-auto flex max-w-[1100px] flex-col gap-6 px-4 py-6">
-      <header className="border-ink flex flex-wrap items-center gap-4 border-b-[1.5px] pb-4">
-        <b className="font-heading text-lg">FormCraft staff</b>
+      <header className="border-ink flex flex-wrap items-center gap-4 border-b pb-4">
+        <b className="font-heading text-lg">Haikuform staff</b>
         <nav aria-label="Staff" className="flex flex-wrap gap-1">
           {NAV.filter((n) => staff.permissions.includes(n.permission)).map((n) => (
             <Link

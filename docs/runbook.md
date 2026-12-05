@@ -17,7 +17,7 @@ directly. Every 15 minutes, `/api/cron/payments` asks the provider about
 attempts still pending after 15 minutes (up to 3 days old), each at most
 once an hour.
 
-**A respondent paid but FormCraft says unpaid.**
+**A respondent paid but Haikuform says unpaid.**
 
 1. Find the attempt: `select id, status, provider, provider_ref,
 checked_at, created_at from payment_attempts where response_id = '…'`.
@@ -57,7 +57,7 @@ next_attempt_at = now() where status = 'exhausted' and updated_at >
 '<outage start>'` (same for `connector_jobs`). Receivers dedupe on
   `eventId`, so a repeat is harmless.
 - **Nothing is being sent at all:** check the scheduler: `select jobname,
-schedule from cron.job` should list the `formcraft-*` jobs, and
+schedule from cron.job` should list the `haikuform-*` jobs, and
   `/api/cron/health` reports the oldest due job. If the jobs are missing,
   run `select schedule_background_jobs('<app url>', '<CRON_SECRET>')` as
   the database owner.
@@ -112,7 +112,7 @@ for the restore test that still needs doing.
 - **Runaway spend or a bad model reply**: an owner or admin opens
   `/admin/ai` and uses **Pause AI** (fresh authenticator code, a
   reason). Every AI call stops at once and owners get an alert.
-  Customers see "AI is paused on FormCraft right now". To turn it back
+  Customers see "AI is paused on Haikuform right now". To turn it back
   on, ask for a change ("Whole platform", On) and have someone else
   approve it.
 - **Daily ceiling reached** (critical alert `ai_ceiling_reached`): AI is

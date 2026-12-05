@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
     ) {
       return apiError(
         "invalid_url",
-        "url must be a full https:// address, like https://hooks.example.com/formcraft.",
+        "url must be a full https:// address, like https://hooks.example.com/haikuform.",
         400,
       );
     }

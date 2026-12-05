@@ -96,7 +96,7 @@ const defaultFetch: Fetcher = (url) =>
     headers: {
       accept: "text/html,application/json",
       "accept-language": "en",
-      "user-agent": "FormCraft-Importer/1.0 (+form import from a public link)",
+      "user-agent": "Haikuform-Importer/1.0 (+form import from a public link)",
     },
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });

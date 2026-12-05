@@ -44,7 +44,7 @@ export const PAUSE_AFTER_FAILURES = 20;
 
 /** The rules in one paragraph, as the deliveries screen shows them. */
 export const RETRY_RULES =
-  "If your endpoint times out, can't be reached, or answers 5xx or 429, FormCraft tries again after 1, 5 and 30 minutes. Other answers, like 400 or 404, aren't retried. After 20 failed attempts in a row the webhook is paused and the form's owner gets an email. Deliveries are kept for 15 days.";
+  "If your endpoint times out, can't be reached, or answers 5xx or 429, Haikuform tries again after 1, 5 and 30 minutes. Other answers, like 400 or 404, aren't retried. After 20 failed attempts in a row the webhook is paused and the form's owner gets an email. Deliveries are kept for 15 days.";
 
 /** The wait before a webhook's next attempt, or null when it shouldn't
  * be tried again (out of attempts, or an answer retrying won't fix). */

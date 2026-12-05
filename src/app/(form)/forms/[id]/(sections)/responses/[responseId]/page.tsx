@@ -68,7 +68,7 @@ function contactRecord(value: unknown): Record<string, string> {
 }
 
 const NAV =
-  "fc-focus inline-flex h-9 items-center gap-1.5 rounded-sm border-[1.5px] px-3 text-[13.5px] font-semibold";
+  "fc-focus inline-flex h-9 items-center gap-1.5 rounded-sm border px-3 text-[13.5px] font-semibold";
 
 function NavLink({
   href,
@@ -381,12 +381,12 @@ export default async function ResponseDetailPage({
         )}
       </div>
 
-      <div className="border-ink flex flex-col gap-2.5 border-b-[1.5px] pb-[18px]">
+      <div className="border-ink flex flex-col gap-2.5 border-b pb-[18px]">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="font-heading text-[30px] leading-[1.05] font-bold tracking-[-0.03em] sm:text-[40px] sm:leading-none">
+          <h1 className="font-heading text-[30px] leading-[1.05] font-bold tracking-[-0.015em] sm:text-[40px] sm:leading-none">
             {completed ? <LocalTime iso={endedAt} /> : "Not submitted yet"}
           </h1>
-          <span className="-rotate-3">
+          <span>
             <ActivityChip activity={activity} size="default" />
           </span>
         </div>
@@ -452,7 +452,7 @@ export default async function ResponseDetailPage({
       />
 
       {payment && (
-        <section className="border-ink bg-card flex flex-wrap items-center gap-3 rounded-lg border-[1.5px] px-[18px] py-3 text-sm">
+        <section className="border-ink bg-card flex flex-wrap items-center gap-3 rounded-lg border px-[18px] py-3 text-sm">
           <b>Payment</b>
           <span className="font-heading text-lg font-bold">
             {formatAmount(payment.amount, payment.currency)}
@@ -496,7 +496,7 @@ export default async function ResponseDetailPage({
       )}
 
       {order && (
-        <section className="border-ink bg-card rounded-lg border-[1.5px] px-[18px] py-4">
+        <section className="border-ink bg-card rounded-lg border px-[18px] py-4">
           <h2 className="text-muted-foreground mb-2.5 text-[11.5px] font-bold tracking-[0.1em] uppercase">
             Order
           </h2>
@@ -542,7 +542,7 @@ export default async function ResponseDetailPage({
 
       {(Object.keys(detail.results.variables).length > 0 ||
         Object.keys(detail.results.hidden).length > 0) && (
-        <section className="border-ink bg-card rounded-lg border-[1.5px] px-[18px] py-4">
+        <section className="border-ink bg-card rounded-lg border px-[18px] py-4">
           <h2 className="text-muted-foreground mb-2.5 text-[11.5px] font-bold tracking-[0.1em] uppercase">
             Results
           </h2>
@@ -583,7 +583,7 @@ export default async function ResponseDetailPage({
             <section
               key={answer.questionId}
               className={cn(
-                "border-border bg-card flex min-w-0 flex-col gap-2 rounded-lg border-[1.5px] px-[18px] py-4",
+                "border-border bg-card flex min-w-0 flex-col gap-2 rounded-lg border px-[18px] py-4",
                 wide && "md:col-span-2",
               )}
             >
@@ -664,7 +664,7 @@ export default async function ResponseDetailPage({
                   target="_blank"
                   rel="noreferrer"
                   className={cn(
-                    "border-ink bg-background flex items-center gap-2.5 self-start rounded-[8px] border-[1.5px] py-2 pr-3 pl-2",
+                    "border-ink bg-background flex items-center gap-2.5 self-start rounded-[8px] border py-2 pr-3 pl-2",
                     !upload.url && "pointer-events-none",
                   )}
                 >

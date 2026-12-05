@@ -10,7 +10,7 @@ const n = (v: number | null, none: string) => (v === null ? none : v.toLocaleStr
  * the same table on /developers and /pricing. */
 export function ApiLimitsTable() {
   return (
-    <div className="border-ink overflow-x-auto rounded-xl border-[1.5px]">
+    <div className="border-ink overflow-x-auto rounded-xl border">
       <table className="w-full min-w-[560px] text-left text-sm">
         <thead className="bg-card">
           <tr>

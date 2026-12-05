@@ -87,7 +87,7 @@ export default async function AuditPage({
     ...(staffId ? { staff: staffId } : {}),
     ...(outcome ? { outcome } : {}),
   });
-  const field = "border-input bg-field h-9 rounded-sm border-[1.5px] px-2 text-sm";
+  const field = "border-input bg-field h-9 rounded-sm border px-2 text-sm";
   return (
     <main className="flex flex-col gap-4">
       <h1 className="font-heading text-2xl font-bold">Audit trail</h1>
@@ -96,8 +96,8 @@ export default async function AuditPage({
           role="status"
           className={
             status.first_broken_id === null
-              ? "rounded-sm border-[1.5px] border-[var(--alert-success-border)] bg-[var(--alert-success-bg)] px-3 py-2 text-sm"
-              : "rounded-sm border-[1.5px] border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] px-3 py-2 text-sm"
+              ? "rounded-sm border border-[var(--alert-success-border)] bg-[var(--alert-success-bg)] px-3 py-2 text-sm"
+              : "rounded-sm border border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] px-3 py-2 text-sm"
           }
         >
           {status.first_broken_id === null
@@ -145,7 +145,7 @@ export default async function AuditPage({
         </label>
         <button
           type="submit"
-          className="fc-focus border-ink h-9 rounded-sm border-[1.5px] px-4 text-sm font-semibold"
+          className="fc-focus border-ink h-9 rounded-sm border px-4 text-sm font-semibold"
         >
           Filter
         </button>
@@ -155,7 +155,7 @@ export default async function AuditPage({
           </Link>
         )}
       </form>
-      <div className="border-border rounded-lg border-[1.5px] sm:overflow-x-auto">
+      <div className="border-border rounded-lg border sm:overflow-x-auto">
         <table className="fc-stack-table w-full text-left text-sm">
           <thead className="bg-background text-muted-foreground text-xs uppercase">
             <tr>

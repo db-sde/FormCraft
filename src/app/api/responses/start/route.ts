@@ -78,7 +78,7 @@ export async function POST(request: NextRequest) {
   const ip = getClientIp(request);
   const formId = parsed.data.formId;
   const visitor = request.cookies.get(VISITOR_COOKIE)?.value;
-  // Only a visitor id FormCraft issued counts (QA FC11-12): a made-up
+  // Only a visitor id Haikuform issued counts (QA FC11-12): a made-up
   // cookie on each request is no visitor at all.
   const hasVisitor =
     !!visitor &&

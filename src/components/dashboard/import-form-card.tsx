@@ -13,10 +13,10 @@ export function ImportFormCard() {
   return (
     <form
       action={action}
-      className="border-ink bg-card flex flex-col gap-3 rounded-lg border-[1.5px] px-5 py-4"
+      className="border-ink bg-card flex flex-col gap-3 rounded-lg border px-5 py-4"
     >
       <label htmlFor="import-url" className="flex items-center gap-[18px]">
-        <span className="border-ink shadow-raised grid size-11 shrink-0 place-items-center rounded-sm border-[1.5px] bg-[var(--qt-text-bg)] text-[var(--qt-text-fg)]">
+        <span className="border-ink shadow-raised grid size-11 shrink-0 place-items-center rounded-sm border bg-[var(--qt-text-bg)] text-[var(--qt-text-fg)]">
           <Link2 className="size-5" />
         </span>
         <span className="flex flex-col gap-[3px]">

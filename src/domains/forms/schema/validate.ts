@@ -1,5 +1,6 @@
 import { unreachableQuestionIds } from "./compile";
 import { analyzeLogic } from "./analyze";
+import { upgradeDefaultTheme } from "@/domains/themes/presets";
 import {
   FormSchemaV1,
   OPTION_BEARING_TYPES,
@@ -88,7 +89,7 @@ export function parseFormSchema(raw: unknown): FormSchemaV1Type {
       "structural_invalid",
     );
   }
-  return result.data;
+  return { ...result.data, theme: upgradeDefaultTheme(result.data.theme) };
 }
 
 /**

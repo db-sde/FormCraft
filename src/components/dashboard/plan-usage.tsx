@@ -55,7 +55,7 @@ function Meter({
 
 /** Settings → Plan (PRD §7–8): what the workspace's plan includes, what
  * it has used this month, and checkout (Stripe or Razorpay) when billing
- * is set up; otherwise an upgrade request to FormCraft. */
+ * is set up; otherwise an upgrade request to Haikuform. */
 export function PlanUsage({
   plan,
   usage,
@@ -63,7 +63,7 @@ export function PlanUsage({
   upgradeOptions = [],
   checkout,
 }: {
-  /** Online checkout, when FormCraft's billing is set up. */
+  /** Online checkout, when Haikuform's billing is set up. */
   checkout?: React.ComponentProps<typeof PlanCheckout> | null;
   plan: WorkspacePlan;
   usage: Usage;
@@ -89,7 +89,7 @@ export function PlanUsage({
           <p
             key={w.metric}
             role="status"
-            className="rounded-sm border-[1.5px] border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] px-3 py-2.5 text-[13.5px] text-[var(--alert-error-fg)]"
+            className="rounded-sm border border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] px-3 py-2.5 text-[13.5px] text-[var(--alert-error-fg)]"
           >
             {w.message}
           </p>

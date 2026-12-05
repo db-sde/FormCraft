@@ -12,8 +12,25 @@ export const THEME_GROUPS = [
 ] as const;
 export type ThemeGroup = (typeof THEME_GROUPS)[number]["id"];
 
-/** The respondent theme new forms start with (question types §4). */
-export const FORMCRAFT_CLASSIC: Omit<ThemeV1, "preset"> = {
+/** Haikuform's default form theme (handoff question-types §4): white,
+ * sumi ink, the button vermilion and Zen Kaku Gothic New. New forms
+ * start with it; a creator's own choice overrides it. */
+export const HAIKUFORM_DEFAULT: Omit<ThemeV1, "preset"> = {
+  primaryColor: "#C93A23",
+  backgroundColor: "#FFFFFF",
+  textColor: "#17181C",
+  fontFamily: "library",
+  libraryFont: "Zen Kaku Gothic New",
+  headingFont: "Zen Kaku Gothic New",
+  headingWeight: 700,
+  buttonStyle: "rounded",
+  cornerRadius: 12,
+  spacing: "comfortable",
+};
+
+/** The default from 4 to 5 Dec 2026 (cream, ink, yellow; preset
+ * "formcraft"). Only kept to recognise forms still on it. */
+const CLASSIC_DEFAULT: Omit<ThemeV1, "preset"> = {
   primaryColor: "#F2B233",
   backgroundColor: "#F6EFE4",
   textColor: "#1E1A16",
@@ -25,6 +42,55 @@ export const FORMCRAFT_CLASSIC: Omit<ThemeV1, "preset"> = {
   cornerRadius: 10,
   spacing: "comfortable",
 };
+
+/** The default before 4 Dec 2026 (white and navy, Inter, no preset). */
+const FIRST_DEFAULT: Omit<ThemeV1, "preset"> = {
+  primaryColor: "#0f172a",
+  backgroundColor: "#ffffff",
+  fontFamily: "inter",
+  buttonStyle: "rounded",
+};
+
+/** What a form's theme says that isn't its look: kept when the look is
+ * swapped for the new default. */
+const NOT_LOOK = new Set([
+  "preset",
+  "showProgress",
+  "progressLabel",
+  "logoUrl",
+  "customCss",
+]);
+
+function sameLook(theme: ThemeV1, look: Omit<ThemeV1, "preset">): boolean {
+  const keys = new Set([...Object.keys(theme), ...Object.keys(look)]);
+  for (const key of keys) {
+    if (NOT_LOOK.has(key)) continue;
+    const a = (theme as Record<string, unknown>)[key];
+    const b = (look as Record<string, unknown>)[key];
+    if (typeof a === "string" && typeof b === "string") {
+      if (a.toLowerCase() !== b.toLowerCase()) return false;
+    } else if (a !== b) return false;
+  }
+  return true;
+}
+
+/**
+ * Forms still on an old default look get Haikuform's (the product
+ * owner's call, 5 Dec 2026): the cream-and-yellow Classic (preset
+ * "formcraft") and the first white-and-navy default, but only when not a
+ * single look setting was changed. Anything a creator chose stays as it
+ * is. Applied when a schema is read, so published versions (immutable)
+ * are never rewritten; the next save of a draft stores the new look.
+ */
+export function upgradeDefaultTheme(theme: ThemeV1): ThemeV1 {
+  const classic = theme.preset === "formcraft" && sameLook(theme, CLASSIC_DEFAULT);
+  const first = !theme.preset && sameLook(theme, FIRST_DEFAULT);
+  if (!classic && !first) return theme;
+  const kept = Object.fromEntries(
+    Object.entries(theme).filter(([key]) => NOT_LOOK.has(key) && key !== "preset"),
+  );
+  return { ...HAIKUFORM_DEFAULT, ...kept, preset: "haikuform" };
+}
 
 export type ThemePreset = {
   id: string;
@@ -43,13 +109,12 @@ export type ThemePreset = {
  * ones a link's ?theme= accepts besides the form's own saved looks.
  */
 export const THEME_PRESETS: ThemePreset[] = [
-  // The default for new forms (question types §4, the product owner's
-  // call on 4 Dec 2026): cream, ink and the FormCraft yellow.
+  // The default for new forms (Haikuform handoff, 5 Dec 2026).
   {
-    id: "formcraft",
-    name: "FormCraft Classic",
+    id: "haikuform",
+    name: "Haikuform",
     group: "minimal",
-    theme: FORMCRAFT_CLASSIC,
+    theme: HAIKUFORM_DEFAULT,
   },
   // The default before 4 Dec 2026; forms made earlier keep it.
   {
@@ -1157,7 +1222,9 @@ export const THEME_PRESETS: ThemePreset[] = [
 ];
 
 export function findPreset(id: string | null | undefined): ThemePreset | undefined {
-  return id ? THEME_PRESETS.find((p) => p.id === id) : undefined;
+  // Links made before the rename (?theme=formcraft) get the new default.
+  const wanted = id === "formcraft" ? "haikuform" : id;
+  return wanted ? THEME_PRESETS.find((p) => p.id === wanted) : undefined;
 }
 
 /** A theme with a preset's values copied in. What a preset doesn't set

@@ -118,7 +118,7 @@ export function ThemeSettingsPanel({
       {ratio < READABLE && (
         <div
           role="status"
-          className="border-warning col-span-full flex gap-2.5 rounded-sm border-[1.5px] bg-[var(--chip-draft-bg)] px-3 py-[11px] text-[13px] leading-[1.45] text-[var(--chip-draft-fg)]"
+          className="border-warning col-span-full flex gap-2.5 rounded-sm border bg-[var(--chip-draft-bg)] px-3 py-[11px] text-[13px] leading-[1.45] text-[var(--chip-draft-fg)]"
         >
           <Contrast className="mt-px size-[17px] shrink-0" />
           <span className="flex flex-col gap-1.5">
@@ -129,7 +129,7 @@ export function ThemeSettingsPanel({
             <button
               type="button"
               onClick={() => set({ textColor: autoText })}
-              className="fc-focus h-7 self-start rounded-[5px] border-[1.5px] border-current px-2.5 text-[12.5px] font-bold"
+              className="fc-focus h-7 self-start rounded-[5px] border border-current px-2.5 text-[12.5px] font-bold"
             >
               Pick a readable text colour
             </button>
@@ -142,7 +142,7 @@ export function ThemeSettingsPanel({
         label="Font"
         hint={
           customFonts
-            ? "Font library: 1,900+ open-licensed fonts, served from FormCraft."
+            ? "Font library: 1,900+ open-licensed fonts, served from Haikuform."
             : "Uploading your own font starts on the Starter plan."
         }
       >
@@ -445,7 +445,7 @@ function FontUpload({
   const [error, setError] = useState<string | null>(null);
   return (
     <form
-      className="col-span-full flex flex-col gap-2 rounded-[8px] border-[1.5px] border-dashed p-3"
+      className="col-span-full flex flex-col gap-2 rounded-[8px] border border-dashed p-3"
       onSubmit={(e) => {
         e.preventDefault();
         const data = new FormData(e.currentTarget);
@@ -469,7 +469,7 @@ function FontUpload({
           required
           maxLength={60}
           defaultValue={current?.name}
-          className="border-input bg-field h-[34px] rounded-sm border-[1.5px] px-2 font-normal"
+          className="border-input bg-field h-[34px] rounded-sm border px-2 font-normal"
         />
       </label>
       <label className="flex flex-col gap-1 text-[13px] font-semibold">
@@ -494,7 +494,7 @@ function FontUpload({
       <button
         type="submit"
         disabled={pending}
-        className="fc-focus border-ink self-start rounded-sm border-[1.5px] px-3 py-1 text-[13px] font-semibold"
+        className="fc-focus border-ink self-start rounded-sm border px-3 py-1 text-[13px] font-semibold"
       >
         {pending ? "Uploading…" : "Upload font"}
       </button>

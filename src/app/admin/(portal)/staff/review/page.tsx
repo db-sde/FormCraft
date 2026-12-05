@@ -69,7 +69,7 @@ export default async function AccessReviewPage() {
         “Worth a look” flags what to check: an owner (full control, so confirm it&apos;s
         still needed), anyone not seen for 30 days, many refusals, a disabled account.
       </p>
-      <div className="border-border rounded-lg border-[1.5px] sm:overflow-x-auto">
+      <div className="border-border rounded-lg border sm:overflow-x-auto">
         <table className="fc-stack-table w-full text-left text-sm">
           <thead className="bg-background text-muted-foreground text-xs uppercase">
             <tr>

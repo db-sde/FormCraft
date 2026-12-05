@@ -274,8 +274,8 @@ export async function renderDocumentPdf(content: DocumentContent): Promise<Uint8
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
   doc.setTitle(`${content.heading} ${content.numberLabel}`);
-  doc.setProducer("FormCraft");
-  doc.setCreator("FormCraft");
+  doc.setProducer("Haikuform");
+  doc.setCreator("Haikuform");
   const fonts = new FontStack(doc);
   const accent = hex(content.color);
   const logo = content.logo ? await embedImage(doc, content.logo) : null;

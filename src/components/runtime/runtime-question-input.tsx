@@ -28,7 +28,7 @@ const KEYS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 /** Underline field (Part 6): no box, a 2px line that turns primary on focus. */
 const UNDERLINE =
-  "fc-input w-full min-w-0 rounded-none border-0 border-b-2 border-(--st-line) bg-transparent py-2 text-(length:--st-input) text-(--st-text) outline-none placeholder:text-(--st-muted) focus:border-(--st-primary) focus-visible:shadow-none aria-invalid:border-[#c8372d]";
+  "fc-input w-full min-w-0 rounded-none border-0 border-b-2 border-(--st-line) bg-transparent py-2 text-(length:--st-input) text-(--st-text) outline-none placeholder:text-(--st-muted) focus:border-(--st-primary) focus-visible:shadow-none aria-invalid:border-[#b42318]";
 
 /** A choice tile: primary border + 16% fill when chosen, 8% wash on hover. */
 /**
@@ -38,7 +38,7 @@ const UNDERLINE =
  * primary colour, a hard shadow, lifted 1px. No two states look alike.
  */
 const TILE =
-  "fc-choice group/tile relative flex w-full cursor-pointer flex-col gap-2 rounded-(--st-tile-br) border-[1.5px] border-(--st-line) bg-(--st-field) p-(--st-tile-pad) text-left text-(length:--st-tile) text-(--st-text) transition-[background-color,box-shadow,translate] not-data-[state=checked]:hover:bg-(--st-hover) focus-visible:shadow-none focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-(--st-text) data-[state=checked]:border-(--st-text) data-[state=checked]:bg-(--st-primary) data-[state=checked]:font-semibold data-[state=checked]:text-(--st-on-primary) data-[state=checked]:shadow-[2px_2px_0_var(--st-text)] data-[state=checked]:[translate:-1px_-1px] data-[state=checked]:focus-visible:shadow-[2px_2px_0_var(--st-text)] data-[beat=true]:[animation:fc-beat_450ms_cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:data-[beat=true]:animate-none in-data-[mode=phone]:min-h-14 max-md:in-data-[mode=auto]:min-h-14";
+  "fc-choice group/tile relative flex w-full cursor-pointer flex-col gap-2 rounded-(--st-tile-br) border border-(--st-line) bg-(--st-field) p-(--st-tile-pad) text-left text-(length:--st-tile) text-(--st-text) transition-[background-color,box-shadow,translate] not-data-[state=checked]:hover:bg-(--st-hover) focus-visible:shadow-none focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-(--st-text) data-[state=checked]:border-(--st-text) data-[state=checked]:bg-(--st-primary) data-[state=checked]:font-semibold data-[state=checked]:text-(--st-on-primary) data-[state=checked]:shadow-[2px_2px_0_var(--st-text)] data-[state=checked]:[translate:-1px_-1px] data-[state=checked]:focus-visible:shadow-[2px_2px_0_var(--st-text)] data-[beat=true]:[animation:fc-beat_450ms_cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:data-[beat=true]:animate-none in-data-[mode=phone]:min-h-14 max-md:in-data-[mode=auto]:min-h-14";
 
 /** Letter keys: only where there's a keyboard to press them (none on a
  * phone or in the phone preview). */
@@ -549,7 +549,7 @@ function SingleSelect({
                 autoFocus
                 aria-label="Your answer"
                 placeholder="Type your answer"
-                className="ml-9 border-0 border-b-[1.5px] border-(--st-primary) bg-transparent py-1 outline-none focus-visible:shadow-none"
+                className="ml-9 border-0 border-b border-(--st-primary) bg-transparent py-1 outline-none focus-visible:shadow-none"
                 value={selected.slice(OTHER_PREFIX.length)}
                 onClick={(e) => e.stopPropagation()}
                 onKeyDown={(e) => {
@@ -665,7 +665,7 @@ function MultiSelect({
                 autoFocus
                 aria-label="Your answer"
                 placeholder="Type your answer"
-                className="ml-9 border-0 border-b-[1.5px] border-(--st-primary) bg-transparent py-1 outline-none focus-visible:shadow-none"
+                className="ml-9 border-0 border-b border-(--st-primary) bg-transparent py-1 outline-none focus-visible:shadow-none"
                 value={otherEntry.slice(OTHER_PREFIX.length)}
                 onClick={(e) => e.stopPropagation()}
                 onKeyDown={(e) => {
@@ -761,7 +761,7 @@ function Dropdown({
           }
         }}
         className={cn(
-          "flex h-(--st-btn-h) w-full items-center gap-2.5 rounded-(--st-tile-br) border-[1.5px] bg-(--st-field) px-3.5 text-left text-(length:--st-tile)",
+          "flex h-(--st-btn-h) w-full items-center gap-2.5 rounded-(--st-tile-br) border bg-(--st-field) px-3.5 text-left text-(length:--st-tile)",
           open ? "border-(--st-primary)" : "border-(--st-line)",
           chosen ? "text-(--st-text)" : "text-(--st-muted)",
         )}
@@ -772,7 +772,7 @@ function Dropdown({
         <ChevronDown aria-hidden className="size-[18px] text-(--st-text)" />
       </button>
       {open && (
-        <div className="mt-1.5 overflow-hidden rounded-(--st-tile-br) border-[1.5px] border-(--st-line) bg-(--st-field-solid)">
+        <div className="mt-1.5 overflow-hidden rounded-(--st-tile-br) border border-(--st-line) bg-(--st-field-solid)">
           <label className="flex items-center gap-2 border-b border-(--st-line) px-3.5 py-2.5 text-sm text-(--st-muted)">
             <Search aria-hidden className="size-[15px]" />
             <input
@@ -1023,7 +1023,7 @@ function OpinionScale({
                 onChange(n);
               }}
               className={cn(
-                "relative grid h-(--st-cell-h) min-w-0 flex-1 place-items-center rounded-(--st-cell-br) border-[1.5px] text-(length:--st-cell-font) font-semibold transition-[background-color,box-shadow,translate] focus-visible:shadow-none focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-(--st-text) data-[beat=true]:[animation:fc-beat_450ms_cubic-bezier(0.2,0.8,0.2,1)] data-[waiting=true]:bg-(--st-hover) data-[waiting=true]:outline-2 data-[waiting=true]:outline-offset-[3px] data-[waiting=true]:outline-(--st-text) data-[waiting=true]:outline-dashed motion-reduce:data-[beat=true]:animate-none",
+                "relative grid h-(--st-cell-h) min-w-0 flex-1 place-items-center rounded-(--st-cell-br) border text-(length:--st-cell-font) font-semibold transition-[background-color,box-shadow,translate] focus-visible:shadow-none focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-(--st-text) data-[beat=true]:[animation:fc-beat_450ms_cubic-bezier(0.2,0.8,0.2,1)] data-[waiting=true]:bg-(--st-hover) data-[waiting=true]:outline-2 data-[waiting=true]:outline-offset-[3px] data-[waiting=true]:outline-(--st-text) data-[waiting=true]:outline-dashed motion-reduce:data-[beat=true]:animate-none",
                 nums.length > 7 &&
                   "in-data-[mode=phone]:h-[52px] max-[559px]:in-data-[mode=auto]:h-[52px]",
                 checked

@@ -242,7 +242,7 @@ const AddressSettings = z
     fields: z.array(z.enum(ADDRESS_FIELDS)).min(1).max(ADDRESS_FIELDS.length),
     requiredFields: z.array(z.enum(ADDRESS_FIELDS)).default([]),
     /** Address suggestions as they type (F-65), from Google Places,
-     * through FormCraft's server (the key never reaches the browser).
+     * through Haikuform's server (the key never reaches the browser).
      * Typing the address by hand always works. Countries: ISO 3166-1
      * alpha-2 codes to limit suggestions to (up to 15). */
     autocomplete: z
@@ -679,7 +679,7 @@ export const EndingV1 = z.object({
   /** Seconds the ending shows before redirecting (P2.9); 3 when unset. */
   redirectDelaySeconds: z.number().int().min(0).max(30).optional(),
   isDefault: z.boolean().default(false),
-  /** The "Made with FormCraft" badge on this ending; shown unless false. */
+  /** The "Made with Haikuform" badge on this ending; shown unless false. */
   showMadeWith: z.boolean().optional(),
   /** A Calendly / Cal.com booking page shown on this ending (P2.16). */
   scheduler: z.object({ provider: z.enum(["calendly", "cal"]), url: webUrl }).optional(),

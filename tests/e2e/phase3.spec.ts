@@ -122,7 +122,7 @@ test.describe("phase 3", () => {
       route.fulfill({
         contentType: "text/html",
         body: `<!doctype html><title>Shop</title><p>Welcome</p>
-          <div data-formcraft="${slug}" data-mode="popup" data-trigger="delay:0" data-label="Sign up"></div>
+          <div data-haikuform="${slug}" data-mode="popup" data-trigger="delay:0" data-label="Sign up"></div>
           <script src="${baseURL}/api/embed/sdk.js" async></script>`,
       }),
     );
@@ -130,7 +130,7 @@ test.describe("phase 3", () => {
     const dialog = page.getByRole("dialog", { name: "Sign up" });
     await expect(dialog).toBeVisible();
     await expect(
-      page.frameLocator("iframe[data-formcraft-frame]").getByRole("textbox"),
+      page.frameLocator("iframe[data-haikuform-frame]").getByRole("textbox"),
     ).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();

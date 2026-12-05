@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Page not found" };
 export default function NotFound() {
   return (
     <>
-      <DocumentTitle title="Page not found · FormCraft" />
+      <DocumentTitle title="Page not found · Haikuform" />
       <SystemPage
         glyph="?"
         title="Page not found"

@@ -5,7 +5,7 @@ export default function FormSectionLoading() {
   return (
     <div className="flex flex-col gap-5" aria-busy="true" aria-label="Loading">
       <Skeleton className="h-4 w-56" />
-      <div className="border-ink flex items-end justify-between gap-4 border-b-[1.5px] pb-3.5">
+      <div className="border-ink flex items-end justify-between gap-4 border-b pb-3.5">
         <Skeleton className="h-11 w-72" />
         <Skeleton className="hidden h-10 w-80 lg:block" />
       </div>

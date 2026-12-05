@@ -237,7 +237,7 @@ export function OpenClosingEditor({
 
   return (
     <div className="flex flex-col gap-6">
-      <dl className="border-ink bg-card grid grid-cols-2 overflow-hidden rounded-lg border-[1.5px] sm:grid-cols-4">
+      <dl className="border-ink bg-card grid grid-cols-2 overflow-hidden rounded-lg border sm:grid-cols-4">
         <SummaryCell label="Status">{status}</SummaryCell>
         <SummaryCell label="Closes" unsaved={dirtyCloses}>
           {initial.closesAt && !initial.closedNow ? (
@@ -466,7 +466,7 @@ export function OpenClosingEditor({
               </figcaption>
               <div
                 aria-label="Preview of the closed form"
-                className="border-ink bg-background flex min-h-[220px] flex-col items-center justify-center gap-2.5 rounded-lg border-[1.5px] p-5 text-center"
+                className="border-ink bg-background flex min-h-[220px] flex-col items-center justify-center gap-2.5 rounded-lg border p-5 text-center"
               >
                 <CalendarX2 aria-hidden className="text-muted-foreground size-7" />
                 <b className="font-heading text-lg leading-tight">
@@ -497,8 +497,8 @@ export function OpenClosingEditor({
             </p>
           </div>
           <Label htmlFor="slug">Custom link ending</Label>
-          <div className="border-input bg-field focus-within:shadow-focus flex h-[42px] min-w-0 items-center overflow-hidden rounded-sm border-[1.5px]">
-            <span className="text-muted-foreground bg-background border-input hidden h-full shrink-0 items-center border-r-[1.5px] px-3 font-mono text-[13px] sm:flex">
+          <div className="border-input bg-field focus-within:shadow-focus flex h-[42px] min-w-0 items-center overflow-hidden rounded-sm border">
+            <span className="text-muted-foreground bg-background border-input hidden h-full shrink-0 items-center border-r px-3 font-mono text-[13px] sm:flex">
               {(appUrl || "").replace(/^https?:\/\//, "")}/f/
             </span>
             <input

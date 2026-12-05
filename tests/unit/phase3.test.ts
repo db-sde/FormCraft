@@ -272,7 +272,7 @@ describe("pixels (F-44)", () => {
     const run = new Function(
       "window",
       "location",
-      `${trackFunction({ ga: null, gtm: null, meta: "1234567", linkedin: "1234567", linkedinConversion: "998877", tiktok: null })} return window.formcraftTrack;`,
+      `${trackFunction({ ga: null, gtm: null, meta: "1234567", linkedin: "1234567", linkedinConversion: "998877", tiktok: null })} return window.haikuformTrack;`,
     );
     const track = run(win, { search: "" }) as (e: string) => void;
     track("submit");

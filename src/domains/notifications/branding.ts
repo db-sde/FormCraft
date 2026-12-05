@@ -12,7 +12,7 @@ type Client = SupabaseClient<Database>;
  * emails respondents and the team get (confirmations, owner notifications,
  * rule emails, booking emails). The wording of each email is set where it
  * always was (the confirmation's and each rule's own settings). On a plan
- * without it, emails use FormCraft's look.
+ * without it, emails use Haikuform's look.
  */
 export const EmailBranding = z.object({
   accentColor: z
@@ -21,7 +21,7 @@ export const EmailBranding = z.object({
     .optional(),
   logoUrl: z.string().url().max(500).optional(),
   footer: z.string().trim().max(300).optional(),
-  /** Shown as the sender's name; the address stays FormCraft's. */
+  /** Shown as the sender's name; the address stays Haikuform's. */
   fromName: z
     .string()
     .trim()

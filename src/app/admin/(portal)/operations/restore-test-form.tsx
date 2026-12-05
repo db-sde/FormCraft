@@ -21,7 +21,7 @@ export function RestoreTestForm() {
   const field = "flex flex-col gap-1";
   return (
     <form
-      className="border-border grid gap-3 rounded-lg border-[1.5px] p-4 sm:grid-cols-2"
+      className="border-border grid gap-3 rounded-lg border p-4 sm:grid-cols-2"
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {
@@ -63,7 +63,7 @@ export function RestoreTestForm() {
           required
           minLength={2}
           maxLength={200}
-          placeholder="Spare project formcraft-restore"
+          placeholder="Spare project haikuform-restore"
           value={restoredTo}
           onChange={(e) => setRestoredTo(e.target.value)}
         />

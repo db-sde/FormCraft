@@ -34,16 +34,16 @@ export function buildEmbedSnippet(options: {
     options.theme && /^[a-z0-9][a-z0-9-]{0,39}$/.test(options.theme)
       ? `&theme=${options.theme}`
       : "";
-  const selector = JSON.stringify(`iframe[data-formcraft="${options.formId}"]`);
+  const selector = JSON.stringify(`iframe[data-haikuform="${options.formId}"]`);
   const script =
     `window.addEventListener("message",function(e){var d=e.data;` +
-    `if(!d||d.type!=="formcraft:height"||d.formId!==${id}` +
+    `if(!d||d.type!=="haikuform:height"||d.formId!==${id}` +
     `||typeof d.height!=="number"||!isFinite(d.height))return;` +
     `var h=Math.min(Math.max(d.height,${EMBED_MIN_HEIGHT}),${EMBED_MAX_HEIGHT});` +
     `document.querySelectorAll(${selector}).forEach(function(f){` +
     `if(f.contentWindow===e.source)f.style.height=h+"px"})});`;
   return [
-    `<iframe src="${escapeAttribute(options.formUrl)}?embed=1${themeParam}" data-formcraft="${escapeAttribute(options.formId)}" allow="microphone; camera" width="100%" height="600" style="border:0;border-radius:12px;width:100%" title="${escapeAttribute(options.title)}"></iframe>`,
+    `<iframe src="${escapeAttribute(options.formUrl)}?embed=1${themeParam}" data-haikuform="${escapeAttribute(options.formId)}" allow="microphone; camera" width="100%" height="600" style="border:0;border-radius:12px;width:100%" title="${escapeAttribute(options.title)}"></iframe>`,
     `<script>${script}</script>`,
   ].join("\n");
 }
@@ -80,7 +80,7 @@ export function buildPopupSnippet(options: {
     .replace(/>/g, "\\u003e")
     .replace(/&/g, "\\u0026");
   const script =
-    `(function(c){var host=document.createElement("div");host.setAttribute("data-formcraft-popup",${JSON.stringify(options.formId)});` +
+    `(function(c){var host=document.createElement("div");host.setAttribute("data-haikuform-popup",${JSON.stringify(options.formId)});` +
     `var root=host.attachShadow({mode:"open"});` +
     `var tab=c.mode==="side-tab";` +
     `var btnCss=tab?"position:fixed;right:0;top:50%;transform:translateY(-50%) rotate(-90deg);transform-origin:bottom right;border-radius:8px 8px 0 0;padding:10px 16px;z-index:2147483000;":` +

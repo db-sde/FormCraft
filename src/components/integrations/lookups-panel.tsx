@@ -62,7 +62,7 @@ export function LookupsPanel({
   return (
     <div className="flex flex-col gap-3 text-sm">
       {lookups.length > 0 && (
-        <ul className="border-ink bg-card overflow-hidden rounded-lg border-[1.5px]">
+        <ul className="border-ink bg-card overflow-hidden rounded-lg border">
           {lookups.map((lookup) => (
             <li
               key={lookup.id}
@@ -117,7 +117,7 @@ export function LookupsPanel({
         </div>
       ) : (
         <form
-          className="border-ink bg-card flex flex-col gap-3 rounded-lg border-[1.5px] p-4"
+          className="border-ink bg-card flex flex-col gap-3 rounded-lg border p-4"
           onSubmit={(e) => {
             e.preventDefault();
             start(async () => {

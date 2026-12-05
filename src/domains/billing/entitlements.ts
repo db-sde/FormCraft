@@ -163,7 +163,7 @@ const FEATURE_NAMES: Record<Feature, string> = {
   slack: "Slack",
   payments: "Payments",
   api_access: "The API",
-  remove_branding: "Removing the FormCraft badge",
+  remove_branding: "Removing the Haikuform badge",
   custom_fonts: "Custom CSS and uploaded fonts",
   custom_seo: "Custom link previews and search settings",
   email_templates: "Custom email templates",

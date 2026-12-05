@@ -155,7 +155,7 @@ export function buildConfirmationEmail(input: {
     text: cta ? `${body}\n\n${cta.label}: ${cta.href}` : body,
     html: renderEmailHtml({
       tag: input.schema.meta.title.slice(0, 40),
-      tagColor: "#f2b233",
+      tagColor: "#c93a23",
       title: subject,
       body,
       button: cta ?? undefined,

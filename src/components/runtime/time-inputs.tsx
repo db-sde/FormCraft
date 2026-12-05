@@ -14,7 +14,7 @@ import { cn } from "cn";
 
 /** Underline select / date field, as the other answer fields (Part 6). */
 const FIELD =
-  "fc-input min-w-0 rounded-none border-0 border-b-2 border-(--st-line) bg-transparent py-2 text-(length:--st-input) text-(--st-text) outline-none focus:border-(--st-primary) focus-visible:shadow-none aria-invalid:border-[#c8372d] [color-scheme:light_dark]";
+  "fc-input min-w-0 rounded-none border-0 border-b-2 border-(--st-line) bg-transparent py-2 text-(length:--st-input) text-(--st-text) outline-none focus:border-(--st-primary) focus-visible:shadow-none aria-invalid:border-[#b42318] [color-scheme:light_dark]";
 
 const noSubscribe = () => () => {};
 
@@ -214,7 +214,7 @@ export function DateTimeInput({
           />
           <span
             aria-hidden
-            className="mb-1.5 grid size-[38px] place-items-center rounded-(--st-tile-br) border-[1.5px] border-(--st-line)"
+            className="mb-1.5 grid size-[38px] place-items-center rounded-(--st-tile-br) border border-(--st-line)"
           >
             <Calendar className="size-[18px]" />
           </span>
@@ -234,7 +234,7 @@ export function DateTimeInput({
           : ownZone && `Your time zone: ${ownZone.replace(/_/g, " ")}.`}
       </p>
       {gap && (
-        <p role="alert" className="text-[13.5px] font-semibold text-[#c8372d]">
+        <p role="alert" className="text-[13.5px] font-semibold text-[#b42318]">
           That time doesn&apos;t exist there (the clocks change). Choose another.
         </p>
       )}

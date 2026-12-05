@@ -4,7 +4,7 @@ import { z } from "zod";
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
 import { canAdmin } from "@/domains/workspaces";
 
-/** Asks FormCraft staff to move this workspace to a plan (owners and
+/** Asks Haikuform staff to move this workspace to a plan (owners and
  * admins). The database checks the role and the plan again, and tells
  * staff by alert; they change the plan through an approved request. */
 export async function requestUpgradeAction(

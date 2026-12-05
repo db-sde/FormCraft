@@ -50,7 +50,7 @@ function SsoSection({
         <div className="flex flex-col gap-2 text-sm">
           <p>
             Not connected yet. Connecting an identity provider is done by whoever runs
-            this FormCraft installation. Give them your email domain and your
+            this Haikuform installation. Give them your email domain and your
             provider&apos;s SAML metadata URL; your provider needs these in return:
           </p>
           <dl className="flex flex-col gap-1.5">
@@ -148,7 +148,7 @@ function ScimSection({
             SCIM base URL: <span className={CODE}>{appUrl}/api/scim/v2</span>
           </p>
           {token ? (
-            <div className="border-ink bg-card flex flex-col gap-2 rounded-lg border-[1.5px] p-3.5">
+            <div className="border-ink bg-card flex flex-col gap-2 rounded-lg border p-3.5">
               <b>Copy this token now. It won&apos;t be shown again.</b>
               <span className={CODE}>{token}</span>
               <div>
@@ -303,7 +303,7 @@ function PrivacySection() {
                 contain {found.email}
                 {found.responses.length === 500 ? " (showing the first 500)" : ""}:
               </p>
-              <ul className="border-ink bg-card max-h-56 overflow-auto rounded-lg border-[1.5px]">
+              <ul className="border-ink bg-card max-h-56 overflow-auto rounded-lg border">
                 {found.responses.map((r) => (
                   <li
                     key={r.responseId}
@@ -338,7 +338,7 @@ function PrivacySection() {
                       );
                       const a = document.createElement("a");
                       a.href = url;
-                      a.download = "formcraft-personal-data.json";
+                      a.download = "haikuform-personal-data.json";
                       a.click();
                       URL.revokeObjectURL(url);
                     })

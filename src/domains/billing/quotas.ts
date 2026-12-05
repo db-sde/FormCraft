@@ -6,7 +6,7 @@ import { currentPeriodStart } from "./usage";
 type Client = SupabaseClient<Database>;
 
 /**
- * Monthly quotas that cost FormCraft money per use (pricing doc: "hard
+ * Monthly quotas that cost Haikuform money per use (pricing doc: "hard
  * limits in code, not only on the pricing page"). Each take is one
  * database statement (spend_usage), so two requests at once can't both
  * take the last unit. AI credits are taken by the AI gateway.

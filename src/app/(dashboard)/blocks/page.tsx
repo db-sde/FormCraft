@@ -27,7 +27,7 @@ export default async function BlocksPage() {
   return (
     <div className="flex flex-col gap-[22px]">
       <div>
-        <h1 className="font-heading text-[38px] leading-none font-bold tracking-[-0.03em] sm:text-[56px] sm:tracking-[-0.035em]">
+        <h1 className="font-heading text-[38px] leading-none font-bold tracking-[-0.015em] sm:text-[56px] sm:tracking-[-0.015em]">
           Question blocks
         </h1>
         <p className="text-muted-foreground mt-2.5 max-w-2xl text-[15px]">
@@ -36,7 +36,7 @@ export default async function BlocksPage() {
         </p>
       </div>
       {locked && (
-        <p className="border-ink bg-accent rounded-sm border-[1.5px] px-3 py-2 text-sm">
+        <p className="border-ink bg-accent rounded-sm border px-3 py-2 text-sm">
           {locked}{" "}
           <Link href="/settings?tab=plan" className="font-semibold underline">
             See plans
@@ -59,7 +59,7 @@ export default async function BlocksPage() {
             <li key={block.id}>
               <Link
                 href={`/blocks/${block.id}`}
-                className="border-ink bg-card hover:bg-accent fc-focus flex h-full flex-col gap-1.5 rounded-lg border-[1.5px] p-4"
+                className="border-ink bg-card hover:bg-accent fc-focus flex h-full flex-col gap-1.5 rounded-lg border p-4"
               >
                 <b className="font-heading text-lg">{block.name}</b>
                 {block.description && (

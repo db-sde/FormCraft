@@ -43,7 +43,7 @@ export function ApiKeySettings({
         title="API keys"
         description={
           allowed
-            ? "For your own code, or a Zapier or Make step that calls the API. A key can read this workspace's forms and responses and subscribe to new responses. FormCraft isn't in the Zapier or Make app directories yet: to send responses there now, paste a Zapier “Catch Hook” or Make “Custom webhook” URL into a form's Webhooks."
+            ? "For your own code, or a Zapier or Make step that calls the API. A key can read this workspace's forms and responses and subscribe to new responses. Haikuform isn't in the Zapier or Make app directories yet: to send responses there now, paste a Zapier “Catch Hook” or Make “Custom webhook” URL into a form's Webhooks."
             : notOnPlanMessage("api_access")
         }
         last={keys.length === 0 && !created}
@@ -112,7 +112,7 @@ export function ApiKeySettings({
           </form>
         )}
         {created && (
-          <div className="flex flex-col gap-2 rounded-sm border-[1.5px] border-[var(--alert-success-border)] bg-[var(--alert-success-bg)] p-3 text-[13px] text-[var(--alert-success-fg)]">
+          <div className="flex flex-col gap-2 rounded-sm border border-[var(--alert-success-border)] bg-[var(--alert-success-bg)] p-3 text-[13px] text-[var(--alert-success-fg)]">
             <b>Copy your key now — it won&apos;t be shown again.</b>
             <div className="flex items-center gap-2">
               <code

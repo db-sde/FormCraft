@@ -1,4 +1,4 @@
-# FormCraft — features built
+# Haikuform — features built
 
 A Typeform-style form builder with plans and checkout. Everything below is
 built, tested (unit, database and browser tests) and deployed at
@@ -140,7 +140,7 @@ consent pages.
 - Workspace brand themes: save your own look and reuse it
 - Font library of 1,959 open-licensed families, searchable by style and
   script, with only fonts that can write the form's languages offered;
-  served from FormCraft's `/fonts` routes so respondents never contact
+  served from Haikuform's `/fonts` routes so respondents never contact
   Google; the catalogue refreshes monthly
 - Separate heading and body fonts with heading weight (at most two
   families and four font files per form)
@@ -154,7 +154,7 @@ consent pages.
 - Link themes: a saved look or a built-in theme with `?theme=` on the
   link or embed (Pro)
 - Multiple languages, picked per respondent; right-to-left text
-- FormCraft badge removable (Starter)
+- Haikuform badge removable (Starter)
 
 ## 7. Sharing, access and link previews
 
@@ -174,7 +174,7 @@ consent pages.
   1200 × 630 and re-encoded on the server (EXIF and location dropped),
   and a tab icon; preview cards for WhatsApp, LinkedIn and X. Settings
   go live on publish. Free gets an automatic card made at publish with
-  the FormCraft badge
+  the Haikuform badge
 - Search indexing off unless turned on; indexed forms are listed in
   `sitemap.xml`. Canonical and `og:url` use the custom domain when there
   is one. Password-protected, closed and archived forms are always
@@ -281,14 +281,14 @@ consent pages.
 - Take a payment on submit: fixed amount, calculated amount, or the
   Products order total
 - Razorpay (INR: cards, UPI, netbanking) and Stripe, connected per
-  workspace; 0% FormCraft fee
+  workspace; 0% Haikuform fee
 - Coupons (percent or amount off, limits, expiry)
 - Pay later link, receipts, refunds recorded, one paid state even with
   duplicate webhooks
 - Payments still pending after 15 minutes are checked with Stripe /
   Razorpay directly
 
-## 14. Super Admin portal (FormCraft staff)
+## 14. Super Admin portal (Haikuform staff)
 
 A separate, staff-only deployment: two-factor sign-in, every action
 checked in the database and logged, high-risk changes approved by a
@@ -311,7 +311,7 @@ second person.
 
 ## 15. Security, privacy and reliability
 
-- Hosted on SOC 2 audited infrastructure (Vercel, Supabase); FormCraft
+- Hosted on SOC 2 audited infrastructure (Vercel, Supabase); Haikuform
   has not completed its own SOC 2 audit. `npm run check:claims` fails CI
   on any other wording or a SOC logo
 - `/security` and `/legal/subprocessors` pages

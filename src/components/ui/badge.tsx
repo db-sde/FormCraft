@@ -5,7 +5,7 @@ import { Slot } from "radix-ui";
 
 /** Small pills (counts, tags). Statuses use StatusChip instead. */
 const badgeVariants = cva(
-  "group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border-[1.5px] border-transparent px-2 text-[11px] font-bold whitespace-nowrap transition-colors focus-visible:shadow-focus [&>svg]:pointer-events-none [&>svg]:size-3!",
+  "group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2 text-[11px] font-bold whitespace-nowrap transition-colors focus-visible:shadow-focus [&>svg]:pointer-events-none [&>svg]:size-3!",
   {
     variants: {
       variant: {

@@ -55,7 +55,7 @@ export function PoolsPanel({
           <section
             key={pool.id}
             aria-label={label}
-            className="border-ink bg-card flex flex-col gap-3 rounded-lg border-[1.5px] p-4"
+            className="border-ink bg-card flex flex-col gap-3 rounded-lg border p-4"
           >
             <div className="flex flex-wrap items-center gap-2">
               {pool.adaptive ? (
@@ -116,7 +116,7 @@ export function PoolsPanel({
                         })
                       }
                       className={cn(
-                        "fc-focus rounded-full border-[1.5px] px-2.5 py-1 text-[12.5px] font-semibold",
+                        "fc-focus rounded-full border px-2.5 py-1 text-[12.5px] font-semibold",
                         inThis
                           ? "border-ink bg-primary text-primary-foreground"
                           : "border-input hover:bg-hover-wash",

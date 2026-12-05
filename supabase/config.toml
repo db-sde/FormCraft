@@ -249,11 +249,11 @@ otp_expiry = 3600
 
 # Generated from the app's email layout by `npm run emails:build`.
 [auth.email.template.confirmation]
-subject = "Confirm your FormCraft account"
+subject = "Confirm your Haikuform account"
 content_path = "./supabase/templates/confirmation.html"
 
 [auth.email.template.recovery]
-subject = "Reset your FormCraft password"
+subject = "Reset your Haikuform password"
 content_path = "./supabase/templates/recovery.html"
 
 # Uncomment to customize email template

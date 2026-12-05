@@ -1,4 +1,4 @@
-import { FORMCRAFT_CLASSIC } from "@/domains/themes/presets";
+import { HAIKUFORM_DEFAULT } from "@/domains/themes/presets";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -13,12 +13,12 @@ export type WorkspaceOverview = {
 };
 
 /** The looks forms start with: white and navy before 4 Dec 2026, the
- * FormCraft Classic theme since. Either one means "not themed yet". */
+ * Haikuform Classic theme since. Either one means "not themed yet". */
 const STARTER_THEMES = [
   { primaryColor: "#0f172a", backgroundColor: "#ffffff" },
   {
-    primaryColor: FORMCRAFT_CLASSIC.primaryColor,
-    backgroundColor: FORMCRAFT_CLASSIC.backgroundColor,
+    primaryColor: HAIKUFORM_DEFAULT.primaryColor,
+    backgroundColor: HAIKUFORM_DEFAULT.backgroundColor,
   },
 ];
 

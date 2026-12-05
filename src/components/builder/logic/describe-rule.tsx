@@ -64,7 +64,7 @@ export function DescribeRule({
   return (
     <section
       aria-label="Describe a rule"
-      className="border-ink bg-card shadow-card flex flex-col gap-2.5 rounded-lg border-[1.5px] p-4"
+      className="border-ink bg-card shadow-card flex flex-col gap-2.5 rounded-lg border p-4"
     >
       <label
         htmlFor="describe-rule"
@@ -110,7 +110,7 @@ export function DescribeRule({
       )}
 
       {proposal && preview && (
-        <div className="border-input bg-background flex flex-col gap-2 rounded-sm border-[1.5px] p-3 text-[13.5px]">
+        <div className="border-input bg-background flex flex-col gap-2 rounded-sm border p-3 text-[13.5px]">
           <p className="leading-relaxed">
             {proposal.rule.name && <b>{proposal.rule.name}: </b>}
             {describeRule(proposal.rule, preview)}

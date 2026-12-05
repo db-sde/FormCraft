@@ -99,7 +99,7 @@ export function AddQuestionMenu({
           type="button"
           data-add-question
           className={cn(
-            "fc-focus border-ink hover:bg-hover-wash mt-1.5 flex h-10 w-full items-center justify-center gap-2 rounded-sm border-[1.5px] border-dashed text-sm font-bold",
+            "fc-focus border-ink hover:bg-hover-wash mt-1.5 flex h-10 w-full items-center justify-center gap-2 rounded-sm border border-dashed text-sm font-bold",
             open && "bg-accent hover:bg-accent",
           )}
         >
@@ -142,7 +142,7 @@ export function AddQuestionMenu({
           items[next]?.focus();
         }}
       >
-        <label className="border-input focus-within:border-ink flex h-9 items-center gap-2 rounded-sm border-[1.5px] px-2.5">
+        <label className="border-input focus-within:border-ink flex h-9 items-center gap-2 rounded-sm border px-2.5">
           <Search className="text-muted-foreground size-4 shrink-0" aria-hidden />
           <input
             autoFocus={!touch}

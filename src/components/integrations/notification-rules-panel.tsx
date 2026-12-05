@@ -285,7 +285,7 @@ export function NotificationRulesPanel({
           ) : (
             <div
               key={rule.id}
-              className="border-border flex flex-wrap items-center gap-3 rounded-sm border-[1.5px] px-3.5 py-2.5"
+              className="border-border flex flex-wrap items-center gap-3 rounded-sm border px-3.5 py-2.5"
             >
               <div className="flex min-w-0 flex-1 flex-col">
                 <b className="text-sm">{rule.name}</b>
@@ -395,7 +395,7 @@ export function NotificationRulesPanel({
               <Label htmlFor="digest-frequency">How often</Label>
               <select
                 id="digest-frequency"
-                className="border-input bg-field h-9 max-w-full min-w-0 rounded-sm border-[1.5px] px-2 text-sm"
+                className="border-input bg-field h-9 max-w-full min-w-0 rounded-sm border px-2 text-sm"
                 value={digest.frequency}
                 onChange={(e) =>
                   setDigest((d) => ({

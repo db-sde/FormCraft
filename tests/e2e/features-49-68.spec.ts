@@ -574,7 +574,7 @@ test.describe("F-65: address suggestions", () => {
       await page.getByLabel(/Address line 2/).fill("Flat 3");
       await page.getByRole("button", { name: "Submit" }).click();
       await expect(page.getByRole("heading", { name: "On its way" })).toBeVisible();
-      // The browser only ever spoke to FormCraft.
+      // The browser only ever spoke to Haikuform.
       expect(
         browserCalls.some((u) => u.includes("places.googleapis") || u.includes(":4605")),
       ).toBe(false);

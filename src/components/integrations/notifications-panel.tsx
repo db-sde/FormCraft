@@ -38,7 +38,7 @@ export function NotificationsPanel({
   }
 
   return (
-    <div className="border-ink bg-card flex flex-col gap-3 rounded-lg border-[1.5px] p-3.5">
+    <div className="border-ink bg-card flex flex-col gap-3 rounded-lg border p-3.5">
       <label className="flex cursor-pointer items-center justify-between gap-4">
         <span className="flex flex-col gap-0.5">
           <b className="text-[14.5px]">Email me about new responses</b>
@@ -50,7 +50,7 @@ export function NotificationsPanel({
       </label>
       <div className="flex flex-col gap-1.5">
         <span className="text-[13.5px] font-semibold">Send to</span>
-        <span className="border-border bg-background flex h-7 items-center self-start rounded-full border-[1.5px] px-2.5 text-[13px] font-semibold">
+        <span className="border-border bg-background flex h-7 items-center self-start rounded-full border px-2.5 text-[13px] font-semibold">
           {ownerEmail || "The form owner"}
         </span>
       </div>

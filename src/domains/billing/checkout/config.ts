@@ -1,5 +1,5 @@
 /**
- * FormCraft's own billing accounts (not a workspace's payment
+ * Haikuform's own billing accounts (not a workspace's payment
  * connections): Stripe for US dollars, Razorpay for rupees. Each is on
  * only when its keys are set; with neither, owners send an upgrade
  * request instead (Settings → Plan).

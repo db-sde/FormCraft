@@ -33,7 +33,7 @@ import { cn } from "cn";
 
 const NOBODY = "__nobody";
 
-const SECTION = "border-ink bg-card rounded-lg border-[1.5px] px-[18px] py-4";
+const SECTION = "border-ink bg-card rounded-lg border px-[18px] py-4";
 const HEADING =
   "text-muted-foreground mb-3 text-[11.5px] font-bold tracking-[0.1em] uppercase";
 

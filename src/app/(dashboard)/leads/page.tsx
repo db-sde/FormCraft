@@ -133,7 +133,7 @@ export default async function LeadsPage({
         />
       ) : (
         <>
-          <div className="border-ink bg-card overflow-hidden rounded-lg border-[1.5px]">
+          <div className="border-ink bg-card overflow-hidden rounded-lg border">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -238,7 +238,7 @@ const SAMPLE_LEADS = [
 
 function SampleLeads() {
   return (
-    <div className="border-border bg-card overflow-hidden rounded-md border-[1.5px] text-[13px]">
+    <div className="border-border bg-card overflow-hidden rounded-md border text-[13px]">
       <div className="text-muted-foreground border-border grid grid-cols-[1.1fr_1.3fr_1fr_0.9fr] gap-3 border-b px-3 py-2 text-[11.5px] font-semibold">
         <span>Name</span>
         <span>Contact</span>

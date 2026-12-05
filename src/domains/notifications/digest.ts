@@ -106,7 +106,7 @@ export function digestEmail(input: {
     : null;
   const html = renderEmailHtml({
     tag: kind,
-    tagColor: "#e4ecfb",
+    tagColor: "#e3eaf3",
     title: subject,
     body,
     meta: [

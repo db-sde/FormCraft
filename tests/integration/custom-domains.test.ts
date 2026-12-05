@@ -85,10 +85,10 @@ describe("custom domains", () => {
     // No record yet: still pending, with a reason.
     let checked = await verifyDomain(admin, domain.id, resolver);
     expect(checked.status).toBe("pending");
-    expect(checked.lastError).toContain("_formcraft-challenge");
+    expect(checked.lastError).toContain("_haikuform-challenge");
 
-    records[`_formcraft-challenge.${host}`] = [
-      ["formcraft-verify=", domain.verificationToken],
+    records[`_haikuform-challenge.${host}`] = [
+      ["haikuform-verify=", domain.verificationToken],
     ];
     checked = await verifyDomain(admin, domain.id, resolver);
     expect(checked).toMatchObject({ status: "verified", lastError: null });

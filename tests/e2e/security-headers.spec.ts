@@ -145,7 +145,7 @@ test("a published form runs, analytics pixels included, without a CSP violation"
       .toBeGreaterThan(0);
     expect(
       await page.evaluate(
-        () => typeof (window as unknown as { formcraftTrack?: unknown }).formcraftTrack,
+        () => typeof (window as unknown as { haikuformTrack?: unknown }).haikuformTrack,
       ),
     ).toBe("function");
     expect(violations).toEqual([]);

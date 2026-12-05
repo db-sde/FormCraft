@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { SCIM_LIST_SCHEMA, SCIM_USER_SCHEMA } from "@/domains/identity/scim";
 import { scimBase, scimJson, withScim } from "../shared";
 
-/** Only Users are provisioned (roles are set inside FormCraft). */
+/** Only Users are provisioned (roles are set inside Haikuform). */
 export async function GET(request: NextRequest) {
   return withScim(request, async () =>
     scimJson({

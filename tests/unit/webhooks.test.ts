@@ -55,8 +55,8 @@ describe("signPayload / verifySignature", () => {
 
   it("signs at the moment of sending", () => {
     const headers = signatureHeaders("secret", "{}", at(t));
-    expect(headers["X-FormCraft-Timestamp"]).toBe(String(t));
-    expect(verifySignature("secret", "{}", headers["X-FormCraft-Signature"], at(t))).toBe(
+    expect(headers["X-Haikuform-Timestamp"]).toBe(String(t));
+    expect(verifySignature("secret", "{}", headers["X-Haikuform-Signature"], at(t))).toBe(
       true,
     );
   });

@@ -45,7 +45,7 @@ function ThemePreview({ theme, title }: { theme: ThemeV1; title: string }) {
     : themeFontStack(theme);
   return (
     <div
-      className="border-ink flex flex-col gap-2.5 rounded-[8px] border-[1.5px] p-4"
+      className="border-ink flex flex-col gap-2.5 rounded-[8px] border p-4"
       style={{ ...background(theme), color: text, fontFamily: themeFontStack(theme) }}
       aria-label="Theme preview"
     >
@@ -111,7 +111,7 @@ function Swatch({
       onMouseEnter={onPeek}
       onFocus={onPeek}
       className={cn(
-        "fc-focus bg-card flex flex-col gap-1.5 rounded-[8px] border-[1.5px] p-1.5 text-left",
+        "fc-focus bg-card flex flex-col gap-1.5 rounded-[8px] border p-1.5 text-left",
         on ? "border-ink shadow-card" : "border-border hover:border-input",
       )}
     >
@@ -200,7 +200,7 @@ export function ThemeGallery({
             aria-pressed={group === id}
             onClick={() => setGroup(id as typeof group)}
             className={cn(
-              "fc-focus h-7 rounded-[5px] border-[1.5px] px-2 text-[12px] font-semibold",
+              "fc-focus h-7 rounded-[5px] border px-2 text-[12px] font-semibold",
               group === id
                 ? "border-foreground bg-foreground text-background"
                 : "border-input",

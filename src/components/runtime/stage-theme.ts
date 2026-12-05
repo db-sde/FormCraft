@@ -39,7 +39,7 @@ export function onPrimaryColor(theme: ThemeV1): string {
 /** The theme colour where it's used as text or an icon on the background
  * (question numbers, required stars, links): the colour itself when it
  * reads at 3:1 or better, otherwise the text colour. A light accent such
- * as FormCraft Classic's yellow stays for fills only. */
+ * as Haikuform Classic's yellow stays for fills only. */
 export function primaryInkColor(theme: ThemeV1): string {
   const [a, b] = [luminance(theme.primaryColor), luminance(theme.backgroundColor)];
   const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);

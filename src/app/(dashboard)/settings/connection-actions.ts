@@ -66,7 +66,7 @@ export async function connectStripeAction(
   }).catch(() => null);
   if (!check?.ok) return { ok: false, message: "Stripe didn't accept that key." };
   // Replacing an account connected by signing in: take down its webhook
-  // endpoint and FormCraft's access there first.
+  // endpoint and Haikuform's access there first.
   await releaseStripe(createAdminClient(), allowed.ctx.workspace.id, {
     keepCredential: true,
   });

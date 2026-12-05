@@ -404,13 +404,13 @@ export function FormActionsMenu({
             </AlertDialogDescription>
           </AlertDialogHeader>
           {form.hasPublishedVersion && (
-            <div className="flex gap-2.5 rounded-sm border-[1.5px] border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] px-3 py-2.5 text-[13.5px] leading-[1.45] text-[var(--alert-error-fg)]">
+            <div className="flex gap-2.5 rounded-sm border border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] px-3 py-2.5 text-[13.5px] leading-[1.45] text-[var(--alert-error-fg)]">
               <Link2Off className="mt-px size-4 shrink-0" />
               <span>This form is live. Its public link stops working immediately.</span>
             </div>
           )}
           {!!leadCount && (
-            <div className="flex gap-2.5 rounded-sm border-[1.5px] border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] px-3 py-2.5 text-[13.5px] leading-[1.45] text-[var(--alert-error-fg)]">
+            <div className="flex gap-2.5 rounded-sm border border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] px-3 py-2.5 text-[13.5px] leading-[1.45] text-[var(--alert-error-fg)]">
               <UsersRound className="mt-px size-4 shrink-0" />
               <span>
                 Its{" "}

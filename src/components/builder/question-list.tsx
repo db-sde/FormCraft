@@ -73,7 +73,7 @@ export function QuestionList({
             }}
             className={cn(
               "group relative flex h-10 items-center gap-2 rounded-sm pr-1.5 pl-1",
-              pageBreak && "border-input mt-1 border-t-[1.5px] border-dashed",
+              pageBreak && "border-input mt-1 border-t border-dashed",
               selected ? "bg-secondary text-secondary-foreground" : "hover:bg-hover-wash",
               dragIndex === index && "opacity-50",
               dragIndex !== null &&
@@ -140,7 +140,7 @@ export function QuestionList({
                 pinned
                   ? "invisible"
                   : selected
-                    ? "cursor-grab text-[#9a8c7a]"
+                    ? "cursor-grab text-[#8b8f97]"
                     : "text-subtle-foreground cursor-grab opacity-0 group-hover:opacity-100 max-lg:opacity-100",
               )}
             >

@@ -13,9 +13,9 @@ describe("webhook custom headers (other screens §4)", () => {
     ).toBeNull();
   });
 
-  it("refuses headers FormCraft or HTTP owns, bad names and multi-line values", () => {
+  it("refuses headers Haikuform or HTTP owns, bad names and multi-line values", () => {
     expect(customHeaderProblem({ name: "Content-Type", value: "x" })).toMatch(/set by/);
-    expect(customHeaderProblem({ name: "X-FormCraft-Event", value: "x" })).toMatch(
+    expect(customHeaderProblem({ name: "X-Haikuform-Event", value: "x" })).toMatch(
       /set by/,
     );
     expect(customHeaderProblem({ name: "Bad Name", value: "x" })).toMatch(/valid/);

@@ -38,13 +38,13 @@ export function buildResponseCompletedEmail(
 
   const subject = `New response: ${formTitle}`;
   const body =
-    "Someone just finished your form. We keep answers out of email, so open FormCraft to read them.";
+    "Someone just finished your form. We keep answers out of email, so open Haikuform to read them.";
   const fine =
     "You're getting this because you own this form. Change it in Integrations → Email notifications.";
 
   const html = renderEmailHtml({
     tag: "New response",
-    tagColor: "#dcf1e3",
+    tagColor: "#ddf0e3",
     title: "New response received",
     body,
     meta: [
@@ -61,7 +61,7 @@ export function buildResponseCompletedEmail(
   });
 
   const text = [
-    "FormCraft",
+    "Haikuform",
     "",
     "NEW RESPONSE RECEIVED",
     "",

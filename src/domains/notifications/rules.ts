@@ -165,10 +165,10 @@ export function ruleEmail(
     : [];
   const body = rule.includeAnswers
     ? "A new response matched this notification. Its answers are below."
-    : "A new response matched this notification. Open FormCraft to read it.";
+    : "A new response matched this notification. Open Haikuform to read it.";
   const html = renderEmailHtml({
     tag: "New response",
-    tagColor: "#dcf1e3",
+    tagColor: "#ddf0e3",
     title: subject,
     body,
     meta: [

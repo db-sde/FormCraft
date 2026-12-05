@@ -3786,4 +3786,72 @@ Built (migration 76, `/admin/staff/review`, drills on Operations,
   personal data are logged and lists are capped, which together with the
   monthly review is enough at this team size.
 
+## 2026-12-05 — Haikuform: new brand, theme and name (handoff step 1)
+
+The final handoff (`haikuform-handoff`) renames FormCraft to Haikuform
+and repaints it. The product owner chose: rename everything, including
+names customers' own systems use; build in three steps (theme and
+header, builder fixes, admin) and push each on their OK; and switch
+forms still on an old default theme. The name has not had a trademark
+search yet.
+
+- **Look**: Zen Kaku Gothic New (400/500/700), sumi ink `#17181C`, silk
+  `#F4F2EE` grounds, button vermilion `#C93A23` with white text (the
+  brand vermilion `#E2452C` is for the seal and favicon only), indigo
+  `#1E3A5F` for links and focus. 1px hairlines, soft shadows, 12/14px
+  radii, pills for tabs and nav. No tilted shapes or hard offset
+  shadows.
+- **Headers**: public pages get the floating glass pill with the
+  Product mega menu (wide) or a drawer (under 1000px). The builder's
+  top bar is a floating pill whose seal goes back to all forms. Form
+  section pages keep the workspace navigation (other-screens README:
+  "keep Haikuform's existing navigation"); their tabs are pills.
+- **Mega menu links**: there are no per-feature pages, so the eight
+  feature cards and "See every feature" go to the landing page's
+  feature section (`/#features`), which now lists all eight. "See a
+  2-minute demo" became "See pricing": there is no demo video, and we
+  don't link to one that doesn't exist.
+- **Default form theme**: new preset `haikuform` (white, ink, button
+  vermilion, Zen Kaku Gothic New, 12px corners) for new forms. A form
+  whose theme is exactly an old default (the 4 Dec Classic, preset
+  `formcraft`, or the first white-and-navy default with no preset) reads
+  as Haikuform's. Logo, progress setting and custom CSS are kept. Any
+  changed look setting, or White & navy picked from the gallery, stays.
+  It happens when a schema is parsed, so published versions are never
+  rewritten (they stay immutable); a draft stores it on its next save.
+  `?theme=formcraft` links get the new preset.
+- **Renamed, with the old name still accepted** (so no customer's
+  setup breaks on the day):
+  - Webhooks send `X-Haikuform-Timestamp/Signature/Event/Delivery` and
+    the same values under `X-FormCraft-*`. Both prefixes are reserved
+    for custom headers. Drop the old copies once customers have moved
+    (announce first).
+  - Embeds: new snippets use `data-haikuform` and `haikuform:height`;
+    the SDK also mounts `data-formcraft` and sets `window.FormCraft` as
+    an alias of `window.Haikuform`. The form posts its height under both
+    message names, so old iframe snippets keep resizing.
+  - Custom domains: `_haikuform-challenge` / `haikuform-verify=`; the
+    old TXT record still verifies (domains are re-checked every few
+    hours, so a verified domain mustn't fail on the old record).
+  - Respondent storage (`haikuform:response:`, `haikuform:pixels:`,
+    `haikuform:auto:`) falls back to the `formcraft:` keys, so nobody
+    loses their place or their tracking choice.
+  - GTM gets `haikuform_start/submit` and the old `formcraft_*` events.
+- **Kept, on purpose**:
+  - Crypto labels (`formcraft-signing`, `formcraft-encryption`, the
+    `formcraft:v2` AAD): they feed key derivation, so changing them
+    would make every stored credential and signed token unreadable.
+  - Booking invite UIDs (`…@formcraft`): a cancellation must carry the
+    invite's UID or calendars keep the event.
+  - pg_cron job names, vault secret names and the `formcraft.*` session
+    settings: internal, and renaming them means rescheduling jobs and
+    moving secrets on production. Migrations are history and stay as
+    written; migration 100 rewords the two functions that write "support"
+    notes customers see. Older rows keep "FormCraft support".
+  - The local Supabase `project_id` (renaming it loses the local
+    database) and the production URL `form-craft-ivory.vercel.app`.
+- **Outside the code** (owner's tasks): `EMAIL_FROM` in Vercel, the
+  hosted Supabase auth email templates (paste the rebuilt files from
+  `supabase/templates`), and any domain or URL change.
+
 <!-- Add new decisions above this line, newest first. -->

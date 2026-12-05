@@ -7,7 +7,7 @@ import { SOC2_LONG, SOC2_SHORT, bannedClaimsIn } from "@/domains/marketing/claim
 
 describe("SOC 2 wording (developer spec item 6)", () => {
   it("catches the banned phrasings", () => {
-    expect(bannedClaimsIn("FormCraft is SOC 2 compliant")).toHaveLength(1);
+    expect(bannedClaimsIn("Haikuform is SOC 2 compliant")).toHaveLength(1);
     expect(bannedClaimsIn("We are SOC2 certified.")).toHaveLength(1);
     expect(bannedClaimsIn("Ask for our SOC 2 report")).toHaveLength(1);
     expect(bannedClaimsIn("SOC 2 compliant forms")).toHaveLength(1);
@@ -27,7 +27,7 @@ describe("SOC 2 wording (developer spec item 6)", () => {
   it("fails the check on a test string", () => {
     const dir = mkdtempSync(join(tmpdir(), "claims-"));
     const file = join(dir, "page.tsx");
-    writeFileSync(file, "<p>FormCraft is SOC 2 compliant</p>\n");
+    writeFileSync(file, "<p>Haikuform is SOC 2 compliant</p>\n");
     const script = `import { readFileSync } from "node:fs";
 import { bannedClaimsIn } from "${process.cwd()}/src/domains/marketing/claims";
 process.exit(bannedClaimsIn(readFileSync(${JSON.stringify(file)}, "utf8")).length ? 1 : 0);`;

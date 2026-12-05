@@ -75,7 +75,7 @@ export function BuilderCanvas({
    * wording without a click. */
   focusLabelId?: string | null;
   onLabelFocused?: () => void;
-  /** The plan allows switching off the "Made with FormCraft" badge. */
+  /** The plan allows switching off the "Made with Haikuform" badge. */
   brandingRemovable?: boolean;
   theme: ThemeV1;
   item: CanvasItem;
@@ -134,7 +134,7 @@ export function BuilderCanvas({
   return (
     <div className="flex min-h-full flex-col items-center gap-3.5 px-9 py-7">
       <div className="flex w-full max-w-[880px] items-center gap-2.5">
-        <span className="border-ink bg-card flex items-center gap-2 rounded-full border-[1.5px] py-[5px] pr-2.5 pl-1.5 text-[11.5px] font-bold tracking-[0.1em] uppercase">
+        <span className="border-ink bg-card flex items-center gap-2 rounded-full border py-[5px] pr-2.5 pl-1.5 text-[11.5px] font-bold tracking-[0.1em] uppercase">
           {chip}
           {typeLabel}
         </span>
@@ -147,7 +147,7 @@ export function BuilderCanvas({
         )}
       </div>
 
-      <div className="border-ink shadow-lift aspect-[4/3] max-h-[calc(100dvh-190px)] min-h-[460px] w-full max-w-[860px] overflow-hidden rounded-lg border-[1.5px] bg-white">
+      <div className="border-ink shadow-lift aspect-[4/3] max-h-[calc(100dvh-190px)] min-h-[460px] w-full max-w-[860px] overflow-hidden rounded-lg border bg-white">
         {item.kind === "question" && (
           <QuestionStage
             theme={theme}

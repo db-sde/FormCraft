@@ -1,5 +1,5 @@
 /**
- * Makes the first FormCraft staff owner (Super Admin Phase 0). Runs once:
+ * Makes the first Haikuform staff owner (Super Admin Phase 0). Runs once:
  * the database refuses it as soon as any staff exist, after which people
  * are added in the portal through an approved request.
  *

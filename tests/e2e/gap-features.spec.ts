@@ -12,7 +12,7 @@ import {
 /**
  * The developer spec's six features, end to end (26 Nov 2026): archived
  * forms are gone (HTTP 410), the API on Free with its published limits,
- * link preview tags, the font library served by FormCraft, plan checks on
+ * link preview tags, the font library served by Haikuform, plan checks on
  * share images, and the public security and developer pages.
  */
 const schema = (theme: Record<string, unknown> = {}) =>
@@ -196,7 +196,7 @@ test.describe("developer spec gap features", () => {
     }
   });
 
-  test("library fonts come from FormCraft, never from Google", async ({ page }) => {
+  test("library fonts come from Haikuform, never from Google", async ({ page }) => {
     const user = await createConfirmedUser("e2e-fonts");
     try {
       const { liveLink } = await createPublishedForm(
@@ -263,7 +263,7 @@ test.describe("developer spec gap features", () => {
     await expect(
       page.getByText("Hosted on SOC 2 audited infrastructure (Vercel, Supabase)").first(),
     ).toBeVisible();
-    await expect(page.getByText(/FormCraft is SOC ?2 compliant/i)).toHaveCount(0);
+    await expect(page.getByText(/Haikuform is SOC ?2 compliant/i)).toHaveCount(0);
     await page.goto("/developers");
     await expect(page.getByRole("table")).toContainText("5,000");
     await expect(page.getByRole("table")).toContainText("No daily cap (fair use)");

@@ -1,6 +1,6 @@
-# FormCraft — Design Spec (what to design)
+# Haikuform — Design Spec (what to design)
 
-This is the complete list of everything in FormCraft that needs a
+This is the complete list of everything in Haikuform that needs a
 design: every screen, every state, every button, every message. It
 says **what** exists and how it behaves. It does **not** say how it
 should look — colours, typography, spacing, shape, imagery and tone
@@ -20,7 +20,7 @@ How to read it:
 
 ## 0. The product in one paragraph
 
-FormCraft is a Typeform-style form builder. A **creator** signs up,
+Haikuform is a Typeform-style form builder. A **creator** signs up,
 builds a form one question at a time, themes it, adds branching logic,
 and publishes it to a public link. A **respondent** opens that link
 (no account needed) and answers one question per screen; progress is
@@ -38,17 +38,17 @@ There are three very different design contexts:
 2. **Creator app**: dashboard, builder, responses and integrations.
    Mostly used on desktop, but it must still work on a phone.
 3. **Respondent form**: the published form. Mostly used on phones.
-   It wears the **creator's** theme, not FormCraft's brand (see §2).
+   It wears the **creator's** theme, not Haikuform's brand (see §2).
 
 ---
 
-## 1. Foundations to define (FormCraft's own brand)
+## 1. Foundations to define (Haikuform's own brand)
 
 The founder chooses all of these. The list says what has to exist.
 
 ### Brand assets
 
-- Logo / wordmark ("FormCraft"). It appears in the marketing header,
+- Logo / wordmark ("Haikuform"). It appears in the marketing header,
   the auth card header and the app header.
 - App icon / favicon, plus the Apple touch icon.
 - Social share image (Open Graph) for the marketing site.
@@ -87,7 +87,7 @@ The founder chooses all of these. The list says what has to exist.
 
 ## 2. The respondent theme system (important constraint)
 
-Published forms are styled by **each creator**, not by FormCraft's
+Published forms are styled by **each creator**, not by Haikuform's
 brand. Design the respondent form as a **template driven by these
 variables**, and check that it looks good across all of them:
 
@@ -285,7 +285,7 @@ sits inside it.
 - **Delete confirmation dialog**: "Delete {title}?" — the form leaves
   the dashboard and, if live, its link stops working. `Cancel` /
   `Delete form`.
-- **First-run state** (no forms): "Welcome to FormCraft" with a
+- **First-run state** (no forms): "Welcome to Haikuform" with a
   3-step explainer (Build · Publish & share · Collect leads & responses)
   and `Start from scratch` / `Browse templates`.
 - **Toasts**: link copied, duplicated, deleted, and errors.
@@ -700,7 +700,7 @@ shrinks to fit each question, so design for content-height layouts too.
 - **Loading**: themed background + spinner.
 - **Couldn't load** (network): message + `Try again`.
 - **Form unavailable** (unpublished, deleted or wrong link): neutral,
-  **FormCraft-branded** page: "This form isn't available", with an
+  **Haikuform-branded** page: "This form isn't available", with an
   explanation. This page must not use any creator's theme.
 - **Resumed**: a returning respondent lands back on the question they
   left. Consider a subtle "Welcome back" cue.
@@ -773,7 +773,7 @@ shrinks to fit each question, so design for content-height layouts too.
 - Ending title, description.
 - Optional button (label default "Done"). If the creator set a
   redirect URL, the button takes the respondent there.
-- Consider a "Made with FormCraft" link (not built).
+- Consider a "Made with Haikuform" link (not built).
 
 ### 6.5 Validation messages (shown inline, per question)
 
@@ -816,7 +816,7 @@ shrinks to fit each question, so design for content-height layouts too.
 
 ---
 
-## 7. System pages (FormCraft brand)
+## 7. System pages (Haikuform brand)
 
 - **404** "Page not found" + `Go to your forms`.
 - **Something went wrong** (error boundary) + `Try again` + `Go to your

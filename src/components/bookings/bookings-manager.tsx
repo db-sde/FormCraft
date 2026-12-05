@@ -108,7 +108,7 @@ function TypeEditor({
 
   return (
     <form
-      className="border-ink bg-card flex flex-col gap-4 rounded-lg border-[1.5px] p-4"
+      className="border-ink bg-card flex flex-col gap-4 rounded-lg border p-4"
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {
@@ -369,7 +369,7 @@ export function BookingsManager({
           ) : (
             <div
               key={t.id}
-              className="border-ink bg-card flex flex-wrap items-center gap-3 rounded-lg border-[1.5px] px-4 py-3"
+              className="border-ink bg-card flex flex-wrap items-center gap-3 rounded-lg border px-4 py-3"
             >
               <CalendarCheck className="text-muted-foreground size-5 shrink-0" />
               <div className="flex min-w-0 flex-1 flex-col">
@@ -459,7 +459,7 @@ export function BookingsManager({
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a
               href="/api/connectors/google_calendar/authorize?returnTo=/bookings"
-              className="border-ink bg-card fc-focus rounded-sm border-[1.5px] px-3 py-1.5 text-sm font-semibold"
+              className="border-ink bg-card fc-focus rounded-sm border px-3 py-1.5 text-sm font-semibold"
             >
               Connect Google Calendar
             </a>
@@ -475,7 +475,7 @@ export function BookingsManager({
               <label className="flex flex-col gap-1 text-sm font-semibold">
                 Calendar for bookings
                 <select
-                  className="border-input bg-field h-9 rounded-sm border-[1.5px] px-2 font-normal"
+                  className="border-input bg-field h-9 rounded-sm border px-2 font-normal"
                   value={calendar.calendarId ?? "primary"}
                   onChange={(e) =>
                     run(() => chooseCalendarAction(e.target.value), "Saved.")

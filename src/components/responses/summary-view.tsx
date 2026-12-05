@@ -86,7 +86,7 @@ function SummaryCard({
   const kind =
     q.kind === "rating" ? `${typeLabel ?? "Rating"} 1 to ${q.scale}` : typeLabel;
   return (
-    <section className="border-ink bg-card flex min-w-0 flex-col gap-3 rounded-lg border-[1.5px] p-4">
+    <section className="border-ink bg-card flex min-w-0 flex-col gap-3 rounded-lg border p-4">
       <div className="flex flex-col gap-1">
         <h3 className="font-heading flex min-w-0 items-center gap-2 text-base font-bold">
           <span className="border-ink inline-flex size-[22px] shrink-0 items-center justify-center rounded-[5px] border text-[11.5px]">
@@ -167,7 +167,7 @@ function Body({ q, tableHref }: { q: QuestionSummary; tableHref: string }) {
                 {c.count > 0 && (
                   <i
                     aria-hidden
-                    className="border-ink block w-full rounded-t-[5px] border-[1.5px] bg-[var(--qt-scale-bg)]"
+                    className="border-ink block w-full rounded-t-[5px] border bg-[var(--qt-scale-bg)]"
                     style={{ height: `${Math.max(4, (c.count / peak) * 100)}%` }}
                   />
                 )}
@@ -246,7 +246,7 @@ function Body({ q, tableHref }: { q: QuestionSummary; tableHref: string }) {
               >
                 <div
                   className={cn(
-                    "border-ink w-full rounded-t-[4px] border-[1.5px]",
+                    "border-ink w-full rounded-t-[4px] border",
                     !q.nps
                       ? "bg-accent"
                       : c.value <= 6
@@ -423,8 +423,8 @@ function Bars({
             {bar.count > 0 && (
               <div
                 className={cn(
-                  "border-ink h-full min-w-[3px] border-r-[1.5px]",
-                  bar.count === top ? "bg-ink" : "bg-primary",
+                  "border-ink h-full min-w-[3px] border-r",
+                  bar.count === top ? "bg-sumi" : "bg-primary",
                 )}
                 style={{ width: `${bar.percent}%` }}
               />
@@ -449,7 +449,7 @@ function Outcomes({ outcomes }: { outcomes: OutcomeSummary }) {
   const showEndings = outcomes.endings.length > 1;
   if (!showEndings && outcomes.variables.length === 0) return null;
   const card =
-    "border-ink bg-card flex min-w-0 flex-col gap-3 rounded-lg border-[1.5px] p-[18px]";
+    "border-ink bg-card flex min-w-0 flex-col gap-3 rounded-lg border p-[18px]";
   return (
     <section aria-labelledby="outcomes-heading" className="flex flex-col gap-3">
       <h2

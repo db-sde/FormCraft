@@ -212,12 +212,12 @@ export function DateInput({
                   focusPart(order[2]);
                 }}
                 className={cn(
-                  "h-14 rounded-(--st-tile-br) border-[1.5px] border-(--st-text) bg-(--st-field) p-0 text-center text-[22px] font-bold text-(--st-text) tabular-nums outline-none placeholder:font-medium placeholder:text-(--st-muted)/60 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-(--st-text)",
+                  "h-14 rounded-(--st-tile-br) border border-(--st-text) bg-(--st-field) p-0 text-center text-[22px] font-bold text-(--st-text) tabular-nums outline-none placeholder:font-medium placeholder:text-(--st-muted)/60 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-(--st-text)",
                   part === "y"
                     ? "w-[104px] in-data-[mode=phone]:w-[88px] max-md:in-data-[mode=auto]:w-[88px]"
                     : "w-[72px] in-data-[mode=phone]:w-16 max-md:in-data-[mode=auto]:w-16",
                   invalid &&
-                    "border-[#c8372d] bg-[color-mix(in_oklab,#c8372d_6%,var(--st-field))]",
+                    "border-[#b42318] bg-[color-mix(in_oklab,#b42318_6%,var(--st-field))]",
                 )}
               />
             </label>
@@ -243,7 +243,7 @@ export function DateInput({
             setOpen((o) => !o);
           }}
           className={cn(
-            "ml-1.5 grid size-14 place-items-center rounded-(--st-tile-br) border-[1.5px] border-(--st-text) bg-(--st-field) text-(--st-text) focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-(--st-text) in-data-[mode=phone]:w-[52px]",
+            "ml-1.5 grid size-14 place-items-center rounded-(--st-tile-br) border border-(--st-text) bg-(--st-field) text-(--st-text) focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-(--st-text) in-data-[mode=phone]:w-[52px]",
             open &&
               "bg-(--st-primary) text-(--st-on-primary) shadow-[2px_2px_0_var(--st-text)]",
           )}
@@ -392,8 +392,8 @@ function CalendarDialog({
       className={cn(
         "bg-(--st-field) text-(--st-text)",
         sheet
-          ? "absolute inset-x-0 bottom-0 z-50 rounded-t-[20px] border-t-[1.5px] border-(--st-text) px-4 pt-2.5 pb-[calc(20px+env(safe-area-inset-bottom))]"
-          : "mt-2 w-[300px] rounded-[14px] border-[1.5px] border-(--st-text) p-3.5 shadow-[3px_3px_0_var(--st-text)]",
+          ? "absolute inset-x-0 bottom-0 z-50 rounded-t-[20px] border-t border-(--st-text) px-4 pt-2.5 pb-[calc(20px+env(safe-area-inset-bottom))]"
+          : "mt-2 w-[300px] rounded-[14px] border border-(--st-text) p-3.5 shadow-[3px_3px_0_var(--st-text)]",
       )}
     >
       {sheet && (
@@ -407,7 +407,7 @@ function CalendarDialog({
           type="button"
           aria-label="Previous month"
           onClick={() => setFocused(addMonths(focused, -1))}
-          className="grid size-9 place-items-center rounded-[8px] border-[1.5px] border-(--st-text)"
+          className="grid size-9 place-items-center rounded-[8px] border border-(--st-text)"
         >
           <ChevronLeft aria-hidden className="size-4" />
         </button>
@@ -418,7 +418,7 @@ function CalendarDialog({
           type="button"
           aria-label="Next month"
           onClick={() => setFocused(addMonths(focused, 1))}
-          className="grid size-9 place-items-center rounded-[8px] border-[1.5px] border-(--st-text)"
+          className="grid size-9 place-items-center rounded-[8px] border border-(--st-text)"
         >
           <ChevronRight aria-hidden className="size-4" />
         </button>
@@ -487,7 +487,7 @@ function CalendarDialog({
           <button
             type="button"
             onClick={onClose}
-            className="h-12 flex-1 rounded-(--st-br) border-[1.5px] border-(--st-text) font-semibold"
+            className="h-12 flex-1 rounded-(--st-br) border border-(--st-text) font-semibold"
           >
             Cancel
           </button>
@@ -495,7 +495,7 @@ function CalendarDialog({
             type="button"
             disabled={!chosen}
             onClick={() => onPick(chosen)}
-            className="h-12 flex-1 rounded-(--st-br) border-[1.5px] border-(--st-text) bg-(--st-primary) font-semibold text-(--st-on-primary) disabled:opacity-55"
+            className="h-12 flex-1 rounded-(--st-br) border border-(--st-text) bg-(--st-primary) font-semibold text-(--st-on-primary) disabled:opacity-55"
           >
             Use this date
           </button>

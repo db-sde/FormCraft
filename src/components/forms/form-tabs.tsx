@@ -3,7 +3,7 @@ import { cn } from "cn";
 
 export type FormTab = "build" | "share" | "responses" | "integrations" | "settings";
 
-/** The form's sections as a segmented control (Parts 4 and 5). Share
+/** The form's sections as pills, the current one in ink (Haikuform). Share
  * isn't a tab — it's the header's Share popover, which links to the
  * full Share page. */
 const TABS: { id: FormTab; label: string; href: (formId: string) => string }[] = [
@@ -33,7 +33,7 @@ export function FormTabs({
     <nav
       aria-label="Form sections"
       className={cn(
-        "border-ink bg-background flex gap-0.5 rounded-[8px] border-[1.5px] p-[3px] text-sm font-semibold",
+        "bg-silk flex gap-0.5 rounded-full p-1 text-sm font-medium dark:bg-white/10",
         className,
       )}
     >
@@ -45,10 +45,10 @@ export function FormTabs({
             href={tab.href(formId)}
             aria-current={isActive ? "page" : undefined}
             className={cn(
-              "fc-focus shrink-0 rounded-[5px] px-3.5 py-[7px] whitespace-nowrap max-xl:px-2.5",
+              "fc-focus shrink-0 rounded-full px-3.5 py-1.5 whitespace-nowrap max-xl:px-2.5",
               isActive
-                ? "bg-secondary text-secondary-foreground"
-                : "text-muted-foreground hover:bg-hover-wash hover:text-foreground",
+                ? "bg-sumi font-bold text-white dark:text-[#17181c]"
+                : "text-ink-2 hover:bg-card hover:text-foreground",
             )}
           >
             {tab.label}

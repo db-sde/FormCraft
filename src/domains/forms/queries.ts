@@ -1,4 +1,4 @@
-import { FORMCRAFT_CLASSIC } from "@/domains/themes/presets";
+import { HAIKUFORM_DEFAULT } from "@/domains/themes/presets";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import { customAlphabet, nanoid } from "nanoid";
@@ -186,7 +186,7 @@ export function starterFormSchema(title: string): FormSchemaV1 {
     meta: { title },
     // New forms only: ones made before keep white and navy (the
     // "White & navy" preset), as their published versions are frozen.
-    theme: { ...FORMCRAFT_CLASSIC, preset: "formcraft" },
+    theme: { ...HAIKUFORM_DEFAULT, preset: "haikuform" },
     endings: [{ id: "ending_default", title: "Thank you!", isDefault: true }],
     questions: [
       {

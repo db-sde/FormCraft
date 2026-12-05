@@ -10,7 +10,7 @@ import { recordDrillAction } from "../../actions";
 import { DRILL_LABEL } from "./labels";
 
 const field = "flex flex-col gap-1";
-const select = "border-input bg-field h-9 rounded-sm border-[1.5px] px-2 text-sm";
+const select = "border-input bg-field h-9 rounded-sm border px-2 text-sm";
 
 /** Records an outage, lockout or incident drill (restores have their own). */
 export function DrillForm() {
@@ -25,7 +25,7 @@ export function DrillForm() {
   const [succeeded, setSucceeded] = useState(false);
   return (
     <form
-      className="border-border grid gap-3 rounded-lg border-[1.5px] p-4 sm:grid-cols-2"
+      className="border-border grid gap-3 rounded-lg border p-4 sm:grid-cols-2"
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {

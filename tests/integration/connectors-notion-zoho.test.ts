@@ -276,7 +276,7 @@ describe("Notion (F-36)", () => {
     expect(await jobsFor(id)).toMatchObject([
       {
         status: "exhausted",
-        last_error: "The database was deleted or is no longer shared with FormCraft",
+        last_error: "The database was deleted or is no longer shared with Haikuform",
       },
     ]);
   });

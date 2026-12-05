@@ -67,7 +67,7 @@ export function EmbedOriginsForm({
             value={text}
             placeholder="https://www.example.com"
             onChange={(e) => setText(e.target.value)}
-            className="border-input bg-background rounded-sm border-[1.5px] px-3 py-2 font-mono text-[13px]"
+            className="border-input bg-background rounded-sm border px-3 py-2 font-mono text-[13px]"
           />
           <span className="text-muted-foreground text-xs">
             Other sites can&apos;t show the form in a frame. Its own link still works

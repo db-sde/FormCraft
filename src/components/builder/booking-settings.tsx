@@ -53,7 +53,7 @@ export function BookingSettingsPanel({
   ) => (
     <select
       id={id}
-      className="border-input bg-field h-[38px] w-full rounded-sm border-[1.5px] px-2 text-sm"
+      className="border-input bg-field h-[38px] w-full rounded-sm border px-2 text-sm"
       value={value ?? NONE}
       onChange={(e) => onPick(e.target.value || undefined)}
     >

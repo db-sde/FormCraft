@@ -12,7 +12,7 @@ type Fetch = typeof fetch;
 
 /**
  * Stripe Connect, Standard accounts (other screens §6): the creator signs
- * in to Stripe and approves FormCraft; we get a key for their account,
+ * in to Stripe and approves Haikuform; we get a key for their account,
  * create the webhook endpoint on it ourselves, and store both like
  * pasted keys. Nobody copies a URL or a secret.
  *
@@ -166,8 +166,8 @@ export async function finishStripeConnect(
   try {
     const body = new URLSearchParams({
       url: stripeWebhookUrl(workspaceId),
-      description: "FormCraft payments",
-      "metadata[formcraft_workspace]": workspaceId,
+      description: "Haikuform payments",
+      "metadata[haikuform_workspace]": workspaceId,
     });
     for (const event of STRIPE_WEBHOOK_EVENTS) body.append("enabled_events[]", event);
     endpoint = await form(
@@ -240,7 +240,7 @@ async function deleteEndpoint(fetchImpl: Fetch, secrets: StripeConnectSecrets) {
 /**
  * Disconnecting (or replacing with pasted keys): for an account
  * connected by signing in, remove the webhook endpoint we made and
- * revoke FormCraft's access on Stripe, then forget the keys. Stripe
+ * revoke Haikuform's access on Stripe, then forget the keys. Stripe
  * failing doesn't stop the disconnect; the keys are gone either way.
  */
 export async function releaseStripe(

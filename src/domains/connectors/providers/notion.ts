@@ -15,7 +15,7 @@ import { byName, configCall, type ProviderAdapter } from "./shared";
 
 /**
  * Notion (F-36). A response becomes a page in a database the creator
- * shared with FormCraft. Before creating, the database is queried for a
+ * shared with Haikuform. Before creating, the database is queried for a
  * page whose response ID property already holds this response, so a
  * retry updates that page instead of adding a second. Properties are
  * keyed by their Notion ids (renames don't break the mapping). Notion
@@ -157,7 +157,7 @@ registerAction("notion", "sync_response", async (job, { admin, connection, fetch
   if (!db.ok) {
     if (!db.result.ok && /HTTP 404/.test(db.result.error)) {
       return mappingProblem(
-        "The database was deleted or is no longer shared with FormCraft",
+        "The database was deleted or is no longer shared with Haikuform",
       );
     }
     return db.result;

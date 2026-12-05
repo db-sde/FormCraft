@@ -93,7 +93,7 @@ export function SheetsPanel({
       <Alert variant="info">
         <AlertTitle>Google Sheets isn&apos;t set up here yet.</AlertTitle>
         <AlertDescription>
-          An administrator needs to add Google API credentials to this FormCraft server
+          An administrator needs to add Google API credentials to this Haikuform server
           before anyone can connect.
         </AlertDescription>
       </Alert>
@@ -102,7 +102,7 @@ export function SheetsPanel({
 
   if (!connection) {
     return (
-      <div className="border-ink bg-card flex flex-col items-start gap-3 rounded-lg border-[1.5px] p-[18px]">
+      <div className="border-ink bg-card flex flex-col items-start gap-3 rounded-lg border p-[18px]">
         <span className="text-muted-foreground text-sm leading-normal">
           Connect your Google account and pick a spreadsheet. Each completed response
           becomes a new row, and the column headers are your questions.
@@ -113,8 +113,8 @@ export function SheetsPanel({
   }
 
   return (
-    <div className="border-ink bg-card shadow-card rounded-lg border-[1.5px]">
-      <div className="border-border flex flex-wrap items-center gap-3 border-b-[1.5px] p-3.5">
+    <div className="border-ink bg-card shadow-card rounded-lg border">
+      <div className="border-border flex flex-wrap items-center gap-3 border-b p-3.5">
         <span className="flex flex-1 items-center gap-2">
           <span className="size-2 rounded-full bg-[var(--chip-live-dot)] shadow-[0_0_0_3px_var(--chip-live-bg)]" />
           <b className="font-heading text-[17px]">Connected</b>

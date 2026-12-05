@@ -71,7 +71,7 @@ export async function startStripeCheckout(
       "line_items[0][price_data][currency]": "usd",
       "line_items[0][price_data][unit_amount]": String(input.amountMinor),
       "line_items[0][price_data][recurring][interval]": input.interval,
-      "line_items[0][price_data][product_data][name]": `FormCraft ${input.planName}`,
+      "line_items[0][price_data][product_data][name]": `Haikuform ${input.planName}`,
       success_url: input.successUrl,
       cancel_url: input.cancelUrl,
       client_reference_id: input.workspaceId,
@@ -103,7 +103,7 @@ const STATUS: Record<string, SubscriptionState["status"]> = {
   paused: "past_due",
 };
 
-/** A Stripe subscription as FormCraft's state, if it's one of ours. */
+/** A Stripe subscription as Haikuform's state, if it's one of ours. */
 export function stripeState(sub: StripeSubscription): SubscriptionState | null {
   const m = sub.metadata ?? {};
   if (!m.workspace_id || !m.plan_id) return null;
@@ -208,7 +208,7 @@ export async function changeStripePlan(
   if (!sub || !item) return null;
   const product = await stripe<{ id: string }>(
     "/v1/products",
-    { name: `FormCraft ${input.planName}` },
+    { name: `Haikuform ${input.planName}` },
     "POST",
     fetchImpl,
   );

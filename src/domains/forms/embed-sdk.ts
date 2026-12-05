@@ -1,15 +1,19 @@
 /**
  * The embed SDK (master spec F-24): one script, served from this app,
- * that turns `<div data-formcraft="slug">` elements on another site into
+ * that turns `<div data-haikuform="slug">` elements on another site into
  * an inline form, a popup, a slide-in, a side tab, a full-page overlay
  * or a button — opened by a click, after a delay, or on scroll — and
- * exposes `FormCraft.open(slug)` / `FormCraft.close()`.
+ * exposes `Haikuform.open(slug)` / `Haikuform.close()`.
+ *
+ * Snippets pasted before the rename (5 Dec 2026) used `data-formcraft`
+ * and `window.FormCraft`; both still work, so no customer's site breaks.
  *
  * Safety: the script only ever frames this app's own `/f/<slug>` pages
  * (the slug is checked against the slug pattern, the origin is the
  * script's own), puts its launcher in a shadow root with inline styles
  * so the host page can't restyle it, and adds no globals besides
- * `FormCraft`. The form page itself keeps its own CSP. Overlays are
+ * `Haikuform` (and its old name, `FormCraft`). The form page itself
+ * keeps its own CSP. Overlays are
  * dialogs: Escape and the close button close them, focus moves in and
  * returns to where it was, and the page behind doesn't scroll.
  *
@@ -85,7 +89,7 @@ export function buildSdkSnippet(options: {
   theme?: string;
 }): string {
   const attrs = [
-    `data-formcraft="${escapeAttribute(options.slug)}"`,
+    `data-haikuform="${escapeAttribute(options.slug)}"`,
     `data-mode="${options.mode}"`,
   ];
   if (AUTO_OPEN_MODES.includes(options.mode) && options.trigger) {
@@ -109,7 +113,7 @@ export function buildSdkSnippet(options: {
 /** The SDK itself, as served at /api/embed/sdk.js. Plain ES5 so it runs
  * on any site. */
 export const EMBED_SDK_SOURCE = String.raw`(function () {
-  if (window.FormCraft && window.FormCraft.__v) return;
+  if ((window.Haikuform && window.Haikuform.__v) || (window.FormCraft && window.FormCraft.__v)) return;
   var script = document.currentScript;
   var origin = script ? new URL(script.src).origin : "";
   var SLUG = /^[a-z0-9][a-z0-9-]{0,80}$/;
@@ -139,19 +143,20 @@ export const EMBED_SDK_SOURCE = String.raw`(function () {
     f.title = title || "Form";
     // Video and audio answers (roadmap #21) record inside the frame.
     f.setAttribute("allow", "clipboard-write; microphone; camera");
-    f.setAttribute("data-formcraft-frame", slug);
+    f.setAttribute("data-haikuform-frame", slug);
     return f;
   }
 
   // Inline embeds grow with the form (it reports its height).
   window.addEventListener("message", function (e) {
     var d = e.data;
-    if (d && d.type === "formcraft:escape" && open && open.frame.contentWindow === e.source) {
+    var type = d && typeof d.type === "string" ? d.type.replace(/^formcraft:/, "haikuform:") : "";
+    if (type === "haikuform:escape" && open && open.frame.contentWindow === e.source) {
       close();
       return;
     }
-    if (!d || d.type !== "formcraft:height" || typeof d.height !== "number" || !isFinite(d.height)) return;
-    var frames = document.querySelectorAll("iframe[data-formcraft-inline]");
+    if (type !== "haikuform:height" || typeof d.height !== "number" || !isFinite(d.height)) return;
+    var frames = document.querySelectorAll("iframe[data-haikuform-inline]");
     for (var i = 0; i < frames.length; i++) {
       if (frames[i].contentWindow === e.source) {
         frames[i].style.height = Math.min(Math.max(d.height, 200), 20000) + "px";
@@ -185,7 +190,7 @@ export const EMBED_SDK_SOURCE = String.raw`(function () {
     var mode = options.mode === "slide-in" || options.mode === "full-page" ? options.mode : "popup";
     if (open) close();
     var host = document.createElement("div");
-    host.setAttribute("data-formcraft-overlay", slug);
+    host.setAttribute("data-haikuform-overlay", slug);
     var root = host.attachShadow({ mode: "open" });
     var overflow = document.documentElement.style.overflow;
     var full = mode === "full-page";
@@ -242,8 +247,8 @@ export const EMBED_SDK_SOURCE = String.raw`(function () {
   }
 
   function autoOpen(slug, mode, trigger, title) {
-    var key = "formcraft:auto:" + slug;
-    try { if (sessionStorage.getItem(key)) return; } catch (e) {}
+    var key = "haikuform:auto:" + slug;
+    try { if (sessionStorage.getItem(key) || sessionStorage.getItem("formcraft:auto:" + slug)) return; } catch (e) {}
     function go(kind) {
       try { sessionStorage.setItem(key, "1"); } catch (e) {}
       openForm(slug, { mode: mode, title: title, trigger: kind });
@@ -264,10 +269,10 @@ export const EMBED_SDK_SOURCE = String.raw`(function () {
   }
 
   function mount(el) {
-    if (el.getAttribute("data-formcraft-mounted")) return;
-    var slug = el.getAttribute("data-formcraft") || "";
+    if (el.getAttribute("data-haikuform-mounted") || el.getAttribute("data-formcraft-mounted")) return;
+    var slug = el.getAttribute("data-haikuform") || el.getAttribute("data-formcraft") || "";
     if (!SLUG.test(slug)) return;
-    el.setAttribute("data-formcraft-mounted", "1");
+    el.setAttribute("data-haikuform-mounted", "1");
     var theme = el.getAttribute("data-theme") || "";
     if (THEME.test(theme)) themes[slug] = theme;
     var mode = el.getAttribute("data-mode") || "inline";
@@ -277,7 +282,7 @@ export const EMBED_SDK_SOURCE = String.raw`(function () {
     var trigger = el.getAttribute("data-trigger") || "click";
     if (mode === "inline") {
       var f = frame(slug, label);
-      f.setAttribute("data-formcraft-inline", "1");
+      f.setAttribute("data-haikuform-inline", "1");
       f.setAttribute("style", "width:100%;height:600px;border:0;border-radius:12px;");
       el.appendChild(f);
     } else if (mode === "full-page" && trigger === "click") {
@@ -290,11 +295,12 @@ export const EMBED_SDK_SOURCE = String.raw`(function () {
   }
 
   function scan() {
-    var els = document.querySelectorAll("[data-formcraft]");
+    var els = document.querySelectorAll("[data-haikuform], [data-formcraft]");
     for (var i = 0; i < els.length; i++) mount(els[i]);
   }
 
-  window.FormCraft = { __v: 1, open: openForm, close: close, scan: scan };
+  window.Haikuform = { __v: 1, open: openForm, close: close, scan: scan };
+  window.FormCraft = window.Haikuform;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scan);
   else scan();
 })();

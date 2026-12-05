@@ -1,8 +1,22 @@
 # Project Status
 
-Last updated: 2026-11-27
+Last updated: 2026-12-05
 
 ## Current milestone
+
+**Haikuform, step 1 of 3** (2026-12-05, migration 100): FormCraft is
+now Haikuform. New font, colours, logo, favicon, pill headers, landing
+page, default form theme, and the rename (old technical names still
+accepted). See DECISIONS.md (2026-12-05).
+
+- **To deploy:** `npx supabase db push --linked` (100), deploy, set
+  `EMAIL_FROM` to say Haikuform in Vercel, and paste the rebuilt
+  `supabase/templates/*.html` into the hosted project's auth email
+  templates.
+- **Next:** step 2, builder fixes (9 screens); step 3, admin redesign
+  (8 screens).
+
+## Previous milestone
 
 **Six gap features and checkout** (2026-11-27, migrations 79–86):
 archiving to spec, link preview and SEO (share cards, re-encoded images,

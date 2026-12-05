@@ -17,7 +17,6 @@ import { recallChoices, unknownRecallTokens } from "@/domains/logic/recall";
 import { BuilderCapabilitiesContext } from "./builder-capabilities";
 import { SaveTemplateDialog } from "@/components/dashboard/save-template-dialog";
 import {
-  ArrowLeft,
   Check,
   ChevronRight,
   Contact,
@@ -135,6 +134,7 @@ import { FormTitleInput } from "./form-title-input";
 import { BuilderCanvas } from "./builder-canvas";
 import { NotSavedAlert, PanelHeader } from "./panel-ui";
 import { FormTabs } from "@/components/forms/form-tabs";
+import { LogoMark } from "@/components/app-shell/brand";
 import { SharePopover } from "@/components/forms/share-popover";
 import { publicFormUrl } from "@/components/forms/live-link-actions";
 import { useRouter } from "next/navigation";
@@ -269,7 +269,7 @@ export function FormBuilder({
   onDismissImportReport?: (formId: string) => Promise<void>;
   /** The plan shows more than one language on the live form. */
   multilingual?: boolean;
-  /** The plan allows switching off the "Made with FormCraft" badge. */
+  /** The plan allows switching off the "Made with Haikuform" badge. */
   brandingRemovable?: boolean;
   /** The plan includes paid and uploaded fonts. */
   customFonts?: boolean;
@@ -1322,13 +1322,13 @@ export function FormBuilder({
     saveState === "error" ||
     saveState === "invalid";
   useEffect(() => {
-    document.title = `${dirty ? "• " : ""}${currentTitle} · Build · FormCraft`;
+    document.title = `${dirty ? "• " : ""}${currentTitle} · Build · Haikuform`;
   }, [dirty, currentTitle]);
 
   const panelTile = (children: React.ReactNode, tint: string) => (
     <span
       aria-hidden
-      className="border-ink grid size-[34px] shrink-0 place-items-center rounded-[8px] border-[1.5px]"
+      className="border-ink grid size-[34px] shrink-0 place-items-center rounded-[8px] border"
       style={{ background: `var(--qt-${tint}-bg)`, color: `var(--qt-${tint}-fg)` }}
     >
       {children}
@@ -1345,16 +1345,16 @@ export function FormBuilder({
           a zoomed-in window) it made the page taller than the screen, so the
           pinned tab bar sat over the Add question button (QA FC11-06). */}
       <div className="bg-background flex h-dvh flex-col lg:min-h-[600px]">
-        <header className="border-ink bg-card relative z-20 grid h-16 shrink-0 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4 border-b-[1.5px] px-4 max-xl:gap-2.5 max-lg:h-auto max-lg:grid-cols-1 max-lg:gap-y-2 max-lg:px-2.5 max-lg:py-2">
+        <header className="shadow-pill relative z-20 mx-3 mt-2.5 grid h-14 shrink-0 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4 rounded-full border border-[rgba(23,24,28,.08)] bg-white/[.86] pr-2 pl-1.5 backdrop-blur-[18px] backdrop-saturate-150 max-xl:gap-2.5 max-lg:mx-2 max-lg:h-auto max-lg:grid-cols-1 max-lg:gap-y-2 max-lg:rounded-[22px] max-lg:px-2 max-lg:py-2 dark:border-white/10 dark:bg-[rgba(27,29,34,.86)]">
           <div className="flex min-w-0 items-center gap-2.5">
             <Tooltip>
               <TooltipTrigger asChild>
                 <Link
                   href="/dashboard"
                   aria-label="Back to forms"
-                  className="fc-focus border-border hover:bg-hover-wash grid size-9 shrink-0 place-items-center rounded-sm border-[1.5px]"
+                  className="fc-focus hover:bg-silk grid size-11 shrink-0 place-items-center rounded-full dark:hover:bg-white/10"
                 >
-                  <ArrowLeft className="size-[18px]" />
+                  <LogoMark size={30} />
                 </Link>
               </TooltipTrigger>
               <TooltipContent>Back to forms</TooltipContent>
@@ -1560,7 +1560,7 @@ export function FormBuilder({
         {planWarning && (
           <div
             role="status"
-            className="border-ink bg-accent text-foreground shrink-0 border-b-[1.5px] px-4 py-2 text-[13px]"
+            className="border-ink bg-accent text-foreground shrink-0 border-b px-4 py-2 text-[13px]"
           >
             {planWarning}{" "}
             <Link href="/settings?tab=plan" className="font-semibold underline">
@@ -1607,7 +1607,7 @@ export function FormBuilder({
         >
           <aside
             className={cn(
-              "border-ink bg-card flex min-h-0 flex-col border-r-[1.5px] max-lg:flex-1 max-lg:border-r-0",
+              "border-ink bg-card flex min-h-0 flex-col border-r max-lg:flex-1 max-lg:border-r-0",
               mobilePane !== "questions" && "max-lg:hidden",
             )}
           >
@@ -1649,7 +1649,7 @@ export function FormBuilder({
               </div>
 
               {!hasLeadCapture(schema.questions) && (
-                <div className="border-input bg-background flex flex-col gap-1.5 rounded-sm border-[1.5px] border-dashed p-3">
+                <div className="border-input bg-background flex flex-col gap-1.5 rounded-sm border border-dashed p-3">
                   <p className="flex items-center gap-1.5 text-[13.5px] font-bold">
                     <Contact className="size-4" />
                     Capture leads
@@ -1680,7 +1680,7 @@ export function FormBuilder({
                     onClick={handleAddEnding}
                     aria-label="Add ending"
                     title="Add ending"
-                    className="fc-focus border-ink bg-card hover:bg-hover-wash grid size-6 place-items-center rounded-[5px] border-[1.5px]"
+                    className="fc-focus border-ink bg-card hover:bg-hover-wash grid size-6 place-items-center rounded-[5px] border"
                   >
                     <Plus className="size-[13px]" />
                   </button>
@@ -1707,7 +1707,7 @@ export function FormBuilder({
                         >
                           <span
                             aria-hidden
-                            className="border-ink grid size-6 shrink-0 place-items-center rounded-[6px] border-[1.5px] bg-[var(--qt-screens-bg)] text-[var(--qt-screens-fg)]"
+                            className="border-ink grid size-6 shrink-0 place-items-center rounded-[6px] border bg-[var(--qt-screens-bg)] text-[var(--qt-screens-fg)]"
                           >
                             <Flag className="size-[13px]" />
                           </span>
@@ -1722,9 +1722,9 @@ export function FormBuilder({
                           {ending.isDefault && (
                             <span
                               className={cn(
-                                "rounded-full border-[1.5px] px-[7px] py-px text-[10.5px] font-bold",
+                                "rounded-full border px-[7px] py-px text-[10.5px] font-bold",
                                 on
-                                  ? "border-[#6f6254] text-[#e2d5c0]"
+                                  ? "border-[#5e626b] text-[#e6e3dd]"
                                   : "border-input text-muted-foreground",
                               )}
                             >
@@ -1752,7 +1752,7 @@ export function FormBuilder({
                 </ol>
               </div>
 
-              <div className="border-border flex flex-col gap-0.5 border-t-[1.5px] pt-2.5">
+              <div className="border-border flex flex-col gap-0.5 border-t pt-2.5">
                 {[
                   {
                     kind: "theme" as const,
@@ -1797,7 +1797,7 @@ export function FormBuilder({
                     >
                       <span
                         aria-hidden
-                        className="border-ink grid size-6 shrink-0 place-items-center rounded-[6px] border-[1.5px]"
+                        className="border-ink grid size-6 shrink-0 place-items-center rounded-[6px] border"
                         style={{
                           background: `var(--qt-${row.tint}-bg)`,
                           color: `var(--qt-${row.tint}-fg)`,
@@ -1889,7 +1889,7 @@ export function FormBuilder({
           {selection.kind !== "logic" && selection.kind !== "languages" && (
             <aside
               className={cn(
-                "border-ink bg-card min-h-0 overflow-y-auto border-l-[1.5px] max-lg:flex-1 max-lg:border-l-0",
+                "border-ink bg-card min-h-0 overflow-y-auto border-l max-lg:flex-1 max-lg:border-l-0",
                 mobilePane !== "settings" && "max-lg:hidden",
               )}
             >
@@ -2069,7 +2069,7 @@ export function FormBuilder({
         {/* Phones: the columns as tabs (F-52). */}
         <nav
           aria-label="Builder"
-          className="border-ink bg-card fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t-[1.5px] pb-[env(safe-area-inset-bottom)] lg:hidden"
+          className="border-ink bg-card fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t pb-[env(safe-area-inset-bottom)] lg:hidden"
         >
           {(
             [
@@ -2254,7 +2254,7 @@ function ArchivedNotice({ formId }: { formId: string }) {
   return (
     <div
       role="status"
-      className="border-ink bg-accent text-foreground flex shrink-0 flex-wrap items-center gap-3 border-b-[1.5px] px-4 py-2 text-[13px]"
+      className="border-ink bg-accent text-foreground flex shrink-0 flex-wrap items-center gap-3 border-b px-4 py-2 text-[13px]"
     >
       <span>
         This form is archived: its link says it&apos;s no longer available. Restore it to

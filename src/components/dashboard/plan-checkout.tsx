@@ -82,7 +82,7 @@ export function PlanCheckout({
   return (
     <div className="flex flex-col gap-4">
       {current && (
-        <div className="border-border flex flex-col gap-2 rounded-sm border-[1.5px] p-3 text-sm">
+        <div className="border-border flex flex-col gap-2 rounded-sm border p-3 text-sm">
           <p>
             <b>
               {plans.find((p) => p.id === current.planId)?.name ?? current.planId},{" "}
@@ -155,7 +155,7 @@ export function PlanCheckout({
 
       <div className="flex flex-wrap items-center gap-3">
         <div
-          className="border-ink flex rounded-sm border-[1.5px] p-1"
+          className="border-ink flex rounded-sm border p-1"
           role="group"
           aria-label="Billing period"
         >
@@ -167,7 +167,7 @@ export function PlanCheckout({
               onClick={() => setInterval(i)}
               className={cn(
                 "fc-focus rounded-sm px-3 py-1 text-sm font-semibold",
-                interval === i ? "bg-ink text-background" : "hover:underline",
+                interval === i ? "bg-sumi text-background" : "hover:underline",
               )}
             >
               {i === "year" ? "Yearly" : "Monthly"}
@@ -183,7 +183,7 @@ export function PlanCheckout({
               aria-checked={planId === p.id}
               onClick={() => setPlanId(p.id)}
               className={cn(
-                "fc-focus rounded-sm border-[1.5px] px-3 py-1.5 text-left text-sm",
+                "fc-focus rounded-sm border px-3 py-1.5 text-left text-sm",
                 planId === p.id ? "border-ink bg-card shadow-card" : "border-border",
               )}
             >
@@ -243,7 +243,7 @@ export function PlanCheckout({
       <p className="text-muted-foreground text-xs">
         {interval === "year" ? "Charged yearly" : "Charged monthly"}, renewing
         automatically until you cancel. Card payments run on Stripe and UPI on Razorpay:
-        card details never reach FormCraft.
+        card details never reach Haikuform.
       </p>
     </div>
   );

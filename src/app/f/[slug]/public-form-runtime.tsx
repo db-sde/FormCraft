@@ -63,12 +63,20 @@ type StoredResponse = {
 type Progress = Pick<StoredResponse, "answers" | "lastQuestionId" | "history">;
 
 function storageKey(formId: string) {
+  return `haikuform:response:${formId}`;
+}
+
+/** Where a response in progress was kept before the rename (5 Dec
+ * 2026): still read, so nobody loses their place. */
+function legacyStorageKey(formId: string) {
   return `formcraft:response:${formId}`;
 }
 
 function readStored(formId: string): StoredResponse | null {
   try {
-    const raw = localStorage.getItem(storageKey(formId));
+    const raw =
+      localStorage.getItem(storageKey(formId)) ??
+      localStorage.getItem(legacyStorageKey(formId));
     if (!raw) return null;
     return JSON.parse(raw) as StoredResponse;
   } catch {
@@ -88,6 +96,7 @@ function writeStored(formId: string, value: StoredResponse) {
 function clearStored(formId: string) {
   try {
     localStorage.removeItem(storageKey(formId));
+    localStorage.removeItem(legacyStorageKey(formId));
   } catch {
     // ignore
   }
@@ -562,15 +571,14 @@ export function PublicFormRuntime({
   useEffect(() => {
     const frame = frameRef.current;
     if (!embedded || !ready || !frame || window.parent === window) return;
-    const report = () =>
-      window.parent.postMessage(
-        {
-          type: "formcraft:height",
-          formId,
-          height: Math.ceil(frame.getBoundingClientRect().height),
-        },
-        "*",
-      );
+    // Under both names: snippets pasted before the rename listen for
+    // "formcraft:height".
+    const report = () => {
+      const height = Math.ceil(frame.getBoundingClientRect().height);
+      for (const type of ["haikuform:height", "formcraft:height"]) {
+        window.parent.postMessage({ type, formId, height }, "*");
+      }
+    };
     const observer = new ResizeObserver(report);
     observer.observe(frame);
     report();
@@ -584,7 +592,7 @@ export function PublicFormRuntime({
     if (!embedded || window.parent === window) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !event.defaultPrevented) {
-        window.parent.postMessage({ type: "formcraft:escape", formId }, "*");
+        window.parent.postMessage({ type: "haikuform:escape", formId }, "*");
       }
     };
     window.addEventListener("keydown", onKey);
@@ -1154,7 +1162,7 @@ export function PublicFormRuntime({
  * tracking-scripts.tsx) about a start or a submit — never answers. */
 function pixel(event: "start" | "submit") {
   try {
-    (window as { formcraftTrack?: (e: string) => void }).formcraftTrack?.(event);
+    (window as { haikuformTrack?: (e: string) => void }).haikuformTrack?.(event);
   } catch {
     // Third-party scripts must never affect the form.
   }

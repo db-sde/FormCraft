@@ -51,7 +51,7 @@ export function WorkspaceTemplates({
   return (
     <>
       <div className="flex flex-wrap items-center gap-2.5">
-        <label className="border-input bg-card focus-within:border-ink flex h-9 min-w-56 flex-1 items-center gap-2 rounded-sm border-[1.5px] px-2.5 sm:max-w-80">
+        <label className="border-input bg-card focus-within:border-ink flex h-9 min-w-56 flex-1 items-center gap-2 rounded-sm border px-2.5 sm:max-w-80">
           <Search className="text-muted-foreground size-4 shrink-0" aria-hidden />
           <input
             type="search"
@@ -67,7 +67,7 @@ export function WorkspaceTemplates({
             aria-label="Category"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="border-input bg-card h-9 rounded-sm border-[1.5px] px-2 text-sm"
+            className="border-input bg-card h-9 rounded-sm border px-2 text-sm"
           >
             <option value="all">All categories</option>
             {categories.map((c) => (
@@ -182,12 +182,12 @@ export function WorkspaceTemplateCard({
   return (
     <div
       data-testid="workspace-template"
-      className="border-ink bg-card flex flex-col overflow-hidden rounded-lg border-[1.5px]"
+      className="border-ink bg-card flex flex-col overflow-hidden rounded-lg border"
     >
       <FormPreviewArt
         preview={template.preview}
         progress={false}
-        className="border-ink h-[136px] border-b-[1.5px]"
+        className="border-ink h-[136px] border-b"
       />
       <div className="flex flex-1 flex-col gap-1.5 p-[18px]">
         <h3 className="font-heading text-[17px] leading-[1.3] font-bold">

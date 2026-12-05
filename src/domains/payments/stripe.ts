@@ -7,7 +7,7 @@ type Client = SupabaseClient<Database>;
 
 /**
  * Stripe payments (PRD P2.17) on the creator's own Stripe account.
- * Respondents pay on Stripe Checkout, so FormCraft never sees card
+ * Respondents pay on Stripe Checkout, so Haikuform never sees card
  * numbers. The amount is computed here from the form's payment settings
  * and the response (a fixed price, or a calculated variable) — never
  * taken from the browser. A payment's status is only changed by a

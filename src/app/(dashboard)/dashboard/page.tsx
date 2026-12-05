@@ -46,7 +46,7 @@ export default async function DashboardPage({
       <div className="flex flex-col gap-4">
         <RefreshOnFocus />
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h1 className="font-heading text-[32px] leading-none font-bold tracking-[-0.03em]">
+          <h1 className="font-heading text-[32px] leading-none font-bold tracking-[-0.015em]">
             Archived forms
           </h1>
           <Link href="/dashboard" className="text-sm font-semibold underline">
@@ -82,16 +82,16 @@ export default async function DashboardPage({
           <div className="text-muted-foreground text-[13px] sm:text-[15px]">
             0 forms in {workspace.name}
           </div>
-          <h1 className="font-heading mt-2 text-[38px] leading-none font-bold tracking-[-0.03em] sm:text-[56px] sm:tracking-[-0.035em]">
+          <h1 className="font-heading mt-2 text-[38px] leading-none font-bold tracking-[-0.015em] sm:text-[56px] sm:tracking-[-0.015em]">
             Forms
           </h1>
         </div>
-        <div className="border-ink bg-card grid flex-1 place-items-center rounded-xl border-[1.5px] border-dashed px-6 py-14">
+        <div className="border-ink bg-card grid flex-1 place-items-center rounded-xl border border-dashed px-6 py-14">
           <div className="flex max-w-[440px] flex-col items-center gap-3.5 text-center">
             <div aria-hidden className="relative mb-1.5 h-[110px] w-[150px]">
-              <div className="border-ink absolute top-3 left-2.5 h-20 w-24 -rotate-10 rounded-lg border-[1.5px] bg-[var(--qt-text-bg)]" />
-              <div className="border-ink bg-primary shadow-card absolute top-1 left-11 grid h-20 w-24 rotate-6 place-items-center rounded-lg border-[1.5px]">
-                <Plus className="size-[30px] text-[#2b2118]" />
+              <div className="border-ink absolute top-3 left-2.5 h-20 w-24 rounded-lg border bg-[var(--qt-text-bg)]" />
+              <div className="border-ink bg-primary shadow-card absolute top-1 left-11 grid h-20 w-24 place-items-center rounded-lg border">
+                <Plus className="size-[30px] text-[#17181c]" />
               </div>
             </div>
             <h2 className="font-heading text-[30px] leading-[1.1] font-bold tracking-[-0.02em]">
@@ -135,7 +135,7 @@ export default async function DashboardPage({
       {warnings.length > 0 && (
         <div
           role="status"
-          className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-sm border-[1.5px] border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] px-3.5 py-2.5 text-[13.5px] text-[var(--alert-error-fg)]"
+          className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-sm border border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] px-3.5 py-2.5 text-[13.5px] text-[var(--alert-error-fg)]"
         >
           <span className="flex-1">{warnings.map((w) => w.message).join(" ")}</span>
           <Link

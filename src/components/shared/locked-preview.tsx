@@ -27,7 +27,7 @@ export function LockedPreview({
   return (
     <section
       aria-label={title}
-      className="border-ink bg-card grid overflow-hidden rounded-lg border-[1.5px] md:grid-cols-[1fr_300px]"
+      className="border-ink bg-card grid overflow-hidden rounded-lg border md:grid-cols-[1fr_300px]"
     >
       <div
         aria-hidden
@@ -38,7 +38,7 @@ export function LockedPreview({
         </span>
         <div className="pointer-events-none">{sample}</div>
       </div>
-      <aside className="border-ink bg-background flex flex-col gap-3 border-t-[1.5px] p-5 md:border-t-0 md:border-l-[1.5px]">
+      <aside className="border-ink bg-background flex flex-col gap-3 border-t p-5 md:border-t-0 md:border-l">
         <PlanBadge plan={`${plan} plan`} className="self-start" />
         <h2 className="font-heading text-lg leading-tight font-bold">{title}</h2>
         <p className="text-muted-foreground text-[13.5px] leading-relaxed">
@@ -83,7 +83,7 @@ export function LockedCard({
   sample: React.ReactNode;
 }) {
   return (
-    <section className="border-ink bg-card relative overflow-hidden rounded-lg border-[1.5px] p-4">
+    <section className="border-ink bg-card relative overflow-hidden rounded-lg border p-4">
       <h3 className="font-heading text-[15px] font-bold">{title}</h3>
       {meta && <p className="text-muted-foreground mt-1 text-[12.5px]">{meta}</p>}
       <div

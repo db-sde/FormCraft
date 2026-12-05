@@ -53,7 +53,7 @@ export function LinkThemes({
             return (
               <li
                 key={variant.id}
-                className="border-border flex items-center gap-2 rounded-[8px] border-[1.5px] p-1.5"
+                className="border-border flex items-center gap-2 rounded-[8px] border p-1.5"
               >
                 <span
                   aria-hidden

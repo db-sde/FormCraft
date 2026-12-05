@@ -16,18 +16,18 @@ export async function sendInvitationEmail(input: {
 }): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) return false;
-  const subject = `${input.inviterName || "Someone"} invited you to ${input.workspaceName} on FormCraft`;
+  const subject = `${input.inviterName || "Someone"} invited you to ${input.workspaceName} on Haikuform`;
   const body = `You've been invited to join ${input.workspaceName} as ${
     input.role === "admin" ? "an admin" : `a ${input.role}`
   }.`;
   try {
     const { error } = await new Resend(apiKey).emails.send({
-      from: process.env.EMAIL_FROM ?? "FormCraft <notifications@formcraft.local>",
+      from: process.env.EMAIL_FROM ?? "Haikuform <notifications@haikuform.local>",
       to: input.to,
       subject,
       html: renderEmailHtml({
         tag: "Invitation",
-        tagColor: "#f5c04a",
+        tagColor: "#fcebc4",
         title: `Join ${input.workspaceName}`,
         body,
         button: { label: "Accept invitation", href: input.link },

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Brand } from "@/components/app-shell/brand";
+import { SiteHeader } from "@/components/marketing/site-header";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { SOC2_SHORT } from "@/domains/marketing/claims";
 
 export const metadata: Metadata = {
   title: "Subprocessors",
-  description: "The providers that process data on FormCraft's behalf.",
+  description: "The providers that process data on Haikuform's behalf.",
 };
 
 const SUBPROCESSORS: { name: string; purpose: string; data: string; where: string }[] = [
@@ -29,13 +29,13 @@ const SUBPROCESSORS: { name: string; purpose: string; data: string; where: strin
   },
   {
     name: "Stripe",
-    purpose: "FormCraft plan billing; payments on forms (creator's own account)",
+    purpose: "Haikuform plan billing; payments on forms (creator's own account)",
     data: "Billing contact, plan and payment details",
     where: "United States",
   },
   {
     name: "Razorpay",
-    purpose: "FormCraft plan billing in India; payments on forms (creator's own account)",
+    purpose: "Haikuform plan billing in India; payments on forms (creator's own account)",
     data: "Billing contact, plan and payment details",
     where: "India",
   },
@@ -48,7 +48,7 @@ const SUBPROCESSORS: { name: string; purpose: string; data: string; where: strin
   {
     name: "Google",
     purpose:
-      "Address suggestions (when a form uses them); font files, fetched by FormCraft's server",
+      "Address suggestions (when a form uses them); font files, fetched by Haikuform's server",
     data: "Address text typed by respondents; no personal data for fonts",
     where: "United States",
   },
@@ -93,19 +93,17 @@ const CREATOR_CHOSEN: { name: string; when: string }[] = [
 export default function SubprocessorsPage() {
   return (
     <div className="bg-background flex-1">
-      <header className="mx-auto box-content flex max-w-[1200px] items-center gap-4 px-[clamp(16px,4vw,40px)] py-[18px]">
-        <Brand />
-      </header>
+      <SiteHeader />
       <main className="mx-auto box-content flex max-w-[1000px] flex-col gap-6 px-[clamp(16px,4vw,40px)] pt-6 pb-16">
         <div className="flex flex-col gap-3">
-          <h1 className="font-heading text-[clamp(36px,5vw,52px)] leading-none font-bold tracking-[-0.035em]">
+          <h1 className="font-heading text-[clamp(36px,5vw,52px)] leading-none font-bold tracking-[-0.015em]">
             Subprocessors
           </h1>
           <p className="text-muted-foreground text-[17px]">
-            The providers that process data on FormCraft&apos;s behalf. {SOC2_SHORT}.
+            The providers that process data on Haikuform&apos;s behalf. {SOC2_SHORT}.
           </p>
         </div>
-        <div className="border-ink overflow-x-auto rounded-xl border-[1.5px]">
+        <div className="border-ink overflow-x-auto rounded-xl border">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="bg-card">
               <tr>

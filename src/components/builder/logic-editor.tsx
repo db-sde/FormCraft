@@ -324,7 +324,7 @@ export function LogicEditor({
     <div className="mx-auto flex w-full max-w-[980px] flex-col gap-[18px] px-9 pt-8 pb-16">
       <div className="flex flex-wrap items-end gap-5">
         <div className="min-w-0 flex-1">
-          <h1 className="font-heading text-[40px] leading-none font-bold tracking-[-0.03em]">
+          <h1 className="font-heading text-[40px] leading-none font-bold tracking-[-0.015em]">
             Logic
           </h1>
           <p className="text-muted-foreground mt-2.5 max-w-[620px] text-[15px] leading-[1.55]">
@@ -358,7 +358,7 @@ export function LogicEditor({
         <div
           role="tablist"
           aria-label="Logic"
-          className="border-ink bg-card flex gap-0.5 rounded-[8px] border-[1.5px] p-[3px]"
+          className="border-ink bg-card flex gap-0.5 rounded-[8px] border p-[3px]"
         >
           {(
             [
@@ -413,7 +413,7 @@ export function LogicEditor({
           />
           <section
             aria-label="Add logic"
-            className="border-ink bg-card flex flex-col gap-3 rounded-lg border-[1.5px] border-dashed p-4"
+            className="border-ink bg-card flex flex-col gap-3 rounded-lg border border-dashed p-4"
           >
             <b className="font-heading text-[17px]">
               {rules.length === 0 ? "What should happen?" : "Add another"}
@@ -425,7 +425,7 @@ export function LogicEditor({
                   type="button"
                   disabled={answerable.length === 0}
                   onClick={() => addStarter(starter.id)}
-                  className="fc-focus border-ink bg-background hover:bg-accent flex flex-col items-start gap-1 rounded-lg border-[1.5px] p-3 text-left disabled:opacity-50"
+                  className="fc-focus border-ink bg-background hover:bg-accent flex flex-col items-start gap-1 rounded-lg border p-3 text-left disabled:opacity-50"
                 >
                   <span className="flex items-center gap-2 text-sm font-bold">
                     <starter.icon className="size-4" aria-hidden />
@@ -472,7 +472,7 @@ export function LogicEditor({
       {view === "check" && (
         <div className="flex flex-col gap-2">
           {issues.length === 0 ? (
-            <div className="border-ink bg-card flex items-center gap-2.5 rounded-lg border-[1.5px] p-4 text-sm">
+            <div className="border-ink bg-card flex items-center gap-2.5 rounded-lg border p-4 text-sm">
               <CircleCheck className="size-5 text-[var(--chip-live-dot)]" />
               Nothing to fix. Every rule points at something that exists, jumps only go
               forward and no condition contradicts itself.
@@ -485,7 +485,7 @@ export function LogicEditor({
                 disabled={!issue.questionId || !onSelectQuestion}
                 onClick={() => issue.questionId && onSelectQuestion?.(issue.questionId)}
                 className={cn(
-                  "fc-focus flex items-start gap-2.5 rounded-sm border-[1.5px] px-3 py-2.5 text-left text-[13.5px] leading-[1.45]",
+                  "fc-focus flex items-start gap-2.5 rounded-sm border px-3 py-2.5 text-left text-[13.5px] leading-[1.45]",
                   issue.severity === "error"
                     ? "border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] text-[var(--alert-error-fg)]"
                     : "border-warning bg-[var(--chip-draft-bg)] text-[var(--chip-draft-fg)]",
@@ -569,7 +569,7 @@ function RuleCard({
   return (
     <div
       className={cn(
-        "border-ink bg-card shadow-card flex gap-3.5 rounded-lg border-[1.5px] p-4",
+        "border-ink bg-card shadow-card flex gap-3.5 rounded-lg border p-4",
         rule.disabled && "opacity-60",
       )}
     >
@@ -630,7 +630,7 @@ function RuleCard({
         <div className="flex flex-wrap items-start gap-2">
           <b className="w-[52px] shrink-0 pt-1.5 text-sm">If</b>
           <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <div className="border-input bg-background flex gap-0.5 self-start rounded-[7px] border-[1.5px] p-[2px]">
+            <div className="border-input bg-background flex gap-0.5 self-start rounded-[7px] border p-[2px]">
               {(["always", "when"] as const).map((mode) => {
                 const active = mode === "always" ? !rule.when : !!rule.when;
                 return (
@@ -731,8 +731,8 @@ function LogicMap({ schema, rules }: { schema: FormSchemaV1; rules: RuleV1[] }) 
 
   const branch = (rule: RuleV1) => (
     <div key={rule.id} className="flex min-w-0 items-center gap-2 text-[13px]">
-      <span className="border-warning w-7 shrink-0 border-t-[1.5px] border-dashed" />
-      <span className="border-warning bg-accent min-w-0 truncate rounded-full border-[1.5px] px-[9px] py-[3px] font-semibold">
+      <span className="border-warning w-7 shrink-0 border-t border-dashed" />
+      <span className="border-warning bg-accent min-w-0 truncate rounded-full border px-[9px] py-[3px] font-semibold">
         {rule.when ? describeCondition(rule.when, schema) : "always"}
       </span>
       <ArrowRight className="size-3 shrink-0 text-[#9a6a0c]" />
@@ -744,7 +744,7 @@ function LogicMap({ schema, rules }: { schema: FormSchemaV1; rules: RuleV1[] }) 
 
   return (
     <>
-      <div className="border-ink bg-card flex flex-col rounded-lg border-[1.5px] p-[22px]">
+      <div className="border-ink bg-card flex flex-col rounded-lg border p-[22px]">
         {start.length > 0 && (
           <div className="mb-3 flex flex-col gap-1.5">{start.map(branch)}</div>
         )}
@@ -761,7 +761,7 @@ function LogicMap({ schema, rules }: { schema: FormSchemaV1; rules: RuleV1[] }) 
               <div className="flex flex-col items-start">
                 <div
                   className={cn(
-                    "border-ink flex w-full items-center gap-2 rounded-[8px] border-[1.5px] px-2.5 py-2",
+                    "border-ink flex w-full items-center gap-2 rounded-[8px] border px-2.5 py-2",
                     branches.length ? "bg-accent shadow-raised" : "bg-card",
                     q.visibleIf && "border-dashed",
                   )}
@@ -783,7 +783,7 @@ function LogicMap({ schema, rules }: { schema: FormSchemaV1; rules: RuleV1[] }) 
                   </span>
                 )}
                 {i < steps.length - 1 && (
-                  <span className="border-subtle-foreground ml-6 h-3.5 border-l-[1.5px]" />
+                  <span className="border-subtle-foreground ml-6 h-3.5 border-l" />
                 )}
               </div>
               <div className="flex flex-col gap-1.5 pt-1">{branches.map(branch)}</div>
@@ -791,20 +791,20 @@ function LogicMap({ schema, rules }: { schema: FormSchemaV1; rules: RuleV1[] }) 
           );
         })}
         {completion.length > 0 && (
-          <div className="border-input mt-3 flex flex-col gap-1.5 border-t-[1.5px] border-dashed pt-3">
+          <div className="border-input mt-3 flex flex-col gap-1.5 border-t border-dashed pt-3">
             <span className="text-muted-foreground text-[11.5px] font-bold tracking-[0.1em] uppercase">
               When the form is completed
             </span>
             {completion.map(branch)}
           </div>
         )}
-        <div className="border-input mt-1.5 flex flex-wrap gap-2.5 border-t-[1.5px] border-dashed pt-3.5">
+        <div className="border-input mt-1.5 flex flex-wrap gap-2.5 border-t border-dashed pt-3.5">
           {schema.endings.map((e) => {
             const into = incoming(e.id);
             return (
               <span
                 key={e.id}
-                className="border-ink flex items-center gap-2 rounded-[8px] border-[1.5px] bg-[var(--qt-screens-bg)] px-3 py-2 text-[13.5px] font-semibold"
+                className="border-ink flex items-center gap-2 rounded-[8px] border bg-[var(--qt-screens-bg)] px-3 py-2 text-[13.5px] font-semibold"
               >
                 <Flag className="size-[13px] text-[var(--qt-screens-fg)]" />
                 {e.title || "Untitled ending"}

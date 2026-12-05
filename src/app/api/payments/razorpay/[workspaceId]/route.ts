@@ -12,7 +12,7 @@ import {
 } from "@/domains/payments/razorpay-events";
 
 /**
- * Razorpay → FormCraft (F-35). Each workspace adds this URL (with its id)
+ * Razorpay → Haikuform (F-35). Each workspace adds this URL (with its id)
  * as a webhook in its own Razorpay dashboard, with the events
  * payment.captured, payment.failed, order.paid and refund.processed.
  * Accepted only with a valid `X-Razorpay-Signature` from that workspace's

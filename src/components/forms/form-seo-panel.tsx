@@ -99,7 +99,7 @@ function PreviewCards({
  * a shared link shows, the tab icon, and search indexing (off unless
  * turned on). Saved with the form; live when it's published. On Free the
  * automatic preview is used: the form's title and a card with the
- * FormCraft badge.
+ * Haikuform badge.
  */
 export function FormSeoPanel({
   formId,
@@ -239,7 +239,7 @@ export function FormSeoPanel({
                 // eslint-disable-next-line @next/next/no-img-element -- the chosen icon
                 <img src={faviconUrl} alt="Tab icon" className="size-6 rounded-xs" />
               )}
-              <label className="border-input hover:bg-muted flex h-[34px] cursor-pointer items-center rounded-sm border-[1.5px] px-3 text-sm">
+              <label className="border-input hover:bg-muted flex h-[34px] cursor-pointer items-center rounded-sm border px-3 text-sm">
                 {uploadingIcon ? "Uploading…" : faviconUrl ? "Change" : "Choose"}
                 <input
                   type="file"

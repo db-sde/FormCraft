@@ -115,7 +115,7 @@ export async function startAuthenticatorAction(): Promise<
   }
   const { data, error } = await supabase.auth.mfa.enroll({
     factorType: "totp",
-    friendlyName: "FormCraft staff",
+    friendlyName: "Haikuform staff",
   });
   if (error || !data) return { ok: false, error: "Couldn't start. Try again." };
   return { ok: true, factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret };
@@ -246,7 +246,7 @@ function explain(result: AdminResult, fallback: string): ActionResult {
     already_disabled: "That account is already disabled.",
     already_active: "That account is already active.",
     customer_account:
-      "That account uses FormCraft as a customer. Use a staff-only account.",
+      "That account uses Haikuform as a customer. Use a staff-only account.",
     no_change: "That's already how it is, so there's nothing to approve.",
     bad_overrides:
       "Overrides must be known settings: true or false for features, and whole numbers from 0 to 10,000,000 (or null for unlimited) for limits.",
@@ -361,7 +361,7 @@ export async function createStaffInviteAction(
   if (!result.ok) {
     const messages: Record<string, string> = {
       account_exists:
-        "That email already has a FormCraft account. Use a separate, staff-only email.",
+        "That email already has a Haikuform account. Use a separate, staff-only email.",
       invite_open: "There's already an open invite for that email. Revoke it first.",
       reason_required: "Owner and Admin invites need a reason (5 characters or more).",
       bad_email: "Enter a valid email.",
@@ -562,7 +562,7 @@ export async function sendSentryTestAction(): Promise<
       error: result.ok ? "Couldn't send the test error." : result.error,
     };
   }
-  const error = new Error("FormCraft Sentry test error (sent from the staff portal)");
+  const error = new Error("Haikuform Sentry test error (sent from the staff portal)");
   error.name = "SentryTestError";
   Sentry.withScope((scope) => {
     scope.setLevel("warning");

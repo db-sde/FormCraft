@@ -36,7 +36,7 @@ function DropdownMenuContent({
         sideOffset={sideOffset}
         align={align}
         className={cn(
-          "bg-popover text-popover-foreground border-ink shadow-card data-[side=bottom]:slide-in-from-top-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-[190px] origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-sm border-[1.5px] p-1.5 duration-120 data-[state=closed]:overflow-hidden",
+          "bg-popover text-popover-foreground border-ink shadow-card data-[side=bottom]:slide-in-from-top-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-[190px] origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-sm border p-1.5 duration-120 data-[state=closed]:overflow-hidden",
           className,
         )}
         {...props}
@@ -230,7 +230,7 @@ function DropdownMenuSubContent({
     <DropdownMenuPrimitive.SubContent
       data-slot="dropdown-menu-sub-content"
       className={cn(
-        "bg-popover text-popover-foreground border-ink shadow-card data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 z-50 min-w-[96px] origin-(--radix-dropdown-menu-content-transform-origin) overflow-hidden rounded-sm border-[1.5px] p-1.5 duration-120",
+        "bg-popover text-popover-foreground border-ink shadow-card data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 z-50 min-w-[96px] origin-(--radix-dropdown-menu-content-transform-origin) overflow-hidden rounded-sm border p-1.5 duration-120",
         className,
       )}
       {...props}

@@ -50,7 +50,7 @@ export const OAUTH_PROVIDERS: Record<string, OAuthProviderConfig> = {
     extraParams: { access_type: "offline", prompt: "consent" },
     clientAuth: "body",
   },
-  // F-50: drive.file only (the files and folders FormCraft makes), the
+  // F-50: drive.file only (the files and folders Haikuform makes), the
   // same Google app as Calendar and Sheets.
   google_drive: {
     provider: "google_drive",

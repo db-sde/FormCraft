@@ -8,7 +8,7 @@ const ending = (showMadeWith?: boolean) => ({
   ...(showMadeWith === undefined ? {} : { showMadeWith }),
 });
 
-describe("the Made with FormCraft badge (P2.1)", () => {
+describe("the Made with Haikuform badge (P2.1)", () => {
   it("can only be switched off on a plan that allows it", () => {
     expect(showsMadeWith(ending(false), true)).toBe(false);
     expect(showsMadeWith(ending(false), false)).toBe(true);

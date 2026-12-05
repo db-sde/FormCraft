@@ -1,5 +1,5 @@
 // A stand-in origin to resolve against: only its own paths are honoured.
-const BASE = "https://formcraft.invalid";
+const BASE = "https://haikuform.invalid";
 
 /**
  * Where to send a user after an auth step, taken from a `next` value

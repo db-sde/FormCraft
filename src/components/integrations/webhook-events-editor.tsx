@@ -81,7 +81,7 @@ export function WebhookEventsEditor({
   }
 
   return (
-    <fieldset className="border-border flex flex-col gap-2 border-b-[1.5px] px-3.5 py-3">
+    <fieldset className="border-border flex flex-col gap-2 border-b px-3.5 py-3">
       <legend className="text-muted-foreground float-left pb-1 text-[11px] font-bold tracking-[0.08em] uppercase">
         Events
       </legend>
@@ -137,7 +137,7 @@ export function WebhookEventsEditor({
       )}
       {unfinishedChosen && keepsUnfinished && (
         <p className="text-muted-foreground text-[12.5px]">
-          Unfinished answers leave FormCraft for this URL. Only choose these if your
+          Unfinished answers leave Haikuform for this URL. Only choose these if your
           privacy notice covers it.
         </p>
       )}

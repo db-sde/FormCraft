@@ -12,7 +12,7 @@ import {
 import { cn } from "cn";
 
 const UNDERLINE =
-  "fc-input w-full min-w-0 rounded-none border-0 border-b-2 border-(--st-line) bg-transparent py-1.5 text-[calc(var(--st-input)*0.82)] text-(--st-text) outline-none placeholder:text-(--st-muted) focus:border-(--st-primary) focus-visible:shadow-none aria-invalid:border-[#c8372d]";
+  "fc-input w-full min-w-0 rounded-none border-0 border-b-2 border-(--st-line) bg-transparent py-1.5 text-[calc(var(--st-input)*0.82)] text-(--st-text) outline-none placeholder:text-(--st-muted) focus:border-(--st-primary) focus-visible:shadow-none aria-invalid:border-[#b42318]";
 
 const WEEKDAYS = [
   "Sundays",
@@ -139,7 +139,7 @@ export function DateRangeInput({
                 />
                 <span
                   aria-hidden
-                  className="mb-1 grid size-[34px] place-items-center rounded-(--st-tile-br) border-[1.5px] border-(--st-line)"
+                  className="mb-1 grid size-[34px] place-items-center rounded-(--st-tile-br) border border-(--st-line)"
                 >
                   <Calendar className="size-4" />
                 </span>
@@ -270,7 +270,7 @@ export function ConsentInput({
         role="region"
         aria-label="Notice"
         data-fc="notice"
-        className="max-h-[min(320px,45dvh)] overflow-y-auto rounded-(--st-tile-br) border-[1.5px] border-(--st-line) px-4 py-2 text-[15px] leading-relaxed text-(--st-text) focus-visible:outline-2 focus-visible:outline-(--st-primary)"
+        className="max-h-[min(320px,45dvh)] overflow-y-auto rounded-(--st-tile-br) border border-(--st-line) px-4 py-2 text-[15px] leading-relaxed text-(--st-text) focus-visible:outline-2 focus-visible:outline-(--st-primary)"
       >
         <NoticeText text={s.content} />
       </div>

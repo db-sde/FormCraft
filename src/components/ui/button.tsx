@@ -4,26 +4,26 @@ import { cn } from "cn";
 import { Slot } from "radix-ui";
 
 /**
- * Buttons from the design system (Part 1 §3): 1.5px border, radius 6,
- * 14.5px/700. Primary and Destructive sit on a hard 2/2/0 ink shadow,
- * lift 1px on hover (shadow 3/3/0) and press flat into it.
+ * Buttons (Haikuform): 1px border, 12px corners, 14.5px/700. Primary is
+ * the deeper vermilion with white text (5.1:1), darker on hover; no hard
+ * shadows or press-into-shadow motion.
  */
 const buttonVariants = cva(
-  "group/button relative inline-flex shrink-0 items-center justify-center gap-2 rounded-sm border-[1.5px] border-transparent font-bold whitespace-nowrap transition-[transform,box-shadow,background-color,color] duration-[80ms] outline-none select-none focus-visible:shadow-focus disabled:pointer-events-none [&:disabled:not([data-loading=true])]:border-disabled-border [&:disabled:not([data-loading=true])]:bg-disabled [&:disabled:not([data-loading=true])]:text-disabled-foreground [&:disabled:not([data-loading=true])]:shadow-none data-[loading=true]:cursor-progress aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg]:stroke-[1.75]",
+  "group/button relative inline-flex shrink-0 items-center justify-center gap-2 rounded-sm border border-transparent font-bold whitespace-nowrap transition-[box-shadow,background-color,border-color,color] duration-[120ms] outline-none select-none focus-visible:shadow-focus disabled:pointer-events-none [&:disabled:not([data-loading=true])]:border-disabled-border [&:disabled:not([data-loading=true])]:bg-disabled [&:disabled:not([data-loading=true])]:text-disabled-foreground [&:disabled:not([data-loading=true])]:shadow-none data-[loading=true]:cursor-progress aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg]:stroke-[1.75]",
   {
     variants: {
       variant: {
         default:
-          "border-ink bg-primary text-primary-foreground shadow-raised hover:-translate-x-px hover:-translate-y-px hover:shadow-raised-hover focus-visible:shadow-[2px_2px_0_var(--shadow-ink),0_0_0_2px_var(--card),0_0_0_4px_var(--ring)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none",
+          "border-primary bg-primary text-primary-foreground hover:border-primary-hover hover:bg-primary-hover active:bg-primary-hover",
         secondary:
           "border-secondary bg-secondary text-secondary-foreground hover:border-secondary-hover hover:bg-secondary-hover",
         outline:
-          "border-ink bg-card text-foreground hover:bg-accent active:bg-accent-pressed aria-expanded:bg-accent",
+          "border-input bg-card text-foreground hover:bg-accent active:bg-accent-pressed aria-expanded:bg-accent",
         ghost:
           "text-foreground hover:bg-hover-wash active:bg-hover-wash-strong aria-expanded:bg-hover-wash",
         destructive:
-          "border-ink bg-destructive text-destructive-foreground shadow-raised hover:-translate-x-px hover:-translate-y-px hover:shadow-raised-hover focus-visible:shadow-[2px_2px_0_var(--shadow-ink),0_0_0_2px_var(--card),0_0_0_4px_var(--ring)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none",
-        link: "h-auto! px-0! text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:text-black disabled:bg-transparent! disabled:border-transparent! disabled:no-underline dark:hover:text-white",
+          "border-destructive bg-destructive text-destructive-foreground hover:brightness-90 active:brightness-85",
+        link: "h-auto! px-0! text-indigo underline decoration-1 underline-offset-4 hover:decoration-2 disabled:bg-transparent! disabled:border-transparent! disabled:no-underline",
       },
       size: {
         default: "h-10 px-4 text-[14.5px]",

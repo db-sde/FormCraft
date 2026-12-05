@@ -241,15 +241,20 @@ respondent-controlled, so don't trust them for anything sensitive.
 Signed with the endpoint's own secret (shown once when the endpoint is
 added; Integrations → ↻ makes a new one, and the old one stops working):
 
-    X-FormCraft-Timestamp: 1793031457
-    X-FormCraft-Signature: t=1793031457,v1=<hex HMAC-SHA256 of "1793031457.<raw body>">
+    X-Haikuform-Timestamp: 1793031457
+    X-Haikuform-Signature: t=1793031457,v1=<hex HMAC-SHA256 of "1793031457.<raw body>">
 
 Receivers should recompute the HMAC over the timestamp, a dot and the
 exact body bytes, compare in constant time, and reject a timestamp more
 than five minutes away from their clock (replays). Reference:
 `verifySignature` in `src/domains/webhooks/signing.ts`. Each request
-also carries `X-FormCraft-Delivery: <delivery id>`, plus any custom
+also carries `X-Haikuform-Delivery: <delivery id>`, plus any custom
 headers the creator added (up to 10; they can't override ours).
+
+Deliveries also carry the same headers under their pre-rename names
+(`X-FormCraft-*`), so receivers written before 5 Dec 2026 keep working.
+Read the `X-Haikuform-*` names in new code; the old copies will be
+dropped after notice.
 
 Retries (webhooks only): a timeout, a network error, a 5xx or a 429 is
 tried again after 1 minute, 5 minutes and 30 minutes (4 attempts in
@@ -283,7 +288,7 @@ on the connected account (`/api/payments/stripe/:workspaceId`,
 `checkout.session.*` and `charge.refunded`) and stores the account's
 key and the endpoint's signing secret encrypted. Always redirects to
 Settings → Connections with `stripe_connect=<result>`. Disconnecting
-deletes that endpoint and revokes FormCraft's access in Stripe.
+deletes that endpoint and revokes Haikuform's access in Stripe.
 
 ## Payments (Stripe, P2.17)
 

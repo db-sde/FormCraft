@@ -3,11 +3,14 @@
 import { useEffect, useState } from "react";
 import type { Snippet } from "./pixels";
 
-const storageKey = (formId: string) => `formcraft:pixels:${formId}`;
+const storageKey = (formId: string) => `haikuform:pixels:${formId}`;
 
 function readChoice(formId: string): "yes" | "no" | null {
   try {
-    const v = localStorage.getItem(storageKey(formId));
+    // A choice made before the rename still counts.
+    const v =
+      localStorage.getItem(storageKey(formId)) ??
+      localStorage.getItem(`formcraft:pixels:${formId}`);
     return v === "yes" || v === "no" ? v : null;
   } catch {
     return null;

@@ -626,7 +626,7 @@ export function ClassicFormRuntime({
                     type="button"
                     onClick={goBack}
                     disabled={submitting || thinking}
-                    className="fc-back h-(--st-btn-h) rounded-(--st-br) border-[1.5px] border-(--st-line) px-5 font-semibold disabled:opacity-50"
+                    className="fc-back h-(--st-btn-h) rounded-(--st-br) border border-(--st-line) px-5 font-semibold disabled:opacity-50"
                   >
                     {t.back}
                   </button>

@@ -92,7 +92,7 @@ describe("email templates (developer spec item 2)", () => {
     );
     expect(out.text).toContain("- one");
     expect(out.text).toContain("Name: Ada");
-    expect(out.text).toContain("Sent by Acme via FormCraft.");
+    expect(out.text).toContain("Sent by Acme via Haikuform.");
     expect(out.html).toContain("<ul");
     expect(out.html).toContain('role="presentation"');
   });

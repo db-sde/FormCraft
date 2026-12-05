@@ -229,7 +229,7 @@ test("privacy request: find a person's responses, export them, erase them", asyn
 
     const download = page.waitForEvent("download");
     await page.getByRole("button", { name: "Export as JSON" }).click();
-    expect((await download).suggestedFilename()).toBe("formcraft-personal-data.json");
+    expect((await download).suggestedFilename()).toBe("haikuform-personal-data.json");
 
     const erase = page.getByRole("button", { name: "Delete their data" });
     await expect(erase).toBeDisabled();

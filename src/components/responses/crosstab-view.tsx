@@ -37,7 +37,7 @@ export function CrossTabView({
       <select
         name={name}
         defaultValue={value}
-        className="border-input bg-field h-9 max-w-[320px] rounded-sm border-[1.5px] px-2 font-normal"
+        className="border-input bg-field h-9 max-w-[320px] rounded-sm border px-2 font-normal"
       >
         {questions.map((q) => (
           <option key={q.id} value={q.id}>
@@ -57,7 +57,7 @@ export function CrossTabView({
         {select("y", "Columns", columnId)}
         <button
           type="submit"
-          className="border-ink bg-card fc-focus h-9 rounded-sm border-[1.5px] px-3 text-sm font-semibold"
+          className="border-ink bg-card fc-focus h-9 rounded-sm border px-3 text-sm font-semibold"
         >
           Show
         </button>
@@ -73,10 +73,10 @@ export function CrossTabView({
       </form>
       {table && (
         <>
-          <div className="border-ink bg-card overflow-x-auto rounded-lg border-[1.5px]">
+          <div className="border-ink bg-card overflow-x-auto rounded-lg border">
             <table className="w-max min-w-full border-collapse text-sm">
               <thead>
-                <tr className="border-ink border-b-[1.5px] text-left">
+                <tr className="border-ink border-b text-left">
                   <th scope="col" className="px-3 py-2 text-xs font-bold">
                     <span className="sr-only">Rows by columns</span>
                   </th>

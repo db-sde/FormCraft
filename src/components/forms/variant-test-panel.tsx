@@ -102,7 +102,7 @@ function VariantEditor({
           <Label htmlFor="variant-layout">Layout</Label>
           <select
             id="variant-layout"
-            className="border-input bg-field h-9 max-w-full min-w-0 rounded-sm border-[1.5px] px-2 text-sm"
+            className="border-input bg-field h-9 max-w-full min-w-0 rounded-sm border px-2 text-sm"
             value={variant.layout ?? ""}
             onChange={(e) =>
               setVariant((v) => ({
@@ -268,7 +268,7 @@ export function VariantTestPanel({
         )}
 
         {test && (
-          <div className="border-border flex flex-col gap-3 rounded-sm border-[1.5px] p-3.5">
+          <div className="border-border flex flex-col gap-3 rounded-sm border p-3.5">
             <div className="flex flex-wrap items-center gap-2">
               <b className="text-sm">{test.name}</b>
               <span className="bg-secondary rounded-full px-2 py-0.5 text-xs font-semibold">

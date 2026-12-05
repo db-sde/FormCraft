@@ -74,7 +74,7 @@ describe("multilingual forms (P2.21)", () => {
     expect(pickLanguage(schema, null, "ja")).toBe("en");
   });
 
-  it("translate FormCraft's own words, with English for anything missing", () => {
+  it("translate Haikuform's own words, with English for anything missing", () => {
     expect(uiStrings("es").submit).toBe("Enviar");
     expect(uiStrings("it").welcomeBack).toBe(uiStrings("en").welcomeBack);
     expect(uiStrings("xx").ok).toBe("OK");

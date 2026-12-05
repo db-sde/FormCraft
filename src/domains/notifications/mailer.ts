@@ -20,14 +20,14 @@ export type OutgoingEmail = {
   replyTo?: string;
 };
 
-/** The From header: the configured sender, or "<name> via FormCraft" at
+/** The From header: the configured sender, or "<name> via Haikuform" at
  * the same address when a workspace brands its emails. */
 export function fromHeader(fromName?: string): string {
-  const base = process.env.EMAIL_FROM ?? "FormCraft <notifications@formcraft.local>";
+  const base = process.env.EMAIL_FROM ?? "Haikuform <notifications@haikuform.local>";
   const name = fromName?.replace(/[<>"@,;\r\n]/g, "").trim();
   if (!name) return base;
   const address = /<([^>]+)>/.exec(base)?.[1] ?? base;
-  return `${name} via FormCraft <${address}>`;
+  return `${name} via Haikuform <${address}>`;
 }
 
 export type Send = (

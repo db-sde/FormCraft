@@ -418,7 +418,7 @@ export function DocumentsPanel({
       {DOCUMENT_KINDS.map((kind) => {
         const row = rows.find((r) => r.kind === kind);
         return (
-          <div key={kind} className="border-border rounded-sm border-[1.5px]">
+          <div key={kind} className="border-border rounded-sm border">
             <div className="flex flex-wrap items-center gap-3 px-3.5 py-2.5">
               <FileText className="text-muted-foreground size-4 shrink-0" />
               <div className="flex min-w-0 flex-1 flex-col">

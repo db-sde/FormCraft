@@ -209,7 +209,7 @@ export function TranslationsEditor({
   return (
     <div className="mx-auto flex w-full max-w-[980px] flex-col gap-5 px-9 pt-8 pb-16">
       <div>
-        <h1 className="font-heading text-[40px] leading-none font-bold tracking-[-0.03em]">
+        <h1 className="font-heading text-[40px] leading-none font-bold tracking-[-0.015em]">
           Languages
         </h1>
         <p className="text-muted-foreground mt-2.5 max-w-[640px] text-[15px] leading-[1.55]">
@@ -250,7 +250,7 @@ export function TranslationsEditor({
               aria-pressed={target === code}
               onClick={() => setTarget(code)}
               className={cn(
-                "fc-focus rounded-l-full border-[1.5px] py-1 pr-1.5 pl-3 text-[13px] font-semibold",
+                "fc-focus rounded-l-full border py-1 pr-1.5 pl-3 text-[13px] font-semibold",
                 target === code
                   ? "border-ink bg-primary text-primary-foreground"
                   : "border-input",
@@ -270,7 +270,7 @@ export function TranslationsEditor({
                 });
                 if (target === code) setTarget(null);
               }}
-              className="fc-focus border-input hover:bg-hover-wash grid h-[30px] place-items-center rounded-r-full border-[1.5px] border-l-0 px-1.5"
+              className="fc-focus border-input hover:bg-hover-wash grid h-[30px] place-items-center rounded-r-full border border-l-0 px-1.5"
             >
               <X className="size-3" />
             </button>
@@ -319,7 +319,7 @@ export function TranslationsEditor({
                   {row.group}
                 </h3>
               )}
-              <div className="border-input bg-card grid gap-2 rounded-sm border-[1.5px] p-2.5 sm:grid-cols-[120px_minmax(0,1fr)_minmax(0,1fr)] sm:items-start">
+              <div className="border-input bg-card grid gap-2 rounded-sm border p-2.5 sm:grid-cols-[120px_minmax(0,1fr)_minmax(0,1fr)] sm:items-start">
                 <span className="text-muted-foreground text-[12.5px] font-semibold">
                   {row.label}
                 </span>
@@ -339,7 +339,7 @@ export function TranslationsEditor({
                         },
                       })
                     }
-                    className="border-input bg-field rounded-sm border-[1.5px] px-2 py-1.5 text-[13.5px]"
+                    className="border-input bg-field rounded-sm border px-2 py-1.5 text-[13.5px]"
                   />
                 ) : (
                   <input
@@ -353,7 +353,7 @@ export function TranslationsEditor({
                         },
                       })
                     }
-                    className="border-input bg-field h-[34px] rounded-sm border-[1.5px] px-2 text-[13.5px]"
+                    className="border-input bg-field h-[34px] rounded-sm border px-2 text-[13.5px]"
                   />
                 )}
               </div>

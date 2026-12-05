@@ -54,7 +54,7 @@ export function CustomCssEditor({
         aria-describedby="custom-css-help"
         onChange={(e) => onChange(e.target.value.trim() ? e.target.value : undefined)}
         className={cn(
-          "border-input bg-field min-h-36 w-full rounded-sm border-[1.5px] p-2.5 font-mono text-[12.5px] leading-relaxed outline-none focus:shadow-[var(--shadow-focus)]",
+          "border-input bg-field min-h-36 w-full rounded-sm border p-2.5 font-mono text-[12.5px] leading-relaxed outline-none focus:shadow-[var(--shadow-focus)]",
           errors.length > 0 && "border-destructive",
         )}
       />

@@ -120,10 +120,10 @@ export function KioskShell({
 
   if (!started) {
     return (
-      <div className="grid min-h-dvh place-items-center bg-[#f5efe4] p-6 text-[#2b2118]">
+      <div className="grid min-h-dvh place-items-center bg-[#f4f2ee] p-6 text-[#17181c]">
         <div className="flex max-w-md flex-col items-center gap-4 text-center">
           <h1 className="font-heading text-3xl font-bold">Kiosk mode</h1>
-          <p className="text-[15px] leading-normal text-[#6f6254]">
+          <p className="text-[15px] leading-normal text-[#5e626b]">
             Each person gets a fresh form. After they submit, or after{" "}
             {config.idleSeconds} seconds without a touch, it starts again for the next.
             Nothing anyone types stays on this device.
@@ -134,11 +134,11 @@ export function KioskShell({
               setStarted(true);
               void enterFullscreen();
             }}
-            className="h-12 rounded-[8px] bg-[#2b2118] px-6 text-[15px] font-semibold text-[#fffaf1]"
+            className="h-12 rounded-[8px] bg-[#17181c] px-6 text-[15px] font-semibold text-[#ffffff]"
           >
             Start kiosk
           </button>
-          <p className="text-xs text-[#6f6254]">
+          <p className="text-xs text-[#5e626b]">
             This doesn&apos;t lock the device. For that, use its own setting (Guided
             Access on iPad, screen pinning on Android).
           </p>
@@ -163,7 +163,7 @@ export function KioskShell({
             type="button"
             aria-label="Full screen"
             onClick={() => void enterFullscreen()}
-            className="grid size-9 place-items-center rounded-full bg-white/80 text-[#2b2118] shadow-sm"
+            className="grid size-9 place-items-center rounded-full bg-white/80 text-[#17181c] shadow-sm"
           >
             <Maximize2 className="size-4" />
           </button>
@@ -172,7 +172,7 @@ export function KioskShell({
           type="button"
           aria-label="Exit kiosk mode"
           onClick={() => (hasPin ? setExiting(true) : leave())}
-          className="grid size-9 place-items-center rounded-full bg-white/80 text-[#2b2118] shadow-sm"
+          className="grid size-9 place-items-center rounded-full bg-white/80 text-[#17181c] shadow-sm"
         >
           <LogOut className="size-4" />
         </button>
@@ -184,7 +184,7 @@ export function KioskShell({
           aria-labelledby="kiosk-still-there"
           className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-6"
         >
-          <div className="flex max-w-sm flex-col items-center gap-4 rounded-[12px] bg-white p-6 text-center text-[#2b2118]">
+          <div className="flex max-w-sm flex-col items-center gap-4 rounded-[12px] bg-white p-6 text-center text-[#17181c]">
             <h2 id="kiosk-still-there" className="text-xl font-bold">
               Still there?
             </h2>
@@ -199,7 +199,7 @@ export function KioskShell({
                 lastActivity.current = Date.now();
                 setStillThere(null);
               }}
-              className="h-11 rounded-[8px] bg-[#2b2118] px-5 font-semibold text-[#fffaf1]"
+              className="h-11 rounded-[8px] bg-[#17181c] px-5 font-semibold text-[#ffffff]"
             >
               I&apos;m still here
             </button>
@@ -255,7 +255,7 @@ function PinDialog({
               : "That PIN isn't right.",
           );
         }}
-        className="flex w-full max-w-xs flex-col gap-3 rounded-[12px] bg-white p-6 text-[#2b2118]"
+        className="flex w-full max-w-xs flex-col gap-3 rounded-[12px] bg-white p-6 text-[#17181c]"
       >
         <h2 id="kiosk-exit-title" className="text-lg font-bold">
           Exit kiosk mode
@@ -272,10 +272,10 @@ function PinDialog({
           maxLength={8}
           value={pin}
           onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
-          className="h-11 rounded-[8px] border-[1.5px] border-[#2b2118] px-3 text-lg tracking-[0.3em]"
+          className="h-11 rounded-[8px] border border-[#17181c] px-3 text-lg tracking-[0.3em]"
         />
         {error && (
-          <p role="alert" className="text-sm font-semibold text-[#c8372d]">
+          <p role="alert" className="text-sm font-semibold text-[#b42318]">
             {error}
           </p>
         )}
@@ -283,14 +283,14 @@ function PinDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="h-10 flex-1 rounded-[8px] border-[1.5px] border-[#2b2118] font-semibold"
+            className="h-10 flex-1 rounded-[8px] border border-[#17181c] font-semibold"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={checking || pin.length < 4}
-            className="h-10 flex-1 rounded-[8px] bg-[#2b2118] font-semibold text-[#fffaf1] disabled:opacity-50"
+            className="h-10 flex-1 rounded-[8px] bg-[#17181c] font-semibold text-[#ffffff] disabled:opacity-50"
           >
             {checking ? "Checking…" : "Exit"}
           </button>

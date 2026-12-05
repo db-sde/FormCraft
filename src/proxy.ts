@@ -89,7 +89,7 @@ function withVisitor(
   return response;
 }
 
-/** Hosts that are FormCraft itself (everything else may be a customer's
+/** Hosts that are Haikuform itself (everything else may be a customer's
  * custom domain, P2.2). */
 function isAppHost(host: string): boolean {
   if (host === "localhost" || host === "127.0.0.1" || host === "[::1]") return true;
@@ -205,7 +205,7 @@ async function isArchived(slug: string | null): Promise<boolean> {
  * (HTTP 410) and never indexed. Nothing about the form is shown. */
 const archivedPage = () =>
   new NextResponse(
-    '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>No longer available</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#fffaf1;color:#2b2118"><main style="max-width:420px;padding:2rem;text-align:center"><h1 style="font-size:1.6rem;margin:0 0 .5rem">This form is no longer available</h1><p style="margin:0;color:#6b5d50">Its owner has archived it, so it isn\'t taking responses.</p></main></body></html>',
+    '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>No longer available</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#ffffff;color:#17181c"><main style="max-width:420px;padding:2rem;text-align:center"><h1 style="font-size:1.6rem;margin:0 0 .5rem">This form is no longer available</h1><p style="margin:0;color:#6b5d50">Its owner has archived it, so it isn\'t taking responses.</p></main></body></html>',
     {
       status: 410,
       headers: {

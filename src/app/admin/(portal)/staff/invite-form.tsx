@@ -70,7 +70,7 @@ export function InviteStaffForm() {
 
   if (created) {
     return (
-      <div className="flex flex-col gap-2.5 rounded-lg border-[1.5px] border-[var(--alert-success-border)] bg-[var(--alert-success-bg)] p-3.5 text-sm text-[var(--alert-success-fg)]">
+      <div className="flex flex-col gap-2.5 rounded-lg border border-[var(--alert-success-border)] bg-[var(--alert-success-bg)] p-3.5 text-sm text-[var(--alert-success-fg)]">
         <b>Invite link for {created.email}</b>
         <p>
           Copy it now: it isn&apos;t shown again. Send it to them yourself. It works once,
@@ -141,7 +141,7 @@ export function InviteStaffForm() {
         <select
           value={role}
           onChange={(e) => setRole(e.target.value as Role)}
-          className="border-input bg-field h-9 max-w-full min-w-0 rounded-sm border-[1.5px] px-2 text-sm font-normal"
+          className="border-input bg-field h-9 max-w-full min-w-0 rounded-sm border px-2 text-sm font-normal"
         >
           {ROLES.map(([value, label]) => (
             <option key={value} value={value}>
@@ -163,7 +163,7 @@ export function InviteStaffForm() {
         {needsApproval
           ? "Owner and Admin invites need a second person's approval before the link works."
           : "The link works straight away."}{" "}
-        It lasts 48 hours and works once. Use an email that isn&apos;t a FormCraft
+        It lasts 48 hours and works once. Use an email that isn&apos;t a Haikuform
         customer account.
       </p>
       <Button
@@ -210,7 +210,7 @@ export function InviteList({ invites }: { invites: InviteRow[] }) {
     return <p className="text-muted-foreground text-sm">No invites yet.</p>;
   }
   return (
-    <div className="border-border rounded-lg border-[1.5px] sm:overflow-x-auto">
+    <div className="border-border rounded-lg border sm:overflow-x-auto">
       <table className="fc-stack-table w-full text-left text-sm">
         <thead className="bg-background text-muted-foreground text-xs uppercase">
           <tr>

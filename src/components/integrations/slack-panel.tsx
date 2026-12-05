@@ -49,7 +49,7 @@ function QuestionPicker({
                 onChange(on ? value.filter((id) => id !== q.id) : [...value, q.id])
               }
               className={cn(
-                "fc-focus rounded-full border-[1.5px] px-2.5 py-1 text-[12.5px] font-semibold",
+                "fc-focus rounded-full border px-2.5 py-1 text-[12.5px] font-semibold",
                 on
                   ? "border-ink bg-primary text-primary-foreground"
                   : "border-input hover:bg-hover-wash disabled:opacity-40",
@@ -91,7 +91,7 @@ export function SlackPanel({
       {endpoints.map((endpoint) => (
         <div
           key={endpoint.id}
-          className="border-ink bg-card flex flex-col gap-3 rounded-lg border-[1.5px] p-3.5"
+          className="border-ink bg-card flex flex-col gap-3 rounded-lg border p-3.5"
         >
           <div className="flex items-center gap-2.5">
             <span className="min-w-0 flex-1 truncate font-mono text-[12.5px]">

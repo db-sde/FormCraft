@@ -205,7 +205,7 @@ export function WebhookDetail({
         All webhooks
       </Link>
 
-      <header className="border-ink bg-card shadow-card flex flex-wrap items-center gap-3 rounded-lg border-[1.5px] px-4 py-3.5">
+      <header className="border-ink bg-card shadow-card flex flex-wrap items-center gap-3 rounded-lg border px-4 py-3.5">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
             {endpoint.kind === "n8n" && (
@@ -257,7 +257,7 @@ export function WebhookDetail({
       {!enabled && health === "paused" && endpoint.pausedAt && (
         <p
           role="alert"
-          className="rounded-sm border-[1.5px] border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] px-3 py-2.5 text-[13.5px]"
+          className="rounded-sm border border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] px-3 py-2.5 text-[13.5px]"
         >
           <b>
             Paused <LocalTime variant="day" iso={endpoint.pausedAt} />
@@ -315,9 +315,9 @@ export function WebhookDetail({
                     href={href({ filter: f })}
                     aria-current={query.filter === f ? "page" : undefined}
                     className={cn(
-                      "rounded-full border-[1.5px] px-3 py-1 text-[13px] font-semibold",
+                      "rounded-full border px-3 py-1 text-[13px] font-semibold",
                       query.filter === f
-                        ? "border-ink bg-ink text-background"
+                        ? "border-sumi bg-sumi text-background"
                         : "border-border hover:border-ink",
                     )}
                   >
@@ -349,7 +349,7 @@ export function WebhookDetail({
                   name="range"
                   defaultValue={query.range}
                   aria-label="Date range"
-                  className="border-input bg-background h-9 rounded-md border-[1.5px] px-2 text-[13.5px]"
+                  className="border-input bg-background h-9 rounded-md border px-2 text-[13.5px]"
                   onChange={(e) => e.currentTarget.form?.requestSubmit()}
                 >
                   {(Object.keys(RANGE_LABEL) as DeliveryRange[]).map((r) => (
@@ -371,7 +371,7 @@ export function WebhookDetail({
                 )}
               </form>
 
-              <div className="border-ink bg-card overflow-hidden rounded-lg border-[1.5px]">
+              <div className="border-ink bg-card overflow-hidden rounded-lg border">
                 {log.rows.length === 0 ? (
                   <p className="text-muted-foreground px-3.5 py-6 text-[13.5px]">
                     {query.q || query.filter !== "all"
@@ -428,7 +428,7 @@ export function WebhookDetail({
               <p className="text-muted-foreground max-w-[640px] leading-[1.55]">
                 Each delivery is a POST with this JSON body. Answers are keyed by question
                 ID, which doesn&apos;t change when you reorder or rename questions. Check
-                the <span className="font-mono">X-FormCraft-Signature</span> header: an
+                the <span className="font-mono">X-Haikuform-Signature</span> header: an
                 HMAC-SHA256 of the timestamp, a dot and the body, with your signing
                 secret. Use <span className="font-mono">eventId</span> to skip a delivery
                 you&apos;ve already handled; a redelivery keeps it.
@@ -439,7 +439,7 @@ export function WebhookDetail({
         </div>
 
         <aside className="flex flex-col gap-4">
-          <div className="border-ink bg-card overflow-hidden rounded-lg border-[1.5px]">
+          <div className="border-ink bg-card overflow-hidden rounded-lg border">
             <WebhookEventsEditor
               formId={formId}
               endpointId={endpoint.id}
@@ -457,7 +457,7 @@ export function WebhookDetail({
             initial={headers}
             canManage={canManage}
           />
-          <section className="border-ink bg-card flex flex-col gap-1.5 rounded-lg border-[1.5px] px-3.5 py-3">
+          <section className="border-ink bg-card flex flex-col gap-1.5 rounded-lg border px-3.5 py-3">
             <h3 className="text-[13.5px] font-bold">Retries</h3>
             <p className="text-muted-foreground text-[13px] leading-[1.5]">
               {retryRules}
@@ -572,10 +572,10 @@ function DeliveryLine({
             <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-3 gap-y-0.5 font-mono text-[12px]">
               {[
                 ["Content-Type", "application/json"],
-                ["X-FormCraft-Event", row.eventType],
-                ["X-FormCraft-Delivery", row.id],
-                ["X-FormCraft-Timestamp", "time of sending"],
-                ["X-FormCraft-Signature", "••••••  (signed with your secret)"],
+                ["X-Haikuform-Event", row.eventType],
+                ["X-Haikuform-Delivery", row.id],
+                ["X-Haikuform-Timestamp", "time of sending"],
+                ["X-Haikuform-Signature", "••••••  (signed with your secret)"],
                 ...headers.map((h) => [h.name, h.masked]),
               ].map(([k, v]) => (
                 <div key={k} className="contents">
@@ -615,7 +615,7 @@ function DeliveryLine({
               )}
             </dl>
             <p className="text-muted-foreground text-[12px]">
-              FormCraft doesn&apos;t read or keep what your endpoint sends back, so a
+              Haikuform doesn&apos;t read or keep what your endpoint sends back, so a
               webhook can&apos;t be used to fetch pages.
             </p>
             <div className="mt-auto flex flex-wrap gap-2 pt-1">
@@ -691,7 +691,7 @@ function HeadersEditor({
     });
 
   return (
-    <section className="border-ink bg-card flex flex-col gap-2 rounded-lg border-[1.5px] px-3.5 py-3">
+    <section className="border-ink bg-card flex flex-col gap-2 rounded-lg border px-3.5 py-3">
       <h3 className="text-[13.5px] font-bold">Custom headers</h3>
       <p className="text-muted-foreground text-[12.5px]">
         Sent with every delivery, such as an API key your service asks for. Values are
@@ -787,7 +787,7 @@ function SecretCard({
     });
 
   return (
-    <section className="border-ink bg-card flex flex-col gap-2 rounded-lg border-[1.5px] px-3.5 py-3">
+    <section className="border-ink bg-card flex flex-col gap-2 rounded-lg border px-3.5 py-3">
       <h3 className="text-[13.5px] font-bold">Signing secret</h3>
       {secret ? (
         <div className="flex items-center gap-1.5">
@@ -880,7 +880,7 @@ function CodeBlock({
     <div className="relative">
       <pre
         className={cn(
-          "bg-ink text-background overflow-auto rounded-md p-3 font-mono text-[12px] leading-[1.5]",
+          "bg-sumi text-background overflow-auto rounded-md p-3 font-mono text-[12px] leading-[1.5]",
           compact ? "max-h-[260px]" : "max-h-[520px]",
         )}
       >

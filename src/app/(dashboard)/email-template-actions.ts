@@ -236,7 +236,7 @@ export async function saveTemplateAction(
     (r.schema?.questions ?? []).map((q) => ({ id: q.id, label: q.label })),
   );
   const preview = renderTemplate(checked.template, sample, {
-    accent: r.schema?.theme.primaryColor ?? "#f2b233",
+    accent: r.schema?.theme.primaryColor ?? "#c93a23",
     logoUrl: r.schema?.theme.logoUrl,
     ownerName: ctx.workspace.name,
     footerReason: "",
@@ -307,7 +307,7 @@ export async function previewTemplateAction(
   if (!checked.ok) return checked;
   const merge = await mergeFor(ctx, r);
   const out = renderTemplate(checked.template, merge, {
-    accent: r.schema?.theme.primaryColor ?? "#f2b233",
+    accent: r.schema?.theme.primaryColor ?? "#c93a23",
     logoUrl: r.schema?.theme.logoUrl,
     ownerName: ctx.workspace.name,
     footerReason: "This is a preview.",

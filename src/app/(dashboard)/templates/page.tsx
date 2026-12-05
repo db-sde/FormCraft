@@ -40,7 +40,7 @@ export default async function TemplatesPage() {
         Back to forms
       </Link>
       <div>
-        <h1 className="font-heading text-[38px] leading-none font-bold tracking-[-0.03em] sm:text-[56px] sm:tracking-[-0.035em]">
+        <h1 className="font-heading text-[38px] leading-none font-bold tracking-[-0.015em] sm:text-[56px] sm:tracking-[-0.015em]">
           Choose a template
         </h1>
         <p className="text-muted-foreground mt-2.5 text-[15px]">
@@ -52,9 +52,9 @@ export default async function TemplatesPage() {
         <form action={createFormAction}>
           <button
             type="submit"
-            className="fc-focus group border-ink bg-card hover:bg-accent flex h-full w-full items-center gap-[18px] rounded-lg border-[1.5px] border-dashed px-5 py-4 text-left"
+            className="fc-focus group border-ink bg-card hover:bg-accent flex h-full w-full items-center gap-[18px] rounded-lg border border-dashed px-5 py-4 text-left"
           >
-            <span className="border-ink bg-primary shadow-raised grid size-11 shrink-0 place-items-center rounded-sm border-[1.5px] text-[#2b2118]">
+            <span className="border-ink bg-primary shadow-raised grid size-11 shrink-0 place-items-center rounded-sm border text-white">
               <Plus className="size-5" />
             </span>
             <span className="flex flex-col gap-[3px]">
@@ -71,9 +71,9 @@ export default async function TemplatesPage() {
         <form action={createBlankFormAction}>
           <button
             type="submit"
-            className="fc-focus group border-ink bg-card hover:bg-accent flex h-full w-full items-center gap-[18px] rounded-lg border-[1.5px] border-dashed px-5 py-4 text-left"
+            className="fc-focus group border-ink bg-card hover:bg-accent flex h-full w-full items-center gap-[18px] rounded-lg border border-dashed px-5 py-4 text-left"
           >
-            <span className="border-ink bg-card shadow-raised grid size-11 shrink-0 place-items-center rounded-sm border-[1.5px]">
+            <span className="border-ink bg-card shadow-raised grid size-11 shrink-0 place-items-center rounded-sm border">
               <FilePlus className="size-5" />
             </span>
             <span className="flex flex-col gap-[3px]">
@@ -143,12 +143,12 @@ export default async function TemplatesPage() {
               {items.map((template) => (
                 <div
                   key={template.id}
-                  className="border-ink bg-card flex flex-col overflow-hidden rounded-lg border-[1.5px]"
+                  className="border-ink bg-card flex flex-col overflow-hidden rounded-lg border"
                 >
                   <FormPreviewArt
                     preview={template.preview}
                     progress={false}
-                    className="border-ink h-[136px] border-b-[1.5px]"
+                    className="border-ink h-[136px] border-b"
                   />
                   <div className="flex flex-1 flex-col gap-1.5 p-[18px]">
                     <h3 className="font-heading text-[17px] leading-[1.3] font-bold">

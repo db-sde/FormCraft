@@ -196,7 +196,7 @@ export function AddressSettingsPanel({
           No part assumes a country&apos;s format: not every country has a state or a
           fixed-length postcode.
         </p>
-        <div className="divide-border border-border bg-card divide-y overflow-hidden rounded-sm border-[1.5px]">
+        <div className="divide-border border-border bg-card divide-y overflow-hidden rounded-sm border">
           {ADDRESS_FIELDS.map((field) => {
             const shown = fields.includes(field);
             const onlyOne = shown && fields.length === 1;
@@ -274,7 +274,7 @@ export function AddressSettingsPanel({
           <p className="rounded-sm bg-[var(--chip-changes-bg)] px-2.5 py-1.5 text-[12.5px]">
             Address suggestions aren&apos;t set up on this site yet.
             {question.settings.autocomplete
-              ? " Until then this form shows no suggestions; turn it off or ask whoever runs FormCraft to turn them on."
+              ? " Until then this form shows no suggestions; turn it off or ask whoever runs Haikuform to turn them on."
               : ""}
           </p>
         )}

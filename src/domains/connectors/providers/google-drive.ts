@@ -5,16 +5,16 @@ import { configCall, type ProviderAdapter } from "./shared";
 
 /**
  * Google Drive (F-50): a response's uploaded files copied into a Drive
- * folder. Uses the narrowest scope there is (drive.file): FormCraft only
+ * folder. Uses the narrowest scope there is (drive.file): Haikuform only
  * ever sees the folders and files it made itself, never the rest of the
- * creator's Drive. So the destination is a folder FormCraft creates (or
+ * creator's Drive. So the destination is a folder Haikuform creates (or
  * one it made for another form), found again by a private tag
  * (appProperties) rather than by name.
  *
  * Every file is tagged with its upload's id: a retry after a timeout
  * finds it and doesn't upload it twice. Files are private unless the
  * creator shares the folder. A failed copy is retried with backoff and
- * never touches the response itself. Deleting a response in FormCraft
+ * never touches the response itself. Deleting a response in Haikuform
  * doesn't delete its copies in Drive: they belong to the Drive's owner
  * (DECISIONS.md).
  */
@@ -161,7 +161,7 @@ async function upload(
 export const googleDrive: ProviderAdapter = {
   async choices(ctx, source) {
     if (source !== "folders") return [];
-    // Only folders FormCraft made: drive.file sees nothing else.
+    // Only folders Haikuform made: drive.file sees nothing else.
     const query = `mimeType=${q(FOLDER)} and trashed=false and appProperties has { key='fc_kind' and value='form_folder' }`;
     const data = await configCall<{ files?: DriveFile[] }>(
       ctx,
@@ -206,7 +206,7 @@ registerAction(
         fetch,
         token,
         { key: "fc_form", value: response.form.id },
-        `FormCraft · ${response.form.title}`,
+        `Haikuform · ${response.form.title}`,
       );
       if (typeof folder === "string") {
         // Tagged as a form folder, so other forms can choose it too.

@@ -55,7 +55,7 @@ export default async function StaffPage({
           Access review
         </Link>
       </div>
-      <div className="border-border rounded-lg border-[1.5px] sm:overflow-x-auto">
+      <div className="border-border rounded-lg border sm:overflow-x-auto">
         <table className="fc-stack-table w-full text-left text-sm">
           <thead className="bg-background text-muted-foreground text-xs uppercase">
             <tr>

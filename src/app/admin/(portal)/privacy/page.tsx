@@ -58,7 +58,7 @@ export default async function PrivacyPage() {
         {overview.open.length === 0 ? (
           <p className="text-muted-foreground text-sm">None open.</p>
         ) : (
-          <div className="border-border overflow-x-auto rounded-lg border-[1.5px]">
+          <div className="border-border overflow-x-auto rounded-lg border">
             <table className="w-full text-left text-sm">
               <thead className="bg-background text-muted-foreground text-xs uppercase">
                 <tr>

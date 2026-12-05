@@ -29,7 +29,7 @@ export function VersionHistory({
       {versions.length === 0 ? (
         <p className="text-muted-foreground text-sm">Nothing published yet.</p>
       ) : (
-        <ol className="border-ink bg-card overflow-hidden rounded-lg border-[1.5px]">
+        <ol className="border-ink bg-card overflow-hidden rounded-lg border">
           {versions.map((v, index) => {
             // Numbered in publish order: the first publish is Version 1,
             // whatever the stored row number (QA FC15-24).

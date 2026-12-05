@@ -20,7 +20,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
     <thead
       data-slot="table-header"
       className={cn(
-        "bg-background [&_tr]:border-ink [&_tr]:hover:bg-background [&_tr]:border-b-[1.5px]",
+        "bg-background [&_tr]:border-ink [&_tr]:hover:bg-background [&_tr]:border-b",
         className,
       )}
       {...props}
@@ -43,7 +43,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
     <tfoot
       data-slot="table-footer"
       className={cn(
-        "bg-background border-t-[1.5px] font-medium [&>tr]:last:border-b-0",
+        "bg-background border-t font-medium [&>tr]:last:border-b-0",
         className,
       )}
       {...props}

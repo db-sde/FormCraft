@@ -34,7 +34,7 @@ export function NotSavedAlert({ children }: { children: React.ReactNode }) {
   return (
     <div
       role="alert"
-      className="flex gap-2.5 rounded-sm border-[1.5px] border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] px-3 py-[11px] text-[13.5px] leading-[1.45] text-[var(--alert-error-fg)]"
+      className="flex gap-2.5 rounded-sm border border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] px-3 py-[11px] text-[13.5px] leading-[1.45] text-[var(--alert-error-fg)]"
     >
       <CircleAlert className="mt-px size-[17px] shrink-0" />
       <span>
@@ -47,7 +47,7 @@ export function NotSavedAlert({ children }: { children: React.ReactNode }) {
 /** Caps label with a quiet rule above — groups the fields below it. */
 export function SectionHead({ children }: { children: React.ReactNode }) {
   return (
-    <div className="border-border text-muted-foreground col-span-full border-t-[1.5px] pt-2 text-[11.5px] font-bold tracking-[0.1em] uppercase">
+    <div className="border-border text-muted-foreground col-span-full border-t pt-2 text-[11.5px] font-bold tracking-[0.1em] uppercase">
       {children}
     </div>
   );
@@ -160,7 +160,7 @@ export function Segmented<T extends string>({
       <div
         role="radiogroup"
         aria-label={label}
-        className="border-input bg-background flex gap-0.5 rounded-[8px] border-[1.5px] p-[3px]"
+        className="border-input bg-background flex gap-0.5 rounded-[8px] border p-[3px]"
       >
         {options.map((o) => (
           <button
@@ -203,7 +203,7 @@ export function ChipToggles({
             aria-pressed={o.on}
             onClick={o.onToggle}
             className={cn(
-              "fc-focus flex h-[30px] items-center gap-1.5 rounded-full border-[1.5px] px-2.5 text-[13px] font-semibold",
+              "fc-focus flex h-[30px] items-center gap-1.5 rounded-full border px-2.5 text-[13px] font-semibold",
               o.on ? "border-ink bg-accent" : "border-input bg-card",
             )}
           >

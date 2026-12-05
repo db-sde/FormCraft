@@ -52,7 +52,7 @@ export function FeatureFlags({
       <h2 id="feature-switches" className="font-semibold">
         Feature switches
       </h2>
-      <ul className="border-border divide-border divide-y rounded-lg border-[1.5px] text-sm">
+      <ul className="border-border divide-border divide-y rounded-lg border text-sm">
         {flags.map((f) => (
           <li key={f.key} className="flex flex-wrap items-center gap-3 px-3 py-2">
             <span className="min-w-[220px] font-semibold">{FLAG_LABEL[f.key]}</span>

@@ -596,7 +596,7 @@ export async function recordRefund(
           : `Partly refunded: ${money(total)} of ${money(payment.amount)}`,
     },
   });
-  // A refund is made in the provider's dashboard; FormCraft records it
+  // A refund is made in the provider's dashboard; Haikuform records it
   // (foundations §4): who is the provider, why is "refunded there".
   const workspaceId = (attempt.forms as { workspace_id: string } | null)?.workspace_id;
   if (workspaceId) {

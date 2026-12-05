@@ -42,7 +42,7 @@ const loadForm = cache(async (formId: string) => {
     workspace,
     user,
     form,
-    // Suspended by FormCraft: read-only, like a viewer.
+    // Suspended by Haikuform: read-only, like a viewer.
     viewOnly: !canEdit(workspace.role) || workspace.status === "suspended",
     isLive: publishInfo?.isPublished ?? false,
     hasUnpublishedChanges: publishInfo?.hasUnpublishedChanges ?? false,

@@ -4,7 +4,7 @@
  */
 export const LEGAL = {
   /** Who runs the service (no company registered yet). */
-  operator: "FormCraft",
+  operator: "Haikuform",
   contactEmail: "swanandm@degreebaba.com",
   governingLaw: "the laws of India",
   courts: "the courts in Pune, Maharashtra, India",

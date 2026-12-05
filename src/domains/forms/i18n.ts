@@ -7,7 +7,7 @@ import type { FormSchemaV1 } from "./schema/v1";
  *    language shares one response schema and one set of analytics.
  *    `translateSchema` lays a language over the form; anything not
  *    translated falls back to the default language's text.
- * 2. FormCraft's own interface words (OK, Back, Submit…) — `uiStrings`.
+ * 2. Haikuform's own interface words (OK, Back, Submit…) — `uiStrings`.
  */
 
 export const LANGUAGES = {

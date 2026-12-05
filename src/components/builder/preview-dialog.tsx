@@ -108,11 +108,11 @@ export function PreviewDialog({
         // room left to answer anything (QA FC11-06).
         className="flex h-[min(780px,calc(100dvh-56px))] w-[min(1180px,calc(100vw-56px))] max-w-none flex-col gap-0 overflow-hidden p-0 max-lg:h-dvh max-lg:w-screen max-lg:rounded-none max-lg:border-0 sm:max-w-none"
       >
-        <div className="border-ink flex flex-wrap items-center gap-3.5 border-b-[1.5px] px-4 py-3 max-lg:flex-nowrap max-lg:gap-2 max-lg:px-2.5 max-lg:py-1.5">
+        <div className="border-ink flex flex-wrap items-center gap-3.5 border-b px-4 py-3 max-lg:flex-nowrap max-lg:gap-2 max-lg:px-2.5 max-lg:py-1.5">
           <DialogTitle className="font-heading shrink-0 text-[17px] font-bold">
             Preview
           </DialogTitle>
-          <DialogDescription className="border-warning bg-accent flex min-w-0 items-center gap-1.5 rounded-full border-[1.5px] px-2.5 py-1 text-[12.5px] font-semibold text-[var(--chip-draft-fg)]">
+          <DialogDescription className="border-warning bg-accent flex min-w-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12.5px] font-semibold text-[var(--chip-draft-fg)]">
             <FlaskConical className="size-[13px] shrink-0" />
             <span className="max-lg:hidden">Preview mode: answers aren&apos;t saved</span>
             <span className="truncate lg:hidden">Not saved</span>
@@ -121,7 +121,7 @@ export function PreviewDialog({
           <div
             role="radiogroup"
             aria-label="Device"
-            className="border-ink bg-background flex gap-0.5 rounded-[8px] border-[1.5px] p-[3px] max-sm:hidden"
+            className="border-ink bg-background flex gap-0.5 rounded-[8px] border p-[3px] max-sm:hidden"
           >
             {(
               [
@@ -185,7 +185,7 @@ export function PreviewDialog({
           <div className="bg-board grid min-h-0 flex-1 place-items-center p-5 max-lg:p-2 max-sm:p-0">
             {!result.ok ? (
               <div className="flex max-w-[420px] flex-col items-center gap-2.5 text-center">
-                <span className="border-ink shadow-card grid size-[52px] -rotate-6 place-items-center rounded-[12px] border-[1.5px] bg-[var(--alert-error-bg)]">
+                <span className="border-ink shadow-card grid size-[52px] place-items-center rounded-[12px] border bg-[var(--alert-error-bg)]">
                   <EyeOff className="text-destructive size-6" />
                 </span>
                 <b className="font-heading text-[22px]">Unable to preview this form.</b>
@@ -205,7 +205,7 @@ export function PreviewDialog({
                 )}
               </div>
             ) : device === "desktop" ? (
-              <div className="fc-custom-scope border-ink size-full max-w-[1100px] overflow-hidden rounded-lg border-[1.5px] bg-white max-sm:rounded-none max-sm:border-0">
+              <div className="fc-custom-scope border-ink size-full max-w-[1100px] overflow-hidden rounded-lg border bg-white max-sm:rounded-none max-sm:border-0">
                 <FormCustomCss css={result.compiled.schema.theme.customCss} />
                 <BookingPreviewContext.Provider value={true}>
                   <FormRenderer
@@ -221,7 +221,7 @@ export function PreviewDialog({
                 </BookingPreviewContext.Provider>
               </div>
             ) : (
-              <div className="fc-custom-scope border-ink shadow-lift h-full max-h-[700px] w-[375px] max-w-full overflow-hidden rounded-[32px] border-[1.5px] bg-white max-sm:max-h-none max-sm:w-full max-sm:rounded-none max-sm:border-0 max-sm:shadow-none">
+              <div className="fc-custom-scope border-ink shadow-lift h-full max-h-[700px] w-[375px] max-w-full overflow-hidden rounded-[32px] border bg-white max-sm:max-h-none max-sm:w-full max-sm:rounded-none max-sm:border-0 max-sm:shadow-none">
                 <FormCustomCss css={result.compiled.schema.theme.customCss} />
                 <BookingPreviewContext.Provider value={true}>
                   <FormRenderer
@@ -241,7 +241,7 @@ export function PreviewDialog({
           {showLogic && result.ok && (
             // A phone has no room beside the form: the trace sits over its
             // lower half instead of squeezing it to nothing.
-            <aside className="border-ink bg-card w-[340px] shrink-0 overflow-y-auto border-l-[1.5px] p-4 max-lg:absolute max-lg:inset-x-0 max-lg:bottom-0 max-lg:max-h-[55%] max-lg:w-full max-lg:border-t-[1.5px] max-lg:border-l-0">
+            <aside className="border-ink bg-card w-[340px] shrink-0 overflow-y-auto border-l p-4 max-lg:absolute max-lg:inset-x-0 max-lg:bottom-0 max-lg:max-h-[55%] max-lg:w-full max-lg:border-t max-lg:border-l-0">
               {(result.compiled.schema.hiddenFields ?? []).length > 0 && (
                 <div className="mb-4 flex flex-col gap-1.5">
                   <span className="text-muted-foreground text-[11px] font-bold tracking-[0.1em] uppercase">

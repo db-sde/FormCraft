@@ -6,7 +6,7 @@ export type SaveState =
   "idle" | "saving" | "slow" | "saved" | "error" | "stale" | "invalid";
 
 const PILL =
-  "flex h-7 shrink-0 items-center gap-1.5 rounded-full border-[1.5px] px-2.5 text-[12.5px] font-semibold whitespace-nowrap";
+  "flex h-7 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[12.5px] font-semibold whitespace-nowrap";
 
 /** The builder's save-state pill (Part 4 header). */
 export function SaveStatus({

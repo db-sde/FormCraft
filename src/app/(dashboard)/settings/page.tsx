@@ -137,7 +137,7 @@ export default async function SettingsPage({
       : null;
 
   // The full audit log is a Business feature (pricing doc). On every plan,
-  // what FormCraft support did to the workspace stays visible.
+  // what Haikuform support did to the workspace stays visible.
   const fullAudit =
     tab === "audit" &&
     (await getWorkspacePlan(supabase, workspace.id)).entitlements.audit_log;
@@ -252,12 +252,12 @@ export default async function SettingsPage({
 
   return (
     <div className="flex flex-col gap-[26px]">
-      <h1 className="font-heading text-[38px] leading-none font-bold tracking-[-0.03em] sm:text-[56px] sm:tracking-[-0.035em]">
+      <h1 className="font-heading text-[38px] leading-none font-bold tracking-[-0.015em] sm:text-[56px] sm:tracking-[-0.015em]">
         Settings
       </h1>
       <nav
         aria-label="Settings sections"
-        className="border-border flex gap-7 overflow-x-auto border-b-[1.5px] text-[15px] whitespace-nowrap"
+        className="bg-silk flex max-w-full gap-0.5 self-start overflow-x-auto rounded-full p-1 text-[14.5px] whitespace-nowrap dark:bg-white/10"
       >
         {TABS.map(([key, label]) => (
           <Link
@@ -265,10 +265,10 @@ export default async function SettingsPage({
             href={key === "account" ? "/settings" : `/settings?tab=${key}`}
             aria-current={tab === key ? "page" : undefined}
             className={cn(
-              "fc-focus -mb-[1.5px] rounded-xs py-2",
+              "fc-focus shrink-0 rounded-full px-4 py-1.5",
               tab === key
-                ? "font-bold shadow-[inset_0_-3px_0_var(--primary)]"
-                : "text-muted-foreground hover:text-foreground",
+                ? "bg-sumi font-bold text-white dark:text-[#17181c]"
+                : "text-ink-2 hover:bg-card hover:text-foreground",
             )}
           >
             {label}
@@ -279,7 +279,7 @@ export default async function SettingsPage({
       {connectError && (
         <p
           role="alert"
-          className="rounded-lg border-[1.5px] border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] p-3 text-sm text-[var(--alert-error-fg)]"
+          className="rounded-lg border border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] p-3 text-sm text-[var(--alert-error-fg)]"
         >
           {connectError === "expired"
             ? "That app connection took too long, or was finished in another browser, so nothing was connected. Start it again from where you began: a form's Integrations page, or Bookings for your calendar."
@@ -289,7 +289,7 @@ export default async function SettingsPage({
       {tab === "account" && notice === "two_factor_reset" && (
         <p
           role="status"
-          className="border-ink rounded-lg border-[1.5px] bg-[var(--chip-draft-bg)] p-3 text-sm text-[var(--chip-draft-fg)]"
+          className="border-ink rounded-lg border bg-[var(--chip-draft-bg)] p-3 text-sm text-[var(--chip-draft-fg)]"
         >
           You used a recovery code, so two-factor authentication is now off. Set it up
           again below to keep your account protected.
@@ -350,7 +350,7 @@ export default async function SettingsPage({
         ))}
       {tab === "audit" && auditRecords && !fullAudit && (
         <p className="text-muted-foreground text-sm">
-          {notOnPlanMessage("audit_log")} Changes made by FormCraft support are always
+          {notOnPlanMessage("audit_log")} Changes made by Haikuform support are always
           shown here.
         </p>
       )}

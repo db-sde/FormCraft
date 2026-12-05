@@ -132,7 +132,7 @@ export function RepeatGroupSettingsPanel({
           return (
             <li
               key={field.id}
-              className="border-ink/20 flex flex-col gap-2.5 rounded-lg border-[1.5px] bg-white p-3"
+              className="border-ink/20 flex flex-col gap-2.5 rounded-lg border bg-white p-3"
             >
               <div className="flex items-center gap-1.5">
                 <Input
@@ -372,7 +372,7 @@ export function RepeatGroupSettingsPanel({
               },
             ])
           }
-          className="border-ink/30 col-span-full flex h-9 items-center justify-center gap-1.5 rounded-md border-[1.5px] border-dashed text-sm font-semibold"
+          className="border-ink/30 col-span-full flex h-9 items-center justify-center gap-1.5 rounded-md border border-dashed text-sm font-semibold"
         >
           <Plus className="size-4" />
           Add field

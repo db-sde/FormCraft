@@ -1,6 +1,7 @@
 import { ArrowRight, ArrowUp, Check, TriangleAlert } from "lucide-react";
 import type { ThemeV1 } from "@/domains/forms/schema/v1";
 import { cn } from "cn";
+import { LogoMark } from "@/components/app-shell/brand";
 import { stageVars } from "./stage-theme";
 import { isAllowedFontUrl } from "@/domains/themes/fonts";
 
@@ -32,7 +33,7 @@ export function Stage({
   progressLabel?: string | null;
   /** A pill at the top centre, e.g. "Welcome back". */
   banner?: React.ReactNode;
-  /** The "Made with FormCraft" badge at the bottom (endings). */
+  /** The "Made with Haikuform" badge at the bottom (endings). */
   madeWith?: boolean;
   contentClassName?: string;
 }) {
@@ -121,7 +122,7 @@ export function Stage({
   );
 }
 
-/** "Made with FormCraft" — always FormCraft-branded, never themed. */
+/** "Made with Haikuform" — always Haikuform-branded, never themed. */
 export function MadeWithBadge({ className }: { className?: string }) {
   return (
     <a
@@ -129,12 +130,12 @@ export function MadeWithBadge({ className }: { className?: string }) {
       target="_blank"
       rel="noopener"
       className={cn(
-        "absolute bottom-[18px] left-1/2 z-[1] flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-[#2b2118] px-3 py-1.5 font-sans text-xs font-semibold whitespace-nowrap text-[#fffaf1]",
+        "absolute bottom-[18px] left-1/2 z-[1] flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-[#17181c] py-1.5 pr-3 pl-2 font-sans text-xs font-bold whitespace-nowrap text-[#ffffff]",
         className,
       )}
     >
-      <span aria-hidden className="size-2.5 -rotate-8 rounded-[2px] bg-[#f2b233]" />
-      Made with FormCraft
+      <LogoMark size={14} />
+      Made with Haikuform
     </a>
   );
 }
@@ -174,7 +175,7 @@ export function WelcomeBackBanner({
 /** The uploaded font (P2.22), declared under a fixed internal name so
  * nothing the creator typed reaches the CSS, and only for a URL in our
  * own storage (anything else is skipped and the fallback font shows). */
-/** A font library stylesheet from FormCraft's own /fonts route (which
+/** A font library stylesheet from Haikuform's own /fonts route (which
  * only serves library families), preloaded. */
 function LibraryFontLink({ family, weights }: { family: string; weights: number[] }) {
   const href = `/fonts/css?family=${encodeURIComponent(family)}&w=${weights.join(",")}`;
@@ -257,7 +258,7 @@ export function StageError({ children }: { children: React.ReactNode }) {
   return (
     <div
       role="alert"
-      className="fc-error flex items-center gap-2 self-start rounded-[6px] bg-[#c8372d] px-3 py-[7px] [font-family:system-ui,sans-serif] text-[13.5px] font-semibold text-white"
+      className="fc-error flex items-center gap-2 self-start rounded-[6px] bg-[#b42318] px-3 py-[7px] [font-family:system-ui,sans-serif] text-[13.5px] font-semibold text-white"
     >
       <TriangleAlert aria-hidden className="size-[15px] shrink-0" />
       {children}
@@ -337,7 +338,7 @@ export function StageActions({
           onClick={onBack}
           disabled={submitting || disabled}
           tabIndex={inert ? -1 : undefined}
-          className="grid size-(--st-btn-h) shrink-0 place-items-center rounded-(--st-br) border-[1.5px] border-(--st-line) disabled:opacity-50"
+          className="grid size-(--st-btn-h) shrink-0 place-items-center rounded-(--st-br) border border-(--st-line) disabled:opacity-50"
         >
           <ArrowUp className="size-[18px]" />
         </button>

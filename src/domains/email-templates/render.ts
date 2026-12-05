@@ -221,13 +221,13 @@ export function renderTemplate(
       }
     }
   }
-  const footer = `Sent by ${options.ownerName} via FormCraft. ${options.footerReason}`;
+  const footer = `Sent by ${options.ownerName} via Haikuform. ${options.footerReason}`;
   text.push("—", footer);
   const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="x-apple-disable-message-reformatting"><title>${esc(subject)}</title></head><body style="margin:0;padding:0;background:#f4f1ea">${
     preheader
       ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">${esc(preheader)}</div>`
       : ""
-  }<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f4f1ea"><tr><td align="center" style="padding:24px 12px"><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:100%;background:#ffffff;border-radius:12px"><tr><td style="padding:28px 32px 8px;font-family:Helvetica,Arial,sans-serif;color:#2b2118">${
+  }<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f4f1ea"><tr><td align="center" style="padding:24px 12px"><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:100%;background:#ffffff;border-radius:12px"><tr><td style="padding:28px 32px 8px;font-family:Helvetica,Arial,sans-serif;color:#17181c">${
     logo
       ? `<img src="${esc(logo)}" alt="${esc(options.ownerName)}" height="32" style="display:block;height:32px;width:auto;border:0;margin:0 0 20px">`
       : ""

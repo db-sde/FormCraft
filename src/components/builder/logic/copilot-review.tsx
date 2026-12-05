@@ -44,7 +44,7 @@ export function CopilotReview({
   if (!enabled || !review) return null;
 
   return (
-    <section className="border-ink bg-card mt-3 flex flex-col gap-3 rounded-lg border-[1.5px] p-4">
+    <section className="border-ink bg-card mt-3 flex flex-col gap-3 rounded-lg border p-4">
       <div className="flex flex-wrap items-center gap-3">
         <div className="min-w-0 flex-1">
           <h2 className="font-heading flex items-center gap-2 text-base font-bold">

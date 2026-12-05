@@ -137,9 +137,9 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
   "src/app/(dashboard)/settings/billing-actions.ts":
     "billing: reads plan prices and the workspace's subscription after checking owner/admin; plan changes come only from the provider",
   "src/app/api/billing/razorpay/route.ts":
-    "FormCraft billing webhook: signed by Razorpay, no Supabase session",
+    "Haikuform billing webhook: signed by Razorpay, no Supabase session",
   "src/app/api/billing/stripe/route.ts":
-    "FormCraft billing webhook: signed by Stripe, no Supabase session",
+    "Haikuform billing webhook: signed by Stripe, no Supabase session",
   "src/app/api/forms/[id]/seo-asset/route.ts":
     "writes re-encoded share images to the server-only share-assets bucket after checking the member, permission and plan",
   "src/app/fonts/css/route.ts":

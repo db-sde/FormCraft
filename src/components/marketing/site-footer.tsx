@@ -2,7 +2,7 @@ import Link from "next/link";
 import { LogoMark } from "@/components/app-shell/brand";
 import { SOC2_SHORT } from "@/domains/marketing/claims";
 
-/** The footer on FormCraft's public pages: links, and the hosting line
+/** The footer on Haikuform's public pages: links, and the hosting line
  * (the approved SOC 2 wording, which names the providers). */
 export function SiteFooter() {
   return (
@@ -10,9 +10,9 @@ export function SiteFooter() {
       <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
         <span className="text-foreground flex items-center gap-2 font-bold">
           <LogoMark size={14} />
-          FormCraft
+          Haikuform
         </span>
-        <span>© 2026 FormCraft</span>
+        <span>© 2026 Haikuform</span>
         <div className="flex-1" />
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
           <Link href="/pricing" className="hover:underline">

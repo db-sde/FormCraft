@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Brand } from "@/components/app-shell/brand";
+import { SiteHeader } from "@/components/marketing/site-header";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { LEGAL } from "@/domains/marketing/legal";
 
@@ -18,18 +18,16 @@ export function LegalPage({
 }) {
   return (
     <div className="bg-background flex-1">
-      <header className="mx-auto box-content flex max-w-[1200px] items-center gap-4 px-[clamp(16px,4vw,40px)] py-[18px]">
-        <Brand />
-      </header>
+      <SiteHeader />
       <main className="mx-auto box-content flex max-w-[780px] flex-col gap-8 px-[clamp(16px,4vw,40px)] pt-6 pb-16">
         <div className="flex flex-col gap-3">
-          <h1 className="font-heading text-[clamp(34px,5vw,48px)] leading-none font-bold tracking-[-0.035em]">
+          <h1 className="font-heading text-[clamp(34px,5vw,48px)] leading-none font-bold tracking-[-0.015em]">
             {title}
           </h1>
           <p className="text-muted-foreground text-sm">Last updated {LEGAL.updated}</p>
           <div className="text-[16px] leading-relaxed">{intro}</div>
         </div>
-        <nav aria-label="Contents" className="border-ink rounded-xl border-[1.5px] p-4">
+        <nav aria-label="Contents" className="border-ink rounded-xl border p-4">
           <h2 className="mb-2 text-sm font-semibold">Contents</h2>
           <ol className="grid list-decimal gap-1 pl-5 text-sm sm:grid-cols-2">
             {sections.map((s) => (

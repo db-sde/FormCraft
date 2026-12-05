@@ -63,14 +63,14 @@ export function EmailBrandingSettings({
             <input
               aria-label="Pick a button colour"
               type="color"
-              value={/^#[0-9a-fA-F]{6}$/.test(accentColor) ? accentColor : "#f2b233"}
+              value={/^#[0-9a-fA-F]{6}$/.test(accentColor) ? accentColor : "#c93a23"}
               onChange={(e) => setAccentColor(e.target.value)}
-              className="border-input h-9 w-12 rounded-sm border-[1.5px]"
+              className="border-input h-9 w-12 rounded-sm border"
             />
             <Input
               id="eb-accent"
               maxLength={7}
-              placeholder="#f2b233"
+              placeholder="#c93a23"
               value={accentColor}
               onChange={(e) => setAccentColor(e.target.value)}
             />

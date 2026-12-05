@@ -11,7 +11,7 @@ export function SentryTest({ configured }: { configured: boolean }) {
   const [pending, start] = useTransition();
   const [eventId, setEventId] = useState<string | null>(null);
   return (
-    <section className="border-border flex flex-col gap-2 rounded-lg border-[1.5px] p-4">
+    <section className="border-border flex flex-col gap-2 rounded-lg border p-4">
       <h2 className="font-semibold">Error reporting</h2>
       <p className="text-muted-foreground text-sm">
         {configured

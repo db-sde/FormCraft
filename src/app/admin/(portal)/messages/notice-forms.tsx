@@ -14,7 +14,7 @@ import {
 } from "../../actions";
 
 const field = "flex flex-col gap-1";
-const select = "border-input bg-field h-9 rounded-sm border-[1.5px] px-2 text-sm";
+const select = "border-input bg-field h-9 rounded-sm border px-2 text-sm";
 
 /** Writes a notice (it can't be edited afterwards: cancel and rewrite). */
 export function DraftNoticeForm({ plans }: { plans: string[] }) {
@@ -53,7 +53,7 @@ export function DraftNoticeForm({ plans }: { plans: string[] }) {
   const reachText = reach?.key === reachKey ? reach.text : "Counting…";
   return (
     <form
-      className="border-border grid gap-3 rounded-lg border-[1.5px] p-4 sm:grid-cols-2"
+      className="border-border grid gap-3 rounded-lg border p-4 sm:grid-cols-2"
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {

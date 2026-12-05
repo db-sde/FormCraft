@@ -46,7 +46,7 @@ export function CountModeArea({ children }: { children: React.ReactNode }) {
         <div
           role="radiogroup"
           aria-labelledby="count-mode-label"
-          className="border-ink bg-card inline-flex rounded-[7px] border-[1.5px] p-0.5"
+          className="border-ink bg-card inline-flex rounded-[7px] border p-0.5"
         >
           {OPTIONS.map((o) => (
             <button

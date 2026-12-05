@@ -90,11 +90,12 @@ export function pixelSnippets(ids: TrackingIds): Snippet[] {
 export function trackFunction(ids: TrackingIds): string {
   const conversion = safeAdIds(ids).linkedinConversion;
   return (
-    `window.formcraftTrack=function(e){try{` +
+    `window.haikuformTrack=function(e){try{` +
     `if(e!=='start'&&e!=='submit')return;var done=window.__fcTracked=window.__fcTracked||{};if(done[e])return;done[e]=1;` +
-    `if(/[?&]fc_pixel_debug=1/.test(location.search))console.info('[FormCraft pixels]',e,{ga:!!window.gtag,gtm:!!window.google_tag_manager||!!window.dataLayer,meta:!!window.fbq,linkedin:!!window.lintrk,tiktok:!!window.ttq});` +
+    `if(/[?&]fc_pixel_debug=1/.test(location.search))console.info('[Haikuform pixels]',e,{ga:!!window.gtag,gtm:!!window.google_tag_manager||!!window.dataLayer,meta:!!window.fbq,linkedin:!!window.lintrk,tiktok:!!window.ttq});` +
     `if(window.gtag)window.gtag('event',e==='start'?'form_start':'form_submit');` +
-    `if(window.dataLayer)window.dataLayer.push({event:e==='start'?'formcraft_start':'formcraft_submit'});` +
+    // The old event names too, for GTM triggers set up before the rename.
+    `if(window.dataLayer){window.dataLayer.push({event:'haikuform_'+e});window.dataLayer.push({event:'formcraft_'+e});}` +
     `if(window.fbq&&e==='submit')window.fbq('track','Lead');` +
     (conversion
       ? `if(window.lintrk&&e==='submit')window.lintrk('track',{conversion_id:${conversion}});`

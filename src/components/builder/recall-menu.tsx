@@ -88,7 +88,7 @@ export function useRecallMenu({
       <ul
         role="listbox"
         aria-label="Insert an answer"
-        className="border-ink bg-card text-foreground absolute z-30 mt-1 max-h-64 w-72 overflow-y-auto rounded-md border-[1.5px] p-1 text-[13px] shadow-md"
+        className="border-ink bg-card text-foreground absolute z-30 mt-1 max-h-64 w-72 overflow-y-auto rounded-md border p-1 text-[13px] shadow-md"
       >
         {shown.map((choice, i) => (
           <li

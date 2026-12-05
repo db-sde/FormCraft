@@ -74,7 +74,7 @@ export function AiInsightsPanel({
     });
 
   return (
-    <section className="border-ink bg-card flex flex-col gap-5 rounded-lg border-[1.5px] p-[18px]">
+    <section className="border-ink bg-card flex flex-col gap-5 rounded-lg border p-[18px]">
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="font-heading flex min-w-0 flex-1 items-center gap-2 text-base font-bold">
           <Sparkles className="size-4" aria-hidden />
@@ -262,7 +262,7 @@ export function ResponseInsightCard({
   if (!enabled || (!insight && !canRun)) return null;
   const sentiment = insight?.sentiment ? SENTIMENT_LABEL[insight.sentiment] : null;
   return (
-    <section className="border-ink bg-card flex flex-col gap-2.5 rounded-lg border-[1.5px] px-[18px] py-4 text-sm">
+    <section className="border-ink bg-card flex flex-col gap-2.5 rounded-lg border px-[18px] py-4 text-sm">
       <div className="flex items-center gap-2">
         <h2 className="text-muted-foreground flex flex-1 items-center gap-1.5 text-[11.5px] font-bold tracking-[0.1em] uppercase">
           <Sparkles className="size-3.5" aria-hidden /> AI analysis

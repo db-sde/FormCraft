@@ -32,7 +32,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
         info: <InfoIcon className="text-primary size-4" />,
         warning: <TriangleAlertIcon className="text-primary size-4" />,
         error: (
-          <span className="grid size-[18px] place-items-center rounded-full bg-[#c8372d] text-[12px] font-extrabold text-white">
+          <span className="grid size-[18px] place-items-center rounded-full bg-[#b42318] text-[12px] font-extrabold text-white">
             !
           </span>
         ),
@@ -42,16 +42,16 @@ const Toaster = ({ ...props }: ToasterProps) => {
         unstyled: true,
         classNames: {
           toast:
-            "cn-toast group/toast flex w-[var(--width)] items-center gap-3 rounded-sm px-4 py-3 text-sm bg-[#2b2118] text-[#fffaf1] shadow-[3px_3px_0_#9a8c7a] dark:bg-[#f3ebdf] dark:text-[#1c1713] data-[type=success]:shadow-[3px_3px_0_#f2b233] data-[type=error]:shadow-[3px_3px_0_#c8372d]",
+            "cn-toast group/toast flex w-[var(--width)] items-center gap-3 rounded-[14px] px-4 py-3 text-sm bg-[#17181c] text-[#ffffff] shadow-card dark:bg-[#edebe7] dark:text-[#121316] shadow-[0_8px_32px_rgba(23,24,28,0.18)]",
           title: "font-bold",
           description: "text-[13px] opacity-80",
           content: "flex-1 min-w-0 flex flex-col gap-0.5",
           icon: "shrink-0 flex items-center",
           actionButton:
-            "shrink-0 rounded-[5px] bg-[#f2b233] px-3 py-1.5 text-[13px] font-bold text-[#2b2118]",
+            "shrink-0 rounded-[8px] bg-[#c93a23] px-3 py-1.5 text-[13px] font-bold text-white",
           cancelButton:
-            "shrink-0 rounded-[5px] px-2 py-1 text-[13px] font-semibold text-[#9a8c7a]",
-          closeButton: "text-[#9a8c7a]",
+            "shrink-0 rounded-[5px] px-2 py-1 text-[13px] font-semibold text-[#a3a7af]",
+          closeButton: "text-[#a3a7af]",
         },
       }}
       {...props}

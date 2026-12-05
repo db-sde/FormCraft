@@ -115,7 +115,7 @@ export function AbTestPanel({
               </p>
             ) : (
               <form
-                className="border-ink bg-card flex flex-col gap-3 rounded-lg border-[1.5px] p-4"
+                className="border-ink bg-card flex flex-col gap-3 rounded-lg border p-4"
                 onSubmit={(e) => {
                   e.preventDefault();
                   start(async () => {
@@ -190,7 +190,7 @@ export function AbTestPanel({
               {tests.map((test) => (
                 <li
                   key={test.id}
-                  className="border-ink bg-card flex flex-col gap-3 rounded-lg border-[1.5px] p-4 text-sm"
+                  className="border-ink bg-card flex flex-col gap-3 rounded-lg border p-4 text-sm"
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     <b>{test.name}</b>

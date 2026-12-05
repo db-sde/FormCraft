@@ -61,7 +61,7 @@ export default async function CustomersPage({
           <h2 id="upgrade-requests" className="font-semibold">
             Upgrade requests ({requests.length})
           </h2>
-          <ul className="border-border divide-border divide-y rounded-lg border-[1.5px] text-sm">
+          <ul className="border-border divide-border divide-y rounded-lg border text-sm">
             {requests.map((r) => (
               <li
                 key={r.id}
@@ -100,11 +100,11 @@ export default async function CustomersPage({
           minLength={2}
           maxLength={120}
           placeholder="Workspace name, slug, member email or domain"
-          className="border-input bg-field h-10 w-full max-w-[480px] rounded-sm border-[1.5px] px-3 text-sm"
+          className="border-input bg-field h-10 w-full max-w-[480px] rounded-sm border px-3 text-sm"
         />
         <button
           type="submit"
-          className="fc-focus border-ink rounded-sm border-[1.5px] px-4 text-sm font-semibold"
+          className="fc-focus border-ink rounded-sm border px-4 text-sm font-semibold"
         >
           Search
         </button>
@@ -115,7 +115,7 @@ export default async function CustomersPage({
         </p>
       )}
       {query.length >= 2 && (
-        <div className="border-border rounded-lg border-[1.5px] sm:overflow-x-auto">
+        <div className="border-border rounded-lg border sm:overflow-x-auto">
           <table className="fc-stack-table w-full text-left text-sm">
             <thead className="bg-background text-muted-foreground text-xs uppercase">
               <tr>

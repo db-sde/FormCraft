@@ -62,7 +62,7 @@ describe("sendQueuedNotices", () => {
     ]);
     // The body is escaped in HTML, and says why they got it.
     expect(sent[0].html).not.toContain("<b>1</b>");
-    expect(sent[0].text).toContain("own a FormCraft workspace");
+    expect(sent[0].text).toContain("own a Haikuform workspace");
     expect(calls.filter((c) => c.fn === "ops_message_result").map((c) => c.args)).toEqual(
       [
         { p_id: 1, p_ok: true, p_provider_id: "re_9", p_error: undefined },

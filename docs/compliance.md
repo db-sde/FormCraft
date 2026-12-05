@@ -1,10 +1,10 @@
-# Security and privacy: what FormCraft does, and what it doesn't claim
+# Security and privacy: what Haikuform does, and what it doesn't claim
 
 This page lists the controls that exist in the code, so a customer's
 security or legal team can assess them. It is a description, not an
 attestation.
 
-**FormCraft holds no certifications.** It has not been audited for
+**Haikuform holds no certifications.** It has not been audited for
 SOC 2 or ISO 27001, is not HIPAA-compliant, has no PCI DSS attestation
 of its own, and nobody has assessed it against GDPR on your behalf.
 Nothing in the product or these docs should be read as claiming
@@ -25,8 +25,8 @@ and an assessment only the operator can commission.
 | Secrets              | API keys, SCIM tokens, resume links, invitations and recovery codes are stored as SHA-256 hashes and shown once                                                                                                                                                                                     | migrations 26, 28, 30, 37, 39 |
 | Data retention       | Unfinished responses: per form. Completed responses: per workspace (7 days to 10 years, or keep). Deleted forms are purged after 30 days, files included                                                                                                                                            | migration 33                  |
 | Access and erasure   | Settings → Security → Privacy requests: find one person's responses by email, export them as JSON, delete them and their files                                                                                                                                                                      | migration 40                  |
-| Data minimisation    | FormCraft's own cookie on a form is one random visitor id (for A/B tests and "ask once" questions); its analytics events carry ids, never answers; AI features don't send emails, phone numbers or files. A creator can add their own analytics or ad pixels to a form, which set their own cookies | `DECISIONS.md`                |
-| Payments             | Card data never touches FormCraft: respondents pay on Stripe Checkout, on the creator's own Stripe account                                                                                                                                                                                          | migration 32                  |
+| Data minimisation    | Haikuform's own cookie on a form is one random visitor id (for A/B tests and "ask once" questions); its analytics events carry ids, never answers; AI features don't send emails, phone numbers or files. A creator can add their own analytics or ad pixels to a form, which set their own cookies | `DECISIONS.md`                |
+| Payments             | Card data never touches Haikuform: respondents pay on Stripe Checkout, on the creator's own Stripe account                                                                                                                                                                                          | migration 32                  |
 | Abuse and resilience | Rate limits on the public endpoints, spam trap, idempotent submission, signed webhooks, SSRF checks on outbound URLs                                                                                                                                                                                | `docs/api.md`                 |
 
 ## What it does not do
@@ -50,7 +50,7 @@ and an assessment only the operator can commission.
   response does not reach into backups already taken.
 - The audit log is append-only to members, but an operator with database
   access could alter it; it is not tamper-evident.
-- SCIM covers Users only (no Groups); roles are set inside FormCraft.
+- SCIM covers Users only (no Groups); roles are set inside Haikuform.
 
 ## Other services data can pass through
 
@@ -68,7 +68,7 @@ Which of these are in use depends on the deployment's configuration.
 | The creator's own API (data lookups)   | The answers the creator puts in the lookup's URL                               | Forms with a data lookup                  |
 | Google Sheets, HubSpot, Slack, Zapier… | Whatever the creator maps or sends                                             | Integrations the creator turns on         |
 
-An operator offering FormCraft to others is the party that would sign
+An operator offering Haikuform to others is the party that would sign
 data-processing agreements with its customers and with these providers.
 The software doesn't supply one.
 

@@ -8,7 +8,7 @@ export default function NoAccessPage() {
       <div className="w-full sm:max-w-[420px]">
         <AuthCard
           title="No staff access"
-          subtitle="This account isn't an active FormCraft staff account. If it should be, ask an owner."
+          subtitle="This account isn't an active Haikuform staff account. If it should be, ask an owner."
         >
           <form action={staffSignOutAction}>
             <Button type="submit" variant="outline" className="w-full">

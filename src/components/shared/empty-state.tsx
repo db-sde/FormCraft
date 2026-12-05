@@ -21,12 +21,12 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "border-ink bg-card flex flex-col items-center gap-2.5 rounded-lg border-[1.5px] border-dashed px-7 py-10 text-center",
+        "border-ink bg-card flex flex-col items-center gap-2.5 rounded-lg border border-dashed px-7 py-10 text-center",
         className,
       )}
     >
       <span
-        className="border-ink shadow-card mb-1 grid size-[52px] -rotate-6 place-items-center rounded-[12px] border-[1.5px] text-[#2b2118]"
+        className="border-ink shadow-card mb-1 grid size-[52px] place-items-center rounded-[12px] border text-[#17181c]"
         style={{ background: tint }}
       >
         <Icon className="size-6 stroke-[1.75]" />

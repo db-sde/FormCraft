@@ -25,7 +25,7 @@ function Bars({
   const total = points.reduce((s, p) => s + p.requests, 0);
   const refused = points.reduce((s, p) => s + p.limited, 0);
   return (
-    <figure className="border-border flex flex-col gap-2 rounded-lg border-[1.5px] p-3">
+    <figure className="border-border flex flex-col gap-2 rounded-lg border p-3">
       <figcaption className="flex justify-between text-sm">
         <b>{label}</b>
         <span className="text-muted-foreground">
@@ -50,7 +50,7 @@ function Bars({
               style={{ height: `${(p.limited / max) * 100}%` }}
             />
             <div
-              className="bg-ink min-h-px rounded-t-[2px]"
+              className="bg-sumi min-h-px rounded-t-[2px]"
               style={{ height: `${(p.requests / max) * 100}%` }}
             />
           </div>
@@ -98,7 +98,7 @@ export function ApiUsage({
   return (
     <SettingsSection
       title="API limits and usage"
-      description="Limits apply to the whole workspace, across all its keys. Webhooks and integrations FormCraft sends don't count."
+      description="Limits apply to the whole workspace, across all its keys. Webhooks and integrations Haikuform sends don't count."
     >
       <dl className="grid gap-2 text-sm sm:grid-cols-4">
         {[
@@ -110,7 +110,7 @@ export function ApiUsage({
             entitlements.api_keys === null ? "Unlimited" : String(entitlements.api_keys),
           ],
         ].map(([label, value]) => (
-          <div key={label} className="border-border rounded-sm border-[1.5px] px-3 py-2">
+          <div key={label} className="border-border rounded-sm border px-3 py-2">
             <dt className="text-muted-foreground text-xs">{label}</dt>
             <dd className="font-semibold">{value}</dd>
           </div>

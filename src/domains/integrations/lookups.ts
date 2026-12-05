@@ -326,7 +326,7 @@ async function fetchJson(
       method: "GET",
       headers: {
         Accept: "application/json",
-        "User-Agent": "FormCraft-Lookup/1",
+        "User-Agent": "Haikuform-Lookup/1",
         ...(header ? { [header.name]: header.value } : {}),
       },
       redirect: "error",

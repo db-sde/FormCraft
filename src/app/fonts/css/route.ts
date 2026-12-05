@@ -7,7 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 /**
  * A font library family's stylesheet (pricing doc: 1,700+ fonts, every
  * plan). Fetched from Google Fonts on the server and rewritten so the font
- * files come from /fonts/file on FormCraft's own domain: respondents'
+ * files come from /fonts/file on Haikuform's own domain: respondents'
  * browsers never contact Google, and the CSP stays 'self'. Only families
  * in the library are served.
  */

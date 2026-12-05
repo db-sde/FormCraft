@@ -73,7 +73,7 @@ test.describe("portal shared with the app (ADMIN_SURFACE=shared)", () => {
     // The rest of the site isn't the portal: no redirect to /admin.
     const home = await request.get(`${ADMIN}/`, { maxRedirects: 0 });
     expect(home.status()).toBe(200);
-    expect(await home.text()).not.toContain("FormCraft staff");
+    expect(await home.text()).not.toContain("Haikuform staff");
     expect((await request.get(`${ADMIN}/pricing`, { maxRedirects: 0 })).status()).toBe(
       200,
     );
@@ -465,7 +465,7 @@ test.describe("Super Admin portal", () => {
     // …and the customer sees why on their dashboard.
     await loginViaUI(visitor, customer.email, customer.password);
     await expect(
-      visitor.getByText(/FormCraft has suspended this workspace/),
+      visitor.getByText(/Haikuform has suspended this workspace/),
     ).toBeVisible();
     await expect(
       visitor.getByText("Please contact billing.", { exact: false }),
@@ -587,7 +587,7 @@ test.describe("Super Admin portal", () => {
     await page.getByRole("button", { name: "Find their data" }).click();
     // A creator, not a respondent: no responses, but an account.
     await expect(page.getByText(/0 responses and 0 bookings/)).toBeVisible();
-    await expect(page.getByText(/They also have a FormCraft account/)).toBeVisible();
+    await expect(page.getByText(/They also have a Haikuform account/)).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Download their data (JSON)" }),
     ).toBeVisible();

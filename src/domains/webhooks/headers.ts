@@ -10,7 +10,7 @@ export const MAX_CUSTOM_HEADERS = 10;
 const MAX_VALUE = 1000;
 const NAME = /^[A-Za-z0-9!#$%&'*+.^_`|~-]{1,64}$/;
 
-/** Headers FormCraft sets or the HTTP stack owns: never the creator's. */
+/** Headers Haikuform sets or the HTTP stack owns: never the creator's. */
 const RESERVED = new Set([
   "content-type",
   "content-length",
@@ -30,8 +30,12 @@ const RESERVED = new Set([
 export function customHeaderProblem(h: CustomHeader): string | null {
   if (!NAME.test(h.name)) return `"${h.name}" isn't a valid header name.`;
   const lower = h.name.toLowerCase();
-  if (RESERVED.has(lower) || lower.startsWith("x-formcraft-")) {
-    return `${h.name} is set by FormCraft and can't be changed.`;
+  if (
+    RESERVED.has(lower) ||
+    lower.startsWith("x-haikuform-") ||
+    lower.startsWith("x-formcraft-")
+  ) {
+    return `${h.name} is set by Haikuform and can't be changed.`;
   }
   if (!h.value) return `Add a value for ${h.name}.`;
   if (h.value.length > MAX_VALUE) return `The value of ${h.name} is too long.`;

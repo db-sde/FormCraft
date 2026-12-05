@@ -50,7 +50,7 @@ export async function takeApiRequest(admin: Client, caller: ApiCaller): Promise<
 }
 
 /** Emails the owner the first time in a UTC day the workspace hits its
- * daily API cap (a FormCraft system email, not counted against quotas). */
+ * daily API cap (a Haikuform system email, not counted against quotas). */
 export async function notifyDailyCap(
   admin: Client,
   workspaceId: string,
@@ -74,7 +74,7 @@ export async function notifyDailyCap(
       text: `${body}\n\nSee API usage or upgrade: ${appUrl}/settings?tab=api`,
       html: renderEmailHtml({
         tag: "API",
-        tagColor: "#e4ecfb",
+        tagColor: "#e3eaf3",
         title: "Today's API limit is used",
         body,
         button: { label: "See API usage", href: `${appUrl}/settings?tab=api` },

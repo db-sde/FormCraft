@@ -243,12 +243,12 @@ export function PaymentStep({
               placeholder="Coupon code"
               autoComplete="off"
               onChange={(e) => setCode(e.target.value.toUpperCase())}
-              className="h-(--st-btn-h) min-w-0 flex-1 rounded-(--st-br) border-[1.5px] border-(--st-line) bg-(--st-field) px-3"
+              className="h-(--st-btn-h) min-w-0 flex-1 rounded-(--st-br) border border-(--st-line) bg-(--st-field) px-3"
             />
             <button
               type="submit"
               disabled={busy !== null || !code.trim()}
-              className="h-(--st-btn-h) rounded-(--st-br) border-[1.5px] border-(--st-line) px-4 font-semibold disabled:opacity-50"
+              className="h-(--st-btn-h) rounded-(--st-br) border border-(--st-line) px-4 font-semibold disabled:opacity-50"
             >
               Apply
             </button>

@@ -9,7 +9,7 @@ import {
   type WebhookEvent,
   type WebhookPayload,
 } from "./payload";
-import { signatureHeaders } from "./signing";
+import { signatureHeaders, withLegacyNames } from "./signing";
 import { isRetryableStatus, nextWebhookRetryMs } from "./backoff";
 import { customHeadersFrom, maskHeaderValue, type CustomHeader } from "./headers";
 import { sendWebhookPausedEmail } from "./paused-email";
@@ -560,7 +560,9 @@ async function processDelivery(
   const result = await attemptDelivery(endpoint.url, request.body, {
     ...request.headers,
     // Differs on a redelivery; the payload's eventId doesn't.
-    ...(endpoint.kind === "slack" ? {} : { "X-FormCraft-Delivery": delivery.id }),
+    ...(endpoint.kind === "slack"
+      ? {}
+      : withLegacyNames({ "X-Haikuform-Delivery": delivery.id })),
   });
 
   if (result.status === "succeeded") {
@@ -593,7 +595,7 @@ function signedRequest(
     headers: {
       ...Object.fromEntries(custom.map((h) => [h.name, h.value])),
       ...signatureHeaders(signingSecret, body),
-      "X-FormCraft-Event": payload.eventType,
+      ...withLegacyNames({ "X-Haikuform-Event": payload.eventType }),
     },
   };
 }
@@ -675,7 +677,7 @@ export async function sendTestDelivery(
     return attemptDelivery(
       endpoint.url,
       JSON.stringify({
-        text: `FormCraft is connected: new responses to ${form?.title ?? "this form"} will appear here.`,
+        text: `Haikuform is connected: new responses to ${form?.title ?? "this form"} will appear here.`,
       }),
       {},
     );

@@ -145,7 +145,7 @@ registerAction("airtable", "sync_response", async (job, { admin, connection, fet
     (t) => t.id === tableId,
   );
   if (!table)
-    return mappingProblem("The table was deleted or isn't shared with FormCraft");
+    return mappingProblem("The table was deleted or isn't shared with Haikuform");
   const byId = new Map(table.fields.map((f) => [f.id, f]));
   const match = byId.get(matchField);
   if (!match) return mappingProblem("The response ID field was deleted from the table");

@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { signingKey } from "@/lib/crypto/keys";
 
 /**
- * Which visitor ids FormCraft itself issued (QA FC11-12). The visitor
+ * Which visitor ids Haikuform itself issued (QA FC11-12). The visitor
  * cookie earns a public form's caller a looser start limit (one device,
  * one person), so it can't be anything a script makes up: alongside the
  * id the proxy sets a signature only the server can make. An id without

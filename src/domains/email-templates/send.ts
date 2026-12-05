@@ -37,7 +37,7 @@ export async function renderForSend(
   const branding = readEmailBranding(ws?.email_branding);
   const ownerEmail = (ws?.owner as { email: string | null } | null)?.email ?? null;
   const rendered = renderTemplate(input.stored.template, input.merge, {
-    accent: branding.accentColor ?? input.theme?.primaryColor ?? "#f2b233",
+    accent: branding.accentColor ?? input.theme?.primaryColor ?? "#c93a23",
     logoUrl: input.theme?.logoUrl ?? branding.logoUrl,
     ownerName: ws?.name ?? "the form's owner",
     footerReason: input.footerReason,

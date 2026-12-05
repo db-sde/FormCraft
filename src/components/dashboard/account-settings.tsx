@@ -125,7 +125,7 @@ function ProfileSection({ name, email }: { name: string; email: string }) {
       >
         <div
           aria-hidden
-          className="border-ink bg-primary font-heading text-primary-foreground grid size-16 place-items-center rounded-full border-[1.5px] text-xl font-bold"
+          className="border-ink bg-primary font-heading text-primary-foreground grid size-16 place-items-center rounded-full border text-xl font-bold"
         >
           {initials(fullName || email)}
         </div>
@@ -242,14 +242,14 @@ function PasswordSection() {
 }
 
 const THEMES = [
-  { value: "light", name: "Light", bg: "#f5efe4", side: "#fffaf1", ink: "#2b2118" },
-  { value: "dark", name: "Dark", bg: "#1c1713", side: "#26201a", ink: "#f3ebdf" },
+  { value: "light", name: "Light", bg: "#f4f2ee", side: "#ffffff", ink: "#17181c" },
+  { value: "dark", name: "Dark", bg: "#121316", side: "#1b1d22", ink: "#edebe7" },
   {
     value: "system",
     name: "Match system",
-    bg: "linear-gradient(90deg,#f5efe4 50%,#1c1713 50%)",
-    side: "#cdbda4",
-    ink: "#6f6254",
+    bg: "linear-gradient(90deg,#f4f2ee 50%,#121316 50%)",
+    side: "#c9c6bf",
+    ink: "#5e626b",
   },
 ] as const;
 
@@ -265,7 +265,7 @@ function AppearanceSection() {
   return (
     <SettingsSection
       title="Appearance"
-      description="Only affects the FormCraft app, not your forms."
+      description="Only affects the Haikuform app, not your forms."
     >
       <div
         role="radiogroup"
@@ -282,7 +282,7 @@ function AppearanceSection() {
               aria-checked={selected}
               onClick={() => setTheme(t.value)}
               className={cn(
-                "fc-focus bg-card flex flex-col gap-2 rounded-lg border-[1.5px] p-2 text-left",
+                "fc-focus bg-card flex flex-col gap-2 rounded-lg border p-2 text-left",
                 selected ? "border-ink shadow-card" : "border-border hover:border-ink",
               )}
             >
@@ -308,7 +308,7 @@ function AppearanceSection() {
                   aria-hidden
                   className={cn(
                     "border-ink size-4 rounded-full",
-                    selected ? "border-[5px]" : "border-[1.5px]",
+                    selected ? "border-[5px]" : "border",
                   )}
                 />
                 {t.name}
@@ -333,7 +333,7 @@ function DeleteAccountSection({ email }: { email: string }) {
       danger
       last
     >
-      <div className="border-destructive flex flex-col items-start justify-between gap-4 rounded-lg border-[1.5px] bg-[#fdf1ee] p-4 sm:flex-row sm:items-center dark:bg-[var(--alert-error-bg)]">
+      <div className="border-destructive flex flex-col items-start justify-between gap-4 rounded-lg border bg-[#fdf1ee] p-4 sm:flex-row sm:items-center dark:bg-[var(--alert-error-bg)]">
         <span className="text-sm leading-normal">
           Deletes your account, the workspaces you own, and all of their forms and
           responses. Live links stop working.

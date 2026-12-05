@@ -12,10 +12,10 @@ export type WorkspaceSummary = {
   name: string;
   slug: string;
   role: "owner" | "admin" | "editor" | "viewer";
-  /** Set by FormCraft staff (Super Admin): restricted means no new or
+  /** Set by Haikuform staff (Super Admin): restricted means no new or
    * newly published forms; suspended means read-only and closed forms. */
   status: "active" | "restricted" | "suspended";
-  /** What FormCraft told this workspace about it, if anything. */
+  /** What Haikuform told this workspace about it, if anything. */
   statusMessage: string | null;
 };
 

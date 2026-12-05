@@ -34,8 +34,8 @@ describe("dnsInstructions", () => {
       verificationToken: "ab12",
     });
     expect(records.txt).toEqual({
-      name: "_formcraft-challenge.forms.example.com",
-      value: "formcraft-verify=ab12",
+      name: "_haikuform-challenge.forms.example.com",
+      value: "haikuform-verify=ab12",
     });
     expect(records.cname.name).toBe("forms.example.com");
   });

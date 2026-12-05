@@ -22,6 +22,7 @@ export function encryptJson(value: unknown, context?: string): EncryptedPayload 
   const { id, key } = currentEncryptionKey();
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", key, iv);
+  // Pre-rename label, kept: it is bound into every stored ciphertext.
   cipher.setAAD(Buffer.from(`formcraft:v2:${context ?? ""}`, "utf8"));
   const plaintext = Buffer.from(JSON.stringify(value), "utf8");
   const ciphertext = Buffer.concat([cipher.update(plaintext), cipher.final()]);

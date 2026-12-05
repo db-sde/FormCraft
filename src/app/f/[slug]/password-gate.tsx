@@ -88,7 +88,7 @@ export function PasswordGate({
           onChange={(e) => setPassword(e.target.value)}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "form-password-error" : undefined}
-          className="h-(--st-btn-h) w-full max-w-sm rounded-(--st-br) border-[1.5px] border-(--st-line) bg-(--st-field) px-3.5 text-base outline-none focus:border-(--st-primary)"
+          className="h-(--st-btn-h) w-full max-w-sm rounded-(--st-br) border border-(--st-line) bg-(--st-field) px-3.5 text-base outline-none focus:border-(--st-primary)"
         />
         {error && (
           <div id="form-password-error">

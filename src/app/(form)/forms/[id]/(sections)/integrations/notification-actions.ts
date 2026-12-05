@@ -167,9 +167,9 @@ export async function sendTestEmailAction(formId: string): Promise<Result> {
   if (!to) return { ok: false, message: "Your account has no email address." };
   const result = await send({
     to: [to],
-    subject: "FormCraft test email",
-    text: "This is a test from FormCraft. New-response emails for your form can reach this address.",
-    html: "<p>This is a test from FormCraft. New-response emails for your form can reach this address.</p>",
+    subject: "Haikuform test email",
+    text: "This is a test from Haikuform. New-response emails for your form can reach this address.",
+    html: "<p>This is a test from Haikuform. New-response emails for your form can reach this address.</p>",
   });
   return result.ok
     ? { ok: true }

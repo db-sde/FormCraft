@@ -45,7 +45,7 @@ export function ImportReportNotice({
     <>
       <div
         role="status"
-        className="border-ink bg-card shadow-raised sticky top-3 z-20 mx-auto mt-3 flex w-[min(640px,calc(100%-24px))] flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border-[1.5px] px-4 py-2.5 text-sm"
+        className="border-ink bg-card shadow-raised sticky top-3 z-20 mx-auto mt-3 flex w-[min(640px,calc(100%-24px))] flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border px-4 py-2.5 text-sm"
       >
         <FileInput className="size-4 shrink-0" />
         <span className="min-w-0 flex-1">

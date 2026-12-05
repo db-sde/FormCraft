@@ -14,7 +14,7 @@ export function ViewSwitch({
   return (
     <nav
       aria-label={label}
-      className="border-border bg-card inline-flex gap-0.5 rounded-full border-[1.5px] p-[3px] text-[13.5px] font-semibold"
+      className="border-border bg-card inline-flex gap-0.5 rounded-full border p-[3px] text-[13.5px] font-semibold"
     >
       {options.map((option) => {
         const isActive = option.id === active;

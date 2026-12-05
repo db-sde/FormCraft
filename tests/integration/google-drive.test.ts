@@ -245,7 +245,7 @@ describe("Google Drive (F-50)", () => {
     expect(await job(responseId)).toMatchObject({ status: "succeeded" });
 
     const formFolder = drive.find((f) => f.appProperties.fc_form === formId && !f.bytes)!;
-    expect(formFolder.name).toBe("FormCraft · Applications");
+    expect(formFolder.name).toBe("Haikuform · Applications");
     expect(formFolder.appProperties.fc_kind).toBe("form_folder");
     const responseFolder = drive.find(
       (f) => f.appProperties.fc_response === responseId && !f.bytes,

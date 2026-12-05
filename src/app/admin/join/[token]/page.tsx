@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { INVITE_TOKEN, inviteHash } from "../invite-token";
 import { JoinForm } from "./join-form";
 
-export const metadata: Metadata = { title: "Join FormCraft staff" };
+export const metadata: Metadata = { title: "Join Haikuform staff" };
 
 const ROLE_LABEL: Record<string, string> = {
   owner: "Owner",
@@ -77,7 +77,7 @@ export default async function JoinPage({
       <div className="w-full sm:max-w-[420px]">
         <AuthCard
           title={`Welcome, ${invite.display_name}`}
-          subtitle={`You're invited to FormCraft staff as ${ROLE_LABEL[invite.role ?? ""] ?? invite.role}. Choose a password; next you'll set up your authenticator app.`}
+          subtitle={`You're invited to Haikuform staff as ${ROLE_LABEL[invite.role ?? ""] ?? invite.role}. Choose a password; next you'll set up your authenticator app.`}
         >
           <JoinForm token={token} email={invite.email ?? ""} />
         </AuthCard>

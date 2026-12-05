@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { requestWorkspaceChangeAction } from "../../../actions";
 
 const field = "flex flex-col gap-1";
-const select = "border-input bg-field h-9 rounded-sm border-[1.5px] px-2 text-sm";
+const select = "border-input bg-field h-9 rounded-sm border px-2 text-sm";
 
 /** Ask for a status or plan change; someone else approves it. */
 export function WorkspaceChangeForms(props: {
@@ -48,7 +48,7 @@ export function WorkspaceChangeForms(props: {
     <section className="grid gap-4 sm:grid-cols-2">
       {props.canStatus && (
         <form
-          className="border-border flex flex-col gap-3 rounded-lg border-[1.5px] p-4"
+          className="border-border flex flex-col gap-3 rounded-lg border p-4"
           onSubmit={(e) => {
             e.preventDefault();
             send(
@@ -114,7 +114,7 @@ export function WorkspaceChangeForms(props: {
       )}
       {props.canPlan && (
         <form
-          className="border-border flex flex-col gap-3 rounded-lg border-[1.5px] p-4"
+          className="border-border flex flex-col gap-3 rounded-lg border p-4"
           onSubmit={(e) => {
             e.preventDefault();
             send(

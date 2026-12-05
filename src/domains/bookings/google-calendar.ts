@@ -21,7 +21,7 @@ type Client = SupabaseClient<Database>;
  * - Events are created with an id derived from the booking, so a retried
  *   or replayed create can't make a second event (Google answers 409,
  *   which counts as done); invitations go to the attendee.
- * - Cancelling in FormCraft deletes the event; deleting or moving the
+ * - Cancelling in Haikuform deletes the event; deleting or moving the
  *   event in Google is picked up by `syncCalendarBookings` (polled by the
  *   connectors cron): a deleted event cancels the booking; a moved one
  *   moves it if the host is free then, and otherwise stays put with a
@@ -124,7 +124,7 @@ registerAction("google_calendar", "create_event", async (job, ctx) => {
         id: eventIdFor(booking.id),
         summary: `${type.name}${booking.attendee_name ? ` with ${booking.attendee_name}` : ""}`,
         ...(type.location ? { location: type.location } : {}),
-        description: "Booked with FormCraft.",
+        description: "Booked with Haikuform.",
         start: { dateTime: booking.starts_at },
         end: { dateTime: booking.ends_at },
         ...(booking.attendee_email

@@ -6,7 +6,7 @@ import type { FormSchemaV1 } from "./schema/v1";
  * shared link shows (title, description, image), the browser tab's icon,
  * and whether search engines may index the form (off unless turned on).
  * Free forms get the automatic preview: the form's title and a card made
- * at publish time with the FormCraft badge.
+ * at publish time with the Haikuform badge.
  *
  * `forms.seo` is the draft; publishing copies it to `forms.seo_live`.
  * Images must be this workspace's own uploads, never another site's.

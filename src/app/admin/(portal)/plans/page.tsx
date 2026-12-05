@@ -27,7 +27,7 @@ export default async function PlansPage() {
   return (
     <main className="flex flex-col gap-5">
       <h1 className="font-heading text-2xl font-bold">Plans</h1>
-      <div className="border-border overflow-x-auto rounded-lg border-[1.5px]">
+      <div className="border-border overflow-x-auto rounded-lg border">
         <table className="w-full text-left text-sm">
           <thead className="bg-background text-muted-foreground text-xs uppercase">
             <tr>

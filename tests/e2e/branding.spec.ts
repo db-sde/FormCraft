@@ -58,7 +58,7 @@ test("the plan decides the badge, not the saved form; built-in fonts are on ever
     // Free (a new workspace, no grandfathering): the badge stays; Lora is a
     // built-in font, on every plan (pricing doc).
     await finish(page, liveLink);
-    await expect(page.getByText("Made with FormCraft")).toBeVisible();
+    await expect(page.getByText("Made with Haikuform")).toBeVisible();
     expect(await fontOf(page)).toContain("Lora");
 
     await adminClient()
@@ -66,7 +66,7 @@ test("the plan decides the badge, not the saved form; built-in fonts are on ever
       .update({ plan_id: "pro" })
       .eq("owner_id", user.userId);
     await finish(page, liveLink);
-    await expect(page.getByText("Made with FormCraft")).toHaveCount(0);
+    await expect(page.getByText("Made with Haikuform")).toHaveCount(0);
     expect(await fontOf(page)).toContain("Lora");
   } finally {
     await deleteUser(user.userId);

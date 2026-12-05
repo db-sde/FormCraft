@@ -5,7 +5,7 @@ import { cn } from "cn";
 /** Inline banners (Part 1 §3): tinted fill, 1.5px coloured border,
  * 18px icon, bold title over the body. */
 const alertVariants = cva(
-  "group/alert relative grid w-full gap-0.5 rounded-sm border-[1.5px] px-3.5 py-3 text-left text-[13.5px] leading-[1.45] has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-24 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-3 *:[svg]:row-span-2 *:[svg]:mt-px *:[svg]:text-current *:[svg:not([class*='size-'])]:size-[18px]",
+  "group/alert relative grid w-full gap-0.5 rounded-sm border px-3.5 py-3 text-left text-[13.5px] leading-[1.45] has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-24 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-3 *:[svg]:row-span-2 *:[svg]:mt-px *:[svg]:text-current *:[svg:not([class*='size-'])]:size-[18px]",
   {
     variants: {
       variant: {

@@ -1,7 +1,7 @@
 import { ENTITLEMENT_DEFAULTS, type Entitlements, type Feature } from "./entitlements";
 
 /**
- * The plans (pricing doc "FormCraft Pricing Plans & Unit Economics",
+ * The plans (pricing doc "Haikuform Pricing Plans & Unit Economics",
  * 26 Nov 2026): what each includes and costs. The database's `plans`
  * rows are seeded from these values (migration 77) and a unit test keeps
  * them equal; staff can still change a plan through an approved request,

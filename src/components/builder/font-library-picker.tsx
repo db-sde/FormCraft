@@ -61,7 +61,7 @@ function rememberRecent(family: string) {
  * plan): search, style and script filters, most popular first, with this
  * workspace's brand fonts and recently used ones at the top. Only fonts
  * that can show every language of the form are offered. The chosen font
- * is previewed with the form's own title, from FormCraft's /fonts route
+ * is previewed with the form's own title, from Haikuform's /fonts route
  * (what respondents load too).
  */
 export function FontLibraryPicker({
@@ -147,7 +147,7 @@ export function FontLibraryPicker({
             href={`/fonts/css?family=${encodeURIComponent(value)}&w=${weight}`}
           />
           <p
-            className="border-input rounded-sm border-[1.5px] px-3 py-2.5 text-[17px] leading-snug"
+            className="border-input rounded-sm border px-3 py-2.5 text-[17px] leading-snug"
             style={{
               fontFamily: `"${value}", var(--font-inter), sans-serif`,
               fontWeight: weight,
@@ -184,7 +184,7 @@ export function FontLibraryPicker({
             aria-pressed={category === c.value}
             onClick={() => setCategory(c.value)}
             className={cn(
-              "fc-focus h-7 rounded-[5px] border-[1.5px] px-2.5 text-[12.5px] font-semibold",
+              "fc-focus h-7 rounded-[5px] border px-2.5 text-[12.5px] font-semibold",
               category === c.value
                 ? "border-foreground bg-foreground text-background"
                 : "border-input",
@@ -197,7 +197,7 @@ export function FontLibraryPicker({
           aria-label="Script"
           value={script}
           onChange={(e) => setScript(e.target.value as FontScript | "any")}
-          className="border-input h-7 rounded-[5px] border-[1.5px] bg-transparent px-1.5 text-[12.5px]"
+          className="border-input h-7 rounded-[5px] border bg-transparent px-1.5 text-[12.5px]"
         >
           <option value="any">Any script</option>
           {(Object.keys(SCRIPT_LABEL) as FontScript[]).map((s) => (
@@ -214,7 +214,7 @@ export function FontLibraryPicker({
         </p>
       )}
       <ul
-        className="border-input max-h-[240px] overflow-y-auto rounded-sm border-[1.5px]"
+        className="border-input max-h-[240px] overflow-y-auto rounded-sm border"
         aria-label="Fonts"
       >
         {matches.slice(0, SHOWN).map((f) => (

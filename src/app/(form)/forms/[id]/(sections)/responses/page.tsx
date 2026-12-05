@@ -134,7 +134,7 @@ function DropoffCard({ steps, total }: { steps: DropoffStep[]; total: number }) 
   if (total === 0) return null;
   const max = Math.max(...steps.map((s) => s.stopped));
   return (
-    <section className="border-ink bg-card rounded-lg border-[1.5px] p-[18px]">
+    <section className="border-ink bg-card rounded-lg border p-[18px]">
       <h2 className="font-heading text-base font-bold">Where people drop off</h2>
       <p className="text-muted-foreground mb-4 text-sm">
         The last question {total} abandoned respondent{total === 1 ? "" : "s"} saw before
@@ -153,7 +153,7 @@ function DropoffCard({ steps, total }: { steps: DropoffStep[]; total: number }) 
                 <div
                   className={cn(
                     "border-ink h-full",
-                    step.stopped > 0 && "border-r-[1.5px]",
+                    step.stopped > 0 && "border-r",
                     step.stopped === max ? "bg-[var(--chip-changes-dot)]" : "bg-primary",
                   )}
                   style={{ width: `${max ? (step.stopped / max) * 100 : 0}%` }}
@@ -177,7 +177,7 @@ function ReachCard({ reach }: { reach: Reach }) {
   const pct = (n: number) => Math.round((n / reach.starts) * 100);
   const worst = Math.max(...reach.steps.map((s) => s.stopped));
   return (
-    <section className="border-ink bg-card rounded-lg border-[1.5px] p-[18px]">
+    <section className="border-ink bg-card rounded-lg border p-[18px]">
       <h2 className="font-heading text-base font-bold">Drop-off by question</h2>
       <p className="text-muted-foreground mb-4 text-sm">
         How far the {reach.starts.toLocaleString()}{" "}
@@ -203,7 +203,7 @@ function ReachCard({ reach }: { reach: Reach }) {
                 <div
                   className={cn(
                     "border-ink bg-primary h-full",
-                    step.reached > 0 && "border-r-[1.5px]",
+                    step.reached > 0 && "border-r",
                   )}
                   style={{ width: `${pct(step.reached)}%` }}
                 />
@@ -246,7 +246,7 @@ const INSIGHT_TONE: Record<Insight["tone"], string> = {
 /** Conversion insights (P3.8), worked out from counts. */
 function InsightsCard({ insights }: { insights: Insight[] }) {
   return (
-    <section className="border-ink bg-card rounded-lg border-[1.5px] p-[18px]">
+    <section className="border-ink bg-card rounded-lg border p-[18px]">
       <h2 className="font-heading mb-3 flex items-center gap-2 text-base font-bold">
         <Lightbulb className="size-4" aria-hidden />
         Insights
@@ -700,7 +700,7 @@ export default async function ResponsesPage({
               <div
                 role="tablist"
                 aria-label="Show as"
-                className="border-ink bg-card flex gap-0.5 rounded-[8px] border-[1.5px] p-[3px] text-[13.5px] font-semibold"
+                className="border-ink bg-card flex gap-0.5 rounded-[8px] border p-[3px] text-[13.5px] font-semibold"
               >
                 {(
                   [
@@ -989,7 +989,7 @@ export default async function ResponsesPage({
                     return (
                       <li
                         key={item.id}
-                        className="border-ink bg-card relative flex flex-col gap-1.5 rounded-lg border-[1.5px] p-3.5"
+                        className="border-ink bg-card relative flex flex-col gap-1.5 rounded-lg border p-3.5"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <Link
@@ -1061,7 +1061,7 @@ export default async function ResponsesPage({
             ))}
 
           {tab === "table" && completed && counts.partial > 0 && (
-            <div className="border-muted-foreground bg-background flex flex-wrap items-center gap-x-2.5 gap-y-2 rounded-lg border-[1.5px] border-dashed px-3.5 py-2.5 text-[13px]">
+            <div className="border-muted-foreground bg-background flex flex-wrap items-center gap-x-2.5 gap-y-2 rounded-lg border border-dashed px-3.5 py-2.5 text-[13px]">
               <Clock className="text-muted-foreground size-4 shrink-0" aria-hidden />
               <div className="min-w-0 flex-1">
                 <b>
@@ -1271,11 +1271,11 @@ function SampleCrossTab() {
   return (
     <div className="flex flex-col gap-3.5">
       <div className="flex flex-wrap items-center gap-2.5 text-[13px] font-semibold">
-        <span className="border-ink rounded-lg border-[1.5px] px-2.5 py-1">
+        <span className="border-ink rounded-lg border px-2.5 py-1">
           Rows: What brings you here?
         </span>
         ×
-        <span className="border-ink rounded-lg border-[1.5px] px-2.5 py-1">
+        <span className="border-ink rounded-lg border px-2.5 py-1">
           Columns: How would you rate us so far?
         </span>
       </div>

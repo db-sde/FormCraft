@@ -244,7 +244,7 @@ export function MediaInput({
           muted
           playsInline
           aria-label="Your camera"
-          className="aspect-video w-full rounded-(--st-tile-br) border-[1.5px] border-(--st-line) bg-black object-cover"
+          className="aspect-video w-full rounded-(--st-tile-br) border border-(--st-line) bg-black object-cover"
         />
       )}
 
@@ -256,7 +256,7 @@ export function MediaInput({
             controls
             playsInline
             aria-label="Your recording"
-            className="aspect-video w-full rounded-(--st-tile-br) border-[1.5px] border-(--st-line) bg-black"
+            className="aspect-video w-full rounded-(--st-tile-br) border border-(--st-line) bg-black"
           />
         ) : (
           <audio src={playback} controls aria-label="Your recording" className="w-full" />
@@ -267,7 +267,7 @@ export function MediaInput({
           <button
             type="button"
             onClick={stop}
-            className="fc-focus inline-flex items-center gap-2 rounded-(--st-br) border-[1.5px] border-(--st-primary) bg-(--st-sel) px-4 py-2 text-[14.5px] font-semibold"
+            className="fc-focus inline-flex items-center gap-2 rounded-(--st-br) border border-(--st-primary) bg-(--st-sel) px-4 py-2 text-[14.5px] font-semibold"
           >
             <Square aria-hidden className="size-3.5 fill-current" /> Stop
           </button>
@@ -277,7 +277,7 @@ export function MediaInput({
             disabled={!agreed || phase.kind === "asking" || phase.kind === "saving"}
             onClick={() => void start()}
             className={cn(
-              "fc-focus inline-flex items-center gap-2 rounded-(--st-br) border-[1.5px] px-4 py-2 text-[14.5px] font-semibold disabled:opacity-50",
+              "fc-focus inline-flex items-center gap-2 rounded-(--st-br) border px-4 py-2 text-[14.5px] font-semibold disabled:opacity-50",
               "border-(--st-line) bg-(--st-field)",
             )}
           >

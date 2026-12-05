@@ -52,7 +52,7 @@ export function FolderBar({
       aria-pressed={value === key}
       onClick={() => onChange(key)}
       className={cn(
-        "fc-focus flex h-8 items-center gap-1.5 rounded-sm border-[1.5px] px-2.5 text-[13px] font-semibold",
+        "fc-focus flex h-8 items-center gap-1.5 rounded-sm border px-2.5 text-[13px] font-semibold",
         value === key
           ? "border-ink bg-card"
           : "text-muted-foreground hover:text-foreground border-transparent",
@@ -149,7 +149,7 @@ export function FolderBar({
               readOnly={pending}
               onChange={(e) => setName(e.target.value)}
               onBlur={() => !name && setCreating(false)}
-              className="border-input bg-field h-8 w-[160px] rounded-sm border-[1.5px] px-2 text-[13px]"
+              className="border-input bg-field h-8 w-[160px] rounded-sm border px-2 text-[13px]"
             />
             <button
               type="submit"

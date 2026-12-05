@@ -132,16 +132,16 @@ function FormCard({
 }) {
   const status = statusOf(form);
   return (
-    <div className="group border-ink bg-card shadow-card hover:shadow-lift relative rounded-lg border-[1.5px] transition-[transform,box-shadow] duration-[80ms] hover:-translate-x-px hover:-translate-y-px">
+    <div className="group border-ink bg-card shadow-card hover:shadow-lift relative rounded-lg border transition-[transform,box-shadow] duration-[80ms]">
       <FormPreviewArt
         preview={form.preview}
-        className="border-ink h-[136px] rounded-t-[8.5px] border-b-[1.5px]"
+        className="border-ink h-[136px] rounded-t-[8.5px] border-b"
       />
       <SelectBox form={form} className="absolute! top-3 left-3.5" />
       <StatusChip
         tone={status.tone}
         size="sm"
-        className="absolute top-3 right-3.5 rotate-[4deg] text-[11px] tracking-[0.06em]"
+        className="absolute top-3 right-3.5 text-[11px] tracking-[0.06em]"
       >
         {status.label}
       </StatusChip>
@@ -168,8 +168,8 @@ function FormCard({
 
 function DuplicatingCard({ title }: { title: string }) {
   return (
-    <div className="border-ink bg-card shadow-card rounded-lg border-[1.5px] opacity-60">
-      <div className="border-ink bg-muted h-[136px] rounded-t-[8.5px] border-b-[1.5px]" />
+    <div className="border-ink bg-card shadow-card rounded-lg border opacity-60">
+      <div className="border-ink bg-muted h-[136px] rounded-t-[8.5px] border-b" />
       <div className="p-[18px]">
         <div className="font-heading truncate text-[17px] font-bold">{title} (copy)</div>
         <p className="text-muted-foreground mt-1.5 flex items-center gap-1.5 text-[13px]">
@@ -189,7 +189,7 @@ function FormListRow({ form }: { form: FormListItem }) {
       <FormPreviewArt
         preview={form.preview}
         compact
-        className="border-ink h-10 w-14 rounded-sm border-[1.5px]"
+        className="border-ink h-10 w-14 rounded-sm border"
       />
       <Link
         href={`/forms/${form.id}`}
@@ -215,12 +215,12 @@ function FormListRow({ form }: { form: FormListItem }) {
 function PhoneCard({ form }: { form: FormListItem }) {
   const status = statusOf(form);
   return (
-    <div className="border-ink bg-card shadow-raised relative flex items-center gap-3 rounded-lg border-[1.5px] p-2.5">
+    <div className="border-ink bg-card shadow-raised relative flex items-center gap-3 rounded-lg border p-2.5">
       <SelectBox form={form} />
       <FormPreviewArt
         preview={form.preview}
         compact
-        className="border-ink h-14 w-16 shrink-0 rounded-sm border-[1.5px]"
+        className="border-ink h-14 w-16 shrink-0 rounded-sm border"
       />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <Link
@@ -436,12 +436,12 @@ export function FormsBrowser({
                     {shownLabel(visible.length, filter)} in {workspaceName}
                   </span>
                 </div>
-                <h1 className="font-heading mt-1 text-[38px] leading-none font-bold tracking-[-0.03em] sm:mt-2 sm:text-[56px] sm:tracking-[-0.035em]">
+                <h1 className="font-heading mt-1 text-[38px] leading-none font-bold tracking-[-0.015em] sm:mt-2 sm:text-[56px] sm:tracking-[-0.015em]">
                   Forms
                 </h1>
               </div>
               <div className="hidden items-center gap-3 sm:flex">
-                <label className="group border-border bg-card text-muted-foreground focus-within:border-ink focus-within:bg-field focus-within:text-foreground flex h-11 w-[260px] items-center gap-2 rounded-sm border-[1.5px] px-3 text-sm focus-within:shadow-[0_0_0_2px_var(--background),0_0_0_4px_var(--ring)]">
+                <label className="group border-border bg-card text-muted-foreground focus-within:border-ink focus-within:bg-field focus-within:text-foreground flex h-11 w-[260px] items-center gap-2 rounded-sm border px-3 text-sm focus-within:shadow-[0_0_0_2px_var(--background),0_0_0_4px_var(--ring)]">
                   <Search className="size-4 shrink-0" />
                   <input
                     ref={searchRef}
@@ -492,7 +492,7 @@ export function FormsBrowser({
               <div
                 role="tablist"
                 aria-label="Filter forms"
-                className="border-border bg-card flex gap-0.5 rounded-full border-[1.5px] p-[3px] text-[13.5px] font-semibold"
+                className="border-border bg-card flex gap-0.5 rounded-full border p-[3px] text-[13.5px] font-semibold"
               >
                 {(["all", "live", "draft"] as Filter[]).map((key) => (
                   <button
@@ -566,7 +566,7 @@ export function FormsBrowser({
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"
-                    className="fc-focus text-muted-foreground aria-expanded:border-ink aria-expanded:bg-card hidden h-8 items-center gap-1.5 rounded-sm border-[1.5px] border-transparent px-2.5 text-[13.5px] sm:flex"
+                    className="fc-focus text-muted-foreground aria-expanded:border-ink aria-expanded:bg-card hidden h-8 items-center gap-1.5 rounded-sm border border-transparent px-2.5 text-[13.5px] sm:flex"
                   >
                     Sort by{" "}
                     <b className="text-foreground">
@@ -588,7 +588,7 @@ export function FormsBrowser({
                   ))}
                 </DropdownMenuContent>
               </DropdownMenu>
-              <div className="border-border hidden overflow-hidden rounded-sm border-[1.5px] sm:flex">
+              <div className="border-border hidden overflow-hidden rounded-sm border sm:flex">
                 {(
                   [
                     ["grid", LayoutGrid, "Grid view"],
@@ -615,7 +615,7 @@ export function FormsBrowser({
             </div>
 
             {visible.length === 0 ? (
-              <div className="border-input text-muted-foreground flex flex-col items-start gap-1.5 rounded-lg border-[1.5px] border-dashed p-4 text-sm">
+              <div className="border-input text-muted-foreground flex flex-col items-start gap-1.5 rounded-lg border border-dashed p-4 text-sm">
                 {q ? (
                   <>
                     <span>No forms match ‘{query.trim()}’.</span>
@@ -662,8 +662,8 @@ export function FormsBrowser({
                       )}
                     </div>
                   ) : (
-                    <div className="border-ink bg-card overflow-hidden rounded-lg border-[1.5px]">
-                      <div className="border-ink bg-background text-muted-foreground grid grid-cols-[56px_minmax(0,1fr)_110px_130px_130px_44px] gap-[18px] border-b-[1.5px] px-4 py-2.5 text-[11.5px] font-bold tracking-[0.08em] uppercase">
+                    <div className="border-ink bg-card overflow-hidden rounded-lg border">
+                      <div className="border-ink bg-background text-muted-foreground grid grid-cols-[56px_minmax(0,1fr)_110px_130px_130px_44px] gap-[18px] border-b px-4 py-2.5 text-[11.5px] font-bold tracking-[0.08em] uppercase">
                         <span />
                         <span>Form</span>
                         <span>Status</span>

@@ -6,7 +6,7 @@ import { SOC2_SHORT } from "@/domains/marketing/claims";
 
 export const metadata: Metadata = {
   title: "Privacy policy",
-  description: "What FormCraft collects, why, who it's shared with, and your choices.",
+  description: "What Haikuform collects, why, who it's shared with, and your choices.",
 };
 
 const mail = (
@@ -125,7 +125,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          If you connect a Google account, FormCraft asks only for what each feature
+          If you connect a Google account, Haikuform asks only for what each feature
           needs:
         </p>
         <ul>
@@ -135,7 +135,7 @@ const SECTIONS: LegalSection[] = [
           </li>
           <li>
             <b>Google Drive</b> (<code>drive.file</code>): to copy uploaded files into a
-            folder FormCraft creates. FormCraft sees only the files and folders it made.
+            folder Haikuform creates. Haikuform sees only the files and folders it made.
           </li>
           <li>
             <b>Google Calendar</b> (<code>calendar.events</code>,{" "}
@@ -145,7 +145,7 @@ const SECTIONS: LegalSection[] = [
           </li>
         </ul>
         <p>
-          FormCraft&apos;s use and transfer of information received from Google APIs
+          Haikuform&apos;s use and transfer of information received from Google APIs
           adheres to the{" "}
           <a
             className="underline"
@@ -156,7 +156,7 @@ const SECTIONS: LegalSection[] = [
           , including the Limited Use requirements. We use Google data only to provide
           these features, never for advertising, never to train AI models, and we
           don&apos;t let people read it except with your permission, for security, or
-          where the law requires. Disconnect at any time in FormCraft or in your Google
+          where the law requires. Disconnect at any time in Haikuform or in your Google
           account&apos;s security settings; the stored access tokens are then deleted.
         </p>
       </>
@@ -190,7 +190,7 @@ const SECTIONS: LegalSection[] = [
     title: "Cookies and similar technology",
     body: (
       <>
-        <p>FormCraft&apos;s own cookies are needed for the service to work:</p>
+        <p>Haikuform&apos;s own cookies are needed for the service to work:</p>
         <ul>
           <li>
             Sign-in cookies that keep you logged in, and <code>fc_workspace</code>, the
@@ -206,7 +206,7 @@ const SECTIONS: LegalSection[] = [
         </ul>
         <p>
           We don&apos;t set advertising cookies. A creator can add their own analytics or
-          ad pixels to a form; those set their own cookies, and FormCraft can ask
+          ad pixels to a form; those set their own cookies, and Haikuform can ask
           respondents for consent first and honours Global Privacy Control. Your
           browser&apos;s local storage keeps conveniences such as a form&apos;s draft
           answers and your view settings.
@@ -253,7 +253,7 @@ const SECTIONS: LegalSection[] = [
       <p>
         Encryption in transit and at rest, row-level access control that keeps every
         workspace apart, two-factor sign-in, and integration secrets encrypted again by
-        FormCraft. {SOC2_SHORT}; FormCraft has not completed its own SOC 2 audit. Details
+        Haikuform. {SOC2_SHORT}; Haikuform has not completed its own SOC 2 audit. Details
         are on our{" "}
         <Link className="underline" href="/security">
           security page
@@ -287,7 +287,7 @@ const SECTIONS: LegalSection[] = [
     title: "Children",
     body: (
       <p>
-        FormCraft accounts are for people 18 and over. A creator who collects answers from
+        Haikuform accounts are for people 18 and over. A creator who collects answers from
         children is responsible for getting the consent the law requires.
       </p>
     ),
@@ -322,8 +322,8 @@ export default function PrivacyPage() {
       title="Privacy policy"
       intro={
         <p>
-          This policy explains what personal data FormCraft handles, why, who receives it
-          and the choices you have. It covers people who use FormCraft to build forms and,
+          This policy explains what personal data Haikuform handles, why, who receives it
+          and the choices you have. It covers people who use Haikuform to build forms and,
           where noted, people who fill them in.
         </p>
       }

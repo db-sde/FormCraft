@@ -25,7 +25,7 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
         Save these recovery codes somewhere safe. Each one works once, if you lose your
         phone. <b>They won&apos;t be shown again.</b>
       </p>
-      <ul className="border-ink bg-card grid grid-cols-2 gap-x-6 gap-y-1 rounded-lg border-[1.5px] p-4 font-mono text-sm">
+      <ul className="border-ink bg-card grid grid-cols-2 gap-x-6 gap-y-1 rounded-lg border p-4 font-mono text-sm">
         {codes.map((code) => (
           <li key={code}>{code}</li>
         ))}
@@ -49,7 +49,7 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
             );
             const a = document.createElement("a");
             a.href = url;
-            a.download = "formcraft-recovery-codes.txt";
+            a.download = "haikuform-recovery-codes.txt";
             a.click();
             URL.revokeObjectURL(url);
           }}
@@ -131,7 +131,7 @@ export function TwoFactorSettings({
           <img
             src={enrolment.qr}
             alt="QR code for your authenticator app"
-            className="border-ink size-44 rounded-lg border-[1.5px] bg-white p-2"
+            className="border-ink size-44 rounded-lg border bg-white p-2"
           />
           <p className="text-muted-foreground text-[12.5px]">
             Can&apos;t scan it? Enter this key instead:{" "}

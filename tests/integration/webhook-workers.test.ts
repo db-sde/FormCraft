@@ -458,7 +458,7 @@ describe("dispatching", () => {
     expect(data!.consecutive_failures).toBe(0);
   });
 
-  it("sends custom headers (never over FormCraft's own), and records the time taken", async () => {
+  it("sends custom headers (never over Haikuform's own), and records the time taken", async () => {
     await retireEarlierWork();
     const endpointId = await newEndpoint("/ok?headers");
     await admin
@@ -467,7 +467,7 @@ describe("dispatching", () => {
         custom_headers: [
           { name: "X-Api-Key", value: "key_123" },
           // Stored by hand: refused when read, never sent.
-          { name: "X-FormCraft-Event", value: "spoofed" },
+          { name: "X-Haikuform-Event", value: "spoofed" },
         ],
       })
       .eq("id", endpointId);
@@ -476,7 +476,7 @@ describe("dispatching", () => {
     await dispatchDueDeliveries(admin);
     const hit = received.find((r) => r.path === "/ok?headers");
     expect(hit?.headers["x-api-key"]).toBe("key_123");
-    expect(hit?.headers["x-formcraft-event"]).toBe("response.completed");
+    expect(hit?.headers["x-haikuform-event"]).toBe("response.completed");
     const { data } = await admin
       .from("webhook_deliveries")
       .select("status, duration_ms, last_status_code")
@@ -505,8 +505,8 @@ describe("dispatching", () => {
     const hits = received.filter((r) => r.path === "/ok?redeliver");
     expect(hits).toHaveLength(2);
     expect(hits[0].eventId).toBe(hits[1].eventId);
-    expect(hits[0].headers["x-formcraft-delivery"]).not.toBe(
-      hits[1].headers["x-formcraft-delivery"],
+    expect(hits[0].headers["x-haikuform-delivery"]).not.toBe(
+      hits[1].headers["x-haikuform-delivery"],
     );
   });
 

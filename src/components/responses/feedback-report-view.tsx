@@ -7,7 +7,7 @@ const fmt = (n: number | null) => (n === null ? "—" : n.toFixed(1));
 export function FeedbackReportView({ report }: { report: FeedbackReport }) {
   return (
     <div className="flex flex-col gap-5">
-      <p className="bg-card border-ink flex items-start gap-2.5 rounded-lg border-[1.5px] px-4 py-3 text-sm">
+      <p className="bg-card border-ink flex items-start gap-2.5 rounded-lg border px-4 py-3 text-sm">
         <ShieldCheck className="mt-0.5 size-4 shrink-0" />
         <span>
           Confidential: individual responses can&apos;t be opened or exported. Groups of
@@ -32,10 +32,10 @@ export function FeedbackReportView({ report }: { report: FeedbackReport }) {
               <h2 id="fr-scores" className="font-heading text-lg font-bold">
                 Average ratings
               </h2>
-              <div className="border-ink bg-card overflow-x-auto rounded-lg border-[1.5px]">
+              <div className="border-ink bg-card overflow-x-auto rounded-lg border">
                 <table className="w-max min-w-full text-sm">
                   <thead>
-                    <tr className="border-ink border-b-[1.5px] text-left text-xs">
+                    <tr className="border-ink border-b text-left text-xs">
                       <th scope="col" className="px-3 py-2 font-bold">
                         Question
                       </th>

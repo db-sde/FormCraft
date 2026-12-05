@@ -524,7 +524,7 @@ export function analyzeLogic(schema: FormSchemaV1): LogicIssue[] {
     }
   }
 
-  // Link prefill (F-28): one question per name, never a name FormCraft or
+  // Link prefill (F-28): one question per name, never a name Haikuform or
   // a URL field already uses.
   const prefillKeys = new Map<string, string>();
   for (const question of ordered) {
@@ -542,7 +542,7 @@ export function analyzeLogic(schema: FormSchemaV1): LogicIssue[] {
       push({
         severity: "error",
         code: "prefill_reserved",
-        message: `“${key}” is a name FormCraft already uses in links. Pick another for ${label}.`,
+        message: `“${key}” is a name Haikuform already uses in links. Pick another for ${label}.`,
         questionId: question.id,
       });
     } else if (ctx.hidden.has(key)) {

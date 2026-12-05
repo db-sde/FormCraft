@@ -191,7 +191,7 @@ export function OptionsEditor<T extends { id: string; label: string }>({
           {keys && (
             <span
               aria-hidden
-              className="border-input text-muted-foreground grid size-[22px] shrink-0 place-items-center rounded-[5px] border-[1.5px] text-[11px] font-bold"
+              className="border-input text-muted-foreground grid size-[22px] shrink-0 place-items-center rounded-[5px] border text-[11px] font-bold"
             >
               {KEYS[index] ?? "·"}
             </span>
@@ -239,7 +239,7 @@ export function OptionsEditor<T extends { id: string; label: string }>({
       <button
         type="button"
         onClick={() => add()}
-        className="fc-focus border-ink hover:bg-hover-wash flex h-8 items-center gap-1.5 self-start rounded-sm border-[1.5px] border-dashed px-2.5 text-[13px] font-semibold"
+        className="fc-focus border-ink hover:bg-hover-wash flex h-8 items-center gap-1.5 self-start rounded-sm border border-dashed px-2.5 text-[13px] font-semibold"
       >
         <Plus className="size-[13px]" /> Add {lower}
       </button>

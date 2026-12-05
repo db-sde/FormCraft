@@ -22,17 +22,17 @@ export function AuthCard({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="sm:border-ink sm:bg-card flex w-full flex-1 flex-col gap-[22px] sm:flex-none sm:gap-[18px] sm:rounded-xl sm:border-[1.5px] sm:p-7 sm:shadow-[5px_5px_0_var(--shadow-ink)]">
+    <div className="sm:border-ink sm:bg-card sm:shadow-card flex w-full flex-1 flex-col gap-[22px] sm:flex-none sm:gap-[18px] sm:rounded-xl sm:border sm:p-7">
       {icon && (
         <div
-          className="border-ink shadow-card grid size-[52px] -rotate-6 place-items-center rounded-[12px] border-[1.5px] text-[#2b2118] [&_svg]:size-6 [&_svg]:stroke-[1.75]"
+          className="border-ink shadow-card grid size-[52px] place-items-center rounded-[12px] border text-[#17181c] [&_svg]:size-6 [&_svg]:stroke-[1.75]"
           style={{ background: icon.tint ?? "var(--accent)" }}
         >
           {icon.node}
         </div>
       )}
       <div className="mt-5 flex flex-col gap-1.5 sm:mt-0">
-        <h1 className="font-heading text-[32px] leading-[1.05] font-bold tracking-[-0.03em] sm:text-[28px] sm:leading-[1.1] sm:tracking-[-0.025em]">
+        <h1 className="font-heading text-[32px] leading-[1.05] font-bold tracking-[-0.015em] sm:text-[28px] sm:leading-[1.1] sm:tracking-[-0.015em]">
           {title}
         </h1>
         {subtitle && (
@@ -81,7 +81,7 @@ export function AuthNotice({
     <div
       role={tone === "error" || tone === "warn" ? "alert" : "status"}
       className={cn(
-        "flex gap-2.5 rounded-sm border-[1.5px] px-3 py-[11px] text-[13.5px] leading-[1.45]",
+        "flex gap-2.5 rounded-sm border px-3 py-[11px] text-[13.5px] leading-[1.45]",
         className,
       )}
     >

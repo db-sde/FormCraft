@@ -20,7 +20,7 @@ export function PlanEditor({
   const [reason, setReason] = useState("");
   return (
     <form
-      className="border-border flex flex-col gap-3 rounded-lg border-[1.5px] p-4"
+      className="border-border flex flex-col gap-3 rounded-lg border p-4"
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {
@@ -47,7 +47,7 @@ export function PlanEditor({
         </label>
         <select
           id="plan-id"
-          className="border-input bg-field h-9 rounded-sm border-[1.5px] px-2 text-sm"
+          className="border-input bg-field h-9 rounded-sm border px-2 text-sm"
           value={planId}
           onChange={(e) => {
             setPlanId(e.target.value);

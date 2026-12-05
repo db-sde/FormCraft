@@ -329,7 +329,7 @@ export function ConnectionSettings({
         title="Payments"
         description={
           payments
-            ? "Connect once here, then add a payment question to any form. Respondents pay on the provider's page; card details never reach FormCraft."
+            ? "Connect once here, then add a payment question to any form. Respondents pay on the provider's page; card details never reach Haikuform."
             : notOnPlanMessage("payments")
         }
       >
@@ -540,7 +540,7 @@ export function ConnectionSettings({
           <DialogHeader>
             <DialogTitle>Finish connecting in Stripe</DialogTitle>
             <DialogDescription>
-              We opened Stripe in a new window. Approve FormCraft there, then come back
+              We opened Stripe in a new window. Approve Haikuform there, then come back
               here.
             </DialogDescription>
           </DialogHeader>
@@ -600,7 +600,7 @@ export function ConnectionSettings({
                 )}
                 {disconnecting === "stripe" && stripeAccount?.via === "oauth" && (
                   <p>
-                    FormCraft&apos;s access is removed in Stripe too, with the webhook it
+                    Haikuform&apos;s access is removed in Stripe too, with the webhook it
                     set up there.
                   </p>
                 )}
@@ -662,12 +662,12 @@ function ProviderCard({
   return (
     <section
       aria-label={name}
-      className="border-border bg-card flex flex-col gap-3.5 rounded-lg border-[1.5px] p-4"
+      className="border-border bg-card flex flex-col gap-3.5 rounded-lg border p-4"
     >
       <div className="flex items-center gap-3">
         <span
           aria-hidden
-          className="bg-ink text-background grid size-9 shrink-0 place-items-center rounded-md text-[15px] font-bold"
+          className="bg-sumi text-background grid size-9 shrink-0 place-items-center rounded-md text-[15px] font-bold"
         >
           {letter}
         </span>
@@ -704,7 +704,7 @@ function ConnectedDetails({ rows }: { rows: [string, string][] }) {
 
 function Folded({ summary, children }: { summary: string; children: React.ReactNode }) {
   return (
-    <details className="border-border group rounded-md border-[1.5px] border-dashed px-3 py-2.5">
+    <details className="border-border group rounded-md border border-dashed px-3 py-2.5">
       <summary className="fc-focus cursor-pointer rounded-xs text-[13.5px] font-semibold">
         {summary}
       </summary>

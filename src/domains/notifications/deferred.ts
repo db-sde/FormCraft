@@ -54,7 +54,7 @@ export async function sendDeferredSummaries(
       (i) =>
         `${title(i.formId)}: ${i.responses} new response${i.responses === 1 ? "" : "s"}`,
     );
-    const body = `${ws.name} has used this month's notification emails, so FormCraft sends one summary a day instead of an email per response. Every response is saved as usual.`;
+    const body = `${ws.name} has used this month's notification emails, so Haikuform sends one summary a day instead of an email per response. Every response is saved as usual.`;
     const result = await send({
       to: [to],
       subject: `${total} new response${total === 1 ? "" : "s"} in ${ws.name}`.slice(
@@ -66,7 +66,7 @@ export async function sendDeferredSummaries(
       ),
       html: renderEmailHtml({
         tag: "Daily summary",
-        tagColor: "#e4ecfb",
+        tagColor: "#e3eaf3",
         title: `${total} new response${total === 1 ? "" : "s"}`,
         body,
         meta: lines.map((l) => {

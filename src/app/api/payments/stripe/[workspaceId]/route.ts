@@ -9,7 +9,7 @@ import { loadCredential } from "@/domains/integrations/credentials";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
- * Stripe → FormCraft (P2.17). Each workspace adds this URL (with its id)
+ * Stripe → Haikuform (P2.17). Each workspace adds this URL (with its id)
  * as a webhook endpoint in its own Stripe account; the event is accepted
  * only with a valid signature from that workspace's signing secret.
  * This — not the respondent's browser — is what marks a payment paid.

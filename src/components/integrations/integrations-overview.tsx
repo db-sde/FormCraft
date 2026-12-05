@@ -279,7 +279,7 @@ export function IntegrationsOverview({
       {emailBroken && (
         <div
           role="alert"
-          className="flex flex-wrap items-center gap-3 rounded-[9px] border-[1.5px] border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] px-3.5 py-3 text-[13.5px] leading-[1.45]"
+          className="flex flex-wrap items-center gap-3 rounded-[9px] border border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] px-3.5 py-3 text-[13.5px] leading-[1.45]"
         >
           <CircleAlert className="text-destructive size-[18px] shrink-0 self-start" />
           <div className="min-w-0 flex-1">
@@ -413,7 +413,7 @@ export function IntegrationsOverview({
               <li key={k}>
                 <Link
                   href={hrefFor(k)}
-                  className="border-ink bg-card fc-focus hover:shadow-raised flex h-full flex-col gap-1.5 rounded-lg border-[1.5px] p-3.5 transition-[transform,box-shadow] hover:-translate-x-px hover:-translate-y-px"
+                  className="border-ink bg-card fc-focus hover:shadow-raised flex h-full flex-col gap-1.5 rounded-lg border p-3.5 transition-[transform,box-shadow]"
                 >
                   <span className="flex items-center justify-between gap-2">
                     <b className="text-[14px]">
@@ -450,7 +450,7 @@ function StatusCard({
   extra?: React.ReactNode;
 }) {
   return (
-    <li className="border-ink bg-card flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border-[1.5px] px-3.5 py-3">
+    <li className="border-ink bg-card flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border px-3.5 py-3">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <b className="text-[14px]">{title}</b>

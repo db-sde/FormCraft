@@ -91,7 +91,7 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        "border-input bg-field focus-visible:border-ink focus-visible:shadow-focus data-[state=open]:border-ink aria-invalid:border-destructive data-placeholder:text-subtle-foreground disabled:border-disabled-border disabled:bg-disabled disabled:text-subtle-foreground flex w-fit items-center justify-between gap-2 rounded-sm border-[1.5px] pr-2.5 pl-3 text-[14.5px] whitespace-nowrap transition-colors outline-none select-none disabled:cursor-not-allowed disabled:border-dashed data-[size=default]:h-[42px] data-[size=sm]:h-8 data-[size=sm]:text-[13px] *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "border-input bg-field focus-visible:border-ink focus-visible:shadow-focus data-[state=open]:border-ink aria-invalid:border-destructive data-placeholder:text-subtle-foreground disabled:border-disabled-border disabled:bg-disabled disabled:text-subtle-foreground flex w-fit items-center justify-between gap-2 rounded-sm border pr-2.5 pl-3 text-[14.5px] whitespace-nowrap transition-colors outline-none select-none disabled:cursor-not-allowed disabled:border-dashed data-[size=default]:h-[42px] data-[size=sm]:h-8 data-[size=sm]:text-[13px] *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}
@@ -117,7 +117,7 @@ function SelectContent({
         data-slot="select-content"
         data-align-trigger={position === "item-aligned"}
         className={cn(
-          "bg-popover text-popover-foreground border-ink shadow-card data-[side=bottom]:slide-in-from-top-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 relative z-50 max-h-(--radix-select-content-available-height) min-w-36 origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-sm border-[1.5px] p-[5px] duration-120 data-[align-trigger=true]:animate-none",
+          "bg-popover text-popover-foreground border-ink shadow-card data-[side=bottom]:slide-in-from-top-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 relative z-50 max-h-(--radix-select-content-available-height) min-w-36 origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-sm border p-[5px] duration-120 data-[align-trigger=true]:animate-none",
           position === "popper" &&
             "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
           className,

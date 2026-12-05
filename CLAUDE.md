@@ -7,7 +7,7 @@ spec into working rules. Read this, `PROJECT_STATUS.md`, and
 
 ## What this is
 
-**FormCraft** — a Typeform/Youform-style SaaS form builder. Creators
+**Haikuform** — a Typeform/Youform-style SaaS form builder. Creators
 build and publish forms; respondents fill them out anonymously.
 Phase 1 explicitly includes partial-response tracking (IN_PROGRESS /
 PARTIAL / COMPLETED), not just completed submissions.

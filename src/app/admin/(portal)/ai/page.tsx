@@ -85,10 +85,7 @@ export default async function AiPage() {
           ],
           ["Last 30 days", usd(month)],
         ].map(([label, value]) => (
-          <div
-            key={String(label)}
-            className="border-border rounded-lg border-[1.5px] p-3"
-          >
+          <div key={String(label)} className="border-border rounded-lg border p-3">
             <div className="text-muted-foreground text-xs">{label}</div>
             <div className="text-lg font-semibold">{value}</div>
           </div>
@@ -101,7 +98,7 @@ export default async function AiPage() {
         </p>
       )}
 
-      <figure className="border-border flex flex-col gap-2 rounded-lg border-[1.5px] p-4">
+      <figure className="border-border flex flex-col gap-2 rounded-lg border p-4">
         <figcaption className="flex justify-between text-sm">
           <b>Spend by day</b>
           <span className="text-muted-foreground">{usd(month)} in 30 days</span>
@@ -115,7 +112,7 @@ export default async function AiPage() {
             <div
               key={d.day}
               title={`${d.day}: ${usd(d.cost_micros)}, ${plural(d.calls, "call")}`}
-              className="bg-ink min-h-px flex-1 rounded-t-[2px]"
+              className="bg-sumi min-h-px flex-1 rounded-t-[2px]"
               style={{ height: `${(Number(d.cost_micros) / maxDay) * 100}%` }}
             />
           ))}
@@ -124,7 +121,7 @@ export default async function AiPage() {
 
       <section className="flex flex-col gap-2">
         <h2 className="font-semibold">Features</h2>
-        <div className="border-border overflow-x-auto rounded-lg border-[1.5px]">
+        <div className="border-border overflow-x-auto rounded-lg border">
           <table className="w-full text-left text-sm">
             <thead className="bg-background text-muted-foreground text-xs uppercase">
               <tr>

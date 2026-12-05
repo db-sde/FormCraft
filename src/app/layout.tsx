@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import {
-  DM_Sans,
   DM_Serif_Display,
   Inter,
   JetBrains_Mono,
@@ -8,7 +7,7 @@ import {
   Nunito,
   Playfair_Display,
   Poppins,
-  Space_Grotesk,
+  Zen_Kaku_Gothic_New,
 } from "next/font/google";
 import "./globals.css";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -17,14 +16,12 @@ import { headers } from "next/headers";
 import { ThemeProvider } from "@/components/theme-provider";
 
 // Self-hosted at build time by next/font (no request to Google at runtime).
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
+// Haikuform's one typeface: 400 body, 500 labels and nav, 700 titles and
+// buttons (there is no 600 or 800).
+const zenKaku = Zen_Kaku_Gothic_New({
+  variable: "--font-zen-kaku",
   subsets: ["latin"],
-});
-
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
-  subsets: ["latin"],
+  weight: ["400", "500", "700"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -61,7 +58,7 @@ const dmSerif = DM_Serif_Display({
 });
 
 export const metadata: Metadata = {
-  title: { default: "FormCraft", template: "%s · FormCraft" },
+  title: { default: "Haikuform", template: "%s · Haikuform" },
   description: "Build and publish forms, collect responses, and see the results.",
 };
 
@@ -74,7 +71,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${spaceGrotesk.variable} ${dmSans.variable} ${jetbrainsMono.variable} ${inter.variable} ${poppins.variable} ${lora.variable} ${playfair.variable} ${nunito.variable} ${dmSerif.variable} h-full antialiased`}
+      className={`${zenKaku.variable} ${jetbrainsMono.variable} ${inter.variable} ${poppins.variable} ${lora.variable} ${playfair.variable} ${nunito.variable} ${dmSerif.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <ThemeProvider nonce={nonce}>

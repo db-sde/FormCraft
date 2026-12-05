@@ -61,7 +61,7 @@ const KIND_LABEL: Record<string, string> = {
 
 /** Plain text for one notice (the HTML version escapes it). */
 export function noticeText(body: string): string {
-  return `${body}\n\nYou're getting this because you own a FormCraft workspace. It's a service notice about your account, not marketing.`;
+  return `${body}\n\nYou're getting this because you own a Haikuform workspace. It's a service notice about your account, not marketing.`;
 }
 
 export async function sendQueuedNotices(
@@ -82,10 +82,10 @@ export async function sendQueuedNotices(
       text: noticeText(n.body),
       html: renderEmailHtml({
         tag: KIND_LABEL[n.kind] ?? "Notice",
-        tagColor: n.kind === "incident" ? "#b42318" : "#2b2118",
+        tagColor: n.kind === "incident" ? "#b42318" : "#17181c",
         title: n.subject,
         body: n.body,
-        fine: "You're getting this because you own a FormCraft workspace. It's a service notice about your account, not marketing.",
+        fine: "You're getting this because you own a Haikuform workspace. It's a service notice about your account, not marketing.",
       }),
       // One send per recipient row, however many times it's tried.
       idempotencyKey: `notice-${n.id}`,

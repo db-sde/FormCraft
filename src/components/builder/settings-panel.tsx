@@ -1052,7 +1052,7 @@ function ContactInfoSettings({
           Each detail is asked on its own screen, in this order. They&apos;re saved as the
           respondent moves on — you keep the lead even if they don&apos;t finish the form.
         </p>
-        <div className="divide-border border-border bg-card divide-y overflow-hidden rounded-sm border-[1.5px]">
+        <div className="divide-border border-border bg-card divide-y overflow-hidden rounded-sm border">
           {CONTACT_FIELDS.map((field) => {
             const shown = fields.includes(field);
             const isOnlyField = shown && fields.length === 1;

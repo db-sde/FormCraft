@@ -264,7 +264,7 @@ describeLocal("Super Admin Phase 2: reports, operations, alerts", () => {
   it("records restore drills; only owners and admins may", async () => {
     const drill = {
       p_backup_time: new Date().toISOString(),
-      p_restored_to: "Spare project formcraft-restore",
+      p_restored_to: "Spare project haikuform-restore",
       p_checks: "Row counts match; a form opens; a response exports",
       p_evidence_url: "https://example.com/evidence",
       p_succeeded: true,
@@ -282,7 +282,7 @@ describeLocal("Super Admin Phase 2: reports, operations, alerts", () => {
     expect(await call(owner, "admin_record_restore_test", drill)).toEqual({ ok: true });
     const health = await call(owner, "admin_ops_health");
     expect((health.restore_tests as { restored_to: string }[])[0].restored_to).toBe(
-      "Spare project formcraft-restore",
+      "Spare project haikuform-restore",
     );
   });
 

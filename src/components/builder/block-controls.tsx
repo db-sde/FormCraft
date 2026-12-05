@@ -86,7 +86,7 @@ export function BlockNotice({
 
   return (
     <div
-      className="border-ink bg-background flex flex-col gap-2 rounded-sm border-[1.5px] p-3"
+      className="border-ink bg-background flex flex-col gap-2 rounded-sm border p-3"
       data-testid="block-notice"
     >
       <p className="flex items-start gap-2 text-[13px] leading-normal">

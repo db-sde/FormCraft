@@ -105,7 +105,9 @@ test.describe("smoke: every page renders cleanly", () => {
   }) => {
     const icon = await request.get("/favicon.ico");
     expect(icon.status()).toBe(200);
-    expect(icon.headers()["content-type"]).toContain("image/png");
+    expect(icon.headers()["content-type"]).toMatch(
+      /image\/(x-icon|vnd\.microsoft\.icon)/,
+    );
     const blocks = await request.get("/blocks", { maxRedirects: 0 });
     expect(blocks.headers()["location"]).toContain("/login?next=%2Fblocks");
     // The query comes along too (QA FC16-A05).
@@ -272,7 +274,7 @@ test.describe("smoke: every page renders cleanly", () => {
 });
 
 test.describe("font library (pricing doc: every plan)", () => {
-  test("serves library fonts from FormCraft's own domain, and nothing else", async ({
+  test("serves library fonts from Haikuform's own domain, and nothing else", async ({
     request,
   }) => {
     expect((await request.get("/fonts/css?family=Not%20A%20Font")).status()).toBe(404);

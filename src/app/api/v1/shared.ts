@@ -174,7 +174,7 @@ export async function withApiKey(
     }
     return refused;
   }
-  // Suspended by FormCraft (Super Admin): the API is closed to it too.
+  // Suspended by Haikuform (Super Admin): the API is closed to it too.
   const { data: ws } = await admin
     .from("workspaces")
     .select("status")

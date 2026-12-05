@@ -26,7 +26,7 @@ export function CopyLinkField({ slug, className }: { slug: string; className?: s
   return (
     <div
       className={cn(
-        "border-ink bg-field flex h-[42px] w-full items-center overflow-hidden rounded-sm border-[1.5px]",
+        "border-ink bg-field flex h-[42px] w-full items-center overflow-hidden rounded-sm border",
         className,
       )}
     >
@@ -37,7 +37,7 @@ export function CopyLinkField({ slug, className }: { slug: string; className?: s
         type="button"
         onClick={() => void copy()}
         className={cn(
-          "fc-focus border-ink flex h-full shrink-0 items-center gap-1.5 border-l-[1.5px] px-3.5 text-[13px] font-bold",
+          "fc-focus border-ink flex h-full shrink-0 items-center gap-1.5 border-l px-3.5 text-[13px] font-bold",
           copied
             ? "bg-[var(--chip-live-bg)] text-[var(--chip-live-fg)]"
             : "bg-primary text-primary-foreground",

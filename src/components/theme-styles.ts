@@ -39,7 +39,7 @@ export const THEME_BUTTON_RADIUS: Record<ThemeV1["buttonStyle"], string> = {
 
 /**
  * CSS variables that re-point the shared UI primitives (checkboxes,
- * radios, focus rings) at a *form's* theme instead of FormCraft's own
+ * radios, focus rings) at a *form's* theme instead of Haikuform's own
  * brand tokens. Put on the respondent form's root so the creator's
  * colours win everywhere inside it.
  */

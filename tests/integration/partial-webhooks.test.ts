@@ -59,7 +59,7 @@ async function endpoint(config: Json, kind = "n8n") {
     .from("webhook_endpoints")
     .insert({
       form_id: formId,
-      url: "https://n8n.example.com/webhook/formcraft",
+      url: "https://n8n.example.com/webhook/haikuform",
       signing_secret: "whsec_test",
       kind,
       config,

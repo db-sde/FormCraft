@@ -13,7 +13,7 @@ type Client = SupabaseClient<Database>;
  */
 
 export type AvailabilitySettings = {
-  /** The workspace was suspended by FormCraft (Super Admin): its forms
+  /** The workspace was suspended by Haikuform (Super Admin): its forms
    * take no responses. The database refuses them too. */
   workspaceSuspended?: boolean;
   /** Archived by its workspace: closed until it's restored. */

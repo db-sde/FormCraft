@@ -2,12 +2,12 @@ import type { AddressField } from "@/domains/forms/schema/question-types";
 
 /**
  * Address autocomplete (F-65) with Google Places (New), called from
- * FormCraft's server so the API key never reaches a browser. Off until
+ * Haikuform's server so the API key never reaches a browser. Off until
  * GOOGLE_PLACES_API_KEY is set; respondents can always type the address
  * themselves. One session token per address search groups the
  * suggestions and the final details into one billable session (Google's
  * rule), and only the address parts are asked for (the cheapest field
- * mask). Nothing a respondent types is stored by FormCraft until they
+ * mask). Nothing a respondent types is stored by Haikuform until they
  * submit it as their answer.
  */
 

@@ -184,7 +184,7 @@ export function WebhooksPanel({
       <div
         role="radiogroup"
         aria-label="Send to"
-        className="border-input bg-background flex gap-0.5 self-start rounded-[7px] border-[1.5px] p-[2px]"
+        className="border-input bg-background flex gap-0.5 self-start rounded-[7px] border p-[2px]"
       >
         {(
           [
@@ -213,7 +213,7 @@ export function WebhooksPanel({
           In n8n, add a <b>Webhook</b> trigger (POST), copy its <b>Production URL</b> and
           paste it below. Then check each request&apos;s signature with the secret we show
           you. Our{" "}
-          <a href="/n8n/formcraft-sample-workflow.json" download className="underline">
+          <a href="/n8n/haikuform-sample-workflow.json" download className="underline">
             sample workflow
           </a>{" "}
           does it for you: import it, paste the secret into its second step, and switch
@@ -221,7 +221,7 @@ export function WebhooksPanel({
         </p>
       )}
       <form
-        className="border-ink bg-card flex gap-2.5 rounded-lg border-[1.5px] p-3.5"
+        className="border-ink bg-card flex gap-2.5 rounded-lg border p-3.5"
         onSubmit={(e) => {
           e.preventDefault();
           if (url.trim()) handleAdd();
@@ -255,16 +255,16 @@ export function WebhooksPanel({
       </form>
 
       {revealedSecret && (
-        <div className="flex flex-col gap-2.5 rounded-lg border-[1.5px] border-[#2b2118] bg-[#2b2118] px-4 py-3.5 text-[#fffaf1] shadow-[3px_3px_0_#f2b233]">
+        <div className="shadow-card flex flex-col gap-2.5 rounded-lg border border-[#17181c] bg-[#17181c] px-4 py-3.5 text-[#ffffff]">
           <div className="flex items-center gap-2.5">
-            <KeyRound className="size-[18px] shrink-0 text-[#f2b233]" />
+            <KeyRound className="size-[18px] shrink-0 text-[#c93a23]" />
             <b className="text-[15px]">
               Signing secret. Save it now; you can reveal it again on the webhook&apos;s
               page.
             </b>
           </div>
-          <div className="flex h-[42px] items-center overflow-hidden rounded-sm border-[1.5px] border-[#6f6254]">
-            <code className="min-w-0 flex-1 truncate px-3 font-mono text-[13.5px] text-[#f2b233]">
+          <div className="flex h-[42px] items-center overflow-hidden rounded-sm border border-[#5e626b]">
+            <code className="min-w-0 flex-1 truncate px-3 font-mono text-[13.5px] text-[#c93a23]">
               {revealedSecret.secret}
             </code>
             <button
@@ -273,7 +273,7 @@ export function WebhooksPanel({
               className={
                 secretCopied
                   ? "flex h-full items-center gap-1.5 bg-[#dcf1e3] px-3.5 text-[13px] font-bold text-[#1f6b42]"
-                  : "flex h-full items-center gap-1.5 bg-[#f2b233] px-3.5 text-[13px] font-bold text-[#2b2118]"
+                  : "flex h-full items-center gap-1.5 bg-[#c93a23] px-3.5 text-[13px] font-bold text-white"
               }
             >
               {secretCopied ? (
@@ -284,8 +284,8 @@ export function WebhooksPanel({
               {secretCopied ? "Copied" : "Copy"}
             </button>
           </div>
-          <span className="text-[12.5px] text-[#cdbda4]">
-            Use it to check the <span className="font-mono">X-FormCraft-Signature</span>{" "}
+          <span className="text-[12.5px] text-[#c9c6bf]">
+            Use it to check the <span className="font-mono">X-Haikuform-Signature</span>{" "}
             header on each request: an HMAC-SHA256 of the timestamp, a dot and the body.
             Reject requests more than five minutes old.
           </span>
@@ -293,7 +293,7 @@ export function WebhooksPanel({
       )}
 
       {endpoints.length === 0 ? (
-        <div className="border-ink bg-card flex flex-col items-start gap-1 rounded-lg border-[1.5px] border-dashed p-[18px]">
+        <div className="border-ink bg-card flex flex-col items-start gap-1 rounded-lg border border-dashed p-[18px]">
           <b className="font-heading text-base">No webhooks configured</b>
           <span className="text-muted-foreground text-sm">
             Add an HTTPS endpoint above. We&apos;ll sign each request so you know it came
@@ -306,9 +306,9 @@ export function WebhooksPanel({
           return (
             <div
               key={endpoint.id}
-              className="border-ink bg-card shadow-card rounded-lg border-[1.5px]"
+              className="border-ink bg-card shadow-card rounded-lg border"
             >
-              <div className="border-border flex flex-wrap items-center gap-3 border-b-[1.5px] px-3.5 py-3">
+              <div className="border-border flex flex-wrap items-center gap-3 border-b px-3.5 py-3">
                 {endpoint.kind === "n8n" && (
                   <span className="rounded-full bg-[#ffe9e3] px-2 py-0.5 text-[11.5px] font-bold text-[#a2361b]">
                     n8n

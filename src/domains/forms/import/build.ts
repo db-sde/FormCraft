@@ -1,4 +1,4 @@
-import { FORMCRAFT_CLASSIC } from "@/domains/themes/presets";
+import { HAIKUFORM_DEFAULT } from "@/domains/themes/presets";
 import { nanoid } from "nanoid";
 import { QuestionV1, type EndingV1, type FormSchemaV1 } from "@/domains/forms/schema/v1";
 import type { QuestionType } from "@/domains/forms/schema/question-types";
@@ -10,7 +10,7 @@ import type { FieldStatus, ImportReport, ImportSource } from "./report";
 /**
  * Public-link form import (master spec F-05) — the part shared by every
  * source. A source parser turns a public form into `ImportedForm`: a
- * list of questions in FormCraft's own types, each marked imported,
+ * list of questions in Haikuform's own types, each marked imported,
  * converted (brought over in a nearby shape, with a note) or unknown
  * (left out), plus the jumps it could read. `buildImportedSchema` makes
  * that a valid draft and the report the builder shows.
@@ -59,7 +59,7 @@ export type ImportedForm = {
 export const MAX_IMPORTED_QUESTIONS = 200;
 
 /** A blank form's look; the source's styling isn't copied (see report). */
-const starterTheme = { ...FORMCRAFT_CLASSIC, preset: "formcraft" };
+const starterTheme = { ...HAIKUFORM_DEFAULT, preset: "haikuform" };
 
 export const clip = (text: unknown, max: number): string =>
   typeof text === "string"
@@ -224,7 +224,7 @@ export function buildImportedSchema(
       }
       if (numberOf(target) <= numberOf(from)) {
         report.logic.notes.push(
-          `A jump from “${labelOf(jump.fromSourceId)}” goes back to an earlier question. FormCraft only jumps forward, so it was left out.`,
+          `A jump from “${labelOf(jump.fromSourceId)}” goes back to an earlier question. Haikuform only jumps forward, so it was left out.`,
         );
         continue;
       }

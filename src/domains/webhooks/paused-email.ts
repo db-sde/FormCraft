@@ -40,13 +40,13 @@ export async function sendWebhookPausedEmail(
       : hostOfUrl(endpoint.url);
   const link = `${process.env.NEXT_PUBLIC_APP_URL ?? ""}/forms/${endpoint.form_id}/integrations?section=webhooks&webhook=${endpointId}`;
   const subject = `Webhook paused: ${name} on ${form.title}`;
-  const body = `The webhook ${name} on ${form.title} failed 20 times in a row, so FormCraft paused it. Responses are still saved. Check the delivery log for what your endpoint answered, fix it, then turn the webhook back on.`;
+  const body = `The webhook ${name} on ${form.title} failed 20 times in a row, so Haikuform paused it. Responses are still saved. Check the delivery log for what your endpoint answered, fix it, then turn the webhook back on.`;
   const result = await send({
     to: [owner.email],
     subject,
     html: renderEmailHtml({
       tag: "Webhook paused",
-      tagColor: "#f08a6c",
+      tagColor: "#fdecea",
       title: `${name} is paused`,
       body,
       button: { label: "Open the delivery log", href: link },

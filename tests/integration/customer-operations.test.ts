@@ -336,7 +336,7 @@ describeLocal("Super Admin Phase 1: customers, status, plans", () => {
     expect(told).toEqual([
       {
         action: "support.status_changed",
-        metadata: { by: "FormCraft support", from: "active", to: "suspended" },
+        metadata: { by: "Haikuform support", from: "active", to: "suspended" },
       },
     ]);
   });

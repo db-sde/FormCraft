@@ -35,8 +35,8 @@ export function PageHeader({
           className={cn(
             "font-heading font-bold",
             size === "sm"
-              ? "text-[30px] leading-[1.05] tracking-[-0.03em]"
-              : "text-[38px] leading-none tracking-[-0.03em] sm:text-[56px] sm:tracking-[-0.035em]",
+              ? "text-[30px] leading-[1.05] tracking-[-0.015em]"
+              : "text-[38px] leading-none tracking-[-0.015em] sm:text-[56px] sm:tracking-[-0.015em]",
           )}
         >
           {title}

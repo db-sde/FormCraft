@@ -124,8 +124,7 @@ function GroupEditor({
     <div
       className={cn(
         "flex flex-col gap-2",
-        depth > 0 &&
-          "border-input bg-background rounded-sm border-[1.5px] border-dashed p-2.5",
+        depth > 0 && "border-input bg-background rounded-sm border border-dashed p-2.5",
       )}
     >
       {(group.conditions.length > 1 || depth > 0) && (
@@ -133,7 +132,7 @@ function GroupEditor({
           <div
             role="radiogroup"
             aria-label={`${label}: match`}
-            className="border-input bg-card flex gap-0.5 rounded-[7px] border-[1.5px] p-[2px]"
+            className="border-input bg-card flex gap-0.5 rounded-[7px] border p-[2px]"
           >
             {(["all", "any"] as const).map((mode) => (
               <button

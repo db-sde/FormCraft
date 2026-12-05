@@ -36,6 +36,9 @@ function appSecret(value = process.env.APP_SECRET): string {
  * (tests). */
 export function signingKey(purpose: SigningPurpose, secret?: string): Buffer {
   return Buffer.from(
+    // "formcraft-…" labels predate the Haikuform rename and stay: they
+    // feed key derivation, so changing them would orphan every signed
+    // token and stored secret.
     hkdfSync("sha256", appSecret(secret), "formcraft-signing", purpose, 32),
   );
 }

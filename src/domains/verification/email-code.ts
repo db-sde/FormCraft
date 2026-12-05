@@ -165,7 +165,7 @@ export async function sendEmailCode(
     text: `Your code is ${code}. Enter it on the form to confirm this email address. It expires in 10 minutes.\n\nIf you didn't ask for it, ignore this email.`,
     html: renderEmailHtml({
       tag: "Your code",
-      tagColor: "#2b2118",
+      tagColor: "#17181c",
       title: code,
       body: `Enter this code on “${title}” to confirm this email address. It expires in 10 minutes.`,
       fine: "If you didn't ask for it, ignore this email: nothing happens without the code.",

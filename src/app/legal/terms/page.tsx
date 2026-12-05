@@ -6,7 +6,7 @@ import { LEGAL } from "@/domains/marketing/legal";
 export const metadata: Metadata = {
   title: "Terms of service",
   description:
-    "The terms for using FormCraft: accounts, plans, acceptable use and liability.",
+    "The terms for using Haikuform: accounts, plans, acceptable use and liability.",
 };
 
 const mail = (
@@ -22,8 +22,8 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         These terms are an agreement between you and {LEGAL.operator} for the use of
-        FormCraft at {LEGAL.site}. By creating an account or using the service you accept
-        them. If you use FormCraft for an organisation, you confirm you may accept them on
+        Haikuform at {LEGAL.site}. By creating an account or using the service you accept
+        them. If you use Haikuform for an organisation, you confirm you may accept them on
         its behalf, and &quot;you&quot; includes it. Our{" "}
         <Link className="underline" href="/legal/privacy">
           privacy policy
@@ -127,7 +127,7 @@ const SECTIONS: LegalSection[] = [
     title: "Acceptable use",
     body: (
       <>
-        <p>Don&apos;t use FormCraft to:</p>
+        <p>Don&apos;t use Haikuform to:</p>
         <ul>
           <li>
             Impersonate a person, company or service, or collect passwords or payment
@@ -170,7 +170,7 @@ const SECTIONS: LegalSection[] = [
     title: "The service",
     body: (
       <p>
-        We work to keep FormCraft available and your data safe, but the service is
+        We work to keep Haikuform available and your data safe, but the service is
         provided &quot;as is&quot; and &quot;as available&quot;. We may improve, change or
         retire features, and we&apos;ll give reasonable notice before removing anything
         significant from a paid plan. Beta and AI features may make mistakes; check their
@@ -202,9 +202,9 @@ const SECTIONS: LegalSection[] = [
     title: "Our intellectual property",
     body: (
       <p>
-        FormCraft&apos;s software, design and brand belong to {LEGAL.operator}. You may
+        Haikuform&apos;s software, design and brand belong to {LEGAL.operator}. You may
         use them only to use the service. Feedback you give us may be used to improve
-        FormCraft, without any obligation to you.
+        Haikuform, without any obligation to you.
       </p>
     ),
   },
@@ -245,7 +245,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         We&apos;ll post changes here with a new date and tell account owners at least 30
-        days before a significant change takes effect. Using FormCraft after that means
+        days before a significant change takes effect. Using Haikuform after that means
         you accept the new terms; if you don&apos;t, you can cancel and delete your
         account.
       </p>
@@ -269,7 +269,7 @@ export default function TermsPage() {
       title="Terms of service"
       intro={
         <p>
-          The rules for using FormCraft: your account, paying for a plan, what you may and
+          The rules for using Haikuform: your account, paying for a plan, what you may and
           may not do, and what each of us is responsible for.
         </p>
       }
