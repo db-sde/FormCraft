@@ -2,7 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { showsMadeWith } from "@/domains/forms/branding";
-import { Flag, Palette } from "lucide-react";
+import { AlertTriangle, Eye, Flag, Palette } from "lucide-react";
+import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
+import { unsetJumps, optionLabel } from "@/domains/forms/answer-jumps";
+import { CanvasOptions, editsOptionsOnCanvas } from "./canvas-options";
+import { describeCondition } from "./logic/logic-ui";
+import { ShowConditionDialog } from "./logic/question-logic-panel";
 import { CONTACT_FIELD_LABELS } from "@/domains/forms/schema/question-types";
 import type { EndingV1, QuestionV1, ThemeV1 } from "@/domains/forms/schema/v1";
 import { RuntimeQuestionInput } from "@/components/runtime/runtime-question-input";
@@ -65,7 +70,15 @@ export function BuilderCanvas({
   onLabelFocused,
   recall = [],
   recallWarning = null,
+  schema,
+  onCommit,
+  onOpenLogic,
 }: {
+  /** The whole form, for answer jumps and show conditions on the canvas
+   * (builder fixes §1–3, §8). Without it the answers are a preview. */
+  schema?: FormSchemaV1;
+  onCommit?: (next: FormSchemaV1, undoMessage?: string) => void;
+  onOpenLogic?: () => void;
   /** What "@" offers in the question's text (QA FC15-41). */
   recall?: RecallChoice[];
   /** Placeholders in the question's text that show as blank. */
@@ -87,13 +100,25 @@ export function BuilderCanvas({
   let hint: string;
   let required: string | null = null;
   let foot: string;
+  const [editingCondition, setEditingCondition] = useState(false);
+  const [fixRule, setFixRule] = useState<{ optionId: string; n: number } | null>(null);
+  const onCanvas =
+    item.kind === "question" &&
+    !!schema &&
+    !!onCommit &&
+    editsOptionsOnCanvas(item.question);
+  const broken =
+    item.kind === "question" && schema
+      ? unsetJumps(schema).filter((u) => u.questionId === item.question.id)
+      : [];
 
   if (item.kind === "question") {
     const q = item.question;
     chip = <TypeTile type={q.type} size={20} bordered={false} />;
     typeLabel = questionTypeLabel(q);
-    hint =
-      "Click the text to edit it. Enter ↵ moves on. Type @ to show an earlier answer.";
+    hint = onCanvas
+      ? "Click any text to edit it. Enter ↵ adds the next option. Type @ to show an earlier answer."
+      : "Click the text to edit it. Enter ↵ moves on. Type @ to show an earlier answer.";
     if (
       q.type !== "welcome_screen" &&
       q.type !== "statement" &&
@@ -106,8 +131,8 @@ export function BuilderCanvas({
     foot =
       q.type === "page_break"
         ? "Starts a new page in the classic layout. Use Preview to see the pages."
-        : q.type === "welcome_screen" || q.type === "statement"
-          ? "Use Preview to try the real form."
+        : q.type === "welcome_screen" || q.type === "statement" || onCanvas
+          ? "Changes save as you type. Use Preview to try the real form."
           : "This is a preview of the answer control and can’t be clicked. Use Preview to try the real form.";
   } else if (item.kind === "ending") {
     chip = (
@@ -147,6 +172,67 @@ export function BuilderCanvas({
         )}
       </div>
 
+      {item.kind === "question" && schema && item.question.visibleIf && (
+        <div className="bg-card border-ink flex w-full max-w-[860px] items-center gap-2.5 rounded-md border px-3.5 py-2.5 text-[13.5px]">
+          <Eye className="text-muted-foreground size-4 shrink-0" />
+          <span className="min-w-0 flex-1">
+            <b>Shown only when</b> {describeCondition(item.question.visibleIf, schema)}
+          </span>
+          <button
+            type="button"
+            onClick={() => setEditingCondition(true)}
+            className="fc-focus text-primary shrink-0 rounded-xs font-semibold hover:underline"
+          >
+            Edit condition
+          </button>
+        </div>
+      )}
+      {item.kind === "question" && schema && broken.length > 0 && (
+        <div
+          role="status"
+          className="flex w-full max-w-[860px] items-center gap-2.5 rounded-md border border-[#B42318] bg-[#FDECEA] px-3.5 py-2.5 text-[13.5px] text-[#B42318]"
+        >
+          <AlertTriangle className="size-4 shrink-0" />
+          <span className="min-w-0 flex-1">
+            <b>
+              {broken.length === 1
+                ? "A jump has nowhere to go."
+                : `${broken.length} jumps have nowhere to go.`}
+            </b>{" "}
+            {(() => {
+              const first = broken[0]!;
+              const answer = first.optionId
+                ? `“${optionLabel(schema, item.question.id, first.optionId)}”`
+                : null;
+              const went = first.was
+                ? `${answer ?? "It"} went to “${first.was}”, which was deleted. `
+                : "";
+              return `${went}Until you fix it, people ${answer ? `who pick ${answer} ` : ""}go to the next question.`;
+            })()}
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              const optionId = broken[0]!.optionId;
+              if (onCanvas && optionId)
+                setFixRule((f) => ({ optionId, n: (f?.n ?? 0) + 1 }));
+              else onOpenLogic?.();
+            }}
+            className="fc-focus shrink-0 rounded-xs font-semibold underline underline-offset-2"
+          >
+            Fix the jump
+          </button>
+        </div>
+      )}
+      {editingCondition && item.kind === "question" && schema && (
+        <ShowConditionDialog
+          schema={schema}
+          question={item.question}
+          onChange={onChangeQuestion}
+          onClose={() => setEditingCondition(false)}
+        />
+      )}
+
       <div className="border-ink shadow-lift aspect-[4/3] max-h-[calc(100dvh-190px)] min-h-[460px] w-full max-w-[860px] overflow-hidden rounded-lg border bg-white">
         {item.kind === "question" && (
           <QuestionStage
@@ -160,6 +246,21 @@ export function BuilderCanvas({
             onLabelFocused={onLabelFocused}
             recall={recall}
             recallWarning={recallWarning}
+            answers={
+              onCanvas &&
+              schema &&
+              onCommit !== undefined &&
+              editsOptionsOnCanvas(item.question) ? (
+                <CanvasOptions
+                  schema={schema}
+                  question={item.question}
+                  onChange={onChangeQuestion}
+                  onCommit={onCommit}
+                  onOpenLogic={() => onOpenLogic?.()}
+                  openRuleFor={fixRule}
+                />
+              ) : null
+            }
           />
         )}
         {item.kind === "ending" && (
@@ -223,7 +324,10 @@ function QuestionStage({
   onLabelFocused,
   recall,
   recallWarning,
+  answers,
 }: {
+  /** The answers edited in place, instead of the inert preview. */
+  answers?: React.ReactNode;
   recall: RecallChoice[];
   recallWarning: string | null;
   theme: ThemeV1;
@@ -301,6 +405,7 @@ function QuestionStage({
           if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
           e.preventDefault();
           const next =
+            document.querySelector<HTMLElement>("[data-canvas-option]") ??
             document.querySelector<HTMLElement>("[data-option-input]") ??
             document.querySelector<HTMLElement>("[data-add-question]");
           if (!next) return;
@@ -463,14 +568,16 @@ function QuestionStage({
           <span className="text-(--st-muted)">each is its own screen</span>
         </div>
       )}
-      <RuntimeQuestionInput
-        key={`${question.id}:${contactFields ? contactFields[screen] : ""}`}
-        question={question}
-        contactField={contactFields ? contactFields[screen] : undefined}
-        value={undefined}
-        onChange={() => undefined}
-        preview
-      />
+      {answers ?? (
+        <RuntimeQuestionInput
+          key={`${question.id}:${contactFields ? contactFields[screen] : ""}`}
+          question={question}
+          contactField={contactFields ? contactFields[screen] : undefined}
+          value={undefined}
+          onChange={() => undefined}
+          preview
+        />
+      )}
       <StageActions
         showBack={false}
         label={isLast ? "Submit" : "OK"}

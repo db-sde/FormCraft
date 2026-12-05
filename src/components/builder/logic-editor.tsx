@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   Braces,
@@ -113,6 +113,43 @@ export function LogicEditor({
   // Editing writes every rule into `rules` (legacy ones keep their ids
   // and order), so there's one list from then on.
   const commit = (next: RuleV1[]) => onChange({ logic: [], rules: next });
+
+  // A rule picked on the Map (builder fixes §4): shown in the list,
+  // scrolled to and outlined for a moment.
+  const [focusRule, setFocusRule] = useState<string | null>(null);
+  useEffect(() => {
+    if (!focusRule || view !== "rules") return;
+    const el = document.getElementById(`rule-${focusRule}`);
+    el?.scrollIntoView({ block: "center", behavior: "smooth" });
+    el?.focus({ preventScroll: true });
+    const t = setTimeout(() => setFocusRule(null), 2400);
+    return () => clearTimeout(t);
+  }, [focusRule, view]);
+
+  function editRule(id: string) {
+    setView("rules");
+    setFocusRule(id);
+  }
+
+  /** "+" on a Map question: a new rule after it, opened in the list. */
+  function addRuleAfter(questionId: string) {
+    const ordered = numberedQuestions(schema).map(({ question }) => question);
+    const later = ordered
+      .slice(ordered.findIndex((q) => q.id === questionId) + 1)
+      .filter((q) => q.type !== "page_break");
+    const rule: RuleV1 = {
+      id: `rule_${nanoid(8)}`,
+      on: { event: "question_answered", questionId },
+      when: freshCompare(questionId),
+      then: [
+        later[0]
+          ? { type: "jump_to_question", questionId: later[0].id }
+          : { type: "jump_to_ending", endingId: schema.endings[0].id },
+      ],
+    };
+    commit([...rules, rule]);
+    editRule(rule.id);
+  }
 
   const answerable = numberedQuestions(schema).filter(
     ({ question: q }) => !NON_ANSWERABLE_TYPES.has(q.type),
@@ -444,14 +481,25 @@ export function LogicEditor({
             )}
           </section>
           {rules.map((rule, index) => (
-            <RuleCard
+            <div
               key={rule.id}
-              schema={schema}
-              rule={rule}
-              index={index}
-              onChange={(next) => commit(rules.map((r) => (r.id === rule.id ? next : r)))}
-              onDelete={() => commit(rules.filter((r) => r.id !== rule.id))}
-            />
+              id={`rule-${rule.id}`}
+              tabIndex={-1}
+              className={cn(
+                "rounded-lg outline-none",
+                focusRule === rule.id && "ring-primary ring-2 ring-offset-2",
+              )}
+            >
+              <RuleCard
+                schema={schema}
+                rule={rule}
+                index={index}
+                onChange={(next) =>
+                  commit(rules.map((r) => (r.id === rule.id ? next : r)))
+                }
+                onDelete={() => commit(rules.filter((r) => r.id !== rule.id))}
+              />
+            </div>
           ))}
           <Button
             variant="outline"
@@ -467,7 +515,15 @@ export function LogicEditor({
 
       {view === "pools" && <PoolsPanel schema={schema} onChange={onChange} />}
 
-      {view === "map" && <LogicMap schema={schema} rules={rules} />}
+      {view === "map" && (
+        <LogicMap
+          schema={schema}
+          rules={rules}
+          onEditRule={editRule}
+          onSelectQuestion={onSelectQuestion}
+          onAddRule={addRuleAfter}
+        />
+      )}
 
       {view === "check" && (
         <div className="flex flex-col gap-2">
@@ -696,9 +752,23 @@ function firstOperand(schema: FormSchemaV1) {
   return v ? { type: "variable" as const, variableId: v.id } : null;
 }
 
-/** Read-only flow generated from the canonical rules — never a second
- * representation that could drift. */
-function LogicMap({ schema, rules }: { schema: FormSchemaV1; rules: RuleV1[] }) {
+/** The flow generated from the canonical rules — never a second
+ * representation that could drift. Click a question to open it, a rule
+ * to edit it, or + on a question to add a rule after it (builder fixes
+ * §4). */
+function LogicMap({
+  schema,
+  rules,
+  onEditRule,
+  onSelectQuestion,
+  onAddRule,
+}: {
+  schema: FormSchemaV1;
+  rules: RuleV1[];
+  onEditRule: (ruleId: string) => void;
+  onSelectQuestion?: (questionId: string) => void;
+  onAddRule: (questionId: string) => void;
+}) {
   const steps = numberedQuestions(schema).filter(
     ({ question: q }) => q.type !== "welcome_screen",
   );
@@ -729,18 +799,52 @@ function LogicMap({ schema, rules }: { schema: FormSchemaV1; rules: RuleV1[] }) 
   const completion = active.filter((r) => r.on.event === "form_completed");
   const start = active.filter((r) => r.on.event === "form_started");
 
-  const branch = (rule: RuleV1) => (
-    <div key={rule.id} className="flex min-w-0 items-center gap-2 text-[13px]">
-      <span className="border-warning w-7 shrink-0 border-t border-dashed" />
-      <span className="border-warning bg-accent min-w-0 truncate rounded-full border px-[9px] py-[3px] font-semibold">
-        {rule.when ? describeCondition(rule.when, schema) : "always"}
-      </span>
-      <ArrowRight className="size-3 shrink-0 text-[#9a6a0c]" />
-      <span className="min-w-0 truncate font-semibold">
-        {rule.then.map((a) => describeAction(a, schema)).join(", ")}
-      </span>
-    </div>
-  );
+  const branch = (rule: RuleV1) => {
+    const broken = rule.then.some((a) => a.type === "jump_unset");
+    const text = `${rule.when ? describeCondition(rule.when, schema) : "always"}, ${rule.then
+      .map((a) => describeAction(a, schema))
+      .join(", ")}`;
+    return (
+      <button
+        key={rule.id}
+        type="button"
+        onClick={() => onEditRule(rule.id)}
+        aria-label={`Edit rule: ${text}`}
+        className="fc-focus group/branch flex min-w-0 items-center gap-2 rounded-full text-left text-[13px]"
+      >
+        <span
+          className={cn(
+            "w-7 shrink-0 border-t border-dashed",
+            broken ? "border-destructive" : "border-warning",
+          )}
+        />
+        <span
+          className={cn(
+            "group-hover/branch:shadow-raised min-w-0 truncate rounded-full border px-[9px] py-[3px] font-semibold",
+            broken
+              ? "border-destructive bg-destructive/8 text-destructive"
+              : "border-warning bg-accent",
+          )}
+        >
+          {rule.when ? describeCondition(rule.when, schema) : "always"}
+        </span>
+        <ArrowRight
+          className={cn(
+            "size-3 shrink-0",
+            broken ? "text-destructive" : "text-[#9a6a0c]",
+          )}
+        />
+        <span
+          className={cn(
+            "min-w-0 truncate font-semibold group-hover/branch:underline",
+            broken && "text-destructive",
+          )}
+        >
+          {rule.then.map((a) => describeAction(a, schema)).join(", ")}
+        </span>
+      </button>
+    );
+  };
 
   return (
     <>
@@ -758,10 +862,13 @@ function LogicMap({ schema, rules }: { schema: FormSchemaV1; rules: RuleV1[] }) 
               key={q.id}
               className="grid grid-cols-[minmax(0,340px)_minmax(0,1fr)] items-start gap-4"
             >
-              <div className="flex flex-col items-start">
-                <div
+              <div className="group/q relative flex flex-col items-start">
+                <button
+                  type="button"
+                  onClick={() => onSelectQuestion?.(q.id)}
+                  aria-label={`Open question ${number}: ${q.label || "Untitled question"}`}
                   className={cn(
-                    "border-ink flex w-full items-center gap-2 rounded-[8px] border px-2.5 py-2",
+                    "fc-focus border-ink hover:shadow-raised flex w-full items-center gap-2 rounded-[8px] border px-2.5 py-2 pr-10 text-left",
                     branches.length ? "bg-accent shadow-raised" : "bg-card",
                     q.visibleIf && "border-dashed",
                   )}
@@ -776,7 +883,18 @@ function LogicMap({ schema, rules }: { schema: FormSchemaV1; rules: RuleV1[] }) 
                       {into}
                     </span>
                   )}
-                </div>
+                </button>
+                {!NON_ANSWERABLE_TYPES.has(q.type) && (
+                  <button
+                    type="button"
+                    onClick={() => onAddRule(q.id)}
+                    aria-label={`Add a rule after question ${number}`}
+                    title="Add a rule after this question"
+                    className="fc-focus border-ink bg-card hover:bg-accent absolute top-[7px] right-2 grid size-6 place-items-center rounded-full border opacity-0 group-focus-within/q:opacity-100 group-hover/q:opacity-100 [@media(hover:none)]:opacity-100"
+                  >
+                    <Plus className="size-3.5" />
+                  </button>
+                )}
                 {q.visibleIf && (
                   <span className="text-muted-foreground mt-1 ml-7 text-[12px]">
                     shown if {describeCondition(q.visibleIf, schema)}
@@ -821,7 +939,8 @@ function LogicMap({ schema, rules }: { schema: FormSchemaV1; rules: RuleV1[] }) 
       </div>
       <span className="text-muted-foreground text-[12.5px]">
         Generated from your rules. Solid lines are the default order, dashed lines are
-        rules, and a dashed box is a question that&apos;s only shown sometimes.
+        rules, and a dashed box is a question that&apos;s only shown sometimes. Click a
+        question to open it or a rule to edit it; + adds a rule after a question.
       </span>
     </>
   );

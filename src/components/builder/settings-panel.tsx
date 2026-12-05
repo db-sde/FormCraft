@@ -1,5 +1,6 @@
 "use client";
 
+import { editsOptionsOnCanvas } from "./canvas-options";
 import { useState } from "react";
 import { useBuilderCapabilities } from "./builder-capabilities";
 import { AUTO_ADVANCE_TYPES } from "@/domains/forms/auto-advance";
@@ -644,6 +645,11 @@ export function SettingsPanel({
                   } as QuestionV1)
                 }
               />
+              {editsOptionsOnCanvas(question) && (
+                <p className="text-muted-foreground text-[12px]">
+                  Also editable right on the question. Both places stay in sync.
+                </p>
+              )}
             </PanelField>
           )}
           <SwitchRow

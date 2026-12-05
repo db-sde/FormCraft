@@ -4,6 +4,17 @@ Last updated: 2026-12-05
 
 ## Current milestone
 
+**Haikuform, step 2 of 3** (2026-12-05, no migration): builder fixes.
+Answer options edited on the question, jumps added from an answer (read
+back as a sentence, forward only), logic marks in the question list, a
+clickable Map, "Start a new form", a blank-form start with a checklist,
+a "Recently used" picker, and jumps to a deleted question kept as logic
+issues to fix. Also fixes the default font (Zen Kaku Gothic New) not
+loading on forms. See DECISIONS.md (2026-12-05, step 2).
+
+- **To deploy:** deploy. Nothing else.
+- **Next:** step 3, admin redesign (8 screens).
+
 **Haikuform, step 1 of 3** (2026-12-05, migration 100): FormCraft is
 now Haikuform. New font, colours, logo, favicon, pill headers, landing
 page, default form theme, and the rename (old technical names still
@@ -13,8 +24,7 @@ accepted). See DECISIONS.md (2026-12-05).
   `EMAIL_FROM` to say Haikuform in Vercel, and paste the rebuilt
   `supabase/templates/*.html` into the hosted project's auth email
   templates.
-- **Next:** step 2, builder fixes (9 screens); step 3, admin redesign
-  (8 screens).
+- **Next:** step 2 (done above); step 3, admin redesign (8 screens).
 
 ## Previous milestone
 

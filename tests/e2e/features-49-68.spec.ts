@@ -744,6 +744,10 @@ test.describe("F-52 / F-56 / F-60 on a phone, continued", () => {
     // On a phone, New form is in the menu.
     await page.getByRole("button", { name: "Open menu" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "New form" }).click();
+    await page
+      .getByRole("dialog", { name: "Start a new form" })
+      .getByRole("button", { name: /Create blank form/ })
+      .click();
     await page.waitForURL(/\/forms\/[0-9a-f-]{36}$/);
     const formId = page.url().split("/").pop()!;
     const tabs = page.getByRole("navigation", { name: "Builder" });

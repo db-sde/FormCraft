@@ -335,6 +335,10 @@ export function describeAction(action: ActionV1, schema: FormSchemaV1): string {
       return `go to ${questionName(schema, action.questionId)}`;
     case "jump_to_ending":
       return `end with “${endingName(schema, action.endingId)}”`;
+    case "jump_unset":
+      return action.was
+        ? `go to “${action.was}” (deleted: pick a new place)`
+        : "go to… (pick a place)";
     case "go_to_highest":
       return "end with the highest-scoring outcome";
     case "set_variable": {

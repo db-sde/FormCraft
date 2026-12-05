@@ -372,6 +372,22 @@ function checkAction(ctx: Ctx, rule: RuleV1, action: ActionV1, label: string) {
       }
       break;
     }
+    case "jump_unset":
+      // Saves and publishes (the builder asks first): it does nothing,
+      // so people carry on to the next question until it's fixed.
+      ctx.issues.push({
+        severity: "warning",
+        code: "jump_unset",
+        message: `${label}: ${
+          action.was
+            ? `it went to “${action.was}”, which was deleted. Pick a new place.`
+            : "it has no place to go yet. Pick one."
+        }`,
+        ruleId: rule.id,
+        questionId:
+          rule.on.event === "question_answered" ? rule.on.questionId : undefined,
+      });
+      break;
     case "jump_to_ending":
       if (!ctx.endings.has(action.endingId)) {
         error("missing_target", "the ending it goes to was deleted. Pick another.");

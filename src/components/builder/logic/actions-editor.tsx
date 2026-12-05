@@ -96,6 +96,8 @@ type ActionKind = ActionV1["type"];
 const KIND_LABEL: Record<ActionKind, string> = {
   jump_to_question: "Go to question",
   jump_to_ending: "End with",
+  // Not offered as a choice: shown for a jump whose question was deleted.
+  jump_unset: "Go to question",
   set_variable: "Set variable",
   go_to_highest: "Show top outcome",
 };
@@ -124,6 +126,8 @@ function newAction(
     }
     case "jump_to_ending":
       return { type: "jump_to_ending", endingId: schema.endings[0].id };
+    case "jump_unset":
+      return null;
     case "set_variable": {
       const v = (schema.variables ?? [])[0];
       return v
@@ -175,7 +179,7 @@ export function ActionsEditor({
       {actions.map((action, i) => (
         <div key={i} className="flex flex-wrap items-start gap-1.5">
           <Select
-            value={action.type}
+            value={action.type === "jump_unset" ? "jump_to_question" : action.type}
             onValueChange={(k) => {
               const next = newAction(k as ActionKind, schema, rule);
               if (next) update(i, next);
@@ -236,7 +240,7 @@ function ActionFields({
   index: number;
 }) {
   const label = `Action ${index + 1}`;
-  if (action.type === "jump_to_question") {
+  if (action.type === "jump_to_question" || action.type === "jump_unset") {
     const targets =
       rule.on.event === "question_answered"
         ? jumpTargets(schema, rule.on.questionId)
@@ -247,11 +251,20 @@ function ActionFields({
     return (
       <span className="flex flex-col gap-1">
         <Select
-          value={action.questionId}
-          onValueChange={(questionId) => onChange({ ...action, questionId })}
+          value={action.type === "jump_to_question" ? action.questionId : ""}
+          onValueChange={(questionId) =>
+            onChange({ type: "jump_to_question", questionId })
+          }
         >
-          <SelectTrigger size="sm" className={TRIGGER} aria-label={`${label}: question`}>
-            <SelectValue placeholder="Choose question" />
+          <SelectTrigger
+            size="sm"
+            className={cn(
+              TRIGGER,
+              action.type === "jump_unset" && "border-destructive text-destructive",
+            )}
+            aria-label={`${label}: question`}
+          >
+            <SelectValue placeholder="Choose a question…" />
           </SelectTrigger>
           <SelectContent position="popper">
             {targets.map((q) => (
@@ -261,6 +274,13 @@ function ActionFields({
             ))}
           </SelectContent>
         </Select>
+        {action.type === "jump_unset" && (
+          <span className="text-destructive text-xs font-medium">
+            {action.was
+              ? `It used to go to “${action.was}”, which was deleted. Until you pick a place, people carry on to the next question.`
+              : "Pick where this jump goes. Until then, people carry on to the next question."}
+          </span>
+        )}
         {/* Why earlier questions aren't offered, where it's seen (QA FC4-29). */}
         <span className="text-muted-foreground text-xs">
           Later questions only: jumps go forward, so no one gets stuck in a loop.

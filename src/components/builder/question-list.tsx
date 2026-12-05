@@ -13,6 +13,79 @@ const ROW_ACTION =
 /** The builder's question list (Part 4): numbered rows with type tiles;
  * the selected row is ink with its actions. Drag a row by its grip, or
  * use the arrows, to reorder. The welcome screen is pinned first. */
+export type QuestionLogicMarks = {
+  jumps: number;
+  shownWhen: string | null;
+  toFix: number;
+};
+
+const BADGE =
+  "grid h-5 min-w-5 shrink-0 place-items-center rounded-full border px-1.5 text-[11px] leading-none font-bold";
+
+function LogicBadges({
+  number,
+  marks,
+  compact,
+}: {
+  number?: number;
+  marks?: QuestionLogicMarks;
+  /** The selected row, short of room beside its actions: only a jump to
+   * fix shows, as a dot. */
+  compact?: boolean;
+}) {
+  if (!marks) return null;
+  if (compact) {
+    return marks.toFix > 0 ? (
+      <span
+        title={`${marks.toFix} jump${marks.toFix === 1 ? " needs" : "s need"} a new place to go`}
+        className="ml-auto size-2 shrink-0 rounded-full bg-[#F04438]"
+      >
+        <span className="sr-only">
+          {number ? `Question ${number}` : "This question"} has a jump to fix
+        </span>
+      </span>
+    ) : null;
+  }
+  const n = number ? `Question ${number}` : "This question";
+  return (
+    <span className="ml-auto flex shrink-0 items-center gap-1">
+      {marks.toFix > 0 ? (
+        <span
+          title={`${marks.toFix} jump${marks.toFix === 1 ? " needs" : "s need"} a new place to go`}
+          className={cn(BADGE, "border-[#B42318] bg-[#FDECEA] text-[#B42318]")}
+        >
+          <span aria-hidden>{marks.toFix} to fix</span>
+          <span className="sr-only">
+            {n} has {marks.toFix === 1 ? "a jump" : `${marks.toFix} jumps`} that need
+            {marks.toFix === 1 ? "s" : ""} fixing
+          </span>
+        </span>
+      ) : (
+        marks.jumps > 0 && (
+          <span
+            title={`${marks.jumps} jump${marks.jumps === 1 ? "" : "s"} after this question`}
+            className={cn(BADGE, "border-current/40")}
+          >
+            <span aria-hidden>{marks.jumps}</span>
+            <span className="sr-only">
+              {marks.jumps} jump{marks.jumps === 1 ? "" : "s"} after this question
+            </span>
+          </span>
+        )
+      )}
+      {marks.shownWhen && (
+        <span
+          title={marks.shownWhen}
+          className={cn(BADGE, "border-dashed border-current/50")}
+        >
+          <span aria-hidden>if</span>
+          <span className="sr-only">{marks.shownWhen}</span>
+        </span>
+      )}
+    </span>
+  );
+}
+
 export function QuestionList({
   questions,
   selectedId,
@@ -22,7 +95,11 @@ export function QuestionList({
   onReorder,
   onDuplicate,
   onDelete,
+  logic,
 }: {
+  /** Logic marks per question (builder fixes §3, §8): jumps after it,
+   * "shown only when", and jumps that need fixing. */
+  logic?: Map<string, QuestionLogicMarks>;
   questions: QuestionV1[];
   selectedId: string | null;
   /** The question whose setting stops the draft saving. */
@@ -164,6 +241,11 @@ export function QuestionList({
               >
                 {label}
               </span>
+              <LogicBadges
+                number={number ?? undefined}
+                marks={logic?.get(question.id)}
+                compact={selected}
+              />
             </button>
             {invalidId === question.id && (
               <span

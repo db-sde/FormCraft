@@ -204,6 +204,15 @@ export type VariableOperation = (typeof VARIABLE_OPERATIONS)[number];
 export const ActionV1 = z.discriminatedUnion("type", [
   z.object({ type: z.literal("jump_to_question"), questionId: stableId }),
   z.object({ type: z.literal("jump_to_ending"), endingId: stableId }),
+  /** A jump with no place to go: its question was deleted (builder fixes
+   * §8) or one is still being chosen. Does nothing when it runs, so
+   * people carry on to the next question; the builder lists it as a
+   * logic issue until the creator picks a new place. */
+  z.object({
+    type: z.literal("jump_unset"),
+    /** The deleted question's text, to say where it used to go. */
+    was: safeText(200).optional(),
+  }),
   z.object({
     type: z.literal("set_variable"),
     variableId: stableId,

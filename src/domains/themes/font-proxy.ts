@@ -12,7 +12,8 @@
  * stylesheet with it used to be refused outright (502).
  */
 
-const PLAIN = /^[a-z0-9]+\/[a-z0-9]+\/v\d+\/[A-Za-z0-9_-]+\.woff2$/;
+// Large (CJK) families come in numbered slices: `AbC.10.woff2`.
+const PLAIN = /^[a-z0-9]+\/[a-z0-9]+\/v\d+\/[A-Za-z0-9_-]+(?:\.\d{1,4})?\.woff2$/;
 const KIT = /^l\/([A-Za-z0-9_-]{1,600})\/([a-f0-9]{1,64})\/(v\d{1,6})\.woff2$/;
 
 /** The stylesheet with every font URL moved to /fonts/file, or null if

@@ -5,7 +5,41 @@ import { useRef, useState } from "react";
 import { Library, Plus, Search } from "lucide-react";
 import { ADD_GROUPS, ADD_KIND_META, TypeTile, type AddKind } from "./question-meta";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { cn } from "cn";
+
+const RECENT_KEY = "hk-recent-question-types";
+const RECENT_MAX = 4;
+
+/** Types this browser added lately, newest first (builder fixes §6). */
+function readRecent(): AddKind[] {
+  try {
+    const list = JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]");
+    return Array.isArray(list)
+      ? list.filter((t): t is AddKind => typeof t === "string" && t in ADD_KIND_META)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+export function rememberRecent(type: AddKind) {
+  try {
+    const next = [type, ...readRecent().filter((t) => t !== type)].slice(0, RECENT_MAX);
+    localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+  } catch {
+    // Private mode or storage full: nothing to remember.
+  }
+}
 
 /**
  * "Add question" and its two-column menu of types by group (Part 4).
@@ -17,7 +51,11 @@ export function AddQuestionMenu({
   canAddWelcome,
   canAddPageBreak = true,
   library,
+  onSwitchToClassic,
 }: {
+  /** One question at a time has no pages: offered as "Switch to Classic
+   * and add" (builder fixes §6), after a confirm. */
+  onSwitchToClassic?: () => void;
   /** Page breaks only divide the classic layout; one question at a time
    * they'd do nothing, so they aren't offered there (QA FC4-27). */
   canAddPageBreak?: boolean;
@@ -39,6 +77,8 @@ export function AddQuestionMenu({
   // not typed into, so nothing is focused until they tap the search box.
   const touch = useMediaQuery("(pointer: coarse)");
   const [query, setQuery] = useState("");
+  const [recent, setRecent] = useState<AddKind[]>([]);
+  const [confirmClassic, setConfirmClassic] = useState(false);
   const [blocks, setBlocks] = useState<
     { id: string; name: string; currentVersion: number }[] | null
   >(null);
@@ -78,6 +118,7 @@ export function AddQuestionMenu({
     if (pickedRef.current) return;
     if (type === "page_break" && !canAddPageBreak) return;
     pickedRef.current = true;
+    rememberRecent(type);
     onAdd(type);
     setOpen(false);
   }
@@ -89,6 +130,7 @@ export function AddQuestionMenu({
         setOpen(next);
         if (next) {
           setQuery("");
+          setRecent(readRecent().filter((t) => t !== "welcome_screen" || canAddWelcome));
           pickedRef.current = false;
           void library?.load().then(setBlocks, () => setBlocks([]));
         }
@@ -164,6 +206,27 @@ export function AddQuestionMenu({
             </span>
           )}
         </label>
+        {!needle && recent.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 px-1">
+            <span className="text-muted-foreground mr-1 text-[11px] font-bold tracking-[0.1em] uppercase">
+              Recently used
+            </span>
+            {recent
+              .filter((t) => t !== "page_break" || canAddPageBreak)
+              .map((type) => (
+                <button
+                  key={type}
+                  type="button"
+                  data-type={type}
+                  onClick={() => pick(type)}
+                  className="fc-focus border-input hover:bg-accent flex h-8 items-center gap-1.5 rounded-full border pr-3 pl-1 text-[13px] font-semibold"
+                >
+                  <TypeTile type={type} size={22} />
+                  {ADD_KIND_META[type].label}
+                </button>
+              ))}
+          </div>
+        )}
         {groups.length === 0 ? (
           <p className="text-muted-foreground px-2 py-3 text-sm">
             No question type matches “{query.trim()}”.
@@ -180,6 +243,36 @@ export function AddQuestionMenu({
                   // Pages exist only in the classic layout: listed, so it
                   // can be found (QA FC15-30), but explained, not added.
                   const unavailable = type === "page_break" && !canAddPageBreak;
+                  if (unavailable && onSwitchToClassic) {
+                    return (
+                      <div
+                        key={type}
+                        className="border-input flex items-start gap-2.5 rounded-sm border border-dashed px-2 py-[7px]"
+                      >
+                        <TypeTile type={type} size={30} />
+                        <span className="flex flex-col items-start gap-1 leading-tight">
+                          <span className="flex items-center gap-1.5">
+                            <b className="text-[13.5px]">{meta.label}</b>
+                            <span className="border-input text-muted-foreground rounded-full border px-1.5 py-px text-[10.5px] font-bold">
+                              Classic layout
+                            </span>
+                          </span>
+                          <span className="text-muted-foreground text-xs">
+                            Splits the form into pages. This form shows one question at a
+                            time, so adding one switches it to Classic.
+                          </span>
+                          <button
+                            type="button"
+                            data-type="page_break"
+                            onClick={() => setConfirmClassic(true)}
+                            className="fc-focus text-primary rounded-xs text-xs font-bold hover:underline"
+                          >
+                            Switch to Classic and add
+                          </button>
+                        </span>
+                      </div>
+                    );
+                  }
                   return (
                     <button
                       key={type}
@@ -236,7 +329,53 @@ export function AddQuestionMenu({
               ))}
           </div>
         )}
+        <div
+          aria-hidden
+          className="text-muted-foreground border-border flex flex-wrap justify-end gap-3 border-t pt-2 text-[11.5px]"
+        >
+          <span>
+            <Kbd>↑</Kbd> <Kbd>↓</Kbd> Move
+          </span>
+          <span>
+            <Kbd>↵</Kbd> Add
+          </span>
+          <span>
+            <Kbd>Esc</Kbd> Close
+          </span>
+        </div>
       </PopoverContent>
+      <AlertDialog open={confirmClassic} onOpenChange={setConfirmClassic}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Switch to the Classic layout?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Classic shows several questions per page. One question at a time turns off
+              for this form. You can switch back any time in Design.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setConfirmClassic(false);
+                setOpen(false);
+                rememberRecent("page_break");
+                onSwitchToClassic?.();
+              }}
+            >
+              Switch and add page break
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Popover>
+  );
+}
+
+function Kbd({ children }: { children: React.ReactNode }) {
+  return (
+    <kbd className="border-input bg-background rounded-[4px] border px-1 font-sans text-[11px]">
+      {children}
+    </kbd>
   );
 }

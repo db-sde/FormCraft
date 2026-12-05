@@ -89,7 +89,11 @@ test("every question type can be added, saved, published and answered", async ({
 
     // The builder's side panels open without errors.
     for (const panel of ["Design", "Languages", "Logic"]) {
-      await page.getByRole("button", { name: panel, exact: true }).click();
+      // The Logic row also says how many rules ("No rules").
+      await page
+        .getByRole("button", { name: new RegExp(`^${panel}`) })
+        .first()
+        .click();
     }
     await page.keyboard.press("Escape");
 

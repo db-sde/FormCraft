@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Eye, Plus, ShieldCheck, Trophy } from "lucide-react";
+import { Check, CornerDownRight, Eye, Plus, ShieldCheck, Trophy } from "lucide-react";
+import { answerJumps, describeTarget, optionLabel } from "@/domains/forms/answer-jumps";
 import { nanoid } from "nanoid";
 import type { Condition, QuestionValidationV1 } from "@/domains/forms/schema/logic-model";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
@@ -43,15 +44,11 @@ function ConditionField({
   emptyLabel: string;
 }) {
   const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState<Condition | undefined>(value);
   return (
     <>
       <button
         type="button"
-        onClick={() => {
-          setDraft(value);
-          setOpen(true);
-        }}
+        onClick={() => setOpen(true)}
         className="fc-focus border-input bg-field hover:border-ink w-full rounded-sm border px-2.5 py-2 text-left text-[13px] leading-snug"
       >
         {value ? (
@@ -60,41 +57,110 @@ function ConditionField({
           <span className="text-muted-foreground">{emptyLabel}</span>
         )}
       </button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-[680px]">
-          <DialogHeader>
-            <DialogTitle>{title}</DialogTitle>
-            <DialogDescription>{description}</DialogDescription>
-          </DialogHeader>
-          <ConditionEditor
-            schema={schema}
-            value={draft}
-            onChange={setDraft}
-            excludeQuestionId={excludeQuestionId}
-            preferredLeft={preferredLeft}
-            label={title}
-          />
-          {draft && (
-            <p className="bg-background text-muted-foreground rounded-sm px-3 py-2 text-[13px]">
-              Reads as: {describeCondition(draft, schema)}
-            </p>
-          )}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>
-              Cancel
-            </Button>
-            <Button
-              onClick={() => {
-                onChange(draft);
-                setOpen(false);
-              }}
-            >
-              Done
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {open && (
+        <ConditionDialog
+          schema={schema}
+          value={value}
+          onChange={onChange}
+          title={title}
+          description={description}
+          excludeQuestionId={excludeQuestionId}
+          preferredLeft={preferredLeft}
+          onClose={() => setOpen(false)}
+        />
+      )}
     </>
+  );
+}
+
+/** The dialog behind a condition: edits a draft, saved on Done. */
+function ConditionDialog({
+  schema,
+  value,
+  onChange,
+  title,
+  description,
+  excludeQuestionId,
+  preferredLeft,
+  onClose,
+}: {
+  schema: FormSchemaV1;
+  value: Condition | undefined;
+  onChange: (next: Condition | undefined) => void;
+  title: string;
+  description: string;
+  excludeQuestionId?: string;
+  preferredLeft?: { type: "answer"; questionId: string };
+  onClose: () => void;
+}) {
+  const [draft, setDraft] = useState<Condition | undefined>(value);
+  return (
+    <Dialog open onOpenChange={(next) => !next && onClose()}>
+      <DialogContent className="sm:max-w-[680px]">
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
+        <ConditionEditor
+          schema={schema}
+          value={draft}
+          onChange={setDraft}
+          excludeQuestionId={excludeQuestionId}
+          preferredLeft={preferredLeft}
+          label={title}
+        />
+        {draft && (
+          <p className="bg-background text-muted-foreground rounded-sm px-3 py-2 text-[13px]">
+            Reads as: {describeCondition(draft, schema)}
+          </p>
+        )}
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button
+            onClick={() => {
+              onChange(draft);
+              onClose();
+            }}
+          >
+            Done
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+const SHOW_TITLE = "Show this question only when…";
+const SHOW_DESCRIPTION =
+  "When this isn't true it's skipped: not shown, not required and not saved.";
+
+/** "Edit condition" on the canvas (builder fixes §3): the same dialog as
+ * the right panel's "Show this question". */
+export function ShowConditionDialog({
+  schema,
+  question,
+  onChange,
+  onClose,
+}: {
+  schema: FormSchemaV1;
+  question: QuestionV1;
+  onChange: (next: QuestionV1) => void;
+  onClose: () => void;
+}) {
+  const earlier = earlierQuestion(schema, question);
+  return (
+    <ConditionDialog
+      schema={schema}
+      value={question.visibleIf}
+      onChange={(visibleIf) => onChange({ ...question, visibleIf } as QuestionV1)}
+      title={SHOW_TITLE}
+      description={SHOW_DESCRIPTION}
+      excludeQuestionId={question.id}
+      preferredLeft={earlier ? { type: "answer", questionId: earlier.id } : undefined}
+      onClose={onClose}
+    />
   );
 }
 
@@ -217,8 +283,8 @@ export function QuestionLogicPanel({
                 onChange={(visibleIf) =>
                   onChange({ ...question, visibleIf } as QuestionV1)
                 }
-                title="Show this question only when…"
-                description="When this isn't true it's skipped: not shown, not required and not saved."
+                title={SHOW_TITLE}
+                description={SHOW_DESCRIPTION}
                 excludeQuestionId={question.id}
                 preferredLeft={
                   earlier ? { type: "answer", questionId: earlier.id } : undefined
@@ -234,6 +300,8 @@ export function QuestionLogicPanel({
         )}
       </div>
 
+      <AnswerJumpList schema={schema} questionId={question.id} />
+
       {answerable && question.type !== "contact_info" && (
         <ChecksEditor schema={schema} question={question} onChange={onChange} />
       )}
@@ -248,6 +316,49 @@ export function QuestionLogicPanel({
           onSchemaChange={onSchemaChange}
         />
       )}
+    </div>
+  );
+}
+
+/** This question's answer jumps, read as sentences (builder fixes §6). */
+function AnswerJumpList({
+  schema,
+  questionId,
+}: {
+  schema: FormSchemaV1;
+  questionId: string;
+}) {
+  const jumps = answerJumps(schema, questionId);
+  if (jumps.length === 0) return null;
+  return (
+    <div className="col-span-full flex flex-col gap-1.5">
+      <span className="flex items-center gap-1.5 text-[13.5px] font-semibold">
+        <CornerDownRight className="size-3.5" /> Answer jumps
+      </span>
+      {jumps.map((j) => (
+        <p
+          key={j.ruleId}
+          className={cn(
+            "rounded-sm border px-2.5 py-2 text-[13px] leading-snug",
+            j.target.kind === "unset"
+              ? "border-destructive bg-destructive/8 text-destructive"
+              : "border-border bg-background",
+          )}
+        >
+          If <b>{optionLabel(schema, questionId, j.optionId)}</b>,{" "}
+          {j.target.kind === "unset" ? (
+            <>
+              <b>pick a new place</b>
+              {j.target.was ? ` (it went to “${j.target.was}”, which was deleted)` : ""}
+            </>
+          ) : (
+            <b>{describeTarget(schema, j.target)}</b>
+          )}
+        </p>
+      ))}
+      <span className="text-muted-foreground text-xs">
+        Hover an answer on the question to add or change its jump.
+      </span>
     </div>
   );
 }

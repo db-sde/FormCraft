@@ -3,6 +3,54 @@
 Record of choices made where the Phase 1 spec was ambiguous or left an
 implementation detail open. Newest first.
 
+## 2026-12-05 — Haikuform step 2: builder fixes (options and logic on the canvas)
+
+Built from `haikuform-handoff/builder-fixes` (9 screens). No migration.
+Where the build differs from the mockups, and why:
+
+- **Answer jumps are ordinary rules.** A jump set on an answer is a
+  rule "after this question, if the answer is X, go to / end with". The
+  canvas, the right panel and the Logic panel read and write the same
+  `rules` list (`src/domains/forms/answer-jumps.ts`), so nothing can
+  drift. A rule counts as an answer's jump only when it checks that one
+  answer and does one navigation; anything more complex stays in the
+  Logic panel. Legacy `logic` rules move into `rules` on the first edit,
+  keeping their ids, as the Logic panel already does.
+- **A jump whose question was deleted becomes `jump_unset`** (new
+  action, with the deleted question's text in `was`). The engine
+  ignores it, so people carry on to the next question, as the screen
+  says. It's a warning in Check, counted as "N logic issues" in the
+  header, red in the list, on the question and on the Map, and Publish
+  asks to confirm (it doesn't block). Only rules that just _go to_ the
+  deleted question stay; rules that check it or run after it go with
+  it, as before.
+- **Option editing on the canvas** covers multiple choice and checkboxes
+  in the list layout. Picture choice, dropdown, options carried from
+  another question and questions from a shared block keep the preview,
+  and are edited in the right panel.
+- **The answer menu has three actions** (jump, end, show a later
+  question only for this answer). "Add points to a score" and "Add an
+  image" from the mockup stay where they are now, in the right panel's
+  scoring and the picture-choice layout, rather than a second way in.
+- **"Show only for this answer" replaces** the later question's show
+  condition, and says so when it has one.
+- **Start a new form** asks for the name and how to start (blank,
+  template, AI); number keys pick, Enter creates. "Skip this next time"
+  is per browser. It offers the first six templates, with a link to the
+  rest. The templates page and the empty dashboard keep their direct
+  buttons.
+- **A blank form** opens on "Add your first question" (keys 1–6, "/"
+  for every type) with a four-step checklist on the right. Publish is
+  off until there's a question. Clicking the welcome screen in the list
+  opens it as before.
+- **Question picker**: "Recently used" is per browser; a page break in
+  the one-question-at-a-time layout offers "Switch to Classic and add",
+  after a confirm.
+- **Fixed from step 1**: the font proxy refused stylesheets for large
+  (CJK) families, which Google serves in numbered slices
+  (`AbC.10.woff2`), so Zen Kaku Gothic New, the new default font, never
+  loaded on forms. Sliced names are now allowed.
+
 ## 2026-12-05 — Redesign handoff, pack 3: other screens (migrations 98–99)
 
 Built from `other-screens/README.md` and the seven mockups. Where the

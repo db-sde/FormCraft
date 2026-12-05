@@ -74,6 +74,22 @@ export async function createFormAction(): Promise<void> {
 
 /** A blank form: only a welcome screen (QA FC4-26). */
 export async function createBlankFormAction(): Promise<void> {
+  return createBlankForm(UNTITLED_FORM);
+}
+
+const UNTITLED_FORM = "Untitled form";
+
+/** A name typed in "Start a new form", or null when it was left as it
+ * came ("Untitled form") or blank. */
+function chosenName(formData: FormData): string | null {
+  const name = String(formData.get("name") ?? "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 200);
+  return name && name !== UNTITLED_FORM ? name : null;
+}
+
+async function createBlankForm(name: string): Promise<void> {
   const { supabase, user, workspace } = await getCurrentWorkspace();
   if (!canEdit(workspace.role)) redirect("/dashboard");
   // Said, not silent (QA AR1-30): the dashboard explains why.
@@ -82,8 +98,8 @@ export async function createBlankFormAction(): Promise<void> {
     supabase,
     workspace.id,
     user.id,
-    "Untitled form",
-    blankFormSchema("Untitled form"),
+    name,
+    blankFormSchema(name),
   );
   trackEvent({
     formId: id,
@@ -110,6 +126,13 @@ export async function createSampleFormAction(): Promise<void> {
 }
 
 export async function createFormFromTemplateAction(templateId: string): Promise<void> {
+  return createFromTemplate(templateId, null);
+}
+
+async function createFromTemplate(
+  templateId: string,
+  name: string | null,
+): Promise<void> {
   const { supabase, user, workspace } = await getCurrentWorkspace();
   if (!canEdit(workspace.role)) redirect("/dashboard");
   // Said, not silent (QA AR1-30): the dashboard explains why.
@@ -117,13 +140,11 @@ export async function createFormFromTemplateAction(templateId: string): Promise<
   const template = await getTemplateById(supabase, templateId);
   if (!template) redirect("/templates");
 
-  const { id } = await createFormWithDraft(
-    supabase,
-    workspace.id,
-    user.id,
-    template.schema.meta.title,
-    template.schema,
-  );
+  const title = name ?? template.schema.meta.title;
+  const { id } = await createFormWithDraft(supabase, workspace.id, user.id, title, {
+    ...template.schema,
+    meta: { ...template.schema.meta, title },
+  });
   trackEvent({
     formId: id,
     eventType: "form_created",
@@ -145,10 +166,55 @@ export async function generateFormAction(
   _previous: GenerateFormState,
   formData: FormData,
 ): Promise<GenerateFormState> {
+  return generateInto(String(formData.get("prompt") ?? ""), null);
+}
+
+/** Templates offered in "Start a new form": the first six, as the
+ * templates page orders them. */
+export async function listStarterTemplatesAction(): Promise<
+  { id: string; title: string; category: string }[]
+> {
+  const { supabase } = await getCurrentWorkspace();
+  const { data } = await supabase
+    .from("templates")
+    .select("id, title, category")
+    .order("sort_order", { ascending: true })
+    .limit(6);
+  return data ?? [];
+}
+
+/**
+ * "Start a new form" (builder fixes §5): its name, and blank, from a
+ * template or described for AI. Blank and template go straight to the
+ * builder; AI may come back with a message to show in the dialog.
+ */
+export async function startNewFormAction(
+  _previous: GenerateFormState,
+  formData: FormData,
+): Promise<GenerateFormState> {
+  const name = chosenName(formData);
+  const how = String(formData.get("how") ?? "blank");
+  if (how === "template") {
+    const templateId = String(formData.get("templateId") ?? "");
+    if (!z.string().uuid().safeParse(templateId).success) {
+      return { message: "Pick a template." };
+    }
+    await createFromTemplate(templateId, name);
+    return null;
+  }
+  if (how === "ai") return generateInto(String(formData.get("prompt") ?? ""), name);
+  await createBlankForm(name ?? UNTITLED_FORM);
+  return null;
+}
+
+async function generateInto(
+  raw: string,
+  name: string | null,
+): Promise<GenerateFormState> {
   if (!aiConfigured()) {
     return { message: notSetUpMessage("Writing forms with AI") };
   }
-  const prompt = String(formData.get("prompt") ?? "").trim();
+  const prompt = raw.trim();
   if (!prompt) return { message: "Describe the form you want." };
   if (prompt.length > MAX_FORM_PROMPT_LENGTH) {
     return { message: `Keep it under ${MAX_FORM_PROMPT_LENGTH} characters.` };
@@ -190,13 +256,11 @@ export async function generateFormAction(
   }
   if (!result.ok) return { message: result.message };
 
-  const { id } = await createFormWithDraft(
-    supabase,
-    workspace.id,
-    user.id,
-    result.schema.meta.title,
-    result.schema,
-  );
+  const title = name ?? result.schema.meta.title;
+  const { id } = await createFormWithDraft(supabase, workspace.id, user.id, title, {
+    ...result.schema,
+    meta: { ...result.schema.meta, title },
+  });
   trackEvent({
     formId: id,
     eventType: "form_created",

@@ -12,7 +12,8 @@ import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 /**
  * The shortest path to a published form: from the dashboard, a named
  * form with a choice question is two clicks — "New form" and "Publish" —
- * and the rest is typing. Guards the keyboard flow in the builder (focus
+ * and the rest is typing (the name in "Start a new form", Enter, "/" for
+ * the question types). Guards the keyboard flow in the builder (focus
  * after adding, Enter to move on, the type search, the options list),
  * naming the form once, and getting the link at publish.
  */
@@ -22,24 +23,25 @@ test("dashboard to a named, published form in two clicks", async ({ page, contex
   try {
     await loginViaUI(page, user.email, user.password);
 
-    // Click 1.
+    // Click 1: "Start a new form" opens on its name, selected; typing
+    // names it and Enter creates a blank form (the default).
     await page.getByRole("button", { name: "New form" }).first().click();
+    const start = page.getByRole("dialog", { name: "Start a new form" });
+    await expect(start.getByLabel("Form name")).toBeFocused();
+    await page.keyboard.type("Team lunch");
+    await page.keyboard.press("Enter");
     await page.waitForURL(/\/forms\/[0-9a-f-]{36}$/);
     const formId = page.url().split("/").at(-1)!;
-
-    // An unnamed form opens with its title selected: typing names it, in
-    // the builder's top bar too.
-    const title = page.getByLabel("Question text");
-    await expect(title).toBeFocused();
-    await page.keyboard.type("Team lunch");
     await expect(page.getByLabel("Form name")).toHaveValue("Team lunch");
 
-    // Enter moves to "Add question"; Enter opens it on its search, where a
-    // few letters and Enter pick a type by name (not Email's "Checked
-    // automatically").
-    await page.keyboard.press("Enter");
-    await expect(page.getByRole("button", { name: "Add question" })).toBeFocused();
-    await page.keyboard.press("Enter");
+    // A blank form opens on "Add your first question"; "/" opens every
+    // type on its search, where a few letters and Enter pick a type by
+    // name (not Email's "Checked automatically").
+    await expect(
+      page.getByRole("heading", { name: "Add your first question" }),
+    ).toBeVisible();
+    const title = page.getByLabel("Question text");
+    await page.keyboard.press("/");
     await expect(page.getByLabel("Search question types")).toBeFocused();
     await page.keyboard.type("check");
     await page.keyboard.press("Enter");
@@ -129,9 +131,9 @@ test("publishing with starter wording says so and jumps to it; republish offers 
   try {
     await loginViaUI(page, user.email, user.password);
     await page.getByRole("button", { name: "New form" }).first().click();
-    await page.waitForURL(/\/forms\/[0-9a-f-]{36}$/);
-    await expect(page.getByLabel("Question text")).toBeFocused();
     await page.keyboard.type("Quick poll");
+    await page.keyboard.press("Enter");
+    await page.waitForURL(/\/forms\/[0-9a-f-]{36}$/);
     await page.getByRole("button", { name: "Add question" }).click();
     await page.getByRole("button", { name: /^Multiple choice/ }).click();
     await waitForSaved(page);
@@ -213,7 +215,7 @@ test("the dashboard's response count goes straight to the responses", async ({
     await loginViaUI(page, user.email, user.password);
     await page.getByRole("link", { name: "1 response" }).click();
     await page.waitForURL(`**/forms/${formId}/responses`);
-    await expect(page.getByRole("cell", { name: "Ada" })).toBeVisible();
+    await expect(page.getByRole("cell", { name: "Ada", exact: true })).toBeVisible();
   } finally {
     await deleteUser(user.userId);
   }

@@ -17,6 +17,7 @@ import { recallChoices, unknownRecallTokens } from "@/domains/logic/recall";
 import { BuilderCapabilitiesContext } from "./builder-capabilities";
 import { SaveTemplateDialog } from "@/components/dashboard/save-template-dialog";
 import {
+  AlertTriangle,
   Check,
   ChevronRight,
   Contact,
@@ -111,6 +112,7 @@ import { LogicEditor } from "./logic-editor";
 import { TranslationsEditor } from "./translations-editor";
 import { QuestionLogicPanel } from "./logic/question-logic-panel";
 import {
+  describeCondition,
   describeRule,
   numberedQuestions,
   questionKind,
@@ -128,6 +130,9 @@ import {
   detachOptionsFrom,
   rulesBrokenByOptionChange,
 } from "@/domains/forms/references";
+import { jumpsLeftUnset, unsetJumps, unsetJumpsTo } from "@/domains/forms/answer-jumps";
+import type { QuestionLogicMarks } from "./question-list";
+import { FirstQuestionCard, ReadyChecklist } from "./first-question";
 import { PreviewDialog } from "./preview-dialog";
 import { SaveStatus, type SaveState } from "./save-status";
 import { FormTitleInput } from "./form-title-input";
@@ -181,6 +186,7 @@ function deleteSummary(pending: {
   kind: "question" | "ending";
   ruleIds: string[];
   questionIds: string[];
+  unsetIds?: string[];
 }): string {
   const rules = pending.ruleIds.length;
   const ruleText = `${rules} logic rule${rules === 1 ? "" : "s"}`;
@@ -193,7 +199,13 @@ function deleteSummary(pending: {
       ? `${pending.questionIds.length} other question${pending.questionIds.length === 1 ? "" : "s"}`
       : null,
   ].filter(Boolean);
-  return `It's used by ${parts.join(" and ")}. Deleting the question also removes what depends on it.`;
+  const unset = pending.unsetIds?.length ?? 0;
+  const keep =
+    unset > 0
+      ? `${unset} jump${unset === 1 ? " goes" : "s go"} to it: ${unset === 1 ? "that rule stays" : "those rules stay"}, marked to fix, until you pick a new place.`
+      : "";
+  if (parts.length === 0) return keep;
+  return `It's used by ${parts.join(" and ")}. Deleting the question also removes what depends on it.${keep ? ` ${keep}` : ""}`;
 }
 
 /** When a save still hasn't come back, the pill says it's taking long. */
@@ -522,6 +534,8 @@ export function FormBuilder({
     if (copies[0]) setSelection({ kind: "question", id: copies[0].id });
   }
 
+  const [confirmIssues, setConfirmIssues] = useState(false);
+  const [welcomeOpened, setWelcomeOpened] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<
     | {
         kind: "question";
@@ -529,6 +543,8 @@ export function FormBuilder({
         label: string;
         ruleIds: string[];
         questionIds: string[];
+        /** Rules that only go to it: they stay, with a jump to fix. */
+        unsetIds: string[];
       }
     | {
         kind: "ending";
@@ -936,9 +952,16 @@ export function FormBuilder({
   function requestDeleteQuestion(id: string) {
     const question = schema.questions.find((q) => q.id === id);
     if (!question || !canDeleteQuestion(schema.questions, id)) return;
-    const refs = questionReferences(schema, id);
-    if (refs.ruleIds.length > 0 || refs.questionIds.length > 0) {
-      setPendingDelete({ kind: "question", id, label: question.label, ...refs });
+    const unsetIds = jumpsLeftUnset(schema, id);
+    const refs = questionReferences(unsetJumpsTo(schema, id), id);
+    if (refs.ruleIds.length > 0 || refs.questionIds.length > 0 || unsetIds.length > 0) {
+      setPendingDelete({
+        kind: "question",
+        id,
+        label: question.label,
+        ...refs,
+        unsetIds,
+      });
       return;
     }
     commitDeleteQuestion(id);
@@ -973,8 +996,12 @@ export function FormBuilder({
    * back exactly as it was — the item, its place and any logic that went
    * with it — unless it has been edited again since. */
   function offerUndo(what: string, before: FormSchemaV1, after: FormSchemaV1) {
+    announceWithUndo(`${what} deleted`, before, after);
+  }
+
+  function announceWithUndo(message: string, before: FormSchemaV1, after: FormSchemaV1) {
     const selectionBefore = selection;
-    toast(`${what} deleted`, {
+    toast(message, {
       duration: 8000,
       action: {
         label: "Undo",
@@ -1003,8 +1030,9 @@ export function FormBuilder({
         : [];
     let after: FormSchemaV1 = schema;
     for (const q of group) {
+      const kept = unsetJumpsTo(after, q.id);
       after = removeQuestionReferences(
-        { ...after, questions: removeQuestion(after.questions, q.id) },
+        { ...kept, questions: removeQuestion(kept.questions, q.id) },
         q.id,
       );
     }
@@ -1311,6 +1339,42 @@ export function FormBuilder({
   }
   const stepCount = numbers.size;
   const ruleCount = schema.logic.length + (schema.rules?.length ?? 0);
+  // A brand-new form (builder fixes §9): the first-question card and the
+  // setup checklist, until a question is added or the welcome screen is
+  // opened from the list.
+  const starter = stepCount === 0 && !welcomeOpened && selection.kind === "question";
+  const panelQuestion = starter ? undefined : selectedQuestion;
+  // Jumps with nowhere to go (builder fixes §8): counted in the header,
+  // marked in the list, confirmed before publishing.
+  const logicIssues = unsetJumps(schema);
+  const logicMarks = new Map<string, QuestionLogicMarks>();
+  {
+    const rules = allRules(schema);
+    for (const q of schema.questions) {
+      const jumps = rules.filter(
+        (r) =>
+          !r.disabled &&
+          r.on.event === "question_answered" &&
+          r.on.questionId === q.id &&
+          r.then.some(
+            (a) =>
+              a.type === "jump_to_question" ||
+              a.type === "jump_to_ending" ||
+              a.type === "jump_unset",
+          ),
+      ).length;
+      const toFix = logicIssues.filter((i) => i.questionId === q.id).length;
+      const shownWhen = q.visibleIf
+        ? `Shown only when ${describeCondition(q.visibleIf, schema)}`
+        : null;
+      if (jumps || toFix || shownWhen) logicMarks.set(q.id, { jumps, toFix, shownWhen });
+    }
+  }
+  function goToLogicIssue() {
+    const first = logicIssues[0];
+    if (first?.questionId) setSelection({ kind: "question", id: first.questionId });
+    else setSelection({ kind: "logic" });
+  }
   // The form's name, as the name box shows it: a rename from the dashboard
   // changes that, not the draft's own title (QA FC17-P01).
   const currentTitle = formName.trim() || schema.meta.title || formTitle;
@@ -1504,6 +1568,16 @@ export function FormBuilder({
             >
               <Eye /> <span className="max-xl:sr-only">Preview</span>
             </Button>
+            {logicIssues.length > 0 && (
+              <Button
+                variant="outline"
+                className="border-destructive text-destructive hover:bg-destructive/8 h-9 px-3 whitespace-nowrap"
+                onClick={goToLogicIssue}
+              >
+                <AlertTriangle />
+                {logicIssues.length} logic issue{logicIssues.length === 1 ? "" : "s"}
+              </Button>
+            )}
             <Button
               data-loading={publishing || undefined}
               variant={isLive && !hasChanges && !publishing ? "outline" : "default"}
@@ -1512,8 +1586,11 @@ export function FormBuilder({
                 isLive && !hasChanges && !publishing && "border-input shadow-none",
                 publishing && "bg-accent shadow-none",
               )}
-              disabled={!ready || publishing || upToDate || archived}
-              onClick={handlePublish}
+              disabled={!ready || publishing || upToDate || archived || stepCount === 0}
+              title={stepCount === 0 ? "Add a question first" : undefined}
+              onClick={() =>
+                logicIssues.length > 0 ? setConfirmIssues(true) : void handlePublish()
+              }
             >
               {publishing && <ButtonSpinner />}
               {upToDate && <Check />}
@@ -1623,14 +1700,26 @@ export function FormBuilder({
                 </div>
                 <QuestionList
                   questions={schema.questions}
-                  selectedId={selection.kind === "question" ? selection.id : null}
+                  selectedId={
+                    selection.kind === "question" && !starter ? selection.id : null
+                  }
                   invalidId={saveState === "invalid" ? saveProblem?.questionId : null}
-                  onSelect={(id) => setSelection({ kind: "question", id })}
+                  onSelect={(id) => {
+                    setSelection({ kind: "question", id });
+                    setWelcomeOpened(true);
+                  }}
                   onMove={handleMove}
                   onReorder={handleReorder}
                   onDuplicate={handleDuplicate}
                   onDelete={requestDeleteQuestion}
+                  logic={logicMarks}
                 />
+                {stepCount === 0 && (
+                  <p className="text-muted-foreground px-2 py-2 text-[12.5px] leading-snug">
+                    No questions yet. They show up here as you add them, and you can drag
+                    to reorder.
+                  </p>
+                )}
                 {/* On a phone it stays in sight at the bottom of the list,
                     however long the list is (QA FC11-06, run 12). */}
                 <div className="max-lg:bg-card max-lg:sticky max-lg:bottom-0 max-lg:z-10 max-lg:pb-1">
@@ -1644,6 +1733,13 @@ export function FormBuilder({
                       !schema.questions.some((q) => q.type === "welcome_screen")
                     }
                     canAddPageBreak={schema.meta.layout === "classic"}
+                    onSwitchToClassic={() => {
+                      setSchema((s) => ({
+                        ...s,
+                        meta: { ...s.meta, layout: "classic" },
+                      }));
+                      handleAdd("page_break");
+                    }}
                   />
                 </div>
               </div>
@@ -1777,8 +1873,9 @@ export function FormBuilder({
                     tint: "other",
                     meta:
                       ruleCount > 0
-                        ? `${ruleCount} rule${ruleCount === 1 ? "" : "s"}`
-                        : null,
+                        ? `${ruleCount} rule${ruleCount === 1 ? "" : "s"}${logicIssues.length ? ` · ${logicIssues.length} to fix` : ""}`
+                        : "No rules",
+                    issue: logicIssues.length > 0,
                   },
                 ].map((row) => {
                   const on = selection.kind === row.kind;
@@ -1807,7 +1904,16 @@ export function FormBuilder({
                       </span>
                       <span className="flex-1">{row.label}</span>
                       {row.meta && (
-                        <span className="text-xs font-medium opacity-75">{row.meta}</span>
+                        <span
+                          className={cn(
+                            "text-xs font-medium",
+                            "issue" in row && row.issue
+                              ? "text-destructive font-semibold"
+                              : "opacity-75",
+                          )}
+                        >
+                          {row.meta}
+                        </span>
                       )}
                       {!row.meta && <ChevronRight className="size-4 opacity-40" />}
                     </button>
@@ -1853,6 +1959,18 @@ export function FormBuilder({
                     : undefined
                 }
               />
+            ) : starter ? (
+              <FirstQuestionCard
+                onAdd={handleAdd}
+                onDescribe={
+                  onProposeEdit
+                    ? () =>
+                        aiEnabled
+                          ? setAiEditOpen(true)
+                          : toast.info(notSetUpMessage("Editing with AI"))
+                    : undefined
+                }
+              />
             ) : (
               <BuilderCanvas
                 brandingRemovable={brandingRemovable}
@@ -1876,6 +1994,13 @@ export function FormBuilder({
                 }
                 onChangeQuestion={updateQuestionChecked}
                 onChangeEnding={updateEnding}
+                schema={schema}
+                onCommit={(next, undoMessage) => {
+                  const before = schema;
+                  setSchema(next);
+                  if (undoMessage) announceWithUndo(undoMessage, before, next);
+                }}
+                onOpenLogic={() => setSelection({ kind: "logic" })}
                 recall={recallChoices(schema, selectedQuestion?.id)}
                 recallWarning={
                   selectedQuestion ? recallWarningFor(schema, selectedQuestion) : null
@@ -1894,17 +2019,28 @@ export function FormBuilder({
               )}
             >
               <div className="flex flex-col gap-[18px] px-[18px] pt-[18px] pb-10">
-                {selectedQuestion && (
+                {starter && (
+                  <ReadyChecklist
+                    formName={currentTitle}
+                    hasQuestion={stepCount > 0}
+                    endingTitle={
+                      (schema.endings.find((e) => e.isDefault) ?? schema.endings[0])
+                        ?.title ?? ""
+                    }
+                    published={isLive}
+                  />
+                )}
+                {panelQuestion && (
                   <PanelHeader
-                    tile={<TypeTile type={selectedQuestion.type} size={34} />}
-                    title={questionTypeLabel(selectedQuestion)}
+                    tile={<TypeTile type={panelQuestion.type} size={34} />}
+                    title={questionTypeLabel(panelQuestion)}
                     subtitle={
-                      selectedQuestion.type === "welcome_screen"
+                      panelQuestion.type === "welcome_screen"
                         ? "Always shown first"
-                        : selectedQuestion.type === "page_break"
+                        : panelQuestion.type === "page_break"
                           ? // Not numbered (QA FC17-P02): say where it falls.
-                            pageBreakPlace(schema.questions, selectedQuestion.id, numbers)
-                          : `Question ${numbers.get(selectedQuestion.id)} of ${stepCount}`
+                            pageBreakPlace(schema.questions, panelQuestion.id, numbers)
+                          : `Question ${numbers.get(panelQuestion.id)} of ${stepCount}`
                     }
                   />
                 )}
@@ -1927,21 +2063,19 @@ export function FormBuilder({
                   />
                 )}
                 {selectedProblem && <NotSavedAlert>{selectedProblem}</NotSavedAlert>}
-                {selectedQuestion?.block && (
+                {panelQuestion?.block && (
                   <BlockNotice
-                    question={selectedQuestion}
-                    status={blockStatus.get(selectedQuestion.block.id)}
+                    question={panelQuestion}
+                    status={blockStatus.get(panelQuestion.block.id)}
                     schema={schema}
                     onSchema={setSchema}
                   />
                 )}
-                {selectedQuestion && (
+                {panelQuestion && (
                   <fieldset
-                    disabled={!!selectedQuestion.block}
+                    disabled={!!panelQuestion.block}
                     className="contents"
-                    aria-label={
-                      selectedQuestion.block ? "Locked by its block" : undefined
-                    }
+                    aria-label={panelQuestion.block ? "Locked by its block" : undefined}
                   >
                     <SettingsPanel
                       workspaceId={workspaceId}
@@ -1956,15 +2090,15 @@ export function FormBuilder({
                           label: `${number} · ${q.label.trim() || "Untitled"}`,
                         }),
                       )}
-                      question={selectedQuestion}
+                      question={panelQuestion}
                       invalid={!!selectedProblem}
                       aiAvailable={aiEnabled}
                       onChange={updateQuestion}
-                      onChangeType={(to) => requestTypeChange(selectedQuestion, to)}
+                      onChangeType={(to) => requestTypeChange(panelQuestion, to)}
                       earlierChoices={numberedQuestions(schema)
                         .filter(
                           ({ question: q }) =>
-                            CHOICE_TYPES.has(q.type) && q.order < selectedQuestion.order,
+                            CHOICE_TYPES.has(q.type) && q.order < panelQuestion.order,
                         )
                         .map(({ question: q, number }) => ({
                           id: q.id,
@@ -1974,12 +2108,12 @@ export function FormBuilder({
                     />
                   </fieldset>
                 )}
-                {selectedQuestion &&
-                  !selectedQuestion.block &&
-                  selectedQuestion.type !== "welcome_screen" && (
+                {panelQuestion &&
+                  !panelQuestion.block &&
+                  panelQuestion.type !== "welcome_screen" && (
                     <button
                       type="button"
-                      onClick={() => setSavingBlockFrom(selectedQuestion.id)}
+                      onClick={() => setSavingBlockFrom(panelQuestion.id)}
                       className="fc-focus text-muted-foreground hover:text-foreground flex items-center gap-1.5 self-start text-[13px] font-semibold underline underline-offset-2"
                     >
                       Save to block library
@@ -1996,10 +2130,10 @@ export function FormBuilder({
                     }}
                   />
                 )}
-                {selectedQuestion && (
+                {panelQuestion && (
                   <QuestionLogicPanel
                     schema={schema}
-                    question={selectedQuestion}
+                    question={panelQuestion}
                     onChange={updateQuestion}
                     onSchemaChange={updateLogic}
                   />
@@ -2163,6 +2297,32 @@ export function FormBuilder({
           </AlertDialogContent>
         </AlertDialog>
 
+        <AlertDialog open={confirmIssues} onOpenChange={setConfirmIssues}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogMedia>
+                <AlertTriangle />
+              </AlertDialogMedia>
+              <AlertDialogTitle>
+                Publish with {logicIssues.length} logic issue
+                {logicIssues.length === 1 ? "" : "s"}?
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                {logicIssues.length === 1 ? "A jump has" : "Some jumps have"} nowhere to
+                go. Until {logicIssues.length === 1 ? "it's" : "they're"} fixed, people
+                who reach {logicIssues.length === 1 ? "it" : "them"} carry on to the next
+                question.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel onClick={goToLogicIssue}>Fix it first</AlertDialogCancel>
+              <AlertDialogAction onClick={() => void handlePublish()}>
+                Publish anyway
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
         <AlertDialog
           open={pendingDelete !== null}
           onOpenChange={(open) => !open && setPendingDelete(null)}
@@ -2185,7 +2345,12 @@ export function FormBuilder({
               <ul className="flex max-h-56 flex-col gap-1.5 overflow-y-auto">
                 {allRules(schema)
                   .map((rule, i) => ({ rule, n: i + 1 }))
-                  .filter(({ rule }) => pendingDelete.ruleIds.includes(rule.id))
+                  .filter(
+                    ({ rule }) =>
+                      pendingDelete.ruleIds.includes(rule.id) ||
+                      (pendingDelete.kind === "question" &&
+                        pendingDelete.unsetIds.includes(rule.id)),
+                  )
                   .map(({ rule, n }) => (
                     <li
                       key={rule.id}
@@ -2194,7 +2359,13 @@ export function FormBuilder({
                       <b className="bg-secondary text-primary grid size-5 shrink-0 place-items-center rounded-full text-[11px]">
                         {n}
                       </b>
-                      <span className="min-w-0">{describeRule(rule, schema)}</span>
+                      <span className="min-w-0 flex-1">{describeRule(rule, schema)}</span>
+                      {pendingDelete.kind === "question" &&
+                        pendingDelete.unsetIds.includes(rule.id) && (
+                          <span className="text-destructive shrink-0 text-xs font-medium">
+                            Stays, to fix
+                          </span>
+                        )}
                     </li>
                   ))}
                 {pendingDelete.questionIds.map((qid) => (

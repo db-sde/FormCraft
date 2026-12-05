@@ -17,6 +17,22 @@ describe("font proxy", () => {
     expect(out).not.toMatch(/gstatic/);
   });
 
+  it("moves the numbered slices large (CJK) families come in", () => {
+    // Zen Kaku Gothic New, Haikuform's default font, is served this way.
+    const out = rewriteFontCss(
+      face(
+        "https://fonts.gstatic.com/s/zenkakugothicnew/v19/gNMVW2drQpDw0GjzrVNFf_valaDBcznOqs7r1hrlwP4.10.woff2",
+      ),
+    );
+    expect(out).toContain(
+      "url(/fonts/file/s/zenkakugothicnew/v19/gNMVW2drQpDw0GjzrVNFf_valaDBcznOqs7r1hrlwP4.10.woff2)",
+    );
+    expect(gstaticUrlFor("s/zenkakugothicnew/v19/AbC.104.woff2")).toBe(
+      "https://fonts.gstatic.com/s/zenkakugothicnew/v19/AbC.104.woff2",
+    );
+    expect(gstaticUrlFor("s/x/v1/AbC.1.2.woff2")).toBeNull();
+  });
+
   it("refuses a stylesheet that would still load something from elsewhere", () => {
     expect(rewriteFontCss(face("https://evil.example/x.woff2"))).toBeNull();
     expect(rewriteFontCss(face("https://fonts.gstatic.com/s/a/v1/x.ttf"))).toBeNull();
