@@ -1033,6 +1033,28 @@ export type Database = {
           },
         ];
       };
+      email_suppressions: {
+        Row: {
+          created_at: string;
+          email: string;
+          provider_message_id: string | null;
+          reason: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          email: string;
+          provider_message_id?: string | null;
+          reason: string;
+        };
+        Update: {
+          created_at?: string;
+          email?: string;
+          provider_message_id?: string | null;
+          reason?: string;
+        };
+        Relationships: [];
+      };
       email_template_versions: {
         Row: {
           created_at: string;
@@ -1531,6 +1553,52 @@ export type Database = {
           },
         ];
       };
+      form_email_status: {
+        Row: {
+          consecutive_failures: number;
+          form_id: string;
+          last_attempt_at: string | null;
+          last_error: string | null;
+          last_success_at: string | null;
+          updated_at: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          consecutive_failures?: number;
+          form_id: string;
+          last_attempt_at?: string | null;
+          last_error?: string | null;
+          last_success_at?: string | null;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          consecutive_failures?: number;
+          form_id?: string;
+          last_attempt_at?: string | null;
+          last_error?: string | null;
+          last_success_at?: string | null;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "form_email_status_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: true;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "form_email_status_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       form_kiosk_secrets: {
         Row: {
           form_id: string;
@@ -1993,6 +2061,7 @@ export type Database = {
           enabled: boolean;
           form_id: string;
           id: string;
+          member_ids: string[];
           updated_at: string;
         };
         ComputedFields: never;
@@ -2001,6 +2070,7 @@ export type Database = {
           enabled?: boolean;
           form_id: string;
           id?: string;
+          member_ids?: string[];
           updated_at?: string;
         };
         Update: {
@@ -2008,6 +2078,7 @@ export type Database = {
           enabled?: boolean;
           form_id?: string;
           id?: string;
+          member_ids?: string[];
           updated_at?: string;
         };
         Relationships: [
@@ -2016,6 +2087,83 @@ export type Database = {
             columns: ["form_id"];
             isOneToOne: true;
             referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      owner_email_log: {
+        Row: {
+          attempts: number;
+          created_at: string;
+          form_id: string;
+          id: string;
+          idempotency_key: string;
+          kind: string;
+          last_error: string | null;
+          next_attempt_at: string;
+          provider_message_id: string | null;
+          recipient: string;
+          response_id: string | null;
+          sent_at: string | null;
+          status: string;
+          updated_at: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          created_at?: string;
+          form_id: string;
+          id?: string;
+          idempotency_key: string;
+          kind?: string;
+          last_error?: string | null;
+          next_attempt_at?: string;
+          provider_message_id?: string | null;
+          recipient: string;
+          response_id?: string | null;
+          sent_at?: string | null;
+          status?: string;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          attempts?: number;
+          created_at?: string;
+          form_id?: string;
+          id?: string;
+          idempotency_key?: string;
+          kind?: string;
+          last_error?: string | null;
+          next_attempt_at?: string;
+          provider_message_id?: string | null;
+          recipient?: string;
+          response_id?: string | null;
+          sent_at?: string | null;
+          status?: string;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "owner_email_log_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "owner_email_log_response_id_fkey";
+            columns: ["response_id"];
+            isOneToOne: false;
+            referencedRelation: "responses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "owner_email_log_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
             referencedColumns: ["id"];
           },
         ];
@@ -4034,6 +4182,32 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      claim_owner_emails: {
+        Args: { p_limit: number; p_response_id?: string };
+        Returns: {
+          attempts: number;
+          created_at: string;
+          form_id: string;
+          id: string;
+          idempotency_key: string;
+          kind: string;
+          last_error: string | null;
+          next_attempt_at: string;
+          provider_message_id: string | null;
+          recipient: string;
+          response_id: string | null;
+          sent_at: string | null;
+          status: string;
+          updated_at: string;
+          workspace_id: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "owner_email_log";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       claim_response_sheets_syncs: {
         Args: { p_lease_seconds: number; p_limit: number; p_response_id: string };
         Returns: {
@@ -4298,6 +4472,7 @@ export type Database = {
         Args: { p_form_id: string; p_workspace_id: string };
         Returns: undefined;
       };
+      ops_email_delivery: { Args: Record<PropertyKey, never>; Returns: Json };
       ops_end_trials: { Args: Record<PropertyKey, never>; Returns: number };
       ops_expire_change_requests: { Args: Record<PropertyKey, never>; Returns: number };
       ops_mark_notified: { Args: { p_ids: number[] }; Returns: undefined };

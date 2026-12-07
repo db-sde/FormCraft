@@ -27,10 +27,25 @@ export const getCurrentWorkspace = cache(async () => {
     redirect("/login/sso?notice=required");
   }
   const chosen = (await cookies()).get(WORKSPACE_COOKIE)?.value;
-  const workspace =
-    workspaces.find((w) => w.id === chosen) ??
-    workspaces[0] ??
-    (await ensureDefaultWorkspace(supabase, fullName, user.id));
+  let workspace = workspaces.find((w) => w.id === chosen) ?? workspaces[0];
+  if (!workspace) {
+    // A session that can't have a workspace (a Haikuform staff account:
+    // the database refuses them one) goes to "switch account" instead
+    // of an error page that loops back here (phone fixes P0-4).
+    const created = await ensureDefaultWorkspace(supabase, fullName, user.id).catch(
+      (error: unknown) => {
+        console.error(
+          JSON.stringify({
+            event: "workspace_unavailable",
+            error: error instanceof Error ? error.message : String(error),
+          }),
+        );
+        return null;
+      },
+    );
+    if (!created) redirect("/switch-account");
+    workspace = created;
+  }
   return {
     supabase,
     user,

@@ -6,6 +6,12 @@
  * (recordAudit, rateLimit) or a security-definer function.
  */
 export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
+  "src/app/(form)/forms/[id]/(sections)/integrations/notification-actions.ts":
+    "the test email's entry in the owner email log (server-written; members may only read it)",
+  "src/app/api/cron/emails/route.ts":
+    "the new-response email job: claims and sends queued owner emails (service-role-only functions; CRON_SECRET)",
+  "src/app/api/email/events/route.ts":
+    "the email provider's signed bounce and complaint events: updates the owner email log and the suppression list (service role only)",
   "src/lib/admin/auth-log.ts":
     "staff sign-in events written to the platform audit trail before a staff session exists, and whether an email is active staff (service-role-only functions)",
   "src/app/admin/password-actions.ts":

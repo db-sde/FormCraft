@@ -194,6 +194,72 @@ test("a 0–10 scale takes 10 from the keyboard, and keys never leak into the ne
   }
 });
 
+test("on a phone-width NPS, 1 then 0 is 10 and no key reaches the next date question (P0-5)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 500, height: 900 });
+  const user = await createConfirmedUser("e2e-kb-nps");
+  try {
+    const { formId, liveLink } = await createPublishedForm(user, {
+      ...schema,
+      questions: [
+        {
+          id: "q_nps",
+          type: "opinion_scale",
+          order: 0,
+          label: "How likely are you to recommend us?",
+          required: true,
+          settings: { min: 0, max: 10, nps: true },
+        },
+        {
+          id: "q_nps2",
+          type: "opinion_scale",
+          order: 1,
+          label: "And your team?",
+          required: true,
+          settings: { min: 0, max: 10, nps: true },
+        },
+        {
+          id: "q_when",
+          type: "date",
+          order: 2,
+          label: "When did you start?",
+          required: false,
+          settings: { format: "MDY", separator: "/" },
+        },
+      ],
+    });
+    await page.goto(liveLink);
+    await expect(page.getByRole("radio", { name: "10" })).toBeVisible();
+    // Typed at a person's pace: 1, then 0 a quarter second later.
+    await page.keyboard.press("1");
+    await page.waitForTimeout(250);
+    await page.keyboard.press("0");
+    await expect(page.getByRole("radio", { name: "10" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    await expect(page.getByRole("heading", { name: /And your team/ })).toBeVisible();
+    // "1" alone, then a late "0" just as the date question arrives.
+    await page.keyboard.press("1");
+    await expect(page.getByRole("heading", { name: /When did you start/ })).toBeVisible({
+      timeout: 5000,
+    });
+    await page.keyboard.press("0");
+    for (const box of await page.getByRole("textbox").all()) {
+      await expect(box).toHaveValue("");
+    }
+    const { data } = await adminClient()
+      .from("answers")
+      .select("question_id, value, responses!inner(form_id)")
+      .eq("responses.form_id", formId);
+    const value = (id: string) => data?.find((a) => a.question_id === id)?.value;
+    expect([value("q_nps"), value("q_nps2")]).toEqual([10, 1]);
+  } finally {
+    await deleteUser(user.userId);
+  }
+});
+
 test("a creator can add, edit and reorder questions from the keyboard", async ({
   page,
 }) => {

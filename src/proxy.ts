@@ -9,6 +9,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 import { supabaseEnv } from "@/lib/supabase/env";
 import { CUSTOM_DOMAIN_HEADER } from "@/lib/http/custom-domain";
+import { CURRENCY_COOKIE, parseCurrency } from "@/domains/billing/currency";
 import { API_CSP, buildCsp, newNonce } from "@/lib/http/csp";
 import {
   VISITOR_COOKIE,
@@ -349,6 +350,18 @@ async function route(request: NextRequest) {
     "x-nonce": nonce,
     "Content-Security-Policy": policy,
   });
+  // A currency picked on Pricing (`?currency=inr`) is remembered, so
+  // upgrade and checkout show the same one later (phone fixes P0-2).
+  const currency = parseCurrency(request.nextUrl.searchParams.get("currency"));
+  if (currency && request.cookies.get(CURRENCY_COOKIE)?.value !== currency) {
+    response.cookies.set(CURRENCY_COOKIE, currency, {
+      path: "/",
+      maxAge: 60 * 60 * 24 * 365,
+      sameSite: "lax",
+      secure: request.nextUrl.protocol === "https:",
+      httpOnly: true,
+    });
+  }
   return withCsp(response, policy);
 }
 

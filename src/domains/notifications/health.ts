@@ -3,7 +3,7 @@ import type { Database } from "@/lib/supabase/database.types";
 
 type Client = SupabaseClient<Database>;
 
-/** Most skipped notifications listed (and resent at once). */
+/** Most unsent notifications listed (and sent again at once). */
 export const MAX_SKIPPED = 25;
 
 export type SkippedNotification = {
@@ -14,79 +14,91 @@ export type SkippedNotification = {
 };
 
 /**
- * Whether the form owner's new-response emails are going out (other
- * screens §3), worked out on the server from what actually happened:
+ * Whether the form owner's new-response emails are going out
+ * (OWNER-EMAILS.md §4–5), from the email log (migration 103):
  *
  * - "off": the creator turned them off for this form.
- * - "not_set_up": this server has no way to send email.
- * - "failing": the last attempt was skipped or refused.
- * - "sending": the last attempt went (or none was needed yet).
+ * - "not_set_up": this server has no way to send email (loud, §2).
+ * - "failing": the latest attempt failed (`consecutive_failures > 0`);
+ *   cleared by the next email that goes.
+ * - "sending": the latest attempt went, or none was needed yet.
  *
- * `skipped` lists the responses since the last email that went, newest
- * first, so they can be resent once email works.
+ * `skipped` lists the responses whose email didn't go, newest first,
+ * so they can be sent again.
  */
 export type EmailHealth = {
   state: "sending" | "not_set_up" | "failing" | "off";
   lastTriedAt: string | null;
+  lastSentAt: string | null;
+  lastError: string | null;
   skipped: SkippedNotification[];
 };
+
+const UNSENT = ["failed", "retrying", "deferred", "suppressed", "bounced"] as const;
 
 export async function getOwnerEmailHealth(
   supabase: Client,
   formId: string,
   options: { configured: boolean; enabled: boolean },
 ): Promise<EmailHealth> {
-  const { data } = await supabase
-    .from("response_events")
-    .select("response_id, outcome, detail, created_at, responses!inner(form_id)")
-    .eq("kind", "email_owner")
-    .eq("responses.form_id", formId)
-    .order("created_at", { ascending: false })
-    .limit(100);
-  const events = data ?? [];
+  const [{ data: status }, { data: rows }] = await Promise.all([
+    supabase
+      .from("form_email_status")
+      .select("last_attempt_at, last_success_at, last_error, consecutive_failures")
+      .eq("form_id", formId)
+      .maybeSingle(),
+    supabase
+      .from("owner_email_log")
+      .select("response_id, status, last_error, created_at")
+      .eq("form_id", formId)
+      .eq("kind", "response")
+      .in("status", [...UNSENT])
+      .order("created_at", { ascending: false })
+      .limit(100),
+  ]);
   const skipped: SkippedNotification[] = [];
-  for (const e of events) {
-    if (e.outcome === "ok") break;
-    if (e.outcome !== "skipped" && e.outcome !== "failed") continue;
-    if (skipped.some((s) => s.responseId === e.response_id)) continue;
-    const detail = (e.detail ?? {}) as { reason?: unknown };
+  for (const r of rows ?? []) {
+    if (!r.response_id || skipped.some((s) => s.responseId === r.response_id)) continue;
     skipped.push({
-      responseId: e.response_id,
-      at: e.created_at,
-      outcome: e.outcome,
-      reason: typeof detail.reason === "string" ? detail.reason : null,
+      responseId: r.response_id,
+      at: r.created_at,
+      outcome: r.status === "deferred" ? "skipped" : "failed",
+      reason: r.last_error,
     });
     if (skipped.length >= MAX_SKIPPED) break;
   }
-  const last = events[0];
+  const failing = (status?.consecutive_failures ?? 0) > 0;
   const state: EmailHealth["state"] = !options.enabled
     ? "off"
     : !options.configured
       ? "not_set_up"
-      : last && last.outcome !== "ok"
+      : failing
         ? "failing"
         : "sending";
-  return { state, lastTriedAt: last?.created_at ?? null, skipped };
+  return {
+    state,
+    lastTriedAt: status?.last_attempt_at ?? null,
+    lastSentAt: status?.last_success_at ?? null,
+    lastError: failing ? (status?.last_error ?? null) : null,
+    skipped,
+  };
 }
 
 /**
- * The forms whose last new-response email was skipped or refused while
- * notifications are on, for the coral dot on the dashboard's form cards
- * (other screens §3). Looks at the most recent attempts only.
+ * The forms showing "Emails not sending" on the dashboard (§4): only
+ * while the latest attempt failed and the form's emails are on.
  */
 export async function formsWithEmailWarning(
   supabase: Client,
   formIds: string[],
 ): Promise<Set<string>> {
   if (formIds.length === 0) return new Set();
-  const [{ data: events }, { data: off }] = await Promise.all([
+  const [{ data: failing }, { data: off }] = await Promise.all([
     supabase
-      .from("response_events")
-      .select("outcome, created_at, responses!inner(form_id)")
-      .eq("kind", "email_owner")
-      .in("responses.form_id", formIds)
-      .order("created_at", { ascending: false })
-      .limit(1000),
+      .from("form_email_status")
+      .select("form_id")
+      .in("form_id", formIds)
+      .gt("consecutive_failures", 0),
     supabase
       .from("notification_settings")
       .select("form_id")
@@ -94,13 +106,5 @@ export async function formsWithEmailWarning(
       .eq("enabled", false),
   ]);
   const disabled = new Set((off ?? []).map((r) => r.form_id));
-  const seen = new Set<string>();
-  const warn = new Set<string>();
-  for (const e of events ?? []) {
-    const formId = e.responses.form_id;
-    if (seen.has(formId)) continue;
-    seen.add(formId);
-    if (e.outcome !== "ok" && !disabled.has(formId)) warn.add(formId);
-  }
-  return warn;
+  return new Set((failing ?? []).map((r) => r.form_id).filter((id) => !disabled.has(id)));
 }

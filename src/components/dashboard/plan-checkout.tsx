@@ -30,6 +30,7 @@ export type CurrentSubscription = {
 };
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
 
 /**
  * Checkout for a plan (Settings → Plan): Stripe in US dollars or Razorpay
@@ -43,15 +44,47 @@ export function PlanCheckout({
   current,
   currentPlanId,
   initialPlan,
+  initialInterval,
+  currency = "USD",
+  gst = 0,
 }: {
   plans: CheckoutPlan[];
   providers: ("stripe" | "razorpay")[];
   current: CurrentSubscription | null;
   currentPlanId: string;
   initialPlan?: string;
+  initialInterval?: "month" | "year";
+  /** The visitor's currency (P0-2): rupees pay through Razorpay, dollars
+   * through Stripe; the other is offered only when this one isn't set up. */
+  currency?: "INR" | "USD";
+  gst?: number;
 }) {
   const router = useRouter();
-  const [interval, setInterval] = useState<"month" | "year">(current?.interval ?? "year");
+  const [interval, setInterval] = useState<"month" | "year">(
+    current?.interval ?? initialInterval ?? "year",
+  );
+  const wanted = currency === "INR" ? "razorpay" : "stripe";
+  const payWith: "stripe" | "razorpay" | null = providers.includes(wanted)
+    ? wanted
+    : (providers[0] ?? null);
+  const shownCurrency = current
+    ? current.provider === "razorpay"
+      ? "INR"
+      : "USD"
+    : payWith === "razorpay"
+      ? "INR"
+      : "USD";
+  const priceOf = (p: CheckoutPlan, i: "month" | "year") =>
+    shownCurrency === "INR"
+      ? inr(i === "year" ? p.inr.annual : p.inr.monthly)
+      : usd(i === "year" ? p.usd.annual : p.usd.monthly);
+  const totalOf = (p: CheckoutPlan, i: "month" | "year") => {
+    if (shownCurrency === "INR") {
+      const base = i === "year" ? p.inr.annual * 12 : p.inr.monthly;
+      return inr(gst ? Math.round((base * (100 + gst)) / 100) : base);
+    }
+    return usd(i === "year" ? p.usd.annual * 12 : p.usd.monthly);
+  };
   const [planId, setPlanId] = useState<CheckoutPlan["id"]>(
     (plans.find((p) => p.id === initialPlan)?.id ??
       plans.find((p) => p.id !== currentPlanId)?.id ??
@@ -189,8 +222,7 @@ export function PlanCheckout({
             >
               <b>{p.name}</b>
               <span className="text-muted-foreground block text-xs">
-                ${interval === "year" ? p.usd.annual : p.usd.monthly}/mo or{" "}
-                {inr(interval === "year" ? p.inr.annual : p.inr.monthly)}/mo
+                {priceOf(p, interval)} a month
               </span>
             </button>
           ))}
@@ -212,38 +244,31 @@ export function PlanCheckout({
             {interval === "year" ? "yearly" : "monthly"}
           </Button>
         ) : (
-          <div className="flex flex-wrap gap-2">
-            {providers.includes("stripe") && (
+          payWith && (
+            <div className="flex flex-col gap-2">
               <Button
+                className="self-start max-md:h-12 max-md:w-full"
                 disabled={pending}
                 onClick={() =>
-                  go(() => startCheckoutAction({ planId, interval, provider: "stripe" }))
+                  go(() => startCheckoutAction({ planId, interval, provider: payWith }))
                 }
               >
-                {pending && <ButtonSpinner />} Pay $
-                {interval === "year" ? plan.usd.annual * 12 : plan.usd.monthly} by card
+                {pending && <ButtonSpinner />} Pay {totalOf(plan, interval)}
+                {payWith === "razorpay" ? " by UPI or card" : " by card"}
               </Button>
-            )}
-            {providers.includes("razorpay") && (
-              <Button
-                variant={providers.includes("stripe") ? "outline" : "default"}
-                disabled={pending}
-                onClick={() =>
-                  go(() =>
-                    startCheckoutAction({ planId, interval, provider: "razorpay" }),
-                  )
-                }
-              >
-                Pay {inr(interval === "year" ? plan.inr.annual * 12 : plan.inr.monthly)}{" "}
-                by UPI or card (India)
-              </Button>
-            )}
-          </div>
+              {shownCurrency === "INR" && gst > 0 && (
+                <span className="text-muted-foreground text-xs">
+                  Includes {gst}% GST.
+                </span>
+              )}
+            </div>
+          )
         ))}
       <p className="text-muted-foreground text-xs">
-        {interval === "year" ? "Charged yearly" : "Charged monthly"}, renewing
-        automatically until you cancel. Card payments run on Stripe and UPI on Razorpay:
-        card details never reach Haikuform.
+        {interval === "year" ? "Charged yearly" : "Charged monthly"} in{" "}
+        {shownCurrency === "INR" ? "rupees" : "US dollars"}, renewing automatically until
+        you cancel. Your plan switches as soon as the payment goes through. Card details
+        never reach Haikuform.
       </p>
     </div>
   );

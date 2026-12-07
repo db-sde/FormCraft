@@ -32,7 +32,7 @@ export function fromHeader(fromName?: string): string {
 
 export type Send = (
   email: OutgoingEmail,
-) => Promise<{ ok: true; id?: string } | { ok: false }>;
+) => Promise<{ ok: true; id?: string } | { ok: false; error?: string }>;
 
 /** Resend, when configured; null otherwise. */
 export function defaultSender(): Send | null {
@@ -55,9 +55,14 @@ export function defaultSender(): Send | null {
         },
         email.idempotencyKey ? { idempotencyKey: email.idempotencyKey } : undefined,
       );
-      return error ? { ok: false } : { ok: true, id: data?.id };
-    } catch {
-      return { ok: false };
+      return error
+        ? { ok: false, error: error.message.slice(0, 300) }
+        : { ok: true, id: data?.id };
+    } catch (error) {
+      return {
+        ok: false,
+        error: error instanceof Error ? error.message.slice(0, 300) : undefined,
+      };
     }
   };
 }

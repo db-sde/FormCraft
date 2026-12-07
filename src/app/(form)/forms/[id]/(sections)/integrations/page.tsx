@@ -23,7 +23,11 @@ import {
   listSyncLog,
   isGoogleOAuthConfigured,
 } from "@/domains/sheets";
-import { getNotificationsEnabled, getOwnerEmailHealth } from "@/domains/notifications";
+import {
+  getEmailRecipientIds,
+  getNotificationsEnabled,
+  getOwnerEmailHealth,
+} from "@/domains/notifications";
 import { minimumPlan } from "@/domains/billing/entitlements";
 import {
   EmailHealthPanel,
@@ -309,10 +313,13 @@ export default async function IntegrationsPage({
   const sheetsBanner = sheetsError
     ? (SHEETS_ERRORS[sheetsError] ?? SHEETS_ERRORS.exchange_failed)
     : null;
-  const emailHealth = await getOwnerEmailHealth(supabase, formId, {
-    configured: emailAvailable,
-    enabled: notificationsEnabled,
-  });
+  const [emailHealth, emailRecipientIds] = await Promise.all([
+    getOwnerEmailHealth(supabase, formId, {
+      configured: emailAvailable,
+      enabled: notificationsEnabled,
+    }),
+    getEmailRecipientIds(supabase, formId),
+  ]);
 
   // Which section is open (other screens §3): the overview unless one is
   // asked for, or an app or Google sign-in has just come back.
@@ -804,6 +811,16 @@ export default async function IntegrationsPage({
                   initialEnabled={notificationsEnabled}
                   ownerEmail={user.email ?? ""}
                   emailConfigured={emailAvailable}
+                  teammates={members
+                    .filter((m) => !m.isOwner)
+                    .map((m) => ({ id: m.id, label: m.name }))}
+                  initialRecipientIds={emailRecipientIds}
+                  teammatesLocked={
+                    entitlements.team_notifications
+                      ? null
+                      : notOnPlanMessage("team_notifications")
+                  }
+                  confidential={Boolean(tracking?.confidential)}
                 />
                 <NotificationRulesPanel
                   lockedReason={

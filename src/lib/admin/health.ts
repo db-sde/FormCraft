@@ -27,8 +27,15 @@ export type OpsJobs = {
     last_ms: number | null;
     failed_24h: number;
   }[];
-  email_60m: { sent: number; failed: number };
-  drills: { last_restore: string | null; last_drill: string | null };
+  /** New-response emails to owners, last hour (P0-8 §7). */
+  email_60m: { sent: number; failed: number; failing_forms?: number };
+  /** The latest restore drill, worked or not (P0-7: the same row the
+   * Backups section shows). */
+  drills: {
+    last_restore: string | null;
+    last_restore_ok?: boolean | null;
+    last_drill: string | null;
+  };
 };
 
 export type Alert = {
@@ -73,6 +80,10 @@ export function healthChecks(
   const email = jobs?.email_60m ?? { sent: 0, failed: 0 };
   const sent = email.sent + email.failed;
   const rate = sent ? (email.sent / sent) * 100 : 100;
+  const failingForms = email.failing_forms ?? 0;
+  const formsLine = failingForms
+    ? `, ${failingForms} form${failingForms === 1 ? "" : "s"} failing now`
+    : "";
   checks.push({
     key: "email",
     label: "Email delivery",
@@ -87,9 +98,9 @@ export function healthChecks(
     tone: sent === 0 || rate >= 99 ? "good" : rate >= 95 ? "warn" : "bad",
     detail:
       sent === 0
-        ? "No confirmation emails in the last hour"
-        : `${rate.toFixed(1)}% delivered, last hour`,
-    degraded: sent > 0 && rate < 99,
+        ? `No new-response emails in the last hour${formsLine}`
+        : `${rate.toFixed(1)}% delivered, last hour${formsLine}`,
+    degraded: (sent > 0 && rate < 99) || failingForms > 0,
   });
 
   const list = jobs?.jobs ?? [];
@@ -136,16 +147,27 @@ export function healthChecks(
     ? new Date(jobs.drills.last_restore).getTime()
     : null;
   const overdue = last === null || now - last > 90 * DAY;
+  const failed = last !== null && jobs?.drills.last_restore_ok === false;
+  const ago = last === null ? 0 : Math.round((now - last) / DAY);
   checks.push({
     key: "backups",
     label: "Restore drills",
-    state: last === null ? "None yet" : overdue ? "Overdue" : "Done",
-    tone: overdue ? "warn" : "good",
+    state:
+      last === null
+        ? "None yet"
+        : failed
+          ? "Last one failed"
+          : overdue
+            ? "Overdue"
+            : "Done",
+    tone: failed ? "bad" : overdue ? "warn" : "good",
     detail:
       last === null
         ? "No restore drill recorded"
-        : `Last one ${Math.round((now - last) / DAY)} days ago (due every 90)`,
-    degraded: false,
+        : failed
+          ? `The last one, ${ago === 0 ? "today" : `${ago} days ago`}, didn't work: run it again`
+          : `Last one ${ago === 0 ? "today" : `${ago} days ago`} (due every 90)`,
+    degraded: failed,
   });
 
   const ai = alerts.find((a) => /^ai/.test(a.kind));

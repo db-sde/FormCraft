@@ -4,6 +4,7 @@ import { Suspense, useActionState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { signUpAction, type ActionResult } from "../actions";
+import { checkoutPathFor, parseBilling } from "@/domains/billing/currency";
 import { Button, ButtonSpinner } from "@/components/ui/button";
 import {
   AuthActions,
@@ -15,10 +16,57 @@ import {
 
 const initialState: ActionResult = {};
 
-/** Where to land after confirming the email (e.g. back to an invitation). */
+/** Where to land after confirming the email: back to an invitation, or
+ * to checkout for the plan picked on Pricing (phone fixes P0-3). */
+function useNext(): string | null {
+  const params = useSearchParams();
+  return (
+    params.get("next") ??
+    checkoutPathFor({
+      plan: params.get("plan"),
+      billing: params.get("billing"),
+      currency: params.get("currency"),
+    })
+  );
+}
+
 function NextField() {
-  const next = useSearchParams().get("next");
+  const next = useNext();
   return next ? <input type="hidden" name="next" value={next} /> : null;
+}
+
+const PAID_PLANS: Record<string, string> = {
+  starter: "Starter",
+  pro: "Pro",
+  business: "Business",
+};
+
+/** "You picked Pro": the plan from Pricing, kept through signup. */
+function PickedPlan() {
+  const params = useSearchParams();
+  const name = PAID_PLANS[params.get("plan") ?? ""];
+  if (!name) return null;
+  const yearly = parseBilling(params.get("billing")) === "yearly";
+  return (
+    <AuthNotice tone="info">
+      You picked {name}, billed {yearly ? "yearly" : "monthly"}. Create your account and
+      you&apos;ll go straight to paying for it.
+    </AuthNotice>
+  );
+}
+
+/** "Log in" keeps where the visitor was going. */
+function LoginLink() {
+  const next = useNext();
+  return (
+    <AuthFooter
+      text="Already have an account?"
+      link={{
+        href: next ? `/login?next=${encodeURIComponent(next)}` : "/login",
+        label: "Log in",
+      }}
+    />
+  );
 }
 
 export default function SignupPage() {
@@ -29,6 +77,7 @@ export default function SignupPage() {
       <form action={formAction} className="flex flex-1 flex-col gap-[22px] sm:gap-[18px]">
         <Suspense>
           <NextField />
+          <PickedPlan />
         </Suspense>
         {state.error && (
           <AuthNotice tone={state.errorTone ?? "error"}>{state.error}</AuthNotice>
@@ -87,10 +136,16 @@ export default function SignupPage() {
             </Link>
             .
           </p>
-          <AuthFooter
-            text="Already have an account?"
-            link={{ href: "/login", label: "Log in" }}
-          />
+          <Suspense
+            fallback={
+              <AuthFooter
+                text="Already have an account?"
+                link={{ href: "/login", label: "Log in" }}
+              />
+            }
+          >
+            <LoginLink />
+          </Suspense>
         </AuthActions>
       </form>
     </AuthCard>

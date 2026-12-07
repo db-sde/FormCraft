@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { AuthCard, AuthNotice } from "@/components/auth/auth-ui";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { StaffSignInForm } from "./sign-in-form";
+import { isActiveStaffEmail } from "@/lib/admin/auth-log";
+import { Brand } from "@/components/app-shell/brand";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -15,15 +17,29 @@ export default async function StaffLoginPage({
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (user) redirect("/admin/two-factor");
+  // A staff member half-way through signing in goes on to their code. A
+  // customer's session in the same browser gets the staff sign-in form,
+  // never the authenticator setup (phone fixes P0-6).
+  const customerEmail =
+    user && !(user.email && (await isActiveStaffEmail(user.email)))
+      ? (user.email ?? "a customer account")
+      : null;
+  if (user && !customerEmail) redirect("/admin/two-factor");
   const { expired, signed_out: signedOut, locked } = await searchParams;
   return (
-    <main className="grid min-h-dvh place-items-center px-4 py-10">
-      <div className="w-full sm:max-w-[420px]">
+    <main className="[&_form_a]:text-primary [&_form_a:hover]:text-primary-hover grid min-h-dvh place-items-center px-4 py-10">
+      <div className="flex w-full flex-col gap-6 sm:max-w-[420px] sm:items-center">
+        <Brand href="/admin/login" className="self-start sm:self-center" />
         <AuthCard
           title="Haikuform staff"
           subtitle="For Haikuform staff accounts only. Every sign-in needs your authenticator."
         >
+          {customerEmail && (
+            <AuthNotice tone="info">
+              You&apos;re signed in to Haikuform as {customerEmail}, which isn&apos;t a
+              staff account. Sign in with your staff account to continue.
+            </AuthNotice>
+          )}
           {expired && (
             <AuthNotice tone="info">
               Your session ended: after 30 minutes without activity, after 12 hours, or

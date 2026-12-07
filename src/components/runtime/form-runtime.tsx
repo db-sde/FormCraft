@@ -69,11 +69,16 @@ const AUTO_ADVANCE_DELAY_MS = 450;
  * next question's text box. */
 const KEY_GRACE_MS = 150;
 /** After "1" on a scale or rating that reaches 10, how long to wait for
- * a "0" (so 10 can be typed). */
-const SECOND_DIGIT_MS = 600;
+ * a "0" (so 10 can be typed): about half a second (phone fixes P0-5). */
+const SECOND_DIGIT_MS = 500;
+/** A "0" this long after a "1" settled is still the end of "10": it's
+ * never passed on to the next question (phone fixes P0-5). */
+const LATE_ZERO_MS = 1500;
 
-/** A "1" waiting to see whether a "0" follows. */
+/** A "1" waiting to see whether a "0" follows; `late` is the "1" that
+ * settled, still owed its "0" for a moment. */
 type PendingDigit = { tile: HTMLElement; timer: ReturnType<typeof setTimeout> };
+type LateZero = { ten: HTMLElement; until: number };
 
 /**
  * Progressive profiling: starting at `id`, fills in answers this visitor
@@ -121,6 +126,7 @@ function pickByKey(
   e: KeyboardEvent,
   container: HTMLElement | null,
   pending: { current: PendingDigit | null },
+  late: { current: LateZero | null },
 ) {
   const waiting = pending.current;
   if (waiting && !e.metaKey && !e.ctrlKey && !e.altKey && e.key !== "Tab") {
@@ -153,7 +159,9 @@ function pickByKey(
   const tile = container.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`);
   if (!tile) return;
   e.preventDefault();
-  if (key === "1" && container.querySelector('[data-key="10"]')) {
+  const ten =
+    key === "1" ? container.querySelector<HTMLElement>('[data-key="10"]') : null;
+  if (ten) {
     tile.setAttribute("data-waiting", "true");
     tile.focus({ preventScroll: true });
     pending.current = {
@@ -161,6 +169,7 @@ function pickByKey(
       timer: setTimeout(() => {
         pending.current = null;
         tile.removeAttribute("data-waiting");
+        late.current = { ten, until: performance.now() + LATE_ZERO_MS };
         choose(tile);
       }, SECOND_DIGIT_MS),
     };
@@ -376,6 +385,7 @@ export function FormRuntime({
   // once the next question shows (KEY_GRACE_MS).
   const keyLockRef = useRef({ moving: false, until: 0 });
   const pendingDigitRef = useRef<PendingDigit | null>(null);
+  const lateZeroRef = useRef<LateZero | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const questionHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const endingHeadingRef = useRef<HTMLHeadingElement | null>(null);
@@ -833,7 +843,7 @@ export function FormRuntime({
     function handleKeyDown(e: KeyboardEvent) {
       if (e.isComposing) return;
       if (e.key !== "Enter" || pendingDigitRef.current) {
-        pickByKey(e, containerRef.current, pendingDigitRef);
+        pickByKey(e, containerRef.current, pendingDigitRef, lateZeroRef);
         return;
       }
       const target = e.target as HTMLElement | null;
@@ -885,6 +895,20 @@ export function FormRuntime({
   // React handler sees them, so nothing types into the next question.
   useEffect(() => {
     function drop(e: KeyboardEvent) {
+      // A slow "0" after a "1" that already settled: still "10". It
+      // makes 10 while the scale is showing, and is dropped once the form
+      // has moved on, never typed into the next question (P0-5).
+      const late = lateZeroRef.current;
+      if (late && performance.now() > late.until) lateZeroRef.current = null;
+      else if (late && e.key === "0" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        lateZeroRef.current = null;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (late.ten.isConnected) choose(late.ten);
+        return;
+      } else if (late && e.key.length === 1) {
+        lateZeroRef.current = null;
+      }
       const lock = keyLockRef.current;
       if (!lock.moving && performance.now() >= lock.until) return;
       if (e.metaKey || e.ctrlKey || e.altKey || e.key === "Tab") return;

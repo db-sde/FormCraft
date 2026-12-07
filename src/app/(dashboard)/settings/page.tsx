@@ -29,12 +29,19 @@ import { listApiKeys } from "@/domains/api";
 import { getUsage, getWorkspacePlan } from "@/domains/billing";
 import { remainingRecoveryCodes, verifiedTotpFactor } from "@/domains/identity/mfa";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { billingProviders } from "@/domains/billing/checkout/config";
+import { billingProviders, gstPercent } from "@/domains/billing/checkout/config";
+import { requestCurrency } from "@/lib/http/visitor-currency";
+import { parseBilling } from "@/domains/billing/currency";
 import { syncStripeCheckout } from "@/domains/billing/checkout/stripe";
 import { SecuritySettings } from "@/components/dashboard/security-settings";
 import { getSsoSettings } from "@/domains/identity/sso";
 import { notOnPlanMessage } from "@/domains/billing/entitlements";
-import { PLAN_NAMES, PLAN_PRICES, PUBLIC_PLAN_IDS } from "@/domains/billing/catalog";
+import {
+  PLAN_NAMES,
+  PLAN_PRICES,
+  PLAN_PRICES_INR,
+  PUBLIC_PLAN_IDS,
+} from "@/domains/billing/catalog";
 import { EmailBrandingSettings } from "@/components/dashboard/email-branding-settings";
 import { readEmailBranding } from "@/domains/notifications/branding";
 
@@ -83,6 +90,8 @@ export default async function SettingsPage({
     checkout?: string;
     session_id?: string;
     plan?: string;
+    billing?: string;
+    currency?: string;
     stripe_connect?: string;
   }>;
 }) {
@@ -94,8 +103,12 @@ export default async function SettingsPage({
     checkout: checkoutReturn,
     session_id: checkoutSession,
     plan: wantedPlan,
+    billing: wantedBilling,
+    currency: wantedCurrency,
     stripe_connect: stripeConnectResult,
   } = await searchParams;
+  // The plan, billing period and currency picked on Pricing (P0-2, P0-3).
+  const wantedInterval = parseBilling(wantedBilling) === "monthly" ? "month" : "year";
   const tab: Tab = TABS.some(([key]) => key === rawTab) ? (rawTab as Tab) : "account";
   const { supabase, user, workspace } = await getCurrentWorkspace();
   const name = (user.user_metadata?.full_name as string | undefined) ?? "";
@@ -220,6 +233,8 @@ export default async function SettingsPage({
     tab === "plan" && (await featureEnabled("checkout", workspace.id))
       ? billingProviders()
       : [];
+  const currency = tab === "plan" ? await requestCurrency(wantedCurrency) : "USD";
+  const gst = gstPercent();
   const checkout =
     planData &&
     canAdmin(workspace.role) &&
@@ -229,6 +244,9 @@ export default async function SettingsPage({
           providers,
           currentPlanId: planData[0].planId,
           initialPlan: wantedPlan,
+          initialInterval: wantedInterval as "month" | "year",
+          currency,
+          gst,
           current: planData[2].data
             ? {
                 provider: planData[2].data.provider as "stripe" | "razorpay",
@@ -377,6 +395,10 @@ export default async function SettingsPage({
           usage={planData[1]}
           aiAvailable={aiConfigured()}
           checkout={checkout}
+          upgradeCurrency={currency}
+          initialPlan={wantedPlan}
+          initialInterval={wantedInterval as "month" | "year"}
+          justPaid={checkoutReturn === "stripe" && planData[0].planId !== "free"}
           upgradeOptions={
             canAdmin(workspace.role) &&
             PUBLIC_PLAN_IDS.includes(planData[0].planId as never)
@@ -384,12 +406,22 @@ export default async function SettingsPage({
                   PUBLIC_PLAN_IDS.indexOf(planData[0].planId as never) + 1,
                 )
                   .filter((id) => id !== "free")
-                  .map((id) => ({
-                    id,
-                    name: PLAN_NAMES[id],
-                    monthly: PLAN_PRICES[id].monthly,
-                    annual: PLAN_PRICES[id].annual,
-                  }))
+                  .map((id) => {
+                    // The same numbers as Pricing (P0-2): the plans table first.
+                    const row = (planData[3].data ?? []).find((p) => p.id === id);
+                    return {
+                      id,
+                      name: row?.name ?? PLAN_NAMES[id],
+                      monthly: row ? Number(row.monthly_usd) : PLAN_PRICES[id].monthly,
+                      annual: row ? Number(row.annual_usd) : PLAN_PRICES[id].annual,
+                      monthlyInr: row
+                        ? Number(row.monthly_inr)
+                        : PLAN_PRICES_INR[id].monthly,
+                      annualInr: row
+                        ? Number(row.annual_inr)
+                        : PLAN_PRICES_INR[id].annual,
+                    };
+                  })
               : []
           }
         />

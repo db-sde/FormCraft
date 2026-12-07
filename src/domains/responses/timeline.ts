@@ -1,6 +1,7 @@
 import { isReplayable } from "@/domains/connectors/catalog";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
+import { timelineLine } from "@/domains/notifications/owner-rules";
 
 type Client = SupabaseClient<Database>;
 
@@ -89,6 +90,15 @@ export type TimelineSources = {
     status: string;
     error: string | null;
     createdAt: string;
+    updatedAt: string;
+  }[];
+  /** New-response emails from the email log (P0-8), one per recipient. */
+  ownerEmails?: {
+    id: string;
+    recipient: string;
+    status: string;
+    lastError: string | null;
+    sentAt: string | null;
     updatedAt: string;
   }[];
   events: {
@@ -185,7 +195,7 @@ function eventEntry(event: TimelineSources["events"][number]): TimelineEntry {
     case "email_owner":
       return {
         ...base,
-        title: "Notification email to the form owner",
+        title: "Email to the owner",
         detail: str(d.reason),
         fix:
           base.outcome === "failed" || base.outcome === "skipped"
@@ -435,6 +445,25 @@ export function buildTimeline(sources: TimelineSources): TimelineEntry[] {
       });
     }
   }
+  for (const m of sources.ownerEmails ?? []) {
+    const line = timelineLine({
+      status: m.status,
+      recipient: m.recipient,
+      last_error: m.lastError,
+    });
+    entries.push({
+      key: `owner-email-${m.id}`,
+      at: m.sentAt ?? m.updatedAt,
+      title: line.title,
+      outcome: m.status === "queued" || m.status === "sending" ? "pending" : line.outcome,
+      detail: line.detail,
+      fix:
+        line.outcome === "ok"
+          ? undefined
+          : { label: "Fix email", section: "integrations?section=email" },
+      rank: 2,
+    });
+  }
   for (const e of sources.events) {
     entries.push({
       ...eventEntry(e),
@@ -482,6 +511,7 @@ export async function getResponseTimeline(
     bookingJobs,
     attempts,
     answerRows,
+    ownerEmails,
   ] = await Promise.all([
     supabase
       .from("webhook_deliveries")
@@ -530,6 +560,12 @@ export async function getResponseTimeline(
           .select("question_id, updated_at")
           .eq("response_id", response.id)
       : Promise.resolve({ data: [] as { question_id: string; updated_at: string }[] }),
+    supabase
+      .from("owner_email_log")
+      .select("id, recipient, status, last_error, sent_at, updated_at")
+      .eq("response_id", response.id)
+      .eq("kind", "response")
+      .order("created_at"),
   ]);
   return buildTimeline({
     response,
@@ -593,6 +629,14 @@ export async function getResponseTimeline(
       error: a.error,
       createdAt: a.created_at,
       updatedAt: a.updated_at,
+    })),
+    ownerEmails: (ownerEmails.data ?? []).map((m) => ({
+      id: m.id,
+      recipient: m.recipient,
+      status: m.status,
+      lastError: m.last_error,
+      sentAt: m.sent_at,
+      updatedAt: m.updated_at,
     })),
     events: (events.data ?? []).map((e) => {
       const profile = e.profiles as { full_name: string | null; email: string } | null;

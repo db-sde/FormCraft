@@ -28,3 +28,16 @@ export async function setNotificationsEnabled(
     .upsert({ form_id: formId, enabled }, { onConflict: "form_id" });
   if (error) throw error;
 }
+
+/** The teammates who also get the form's new-response email. */
+export async function getEmailRecipientIds(
+  supabase: Client,
+  formId: string,
+): Promise<string[]> {
+  const { data } = await supabase
+    .from("notification_settings")
+    .select("member_ids")
+    .eq("form_id", formId)
+    .maybeSingle();
+  return data?.member_ids ?? [];
+}

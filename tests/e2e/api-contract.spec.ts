@@ -256,6 +256,16 @@ test("lookups and follow-ups: validate input, and answer 'nothing' rather than f
   expect(missing.status()).toBe(404);
 });
 
+// Bounce and complaint events (P0-8 §8): only signed ones are read.
+test("email provider events need a valid signature", async ({ request }) => {
+  const res = await request.post("/api/email/events", {
+    data: { type: "email.bounced", data: { email_id: "x", to: ["a@b.co"] } },
+    headers: { "svix-id": "msg_1", "svix-timestamp": "1", "svix-signature": "v1,bad" },
+  });
+  // 401 when the secret is set, 503 when this server has none.
+  expect([401, 503]).toContain(res.status());
+});
+
 test("cron routes require the shared secret", async ({ request }) => {
   const secret = process.env.CRON_SECRET;
   test.skip(!secret, "CRON_SECRET not set");
@@ -268,6 +278,7 @@ test("cron routes require the shared secret", async ({ request }) => {
     "/api/cron/connectors",
     "/api/cron/payments",
     "/api/cron/ops",
+    "/api/cron/emails",
   ]) {
     expect((await request.get(path)).status(), path).toBe(401);
     const authed = await request.get(path, {

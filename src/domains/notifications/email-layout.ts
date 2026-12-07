@@ -21,7 +21,7 @@ export type EmailLayoutInput = {
   title: string;
   body: string;
   /** Label / value lines in a shaded box. */
-  meta?: { label: string; value: string }[];
+  meta?: { label: string; value: string; href?: string }[];
   /** Omitted (or empty) for an email with no call to action. */
   button?: { label: string; href: string };
   /** Small print under the button. */
@@ -80,7 +80,11 @@ export function renderEmailHtml(input: EmailLayoutInput): string {
               ${input.meta
                 .map(
                   (m) =>
-                    `<div><span style="color:#5e626b;">${e(m.label)}:</span> <strong>${e(m.value)}</strong></div>`,
+                    `<div style="padding:2px 0;"><span style="color:#5e626b;">${e(m.label)}:</span> ${
+                      m.href
+                        ? `<a href="${e(m.href)}" target="_blank" style="color:#c93a23;font-weight:bold;">${e(m.value)}</a>`
+                        : `<strong>${e(m.value)}</strong>`
+                    }</div>`,
                 )
                 .join("")}
             </td></tr>

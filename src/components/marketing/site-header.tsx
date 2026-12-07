@@ -215,13 +215,23 @@ export function SiteHeader({
             </Link>
           </div>
 
-          {/* Narrow screens */}
-          <Link
-            href={ctaHref}
-            className="fc-focus bg-primary ml-auto inline-flex min-h-11 items-center rounded-full px-4 text-sm font-bold text-white max-[359px]:hidden min-[1000px]:hidden"
-          >
-            {ctaLabel}
-          </Link>
+          {/* Narrow screens. Pricing has its own sticky button, so there the
+              header offers Log in (phone fixes P1-8). */}
+          {current === "pricing" && !signedIn ? (
+            <Link
+              href="/login"
+              className="fc-focus text-sumi ml-auto inline-flex min-h-11 items-center px-3 text-[15px] font-medium min-[1000px]:hidden"
+            >
+              Log in
+            </Link>
+          ) : (
+            <Link
+              href={ctaHref}
+              className="fc-focus bg-primary ml-auto inline-flex min-h-11 items-center rounded-full px-4 text-sm font-bold text-white max-[359px]:hidden min-[1000px]:hidden"
+            >
+              {ctaLabel}
+            </Link>
+          )}
           <button
             ref={menuBtn}
             type="button"

@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { SystemPage } from "@/components/shared/system-page";
 
@@ -17,6 +18,10 @@ export default function RouteError({
   useEffect(() => {
     console.error(error);
   }, [error]);
+  // "Go to your forms" can't lead back to the page that just failed
+  // (phone fixes P0-4): from the forms list itself it offers the
+  // account page, which never fails.
+  const onForms = (usePathname() ?? "").startsWith("/dashboard");
 
   return (
     <SystemPage
@@ -29,7 +34,11 @@ export default function RouteError({
             Try again
           </Button>
           <Button asChild variant="outline" className="h-11 px-[18px] font-semibold">
-            <Link href="/dashboard">Go to your forms</Link>
+            {onForms ? (
+              <Link href="/switch-account">Check your account</Link>
+            ) : (
+              <Link href="/dashboard">Go to your forms</Link>
+            )}
           </Button>
         </>
       }

@@ -10,6 +10,7 @@ import { PLAN_NAMES } from "@/domains/billing/catalog";
 import {
   billingProviders,
   periodAmountMinor,
+  chargeAmountMinor,
   type BillingInterval,
   type BillingProvider,
 } from "@/domains/billing/checkout/config";
@@ -98,7 +99,10 @@ export async function startCheckoutAction(input: unknown): Promise<Result> {
     return changePlanAction({ planId, interval });
   const p = await price(planId, provider);
   if (!p) return { ok: false, message: "Choose a plan." };
-  const amountMinor = periodAmountMinor(p, interval as BillingInterval);
+  const amountMinor = chargeAmountMinor(
+    periodAmountMinor(p, interval as BillingInterval),
+    provider,
+  );
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "";
   const admin = createAdminClient();
   const url =
@@ -149,7 +153,10 @@ export async function changePlanAction(input: unknown): Promise<Result> {
     planId: parsed.data.planId,
     planName: PLAN_NAMES[parsed.data.planId],
     interval: parsed.data.interval as BillingInterval,
-    amountMinor: periodAmountMinor(p, parsed.data.interval as BillingInterval),
+    amountMinor: chargeAmountMinor(
+      periodAmountMinor(p, parsed.data.interval as BillingInterval),
+      provider,
+    ),
   };
   const admin = createAdminClient();
   if (provider === "stripe") {

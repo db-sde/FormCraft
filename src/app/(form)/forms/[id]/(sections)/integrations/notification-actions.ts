@@ -10,6 +10,8 @@ import { isValidTimeZone } from "@/domains/logic/datetime";
 import type { Json } from "@/lib/supabase/database.types";
 import { planBlocks } from "@/domains/billing/entitlements";
 import { cleanAddress, defaultSender } from "@/domains/notifications/mailer";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { renderEmailHtml } from "@/domains/notifications/email-layout";
 import { getOwnerEmailHealth } from "@/domains/notifications/health";
 import { getNotificationsEnabled } from "@/domains/notifications/queries";
 import { resendNotificationsAction } from "../responses/actions";
@@ -165,15 +167,101 @@ export async function sendTestEmailAction(formId: string): Promise<Result> {
   } = await ctx.supabase.auth.getUser();
   const to = cleanAddress(user?.email);
   if (!to) return { ok: false, message: "Your account has no email address." };
+  // In the email log as a test (OWNER-EMAILS.md §5): it never changes the
+  // form's "Sending" status.
+  const admin = createAdminClient();
+  const { data: row } = await admin
+    .from("owner_email_log")
+    .insert({
+      kind: "test",
+      form_id: formId,
+      workspace_id: ctx.workspace.id,
+      recipient: to,
+      idempotency_key: `test:${crypto.randomUUID()}`,
+      status: "sending",
+      attempts: 1,
+    })
+    .select("id")
+    .single();
+  const line =
+    "This is a test from Haikuform. New-response emails for your form can reach this address.";
   const result = await send({
     to: [to],
     subject: "Haikuform test email",
-    text: "This is a test from Haikuform. New-response emails for your form can reach this address.",
-    html: "<p>This is a test from Haikuform. New-response emails for your form can reach this address.</p>",
+    text: line,
+    html: renderEmailHtml({
+      tag: "Test",
+      tagColor: "#e3eaf3",
+      title: "Your emails can reach you",
+      fine: "You asked for this test from Integrations > Email.",
+      body: line,
+      sentTo: to,
+    }),
+    ...(row ? { idempotencyKey: `owner-email/${row.id}` } : {}),
   });
+  if (row) {
+    await admin
+      .from("owner_email_log")
+      .update(
+        result.ok
+          ? {
+              status: "sent",
+              sent_at: new Date().toISOString(),
+              provider_message_id: result.id ?? null,
+            }
+          : {
+              status: "failed",
+              last_error: (result.error ?? "The email service refused it.").slice(0, 500),
+            },
+      )
+      .eq("id", row.id);
+  }
   return result.ok
     ? { ok: true }
     : { ok: false, message: "The email service refused it. Try again in a minute." };
+}
+
+const RecipientsInput = z.object({
+  memberIds: z.array(z.string().uuid()).max(20),
+});
+
+/**
+ * Who else gets the new-response email (OWNER-EMAILS.md §5): the owner
+ * always does; teammates who can see responses can be added on plans
+ * with team notifications, up to 20.
+ */
+export async function setEmailRecipientsAction(
+  formId: string,
+  memberIds: string[],
+): Promise<Result> {
+  const parsed = RecipientsInput.safeParse({ memberIds: [...new Set(memberIds)] });
+  if (!parsed.success) return { ok: false, message: "Choose up to 20 teammates." };
+  const ctx = await editable(formId);
+  if (!ctx)
+    return { ok: false, message: "You don't have permission to change this form." };
+  if (parsed.data.memberIds.length > 0) {
+    const blocked = await planBlocks(
+      ctx.supabase,
+      ctx.workspace.id,
+      "team_notifications",
+    );
+    if (blocked) return { ok: false, message: blocked };
+    if (!(await onlyTeammates(ctx, parsed.data.memberIds))) {
+      return {
+        ok: false,
+        message: "Recipients must be teammates who can see responses.",
+      };
+    }
+  }
+  const { error } = await ctx.supabase
+    .from("notification_settings")
+    .upsert(
+      { form_id: formId, member_ids: parsed.data.memberIds },
+      { onConflict: "form_id" },
+    );
+  if (error) return { ok: false, message: "Couldn't save that. Please try again." };
+  revalidatePath(`/forms/${formId}/integrations`);
+  return { ok: true };
 }
 
 /** "Resend skipped": the owner's notifications that didn't go since the

@@ -1,0 +1,73 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+/**
+ * The email provider's delivery events (OWNER-EMAILS.md §8). Resend
+ * signs them the Svix way: `svix-id`, `svix-timestamp` and
+ * `svix-signature` headers, an HMAC-SHA256 of "id.timestamp.body" with
+ * the base64 secret after `whsec_`.
+ */
+export function verifyEmailEvent(
+  body: string,
+  headers: { id: string | null; timestamp: string | null; signature: string | null },
+  secret: string,
+  now = Date.now(),
+): boolean {
+  const { id, timestamp, signature } = headers;
+  if (!id || !timestamp || !signature || !secret) return false;
+  const sent = Number(timestamp) * 1000;
+  // Five minutes either way: an old event replayed is refused.
+  if (!Number.isFinite(sent) || Math.abs(now - sent) > 5 * 60_000) return false;
+  const key = Buffer.from(secret.replace(/^whsec_/, ""), "base64");
+  if (key.length === 0) return false;
+  const expected = createHmac("sha256", key)
+    .update(`${id}.${timestamp}.${body}`)
+    .digest();
+  return signature.split(" ").some((part) => {
+    const [version, value] = part.split(",");
+    if (version !== "v1" || !value) return false;
+    const given = Buffer.from(value, "base64");
+    return given.length === expected.length && timingSafeEqual(given, expected);
+  });
+}
+
+export type EmailEvent =
+  | { kind: "hard_bounce"; messageId: string; to: string[]; message: string | null }
+  | { kind: "soft_bounce"; messageId: string; message: string | null }
+  | { kind: "complaint"; messageId: string; to: string[] }
+  | { kind: "delivered"; messageId: string }
+  | { kind: "ignored" };
+
+/** What one provider event means for the log. */
+export function readEmailEvent(payload: unknown): EmailEvent {
+  if (!payload || typeof payload !== "object") return { kind: "ignored" };
+  const { type, data } = payload as { type?: unknown; data?: unknown };
+  if (!data || typeof data !== "object") return { kind: "ignored" };
+  const d = data as {
+    email_id?: unknown;
+    to?: unknown;
+    bounce?: { type?: unknown; message?: unknown };
+  };
+  const messageId = typeof d.email_id === "string" ? d.email_id : null;
+  if (!messageId) return { kind: "ignored" };
+  const to = (Array.isArray(d.to) ? d.to : [d.to])
+    .filter((a): a is string => typeof a === "string")
+    .map((a) => a.trim().toLowerCase())
+    .filter(Boolean);
+  switch (type) {
+    case "email.bounced": {
+      const message =
+        typeof d.bounce?.message === "string" ? d.bounce.message.slice(0, 300) : null;
+      // "Permanent" is a hard bounce; "Transient" (mailbox full, greylisted)
+      // isn't a reason to stop sending.
+      return d.bounce?.type === "Transient"
+        ? { kind: "soft_bounce", messageId, message }
+        : { kind: "hard_bounce", messageId, to, message };
+    }
+    case "email.complained":
+      return { kind: "complaint", messageId, to };
+    case "email.delivered":
+      return { kind: "delivered", messageId };
+    default:
+      return { kind: "ignored" };
+  }
+}

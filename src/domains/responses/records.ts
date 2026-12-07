@@ -69,7 +69,7 @@ export async function setReviewStatus(
 export async function assignableMembers(
   admin: Client,
   workspaceId: string,
-): Promise<{ id: string; name: string }[]> {
+): Promise<{ id: string; name: string; isOwner: boolean }[]> {
   const { data } = await admin
     .from("workspace_members")
     .select("user_id, role, permissions, profiles(full_name, email)")
@@ -83,7 +83,11 @@ export async function assignableMembers(
     })
     .map((m) => {
       const p = m.profiles as { full_name: string | null; email: string } | null;
-      return { id: m.user_id, name: p?.full_name || p?.email || "Teammate" };
+      return {
+        id: m.user_id,
+        name: p?.full_name || p?.email || "Teammate",
+        isOwner: m.role === "owner",
+      };
     });
 }
 

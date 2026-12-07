@@ -3,6 +3,77 @@
 Record of choices made where the Phase 1 spec was ambiguous or left an
 implementation detail open. Newest first.
 
+## 2026-12-07 — Phone fixes P0-1 to P0-7
+
+- **One currency per visitor (P0-2).** Rupees for India, US dollars
+  everywhere else, on Pricing, the upgrade request and checkout alike.
+  The order: `?currency=` (Pricing's "Show rupees" / "Show dollars" link), then the
+  `hf_currency` cookie that link leaves (a year, HttpOnly), then the
+  host's country header (`x-vercel-ip-country`), then an `en-IN`-style
+  browser language. Rupee prices are shown "GST extra" only when
+  `BILLING_GST_PERCENT` (whole number, 1–28) is set; Razorpay then
+  charges price + GST. Unset, nothing changes from before.
+- **The plan and billing period travel (P0-1, P0-3).** Pricing's
+  buttons go to `/signup?plan=&billing=` (signed out) or
+  `/settings?tab=plan&plan=&billing=&currency=` (signed in); signup
+  passes them on as `next`, and the Plan tab opens with that plan and
+  period chosen, one "Pay {total}" button. Self-serve checkout still
+  needs the billing provider keys and the `checkout` flag; without
+  them the same choice prefills the upgrade request.
+- **Staff session on /dashboard (P0-4).** A session that has no
+  customer workspace and can't get one (staff accounts are refused by
+  `refuse_staff_membership`) goes to `/switch-account`, which never
+  throws: sign in with another account, or the staff portal. The error
+  page's second button on /dashboard goes there too.
+- **NPS "1 then 0" on phones (P0-5).** A "1" waits 500 ms for a second
+  digit as before; a "0" that arrives up to 1.5 s after a settled "1"
+  turns it into 10 (or is dropped if the question has moved on), so it
+  never lands in the next question.
+- **/admin with a customer's session (P0-6).** The staff sign-in form,
+  with a note that the signed-in account isn't staff; authenticator
+  setup (`/admin/two-factor`) only for an active staff email.
+- **Restore drills (P0-7).** Staff Operations reads the latest restore
+  test, worked or not (migration 103 replaces `admin_ops_jobs`), so a
+  failed drill shows "Last one failed" like the Backups section.
+
+## 2026-12-07 — Phone fixes P0-8: new-response emails (migration 103)
+
+- **Queue and log are one table** (`owner_email_log`): one row per
+  response and recipient, unique on `response id:recipient`. The
+  completion's after-response work queues and sends at once; a
+  once-a-minute job (`formcraft-emails` → `/api/cron/emails`) sends
+  what's due, retries after about 1, 5 and 30 minutes (4 tries), and
+  queues anything a completion missed in the last 15 minutes. The
+  provider gets `owner-email/{row id}` as its idempotency key, so a
+  retry after a crash can't send twice.
+- **Status per form** (`form_email_status`) is kept by a trigger on the
+  log. "Emails not sending" shows only while `consecutive_failures > 0`;
+  the next email that goes clears it. The backfill starts every form at
+  zero failures (keeping when its last email went), so the Dec 4 badges
+  go and nothing shows until a form's next attempt.
+- **Missing key is loud**: queued rows fail with "Email isn't set up on
+  this server", the form shows Not sending, the log says
+  `owner_email_not_configured`, and staff get a critical
+  `email_not_configured` alert. A warning `email_delivery_low` fires
+  below 95% over an hour once there are 10 or more emails.
+- **Teammate recipients** (the spec's `[LIMIT]`): plans with team
+  notifications, up to 20, only members who can see responses (checked
+  when saving and again when queuing). The owner always gets it.
+- **The email** has the first 5 answers (files as links to the
+  response, values cut at 300 characters); a confidential form's has
+  none. Custom owner templates (Starter and up) still win.
+- **Quota** is taken on the first try only; over the month's emails the
+  row is "deferred" into the daily summary, as before.
+- **Bounces**: `/api/email/events` takes Resend's Svix-signed events
+  (`RESEND_WEBHOOK_SECRET`). A hard bounce or complaint adds the
+  address to `email_suppressions` (service role only); a soft bounce
+  only notes the delay. Test emails are logged as kind `test` and never
+  change a form's status.
+- **Owner's tasks, outside the code**: SPF, DKIM and DMARC (`p=none`
+  with reports) for the sending domain, `EMAIL_FROM` on that domain,
+  `EMAIL_REPLY_TO`, the Resend webhook with its secret, and the Gmail
+  and Outlook inbox check (spec step 1).
+
 ## 2026-12-05 — Pause form, staff preview and trials (migration 102)
 
 - **A staff look at a form isn't a view.** The Forms panel no longer

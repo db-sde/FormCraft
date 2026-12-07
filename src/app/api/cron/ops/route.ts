@@ -47,6 +47,37 @@ async function run(request: NextRequest) {
     console.error(JSON.stringify({ event: "ops_notices_failed", error: String(error) }));
   }
 
+  // New-response emails (P0-8 §7): the provider's key, and the delivery
+  // rate over the last hour from the email log (once there's enough to
+  // judge: 10 or more).
+  await admin.rpc("ops_set_alert", {
+    p_kind: "email_not_configured",
+    p_severity: "critical",
+    p_message:
+      "The email provider's key is missing on the server, so no new-response emails can go to form owners.",
+    p_details: {},
+    p_active: !process.env.RESEND_API_KEY,
+  });
+  const { data: delivery } = await admin.rpc("ops_email_delivery");
+  const d = (delivery ?? {}) as {
+    sent?: number;
+    failed?: number;
+    failing_forms?: number;
+  };
+  const tried = (d.sent ?? 0) + (d.failed ?? 0);
+  const rate = tried ? ((d.sent ?? 0) / tried) * 100 : 100;
+  await admin.rpc("ops_set_alert", {
+    p_kind: "email_delivery_low",
+    p_severity: "warning",
+    p_message: `Only ${rate.toFixed(1)}% of new-response emails went out in the last hour (${d.failed ?? 0} of ${tried} failed; ${d.failing_forms ?? 0} forms failing now).`,
+    p_details: {
+      sent: d.sent ?? 0,
+      failed: d.failed ?? 0,
+      failing_forms: d.failing_forms ?? 0,
+    },
+    p_active: tried >= 10 && rate < 95,
+  });
+
   // Backups: only with a token that can read them.
   const backups = await getBackupStatus();
   if (backups.configured) {

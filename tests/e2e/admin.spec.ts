@@ -215,6 +215,30 @@ test.describe("Super Admin portal", () => {
     ).toBe("denied:not_active_staff");
   });
 
+  test("a customer's session on /admin gets the staff sign-in form, not authenticator setup (P0-6)", async ({
+    browser,
+  }) => {
+    // The customer signs in to the app (cookies are per host, not port, so
+    // the portal sees the same session).
+    const context = await browser.newContext();
+    const other = await context.newPage();
+    await other.goto(`${ADMIN}/login`);
+    await other.getByLabel("Email").fill(customer.email);
+    await other.getByLabel("Password").fill(customer.password);
+    await other.getByRole("button", { name: "Log in" }).click();
+    await other.waitForURL("**/dashboard");
+    await other.goto(`${ADMIN}/admin`);
+    await expect(other).toHaveURL(/\/admin\/login$/);
+    await expect(other.getByRole("heading", { name: "Haikuform staff" })).toBeVisible();
+    await expect(other.getByText(/isn't a staff account/)).toBeVisible();
+    await expect(
+      other.getByRole("heading", { name: "Set up your authenticator" }),
+    ).toHaveCount(0);
+    await other.goto(`${ADMIN}/admin/two-factor`);
+    await expect(other).toHaveURL(/\/admin\/login$/);
+    await context.close();
+  });
+
   test("owner signs in, adds staff with a logged emergency approval, sees it in the trail", async ({
     page,
   }) => {
@@ -871,6 +895,20 @@ test.describe("Super Admin portal", () => {
     await expect(
       page.getByRole("listitem").filter({ hasText: "Email provider down" }),
     ).toBeVisible();
+
+    // A staff session on the customer app gets "switch account", never an
+    // error page that loops (phone fixes P0-4).
+    if (SHARED) {
+      await page.goto(`${ADMIN}/dashboard`);
+      await expect(page).toHaveURL(/\/switch-account$/);
+      await expect(
+        page.getByRole("heading", { name: "This account has no forms" }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("link", { name: "Go to the staff portal" }),
+      ).toBeVisible();
+      await page.goto(`${ADMIN}/admin/operations`);
+    }
 
     // Signing out ends every session, and says so (retest RT-03).
     await page.getByRole("button", { name: "Sign out" }).click();

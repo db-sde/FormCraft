@@ -3,6 +3,8 @@ import { AuthCard } from "@/components/auth/auth-ui";
 import Link from "next/link";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { signInAgain } from "@/lib/admin/staff";
+import { isActiveStaffEmail } from "@/lib/admin/auth-log";
+import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { cancelSignInAction } from "../actions";
 import { CodeForm, AuthenticatorSetup } from "./two-factor-forms";
@@ -24,6 +26,9 @@ export default async function StaffTwoFactorPage({
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return signInAgain();
+  // Authenticator setup only after a staff password check: a customer's
+  // session goes to the staff sign-in form instead (phone fixes P0-6).
+  if (!user.email || !(await isActiveStaffEmail(user.email))) redirect("/admin/login");
   const { data: factors } = await supabase.auth.mfa.listFactors();
   const hasFactor = Boolean(factors?.totp?.some((f) => f.status === "verified"));
   const { next } = await searchParams;

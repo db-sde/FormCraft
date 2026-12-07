@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "./database.types";
 import { sessionCookieOptions, supabaseEnv } from "./env";
+import { safeNextPath } from "@/lib/http/safe-next-path";
 
 const PROTECTED_PREFIXES = [
   "/dashboard",
@@ -97,7 +98,11 @@ export async function updateSession(
   }
 
   if (isAuthPage && data.user) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
+    // Signed in already: where they were going (a plan's checkout from
+    // Pricing, P0-3), else their forms.
+    return NextResponse.redirect(
+      new URL(safeNextPath(request.nextUrl.searchParams.get("next")), request.url),
+    );
   }
 
   // Signed in with a password but not yet the second factor (P3.13).

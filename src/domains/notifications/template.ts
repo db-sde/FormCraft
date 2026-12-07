@@ -80,3 +80,85 @@ export function buildResponseCompletedEmail(
 
   return { subject, html, text };
 }
+
+export type OwnerEmailAnswer = { label: string; value: string; href?: string };
+
+export type OwnerResponseEmailInput = {
+  formTitle: string;
+  submittedAt: string;
+  responseUrl: string;
+  /** Where the recipient manages these emails (Integrations → Email). */
+  settingsUrl: string;
+  recipient: string;
+  /** The first answers; null for a confidential form (none in email). */
+  answers: OwnerEmailAnswer[] | null;
+  brand?: EmailBrand;
+};
+
+/**
+ * The new-response email (OWNER-EMAILS.md §6): the form, when it came
+ * in, the first answers as question and answer, a button to the full
+ * response and a link to manage these emails. Files are links, never
+ * attachments. A plain-text part that reads on a phone goes with it.
+ */
+export function buildOwnerResponseEmail(input: OwnerResponseEmailInput): EmailContent {
+  const formTitle = input.formTitle || "Untitled form";
+  const date = new Date(input.submittedAt);
+  const received = `${date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  })}, ${date.toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "UTC",
+  })} UTC`;
+  const subject = cleanLine(`New response to ${formTitle}`);
+  const answers = input.answers ?? [];
+  const body =
+    input.answers === null
+      ? "Someone just finished your form. It's confidential, so the answers stay in Haikuform."
+      : answers.length
+        ? "Someone just finished your form. Here's how it starts:"
+        : "Someone just finished your form.";
+  const html = renderEmailHtml({
+    tag: "New response",
+    tagColor: "#ddf0e3",
+    title: formTitle,
+    body,
+    meta: [
+      { label: "Received", value: received },
+      ...answers.map((a) => ({ label: a.label, value: a.value, href: a.href })),
+    ],
+    button: { label: "View full response", href: input.responseUrl },
+    fine: "You're getting this because you get new-response emails for this form.",
+    sentTo: input.recipient,
+    brand: input.brand,
+    footerLink: { label: "Manage notification emails", href: input.settingsUrl },
+  });
+  const text = [
+    `New response to ${formTitle}`,
+    `Received ${received}`,
+    "",
+    body,
+    ...answers.flatMap((a) => ["", a.label, a.href ? `${a.value} (${a.href})` : a.value]),
+    "",
+    "View full response:",
+    input.responseUrl,
+    "",
+    "--",
+    "You're getting this because you get new-response emails for this form.",
+    `Manage notification emails: ${input.settingsUrl}`,
+  ].join("\n");
+  return { subject, html, text };
+}
+
+/** One line, no control characters: safe as a subject. */
+function cleanLine(text: string): string {
+  return text
+    .replace(/[\u0000-\u001f\u007f]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 200);
+}

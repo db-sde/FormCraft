@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { NextRequest } from "next/server";
 import { NextResponse, after } from "next/server";
 import { completeResponse, ResponseNotFoundError } from "@/domains/responses";
-import { notifyFormOwnerOfCompletedResponse } from "@/domains/notifications";
+import { dispatchOwnerEmails, enqueueOwnerEmails } from "@/domains/notifications";
 import { sendConfirmationEmail } from "@/domains/notifications/confirmation";
 import { quotePayment } from "@/domains/payments/flow";
 import { reportError } from "@/lib/observability/report";
@@ -287,7 +287,7 @@ async function complete(
         await step("profile", () => rememberProfile(admin, id));
         // Emails go on the response's timeline (F-31) with their outcome.
         const logEmail = async (
-          kind: "email_owner" | "email_respondent",
+          kind: "email_respondent",
           result: Parameters<typeof emailEvent>[0],
         ) => {
           const event = emailEvent(result);
@@ -299,12 +299,13 @@ async function complete(
             detail: event.reason ? { reason: event.reason } : {},
           });
         };
-        await step("email_owner", async () =>
-          logEmail(
-            "email_owner",
-            await notifyFormOwnerOfCompletedResponse(admin, result.formId, id),
-          ),
-        );
+        // New-response emails (P0-8): one queued per recipient, then sent
+        // right away; anything that fails is retried by the once-a-minute
+        // job, and every attempt is in the email log.
+        await step("email_owner", async () => {
+          const { queued } = await enqueueOwnerEmails(admin, id);
+          if (queued > 0) await dispatchOwnerEmails(admin, { responseId: id });
+        });
         await step("email_respondent", async () =>
           logEmail("email_respondent", await sendConfirmationEmail(admin, id)),
         );

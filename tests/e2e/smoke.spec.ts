@@ -154,6 +154,7 @@ test.describe("smoke: every page renders cleanly", () => {
       const signedIn: Record<string, string> = {
         "/dashboard": "/dashboard",
         "/pricing": "/pricing",
+        "/switch-account": "/switch-account",
         "/leads": "/leads",
         "/templates": "/templates",
         "/settings": "/settings",

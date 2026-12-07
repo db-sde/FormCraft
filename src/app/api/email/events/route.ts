@@ -1,0 +1,87 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { readEmailEvent, verifyEmailEvent } from "@/domains/notifications/email-events";
+import { suppressedMessage } from "@/domains/notifications/owner-rules";
+
+/**
+ * Bounces and complaints from the email provider (OWNER-EMAILS.md §8).
+ * Set up in Resend → Webhooks with this URL and the events
+ * email.bounced, email.complained and email.delivered; its signing
+ * secret is RESEND_WEBHOOK_SECRET. After a hard bounce or a complaint
+ * the address gets no more new-response emails, and the form's email
+ * status says why.
+ */
+export async function POST(request: NextRequest) {
+  const secret = process.env.RESEND_WEBHOOK_SECRET;
+  if (!secret) {
+    console.error(JSON.stringify({ event: "email_events_not_configured" }));
+    return NextResponse.json({ error: "not configured" }, { status: 503 });
+  }
+  const body = await request.text();
+  if (body.length > 256 * 1024) {
+    return NextResponse.json({ error: "too large" }, { status: 413 });
+  }
+  const ok = verifyEmailEvent(
+    body,
+    {
+      id: request.headers.get("svix-id"),
+      timestamp: request.headers.get("svix-timestamp"),
+      signature: request.headers.get("svix-signature"),
+    },
+    secret,
+  );
+  if (!ok) return NextResponse.json({ error: "bad signature" }, { status: 401 });
+
+  let payload: unknown;
+  try {
+    payload = JSON.parse(body);
+  } catch {
+    return NextResponse.json({ error: "bad body" }, { status: 400 });
+  }
+  const event = readEmailEvent(payload);
+  if (event.kind === "ignored") return NextResponse.json({ ok: true });
+
+  const admin = createAdminClient();
+  const { data: row } = await admin
+    .from("owner_email_log")
+    .select("id, recipient")
+    .eq("provider_message_id", event.messageId)
+    .maybeSingle();
+
+  if (event.kind === "hard_bounce" || event.kind === "complaint") {
+    const addresses = [...new Set([...event.to, ...(row ? [row.recipient] : [])])];
+    if (addresses.length > 0) {
+      await admin.from("email_suppressions").upsert(
+        addresses.map((email) => ({
+          email,
+          reason: event.kind === "hard_bounce" ? "hard_bounce" : "complaint",
+          provider_message_id: event.messageId,
+        })),
+        { onConflict: "email", ignoreDuplicates: true },
+      );
+    }
+    if (row) {
+      await admin
+        .from("owner_email_log")
+        .update(
+          event.kind === "hard_bounce"
+            ? { status: "bounced", last_error: suppressedMessage(row.recipient) }
+            : {
+                last_error: `${row.recipient} marked it as spam, so no more emails go there.`,
+              },
+        )
+        .eq("id", row.id);
+    }
+  } else if (event.kind === "soft_bounce" && row) {
+    await admin
+      .from("owner_email_log")
+      .update({
+        last_error: `Delayed: ${event.message ?? "the inbox didn't take it yet"}`.slice(
+          0,
+          500,
+        ),
+      })
+      .eq("id", row.id);
+  }
+  return NextResponse.json({ ok: true });
+}

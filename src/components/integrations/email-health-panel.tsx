@@ -91,31 +91,27 @@ export function EmailHealthPanel({
           />
         )}
         <div className="flex flex-col gap-1">
-          <b>
-            {sending
-              ? "Sending"
-              : off
-                ? "Off for this form"
-                : health.state === "not_set_up"
-                  ? "Not sending right now"
-                  : "Not sending: the last email didn't go"}
-          </b>
+          <b>{sending ? "Sending" : off ? "Off" : "Not sending"}</b>
           <span className="text-muted-foreground">
             {sending
-              ? health.lastTriedAt
+              ? health.lastSentAt
                 ? "New-response emails are going out."
                 : "Nothing to send yet. The first one goes with the next response."
               : off
                 ? "Turn on “Email me about new responses” below to get them."
                 : health.state === "not_set_up"
-                  ? "Email isn't set up on this site yet, so Haikuform can't send it. Every response is still saved."
-                  : `${health.skipped[0]?.reason ?? "The email service refused it"}. Every response is still saved.`}
+                  ? "Email isn't set up on this site yet (the email provider's key is missing). Every response is still saved, and the emails go once it's fixed."
+                  : `${(health.lastError ?? "The email service refused the last one").replace(/\.$/, "")}. Every response is still saved, and Haikuform tries again.`}
           </span>
-          {health.lastTriedAt && (
-            <span className="text-muted-foreground text-xs">
-              Last tried <LocalTime variant="day" iso={health.lastTriedAt} />
-            </span>
-          )}
+          <span className="text-muted-foreground text-xs">
+            {health.lastSentAt ? (
+              <>
+                Last email sent <LocalTime variant="day" iso={health.lastSentAt} />
+              </>
+            ) : (
+              "No email sent yet"
+            )}
+          </span>
         </div>
       </div>
 
@@ -123,13 +119,13 @@ export function EmailHealthPanel({
         <Button
           variant="outline"
           size="sm"
-          className="font-semibold"
+          className="font-semibold max-md:h-11"
           disabled={!configured || testing}
           onClick={sendTest}
           title={configured ? undefined : "There's no sender yet"}
         >
           <Send />
-          {testing ? "Sending…" : "Send test email"}
+          {testing ? "Sending…" : "Send a test email"}
         </Button>
         {!configured && (
           <span className="text-muted-foreground text-xs">
@@ -151,7 +147,7 @@ export function EmailHealthPanel({
                 key={s.responseId}
                 className="flex flex-wrap items-center gap-x-2.5 text-[13px]"
               >
-                <span className="text-muted-foreground w-[150px]">
+                <span className="text-muted-foreground md:w-[150px]">
                   <LocalTime variant="day" iso={s.at} />
                 </span>
                 <Link
@@ -161,7 +157,8 @@ export function EmailHealthPanel({
                   Open response
                 </Link>
                 <span className="text-muted-foreground">
-                  {s.outcome === "failed" ? "Failed" : "Skipped"}
+                  {s.outcome === "failed" ? "Failed" : "In the daily summary"}
+                  {s.reason ? `: ${s.reason}` : ""}
                 </span>
               </li>
             ))}
@@ -170,13 +167,13 @@ export function EmailHealthPanel({
             <Button
               size="sm"
               variant="outline"
-              className="self-start font-semibold"
+              className="self-start font-semibold max-md:h-11"
               disabled={resending || !configured}
               onClick={resend}
             >
               {resending
                 ? "Sending…"
-                : `Resend ${health.skipped.length === 1 ? "it" : "them"}`}
+                : `Send ${health.skipped.length === 1 ? "it" : "them"} again`}
             </Button>
           ) : (
             <span className="text-muted-foreground text-xs">

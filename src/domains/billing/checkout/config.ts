@@ -39,3 +39,24 @@ export function periodAmountMinor(
 ): number {
   return Math.round((interval === "month" ? price.monthly : price.annual * 12) * 100);
 }
+
+/**
+ * GST added to rupee checkout, in percent (BILLING_GST_PERCENT, 0–28;
+ * 0 or unset adds none). Prices are shown "GST extra" only when it's
+ * set, so the note never says more than checkout charges.
+ */
+export function gstPercent(): number {
+  const raw = Number(process.env.BILLING_GST_PERCENT ?? 0);
+  return Number.isInteger(raw) && raw > 0 && raw <= 28 ? raw : 0;
+}
+
+/** The amount charged for a period: rupees get GST on top when set. */
+export function chargeAmountMinor(
+  amountMinor: number,
+  provider: BillingProvider,
+  gst = gstPercent(),
+): number {
+  return provider === "razorpay" && gst > 0
+    ? Math.round((amountMinor * (100 + gst)) / 100)
+    : amountMinor;
+}

@@ -78,6 +78,7 @@ const JOB_NAMES: Record<string, string> = {
   connectors: "Send to connected apps",
   digests: "Send email summaries",
   domains: "Check custom domains",
+  emails: "Send new-response emails",
   "ops-alerts": "Send alerts to staff",
   "ops-checks": "Run health checks",
   payments: "Check payments",

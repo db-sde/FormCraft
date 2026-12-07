@@ -62,7 +62,16 @@ export function PlanUsage({
   aiAvailable,
   upgradeOptions = [],
   checkout,
+  upgradeCurrency = "USD",
+  initialPlan,
+  initialInterval,
+  justPaid = false,
 }: {
+  upgradeCurrency?: "INR" | "USD";
+  initialPlan?: string;
+  initialInterval?: "month" | "year";
+  /** Back from a successful checkout: say the plan switched (P0-1). */
+  justPaid?: boolean;
   /** Online checkout, when Haikuform's billing is set up. */
   checkout?: React.ComponentProps<typeof PlanCheckout> | null;
   plan: WorkspacePlan;
@@ -70,7 +79,14 @@ export function PlanUsage({
   /** AI credits mean nothing until the server has an AI key. */
   aiAvailable: boolean;
   /** Bigger plans an owner or admin can ask for (empty for others). */
-  upgradeOptions?: { id: string; name: string; monthly: number; annual: number }[];
+  upgradeOptions?: {
+    id: string;
+    name: string;
+    monthly: number;
+    annual: number;
+    monthlyInr?: number;
+    annualInr?: number;
+  }[];
 }) {
   const e: Entitlements = plan.entitlements;
   const warnings = usageWarnings(usage, e);
@@ -166,8 +182,16 @@ export function PlanUsage({
       {checkout ? (
         <SettingsSection
           title={checkout.current ? "Subscription" : "Upgrade"}
-          description="Pay by card in US dollars, or by UPI or card in rupees. Your plan changes as soon as the payment is confirmed."
+          description="Your plan changes as soon as the payment is confirmed."
         >
+          {justPaid && (
+            <p
+              role="status"
+              className="mb-3 rounded-sm border border-[#1A6B43]/30 bg-[#DDF0E3] px-3 py-2 text-[13.5px] font-semibold text-[#1A6B43]"
+            >
+              Payment received. You&apos;re on {plan.planName} now.
+            </p>
+          )}
           <PlanCheckout {...checkout} />
         </SettingsSection>
       ) : (
@@ -176,7 +200,12 @@ export function PlanUsage({
             title="Upgrade"
             description="Ask for a bigger plan. We'll be in touch about billing and switch the workspace over."
           >
-            <UpgradeRequest plans={upgradeOptions} />
+            <UpgradeRequest
+              plans={upgradeOptions}
+              currency={upgradeCurrency}
+              initialPlan={initialPlan}
+              initialInterval={initialInterval}
+            />
           </SettingsSection>
         )
       )}

@@ -14,6 +14,21 @@ import {
 } from "@/domains/billing/entitlements";
 import { FEATURE_GROUPS } from "@/domains/billing/catalog";
 import { cn } from "cn";
+import { requestCurrency } from "@/lib/http/visitor-currency";
+import { gstPercent } from "@/domains/billing/checkout/config";
+import {
+  bestYearlySaving,
+  formatPrice,
+  monthlyPrice,
+  parseBilling,
+  planHref,
+  type Currency,
+} from "@/domains/billing/currency";
+import {
+  PricingPhone,
+  type CompareRow,
+  type PhonePlan,
+} from "@/components/marketing/pricing-phone";
 
 export const metadata: Metadata = {
   title: "Pricing",
@@ -91,9 +106,14 @@ const LIMIT_ROWS: { label: string; value: (e: Entitlements) => string }[] = [
 export default async function PricingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ billing?: string }>;
+  searchParams: Promise<{ billing?: string; currency?: string; plan?: string }>;
 }) {
-  const monthly = (await searchParams).billing === "monthly";
+  const params = await searchParams;
+  const billing = parseBilling(params.billing);
+  const monthly = billing === "monthly";
+  // One currency per visitor (P0-2): rupees for India, dollars elsewhere.
+  const currency: Currency = await requestCurrency(params.currency);
+  const gst = gstPercent();
   const supabase = await createServerSupabaseClient();
   const [{ data: rows }, { data: auth }] = await Promise.all([
     supabase.rpc("public_plans"),
@@ -110,6 +130,92 @@ export default async function PricingPage({
     tagline: r.tagline ?? "",
     e: resolveEntitlements(r.entitlements, null),
   }));
+
+  const withParams = (next: { billing?: string; currency?: string }) => {
+    const q = new URLSearchParams();
+    const b = next.billing ?? (monthly ? "monthly" : undefined);
+    if (b === "monthly") q.set("billing", "monthly");
+    const c = next.currency ?? params.currency;
+    if (c) q.set("currency", c);
+    return q.size ? `/pricing?${q}` : "/pricing";
+  };
+  const otherCurrencyHref = withParams({
+    currency: currency === "INR" ? "usd" : "inr",
+  });
+  const saving = bestYearlySaving(
+    plans.map((p) =>
+      currency === "INR"
+        ? { monthly: p.monthlyInr, annual: p.annualInr }
+        : { monthly: p.monthly, annual: p.annual },
+    ),
+  );
+  const prices = (p: Plan) => ({
+    usd: { monthly: p.monthly, annual: p.annual },
+    inr: { monthly: p.monthlyInr, annual: p.annualInr },
+  });
+
+  // The phone layout's data (P1-8): each plan's key points and the
+  // comparison as one column per plan.
+  const phonePlans: PhonePlan[] = plans.map((p, i) => {
+    const before = plans[i - 1];
+    const added = before
+      ? FEATURE_GROUPS.flatMap((g) => g.features).filter((f) => p.e[f] && !before.e[f])
+      : [];
+    return {
+      id: p.id,
+      name: p.name,
+      ...prices(p),
+      bullets: [
+        "Unlimited forms and responses",
+        `${n(p.e.members)} ${p.e.members === 1 ? "seat" : "seats"}, ${gb(p.e.storage_mb)} file storage`,
+        p.e.remove_branding
+          ? "Your logo, no Haikuform badge"
+          : "Every question type, logic and payments",
+        ...(added.length
+          ? [
+              `Everything in ${before!.name}, plus ${added.slice(0, 2).map(featureName).join(" and ")}`,
+            ]
+          : [`${n(p.e.emails_per_month)} notification emails a month`]),
+      ],
+    };
+  });
+  const compareRows: CompareRow[] = [
+    ...LIMIT_ROWS.map((row): CompareRow => ({
+      kind: "row",
+      label: row.label,
+      values: Object.fromEntries(plans.map((p) => [p.id, row.value(p.e)])),
+    })),
+    ...FEATURE_GROUPS.flatMap((group): CompareRow[] => [
+      { kind: "group", label: group.title },
+      ...group.features.map((f): CompareRow => ({
+        kind: "row",
+        label: featureName(f),
+        values: Object.fromEntries(plans.map((p) => [p.id, Boolean(p.e[f])])),
+      })),
+    ]),
+    {
+      kind: "row",
+      label: SOC2_SHORT,
+      values: Object.fromEntries(plans.map((p) => [p.id, true])),
+    },
+  ];
+  const faq = [
+    {
+      q: "How do I pay?",
+      a:
+        currency === "INR"
+          ? `In rupees by UPI or card${gst ? `, with ${gst}% GST added at checkout` : ""}. Sign up free, then pay for the plan you picked. It switches as soon as the payment goes through.`
+          : "By card in US dollars. Sign up free, then pay for the plan you picked. It switches as soon as the payment goes through.",
+    },
+    {
+      q: "Can I change or cancel later?",
+      a: "Yes. Move to another plan any time from Account, Plan. If you cancel, you keep the plan until the end of the paid period, then move to Free. Your forms and responses stay.",
+    },
+    {
+      q: "What happens if I go over an allowance?",
+      a: "Nothing is lost. Notification emails switch to one summary a day, address fields fall back to typing, and AI pauses until the 1st. Responses are always saved.",
+    },
+  ];
 
   const toggle = (label: string, active: boolean, href: string) => (
     <Link
@@ -128,8 +234,19 @@ export default async function PricingPage({
     <div className="bg-background flex-1">
       <SiteHeader signedIn={signedIn} current="pricing" />
 
-      <main className="mx-auto box-content flex max-w-[1200px] flex-col gap-8 px-[clamp(16px,4vw,40px)] pt-6 pb-16">
-        <div className="flex flex-col gap-3">
+      <main className="mx-auto box-content flex max-w-[1200px] flex-col gap-8 px-[clamp(16px,4vw,40px)] pt-6 pb-16 max-md:gap-0 max-md:px-4 max-md:pt-[18px] max-md:pb-0">
+        <PricingPhone
+          plans={phonePlans}
+          rows={compareRows}
+          faq={faq}
+          currency={currency}
+          gst={gst}
+          initialBilling={billing}
+          initialPlan={typeof params.plan === "string" ? params.plan : "pro"}
+          signedIn={signedIn}
+          otherCurrencyHref={otherCurrencyHref}
+        />
+        <div className="flex flex-col gap-3 max-md:hidden">
           <h1 className="font-heading text-[clamp(36px,5vw,56px)] leading-none font-bold tracking-[-0.015em]">
             Pricing
           </h1>
@@ -142,14 +259,21 @@ export default async function PricingPage({
             role="group"
             aria-label="Billing period"
           >
-            {toggle("Yearly", !monthly, "/pricing")}
-            {toggle("Monthly", monthly, "/pricing?billing=monthly")}
+            {toggle(
+              saving > 0 ? `Yearly · save up to ${saving}%` : "Yearly",
+              !monthly,
+              withParams({ billing: "yearly" }),
+            )}
+            {toggle("Monthly", monthly, withParams({ billing: "monthly" }))}
           </div>
         </div>
 
-        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Plans">
+        <section
+          className="grid gap-4 max-md:hidden sm:grid-cols-2 lg:grid-cols-4"
+          aria-label="Plans"
+        >
           {plans.map((p) => {
-            const price = monthly ? p.monthly : p.annual;
+            const price = monthlyPrice(prices(p), currency, billing);
             const highlight = p.id === "pro";
             return (
               <article
@@ -169,7 +293,9 @@ export default async function PricingPage({
                 </div>
                 <p className="text-muted-foreground text-sm">{p.tagline}</p>
                 <p>
-                  <span className="font-heading text-4xl font-bold">${price}</span>
+                  <span className="font-heading text-4xl font-bold">
+                    {formatPrice(price, currency)}
+                  </span>
                   <span className="text-muted-foreground text-sm">
                     {price === 0
                       ? " forever"
@@ -177,10 +303,11 @@ export default async function PricingPage({
                         ? " / month"
                         : " / month, billed yearly"}
                   </span>
-                  {price > 0 && (
+                  {price > 0 && currency === "INR" && (
                     <span className="text-muted-foreground block text-sm">
-                      or ₹{(monthly ? p.monthlyInr : p.annualInr).toLocaleString("en-IN")}{" "}
-                      in India
+                      {gst ? `GST extra (${gst}%). ` : ""}About{" "}
+                      {formatPrice(monthlyPrice(prices(p), "USD", billing), "USD")} a
+                      month.
                     </span>
                   )}
                 </p>
@@ -201,13 +328,7 @@ export default async function PricingPage({
                   )}
                 </ul>
                 <Link
-                  href={
-                    signedIn
-                      ? p.id === "free"
-                        ? "/dashboard"
-                        : `/settings?tab=plan&plan=${p.id}`
-                      : "/signup"
-                  }
+                  href={planHref(p.id, billing, signedIn, currency)}
                   className={cn(
                     "fc-focus border-ink mt-auto flex h-10 items-center justify-center rounded-sm border px-4 text-sm font-bold",
                     highlight ? "bg-primary" : "bg-background",
@@ -223,13 +344,20 @@ export default async function PricingPage({
             );
           })}
         </section>
-        <p className="text-muted-foreground text-sm">
-          Paid plans: sign up free, then choose the plan in Settings → Plan. Pay by card
-          in US dollars, or by UPI or card in rupees. Cancel any time; your forms and
-          responses stay.
+        <p className="text-muted-foreground text-sm max-md:hidden">
+          {currency === "INR"
+            ? `Prices in rupees${gst ? `, GST extra (${gst}%)` : ""}. Pay by UPI or card.`
+            : "Prices in US dollars. Pay by card."}{" "}
+          Your plan is chosen when you sign up, and you pay right after. Cancel any time;
+          your forms and responses stay.{" "}
+          <Link href={otherCurrencyHref} className="underline underline-offset-2">
+            {currency === "INR"
+              ? "Show prices in US dollars"
+              : "Paying from India? Show rupees"}
+          </Link>
         </p>
 
-        <section aria-labelledby="compare" className="flex flex-col gap-3">
+        <section aria-labelledby="compare" className="flex flex-col gap-3 max-md:hidden">
           <h2 id="compare" className="font-heading text-2xl font-bold">
             Compare plans
           </h2>
