@@ -4313,6 +4313,10 @@ search yet.
   The delete (which also unpublishes) only reaches the server when the
   toast closes, or at once if the page is hidden or closed, the same as
   deleting a response. A failed delete puts the form back.
-- **QA leftovers on production**: not done in code. Deleting them is a
-  production data change, so it waits for the owner's go-ahead and a
-  list to confirm.
+- **QA leftovers on production**: done after the owner confirmed the
+  list. One transaction, which refused to run unless it matched exactly
+  75 forms and 3 templates: published versions archived and the forms'
+  `deleted_at` set (what the dashboard's Delete does, so they can be
+  restored from the database), then the 3 QA workspace templates
+  deleted (they have no soft delete). Not written to the audit log: it
+  was an operator cleanup run directly in the database, recorded here.

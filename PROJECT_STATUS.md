@@ -19,8 +19,12 @@ stage at a time, each pushed on the owner's OK:
   strips; the yearly saving on the in-app plan toggles; no locked "New
   folder" on Free; Undo after deleting a form. See DECISIONS.md
   (2026-12-07, Phone fixes P3).
-- **Next:** deleting the QA leftover forms and templates on production
-  (the last P3 item) needs the owner's go-ahead first.
+- **QA leftovers removed on production** (2026-12-07, owner's OK): 75
+  "QA …"/"AUTO-…" forms in the owner's workspace unpublished and soft
+  deleted, as the dashboard's Delete does, and the 3 QA workspace
+  templates deleted. Kept: "Knowledge quiz", "Ritqwick" and five empty
+  "Untitled form" drafts. The phone fixes handoff is complete.
+- **Next:** the owner's tasks above.
 
 ## Previous milestone
 
