@@ -2,7 +2,7 @@ import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
 import { cannotEdit, statusNotice } from "@/domains/workspaces/status";
 import { canEdit, getWorkspaceOverview } from "@/domains/workspaces";
 import { isGoogleOAuthConfigured } from "@/domains/sheets/oauth";
-import { getWorkspacePlan } from "@/domains/billing";
+import { getWorkspacePlan, responsesThisMonth } from "@/domains/billing";
 import { AppShell } from "./app-shell";
 
 /** The signed-in app frame (sidebar + content) with the current
@@ -19,11 +19,12 @@ export async function WorkspaceShell({
   phoneFooter?: React.ReactNode;
 }) {
   const { supabase, workspace, workspaces, user } = await getCurrentWorkspace();
-  const [overview, plan] = await Promise.all([
+  const [overview, plan, responses] = await Promise.all([
     getWorkspaceOverview(supabase, workspace.id, {
       sheetsAvailable: isGoogleOAuthConfigured(),
     }),
     getWorkspacePlan(supabase, workspace.id),
+    responsesThisMonth(supabase, workspace.id),
   ]);
 
   return (
@@ -44,6 +45,8 @@ export async function WorkspaceShell({
         name: plan.planName,
         free: plan.planId === "free",
         aiLocked: !plan.entitlements.ai_form_tools,
+        responses,
+        responseLimit: plan.entitlements.responses_per_month,
       }}
     >
       {statusNotice(workspace) && (

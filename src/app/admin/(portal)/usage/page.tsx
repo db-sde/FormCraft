@@ -187,7 +187,7 @@ export default async function UsagePage({
           <BarChart
             data={submissions}
             label="Responses per day, last 30 days"
-            unit="responses"
+            units={["response", "responses"]}
           />
         </Card>
         <Card as="figure" className="flex flex-col gap-3 p-5">
@@ -200,7 +200,7 @@ export default async function UsagePage({
           <BarChart
             data={signups}
             label="Sign-ups per day, last 30 days"
-            unit="sign-ups"
+            units={["sign-up", "sign-ups"]}
           />
         </Card>
       </section>

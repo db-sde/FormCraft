@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { Logo, LogoMark } from "@/components/app-shell/brand";
 import { cn } from "cn";
+import { featureAnchor } from "@/domains/marketing/features";
 
 /**
  * The Haikuform marketing header (header/README.md): a floating glass
@@ -37,6 +38,8 @@ const FEATURES = [
 ] as const;
 
 const FEATURES_HREF = "/#features";
+/** Each feature has its own line on the home page (phone fixes P2-12). */
+const featureHref = (name: string) => `/#${featureAnchor(name)}`;
 
 const navLink =
   "fc-focus text-ink-2 hover:bg-silk hover:text-sumi rounded-full px-4 py-2 text-[15px] font-medium whitespace-nowrap transition-colors";
@@ -215,19 +218,24 @@ export function SiteHeader({
             </Link>
           </div>
 
-          {/* Narrow screens. Pricing has its own sticky button, so there the
-              header offers Log in (phone fixes P1-8). */}
-          {current === "pricing" && !signedIn ? (
+          {/* Narrow screens: Log in in the header, not only in the drawer
+              (phone fixes P2-12), and Start free where there's room for
+              both. Pricing has its own sticky button (P1-8). */}
+          {!signedIn && (
             <Link
               href="/login"
-              className="fc-focus text-sumi ml-auto inline-flex min-h-11 items-center px-3 text-[15px] font-medium min-[1000px]:hidden"
+              className="fc-focus text-sumi ml-auto inline-flex min-h-11 items-center rounded-full px-3 text-[15px] font-medium min-[1000px]:hidden dark:text-white"
             >
               Log in
             </Link>
-          ) : (
+          )}
+          {current !== "pricing" && (
             <Link
               href={ctaHref}
-              className="fc-focus bg-primary ml-auto inline-flex min-h-11 items-center rounded-full px-4 text-sm font-bold text-white max-[359px]:hidden min-[1000px]:hidden"
+              className={cn(
+                "fc-focus bg-primary inline-flex min-h-11 items-center rounded-full px-4 text-sm font-bold text-white min-[1000px]:hidden",
+                signedIn ? "ml-auto max-[359px]:hidden" : "max-[419px]:hidden",
+              )}
             >
               {ctaLabel}
             </Link>
@@ -284,7 +292,7 @@ export function SiteHeader({
                 {FEATURES.map(({ name, tag, Icon }) => (
                   <Link
                     key={name}
-                    href={FEATURES_HREF}
+                    href={featureHref(name)}
                     onClick={() => closeMega(false)}
                     className="fc-focus group hover:bg-silk relative flex items-center gap-3 overflow-hidden rounded-[14px] border px-3.5 py-3 transition-colors hover:border-transparent"
                   >
@@ -399,7 +407,7 @@ export function SiteHeader({
               {FEATURES.map(({ name }) => (
                 <Link
                   key={name}
-                  href={FEATURES_HREF}
+                  href={featureHref(name)}
                   onClick={() => setDrawerOpen(false)}
                   className="fc-focus text-ink-2 hover:bg-silk hover:text-sumi flex min-h-11 items-center rounded-[10px] px-3 text-[15px] font-medium"
                 >

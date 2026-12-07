@@ -66,7 +66,8 @@ test("after logging out, the old session cookie no longer opens anything", async
 });
 
 test("protected pages and their data requests need a session", async ({ request }) => {
-  for (const path of ["/dashboard", "/leads", "/settings", "/templates"]) {
+  // (/templates is the public gallery when signed out: phone fixes P2-12.)
+  for (const path of ["/dashboard", "/leads", "/settings"]) {
     // A plain page load, and the RSC data request the app makes on navigation.
     for (const headers of [{}, { RSC: "1" }] as Record<string, string>[]) {
       const res = await request.get(path, { headers, maxRedirects: 0 });
@@ -97,10 +98,7 @@ test("a respondent's uploaded file opens as a download for the creator", async (
 
     await loginViaUI(page, user.email, user.password);
     await page.goto(`/forms/${formId}/responses`);
-    await page
-      .getByRole("link", { name: /Today|ago|AM|PM/ })
-      .first()
-      .click();
+    await page.getByRole("table").getByRole("link", { name: "logo.png" }).click();
     // On the response itself (the table has a link to the file too).
     await page.waitForURL(/\/responses\/[0-9a-f-]{36}$/);
     const link = page.getByRole("link", { name: /logo\.png/ });

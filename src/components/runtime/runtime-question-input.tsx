@@ -30,15 +30,16 @@ const KEYS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const UNDERLINE =
   "fc-input w-full min-w-0 rounded-none border-0 border-b-2 border-(--st-line) bg-transparent py-2 text-(length:--st-input) text-(--st-text) outline-none placeholder:text-(--st-muted) focus:border-(--st-primary) focus-visible:shadow-none aria-invalid:border-[#b42318]";
 
-/** A choice tile: primary border + 16% fill when chosen, 8% wash on hover. */
 /**
  * A choice tile (question types §3): idle, hover (mouse only: Tailwind's
  * hover needs a hover-capable pointer, so a tap never leaves a "second
- * pick" behind), keyboard focus (an outline), and picked: the theme's
- * primary colour, a hard shadow, lifted 1px. No two states look alike.
+ * pick" behind), keyboard focus (an outline), and picked: a 2px border in
+ * the theme's primary colour and its 16% tint, the same size as the rest
+ * so the column stays lined up (phone fixes P2-4). No two states look
+ * alike.
  */
 const TILE =
-  "fc-choice group/tile relative flex w-full cursor-pointer flex-col gap-2 rounded-(--st-tile-br) border border-(--st-line) bg-(--st-field) p-(--st-tile-pad) text-left text-(length:--st-tile) text-(--st-text) transition-[background-color,box-shadow,translate] not-data-[state=checked]:hover:bg-(--st-hover) focus-visible:shadow-none focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-(--st-text) data-[state=checked]:border-(--st-text) data-[state=checked]:bg-(--st-primary) data-[state=checked]:font-semibold data-[state=checked]:text-(--st-on-primary) data-[state=checked]:shadow-[2px_2px_0_var(--st-text)] data-[state=checked]:[translate:-1px_-1px] data-[state=checked]:focus-visible:shadow-[2px_2px_0_var(--st-text)] data-[beat=true]:[animation:fc-beat_450ms_cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:data-[beat=true]:animate-none in-data-[mode=phone]:min-h-14 max-md:in-data-[mode=auto]:min-h-14";
+  "fc-choice group/tile relative flex w-full cursor-pointer flex-col gap-2 rounded-(--st-tile-br) border border-(--st-line) bg-(--st-field) p-(--st-tile-pad) text-left text-(length:--st-tile) text-(--st-text) transition-[background-color,box-shadow,translate] not-data-[state=checked]:hover:bg-(--st-hover) focus-visible:shadow-none focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-(--st-text) data-[state=checked]:border-(--st-primary) data-[state=checked]:bg-(--st-sel) data-[state=checked]:font-semibold data-[state=checked]:shadow-[inset_0_0_0_1px_var(--st-primary)] data-[state=checked]:focus-visible:shadow-[inset_0_0_0_1px_var(--st-primary)] data-[beat=true]:[animation:fc-beat_450ms_cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:data-[beat=true]:animate-none in-data-[mode=phone]:min-h-14 max-md:in-data-[mode=auto]:min-h-14";
 
 /** Letter keys: only where there's a keyboard to press them (none on a
  * phone or in the phone preview). */
@@ -49,7 +50,7 @@ function PickedCheck() {
   return (
     <span
       aria-hidden
-      className="grid size-[22px] shrink-0 place-items-center rounded-full bg-(--st-text) text-(--st-bg)"
+      className="grid size-[22px] shrink-0 place-items-center rounded-full bg-(--st-primary) text-(--st-on-primary)"
     >
       <Check className="size-3.5" strokeWidth={3} />
     </span>
@@ -57,7 +58,7 @@ function PickedCheck() {
 }
 
 const KEY =
-  "grid size-6 shrink-0 place-items-center rounded-(--st-key-br) border border-(--st-line) text-xs font-bold group-data-[state=checked]/tile:border-(--st-text) group-data-[state=checked]/tile:bg-(--st-text) group-data-[state=checked]/tile:text-(--st-bg)";
+  "grid size-6 shrink-0 place-items-center rounded-(--st-key-br) border border-(--st-line) text-xs font-bold group-data-[state=checked]/tile:border-(--st-primary) group-data-[state=checked]/tile:bg-(--st-primary) group-data-[state=checked]/tile:text-(--st-on-primary)";
 
 /** Picture choice (F-12): image cards in a grid, two across on a phone. */
 const PICTURE_GRID =
@@ -995,6 +996,28 @@ function OpinionScale({
   );
   return (
     <div className="flex flex-col gap-2">
+      {/* Above the scale, each with its number, so they still read right
+          when a long scale wraps to two rows (phone fixes P2-2). */}
+      {(question.settings.leftLabel || question.settings.rightLabel) && (
+        <div className="flex justify-between gap-4 text-[13px] text-(--st-muted)">
+          <span>
+            {question.settings.leftLabel && (
+              <>
+                <b className="text-(--st-text)">{nums[0]}</b>{" "}
+                {question.settings.leftLabel}
+              </>
+            )}
+          </span>
+          <span className="text-right">
+            {question.settings.rightLabel && (
+              <>
+                {question.settings.rightLabel}{" "}
+                <b className="text-(--st-text)">{nums[nums.length - 1]}</b>
+              </>
+            )}
+          </span>
+        </div>
+      )}
       <div
         role="radiogroup"
         aria-label={question.label}
@@ -1027,7 +1050,7 @@ function OpinionScale({
                 nums.length > 7 &&
                   "in-data-[mode=phone]:h-[52px] max-[559px]:in-data-[mode=auto]:h-[52px]",
                 checked
-                  ? "[translate:-1px_-1px] border-(--st-text) bg-(--st-primary) text-(--st-on-primary) shadow-[2px_2px_0_var(--st-text)] focus-visible:shadow-[2px_2px_0_var(--st-text)]"
+                  ? "border-(--st-primary) bg-(--st-primary) text-(--st-on-primary)"
                   : "border-(--st-line) bg-(--st-field) hover:bg-(--st-hover)",
               )}
             >
@@ -1044,12 +1067,6 @@ function OpinionScale({
           );
         })}
       </div>
-      {(question.settings.leftLabel || question.settings.rightLabel) && (
-        <div className="flex justify-between text-[13px] text-(--st-muted)">
-          <span>{question.settings.leftLabel}</span>
-          <span>{question.settings.rightLabel}</span>
-        </div>
-      )}
     </div>
   );
 }

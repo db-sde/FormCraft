@@ -35,7 +35,7 @@ test("set up 2FA, log in with a code, and recover with a recovery code", async (
     await skipWelcomeDialog(page);
     await page.goto("/login?next=/settings");
     await page.getByLabel("Email").fill(user.email);
-    await page.getByLabel("Password").fill(user.password);
+    await page.getByLabel("Password", { exact: true }).fill(user.password);
     await page.getByRole("button", { name: "Log in" }).click();
     await page.waitForURL("**/two-factor**");
     // The dashboard is out of reach until then.
@@ -53,7 +53,7 @@ test("set up 2FA, log in with a code, and recover with a recovery code", async (
     await page.context().clearCookies();
     await page.goto("/login");
     await page.getByLabel("Email").fill(user.email);
-    await page.getByLabel("Password").fill(user.password);
+    await page.getByLabel("Password", { exact: true }).fill(user.password);
     await page.getByRole("button", { name: "Log in" }).click();
     await page.waitForURL("**/two-factor**");
     await page.getByRole("button", { name: "Use a recovery code" }).click();

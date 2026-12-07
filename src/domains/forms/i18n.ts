@@ -62,6 +62,8 @@ export type UiStrings = {
   signed: string;
   /** Read out after a required question's title (QA FC15-50). */
   required: string;
+  /** Under an ending's title when it has no text of its own (P2-1). */
+  responseSent: string;
 };
 
 const EN: UiStrings = {
@@ -95,10 +97,12 @@ const EN: UiStrings = {
   fileUploaded: "File uploaded",
   signed: "Signed",
   required: "(required)",
+  responseSent: "Your response has been sent.",
 };
 
 const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
   es: {
+    responseSent: "Tu respuesta se ha enviado.",
     startOver: "Empezar de nuevo",
     required: "(obligatoria)",
     reviewAnswers: "Revisar respuestas",
@@ -123,6 +127,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "Idioma",
   },
   fr: {
+    responseSent: "Votre réponse a bien été envoyée.",
     startOver: "Recommencer",
     required: "(obligatoire)",
     reviewAnswers: "Vérifier mes réponses",
@@ -148,6 +153,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "Langue",
   },
   de: {
+    responseSent: "Deine Antwort wurde gesendet.",
     startOver: "Neu beginnen",
     required: "(Pflichtfeld)",
     reviewAnswers: "Antworten prüfen",
@@ -173,6 +179,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "Sprache",
   },
   pt: {
+    responseSent: "A sua resposta foi enviada.",
     startOver: "Recomeçar",
     required: "(obrigatória)",
     next: "Seguinte",
@@ -192,6 +199,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "Idioma",
   },
   it: {
+    responseSent: "La tua risposta è stata inviata.",
     required: "(obbligatoria)",
     next: "Avanti",
     ok: "OK",
@@ -207,6 +215,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "Lingua",
   },
   nl: {
+    responseSent: "Je antwoord is verzonden.",
     required: "(verplicht)",
     next: "Volgende",
     ok: "OK",
@@ -222,6 +231,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "Taal",
   },
   hi: {
+    responseSent: "आपका जवाब भेज दिया गया है।",
     required: "(आवश्यक)",
     next: "आगे",
     ok: "ठीक है",
@@ -237,6 +247,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "भाषा",
   },
   ja: {
+    responseSent: "回答を送信しました。",
     required: "(必須)",
     next: "次へ",
     ok: "OK",
@@ -252,6 +263,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "言語",
   },
   zh: {
+    responseSent: "你的回答已提交。",
     required: "（必填）",
     next: "下一页",
     ok: "确定",
@@ -267,6 +279,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "语言",
   },
   ar: {
+    responseSent: "تم إرسال ردك.",
     required: "(مطلوب)",
     next: "التالي",
     ok: "موافق",

@@ -1,6 +1,6 @@
 /**
  * Writes Supabase's auth email templates (confirm sign-up, reset
- * password) from the shared email layout, so they match the app's own
+ * password, sign-in link) from the shared email layout, so they match the app's own
  * emails. Run `npm run emails:build` after changing the layout, then
  * paste the files into the hosted project's Auth → Email Templates
  * (local Supabase reads them via supabase/config.toml).
@@ -26,6 +26,15 @@ const templates = [
     body: "Someone (hopefully you) asked to reset the password for this account. The link works once and expires in 1 hour.",
     button: "Reset password",
     fine: "Didn't ask for this? Ignore this email. Your password won't change.",
+  },
+  {
+    file: "supabase/templates/magic_link.html",
+    tag: "Sign-in link",
+    tagColor: "#e3eaf3",
+    title: "Log in to Haikuform",
+    body: "Tap the button to log in. The link works once and expires in 1 hour.",
+    button: "Log in",
+    fine: "Didn't ask for this? Ignore this email. Nobody can log in without the link.",
   },
 ];
 

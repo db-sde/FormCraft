@@ -82,7 +82,7 @@ test.describe("the staff portal on a phone (P1-10)", () => {
     // Sign in: password, then set up the authenticator.
     await page.goto(`${ADMIN}/admin`);
     await page.getByLabel("Email").fill(owner.email);
-    await page.getByLabel("Password").fill(owner.password);
+    await page.getByLabel("Password", { exact: true }).fill(owner.password);
     await page.getByRole("button", { name: "Continue" }).click();
     await page.getByRole("button", { name: "Set up authenticator" }).click();
     const secret = (await page.locator("code").first().textContent())!.trim();

@@ -162,7 +162,7 @@ function FormCard({
               the ⋯ menu sits above it. */}
           <Link
             href={`/forms/${form.id}`}
-            className="font-heading focus-visible:after:shadow-focus block truncate text-[17px] leading-[1.3] font-bold tracking-[-0.01em] outline-none after:absolute after:inset-0 after:rounded-lg after:content-['']"
+            className="font-heading focus-visible:after:shadow-focus line-clamp-2 text-[17px] leading-[1.3] font-bold tracking-[-0.01em] break-words outline-none after:absolute after:inset-0 after:rounded-lg after:content-['']"
           >
             {form.title}
           </Link>
@@ -233,7 +233,7 @@ function PhoneCard({ form }: { form: FormListItem }) {
         <SelectBox form={form} />
         <Link
           href={`/forms/${form.id}`}
-          className="fc-focus min-w-0 flex-1 truncate text-[16px] font-bold outline-none after:absolute after:inset-0 after:rounded-[14px] after:content-['']"
+          className="fc-focus line-clamp-2 min-w-0 flex-1 text-[16px] leading-[1.3] font-bold break-words outline-none after:absolute after:inset-0 after:rounded-[14px] after:content-['']"
         >
           {form.title}
         </Link>

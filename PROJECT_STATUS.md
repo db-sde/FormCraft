@@ -1,8 +1,31 @@
 # Project Status
 
-Last updated: 2026-12-05
+Last updated: 2026-12-07
 
 ## Current milestone
+
+**Phone fixes** (`~/Downloads/haikuform-phone-fixes`, FIXES.md), one
+stage at a time, each pushed on the owner's OK:
+
+- **Done and deployed:** P0 (migration 103), P1 core (104), P1 rest,
+  P1-10 (the staff portal on phones).
+- **P2, glitches and polish** (migration 105): respondent thank-you,
+  scale labels, date month/year jump, picked choices, Back chevron;
+  builder title box and date settings; admin breadcrumb, cards, chart
+  axis, plurals; off-brand colours and one focus ring; app menu plan and
+  usage; templates grid; dashboard titles and dates; the pill header on
+  the app's phone bar; the public gallery at /templates with previews,
+  Log in in the header, feature anchors, an FAQ, footer rows; Google
+  sign-in (when switched on in Supabase), a show-password eye and an
+  email sign-in link. See DECISIONS.md (2026-12-07, Phone fixes P2).
+  **To deploy:** `npx supabase db push --linked` (105) before the code.
+  **Owner's tasks:** turn on Google in Supabase Auth if wanted; paste
+  `supabase/templates/magic_link.html` into Auth → Email Templates;
+  testimonials and logos once there are real customers to quote.
+- **Next:** P3 quick wins. Deleting the QA leftover forms on production
+  needs the owner's go-ahead first.
+
+## Previous milestone
 
 **Pause form, staff preview and trials** (2026-12-05, migration 102):
 the three admin-handoff pieces the owner asked for ("build it", and a

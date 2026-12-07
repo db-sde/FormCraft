@@ -4557,6 +4557,26 @@ export type Database = {
           tagline: string;
         }[];
       };
+      public_template: {
+        Args: { p_id: string };
+        Returns: {
+          category: string;
+          description: string;
+          id: string;
+          schema: Json;
+          title: string;
+        }[];
+      };
+      public_templates: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          category: string;
+          description: string;
+          id: string;
+          schema: Json;
+          title: string;
+        }[];
+      };
       publish_form_version: {
         Args: { compiled_schema: Json; target_form_id: string };
         Returns: {

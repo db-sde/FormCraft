@@ -6,7 +6,7 @@ export function PlanBadge({ plan, className }: { plan: string; className?: strin
   return (
     <span
       className={cn(
-        "inline-flex h-5 shrink-0 items-center gap-1 rounded-full border border-[#C9B8EC] bg-[#E7DEF7] px-1.5 text-[11px] font-bold whitespace-nowrap text-[#4B3489]",
+        "inline-flex h-5 shrink-0 items-center gap-1 rounded-full border border-[#F3C4BA] bg-[#FCE9E5] px-1.5 text-[11px] font-bold whitespace-nowrap text-[#A9301C]",
         className,
       )}
     >

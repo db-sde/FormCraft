@@ -76,7 +76,7 @@ export function DateSettingsPanel({
         options={DATE_FORMATS}
         onChange={(f) => set({ format: f })}
       />
-      <PanelField label="Separator" half>
+      <PanelField label="Separator">
         <Select
           value={s.separator ?? "/"}
           onValueChange={(v) => set({ separator: v as "/" | "." | "-" })}
@@ -93,7 +93,7 @@ export function DateSettingsPanel({
           </SelectContent>
         </Select>
       </PanelField>
-      <PanelField label="Week starts on" half>
+      <PanelField label="Week starts on">
         <Select
           value={s.weekStart ?? "mon"}
           onValueChange={(v) => set({ weekStart: v as "mon" | "sun" })}

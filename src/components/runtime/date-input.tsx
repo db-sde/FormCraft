@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
+import { Calendar, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
 import {
   addDays,
@@ -29,6 +29,21 @@ const EMPTY: Parts = { d: "", m: "", y: "" };
 const LABELS: Record<DatePart, string> = { d: "Day", m: "Month", y: "Year" };
 const HOLDERS: Record<DatePart, string> = { d: "DD", m: "MM", y: "YYYY" };
 const LENGTH: Record<DatePart, number> = { d: 2, m: 2, y: 4 };
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+const NAV = "grid size-9 place-items-center rounded-[8px] border border-(--st-text)";
 
 function split(value: unknown): Parts {
   if (typeof value !== "string") return EMPTY;
@@ -212,7 +227,7 @@ export function DateInput({
                   focusPart(order[2]);
                 }}
                 className={cn(
-                  "h-14 rounded-(--st-tile-br) border border-(--st-text) bg-(--st-field) p-0 text-center text-[22px] font-bold text-(--st-text) tabular-nums outline-none placeholder:font-medium placeholder:text-(--st-muted)/60 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-(--st-text)",
+                  "h-14 rounded-(--st-tile-br) border border-(--st-text) bg-(--st-field) p-0 text-center text-[22px] font-bold text-(--st-text) tabular-nums outline-none placeholder:font-medium placeholder:text-(--st-muted)/60 focus-visible:shadow-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-(--st-text)",
                   part === "y"
                     ? "w-[104px] in-data-[mode=phone]:w-[88px] max-md:in-data-[mode=auto]:w-[88px]"
                     : "w-[72px] in-data-[mode=phone]:w-16 max-md:in-data-[mode=auto]:w-16",
@@ -243,7 +258,7 @@ export function DateInput({
             setOpen((o) => !o);
           }}
           className={cn(
-            "ml-1.5 grid size-14 place-items-center rounded-(--st-tile-br) border border-(--st-text) bg-(--st-field) text-(--st-text) focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-(--st-text) in-data-[mode=phone]:w-[52px]",
+            "ml-1.5 grid size-14 place-items-center rounded-(--st-tile-br) border border-(--st-text) bg-(--st-field) text-(--st-text) focus-visible:shadow-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-(--st-text) in-data-[mode=phone]:w-[52px]",
             open &&
               "bg-(--st-primary) text-(--st-on-primary) shadow-[2px_2px_0_var(--st-text)]",
           )}
@@ -297,10 +312,13 @@ function CalendarDialog({
 }) {
   const sheet = stage !== null;
   const today = todayIso();
-  const { min } = dateBounds(rules, today);
+  const { min, max } = dateBounds(rules, today);
   const start = value ?? (min && min > today ? min : today);
   const [focused, setFocused] = useState(() => firstPickable(start, 1) ?? start);
   const [chosen, setChosen] = useState(value);
+  // The title opens month, then year, grids: a birth date is a few taps,
+  // not decades of "previous month" (phone fixes P2-3).
+  const [view, setView] = useState<"days" | "months" | "years">("days");
   const dialog = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const weekStart = rules.weekStart === "sun" ? 0 : 1;
@@ -315,12 +333,34 @@ function CalendarDialog({
     return null;
   }
 
-  // Focus follows the roving day.
+  // Focus follows the roving day (or the current month or year cell).
   useEffect(() => {
+    const target = view === "days" ? `[data-day="${focused}"]` : `[data-cell="current"]`;
     dialog.current
-      ?.querySelector<HTMLButtonElement>(`[data-day="${focused}"]`)
+      ?.querySelector<HTMLButtonElement>(target)
       ?.focus({ preventScroll: sheet });
-  }, [focused, sheet]);
+  }, [focused, sheet, view]);
+
+  const year = +focused.slice(0, 4);
+  const month = +focused.slice(5, 7);
+  /** The focused date moved to another month or year, on a day it can be picked. */
+  function jumpTo(y: number, m: number) {
+    const target = addMonths(focused, (y - year) * 12 + (m - month));
+    const first = `${target.slice(0, 7)}-01`;
+    const inMonth = (iso: string | null) => iso && iso.slice(0, 7) === first.slice(0, 7);
+    const pick = isPickable(target, rules, today)
+      ? target
+      : [firstPickable(first, 1)].find(inMonth);
+    setFocused(pick ?? target);
+  }
+  const monthOut = (y: number, m: number) => {
+    const first = `${y}-${String(m).padStart(2, "0")}-01`;
+    const last = addDays(addMonths(first, 1), -1);
+    return (!!min && last < min) || (!!max && first > max);
+  };
+  const yearOut = (y: number) =>
+    (!!min && `${y}-12-31` < min) || (!!max && `${y}-01-01` > max);
+  const decade = year - (year % 12);
 
   // A click outside the popover closes it (the sheet has its scrim).
   useEffect(() => {
@@ -370,7 +410,9 @@ function CalendarDialog({
         e.stopPropagation();
         if (e.key === "Escape") {
           e.preventDefault();
-          onClose();
+          // Out of the month or year grid first, then out of the calendar.
+          if (view !== "days") setView("days");
+          else onClose();
         }
         if (e.key === "Tab") {
           const all = Array.from(
@@ -405,25 +447,111 @@ function CalendarDialog({
       <div className="mb-2.5 flex items-center justify-between">
         <button
           type="button"
-          aria-label="Previous month"
-          onClick={() => setFocused(addMonths(focused, -1))}
-          className="grid size-9 place-items-center rounded-[8px] border border-(--st-text)"
+          aria-label={
+            view === "days"
+              ? "Previous month"
+              : view === "months"
+                ? "Previous year"
+                : "Previous years"
+          }
+          onClick={() =>
+            view === "days"
+              ? setFocused(addMonths(focused, -1))
+              : jumpTo(year - (view === "months" ? 1 : 12), month)
+          }
+          className={NAV}
         >
           <ChevronLeft aria-hidden className="size-4" />
         </button>
-        <b id={titleId} aria-live="polite" className="text-[15px]">
-          {monthTitle(focused)}
-        </b>
+        {view === "years" ? (
+          <b id={titleId} aria-live="polite" className="text-[15px]">
+            {decade} to {decade + 11}
+          </b>
+        ) : (
+          <button
+            type="button"
+            id={titleId}
+            aria-live="polite"
+            title={view === "days" ? "Choose month and year" : "Choose year"}
+            onClick={() => setView(view === "days" ? "months" : "years")}
+            className="flex min-h-9 items-center gap-1 rounded-[8px] px-2 text-[15px] font-bold not-disabled:pointer-fine:hover:bg-(--st-hover)"
+          >
+            {view === "days" ? monthTitle(focused) : year}
+            <ChevronDown aria-hidden className="size-4" />
+          </button>
+        )}
         <button
           type="button"
-          aria-label="Next month"
-          onClick={() => setFocused(addMonths(focused, 1))}
-          className="grid size-9 place-items-center rounded-[8px] border border-(--st-text)"
+          aria-label={
+            view === "days"
+              ? "Next month"
+              : view === "months"
+                ? "Next year"
+                : "Next years"
+          }
+          onClick={() =>
+            view === "days"
+              ? setFocused(addMonths(focused, 1))
+              : jumpTo(year + (view === "months" ? 1 : 12), month)
+          }
+          className={NAV}
         >
           <ChevronRight aria-hidden className="size-4" />
         </button>
       </div>
+      {view !== "days" && (
+        <div
+          role="group"
+          aria-label={view === "months" ? `Months of ${year}` : "Years"}
+          className="grid grid-cols-3 gap-1.5"
+        >
+          {(view === "months"
+            ? MONTHS.map((name, i) => ({
+                key: name,
+                text: name,
+                label: `${name} ${year}`,
+                current: i + 1 === month,
+                out: monthOut(year, i + 1),
+                go: () => {
+                  jumpTo(year, i + 1);
+                  setView("days");
+                },
+              }))
+            : Array.from({ length: 12 }, (_, i) => decade + i).map((y) => ({
+                key: String(y),
+                text: String(y),
+                label: String(y),
+                current: y === year,
+                out: yearOut(y),
+                go: () => {
+                  jumpTo(y, month);
+                  setView("months");
+                },
+              }))
+          ).map((cell) => (
+            <button
+              key={cell.key}
+              type="button"
+              data-cell={cell.current ? "current" : undefined}
+              aria-label={cell.label}
+              aria-pressed={cell.current}
+              disabled={cell.out}
+              onClick={cell.go}
+              className={cn(
+                "h-11 rounded-[8px] text-sm font-medium outline-none focus-visible:outline-2 focus-visible:outline-(--st-text) disabled:cursor-not-allowed disabled:text-(--st-muted)/60",
+                sheet && "h-12",
+                "not-disabled:pointer-fine:hover:bg-(--st-hover)",
+                cell.current &&
+                  "bg-(--st-primary) font-bold text-(--st-on-primary) shadow-[inset_0_0_0_1.5px_var(--st-text)]",
+              )}
+            >
+              {cell.text}
+            </button>
+          ))}
+        </div>
+      )}
       <table
+        hidden={view !== "days"}
         role="grid"
         aria-labelledby={titleId}
         className="w-full border-separate border-spacing-1 text-center"

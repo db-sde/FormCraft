@@ -73,11 +73,11 @@ test.describe("who can respond", () => {
     expect(locked.status()).toBe(403);
     expect((await locked.json()).error.code).toBe("locked");
 
-    await page.getByLabel("Password").fill("wrong-one");
+    await page.getByLabel("Password", { exact: true }).fill("wrong-one");
     await page.getByRole("button", { name: "Open form" }).click();
     await expect(page.getByText("That password isn't right.")).toBeVisible();
 
-    await page.getByLabel("Password").fill("club-2026");
+    await page.getByLabel("Password", { exact: true }).fill("club-2026");
     await page.getByRole("button", { name: "Open form" }).click();
     await expect(page.getByText("What is the club's motto?")).toBeVisible();
 

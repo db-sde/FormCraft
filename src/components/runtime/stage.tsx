@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUp, Check, TriangleAlert } from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, TriangleAlert } from "lucide-react";
 import type { ThemeV1 } from "@/domains/forms/schema/v1";
 import { cn } from "cn";
 import { LogoMark } from "@/components/app-shell/brand";
@@ -340,7 +340,7 @@ export function StageActions({
           tabIndex={inert ? -1 : undefined}
           className="grid size-(--st-btn-h) shrink-0 place-items-center rounded-(--st-br) border border-(--st-line) disabled:opacity-50"
         >
-          <ArrowUp className="size-[18px]" />
+          <ChevronLeft aria-hidden className="size-5" />
         </button>
       )}
       <StageButton

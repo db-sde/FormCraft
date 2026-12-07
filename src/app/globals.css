@@ -43,7 +43,8 @@
   --shadow-dialog: 0 24px 60px var(--shadow-ink-strong);
   --shadow-pill: 0 8px 32px var(--shadow-ink);
   --shadow-pop: 0 24px 60px var(--shadow-ink-strong);
-  --shadow-focus: 0 0 0 2px var(--card), 0 0 0 4px var(--ring);
+  /* One focus ring app-wide: 3px indigo, 2px clear (phone fixes P2-11). */
+  --shadow-focus: 0 0 0 2px var(--card), 0 0 0 5px var(--ring);
   --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
   /* Phone < 768 · Tablet 768–1279 · Desktop 1280+ · Wide 1440+ */
   --breakpoint-wide: 90rem;
@@ -623,7 +624,7 @@
 @layer components {
   .hk-focus:focus-visible,
   .hk-admin :is(a, button, summary, [tabindex]):focus-visible {
-    outline: 2px solid #17181c;
+    outline: 3px solid #1e3a5f;
     outline-offset: 2px;
   }
   .hk-field:focus-visible {

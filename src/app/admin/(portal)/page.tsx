@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cn } from "cn";
 import { cookies } from "next/headers";
 import { adminCall, requireStaff } from "@/lib/admin/staff";
 import { VIEWER_COOKIE, parseViewer } from "@/lib/time/viewer";
@@ -239,7 +240,16 @@ export default async function StaffHome({
         {cards.length === 0 ? (
           <Card className="p-5 text-sm text-[#3D4048]">Nothing needs you right now.</Card>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          // As many columns as cards (up to four), so one card fills the
+          // row rather than leaving it mostly empty (phone fixes P2-10).
+          <div
+            className={cn(
+              "grid gap-4",
+              cards.length >= 2 && "sm:grid-cols-2",
+              cards.length === 3 && "xl:grid-cols-3",
+              cards.length >= 4 && "xl:grid-cols-4",
+            )}
+          >
             {cards.map((c) => (
               <Card key={c.key} className="flex flex-col items-start gap-3 p-5">
                 <Pill tone={c.tone}>{c.pill}</Pill>
@@ -317,7 +327,7 @@ export default async function StaffHome({
               </div>
               <BarChart
                 data={byDay}
-                unit=" responses"
+                units={["response", "responses"]}
                 label={`Completed responses per day for the last 14 days. Today so far: ${count(last)}.`}
               />
             </Card>

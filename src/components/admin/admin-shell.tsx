@@ -32,22 +32,6 @@ function activeHref(groups: NavGroup[], path: string): string | null {
   return best;
 }
 
-function crumbsFor(groups: NavGroup[], path: string): string[] {
-  const href = activeHref(groups, path);
-  if (!href) return [];
-  const group = groups.find((g) => g.items.some((i) => i.href === href));
-  const item = group?.items.find((i) => i.href === href);
-  if (!item) return [];
-  const extra =
-    path !== href && path.startsWith(`${href}/`)
-      ? [path.endsWith("/preview") ? "Preview" : "Details"]
-      : [];
-  if (href === "/admin") return ["Home"];
-  // "Customers / Customers" says the same thing twice: once is enough.
-  const head = group!.label === item.label ? [item.label] : [group!.label, item.label];
-  return [...head, ...extra];
-}
-
 /** The phone menu (phone fixes P1-10): Home and Approvals are in the
  * bottom bar, so Overview goes; Alerts joins Platform. */
 function phoneGroups(groups: NavGroup[]): NavGroup[] {
@@ -176,7 +160,6 @@ export function AdminShell({
   const path = usePathname() ?? "/admin";
   const [open, setOpen] = useState(false);
   const search = useRef<HTMLInputElement>(null);
-  const crumbs = crumbsFor(groups, path);
   const canSearch = groups.some((g) =>
     g.items.some((i) => i.href === "/admin/customers"),
   );
@@ -233,9 +216,8 @@ export function AdminShell({
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Desktop top bar */}
         <header className="sticky top-3.5 z-20 mx-6 mt-3.5 hidden flex-wrap items-center gap-x-4 gap-y-2 rounded-[28px] border border-[rgba(23,24,28,.08)] bg-white/85 py-2 pr-2 pl-[22px] shadow-[0_8px_32px_rgba(23,24,28,.08)] backdrop-blur-xl min-[820px]:flex">
-          <div className="text-sm text-[#3D4048]" aria-label="You are here">
-            {crumbs.join(" / ")}
-          </div>
+          {/* The page's own linked trail says where you are; the bar
+              doesn't repeat it (phone fixes P2-10). */}
           {canSearch && (
             <form
               action="/admin/search"

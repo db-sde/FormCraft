@@ -256,6 +256,10 @@ content_path = "./supabase/templates/confirmation.html"
 subject = "Reset your Haikuform password"
 content_path = "./supabase/templates/recovery.html"
 
+[auth.email.template.magic_link]
+subject = "Your Haikuform sign-in link"
+content_path = "./supabase/templates/magic_link.html"
+
 # Uncomment to customize email template
 # [auth.email.template.invite]
 # subject = "You have been invited"

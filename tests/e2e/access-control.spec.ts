@@ -135,10 +135,13 @@ test("signed-out visitors are sent to log in, and exports refuse them", async ({
   page,
   request,
 }) => {
-  for (const path of ["/dashboard", "/leads", "/templates", "/settings"]) {
+  for (const path of ["/dashboard", "/leads", "/settings"]) {
     await page.goto(path);
     await expect(page, path).toHaveURL(/\/login\?next=/);
   }
+  // Templates is the public gallery instead (phone fixes P2-12).
+  await page.goto("/templates");
+  await expect(page.getByRole("heading", { name: "Form templates" })).toBeVisible();
   const fakeId = crypto.randomUUID();
   for (const url of [`/api/forms/${fakeId}/export.csv`, "/api/leads/export.csv"]) {
     const res = await request.get(url, { maxRedirects: 0 });

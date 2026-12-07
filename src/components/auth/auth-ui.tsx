@@ -97,6 +97,7 @@ export function AuthField({
   error,
   helper,
   link,
+  trailing,
   ...input
 }: React.ComponentProps<"input"> & {
   id: string;
@@ -104,6 +105,8 @@ export function AuthField({
   error?: string;
   helper?: string;
   link?: { href: string; label: string };
+  /** A button inside the field's right edge (the password eye). */
+  trailing?: React.ReactNode;
 }) {
   const describedBy = error ? `${id}-error` : helper ? `${id}-help` : undefined;
   return (
@@ -121,13 +124,16 @@ export function AuthField({
           </Link>
         )}
       </div>
-      <Input
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-        className="h-12 text-base sm:h-11 sm:text-[15px]"
-        {...input}
-      />
+      <div className="relative">
+        <Input
+          id={id}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+          className={cn("h-12 text-base sm:h-11 sm:text-[15px]", trailing && "pr-12")}
+          {...input}
+        />
+        {trailing}
+      </div>
       {error ? (
         <p
           id={`${id}-error`}

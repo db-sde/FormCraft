@@ -47,6 +47,7 @@ import {
   type StageMode,
 } from "./stage";
 import { cn } from "cn";
+import { Check } from "lucide-react";
 import { usePendingSaves } from "./pending-saves";
 import type { Value } from "@/domains/forms/schema/logic-model";
 
@@ -1001,6 +1002,7 @@ export function FormRuntime({
         className={className}
         headingRef={endingHeadingRef}
         redirect={redirectOnEnding}
+        sentLine={t.responseSent}
       />
     );
   }
@@ -1122,10 +1124,14 @@ export function FormRuntime({
               key={contactFields ? `${question.id}:${contactStep}` : question.id}
               className={cn(
                 "fc-question flex flex-col gap-(--st-gap)",
-                // Phones: the question centred in the space above the answer
-                // bar, which goes last and to the bottom (stage.tsx).
-                "in-data-[mode=phone]:flex-1 in-data-[mode=phone]:before:mt-auto in-data-[mode=phone]:before:content-[''] in-data-[mode=phone]:after:mb-auto in-data-[mode=phone]:after:content-['']",
-                "max-md:in-data-[mode=auto]:flex-1 max-md:in-data-[mode=auto]:before:mt-auto max-md:in-data-[mode=auto]:before:content-[''] max-md:in-data-[mode=auto]:after:mb-auto max-md:in-data-[mode=auto]:after:content-['']",
+                // Phones: the question in the space above the answer bar,
+                // which goes last and to the bottom (stage.tsx). A third of
+                // the way down, not centred, so there's no gap above it
+                // (phone fixes P2-5); the welcome screen stays centred.
+                "in-data-[mode=phone]:flex-1 in-data-[mode=phone]:before:grow in-data-[mode=phone]:before:content-[''] in-data-[mode=phone]:after:grow in-data-[mode=phone]:after:content-['']",
+                "max-md:in-data-[mode=auto]:flex-1 max-md:in-data-[mode=auto]:before:grow max-md:in-data-[mode=auto]:before:content-[''] max-md:in-data-[mode=auto]:after:grow max-md:in-data-[mode=auto]:after:content-['']",
+                !welcome &&
+                  "in-data-[mode=phone]:before:max-h-6 max-md:in-data-[mode=auto]:before:max-h-6",
                 direction === "back" ? "fc-step-in-back" : "fc-step-in",
               )}
             >
@@ -1426,6 +1432,7 @@ export function EndingScreen({
   className,
   headingRef,
   redirect,
+  sentLine = "Your response has been sent.",
 }: {
   ending: EndingV1;
   brandingRemovable: boolean;
@@ -1439,6 +1446,8 @@ export function EndingScreen({
   className?: string;
   headingRef: React.RefObject<HTMLHeadingElement | null>;
   redirect: boolean;
+  /** The short line under a title with no text of its own (P2-1). */
+  sentLine?: string;
 }) {
   const recall = (text: string | undefined) =>
     recallSource ? renderRecall(text, recallSource) : text;
@@ -1471,7 +1480,14 @@ export function EndingScreen({
       madeWith={showsMadeWith(ending, brandingRemovable)}
       className={cn("min-h-[420px]", className)}
     >
-      <div className="fc-ending fc-step-in flex flex-col items-start gap-4 pb-10">
+      {/* Centred like the welcome screen (phone fixes P2-1). */}
+      <div className="fc-ending fc-step-in my-auto flex flex-col items-center gap-4 pb-10 text-center">
+        <span
+          aria-hidden
+          className="grid size-14 place-items-center rounded-full border border-(--st-line) bg-(--st-sel) text-(--st-primary-ink)"
+        >
+          <Check className="size-7" strokeWidth={2.5} />
+        </span>
         <h2
           ref={headingRef}
           tabIndex={-1}
@@ -1479,11 +1495,9 @@ export function EndingScreen({
         >
           {recall(ending.title)}
         </h2>
-        {ending.description && (
-          <p className={cn(stageDescClass, "max-w-[460px]")}>
-            {recall(ending.description)}
-          </p>
-        )}
+        <p className={cn(stageDescClass, "max-w-[460px]")}>
+          {ending.description ? recall(ending.description) : sentLine}
+        </p>
         {scheduler && (
           <iframe
             src={scheduler}
@@ -1498,7 +1512,7 @@ export function EndingScreen({
           </p>
         )}
         {target && (
-          <div className="mt-2 flex flex-col items-start gap-2 in-data-[mode=phone]:w-full max-md:in-data-[mode=auto]:w-full">
+          <div className="mt-2 flex flex-col items-center gap-2 in-data-[mode=phone]:w-full max-md:in-data-[mode=auto]:w-full">
             <StageButton
               onClick={() => window.location.assign(target)}
               className="px-[26px] in-data-[mode=phone]:w-full max-md:in-data-[mode=auto]:w-full"

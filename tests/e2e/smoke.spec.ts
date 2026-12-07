@@ -89,6 +89,8 @@ test.describe("smoke: every page renders cleanly", () => {
       "/legal/terms",
       "/login",
       "/login/sso",
+      "/login/link",
+      "/gallery",
       "/signup",
       "/signup/check-email",
       "/forgot-password",
@@ -144,6 +146,8 @@ test.describe("smoke: every page renders cleanly", () => {
         "/legal/terms",
         "/login",
         "/login/sso",
+        "/login/link",
+        "/gallery",
         "/signup",
         "/signup/check-email",
         "/forgot-password",
@@ -266,6 +270,24 @@ test.describe("smoke: every page renders cleanly", () => {
       await expectHealthy(page, `/booking/${manageToken}`, problems);
       await expect(page.getByRole("heading", { name: "Smoke call" })).toBeVisible();
       visited.add("/booking/[token]");
+
+      // A template's public preview (phone fixes P2-12).
+      const { data: template } = await adminClient()
+        .from("templates")
+        .insert({
+          title: "Smoke template",
+          category: "Smoke",
+          schema: schema as unknown as Json,
+        })
+        .select("id")
+        .single();
+      try {
+        await expectHealthy(page, `/gallery/${template!.id}`, problems);
+        await expect(page.getByRole("heading", { name: "Smoke template" })).toBeVisible();
+      } finally {
+        await adminClient().from("templates").delete().eq("id", template!.id);
+      }
+      visited.add("/gallery/[id]");
 
       // Every registered page was actually visited above.
       expect([...visited].sort()).toEqual([...PAGE_ROUTES].sort());

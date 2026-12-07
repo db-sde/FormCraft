@@ -13,6 +13,8 @@ import {
   AuthFooter,
   AuthNotice,
 } from "@/components/auth/auth-ui";
+import { GoogleSignIn } from "@/components/auth/auth-providers";
+import { PasswordField } from "@/components/auth/password-field";
 
 const initialState: ActionResult = {};
 
@@ -33,6 +35,10 @@ function useNext(): string | null {
 function NextField() {
   const next = useNext();
   return next ? <input type="hidden" name="next" value={next} /> : null;
+}
+
+function Google() {
+  return <GoogleSignIn next={useNext()} />;
 }
 
 const PAID_PLANS: Record<string, string> = {
@@ -74,6 +80,9 @@ export default function SignupPage() {
 
   return (
     <AuthCard title="Create your account" subtitle="Start building forms in minutes.">
+      <Suspense>
+        <Google />
+      </Suspense>
       <form action={formAction} className="flex flex-1 flex-col gap-[22px] sm:gap-[18px]">
         <Suspense>
           <NextField />
@@ -103,11 +112,10 @@ export default function SignupPage() {
           error={state.fieldErrors?.email}
           required
         />
-        <AuthField
+        <PasswordField
           id="password"
           name="password"
           label="Password"
-          type="password"
           autoComplete="new-password"
           minLength={8}
           helper="At least 8 characters."

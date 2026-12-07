@@ -157,7 +157,7 @@ export default async function TemplatesPage({
       {templates.length === 0 && (
         <EmptyState
           icon={LayoutTemplate}
-          tint="var(--qt-other-bg)"
+          tint="var(--silk)"
           title="No templates here yet"
           description="We're still stocking the shelves. A blank form is just as quick."
           className="py-10"
@@ -178,10 +178,12 @@ export default async function TemplatesPage({
             </div>
             {/* Two compact columns on a phone (P1-2). */}
             <div className="wide:grid-cols-4 grid grid-cols-2 gap-3 md:gap-[22px] lg:grid-cols-3">
+              {/* An odd last card takes the whole row on a phone, so no
+                  empty slot (phone fixes P2-15). */}
               {items.map((template) => (
                 <div
                   key={template.id}
-                  className="border-ink bg-card flex flex-col overflow-hidden rounded-lg border"
+                  className="border-ink bg-card flex flex-col overflow-hidden rounded-lg border max-md:last:odd:col-span-2"
                 >
                   <FormPreviewArt
                     preview={template.preview}

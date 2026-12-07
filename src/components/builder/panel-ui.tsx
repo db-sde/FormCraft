@@ -160,7 +160,9 @@ export function Segmented<T extends string>({
       <div
         role="radiogroup"
         aria-label={label}
-        className="border-input bg-background flex gap-0.5 rounded-[8px] border p-[3px]"
+        // Wraps to a second row rather than squeezing long labels against
+        // its edges (phone fixes P2-7).
+        className="border-input bg-background flex flex-wrap gap-0.5 rounded-[8px] border p-[3px]"
       >
         {options.map((o) => (
           <button
@@ -170,7 +172,7 @@ export function Segmented<T extends string>({
             aria-checked={value === o.value}
             onClick={() => onChange(o.value)}
             className={cn(
-              "fc-focus h-[30px] flex-1 rounded-[5px] text-[13px] font-semibold",
+              "fc-focus h-[30px] flex-1 basis-auto rounded-[5px] px-2.5 text-[13px] font-semibold whitespace-nowrap",
               value === o.value
                 ? "bg-secondary text-secondary-foreground"
                 : "text-foreground hover:bg-hover-wash",

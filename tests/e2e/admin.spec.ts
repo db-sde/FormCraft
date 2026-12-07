@@ -172,7 +172,7 @@ test.describe("Super Admin portal", () => {
     await page.goto(`${ADMIN}/admin`);
     await expect(page).toHaveURL(/\/admin\/login$/);
     await page.getByLabel("Email").fill(user.email);
-    await page.getByLabel("Password").fill(user.password);
+    await page.getByLabel("Password", { exact: true }).fill(user.password);
     await page.getByRole("button", { name: "Continue" }).click();
     const known = secrets.get(user.email);
     if (known) {
@@ -199,7 +199,7 @@ test.describe("Super Admin portal", () => {
     const other = await (await browser.newContext()).newPage();
     await other.goto(`${ADMIN}/admin/login`);
     await other.getByLabel("Email").fill(outsider.email);
-    await other.getByLabel("Password").fill(outsider.password);
+    await other.getByLabel("Password", { exact: true }).fill(outsider.password);
     await other.getByRole("button", { name: "Continue" }).click();
     await expect(
       other.getByText("That email and password don't match a staff account."),
@@ -224,7 +224,7 @@ test.describe("Super Admin portal", () => {
     const other = await context.newPage();
     await other.goto(`${ADMIN}/login`);
     await other.getByLabel("Email").fill(customer.email);
-    await other.getByLabel("Password").fill(customer.password);
+    await other.getByLabel("Password", { exact: true }).fill(customer.password);
     await other.getByRole("button", { name: "Log in" }).click();
     await other.waitForURL("**/dashboard");
     await other.goto(`${ADMIN}/admin`);
@@ -925,7 +925,7 @@ test.describe("Super Admin portal", () => {
     const toCode = async () => {
       await page.goto(`${ADMIN}/admin/login`);
       await page.getByLabel("Email").fill(newcomer.email);
-      await page.getByLabel("Password").fill(newcomer.password);
+      await page.getByLabel("Password", { exact: true }).fill(newcomer.password);
       await page.getByRole("button", { name: "Continue" }).click();
       await expect(page.getByRole("heading", { name: "Enter your code" })).toBeVisible();
     };
@@ -934,7 +934,7 @@ test.describe("Super Admin portal", () => {
       .getByRole("button", { name: "Cancel and sign in with a different account" })
       .click();
     await expect(page).toHaveURL(/\/admin\/login$/);
-    await expect(page.getByLabel("Password")).toBeVisible();
+    await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
 
     await toCode();
     const secret = secrets.get(newcomer.email)!;

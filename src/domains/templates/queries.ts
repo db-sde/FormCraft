@@ -29,8 +29,45 @@ export async function listTemplates(supabase: Client): Promise<TemplateCard[]> {
     .select("id, title, category, description, schema")
     .order("sort_order", { ascending: true });
   if (error) throw error;
+  return (data ?? []).map(toCard);
+}
 
-  return (data ?? []).map((row) => {
+/** The gallery for visitors who aren't signed in (phone fixes P2-12),
+ * through public_templates(): the same cards, without table access. */
+export async function listPublicTemplates(supabase: Client): Promise<TemplateCard[]> {
+  const { data, error } = await supabase.rpc("public_templates");
+  if (error) throw error;
+  return (data ?? []).map(toCard);
+}
+
+/** One template for the public preview, through public_template(). */
+export async function getPublicTemplate(
+  supabase: Client,
+  id: string,
+): Promise<TemplateWithSchema | null> {
+  const { data, error } = await supabase.rpc("public_template", { p_id: id });
+  if (error) throw error;
+  const row = data?.[0];
+  if (!row) return null;
+  return {
+    id: row.id,
+    title: row.title,
+    category: row.category,
+    description: row.description,
+    schema: parseFormSchema(row.schema),
+  };
+}
+
+type TemplateRow = {
+  id: string;
+  title: string;
+  category: string;
+  description: string | null;
+  schema: unknown;
+};
+
+function toCard(row: TemplateRow): TemplateCard {
+  {
     const questions =
       (row.schema as { questions?: { type?: string }[] } | null)?.questions ?? [];
     return {
@@ -42,7 +79,7 @@ export async function listTemplates(supabase: Client): Promise<TemplateCard[]> {
       questionCount: questions.filter((q) => !NON_ANSWERABLE_TYPES.has(q.type ?? ""))
         .length,
     };
-  });
+  }
 }
 
 export type TemplateWithSchema = TemplateListItem & { schema: FormSchemaV1 };

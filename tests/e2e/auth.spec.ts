@@ -9,7 +9,9 @@ test.describe("auth", () => {
     const email = `e2e-signup-${crypto.randomUUID().slice(0, 8)}@example.com`;
     await page.getByLabel("Full name").fill("E2E Test User");
     await page.getByLabel("Email").fill(email);
-    await page.getByLabel("Password").fill(`Test-${crypto.randomUUID()}`);
+    await page
+      .getByLabel("Password", { exact: true })
+      .fill(`Test-${crypto.randomUUID()}`);
     await page.getByRole("button", { name: "Create account" }).click();
 
     // Confirmation is off here, so there's no inbox step: they're signed in.
@@ -41,7 +43,9 @@ test.describe("auth", () => {
     try {
       await page.goto("/login");
       await page.getByLabel("Email").fill(user.email);
-      await page.getByLabel("Password").fill("definitely-wrong-password");
+      await page
+        .getByLabel("Password", { exact: true })
+        .fill("definitely-wrong-password");
       await page.getByRole("button", { name: "Log in" }).click();
 
       await expect(

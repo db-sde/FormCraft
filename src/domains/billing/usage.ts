@@ -38,6 +38,24 @@ export function currentPeriodStart(now = new Date()): string {
   return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}-01`;
 }
 
+/** Completed responses this month alone: one small read, for the app
+ * menu on every page (phone fixes P2-14). */
+export async function responsesThisMonth(
+  supabase: Client,
+  workspaceId: string,
+  now = new Date(),
+): Promise<number> {
+  const { data, error } = await supabase
+    .from("usage_counters")
+    .select("value")
+    .eq("workspace_id", workspaceId)
+    .eq("period_start", currentPeriodStart(now))
+    .eq("metric", "completed_responses")
+    .maybeSingle();
+  if (error) throw error;
+  return Number(data?.value ?? 0);
+}
+
 export async function getUsage(
   supabase: Client,
   workspaceId: string,

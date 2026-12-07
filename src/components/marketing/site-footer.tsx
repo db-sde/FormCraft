@@ -2,6 +2,16 @@ import Link from "next/link";
 import { LogoMark } from "@/components/app-shell/brand";
 import { SOC2_SHORT } from "@/domains/marketing/claims";
 
+const FOOTER_LINKS = [
+  ["/pricing", "Pricing"],
+  ["/templates", "Templates"],
+  ["/developers", "Developers"],
+  ["/security", "Security"],
+  ["/legal/subprocessors", "Subprocessors"],
+  ["/legal/privacy", "Privacy"],
+  ["/legal/terms", "Terms"],
+] as const;
+
 /** The footer on Haikuform's public pages: links, and the hosting line
  * (the approved SOC 2 wording, which names the providers). */
 export function SiteFooter() {
@@ -14,28 +24,20 @@ export function SiteFooter() {
         </span>
         <span>© 2026 Haikuform</span>
         <div className="flex-1" />
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
-          <Link href="/pricing" className="hover:underline">
-            Pricing
-          </Link>
-          <Link href="/templates" className="hover:underline">
-            Templates
-          </Link>
-          <Link href="/developers" className="hover:underline">
-            Developers
-          </Link>
-          <Link href="/security" className="hover:underline">
-            Security
-          </Link>
-          <Link href="/legal/subprocessors" className="hover:underline">
-            Subprocessors
-          </Link>
-          <Link href="/legal/privacy" className="hover:underline">
-            Privacy
-          </Link>
-          <Link href="/legal/terms" className="hover:underline">
-            Terms
-          </Link>
+        {/* Phones: two columns of 44px rows (phone fixes P2-12). */}
+        <nav
+          aria-label="Footer"
+          className="grid w-full grid-cols-2 gap-x-6 sm:flex sm:w-auto sm:flex-wrap sm:gap-y-2"
+        >
+          {FOOTER_LINKS.map(([href, label]) => (
+            <Link
+              key={href}
+              href={href}
+              className="fc-focus flex min-h-11 items-center rounded-xs text-[15px] hover:underline sm:min-h-0 sm:text-[13.5px]"
+            >
+              {label}
+            </Link>
+          ))}
         </nav>
       </div>
       <p>{SOC2_SHORT}</p>

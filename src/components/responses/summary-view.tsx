@@ -423,8 +423,8 @@ function Bars({
             {bar.count > 0 && (
               <div
                 className={cn(
-                  "border-ink h-full min-w-[3px] border-r",
-                  bar.count === top ? "bg-sumi" : "bg-primary",
+                  "h-full min-w-[3px]",
+                  bar.count === top ? "bg-primary" : "bg-indigo",
                 )}
                 style={{ width: `${bar.percent}%` }}
               />

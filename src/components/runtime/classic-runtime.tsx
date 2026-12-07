@@ -507,6 +507,7 @@ export function ClassicFormRuntime({
         className={className}
         headingRef={endingHeadingRef}
         redirect={redirectOnEnding}
+        sentLine={t.responseSent}
       />
     );
   }

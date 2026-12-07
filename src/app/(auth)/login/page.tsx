@@ -4,6 +4,7 @@ import { Suspense, useActionState } from "react";
 import { useSearchParams } from "next/navigation";
 import { logInAction, type ActionResult } from "../actions";
 import { Button, ButtonSpinner } from "@/components/ui/button";
+import Link from "next/link";
 import {
   AuthActions,
   AuthCard,
@@ -11,6 +12,8 @@ import {
   AuthFooter,
   AuthNotice,
 } from "@/components/auth/auth-ui";
+import { GoogleSignIn } from "@/components/auth/auth-providers";
+import { PasswordField } from "@/components/auth/password-field";
 
 const initialState: ActionResult = {};
 
@@ -21,10 +24,31 @@ function NextField() {
   return next ? <input type="hidden" name="next" value={next} /> : null;
 }
 
+function Google() {
+  return <GoogleSignIn next={useSearchParams().get("next")} />;
+}
+
+/** Signing in without the password (phone fixes P2-13). */
+function MagicLink() {
+  const next = useSearchParams().get("next");
+  return (
+    <Link
+      href={next ? `/login/link?next=${encodeURIComponent(next)}` : "/login/link"}
+      className="fc-focus decoration-primary -mt-2 flex min-h-11 w-fit items-center rounded-xs text-[14px] font-semibold underline decoration-2 underline-offset-[3px]"
+    >
+      Email me a sign-in link instead
+    </Link>
+  );
+}
+
 const NOTICES: Record<string, { tone: "info" | "warn"; text: string }> = {
   confirm_failed: {
     tone: "info",
     text: "We couldn't sign you in from that link. If you just confirmed your email, log in below.",
+  },
+  google_failed: {
+    tone: "warn",
+    text: "We couldn't start signing in with Google. Try again, or log in with your email.",
   },
   link_invalid: {
     tone: "warn",
@@ -43,6 +67,9 @@ export default function LoginPage() {
 
   return (
     <AuthCard title="Log in" subtitle="Welcome back.">
+      <Suspense>
+        <Google />
+      </Suspense>
       <form action={formAction} className="flex flex-1 flex-col gap-[22px] sm:gap-[18px]">
         {state.error ? (
           <AuthNotice tone={state.errorTone ?? "error"}>{state.error}</AuthNotice>
@@ -65,16 +92,18 @@ export default function LoginPage() {
           error={state.fieldErrors?.email}
           required
         />
-        <AuthField
+        <PasswordField
           id="password"
           name="password"
           label="Password"
-          type="password"
           autoComplete="current-password"
           error={state.fieldErrors?.password}
           link={{ href: "/forgot-password", label: "Forgot password?" }}
           required
         />
+        <Suspense>
+          <MagicLink />
+        </Suspense>
         <AuthActions>
           <Button
             type="submit"

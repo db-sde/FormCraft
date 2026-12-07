@@ -238,5 +238,14 @@ function formatRelative(date: Date, locale?: string, timeZone?: string): string 
   if (hours < 24) return `${hours}h ago`;
   const days = Math.round(hours / 24);
   if (days < 7) return `${days}d ago`;
-  return date.toLocaleDateString(locale, { dateStyle: "medium", timeZone });
+  // Short enough not to be cut off on a phone card (phone fixes P2-16):
+  // "18 Nov" this year, "Nov 2025" before.
+  const year = (d: Date) =>
+    new Intl.DateTimeFormat("en-US", { year: "numeric", timeZone }).format(d);
+  return date.toLocaleDateString(
+    locale,
+    year(date) === year(new Date())
+      ? { day: "numeric", month: "short", timeZone }
+      : { month: "short", year: "numeric", timeZone },
+  );
 }

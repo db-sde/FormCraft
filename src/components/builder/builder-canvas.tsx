@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { showsMadeWith } from "@/domains/forms/branding";
-import { AlertTriangle, Eye, Flag, Palette } from "lucide-react";
+import { AlertTriangle, Check, Eye, Flag, Palette } from "lucide-react";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import { unsetJumps, optionLabel } from "@/domains/forms/answer-jumps";
 import { CanvasOptions, editsOptionsOnCanvas } from "./canvas-options";
@@ -24,10 +24,20 @@ import { TypeTile, questionTypeLabel } from "./question-meta";
 import { useRecallMenu, type RecallChoice } from "./recall-menu";
 import { cn } from "cn";
 
-/** Text edited in place on the stage: auto-sizing, no chrome until
+/** Text edited in place on the stage: the full width, growing taller as
+ * it wraps with no inner scrollbar (phone fixes P2-6), no chrome until
  * focused, then a ring in the theme's primary colour. */
 const EDITABLE =
-  "-mx-1.5 block w-auto max-w-full min-w-10 resize-none rounded-[6px] border-0 bg-transparent px-1.5 py-0.5 [field-sizing:content] outline-none placeholder:text-current placeholder:opacity-40 focus:bg-white/35 focus:shadow-[0_0_0_2px_var(--st-primary)] focus-visible:shadow-[0_0_0_2px_var(--st-primary)]";
+  "-mx-1.5 block w-[calc(100%+0.75rem)] max-w-[calc(100%+0.75rem)] min-w-10 resize-none overflow-hidden rounded-[6px] border-0 bg-transparent px-1.5 py-0.5 [field-sizing:content] outline-none placeholder:text-current placeholder:opacity-40 focus:bg-white/35 focus:shadow-[0_0_0_2px_var(--st-primary)] focus-visible:shadow-[0_0_0_2px_var(--st-primary)]";
+
+/** Escape leaves the field, so a stray key can't replace a selected
+ * title (phone fixes P2-6). */
+function blurOnEscape(e: React.KeyboardEvent<HTMLTextAreaElement>) {
+  if (e.key !== "Escape" || e.nativeEvent.isComposing) return false;
+  e.preventDefault();
+  e.currentTarget.blur();
+  return true;
+}
 
 const SAMPLE_QUESTION = {
   id: "sample",
@@ -400,6 +410,7 @@ function QuestionStage({
         }}
         onKeyDown={(e) => {
           if (labelRecall.onKeyDown(e)) return;
+          if (blurOnEscape(e)) return;
           // Enter moves on (Shift+Enter is a new line): to the first option
           // of a choice question, otherwise to "Add question".
           if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
@@ -436,7 +447,8 @@ function QuestionStage({
           descriptionRecall.onInput(e.target.value, e.target.selectionStart);
         }}
         onKeyDown={(e) => {
-          descriptionRecall.onKeyDown(e);
+          if (descriptionRecall.onKeyDown(e)) return;
+          blurOnEscape(e);
         }}
         className={cn(EDITABLE, stageDescClass, "max-w-[520px]")}
       />
@@ -464,6 +476,7 @@ function QuestionStage({
             placeholder="Page title (optional)"
             aria-label="Page title"
             onChange={(e) => onChange({ ...question, label: e.target.value })}
+            onKeyDown={blurOnEscape}
             className={cn(EDITABLE, stageTitleClass)}
           />
           {description}
@@ -624,7 +637,13 @@ function EndingStage({
       madeWith={showsMadeWith(ending, brandingRemovable)}
       className="size-full"
     >
-      <div className="flex flex-col items-start gap-4 pb-10">
+      <div className="my-auto flex flex-col items-center gap-4 pb-10 text-center">
+        <span
+          aria-hidden
+          className="grid size-14 place-items-center rounded-full border border-(--st-line) bg-(--st-sel) text-(--st-primary-ink)"
+        >
+          <Check className="size-7" strokeWidth={2.5} />
+        </span>
         <textarea
           key={`l-${ending.id}`}
           ref={titleRef}
@@ -633,15 +652,17 @@ function EndingStage({
           placeholder="Thank you!"
           aria-label="Ending title"
           onChange={(e) => onChange({ ...ending, title: e.target.value })}
+          onKeyDown={blurOnEscape}
           className={cn(EDITABLE, stageTitleClass)}
         />
         <textarea
           key={`d-${ending.id}`}
           rows={1}
           value={ending.description ?? ""}
-          placeholder="Description (optional)"
+          placeholder="Your response has been sent."
           aria-label="Ending description"
           onChange={(e) => onChange({ ...ending, description: e.target.value })}
+          onKeyDown={blurOnEscape}
           className={cn(EDITABLE, stageDescClass, "max-w-[460px]")}
         />
         {ending.redirectUrl && (

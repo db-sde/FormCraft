@@ -9,6 +9,7 @@ import {
   Calendar,
   CalendarClock,
   Check,
+  ChevronDown,
   CircleDot,
   CreditCard,
   Gauge,
@@ -27,6 +28,8 @@ import {
 } from "lucide-react";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/components/marketing/site-header";
+import { featureAnchor } from "@/domains/marketing/features";
+import { SOC2_SHORT } from "@/domains/marketing/claims";
 import { LogoMark } from "@/components/app-shell/brand";
 
 const CHIPS: [string, typeof Star][] = [
@@ -125,6 +128,48 @@ const MORE_FEATURES: [string, string, typeof Star][] = [
   ["Bookings", "Let people pick a time slot.", CalendarClock],
   ["Share and embed", "A link, a QR code or a form on your own site.", Share2],
   ["AI form writer", "Describe the form and get a first draft.", Sparkles],
+];
+
+/** Only what the product does today (phone fixes P2-12): each answer is
+ * a fact the app or the pricing page already states. */
+const FAQ: [string, React.ReactNode][] = [
+  [
+    "Is there a free plan?",
+    "Yes. The Free plan doesn't run out and doesn't need a card. Upgrade when you need more.",
+  ],
+  [
+    "What happens to answers from people who don't finish?",
+    "They're saved as people go, so you see partial responses next to completed ones, and where people stopped.",
+  ],
+  [
+    "What if I go over my plan's monthly responses?",
+    "Nothing is lost. Responses past the limit are still saved and delivered, and you're asked to upgrade.",
+  ],
+  [
+    "Can I put a form on my own website?",
+    "Yes. Share a link or a QR code, or embed the form in your page.",
+  ],
+  [
+    "Can I take payments or bookings?",
+    <>
+      Yes. Take a payment with Stripe or Razorpay, or let people pick a time slot, on the
+      plans that include them. See{" "}
+      <Link href="/pricing" className="fc-focus text-indigo rounded-xs underline">
+        pricing
+      </Link>
+      .
+    </>,
+  ],
+  [
+    "Where is my data kept?",
+    <>
+      {SOC2_SHORT}. More on the{" "}
+      <Link href="/security" className="fc-focus text-indigo rounded-xs underline">
+        security page
+      </Link>
+      .
+    </>,
+  ],
 ];
 
 export const metadata: Metadata = {
@@ -286,7 +331,9 @@ export default async function Home({
               {MORE_FEATURES.map(([name, line, Icon]) => (
                 <li
                   key={name}
-                  className="flex items-start gap-3 rounded-[14px] border px-3.5 py-3"
+                  id={featureAnchor(name)}
+                  // The Product menu lands on each line (phone fixes P2-12).
+                  className="target:border-primary target:bg-silk flex scroll-mt-28 items-start gap-3 rounded-[14px] border px-3.5 py-3"
                 >
                   <span className="bg-silk grid size-9 shrink-0 place-items-center rounded-[10px]">
                     <Icon aria-hidden className="size-[18px]" strokeWidth={1.8} />
@@ -300,6 +347,33 @@ export default async function Home({
                 </li>
               ))}
             </ul>
+          </div>
+        </section>
+
+        <section aria-labelledby="faq" className="border-t">
+          <div className="mx-auto box-content flex max-w-[860px] flex-col gap-6 px-[clamp(16px,4vw,40px)] py-[clamp(48px,7vw,88px)]">
+            <h2
+              id="faq"
+              className="font-heading text-[clamp(28px,3.8vw,40px)] leading-[1.1] font-bold tracking-[-0.015em]"
+            >
+              Questions people ask
+            </h2>
+            <div className="divide-border flex flex-col divide-y border-y">
+              {FAQ.map(([question, answer]) => (
+                <details key={question} className="group">
+                  <summary className="fc-focus flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-xs py-3 text-[16px] font-bold [&::-webkit-details-marker]:hidden">
+                    {question}
+                    <ChevronDown
+                      aria-hidden
+                      className="text-muted-foreground size-5 shrink-0 transition-transform group-open:rotate-180"
+                    />
+                  </summary>
+                  <p className="text-muted-foreground pb-4 text-[15px] leading-relaxed">
+                    {answer}
+                  </p>
+                </details>
+              ))}
+            </div>
           </div>
         </section>
 

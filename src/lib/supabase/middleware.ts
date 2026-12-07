@@ -91,6 +91,15 @@ export async function updateSession(
   // The whole address, query included, so /settings?tab=api comes back
   // to the API tab after signing in (QA FC16-A05).
   const back = `${path}${request.nextUrl.search}`;
+  // Visitors who aren't signed in get the public gallery at /templates,
+  // not a sign-in wall (phone fixes P2-12). Signed in, it's the app's.
+  if (path === "/templates" && !data.user) {
+    const gallery = request.nextUrl.clone();
+    gallery.pathname = "/gallery";
+    const headers = new Headers(request.headers);
+    for (const [name, value] of Object.entries(extraHeaders)) headers.set(name, value);
+    return NextResponse.rewrite(gallery, { request: { headers } });
+  }
   if (isProtected && !data.user) {
     const redirectUrl = new URL("/login", request.url);
     redirectUrl.searchParams.set("next", back);

@@ -7,6 +7,7 @@ import {
   formState,
   planName,
   planTone,
+  plural,
   workspaceStatus,
 } from "@/lib/admin/format";
 import {
@@ -181,7 +182,7 @@ export default async function SearchPage({
                       </Link>
                       <Pill tone={s.tone}>{s.label}</Pill>
                       <span className="w-full text-[13px] text-[#5E626B]">
-                        {f.workspace_name} · {count(f.responses)} responses
+                        {f.workspace_name} · {plural(f.responses, "response")}
                       </span>
                     </li>
                   );

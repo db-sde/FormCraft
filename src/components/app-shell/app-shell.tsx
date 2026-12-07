@@ -172,6 +172,54 @@ function GettingStarted({ steps }: { steps: OnboardingStep[] }) {
 
 type WorkspaceChoice = { id: string; name: string; role: string };
 
+function MenuPlan({
+  plan,
+  onNavigate,
+}: {
+  plan: NonNullable<Parameters<typeof AppShell>[0]["plan"]>;
+  onNavigate: () => void;
+}) {
+  const limit = plan.responseLimit ?? null;
+  const used = plan.responses ?? 0;
+  const percent = limit ? Math.min(100, Math.round((used / limit) * 100)) : 0;
+  return (
+    <div className="border-border mb-1.5 flex flex-col gap-2 rounded-[8px] border p-3">
+      <span className="flex items-baseline justify-between gap-3">
+        <b className="text-[14.5px]">{plan.name} plan</b>
+        <Link
+          href="/settings?tab=plan"
+          onClick={onNavigate}
+          className="fc-focus text-primary -my-2 flex min-h-11 items-center rounded-xs text-[14px] font-bold"
+        >
+          {plan.free ? "Upgrade" : "Manage plan"}
+        </Link>
+      </span>
+      {plan.responses !== undefined && (
+        <>
+          <span className="text-muted-foreground text-[13px]">
+            {used.toLocaleString("en-US")}
+            {limit === null
+              ? " responses this month"
+              : ` of ${limit.toLocaleString("en-US")} responses this month`}
+          </span>
+          {limit !== null && (
+            <span
+              role="meter"
+              aria-label="Responses this month"
+              aria-valuemin={0}
+              aria-valuemax={limit}
+              aria-valuenow={Math.min(used, limit)}
+              className="bg-muted block h-1.5 overflow-hidden rounded-full"
+            >
+              <span className="bg-indigo block h-full" style={{ width: `${percent}%` }} />
+            </span>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
 function WorkspaceSwitcher({
   name,
   memberCount,
@@ -395,7 +443,14 @@ export function AppShell({
 }: {
   /** The workspace's plan, for the phone header's chip and the new-form
    * sheet's "Paid plans" badge (P1-1, P1-2). */
-  plan?: { name: string; free: boolean; aiLocked: boolean };
+  plan?: {
+    name: string;
+    free: boolean;
+    aiLocked: boolean;
+    /** Completed responses this month, and the plan's limit (null: none). */
+    responses?: number;
+    responseLimit?: number | null;
+  };
   /** A form's own header on a phone, in place of the app's (P1-3). */
   phoneHeader?: React.ReactNode;
   /** A form's bottom tab bar on a phone (P1-3). */
@@ -492,16 +547,11 @@ export function AppShell({
                   {userEmail}
                 </span>
               </span>
-              <Dialog.Close asChild>
-                <button
-                  type="button"
-                  aria-label="Close menu"
-                  className="fc-focus hover:bg-hover-wash grid size-9 place-items-center rounded-sm"
-                >
-                  <X className="size-4" />
-                </button>
-              </Dialog.Close>
             </div>
+            {/* The plan and this month's responses, with the way up
+                (phone fixes P2-14). The sheet closes from its scrim,
+                Escape or a link, so no close button in the account row. */}
+            {plan && <MenuPlan plan={plan} onNavigate={() => setMobileOpen(false)} />}
             {/* Starting a form from a phone (F-52). */}
             {canEdit && <NewFormButton className="mb-1.5" aiLocked={plan?.aiLocked} />}
             {nav.map((item) => {
@@ -542,7 +592,9 @@ export function AppShell({
         {phoneHeader && <div className="sticky top-0 z-30 md:hidden">{phoneHeader}</div>}
         <header
           className={cn(
-            "border-border bg-card sticky top-0 z-30 flex h-[60px] items-center gap-2.5 border-b pr-2 pl-4 md:hidden",
+            // The pill header, as on the public site and the staff portal
+            // (phone fixes P2-17): one header style everywhere.
+            "border-border bg-card/90 sticky top-3 z-30 mx-3 mt-3 flex h-14 items-center gap-2.5 rounded-full border pr-1 pl-4 shadow-[0_8px_32px_rgba(23,24,28,.08)] backdrop-blur-xl md:hidden",
             phoneHeader && "hidden",
           )}
         >

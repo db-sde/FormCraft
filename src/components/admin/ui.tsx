@@ -16,6 +16,7 @@ const TONE: Record<Tone, string> = {
   info: "bg-[#E3EAF3] text-[#1E3A5F]",
   neutral: "bg-[#F4F2EE] text-[#3D4048]",
   strong: "bg-[#17181C] text-white",
+  brand: "bg-[#FCE9E5] text-[#A9301C]",
 };
 
 export function Pill({

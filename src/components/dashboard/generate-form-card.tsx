@@ -35,7 +35,7 @@ export function GenerateFormCard({
       className="border-ink bg-card flex flex-col gap-3 rounded-lg border px-5 py-4"
     >
       <label htmlFor="generate-prompt" className="flex items-center gap-[18px]">
-        <span className="border-ink shadow-raised grid size-11 shrink-0 place-items-center rounded-sm border bg-[var(--qt-other-bg)] text-[var(--qt-other-fg)]">
+        <span className="border-ink shadow-raised grid size-11 shrink-0 place-items-center rounded-sm border bg-[var(--qt-scale-bg)] text-[var(--qt-scale-fg)]">
           <Sparkles className="size-5" />
         </span>
         <span className="flex flex-col gap-[3px]">

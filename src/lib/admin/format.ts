@@ -4,7 +4,7 @@
  * member's own zone. Pure, so pages and tests share it.
  */
 
-export type Tone = "good" | "bad" | "warn" | "info" | "neutral" | "strong";
+export type Tone = "good" | "bad" | "warn" | "info" | "neutral" | "strong" | "brand";
 
 export function count(n: number | null | undefined): string {
   return (Number(n) || 0).toLocaleString("en-US");
@@ -29,7 +29,7 @@ export function planName(id: string | null | undefined, name?: string | null): s
 export function planTone(id: string | null | undefined): Tone {
   if (id === "business" || id === "enterprise") return "strong";
   if (id === "free" || !id) return "neutral";
-  return "info";
+  return "brand";
 }
 
 /** Whole days left on a trial, rounded up; 0 once it's due. */

@@ -3,6 +3,93 @@
 Record of choices made where the Phase 1 spec was ambiguous or left an
 implementation detail open. Newest first.
 
+## 2026-12-07 — Phone fixes P2: glitches and polish
+
+- **Thank-you screen (P2-1)**: centred like the welcome screen, with a
+  check in the theme's tint and a short line under the title. The line
+  is the ending's own text, or "Your response has been sent." in the
+  respondent's language (new `responseSent` string, all 11 languages).
+  The builder's ending canvas matches.
+- **Scale labels (P2-2)** sit above the scale, each with its number
+  ("**0** Not likely", "Extremely likely **10**"), so they still read
+  right when 0–10 wraps to two rows. The builder canvas uses the same
+  component, so it changes too.
+- **Date picker (P2-3)**: the month title opens a month grid, whose year
+  opens a 12-year grid; arrows step a year or 12 years there. Escape
+  goes back a level before closing.
+- **Picked choice (P2-4)**: a 2px border in the theme's primary colour
+  on its 16% tint, the same size as the other options (no lift, no hard
+  shadow). The scale's picked number stays filled but no longer lifts.
+- **Respondent spacing and Back (P2-5)**: on phones the question sits
+  near the top (at most 24px of space above it, the rest below); the
+  welcome screen stays centred. Back is a left chevron everywhere.
+- **Builder (P2-6, P2-7)**: in-place titles are full width and grow
+  without an inner scrollbar; Escape leaves the field. Segmented
+  controls wrap to a second row rather than squeezing; the date
+  Separator and Week start selects are full width.
+- **Admin details (P2-10)**: the top bar no longer repeats the page's
+  own linked trail (only one breadcrumb on desktop). "Needs your
+  attention" uses as many columns as cards. Chart axes go just above
+  the peak in round steps (120 → 125, not 200). Chart tooltips and the
+  search page say "1 response".
+- **Colours (P2-11)**, mapped to the tokens: switches are a vermilion
+  track with a white knob; summary bars are vermilion for the top answer
+  and indigo for the rest, without dark outlines; the admin chart is
+  indigo with today in vermilion; plan badges (app and admin) use the
+  vermilion tint; the "Describe your form" tile uses the vermilion tint.
+  One focus ring: 3px indigo with a 2px gap in the app
+  (`--shadow-focus`) and in the staff portal (was 2px ink). Respondent
+  forms keep a ring in the form's own text colour (a creator's theme may
+  not suit indigo), and the date boxes lose their doubled ring.
+  Links stay indigo: that is the token for links, not an off-brand navy.
+  **Older forms' navy**: forms on the first default were already shown
+  in Haikuform's look when parsed; dashboard and template cards weren't,
+  so they showed navy buttons. Cards now go through the same upgrade.
+  Nothing is rewritten in the database (published versions stay
+  immutable; a draft stores the new look on its next save).
+- **App menu (P2-14)**: the plan, this month's responses against the
+  limit, and Upgrade (Manage plan on paid plans). The close X is gone:
+  the sheet closes from its scrim, Escape, or any link. The count is one
+  small read of `usage_counters` per page.
+- **Templates grid (P2-15)**: on phones an odd last template takes the
+  whole row. **Dashboard (P2-16)**: titles wrap to two lines; dates
+  older than a week are "18 Nov" this year, "Nov 2025" before.
+- **One header style (P2-17)**: the pill. The app's phone header is now
+  the floating pill the public site and staff portal use. A form's own
+  header (back, title, tabs) stays a task header, not the app header.
+- **Public site (P2-12)**:
+  - Log in is in the phone header; Start free joins it from 420px (the
+    hero has its own big Start button).
+  - `/templates` shows a public gallery to visitors who aren't signed in
+    (the proxy rewrites to `/gallery`; signed in, it's the app's page),
+    and each template has a preview page to try it, saving nothing.
+    The `templates` table stays readable by signed-in users only;
+    migration 105 adds `public_templates()` and `public_template(id)`,
+    security-definer functions returning the gallery's columns, like
+    `public_plans()` for Pricing. (A service-role read was ruled out:
+    that list may only shrink.)
+  - Each Product menu item goes to its own line on the home page
+    (`/#feature-…`), highlighted when targeted.
+  - An FAQ of six questions, each answered from what the product and
+    the pricing page already state.
+  - **No testimonials or customer logos**: we don't have real ones, and
+    made-up social proof isn't something we'd ship. Left for the owner
+    to add when there are customers who agree to be quoted.
+  - Footer links are 44px rows in two columns on phones.
+- **Sign-up and log-in (P2-13)**:
+  - "Continue with Google" shows first, only when the Google provider is
+    switched on in Supabase Auth (read from its public settings, cached
+    five minutes). Turning it on is the owner's task (Google Cloud OAuth
+    client, then Supabase → Authentication → Providers). It returns
+    through `/auth/confirm`.
+  - A show-password eye on every password field there.
+  - "Email me a sign-in link instead": for existing accounts only, with
+    the same "check your email" answer either way (no account lookup by
+    email), rate limited. Branded `magic_link.html` template added; the
+    hosted project needs it pasted into Auth → Email Templates.
+  - The button stays pinned at the bottom on phones; Google and the
+    sign-in-link row take up most of the old empty space.
+
 ## 2026-12-07 — Phone fixes P1-10: the staff portal on phones
 
 - **The portal's phone layout starts below 820px, not 768px.** The

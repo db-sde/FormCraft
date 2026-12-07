@@ -85,13 +85,13 @@ test("search, Excel export and the drop-off chart", async ({ page, request }) =>
 
     await loginViaUI(page, user.email, user.password);
     await page.goto(`/forms/${formId}/responses`);
-    await expect(page.getByRole("cell", { name: /Grace Hopper/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Grace Hopper" })).toBeVisible();
 
     // EN-01: typing filters the table to responses that mention the text.
     await page.getByRole("searchbox", { name: "Search responses" }).fill("DARK MODE");
     await expect(page).toHaveURL(/search=DARK\+MODE/);
-    await expect(page.getByRole("cell", { name: /Ada Lovelace/ })).toBeVisible();
-    await expect(page.getByRole("cell", { name: /Grace Hopper/ })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Ada Lovelace" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Grace Hopper" })).toHaveCount(0);
 
     // EN-02: the export follows the search, as CSV or Excel.
     await page.getByRole("button", { name: "Export" }).click();

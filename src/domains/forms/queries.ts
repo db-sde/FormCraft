@@ -1,3 +1,4 @@
+import { upgradeDefaultTheme } from "@/domains/themes/presets";
 import { HAIKUFORM_DEFAULT } from "@/domains/themes/presets";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
@@ -94,7 +95,12 @@ const DEFAULT_PREVIEW_THEME: FormSchemaV1["theme"] = {
  * a malformed draft still gets a sensible card. */
 export function previewFromSchema(raw: unknown): FormPreview {
   const schema = (raw ?? {}) as Partial<FormSchemaV1>;
-  const theme = { ...DEFAULT_PREVIEW_THEME, ...(schema.theme ?? {}) };
+  // An old default look shows as Haikuform's, as the form itself does
+  // (phone fixes P2-11: navy OK buttons on older forms' cards).
+  const theme = upgradeDefaultTheme({
+    ...DEFAULT_PREVIEW_THEME,
+    ...(schema.theme ?? {}),
+  });
   const questions = [...(schema.questions ?? [])].sort(
     (a, b) => (a.order ?? 0) - (b.order ?? 0),
   );

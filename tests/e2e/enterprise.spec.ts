@@ -183,7 +183,7 @@ test("SSO: the login page, and a workspace that requires it", async ({ page }) =
     await skipWelcomeDialog(page);
     await page.goto("/login");
     await page.getByLabel("Email").fill(member.email);
-    await page.getByLabel("Password").fill(member.password);
+    await page.getByLabel("Password", { exact: true }).fill(member.password);
     await page.getByRole("button", { name: "Log in" }).click();
     await page.waitForURL("**/login/sso?notice=required");
     await expect(page.getByText("Your workspace requires single sign-on.")).toBeVisible();

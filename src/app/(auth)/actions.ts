@@ -281,3 +281,57 @@ export async function ssoLogInAction(
   }
   redirect(data.url);
 }
+
+/**
+ * "Continue with Google" (phone fixes P2-13): Supabase sends the browser
+ * to Google and back to /auth/confirm, which signs them in. Only offered
+ * where the provider is switched on (domains/identity/providers.ts).
+ */
+export async function googleSignInAction(formData: FormData): Promise<void> {
+  const ip = await getClientIpFromHeaders();
+  if (!(await rateLimit(`google:${ip}`, 20, 10 * 60 * 1000)).allowed) {
+    redirect("/login?notice=google_failed");
+  }
+  const supabase = await createServerSupabaseClient();
+  const next = safeNextPath(formData.get("next"));
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/auth/confirm?next=${encodeURIComponent(next)}`,
+    },
+  });
+  if (error || !data?.url) redirect("/login?notice=google_failed");
+  redirect(data.url);
+}
+
+/**
+ * A sign-in link by email instead of a password (phone fixes P2-13). For
+ * existing accounts only, and the answer is the same whether or not the
+ * address has one, so it can't be used to find out who has an account.
+ */
+export async function magicLinkAction(
+  _prev: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const parsed = ForgotPasswordInput.safeParse({ email: formData.get("email") });
+  if (!parsed.success) {
+    return {
+      fieldErrors: firstFieldErrors(parsed.error.issues),
+      values: echo(formData, ["email"]),
+    };
+  }
+  const next = safeNextPath(formData.get("next"));
+  const sent = `/login/link?sent=1${next !== "/dashboard" ? `&next=${encodeURIComponent(next)}` : ""}`;
+  const ip = await getClientIpFromHeaders();
+  if (!(await rateLimit(`magic-link:${ip}`, 5, 60 * 60 * 1000)).allowed) redirect(sent);
+
+  const supabase = await createServerSupabaseClient();
+  await supabase.auth.signInWithOtp({
+    email: parsed.data.email,
+    options: {
+      shouldCreateUser: false,
+      emailRedirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/auth/confirm?next=${encodeURIComponent(next)}`,
+    },
+  });
+  redirect(sent);
+}
