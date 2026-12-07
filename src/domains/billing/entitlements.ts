@@ -58,6 +58,10 @@ export const ENTITLEMENT_DEFAULTS = {
   crm: false,
   ai_insights: false,
   advanced_reports: false,
+  /** Time per question, drop-off by device and the question detail
+   * (Formflow features, stage 1). Drop-off per question is Starter's,
+   * under advanced_analytics. */
+  step_timing: false,
   response_workflow: false,
   submission_editing: false,
   team_notifications: false,
@@ -186,6 +190,7 @@ const FEATURE_NAMES: Record<Feature, string> = {
   crm: "Salesforce, Zoho CRM and Pipedrive",
   ai_insights: "AI response insights",
   advanced_reports: "Cross-tabs, leads and 360° reports",
+  step_timing: "Time per question and drop-off by device",
   response_workflow: "Response status, assignees and comments",
   submission_editing: "Editing submitted answers",
   team_notifications: "Teammate email rules and digests",
@@ -281,6 +286,7 @@ export const MINIMUM_PLAN_HINT: Record<Feature, string> = {
   crm: "Available on Pro and up.",
   ai_insights: "Available on Pro and up.",
   advanced_reports: "Available on Pro and up.",
+  step_timing: "Available on Pro and up.",
   response_workflow: "Available on Pro and up.",
   submission_editing: "Available on Pro and up.",
   team_notifications: "Available on Pro and up.",

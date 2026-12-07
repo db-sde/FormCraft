@@ -362,12 +362,12 @@ export function ClassicFormRuntime({
 
     for (const id of shown) {
       const question = byId.get(id);
-      if (
-        question &&
-        !NON_ANSWERABLE_TYPES.has(question.type) &&
-        hasAnswer(question, answers[id])
-      ) {
-        onStepEvent?.("question_answered", id);
+      if (question && !NON_ANSWERABLE_TYPES.has(question.type)) {
+        // Shown on the page and left empty (it was optional): a skip.
+        onStepEvent?.(
+          hasAnswer(question, answers[id]) ? "question_answered" : "question_skipped",
+          id,
+        );
       }
     }
     if (editingFromReview) {
@@ -737,6 +737,7 @@ function ClassicItem({
   return (
     <section
       aria-labelledby={`fc-q-${question.id}`}
+      data-step-question={screen ? undefined : question.id}
       className={cn("fc-question flex flex-col gap-3", screen && "fc-statement")}
     >
       {image}

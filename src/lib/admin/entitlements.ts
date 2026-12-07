@@ -54,6 +54,7 @@ export const ENTITLEMENTS: Record<string, Entitlement> = {
   partial_responses: { kind: "feature", label: "Partial responses" },
   advanced_analytics: { kind: "feature", label: "Advanced analytics" },
   advanced_reports: { kind: "feature", label: "Advanced reports" },
+  step_timing: { kind: "feature", label: "Question timing" },
   pdf_documents: { kind: "feature", label: "PDF documents" },
   folders: { kind: "feature", label: "Folders" },
   team_hosts: { kind: "feature", label: "Team booking hosts" },

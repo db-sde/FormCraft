@@ -15,7 +15,12 @@ import { OrdersChargedProvider } from "@/components/order-payment";
 import type { Quote } from "@/domains/payments/flow";
 import { FormClosedScreen } from "@/components/runtime/form-closed";
 import { Turnstile, type TurnstileHandle } from "./turnstile";
-import { type CompleteOutcome } from "@/components/runtime/form-runtime";
+import {
+  type CompleteOutcome,
+  type StepEventType,
+} from "@/components/runtime/form-runtime";
+import { StepTracker } from "@/components/runtime/step-tracker";
+import { NON_ANSWERABLE_TYPES } from "@/domains/forms/schema/question-types";
 import type { Value } from "@/domains/forms/schema/logic-model";
 import { FormCustomCss, FormRenderer } from "@/components/runtime/form-renderer";
 import { prefillFromParams } from "@/domains/forms/prefill";
@@ -357,6 +362,9 @@ export function PublicFormRuntime({
     resolve: (how: "paid" | "later" | { redirect: string }) => void;
   } | null>(null);
   const viewSentRef = useRef(false);
+  // Per-step analytics (Formflow features, stage 1): made on the first
+  // step shown, so a closed or locked form never counts a session.
+  const trackerRef = useRef<StepTracker | null>(null);
   // Refs survive React Strict Mode's mount → unmount → mount in dev, so
   // both runs share one localStorage read and one /start request.
   const resumeCheckRef = useRef<Promise<StoredResponse | null> | null>(null);
@@ -489,6 +497,8 @@ export function PublicFormRuntime({
       },
     };
   }, [compiled, savesProgress]);
+
+  useEffect(() => () => trackerRef.current?.dispose(), []);
 
   // One view per page load, sent by the page itself (embeds included).
   useEffect(() => {
@@ -895,6 +905,7 @@ export function PublicFormRuntime({
           review: data.review,
         };
         pixel("submit");
+        trackerRef.current?.end();
         // Submitted: nothing left for leaving the page to save.
         submittedRef.current = true;
         savedRevisionRef.current = current.revision;
@@ -1024,22 +1035,26 @@ export function PublicFormRuntime({
     }
   }
 
-  function sendStepEvent(
-    type: "question_viewed" | "question_answered",
-    questionId: string,
-  ) {
-    // Fire-and-forget; keepalive lets it finish even if the page closes.
-    void fetch("/api/responses/events", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      keepalive: true,
-      body: JSON.stringify({
+  function sendStepEvent(type: StepEventType, questionId: string) {
+    try {
+      trackerRef.current ??= new StepTracker({
         formId,
-        questionId,
-        type,
-        responseId: sessionRef.current?.responseId,
-      }),
-    }).catch(() => undefined);
+        versionId: formVersionId,
+        classic: compiled.schema.meta.layout === "classic",
+        responseId: () => sessionRef.current?.responseId,
+        answerable: new Set(
+          compiled.schema.questions
+            .filter((q) => !NON_ANSWERABLE_TYPES.has(q.type))
+            .map((q) => q.id),
+        ),
+      });
+      const tracker = trackerRef.current;
+      if (type === "question_viewed") tracker.view(questionId);
+      else if (type === "question_answered") tracker.answer(questionId);
+      else tracker.skip(questionId);
+    } catch {
+      // Analytics never affects respondents.
+    }
   }
 
   if (closedMessage !== null) {

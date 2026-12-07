@@ -15,6 +15,7 @@ import {
   UserRound,
   Globe,
   Grid3x3,
+  ListOrdered,
 } from "lucide-react";
 import {
   getConversionInsights,
@@ -73,6 +74,8 @@ import { CopyLinkField } from "@/components/forms/copy-link-field";
 import { ExportMenu } from "@/components/shared/export-menu";
 import { SearchBox } from "@/components/shared/search-box";
 import { StatCard } from "@/components/shared/stat-card";
+import { StepsView } from "@/components/responses/steps-view";
+import { STEP_RANGES, loadStepsData } from "./steps-data";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Pagination } from "@/components/shared/pagination";
 import { Button } from "@/components/ui/button";
@@ -104,6 +107,12 @@ type Params = {
   y?: string;
   /** The phone inbox's chips (P1-7): "new" or "starred". */
   show?: string;
+  /** Question by question (Formflow features, stage 1). */
+  range?: string;
+  device?: string;
+  version?: string;
+  step?: string;
+  compare?: string;
 };
 
 export async function generateMetadata({
@@ -376,7 +385,9 @@ export default async function ResponsesPage({
       : "completed";
   const completed = view === "completed";
   const tab =
-    completed && (sp.tab === "summary" || sp.tab === "crosstab") ? sp.tab : "table";
+    completed && (sp.tab === "summary" || sp.tab === "crosstab" || sp.tab === "steps")
+      ? sp.tab
+      : "table";
   const period: (typeof PERIODS)[number] =
     PERIODS.find((p) => p.id === sp.period) ?? PERIODS[PERIODS.length - 1];
   const page = Math.max(1, Number(sp.page) || 1);
@@ -460,6 +471,12 @@ export default async function ResponsesPage({
   const crossColumn =
     crossable.find((q) => q.id === sp.y)?.id ??
     crossable.find((q) => q.id !== crossRow)?.id;
+  // Question by question: Starter and up; time, devices and the detail
+  // on Pro (step_timing). Checked here, whatever the address asks for.
+  const steps =
+    tab === "steps" && entitlements.advanced_analytics
+      ? await loadStepsData(supabase, formId, sp, entitlements.step_timing)
+      : null;
   const [crossTab, sources] = await Promise.all([
     tab === "crosstab" && crossAllowed && latest && crossRow && crossColumn
       ? getCrossTab(supabase, formId, latest, crossRow, crossColumn, filters)
@@ -520,6 +537,11 @@ export default async function ResponsesPage({
     summary?.total ??
     (sp.view === "incomplete" ? counts.partial : counts.completed);
   const hasAnyResponses = counts.completed + counts.partial > 0;
+  // Before the first response, people may still have opened the form and
+  // left at question 1: Question by question shows that, so its tab opens
+  // with no responses and the empty state links to it.
+  const showPage = hasAnyResponses || (steps?.report?.views ?? 0) > 0;
+  const stepsBeforeResponses = entitlements.advanced_analytics && funnel.views > 0;
 
   // The table (other screens §1): columns, server-rendered cells, and
   // what its bulk bar and row menu may do.
@@ -572,7 +594,7 @@ export default async function ResponsesPage({
         }
       />
 
-      {!hasAnyResponses ? (
+      {!showPage ? (
         publishState === "archived" ? (
           // Not "still a draft" with a Publish button (QA FC18-02).
           <EmptyState
@@ -620,6 +642,16 @@ export default async function ResponsesPage({
                 >
                   More ways to share (QR, embed)
                 </Link>
+                {stepsBeforeResponses && (
+                  <Link
+                    href={`/forms/${formId}/responses?tab=steps`}
+                    className="text-[13.5px] font-semibold underline underline-offset-2"
+                  >
+                    {funnel.views.toLocaleString()}{" "}
+                    {funnel.views === 1 ? "person has" : "people have"} opened it: see
+                    where they left
+                  </Link>
+                )}
               </div>
             }
           />
@@ -647,12 +679,13 @@ export default async function ResponsesPage({
             <div
               role="tablist"
               aria-label="Show"
-              className="bg-accent grid grid-cols-2 gap-1 rounded-[12px] p-1"
+              className="bg-accent grid grid-cols-3 gap-1 rounded-[12px] p-1"
             >
               {(
                 [
                   ["table", "People", base],
                   ["summary", "Summary", `${base}?tab=summary`],
+                  ["steps", "By question", `${base}?tab=steps`],
                 ] as const
               ).map(([id, label, to]) => (
                 <Link
@@ -741,7 +774,7 @@ export default async function ResponsesPage({
             </div>
           </div>
 
-          {completed && (
+          {completed && tab !== "steps" && (
             <section
               aria-label="Form performance"
               className={cn(
@@ -823,6 +856,7 @@ export default async function ResponsesPage({
                   [
                     ["table", "Table", Table2],
                     ["summary", "Summary", BarChart3],
+                    ["steps", "Question by question", ListOrdered],
                     ["crosstab", "Cross-tab", Grid3x3],
                   ] as const
                 ).map(([id, label, Icon]) => (
@@ -850,127 +884,131 @@ export default async function ResponsesPage({
                 ))}
               </div>
             )}
-            <SearchBox
-              baseHref={href({ search: undefined, page: undefined })}
-              param="search"
-              initial={filters.search ?? ""}
-              placeholder="Search answers…"
-              label="Search responses"
-              className="w-full sm:w-56"
-            />
-            <FilterChip
-              icon={<Globe />}
-              label={
-                filters.source === "direct"
-                  ? "Direct"
-                  : filters.source === "referral"
-                    ? "Other sites"
-                    : (filters.source ?? "Source")
-              }
-              active={!!filters.source}
-              clearHref={href({ source: undefined, page: undefined })}
-              clearLabel="Clear the source filter"
-              options={[
-                ...sources.map((s) => ({
-                  label: s,
-                  href: href({ source: s, page: undefined }),
-                  selected: filters.source === s,
-                })),
-                {
-                  label: "Direct",
-                  href: href({ source: "direct", page: undefined }),
-                  selected: filters.source === "direct",
-                },
-                {
-                  label: "Other sites",
-                  href: href({ source: "referral", page: undefined }),
-                  selected: filters.source === "referral",
-                },
-              ]}
-            />
-            <FilterChip
-              icon={<Calendar />}
-              label={period.label}
-              active={period.id !== "all"}
-              clearHref={href({ period: undefined, page: undefined })}
-              clearLabel="Clear the date filter"
-              options={PERIODS.map((p) => ({
-                label: p.label,
-                href: href({
-                  period: p.id === "all" ? undefined : p.id,
-                  page: undefined,
-                }),
-                selected: p.id === period.id,
-              }))}
-            />
-            {completed && endings.length > 1 && (
-              <FilterChip
-                icon={<Flag />}
-                label={ending ? ending.title || "Untitled ending" : "Ending"}
-                active={!!ending}
-                clearHref={href({ ending: undefined, page: undefined })}
-                clearLabel="Clear the ending filter"
-                options={endings.map((e) => ({
-                  label: e.title || "Untitled ending",
-                  href: href({ ending: e.id, page: undefined }),
-                  selected: e.id === ending?.id,
-                }))}
-              />
-            )}
-            {answerGroups.length > 0 && (
-              <FilterChip
-                icon={<Plus />}
-                label={
-                  answer && answerQuestion && answerChoice
-                    ? `${answerQuestion.question.label || "Untitled question"}: ${answerChoice.label}`
-                    : "Filter by answer"
-                }
-                active={!!answer}
-                clearHref={href({ q: undefined, a: undefined, page: undefined })}
-                clearLabel="Clear the answer filter"
-                groups={answerGroups}
-              />
-            )}
-            {/* Status and assignee are Pro, like the detail pane (QA FC17-10). */}
-            {tab === "table" && entitlements.response_workflow && (
+            {tab !== "steps" && (
               <>
-                <FilterChip
-                  icon={<CircleDot />}
-                  label={reviewStatus ? REVIEW_STATUS_LABEL[reviewStatus] : "Status"}
-                  active={!!reviewStatus}
-                  clearHref={href({ status: undefined, page: undefined })}
-                  clearLabel="Clear the status filter"
-                  options={REVIEW_STATUSES.map((s) => ({
-                    label: REVIEW_STATUS_LABEL[s],
-                    href: href({ status: s, page: undefined }),
-                    selected: s === reviewStatus,
-                  }))}
+                <SearchBox
+                  baseHref={href({ search: undefined, page: undefined })}
+                  param="search"
+                  initial={filters.search ?? ""}
+                  placeholder="Search answers…"
+                  label="Search responses"
+                  className="w-full sm:w-56"
                 />
                 <FilterChip
-                  icon={<UserRound />}
+                  icon={<Globe />}
                   label={
-                    assignee === "none"
-                      ? "Unassigned"
-                      : assignee
-                        ? (memberName.get(assignee) ?? "Assignee")
-                        : "Assignee"
+                    filters.source === "direct"
+                      ? "Direct"
+                      : filters.source === "referral"
+                        ? "Other sites"
+                        : (filters.source ?? "Source")
                   }
-                  active={!!assignee}
-                  clearHref={href({ assignee: undefined, page: undefined })}
-                  clearLabel="Clear the assignee filter"
+                  active={!!filters.source}
+                  clearHref={href({ source: undefined, page: undefined })}
+                  clearLabel="Clear the source filter"
                   options={[
-                    {
-                      label: "Unassigned",
-                      href: href({ assignee: "none", page: undefined }),
-                      selected: assignee === "none",
-                    },
-                    ...members.map((m) => ({
-                      label: m.name,
-                      href: href({ assignee: m.id, page: undefined }),
-                      selected: m.id === assignee,
+                    ...sources.map((s) => ({
+                      label: s,
+                      href: href({ source: s, page: undefined }),
+                      selected: filters.source === s,
                     })),
+                    {
+                      label: "Direct",
+                      href: href({ source: "direct", page: undefined }),
+                      selected: filters.source === "direct",
+                    },
+                    {
+                      label: "Other sites",
+                      href: href({ source: "referral", page: undefined }),
+                      selected: filters.source === "referral",
+                    },
                   ]}
                 />
+                <FilterChip
+                  icon={<Calendar />}
+                  label={period.label}
+                  active={period.id !== "all"}
+                  clearHref={href({ period: undefined, page: undefined })}
+                  clearLabel="Clear the date filter"
+                  options={PERIODS.map((p) => ({
+                    label: p.label,
+                    href: href({
+                      period: p.id === "all" ? undefined : p.id,
+                      page: undefined,
+                    }),
+                    selected: p.id === period.id,
+                  }))}
+                />
+                {completed && endings.length > 1 && (
+                  <FilterChip
+                    icon={<Flag />}
+                    label={ending ? ending.title || "Untitled ending" : "Ending"}
+                    active={!!ending}
+                    clearHref={href({ ending: undefined, page: undefined })}
+                    clearLabel="Clear the ending filter"
+                    options={endings.map((e) => ({
+                      label: e.title || "Untitled ending",
+                      href: href({ ending: e.id, page: undefined }),
+                      selected: e.id === ending?.id,
+                    }))}
+                  />
+                )}
+                {answerGroups.length > 0 && (
+                  <FilterChip
+                    icon={<Plus />}
+                    label={
+                      answer && answerQuestion && answerChoice
+                        ? `${answerQuestion.question.label || "Untitled question"}: ${answerChoice.label}`
+                        : "Filter by answer"
+                    }
+                    active={!!answer}
+                    clearHref={href({ q: undefined, a: undefined, page: undefined })}
+                    clearLabel="Clear the answer filter"
+                    groups={answerGroups}
+                  />
+                )}
+                {/* Status and assignee are Pro, like the detail pane (QA FC17-10). */}
+                {tab === "table" && entitlements.response_workflow && (
+                  <>
+                    <FilterChip
+                      icon={<CircleDot />}
+                      label={reviewStatus ? REVIEW_STATUS_LABEL[reviewStatus] : "Status"}
+                      active={!!reviewStatus}
+                      clearHref={href({ status: undefined, page: undefined })}
+                      clearLabel="Clear the status filter"
+                      options={REVIEW_STATUSES.map((s) => ({
+                        label: REVIEW_STATUS_LABEL[s],
+                        href: href({ status: s, page: undefined }),
+                        selected: s === reviewStatus,
+                      }))}
+                    />
+                    <FilterChip
+                      icon={<UserRound />}
+                      label={
+                        assignee === "none"
+                          ? "Unassigned"
+                          : assignee
+                            ? (memberName.get(assignee) ?? "Assignee")
+                            : "Assignee"
+                      }
+                      active={!!assignee}
+                      clearHref={href({ assignee: undefined, page: undefined })}
+                      clearLabel="Clear the assignee filter"
+                      options={[
+                        {
+                          label: "Unassigned",
+                          href: href({ assignee: "none", page: undefined }),
+                          selected: assignee === "none",
+                        },
+                        ...members.map((m) => ({
+                          label: m.name,
+                          href: href({ assignee: m.id, page: undefined }),
+                          selected: m.id === assignee,
+                        })),
+                      ]}
+                    />
+                  </>
+                )}
               </>
             )}
             {tab === "table" && table && totalCount > 0 && (
@@ -998,6 +1036,47 @@ export default async function ResponsesPage({
             />
           )}
 
+          {tab === "steps" && !entitlements.advanced_analytics && (
+            <LockedPreview
+              plan="Starter"
+              title="See where people leave, question by question"
+              description="How many people saw each question, how many left there, and the question that loses the most people."
+              bullets={[
+                "Drop-off for every question",
+                "The question to fix first, with a hint",
+                "On Pro: time on each question and phones vs computers",
+              ]}
+              sample={<SampleDropoff />}
+            />
+          )}
+          {tab === "steps" && steps && (
+            <StepsView
+              formId={formId}
+              base={base}
+              state={{
+                range: steps.range.id,
+                device: steps.device,
+                version: steps.version && !steps.version.live ? steps.version.id : null,
+                step: steps.detail?.question.id ?? null,
+                compare: !!steps.detail && sp.compare === "1",
+              }}
+              range={steps.range}
+              ranges={STEP_RANGES}
+              versions={steps.versions}
+              version={steps.version}
+              report={steps.report}
+              classic={steps.classic}
+              canTime={entitlements.step_timing}
+              detail={
+                steps.detail ? { ...steps.detail, from: steps.from, to: steps.to } : null
+              }
+              exportHref={`/api/forms/${formId}/steps.csv?${new URLSearchParams({
+                range: steps.range.id,
+                ...(steps.device ? { device: steps.device } : {}),
+                ...(steps.version ? { version: steps.version.id } : {}),
+              }).toString()}`}
+            />
+          )}
           {tab === "crosstab" && !crossAllowed && (
             <LockedPreview
               plan="Pro"

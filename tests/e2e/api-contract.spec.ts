@@ -211,15 +211,25 @@ test("uploads: size checked before the body is read, and never after submit", as
 });
 
 test("uploads and events: validate input", async ({ request }) => {
-  const { responseId } = await start(request);
+  const { responseId, formVersionId } = await start(request);
   const noFile = await request.post(`/api/responses/${responseId}/uploads/q_email`, {
     multipart: { other: "x" },
   });
   expect(noFile.status()).toBe(400);
 
-  expect((await request.post("/api/responses/events", { data: {} })).status()).toBe(400);
-  const event = await request.post("/api/responses/events", {
-    data: { formId, type: "question_viewed", questionId: "q_email" },
+  expect((await request.post("/api/responses/steps", { data: {} })).status()).toBe(400);
+  const event = await request.post("/api/responses/steps", {
+    data: {
+      formId,
+      versionId: formVersionId,
+      sessionId: crypto.randomUUID(),
+      device: "computer",
+      elapsed: 2000,
+      events: [
+        { k: "open", at: 0 },
+        { k: "view", q: "q_email", at: 1000 },
+      ],
+    },
   });
   expect(event.status()).toBe(204);
 });

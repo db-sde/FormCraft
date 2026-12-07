@@ -1505,6 +1505,48 @@ export type Database = {
           },
         ];
       };
+      form_daily_stats: {
+        Row: {
+          completions: number;
+          day: string;
+          device: string;
+          finish_buckets: number[];
+          form_id: string;
+          form_version_id: string;
+          starts: number;
+          views: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          completions?: number;
+          day: string;
+          device: string;
+          finish_buckets: number[];
+          form_id: string;
+          form_version_id: string;
+          starts?: number;
+          views?: number;
+        };
+        Update: {
+          completions?: number;
+          day?: string;
+          device?: string;
+          finish_buckets?: number[];
+          form_id?: string;
+          form_version_id?: string;
+          starts?: number;
+          views?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "form_daily_stats_form_version_id_fkey";
+            columns: ["form_version_id"];
+            isOneToOne: false;
+            referencedRelation: "form_versions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       form_documents: {
         Row: {
           created_at: string;
@@ -2500,6 +2542,54 @@ export type Database = {
           },
         ];
       };
+      question_daily_stats: {
+        Row: {
+          answered: number;
+          day: string;
+          device: string;
+          form_id: string;
+          form_version_id: string;
+          left_here: number;
+          question_id: string;
+          saw: number;
+          skipped: number;
+          time_buckets: number[];
+        };
+        ComputedFields: never;
+        Insert: {
+          answered?: number;
+          day: string;
+          device: string;
+          form_id: string;
+          form_version_id: string;
+          left_here?: number;
+          question_id: string;
+          saw?: number;
+          skipped?: number;
+          time_buckets: number[];
+        };
+        Update: {
+          answered?: number;
+          day?: string;
+          device?: string;
+          form_id?: string;
+          form_version_id?: string;
+          left_here?: number;
+          question_id?: string;
+          saw?: number;
+          skipped?: number;
+          time_buckets?: number[];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "question_daily_stats_form_version_id_fkey";
+            columns: ["form_version_id"];
+            isOneToOne: false;
+            referencedRelation: "form_versions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       rate_limits: {
         Row: {
           count: number;
@@ -3159,6 +3249,87 @@ export type Database = {
             columns: ["response_id"];
             isOneToOne: false;
             referencedRelation: "responses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      step_sessions: {
+        Row: {
+          classic: boolean;
+          device: string;
+          ended_at: string | null;
+          first_answer_at: string | null;
+          form_id: string;
+          form_version_id: string;
+          id: string;
+          last_question_id: string | null;
+          last_seen_at: string;
+          started_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          classic?: boolean;
+          device: string;
+          ended_at?: string | null;
+          first_answer_at?: string | null;
+          form_id: string;
+          form_version_id: string;
+          id: string;
+          last_question_id?: string | null;
+          last_seen_at: string;
+          started_at: string;
+        };
+        Update: {
+          classic?: boolean;
+          device?: string;
+          ended_at?: string | null;
+          first_answer_at?: string | null;
+          form_id?: string;
+          form_version_id?: string;
+          id?: string;
+          last_question_id?: string | null;
+          last_seen_at?: string;
+          started_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "step_sessions_form_version_id_fkey";
+            columns: ["form_version_id"];
+            isOneToOne: false;
+            referencedRelation: "form_versions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      step_visits: {
+        Row: {
+          active_ms: number;
+          answered: boolean;
+          question_id: string;
+          session_id: string;
+          skipped: boolean;
+        };
+        ComputedFields: never;
+        Insert: {
+          active_ms?: number;
+          answered?: boolean;
+          question_id: string;
+          session_id: string;
+          skipped?: boolean;
+        };
+        Update: {
+          active_ms?: number;
+          answered?: boolean;
+          question_id?: string;
+          session_id?: string;
+          skipped?: boolean;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "step_visits_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "step_sessions";
             referencedColumns: ["id"];
           },
         ];
@@ -4440,6 +4611,7 @@ export type Database = {
         Args: { p_amount?: number; p_metric: string; p_workspace_id: string };
         Returns: number;
       };
+      int_arrays_add: { Args: { a: number[]; b: number[] }; Returns: number[] };
       integration_status: {
         Args: { p_workspace_id: string };
         Returns: {
@@ -4584,6 +4756,7 @@ export type Database = {
         }[];
       };
       prune_operational_data: { Args: { p_batch?: number }; Returns: Json };
+      prune_step_stats: { Args: Record<PropertyKey, never>; Returns: number };
       public_plans: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -4674,6 +4847,18 @@ export type Database = {
         Args: { p_provider_payment_id: string; p_provider_ref: string };
         Returns: string;
       };
+      record_step_events: {
+        Args: {
+          p_classic: boolean;
+          p_device: string;
+          p_events: Json;
+          p_form_id: string;
+          p_session_id: string;
+          p_started_at: string;
+          p_version_id: string;
+        };
+        Returns: boolean;
+      };
       record_webhook_attempt: {
         Args: { p_endpoint_id: string; p_ok: boolean };
         Returns: boolean;
@@ -4760,6 +4945,7 @@ export type Database = {
         }[];
       };
       restore_form: { Args: { p_form_id: string }; Returns: Json };
+      roll_up_step_stats: { Args: { p_from?: string }; Returns: number };
       rollup_analytics_events: {
         Args: { p_batch?: number; p_keep_days?: number };
         Returns: number;
@@ -4831,6 +5017,50 @@ export type Database = {
         };
         Returns: undefined;
       };
+      step_bucket: { Args: { p_edges: number[]; p_value: number }; Returns: number };
+      step_finish_edges: { Args: Record<PropertyKey, never>; Returns: number[] };
+      step_form_totals: {
+        Args: { p_form_id: string; p_from: string; p_to: string; p_version_id: string };
+        Returns: {
+          completions: number;
+          device: string;
+          finish_buckets: number[];
+          starts: number;
+          views: number;
+        }[];
+      };
+      step_histogram: {
+        Args: { p_buckets: number[]; p_size: number };
+        Returns: number[];
+      };
+      step_question_days: {
+        Args: {
+          p_devices: string[];
+          p_form_id: string;
+          p_from: string;
+          p_question_id: string;
+          p_to: string;
+          p_version_id: string;
+        };
+        Returns: {
+          day: string;
+          left_here: number;
+          saw: number;
+        }[];
+      };
+      step_question_totals: {
+        Args: { p_form_id: string; p_from: string; p_to: string; p_version_id: string };
+        Returns: {
+          answered: number;
+          device: string;
+          left_here: number;
+          question_id: string;
+          saw: number;
+          skipped: number;
+          time_buckets: number[];
+        }[];
+      };
+      step_time_edges: { Args: Record<PropertyKey, never>; Returns: number[] };
       unpublish_form: { Args: { target_form_id: string }; Returns: undefined };
       unschedule_background_jobs: {
         Args: Record<PropertyKey, never>;

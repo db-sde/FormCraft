@@ -4,6 +4,27 @@ Last updated: 2026-12-08
 
 ## Current milestone
 
+**Formflow features** (`~/Downloads/haikuform-formflow-features.zip`):
+four features in the pack's order, one stage each, pushed on the
+owner's OK. The owner chose: calculator fields on every plan; Starter
+keeps today's per-question drop-off, with time, devices and the detail
+on Pro; Meta Conversions API on Pro. The builder's two-line question
+title was fixed first (4e52202).
+
+- **Stage 1, per-step analytics** (migration 108): the step tracker in
+  the public form, `POST /api/responses/steps`, sessions and visits
+  rolled up every 15 minutes into daily stats, the Question by
+  question tab on Responses (Starter: every question's drop-off; Pro:
+  time, devices, the question detail, the version compare) and its
+  CSV. See DECISIONS.md (2026-12-08, Formflow features, stage 1).
+  **Built and tested locally, not pushed**; deploying needs 108 pushed
+  to production first, with the owner's OK.
+- Stage 2, calculator fields. Not started.
+- Stage 3, Meta Conversions API. Not started.
+- Stage 4, the visual flow map. Not started.
+
+## Previous milestone
+
 **Template library** (`~/Downloads/haikuform-templates.zip`, in
 `content/template-library/`): 420 templates replace the 30 starters, in
 three stages, each pushed on the owner's OK. The owner chose to build
@@ -39,7 +60,7 @@ live poll results and the quiz answer review, and not pay-what-you-want.
 The template library is complete. Not run for it: the admin e2e specs
 (admin code untouched).
 
-## Previous milestone
+## Earlier milestone
 
 **Phone fixes** (`~/Downloads/haikuform-phone-fixes`, FIXES.md), one
 stage at a time, each pushed on the owner's OK:

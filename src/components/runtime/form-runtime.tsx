@@ -136,6 +136,9 @@ function passKnown(
   return { id, answers, history, filled };
 }
 
+/** What the public runtime's step tracker is told (ids only). */
+export type StepEventType = "question_viewed" | "question_answered" | "question_skipped";
+
 export function isEntryScreen(question: QuestionV1) {
   return question.type === "welcome_screen" || question.type === "statement";
 }
@@ -299,10 +302,7 @@ export function FormRuntime({
    * Preview never navigates away. */
   redirectOnEnding?: boolean;
   /** Public runtime only: step analytics (ids only, never values). */
-  onStepEvent?: (
-    type: "question_viewed" | "question_answered",
-    questionId: string,
-  ) => void;
+  onStepEvent?: (type: StepEventType, questionId: string) => void;
   /** The public form saves answers as they're given — tell respondents
    * so (PRD P2.7). Off in Preview, which never saves anything. */
   savesProgress?: boolean;
@@ -663,8 +663,14 @@ export function FormRuntime({
       return;
     }
 
-    if (!isEntryScreen(question) && hasAnswer(question, currentAnswers[question.id])) {
-      onStepEvent?.("question_answered", question.id);
+    if (!isEntryScreen(question)) {
+      // Moving on from an optional question with no answer is a skip.
+      onStepEvent?.(
+        hasAnswer(question, currentAnswers[question.id])
+          ? "question_answered"
+          : "question_skipped",
+        question.id,
+      );
     }
     const next = stepFrom(question.id, currentAnswers);
     if (next.type === "ending") {

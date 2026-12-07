@@ -86,6 +86,17 @@ async function run(request: NextRequest) {
       }
       return { folded };
     }),
+    // Per-step analytics (migration 108): the last 34 days rebuilt from
+    // the raw sessions (catching up if a 15-minute run was missed), then
+    // sessions past 35 days and daily rows past the response retention.
+    step_stats: await job(admin, "step_stats", async () => {
+      const from = new Date(Date.now() - 34 * 86_400_000).toISOString().slice(0, 10);
+      const rolled = await admin.rpc("roll_up_step_stats", { p_from: from });
+      if (rolled.error) throw rolled.error;
+      const pruned = await admin.rpc("prune_step_stats");
+      if (pruned.error) throw pruned.error;
+      return { rows: rolled.data, pruned: pruned.data };
+    }),
     remembered_answers: await job(admin, "remembered_answers", async () => ({
       deleted: await purgeStaleProfiles(admin),
     })),

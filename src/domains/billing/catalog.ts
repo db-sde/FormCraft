@@ -71,6 +71,7 @@ const PRO_FEATURES: Feature[] = [
   "crm",
   "ai_insights",
   "advanced_reports",
+  "step_timing",
   "response_workflow",
   "submission_editing",
   "team_notifications",
@@ -224,6 +225,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
     features: [
       "ai_insights",
       "advanced_reports",
+      "step_timing",
       "response_workflow",
       "submission_editing",
       "team_notifications",

@@ -4472,3 +4472,56 @@ review. The owner chose to build those two and not pay-what-you-want.
   `answerReview`, and each question's `explanation` carried over. A
   re-import (by slug) updates the templates; forms already made from
   them are their own copies and keep what they had.
+
+## 2026-12-08 — Formflow features, stage 1: per-step analytics (migration 108)
+
+The pack (`~/Downloads/haikuform-formflow-features.zip`,
+03-PER-STEP-ANALYTICS.md) asks for a Question by question view: where
+people leave, how long they spend, on which device. The owner chose:
+Starter keeps today's per-question drop-off (every question, not the
+pack's "first two, locked"); time, devices and the detail are Pro
+(`step_timing`, a new entitlement, Super Admin can grant it).
+
+- **Sessions and visits, not raw events.** The pack stores every event
+  in `step_events`. We keep one `step_sessions` row per visit and one
+  `step_visits` row per question it saw (answered, skipped, active
+  time summed and capped at 10 minutes), upserted by
+  `record_step_events`. Same information, a fraction of the rows, and
+  the roll-up reads them directly. Both are kept 35 days. The browser
+  works out hidden/visible itself (a hidden tab's time isn't counted),
+  so those two kinds are never sent.
+- **Versions by id.** `form_version_id` (uuid) instead of the pack's
+  version number, like responses. The stats tables reference
+  `form_versions` only, not `forms` too: a table with keys to both
+  makes PostgREST see a second forms↔form_versions path and refuse
+  every embed between them (PGRST201). Deleting a form deletes its
+  versions, which deletes these rows.
+- **Days are UTC.** The roll-up (`pg_cron`, every 15 minutes, and the
+  daily retention cron for the last 34 days) rebuilds yesterday and
+  today; earlier days are final. A session left 30 minutes without an
+  ending "left here" at its last question. Medians and the slowest 10%
+  come from summed bucket histograms, interpolated inside the bucket
+  (the open last bucket reads as "2m+").
+- **Retention.** Daily stats are deleted past the workspace's response
+  retention (`prune_step_stats`), so Business auto-deletion removes
+  them with the responses.
+- **The page, not a JSON API.** The tab is server-rendered from the
+  address (`?tab=steps&range&device&version&step&compare`), like the
+  rest of Responses; the plan is checked on the server whatever the
+  address asks for. The pack's read API isn't built; the CSV export
+  (`/api/forms/{id}/steps.csv`) gives the same table.
+- **The ingest route.** `POST /api/responses/steps` (the app's public
+  routes live under `/api/responses`) replaces `/api/responses/events`.
+  Rate limits: 30 batches a minute a session (a batch is at most 40
+  events) and 600 per 10 minutes per address and form. Bots and the
+  workspace's signed-in members aren't counted; preview never loads the
+  tracker. When the visit has a response, its views are also stored as
+  `question_viewed` events with the response id, which Summary's
+  per-question reach (migration 66) already counts.
+- **Branch notes** come from the question's `visibleIf` ("Only when …"),
+  the same wording as the builder's logic, cut at 80 characters.
+- **Classic (one-page) forms**: a question is seen when half of it is
+  on screen and timed while it has focus; the tab says times are
+  approximate.
+- **Before the first response**: the tab opens if anyone opened the
+  form, and the "You're live" empty state links to it.

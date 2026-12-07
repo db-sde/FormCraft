@@ -437,6 +437,27 @@ ciphertext }`, bound to their row; older values have no `v`.
   (≤40) and `closed_button_url` (≤500, http or https only) for the
   closed screen.
 
+## Per-step analytics (migration 108)
+
+- `step_sessions` (one per visit: form, version, device, classic,
+  started, first answer, ended, last question, last seen) and
+  `step_visits` (session × question: answered, skipped, active ms ≤ 10
+  minutes). Written only by `record_step_events` (service role); no
+  grants. Kept 35 days.
+- `question_daily_stats` (form, version, question, UTC day, device:
+  saw, answered, skipped, left here, 12 time buckets) and
+  `form_daily_stats` (views, starts, completions, 20 finish-time
+  buckets). Members with `view_responses` read them; kept as long as
+  the workspace's responses (`prune_step_stats`).
+- Both reference `form_versions` only (cascade), never `forms` as well:
+  that would make PostgREST's forms↔form_versions embeds ambiguous.
+- `roll_up_step_stats(from)` rebuilds days from `from` (default
+  yesterday) from sessions: pg_cron every 15 minutes, and the retention
+  cron for the last 34 days. Read through `step_question_totals`,
+  `step_form_totals` and `step_question_days` (security invoker).
+- Bucket edges: `step_time_edges()` and `step_finish_edges()`, mirrored
+  in `src/domains/analytics/steps.ts` (a unit test keeps them equal).
+
 ## Identity & versioning rules encoded in schema
 
 - Question ids are `text` (short nanoid), generated client-side at

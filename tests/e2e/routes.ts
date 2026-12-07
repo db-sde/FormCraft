@@ -90,6 +90,7 @@ export const HANDLER_ROUTES: Record<string, string> = {
   "/api/bookings/preview-slots": "phase5.spec.ts",
   "/api/bookings/manage": "phase5.spec.ts",
   "/api/forms/[id]/crosstab.csv": "phase4.spec.ts",
+  "/api/forms/[id]/steps.csv": "step-analytics.spec.ts",
   "/api/embed/sdk.js": "phase3.spec.ts",
   "/api/embed/events": "phase3.spec.ts",
   "/api/cron/digests": "api-contract.spec.ts",
@@ -104,7 +105,7 @@ export const HANDLER_ROUTES: Record<string, string> = {
   "/api/responses/[id]/complete":
     "api-contract.spec.ts, duplicate-submit.spec.ts, submission-integrity.spec.ts",
   "/api/responses/[id]/uploads/[questionId]": "api-contract.spec.ts",
-  "/api/responses/events": "api-contract.spec.ts",
+  "/api/responses/steps": "api-contract.spec.ts",
   "/api/responses/view": "views-and-exit-save.spec.ts",
   "/api/places": "features-49-68.spec.ts",
   "/fonts/css": "smoke.spec.ts",

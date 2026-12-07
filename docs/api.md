@@ -182,12 +182,19 @@ a size worked out from the question's time limit.
   private bucket; a new upload for the same question replaces the old
   one. Returns `{ uploadId }` — the answer value, never a public URL.
 
-`POST /api/responses/events`
+`POST /api/responses/steps` (per-step analytics; replaced
+`/api/responses/events`)
 
-- body: `{ formId, type: "question_viewed" | "question_answered",
-questionId }` — ids only, never answer values. Accepted only for a
-  live form and a question that exists in it; `204`, recorded after the
-  response is sent. Rate-limited per address + form.
+- body: `{ formId, versionId, sessionId, device: "phone" | "tablet" |
+"computer", classic?, elapsed, events: [{ k: "open" | "view" | "answer"
+| "skip" | "end", q?, at, ms? }] }` (1–40 events) — question ids and
+  times only, never answer values; extra keys are dropped. `at` and
+  `elapsed` are milliseconds since the session began, placed on the
+  server's clock. Accepted only for a published (or archived) version of
+  the form; unknown question ids are dropped. Bots and the workspace's
+  own signed-in members are not counted. `204`, recorded after the
+  response is sent. Rate-limited per session (30 a minute) and per
+  address + form (600 per 10 minutes).
 
 ## Webhooks (creator-configured, outbound)
 
