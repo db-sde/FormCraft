@@ -156,7 +156,7 @@ function Editor({
   function insertTag(tag: string) {
     const f = focused.current;
     if (!f) {
-      toast.message("Click into a field first, then pick a merge tag.");
+      toast.message("Put your cursor in a field first, then pick a merge tag.");
       return;
     }
     const el = f.el;

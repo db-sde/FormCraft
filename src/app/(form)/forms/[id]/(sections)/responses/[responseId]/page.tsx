@@ -52,6 +52,7 @@ import {
   ResponseTimeline,
 } from "@/components/responses/record-panel";
 import { loadFormForPage } from "../../../load-form";
+import { TapWord } from "@/components/shared/tap-word";
 
 export async function generateMetadata({
   params,
@@ -703,7 +704,13 @@ export default async function ResponseDetailPage({
                       {upload.size
                         ? `${Math.max(1, Math.round(upload.size / 1024))} KB · `
                         : ""}
-                      {upload.url ? "click to download" : "file unavailable"}
+                      {upload.url ? (
+                        <>
+                          <TapWord /> to download
+                        </>
+                      ) : (
+                        "file unavailable"
+                      )}
                     </span>
                   </span>
                   {upload.url && <Download className="ml-2 size-4" />}

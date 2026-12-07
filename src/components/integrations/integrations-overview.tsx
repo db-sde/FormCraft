@@ -187,7 +187,7 @@ export function IntegrationsNav({
   };
   return (
     <nav aria-label="Integrations" className="min-w-0 max-md:hidden">
-      <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:flex-col lg:overflow-visible">
+      <div className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:flex-col lg:overflow-visible">
         <span className="text-muted-foreground hidden px-2.5 pt-1 pb-1.5 text-[11px] font-bold tracking-[0.09em] uppercase lg:block">
           This form
         </span>

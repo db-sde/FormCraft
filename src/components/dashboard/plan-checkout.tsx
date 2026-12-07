@@ -12,6 +12,7 @@ import {
 import { Button, ButtonSpinner } from "@/components/ui/button";
 import { LocalTime } from "@/components/local-time";
 import { cn } from "cn";
+import { yearlySavingPercent } from "@/domains/billing/currency";
 
 export type CheckoutPlan = {
   id: "starter" | "pro" | "business";
@@ -74,6 +75,10 @@ export function PlanCheckout({
     : payWith === "razorpay"
       ? "INR"
       : "USD";
+  // The saving on the yearly side of the toggle (phone fixes P3), for
+  // the plan picked.
+  const savingOf = (p: CheckoutPlan | undefined) =>
+    p ? yearlySavingPercent(shownCurrency === "INR" ? p.inr : p.usd) : 0;
   const priceOf = (p: CheckoutPlan, i: "month" | "year") =>
     shownCurrency === "INR"
       ? inr(i === "year" ? p.inr.annual : p.inr.monthly)
@@ -90,6 +95,8 @@ export function PlanCheckout({
       plans.find((p) => p.id !== currentPlanId)?.id ??
       plans[0]?.id) as CheckoutPlan["id"],
   );
+  const saving = savingOf(plans.find((p) => p.id === planId));
+  const yearlyLabel = saving > 0 ? `Yearly · save ${saving}%` : "Yearly";
   const [pending, start] = useTransition();
   const plan = plans.find((p) => p.id === planId);
 
@@ -203,7 +210,7 @@ export function PlanCheckout({
                 interval === i ? "bg-sumi text-background" : "hover:underline",
               )}
             >
-              {i === "year" ? "Yearly" : "Monthly"}
+              {i === "year" ? yearlyLabel : "Monthly"}
             </button>
           ))}
         </div>

@@ -301,7 +301,7 @@ export default async function SettingsPage({
       </h1>
       <nav
         aria-label="Settings sections"
-        className="bg-silk flex max-w-full gap-0.5 self-start overflow-x-auto rounded-full p-1 text-[14.5px] whitespace-nowrap max-md:hidden dark:bg-white/10"
+        className="bg-silk no-scrollbar flex max-w-full gap-0.5 self-start overflow-x-auto rounded-full p-1 text-[14.5px] whitespace-nowrap max-md:hidden dark:bg-white/10"
       >
         {TABS.map(([key, label]) => (
           <Link

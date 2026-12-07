@@ -223,7 +223,7 @@ export function SettingsPanel({
       {AUTO_ADVANCE_TYPES.has(question.type) && layout !== "classic" && (
         <PanelField
           label="After choosing"
-          hint="Moving on by itself saves a click. Checkboxes and typed answers always wait for OK."
+          hint="Moving on by itself saves a step. Checkboxes and typed answers always wait for OK."
         >
           <Select
             value={

@@ -4,7 +4,8 @@ import {
   ADDRESS_FIELD_LABELS,
   CONTACT_FIELD_LABELS,
 } from "@/domains/forms/schema/question-types";
-import { formatDateTime } from "@/domains/logic/datetime";
+import { displayTime, formatDateTime, parseDateTime } from "@/domains/logic/datetime";
+import { isRealDate, shortDate } from "@/domains/forms/date-question";
 import {
   CONSENT_KIND_LABELS,
   formatConsent,
@@ -22,6 +23,47 @@ import {
   orderFromAnswer,
   quantities,
 } from "@/domains/forms/products";
+
+/**
+ * Dates as people read them on screen (phone fixes P3): "15 Jun 1990",
+ * "3 Nov 2026, 2:30 PM (UTC+05:30)", not ISO. Only the response table
+ * and page use this; exports, integrations and recall keep the ISO
+ * forms that spreadsheets and other apps expect. Null for anything else.
+ */
+function readableDate(question: QuestionV1, value: unknown): string | null {
+  if (question.type === "date") {
+    return typeof value === "string" && isRealDate(value)
+      ? shortDate(value, question.settings.format)
+      : null;
+  }
+  if (question.type === "datetime") {
+    const parts = typeof value === "string" ? parseDateTime(value) : null;
+    if (!parts || !isRealDate(parts.date)) return null;
+    const zone = formatDateTime(value as string).match(/\((UTC[^)]*)\)$/)?.[1];
+    return `${shortDate(parts.date)}, ${displayTime(parts.time, question.settings.hourCycle ?? "12")}${zone ? ` (${zone})` : ""}`;
+  }
+  if (question.type === "date_range") {
+    return formatDateRange(question, value, (iso) => shortDate(iso)) || null;
+  }
+  return null;
+}
+
+/** "6 Dec 2026, 9:40 AM UTC" for a stored instant; the input if it isn't one. */
+function readableInstant(iso: string): string {
+  const at = new Date(iso);
+  if (Number.isNaN(at.getTime())) return iso;
+  return `${new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "UTC",
+  })
+    .format(at)
+    .replace(/\b(am|pm)\b/, (m) => m.toUpperCase())} UTC`;
+}
 
 function contactRecord(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" && !Array.isArray(value)
@@ -435,7 +477,7 @@ export function previewAnswerValue(
       .filter(Boolean)
       .join("\n");
   }
-  return formatAnswerValue(question, value, context);
+  return readableDate(question, value) ?? formatAnswerValue(question, value, context);
 }
 
 /** When a consent answer was recorded (ISO), for the table to show in
@@ -477,8 +519,9 @@ export function answerDetailValue(
     if (typeof parts.versionLabel === "string")
       lines.push(`Version: ${parts.versionLabel}`);
     if (typeof parts.version === "string") lines.push(`Wording code: ${parts.version}`);
-    if (typeof parts.acceptedAt === "string") lines.push(`Recorded: ${parts.acceptedAt}`);
+    if (typeof parts.acceptedAt === "string")
+      lines.push(`Recorded: ${readableInstant(parts.acceptedAt)}`);
     return lines.join("\n");
   }
-  return formatAnswerValue(question, value, context);
+  return readableDate(question, value) ?? formatAnswerValue(question, value, context);
 }

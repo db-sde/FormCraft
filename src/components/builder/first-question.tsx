@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { Check, ListChecks, Sparkles } from "lucide-react";
 import { ADD_KIND_META, TypeTile, type AddKind } from "./question-meta";
 import { cn } from "cn";
+import { TapWord } from "@/components/shared/tap-word";
 
 /** The six types most forms start with (builder fixes §9), on keys 1–6. */
 const COMMON: AddKind[] = [
@@ -154,9 +155,12 @@ export function ReadyChecklist({
     {
       done: named,
       title: "Name your form",
-      hint: named
-        ? `“${formName.trim()}”. Click the name above to change it.`
-        : "Click the name above to change it.",
+      hint: (
+        <>
+          {named && `“${formName.trim()}”. `}
+          <TapWord capital /> the name above to change it.
+        </>
+      ),
     },
     {
       done: hasQuestion,

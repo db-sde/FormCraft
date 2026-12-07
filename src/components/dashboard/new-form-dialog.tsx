@@ -467,7 +467,7 @@ export function NewFormDialog({ onClose }: { onClose: () => void }) {
                 {pending && <ButtonSpinner />}
                 {pending ? "Creating your form…" : GO_LABEL[how]}
                 {!pending && (
-                  <kbd className="rounded-[4px] border border-current/40 px-1 font-sans text-xs">
+                  <kbd className="rounded-[4px] border border-current/40 px-1 font-sans text-xs pointer-coarse:hidden">
                     ↵
                   </kbd>
                 )}

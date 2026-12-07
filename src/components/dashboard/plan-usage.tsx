@@ -43,10 +43,7 @@ function Meter({
           aria-valuenow={used}
           className="bg-muted h-2.5 overflow-hidden rounded-full"
         >
-          <div
-            className={cn("h-full", over ? "bg-destructive" : "bg-indigo")}
-            style={{ width: `${percent}%` }}
-          />
+          <div className="bg-indigo h-full" style={{ width: `${percent}%` }} />
         </div>
       )}
     </li>

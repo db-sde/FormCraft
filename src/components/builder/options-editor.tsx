@@ -244,7 +244,7 @@ export function OptionsEditor<T extends { id: string; label: string }>({
         <Plus className="size-[13px]" /> Add {lower}
       </button>
       {/* Keyboard wording, so not on a phone (phone fixes P1-3). */}
-      <p className="text-muted-foreground text-[12px] max-lg:hidden">
+      <p className="text-muted-foreground text-[12px] max-lg:hidden pointer-coarse:hidden">
         Press Enter for the next {lower}, or paste a list.
       </p>
     </div>

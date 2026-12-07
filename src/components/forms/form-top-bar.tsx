@@ -108,7 +108,7 @@ export async function FormSectionHeader({
             active={active}
             viewOnly={viewOnly}
             className={cn(
-              "max-w-full overflow-x-auto",
+              "no-scrollbar max-w-full overflow-x-auto",
               // The tab bar has Responses on a phone.
               active === "responses" && "max-md:hidden",
             )}

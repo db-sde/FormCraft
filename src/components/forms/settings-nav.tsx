@@ -36,7 +36,7 @@ export function SettingsNav({
 }) {
   return (
     <nav aria-label="Settings" className="min-w-0 max-md:hidden">
-      <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:flex-col lg:overflow-visible">
+      <div className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:flex-col lg:overflow-visible">
         {GROUPS.map((group, i) => (
           <div key={group} className="contents">
             <span

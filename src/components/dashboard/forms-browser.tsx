@@ -214,7 +214,10 @@ function FormListRow({ form }: { form: FormListItem }) {
         </StatusChip>
         <EmailWarning form={form} />
       </div>
-      <span>{form.responseCount.toLocaleString()}</span>
+      <span>
+        {form.responseCount.toLocaleString()} response
+        {form.responseCount === 1 ? "" : "s"}
+      </span>
       <span className="text-muted-foreground">
         <LocalTime iso={form.updatedAt} variant="relative" />
       </span>
@@ -364,6 +367,12 @@ export function FormsBrowser({
   const listEdits = useMemo(
     () => ({
       hide: (id: string) => setGone((prev) => new Set(prev).add(id)),
+      show: (id: string) =>
+        setGone((prev) => {
+          const next = new Set(prev);
+          next.delete(id);
+          return next;
+        }),
       rename: (id: string, title: string) =>
         setTitles((prev) => new Map(prev).set(id, title)),
     }),
@@ -708,7 +717,7 @@ export function FormsBrowser({
                       <X className="size-3.5" />
                     </button>
                   ) : (
-                    <kbd className="border-border rounded-[5px] border px-1.5 py-[3px] font-sans text-[11px] leading-none font-semibold">
+                    <kbd className="border-border rounded-[5px] border px-1.5 py-[3px] font-sans text-[11px] leading-none font-semibold pointer-coarse:hidden">
                       ⌘K
                     </kbd>
                   )}

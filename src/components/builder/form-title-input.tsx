@@ -49,7 +49,7 @@ export function FormTitleInput({
   return (
     <input
       aria-label="Form name"
-      title="Click to rename"
+      title="Rename the form"
       value={value}
       maxLength={200}
       onChange={(e) => setValue(e.target.value)}

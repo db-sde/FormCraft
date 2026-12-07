@@ -80,6 +80,7 @@ import { LocalTime } from "@/components/local-time";
 import { loadFormForPage } from "../../load-form";
 import { ABANDONED_AFTER_MINUTES } from "@/domains/responses/activity";
 import { cn } from "cn";
+import { TapWord } from "@/components/shared/tap-word";
 import { hasPermission } from "@/domains/workspaces/permissions";
 import { getWorkspacePlan } from "@/domains/billing/entitlements";
 
@@ -721,7 +722,10 @@ export default async function ResponsesPage({
               </div>
               <div className="text-muted-foreground mt-1.5 text-sm">
                 {completed ? (
-                  "Everyone who reached an ending. Click a name to open the full response."
+                  <>
+                    Everyone who reached an ending. <TapWord capital /> a name to open the
+                    full response.
+                  </>
                 ) : (
                   <>
                     People who answered something but didn&apos;t submit.{" "}

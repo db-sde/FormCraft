@@ -31,7 +31,6 @@ import {
 } from "@/app/(form)/forms/[id]/actions";
 import {
   duplicateFormAction,
-  deleteFormAction,
   formLeadCountAction,
   moveFormToFolderAction,
 } from "@/app/(dashboard)/actions";
@@ -69,6 +68,7 @@ import {
 import { cn } from "cn";
 import { useArchiveForm } from "@/components/forms/use-archive-form";
 import { SaveTemplateDialog } from "./save-template-dialog";
+import { deleteFormWithUndo } from "./pending-form-delete";
 
 /**
  * The ⋯ menu on a form card or row, with its rename and delete dialogs.
@@ -83,8 +83,10 @@ export const FoldersContext = createContext<{ id: string; name: string }[]>([]);
  * arrives (QA FC15-28): a form archived or deleted, or renamed. */
 export const ListEditsContext = createContext<{
   hide: (id: string) => void;
+  /** Back in the list: a delete was undone or failed. */
+  show: (id: string) => void;
   rename: (id: string, title: string) => void;
-}>({ hide: () => undefined, rename: () => undefined });
+}>({ hide: () => undefined, show: () => undefined, rename: () => undefined });
 
 export function FormActionsMenu({
   form,
@@ -192,20 +194,16 @@ export function FormActionsMenu({
     });
   }
 
+  // Still confirmed first; then 5 seconds to undo (phone fixes P3).
   function remove() {
-    startTransition(async () => {
-      const result = await deleteFormAction(form.id);
-      if (result.ok) {
-        setConfirmDelete(false);
-        edits.hide(form.id);
-        toast.success("Form deleted.", { description: `“${form.title}” is gone.` });
-        router.refresh();
-      } else {
-        toast.error("Couldn't delete.", {
-          description: "Nothing was removed. Try again.",
-          duration: 8000,
-        });
-      }
+    setConfirmDelete(false);
+    edits.hide(form.id);
+    deleteFormWithUndo({
+      formId: form.id,
+      title: form.title,
+      onUndo: () => edits.show(form.id),
+      onDeleted: () => router.refresh(),
+      onFailed: () => edits.show(form.id),
     });
   }
 
@@ -406,7 +404,7 @@ export function FormActionsMenu({
           {form.hasPublishedVersion && (
             <div className="flex gap-2.5 rounded-sm border border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] px-3 py-2.5 text-[13.5px] leading-[1.45] text-[var(--alert-error-fg)]">
               <Link2Off className="mt-px size-4 shrink-0" />
-              <span>This form is live. Its public link stops working immediately.</span>
+              <span>This form is live. Its public link stops working.</span>
             </div>
           )}
           {!!leadCount && (

@@ -23,6 +23,7 @@ import {
 import { TypeTile, questionTypeLabel } from "./question-meta";
 import { useRecallMenu, type RecallChoice } from "./recall-menu";
 import { cn } from "cn";
+import { TapWord } from "@/components/shared/tap-word";
 
 /** Text edited in place on the stage: the full width, growing taller as
  * it wraps with no inner scrollbar (phone fixes P2-6), no chrome until
@@ -107,7 +108,7 @@ export function BuilderCanvas({
 }) {
   let chip: React.ReactNode;
   let typeLabel: string;
-  let hint: string;
+  let hint: React.ReactNode;
   let required: string | null = null;
   let foot: string;
   const [editingCondition, setEditingCondition] = useState(false);
@@ -126,9 +127,16 @@ export function BuilderCanvas({
     const q = item.question;
     chip = <TypeTile type={q.type} size={20} bordered={false} />;
     typeLabel = questionTypeLabel(q);
-    hint = onCanvas
-      ? "Click any text to edit it. Enter ↵ adds the next option. Type @ to show an earlier answer."
-      : "Click the text to edit it. Enter ↵ moves on. Type @ to show an earlier answer.";
+    // Tap on a touch screen, and no Enter key to mention (phone fixes P3).
+    hint = (
+      <>
+        <TapWord capital /> {onCanvas ? "any text" : "the text"} to edit it.
+        <span className="pointer-coarse:hidden">
+          {onCanvas ? " Enter ↵ adds the next option." : " Enter ↵ moves on."}
+        </span>{" "}
+        Type @ to show an earlier answer.
+      </>
+    );
     if (
       q.type !== "welcome_screen" &&
       q.type !== "statement" &&
@@ -520,7 +528,9 @@ function QuestionStage({
             >
               {buttonLabel}
             </StageButton>
-            <span className="text-[12.5px] text-(--st-muted)">press Enter ↵</span>
+            <span className="text-[12.5px] text-(--st-muted) in-data-[mode=phone]:hidden pointer-coarse:hidden">
+              press Enter ↵
+            </span>
           </div>
         </div>
       </Stage>

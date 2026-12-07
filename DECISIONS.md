@@ -4270,3 +4270,49 @@ search yet.
   `supabase/templates`), and any domain or URL change.
 
 <!-- Add new decisions above this line, newest first. -->
+
+## 2026-12-07 — Phone fixes P3: quick wins
+
+- **Tap, not Click**: a `TapWord` component puts both words in the page
+  and CSS (`pointer-coarse`) shows the one that fits, so server pages use
+  it too and nothing flashes. Used where a sentence tells people what to
+  press (builder hints, the first-question checklist, the responses
+  header, a response's file). Wording that didn't need either became
+  neutral ("Open it to activate your account", "Put your cursor in a
+  field first", "saves a step"). "press Enter", "↵" and shortcut keys
+  are hidden on touch screens (builder, question picker, new-form
+  button, ⌘K); the respondent form already hid them.
+- **Counts**: the forms list view says "24 responses" like the cards.
+  Counts inside chips and tab badges stay bare: the chip's own label
+  names them.
+- **Dates on responses** read "15 Jun 1990" (in the question's own
+  day/month order), "3 Nov 2026, 2:30 PM (UTC+05:30)" and "6 Dec 2026 –
+  9 Dec 2026 (4 days)"; a consent's "Recorded" time is "6 Dec 2026, 9:40
+  AM UTC". Only the response table and page change: CSV, Sheets,
+  integrations, emails and recall keep ISO, which spreadsheets and other
+  apps read.
+- **Usage bars** are indigo even when over the limit; the number turns
+  red instead, so a full plan no longer looks like an error.
+- **16px fields on phones**: one unlayered rule below 768px sets text
+  inputs, selects and textareas to 16px, so iPhones don't zoom. It skips
+  the respondent stage (which sizes its own fields at 16px or more) and
+  any field already set bigger (text-lg and up, 17px+). Chosen over
+  `maximum-scale=1`, which also blocks pinch zoom on Android.
+- **Tab strips** (form settings, integrations, form tabs, account
+  settings) scroll without a scrollbar, through a `no-scrollbar`
+  utility (the command list already used the class, which was missing).
+- **Yearly saving**: the public pricing toggles already showed it; the
+  in-app checkout and upgrade-request toggles now say "Yearly · save
+  N%" for the plan picked.
+- **Folders on Free**: no folder row and no locked "New folder" chip.
+  A workspace that has folders from a bigger plan still sees and files
+  into them, but can't add more. The Plan page already lists Folders
+  with the other features.
+- **Undo after deleting a form**: the confirm dialog stays; then the
+  form leaves the list and a 5-second "Form deleted. Undo" toast shows.
+  The delete (which also unpublishes) only reaches the server when the
+  toast closes, or at once if the page is hidden or closed, the same as
+  deleting a response. A failed delete puts the form back.
+- **QA leftovers on production**: not done in code. Deleting them is a
+  production data change, so it waits for the owner's go-ahead and a
+  list to confirm.

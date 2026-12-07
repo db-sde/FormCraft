@@ -29,8 +29,8 @@ export function FolderBar({
   canEdit,
   lockedReason = null,
 }: {
-  /** Folders aren't on the plan (QA FC15-16): "New folder" is shown
-   * locked, with why, instead of failing after a name is typed. */
+  /** Folders aren't on the plan: no "New folder" at all (phone fixes
+   * P3, was shown locked); the Plan page lists folders instead. */
   lockedReason?: string | null;
   folders: { id: string; name: string }[];
   /** Forms per folder id, plus "none" and "all". */
@@ -43,7 +43,9 @@ export function FolderBar({
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
 
-  if (folders.length === 0 && !canEdit) return null;
+  // Without folders on the plan, no row of chips and no locked button:
+  // the Plan page lists folders with the rest (phone fixes P3).
+  if (folders.length === 0 && (!canEdit || lockedReason)) return null;
 
   const chip = (key: FolderFilter, label: string, count: number) => (
     <button
@@ -123,6 +125,7 @@ export function FolderBar({
       ))}
       {folders.length > 0 && chip("none", "Not in a folder", counts.none ?? 0)}
       {canEdit &&
+        !lockedReason &&
         (creating ? (
           <form
             className="flex items-center gap-1"
@@ -165,13 +168,10 @@ export function FolderBar({
         ) : (
           <button
             type="button"
-            disabled={!!lockedReason}
-            title={lockedReason ?? undefined}
             onClick={() => setCreating(true)}
-            className="fc-focus text-muted-foreground hover:text-foreground disabled:hover:text-muted-foreground flex h-8 items-center gap-1.5 rounded-sm px-2.5 text-[13px] font-semibold disabled:cursor-not-allowed disabled:opacity-60"
+            className="fc-focus text-muted-foreground hover:text-foreground flex h-8 items-center gap-1.5 rounded-sm px-2.5 text-[13px] font-semibold"
           >
             <FolderPlus className="size-3.5" /> New folder
-            {lockedReason && <span className="font-normal">· Starter and up</span>}
           </button>
         ))}
     </nav>

@@ -473,7 +473,7 @@ export function AddQuestionMenu({
             className="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-sm outline-none"
           />
           {needle && first && (
-            <span className="text-muted-foreground shrink-0 text-xs">
+            <span className="text-muted-foreground shrink-0 text-xs pointer-coarse:hidden">
               ↵ {ADD_KIND_META[first].label}
             </span>
           )}
@@ -503,7 +503,7 @@ export function AddQuestionMenu({
         {libraryList}
         <div
           aria-hidden
-          className="text-muted-foreground border-border flex flex-wrap justify-end gap-3 border-t pt-2 text-[11.5px]"
+          className="text-muted-foreground border-border flex flex-wrap justify-end gap-3 border-t pt-2 text-[11.5px] pointer-coarse:hidden"
         >
           <span>
             <Kbd>↑</Kbd> <Kbd>↓</Kbd> Move

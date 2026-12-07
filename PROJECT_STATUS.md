@@ -8,22 +8,19 @@ Last updated: 2026-12-07
 stage at a time, each pushed on the owner's OK:
 
 - **Done and deployed:** P0 (migration 103), P1 core (104), P1 rest,
-  P1-10 (the staff portal on phones).
-- **P2, glitches and polish** (migration 105): respondent thank-you,
-  scale labels, date month/year jump, picked choices, Back chevron;
-  builder title box and date settings; admin breadcrumb, cards, chart
-  axis, plurals; off-brand colours and one focus ring; app menu plan and
-  usage; templates grid; dashboard titles and dates; the pill header on
-  the app's phone bar; the public gallery at /templates with previews,
-  Log in in the header, feature anchors, an FAQ, footer rows; Google
-  sign-in (when switched on in Supabase), a show-password eye and an
-  email sign-in link. See DECISIONS.md (2026-12-07, Phone fixes P2).
-  **To deploy:** `npx supabase db push --linked` (105) before the code.
-  **Owner's tasks:** turn on Google in Supabase Auth if wanted; paste
-  `supabase/templates/magic_link.html` into Auth → Email Templates;
-  testimonials and logos once there are real customers to quote.
-- **Next:** P3 quick wins. Deleting the QA leftover forms on production
-  needs the owner's go-ahead first.
+  P1-10 (the staff portal on phones), P2 (105: glitches and polish, the
+  public template gallery, Google, show-password and email sign-in).
+  **Owner's tasks from P2:** turn on Google in Supabase Auth if wanted;
+  paste `supabase/templates/magic_link.html` into Auth → Email
+  Templates; testimonials and logos once there are real customers.
+- **P3, quick wins** (no migration): "Tap" on touch screens and no
+  keyboard hints there; labelled counts; readable dates on responses;
+  neutral usage bars; 16px fields on phones; no scrollbars on tab
+  strips; the yearly saving on the in-app plan toggles; no locked "New
+  folder" on Free; Undo after deleting a form. See DECISIONS.md
+  (2026-12-07, Phone fixes P3).
+- **Next:** deleting the QA leftover forms and templates on production
+  (the last P3 item) needs the owner's go-ahead first.
 
 ## Previous milestone
 

@@ -5,7 +5,11 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { requestUpgradeAction } from "@/app/(dashboard)/settings/plan-actions";
-import { formatPrice, type Currency } from "@/domains/billing/currency";
+import {
+  formatPrice,
+  yearlySavingPercent,
+  type Currency,
+} from "@/domains/billing/currency";
 import { cn } from "cn";
 
 /**
@@ -47,6 +51,16 @@ export function UpgradeRequest({
       </p>
     );
   }
+  // The saving on the yearly side of the toggle, for the plan picked.
+  const picked = plans.find((p) => p.id === planId);
+  const saving = !picked
+    ? 0
+    : currency === "INR" && picked.monthlyInr !== undefined
+      ? yearlySavingPercent({
+          monthly: picked.monthlyInr,
+          annual: picked.annualInr ?? picked.monthlyInr,
+        })
+      : yearlySavingPercent(picked);
   const priceOf = (p: (typeof plans)[number]) => {
     const inr = currency === "INR" && p.monthlyInr !== undefined;
     const amount = inr
@@ -91,7 +105,11 @@ export function UpgradeRequest({
               interval === i ? "bg-sumi text-background" : "hover:underline",
             )}
           >
-            {i === "year" ? "Yearly" : "Monthly"}
+            {i === "year" && saving > 0
+              ? `Yearly · save ${saving}%`
+              : i === "year"
+                ? "Yearly"
+                : "Monthly"}
           </button>
         ))}
       </div>

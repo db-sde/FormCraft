@@ -632,3 +632,47 @@
     outline-offset: 0;
   }
 }
+
+/* Phone fixes P3: tab strips that scroll sideways show no scrollbar. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/*
+ * Phone fixes P3: iPhones zoom into any field under 16px when it gets
+ * focus, so on phones every input, select and textarea is at least 16px.
+ * Unlayered, so it wins over a smaller text-* utility. The respondent
+ * stage sizes its own fields (all 16px or more), and a field already set
+ * bigger (text-lg and up, or 17px+) keeps its size.
+ */
+@media (max-width: 767.98px) {
+  :is(
+    input:not(
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="color"],
+      [type="file"],
+      [type="hidden"]
+    ),
+    select,
+    textarea
+  ):not(
+    .fc-stage *,
+    [class*="text-lg"],
+    [class*="text-xl"],
+    [class*="text-2xl"],
+    [class*="text-3xl"],
+    [class*="text-4xl"],
+    [class*="text-[17"],
+    [class*="text-[18"],
+    [class*="text-[19"],
+    [class*="text-[2"],
+    [class*="text-[3"]
+  ) {
+    font-size: 16px;
+  }
+}
