@@ -17,8 +17,9 @@ title was fixed first (4e52202).
   question tab on Responses (Starter: every question's drop-off; Pro:
   time, devices, the question detail, the version compare) and its
   CSV. See DECISIONS.md (2026-12-08, Formflow features, stage 1).
-  **Built and tested locally, not pushed**; deploying needs 108 pushed
-  to production first, with the owner's OK.
+  **Done and deployed** (3228a6d); 108 pushed to production first,
+  with the owner's OK. Not run for it: the admin e2e specs (only the
+  plan's feature label changed there).
 - Stage 2, calculator fields. Not started.
 - Stage 3, Meta Conversions API. Not started.
 - Stage 4, the visual flow map. Not started.
