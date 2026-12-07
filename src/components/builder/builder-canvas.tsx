@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { showsMadeWith } from "@/domains/forms/branding";
 import { AlertTriangle, Check, Eye, Flag, Palette } from "lucide-react";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
@@ -30,6 +30,28 @@ import { TapWord } from "@/components/shared/tap-word";
  * focused, then a ring in the theme's primary colour. */
 const EDITABLE =
   "-mx-1.5 block w-[calc(100%+0.75rem)] max-w-[calc(100%+0.75rem)] min-w-10 resize-none overflow-hidden rounded-[6px] border-0 bg-transparent px-1.5 py-0.5 [field-sizing:content] outline-none placeholder:text-current placeholder:opacity-40 focus:bg-white/35 focus:shadow-[0_0_0_2px_var(--st-primary)] focus-visible:shadow-[0_0_0_2px_var(--st-primary)]";
+
+/**
+ * Fits an in-place textarea's height to its text where the browser has
+ * no `field-sizing: content` (Firefox): one row to start, taller as it
+ * wraps, never an inner scrollbar. Re-fits on edits, on window resizes
+ * (the column's width changes) and once the fonts load. Width always
+ * comes from CSS.
+ */
+function useFitHeight(ref: React.RefObject<HTMLTextAreaElement | null>, value: string) {
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || CSS.supports("field-sizing", "content")) return;
+    const fit = () => {
+      el.style.height = "auto";
+      el.style.height = `${el.scrollHeight}px`;
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    void document.fonts?.ready.then(fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [ref, value]);
+}
 
 /** Escape leaves the field, so a stray key can't replace a selected
  * title (phone fixes P2-6). */
@@ -372,6 +394,8 @@ function QuestionStage({
     choices: recall,
     onPick: (description) => onChange({ ...question, description }),
   });
+  useFitHeight(labelRef, question.label);
+  useFitHeight(descriptionRef, question.description ?? "");
   // Lead capture is asked one detail per screen; the card shows one of
   // them at a time, and the creator can flip between them.
   const [screenPick, setScreenPick] = useState({ id: question.id, index: 0 });
@@ -395,8 +419,11 @@ function QuestionStage({
     onLabelFocused?.();
   }, [focusLabel, question.id, onLabelFocused]);
 
+  // min-w-0 grow: beside the required "*" the title fills the row and
+  // wraps at the column's edge, as in Preview; without it the flex item
+  // shrank to the text and every title wrapped once.
   const label = (
-    <div className="relative">
+    <div className="relative min-w-0 grow">
       {question.image && (
         // eslint-disable-next-line @next/next/no-img-element -- creator-uploaded Supabase Storage URL
         <img
@@ -633,6 +660,9 @@ function EndingStage({
   onTitleFocused?: () => void;
 }) {
   const titleRef = useRef<HTMLTextAreaElement | null>(null);
+  const descriptionRef = useRef<HTMLTextAreaElement | null>(null);
+  useFitHeight(titleRef, ending.title);
+  useFitHeight(descriptionRef, ending.description ?? "");
   useEffect(() => {
     if (!focusTitle) return;
     titleRef.current?.focus({ preventScroll: true });
@@ -667,6 +697,7 @@ function EndingStage({
         />
         <textarea
           key={`d-${ending.id}`}
+          ref={descriptionRef}
           rows={1}
           value={ending.description ?? ""}
           placeholder="Your response has been sent."
