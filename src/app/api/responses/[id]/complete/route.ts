@@ -1,3 +1,5 @@
+import { endingExtras } from "@/domains/responses/after-submit";
+import { parseFormSchema } from "@/domains/forms/schema/validate";
 import { z } from "zod";
 import type { NextRequest } from "next/server";
 import { NextResponse, after } from "next/server";
@@ -366,8 +368,19 @@ async function complete(
           .maybeSingle()
       : { data: null };
 
+    // A poll's results and a quiz's answer review (template library
+    // stage 3), from the stored form. Never fails the submission.
+    const extras = await (async () =>
+      endingExtras(
+        admin,
+        result.formId,
+        parseFormSchema(version.data?.schema),
+        parsed.data.answers,
+      ))().catch(() => ({}));
+
     const reply = NextResponse.json({
       endingId: result.endingId,
+      ...extras,
       // Final scores for the ending's recall ("You scored {{score}}"): the
       // browser wasn't sent option points (QA FC4-02).
       ...(result.variables ? { variables: result.variables } : {}),

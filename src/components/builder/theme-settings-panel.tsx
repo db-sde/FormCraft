@@ -45,7 +45,24 @@ export function ThemeSettingsPanel({
   reviewStep,
   onReviewStepChange,
   linkThemes,
+  afterSubmit,
 }: {
+  /** What respondents see once they've sent it, and how often they may
+   * (template library stage 3). */
+  afterSubmit?: {
+    liveResults?: "after_submit" | "after_close";
+    oneResponsePerPerson?: boolean;
+    answerReview?: boolean;
+    /** The form has choice questions to total. */
+    hasChoices: boolean;
+    /** Some option is marked as the right answer. */
+    hasRightAnswers: boolean;
+    onChange: (patch: {
+      liveResults?: "after_submit" | "after_close";
+      oneResponsePerPerson?: boolean;
+      answerReview?: boolean;
+    }) => void;
+  };
   /** Saved looks a link can pick with ?theme= (F-66). */
   linkThemes?: {
     variants: ThemeVariantV1[];
@@ -418,6 +435,80 @@ export function ThemeSettingsPanel({
                 onChange={(value) => onAutoAdvanceChange(value === "advance")}
               />
             </div>
+          )}
+        </>
+      )}
+      {afterSubmit && (
+        <>
+          <SectionHead>After submitting</SectionHead>
+          {afterSubmit.hasChoices && (
+            <>
+              <div className="col-span-full">
+                <Segmented
+                  label="Show the results"
+                  value={afterSubmit.liveResults ?? "never"}
+                  options={[
+                    { value: "never", label: "Never" },
+                    { value: "after_submit", label: "After sending" },
+                    { value: "after_close", label: "Once closed" },
+                  ]}
+                  onChange={(value) =>
+                    afterSubmit.onChange({
+                      liveResults: value === "never" ? undefined : value,
+                    })
+                  }
+                />
+              </div>
+              <PanelNote>
+                {afterSubmit.liveResults
+                  ? "Respondents see the totals for the choice questions (never typed answers): on the ending, or on the form once it has closed. Previews and spam aren't counted."
+                  : "For polls: respondents can see how everyone answered the choice questions."}
+              </PanelNote>
+            </>
+          )}
+          <div className="col-span-full">
+            <Segmented
+              label="Responses per person"
+              value={afterSubmit.oneResponsePerPerson ? "one" : "any"}
+              options={[
+                { value: "any", label: "Any number" },
+                { value: "one", label: "Just one" },
+              ]}
+              onChange={(value) =>
+                afterSubmit.onChange({
+                  oneResponsePerPerson: value === "one" || undefined,
+                })
+              }
+            />
+          </div>
+          {afterSubmit.oneResponsePerPerson && (
+            <PanelNote>
+              One per browser: someone who has sent it sees a thank-you instead of the
+              form. A different browser or device can still answer.
+            </PanelNote>
+          )}
+          {afterSubmit.hasRightAnswers && (
+            <>
+              <div className="col-span-full">
+                <Segmented
+                  label="Right answers"
+                  value={afterSubmit.answerReview ? "show" : "hide"}
+                  options={[
+                    { value: "hide", label: "Keep hidden" },
+                    { value: "show", label: "Show at the end" },
+                  ]}
+                  onChange={(value) =>
+                    afterSubmit.onChange({ answerReview: value === "show" || undefined })
+                  }
+                />
+              </div>
+              {afterSubmit.answerReview && (
+                <PanelNote>
+                  The ending lists each question with their answer, the right one and its
+                  explanation (set under a question&apos;s Logic → Scoring).
+                </PanelNote>
+              )}
+            </>
           )}
         </>
       )}

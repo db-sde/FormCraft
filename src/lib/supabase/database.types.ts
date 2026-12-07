@@ -4575,6 +4575,14 @@ export type Database = {
           response_id: string;
         }[];
       };
+      poll_counts: {
+        Args: { p_form_id: string; p_question_ids: string[] };
+        Returns: {
+          choice: string;
+          question_id: string;
+          votes: number;
+        }[];
+      };
       prune_operational_data: { Args: { p_batch?: number }; Returns: Json };
       public_plans: {
         Args: Record<PropertyKey, never>;

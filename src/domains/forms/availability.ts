@@ -38,6 +38,9 @@ export type Availability =
       open: false;
       reason: "closed" | "full";
       message: string;
+      /** Off for another reason than its close date or limit (archived,
+       * paused, suspended): nothing about it is shown, results included. */
+      unavailable?: boolean;
       /** The creator's own title for the closed screen, when set. */
       title?: string | null;
       button?: ClosedButton | null;
@@ -60,7 +63,12 @@ export function availabilityOf(
   now: Date = new Date(),
 ): Availability {
   if (settings.workspaceSuspended || settings.pausedByStaff || settings.archived) {
-    return { open: false, reason: "closed", message: UNAVAILABLE_MESSAGE };
+    return {
+      open: false,
+      reason: "closed",
+      message: UNAVAILABLE_MESSAGE,
+      unavailable: true,
+    };
   }
   if (settings.closesAt && now.getTime() >= new Date(settings.closesAt).getTime()) {
     return {

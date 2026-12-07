@@ -1,3 +1,4 @@
+import { ALREADY_RESPONDED_MESSAGE, alreadyResponded } from "./after-submit";
 import {
   emailCodesAvailable,
   needsVerification,
@@ -176,9 +177,22 @@ export async function startResponse(
   if (versionError) throw versionError;
   if (!version) throw new FormNotAvailableError();
   await assertAcceptingResponses(admin, formId);
-  const hidden = attribution.hidden
-    ? pickHiddenFields(parseFormSchema(version.schema), attribution.hidden)
-    : {};
+  const schema = parseFormSchema(version.schema);
+  const visitorId =
+    attribution.visitorId && VISITOR_ID_PATTERN.test(attribution.visitorId)
+      ? attribution.visitorId
+      : null;
+  // One response per person (template library stage 3): this browser
+  // has sent one already. Without a visitor cookie (blocked in some
+  // embeds) there's no telling, and the form isn't refused.
+  if (
+    schema.meta.oneResponsePerPerson &&
+    visitorId &&
+    (await alreadyResponded(admin, formId, visitorId))
+  ) {
+    throw new FormClosedError("closed", ALREADY_RESPONDED_MESSAGE);
+  }
+  const hidden = attribution.hidden ? pickHiddenFields(schema, attribution.hidden) : {};
   // Fields a data lookup fills come from the creator's API, never from
   // the respondent's URL.
   if (Object.keys(hidden).length > 0) {
@@ -204,11 +218,11 @@ export async function startResponse(
       experiment_id: experimentId,
       variant_test_id: variantTag?.testId ?? null,
       variant: variantTag?.variant ?? null,
+      // Kept only where it's needed: "ask once" questions, and one
+      // response per person.
       visitor_id:
-        attribution.visitorId &&
-        VISITOR_ID_PATTERN.test(attribution.visitorId) &&
-        usesProfiles(parseFormSchema(version.schema))
-          ? attribution.visitorId
+        visitorId && (usesProfiles(schema) || schema.meta.oneResponsePerPerson)
+          ? visitorId
           : null,
       form_id: formId,
       form_version_id: version.id,
@@ -485,7 +499,7 @@ export async function completeResponse(
   const { data: response, error } = await admin
     .from("responses")
     .select(
-      "status, form_id, form_version_id, ending_id, hidden_fields, random_seed, idempotency_key",
+      "status, form_id, form_version_id, ending_id, hidden_fields, random_seed, idempotency_key, visitor_id",
     )
     .eq("id", responseId)
     .maybeSingle();
@@ -533,6 +547,19 @@ export async function completeResponse(
       code: "form_closed",
       reason: availability.reason,
       message: availability.message,
+    };
+  }
+  // Two tabs started before either was sent: only the first counts.
+  if (
+    compiled.schema.meta.oneResponsePerPerson &&
+    response.visitor_id &&
+    (await alreadyResponded(admin, response.form_id, response.visitor_id, responseId))
+  ) {
+    return {
+      ok: false,
+      code: "form_closed",
+      reason: "closed",
+      message: ALREADY_RESPONDED_MESSAGE,
     };
   }
 

@@ -25,6 +25,8 @@ describe("a form paused by Haikuform staff", () => {
       open: false,
       reason: "closed",
       message: UNAVAILABLE_MESSAGE,
+      // Nothing about it shows, a poll's results included.
+      unavailable: true,
     });
     expect(availabilityOf({ ...open, pausedByStaff: false }, 0, new Date()).open).toBe(
       true,

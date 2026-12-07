@@ -1,5 +1,6 @@
 "use client";
 
+import type { EndingExtras } from "@/domains/responses/after-submit";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { contactFromAnswers, schedulerEmbedUrl } from "@/domains/forms/scheduler";
 import { uiStrings } from "@/domains/forms/i18n";
@@ -33,6 +34,7 @@ import { RuntimeQuestionInput } from "./runtime-question-input";
 import { ReviewScreen } from "./review-screen";
 import {
   EndingScreen,
+  localEndingExtras,
   FinishLater,
   withDisplayOrder,
   type FormRuntimeProps,
@@ -149,6 +151,7 @@ export function ClassicFormRuntime({
   const [uploadNames] = useState(() => new Map<string, string>());
   const reviewHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const [endingRecall, setEndingRecall] = useState<RecallSource | null>(null);
+  const [endingExtras, setEndingExtras] = useState<EndingExtras | null>(null);
   const [completedResponseId, setCompletedResponseId] = useState<string | undefined>();
   const ranLookupsRef = useRef(new Set<string>());
   const [resumeAfterLookup, setResumeAfterLookup] = useState(0);
@@ -268,8 +271,13 @@ export function ClassicFormRuntime({
   }
 
   async function finish(finalAnswers: AnswerMap, endingId: string) {
-    const show = (id: string, serverVariables?: Record<string, Value>) => {
+    const show = (
+      id: string,
+      serverVariables?: Record<string, Value>,
+      extras?: EndingExtras,
+    ) => {
       setEnding(compiled.schema.endings.find((e) => e.id === id) ?? null);
+      setEndingExtras(extras ?? localEndingExtras(compiled.schema, finalAnswers));
       setEndingRecall({
         schema: compiled.schema,
         answers: finalAnswers,
@@ -294,6 +302,7 @@ export function ClassicFormRuntime({
           ? outcome.endingId
           : endingId,
         outcome.variables,
+        outcome.extras,
       );
       return;
     }
@@ -502,6 +511,7 @@ export function ClassicFormRuntime({
         }
         meta={compiled.schema.meta}
         recallSource={endingRecall}
+        extras={endingExtras}
         theme={theme}
         mode={mode}
         className={className}

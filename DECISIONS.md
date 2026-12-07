@@ -4431,3 +4431,44 @@ review. The owner chose to build those two and not pay-what-you-want.
 - **Search engines**: the sitemap lists `/templates` and every
   published template's page; robots.txt no longer disallows
   `/templates`.
+
+## 2026-12-08 — Template library, stage 3: poll results and the quiz answer review (migration 107)
+
+- **Form settings, in the schema** (published versions decide, like
+  every other behaviour): `meta.liveResults` (`after_submit`,
+  `after_close`; unset is never), `meta.oneResponsePerPerson` and
+  `meta.answerReview`, plus `explanation` on a question. Any form can
+  use them, not only polls and quizzes. In the builder: Design → After
+  submitting ("Show the results", "Responses per person", "Right
+  answers"); a question's explanation sits under its Scoring, once an
+  option is marked right.
+- **Results are counted in the database** (`poll_counts`, security
+  definer, service role only): completed responses, without previews
+  and suspected spam (rule 10), per choice, with "Other: …" answers as
+  one line, and how many answered. Only choice questions (single,
+  multiple, dropdown, yes/no) are totalled; typed answers never are.
+  The server decides whether to show them from the stored form, and
+  sends them with the ending (`/complete`), on the closed form's screen
+  (but not when it was taken down: archived, paused, suspended), and to
+  someone who already voted. Labels are the form's default language.
+- **One response per person is one per browser**: the signed visitor
+  cookie the proxy already sets on form pages. It's stored on the
+  response for these forms, and checked when the page opens (a
+  thank-you, with the results when they're shown), at start (refused as
+  closed) and at submit (two tabs started together: the second is
+  refused). No cookie (blocked in some embeds), kiosk mode: no limit,
+  since there's no telling. Asking for an identity would be the only
+  stricter option, and it isn't Phase 1's to add.
+- **The answer review**: each answered question with right answers,
+  whether this response got it (a checkbox question needs exactly the
+  right ones), the right answer and the explanation. Worked out on the
+  server and sent with the ending; explanations, like right answers,
+  are stripped from the page the respondent loads (`respondentSchema`).
+  Without a server (the builder's Preview, a template's try-it) the
+  runtime works it out from the full form it already has.
+- **The library**: `poll.show_results` after_vote → `after_submit`,
+  after_close → `after_close`, never → unset; `one_vote_per_person` →
+  `oneResponsePerPerson`; graded quizzes with `show_correct_answers` →
+  `answerReview`, and each question's `explanation` carried over. A
+  re-import (by slug) updates the templates; forms already made from
+  them are their own copies and keep what they had.

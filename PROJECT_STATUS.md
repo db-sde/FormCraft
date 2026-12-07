@@ -23,8 +23,19 @@ live poll results and the quiz answer review, and not pay-what-you-want.
   `/templates` no longer disallowed in robots.txt; banners on the
   template page and in the builder when a form needs payments or
   bookings the workspace hasn't set up. See DECISIONS.md (2026-12-08,
-  Template library, stage 2).
-- **Next:** stage 3, live poll results and the quiz answer review.
+  Template library, stage 2). **Done and deployed** (6339683).
+- **Stage 3, poll results and the quiz answer review** (migration
+  107): `meta.liveResults` (after sending / once closed),
+  `meta.oneResponsePerPerson` (per browser) and `meta.answerReview`
+  with per-question `explanation`; results counted by `poll_counts`
+  (service role, no previews or spam); explanations kept off the page
+  until submit; Design → After submitting in the builder; the converter
+  maps the library's poll and quiz settings. See DECISIONS.md
+  (2026-12-08, Template library, stage 3). **To deploy:** `db push`
+  (107) before the code, then re-import the templates into production
+  (`npm run templates:import -- --out .template-sql`, then each file
+  with `supabase db query --linked -f`) with the owner's OK, so the 58
+  polls and 40 graded quizzes get the new settings.
 
 ## Previous milestone
 

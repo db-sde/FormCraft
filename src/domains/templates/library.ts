@@ -267,6 +267,8 @@ function convertQuestion(
     label: recall(q.title),
     description: recallOpt(q.description),
     required: q.required ?? false,
+    // Shown with the answer review at the end (stage 3).
+    ...(q.explanation ? { explanation: q.explanation.slice(0, 1000) } : {}),
   };
   switch (q.type) {
     case "statement":
@@ -612,6 +614,18 @@ export function convertLibraryTemplate(raw: unknown): LibraryRow {
       description: t.description,
       layout: t.settings.layout === "all_on_one" ? "classic" : "conversational",
       autoAdvance: t.settings.auto_advance,
+      // Polls (stage 3): results after voting or once closed; one vote
+      // per person is per browser.
+      ...(t.poll?.show_results === "after_vote"
+        ? { liveResults: "after_submit" as const }
+        : t.poll?.show_results === "after_close"
+          ? { liveResults: "after_close" as const }
+          : {}),
+      ...(t.poll?.one_vote_per_person ? { oneResponsePerPerson: true } : {}),
+      // Graded quizzes: the right answers and explanations at the end.
+      ...(t.scoring?.mode === "graded" && t.scoring.show_correct_answers
+        ? { answerReview: true }
+        : {}),
     },
     theme: {
       ...HAIKUFORM_DEFAULT,

@@ -95,6 +95,7 @@ import { BlockNotice, SaveBlockDialog, type BlockStatus } from "./block-controls
 import { ImportReportNotice } from "./import-report";
 import { AiEditDialog } from "./ai-edit-dialog";
 import type { ImportReport } from "@/domains/forms/import/report";
+import { pollQuestions } from "@/domains/responses/after-submit";
 import {
   SETUP_NEED_COPY,
   setupNeeds,
@@ -2563,6 +2564,22 @@ export function FormBuilder({
                           meta: { ...s.meta, autoAdvance: on ? undefined : false },
                         }))
                       }
+                      afterSubmit={{
+                        liveResults: schema.meta.liveResults,
+                        oneResponsePerPerson: schema.meta.oneResponsePerPerson,
+                        answerReview: schema.meta.answerReview,
+                        hasChoices: pollQuestions(schema).length > 0,
+                        hasRightAnswers: schema.questions.some(
+                          (q) =>
+                            "options" in q.settings &&
+                            Array.isArray(q.settings.options) &&
+                            (q.settings.options as { correct?: boolean }[]).some(
+                              (o) => o.correct,
+                            ),
+                        ),
+                        onChange: (patch) =>
+                          setSchema((s) => ({ ...s, meta: { ...s.meta, ...patch } })),
+                      }}
                     />
                   )}
                 </div>

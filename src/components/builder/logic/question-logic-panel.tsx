@@ -8,6 +8,7 @@ import type { Condition, QuestionValidationV1 } from "@/domains/forms/schema/log
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Dialog,
   DialogContent,
@@ -642,6 +643,28 @@ function ScoringEditor({
         Points can be negative. Show a total with {"{{name}}"} in an ending, or use it in
         a rule.
       </span>
+      {options.some((o) => o.correct) && (
+        <label className="mt-1 flex flex-col gap-1 text-[13px] font-semibold">
+          Explanation
+          <Textarea
+            value={question.explanation ?? ""}
+            maxLength={1000}
+            rows={2}
+            placeholder="Why the right answer is right"
+            onChange={(e) =>
+              onChange({
+                ...question,
+                explanation: e.target.value || undefined,
+              } as QuestionV1)
+            }
+            className="min-h-16 text-[13px] font-normal"
+          />
+          <span className="text-muted-foreground text-xs font-normal">
+            Shown with the right answer at the end, when the form reviews answers (Design
+            → After submitting).
+          </span>
+        </label>
+      )}
     </div>
   );
 }

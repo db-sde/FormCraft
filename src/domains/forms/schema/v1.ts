@@ -497,6 +497,10 @@ const baseQuestionFields = {
   order: z.number().int().min(0),
   label: safeText(1000),
   description: optionalSafeText(2000),
+  /** Quizzes: why the right answer is right, shown with the answer
+   * review at the end (template library stage 3). Kept on the server
+   * until the response is submitted. */
+  explanation: optionalSafeText(1000),
   /** A picture shown above the question (QA FC15-34). Welcome and
    * statement screens keep theirs in their settings. */
   image: z.object({ url: webUrl, alt: optionalSafeText(300) }).optional(),
@@ -895,6 +899,15 @@ export const FormSchemaV1 = z.object({
     /** Choosing an answer on a single-choice question moves on by itself
      * (F-63); on unless switched off. A question can say otherwise. */
     autoAdvance: z.boolean().optional(),
+    /** Polls (template library stage 3): show respondents the totals for
+     * the choice questions on the ending ("after_submit"), or once the
+     * form has closed ("after_close"). Unset: never. */
+    liveResults: z.enum(["after_submit", "after_close"]).optional(),
+    /** One completed response per browser (its visitor cookie). */
+    oneResponsePerPerson: z.boolean().optional(),
+    /** Quizzes: the ending lists each scored question with the right
+     * answer and its explanation. */
+    answerReview: z.boolean().optional(),
     /** Where people go after any ending without its own redirect (P2.9). */
     defaultRedirect: z
       .object({

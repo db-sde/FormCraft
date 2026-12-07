@@ -1,6 +1,8 @@
-import { CalendarX2 } from "lucide-react";
+import { CalendarX2, CircleCheck } from "lucide-react";
 import type { ThemeV1 } from "@/domains/forms/schema/v1";
 import { Stage, stageDescClass, stageTitleClass } from "./stage";
+import type { PollResults } from "@/domains/responses/after-submit";
+import { PollResultsView } from "./ending-extras";
 
 /**
  * What respondents see once a form has closed or filled up (master spec
@@ -14,7 +16,15 @@ export function FormClosedScreen({
   message,
   embedded = false,
   button = null,
+  results = null,
+  done = false,
 }: {
+  /** Shown to someone who has already responded: a tick, not a closed
+   * calendar. */
+  done?: boolean;
+  /** A poll's results, when the form shows them (template library
+   * stage 3). */
+  results?: PollResults | null;
   theme: ThemeV1;
   title: string;
   message: string;
@@ -28,11 +38,20 @@ export function FormClosedScreen({
       className={embedded ? "min-h-[480px]" : "min-h-dvh"}
       data-testid="form-closed"
     >
-      <CalendarX2 aria-hidden className="size-9 text-(--st-primary-ink)" />
+      {done ? (
+        <CircleCheck aria-hidden className="size-9 text-(--st-primary-ink)" />
+      ) : (
+        <CalendarX2 aria-hidden className="size-9 text-(--st-primary-ink)" />
+      )}
       <h1 className={stageTitleClass}>{title}</h1>
       <p role="status" className={`${stageDescClass} whitespace-pre-line`}>
         {message}
       </p>
+      {results && results.questions.length > 0 && (
+        <div className="mt-3 flex w-full justify-center">
+          <PollResultsView results={results} />
+        </div>
+      )}
       {button && /^https?:\/\//.test(button.url) && (
         <a
           href={button.url}

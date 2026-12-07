@@ -1,5 +1,6 @@
 "use client";
 
+import type { EndingExtras } from "@/domains/responses/after-submit";
 import { Direction } from "radix-ui";
 
 import { AddressLookupContext } from "@/components/runtime/address-lookup";
@@ -887,6 +888,11 @@ export function PublicFormRuntime({
           variables?: Record<string, Value>;
           payment?: { quote: Quote; payLater: string | null };
           paymentError?: string;
+        } & EndingExtras;
+        const extras: EndingExtras = {
+          pollResults: data.pollResults,
+          resultsLater: data.resultsLater,
+          review: data.review,
         };
         pixel("submit");
         // Submitted: nothing left for leaving the page to save.
@@ -918,6 +924,7 @@ export function PublicFormRuntime({
             endingId: data.endingId,
             responseId,
             variables: data.variables,
+            extras,
           };
         }
         // Only now is the response durably complete — clearing earlier
@@ -929,6 +936,7 @@ export function PublicFormRuntime({
           endingId: data.endingId,
           responseId: current.responseId,
           variables: data.variables,
+          extras,
         };
       }
 

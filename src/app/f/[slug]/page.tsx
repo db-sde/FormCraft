@@ -1,3 +1,8 @@
+import {
+  ALREADY_RESPONDED_MESSAGE,
+  alreadyResponded,
+  pollResults,
+} from "@/domains/responses/after-submit";
 import { openVariantTest } from "@/domains/forms/variant-tests";
 import { featureEnabled } from "@/domains/flags";
 import { assignVariant } from "@/domains/forms/variants";
@@ -184,6 +189,45 @@ export default async function PublicFormPage({
         message={availability.message}
         button={availability.button}
         embedded={embedded}
+        // A poll that shows its results shows them once it has closed
+        // (template library stage 3), but not when it's been taken down.
+        results={
+          schema.meta.liveResults && !availability.unavailable
+            ? await pollResults(createAdminClient(), publicForm.formId, schema).catch(
+                () => null,
+              )
+            : null
+        }
+      />
+    );
+  }
+
+  // One response per person (template library stage 3): this browser
+  // has sent one. A poll that shows its results right away shows them.
+  if (
+    schema.meta.oneResponsePerPerson &&
+    query.kiosk !== "1" &&
+    VISITOR_ID_PATTERN.test(visitorId) &&
+    (await alreadyResponded(createAdminClient(), publicForm.formId, visitorId))
+  ) {
+    return (
+      <FormClosedScreen
+        theme={theme}
+        title={schema.meta.title}
+        done
+        message={
+          schema.meta.liveResults === "after_close"
+            ? `${ALREADY_RESPONDED_MESSAGE} The results will show here once it closes.`
+            : ALREADY_RESPONDED_MESSAGE
+        }
+        embedded={embedded}
+        results={
+          schema.meta.liveResults === "after_submit"
+            ? await pollResults(createAdminClient(), publicForm.formId, schema).catch(
+                () => null,
+              )
+            : null
+        }
       />
     );
   }

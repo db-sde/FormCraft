@@ -48,6 +48,8 @@ import {
 } from "./stage";
 import { cn } from "cn";
 import { Check } from "lucide-react";
+import { EndingExtrasView } from "./ending-extras";
+import { answerReview, type EndingExtras } from "@/domains/responses/after-submit";
 import { usePendingSaves } from "./pending-saves";
 import type { Value } from "@/domains/forms/schema/logic-model";
 
@@ -60,8 +62,27 @@ export type CompleteOutcome =
       /** The server's final scores, by variable id (the browser may not
        * have the option points to work them out). */
       variables?: Record<string, Value>;
+      /** A poll's results, a quiz's answer review (from the server). */
+      extras?: EndingExtras;
     }
   | { ok: false; message: string; errors?: { questionId: string; message: string }[] };
+
+/**
+ * What the ending shows below its text when there's no server (the
+ * builder's Preview, a template's try-it): the answer review, worked out
+ * from the full form there, and the note for results that come later.
+ * A poll's totals need real responses, so they show only on the live
+ * form.
+ */
+export function localEndingExtras(
+  schema: CompiledFormV1["schema"],
+  answers: Record<string, unknown>,
+): EndingExtras {
+  return {
+    ...(schema.meta.answerReview ? { review: answerReview(schema, answers) } : {}),
+    ...(schema.meta.liveResults === "after_close" ? { resultsLater: true } : {}),
+  };
+}
 
 /** How long a pick shows before the form moves on (question types §3). */
 const AUTO_ADVANCE_DELAY_MS = 450;
@@ -354,6 +375,7 @@ export function FormRuntime({
   const [completedResponseId, setCompletedResponseId] = useState<string | undefined>();
   // What the ending's recall reads: the final variables for these answers.
   const [endingRecall, setEndingRecall] = useState<RecallSource | null>(null);
+  const [endingExtras, setEndingExtras] = useState<EndingExtras | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   // An AI follow-up on the current question: asked at most once each.
@@ -469,8 +491,10 @@ export function FormRuntime({
     finalAnswers: AnswerMap,
     endingId: string,
     serverVariables?: Record<string, Value>,
+    extras?: EndingExtras,
   ) {
     setEnding(compiled.schema.endings.find((e) => e.id === endingId) ?? null);
+    setEndingExtras(extras ?? localEndingExtras(compiled.schema, finalAnswers));
     setEndingRecall({
       schema: compiled.schema,
       answers: finalAnswers,
@@ -505,7 +529,7 @@ export function FormRuntime({
       )
         ? outcome.endingId
         : endingId;
-      showEnding(finalAnswers, serverEndingId, outcome.variables);
+      showEnding(finalAnswers, serverEndingId, outcome.variables, outcome.extras);
       return;
     }
 
@@ -997,6 +1021,7 @@ export function FormRuntime({
         }
         meta={compiled.schema.meta}
         recallSource={endingRecall}
+        extras={endingExtras}
         theme={theme}
         mode={mode}
         className={className}
@@ -1433,7 +1458,10 @@ export function EndingScreen({
   headingRef,
   redirect,
   sentLine = "Your response has been sent.",
+  extras = null,
 }: {
+  /** A poll's results, a quiz's answer review (template library stage 3). */
+  extras?: EndingExtras | null;
   ending: EndingV1;
   brandingRemovable: boolean;
   /** The booking page to show, already prefilled; null for none. */
@@ -1498,6 +1526,13 @@ export function EndingScreen({
         <p className={cn(stageDescClass, "max-w-[460px]")}>
           {ending.description ? recall(ending.description) : sentLine}
         </p>
+        {extras && recallSource && (
+          <EndingExtrasView
+            extras={extras}
+            schema={recallSource.schema}
+            answers={recallSource.answers}
+          />
+        )}
         {scheduler && (
           <iframe
             src={scheduler}
