@@ -16,6 +16,7 @@ import {
   SectionTitle,
   buttonClass,
   inputClass,
+  stack,
   td,
   th,
 } from "@/components/admin/ui";
@@ -106,8 +107,8 @@ export function FeatureFlags({
         </p>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px] border-collapse">
-          <thead>
+        <table className={cn("w-full min-w-[640px] border-collapse", stack.table)}>
+          <thead className={stack.head}>
             <tr>
               <th className={th}>Feature</th>
               <th className={th}>State</th>
@@ -119,7 +120,7 @@ export function FeatureFlags({
               )}
             </tr>
           </thead>
-          <tbody>
+          <tbody className={stack.body}>
             {flags.map((f) => {
               const mine = overrides.filter((o) => o.key === f.key);
               const against = mine.filter((o) => o.enabled !== f.enabled).length;
@@ -131,8 +132,8 @@ export function FeatureFlags({
                   ? "On"
                   : "Off";
               return (
-                <tr key={f.key}>
-                  <th scope="row" className={cn(td, "text-left font-medium")}>
+                <tr key={f.key} className={stack.row}>
+                  <th scope="row" className={cn(td, stack.cell, "text-left font-medium")}>
                     {FLAG_LABEL[f.key]}
                     {f.reason && !f.enabled && (
                       <div className="text-[13px] font-normal [overflow-wrap:anywhere] text-[#5E626B]">
@@ -140,24 +141,31 @@ export function FeatureFlags({
                       </div>
                     )}
                   </th>
-                  <td className={td}>
+                  <td className={cn(td, stack.cell)}>
                     <Pill tone={against ? "warn" : f.enabled ? "good" : "bad"}>
                       {state}
                     </Pill>
                   </td>
-                  <td className={cn(td, "text-[#3D4048]")}>
+                  <td
+                    className={cn(
+                      td,
+                      stack.cell,
+                      stack.full,
+                      "text-[#3D4048] max-[820px]:text-[13px]",
+                    )}
+                  >
                     {f.enabled ? "On for everyone" : "Off for everyone"}
                     {mine.length > 0 &&
                       `, except ${mine.length} ${mine.length === 1 ? "workspace" : "workspaces"}`}
                   </td>
                   {canChange && (
-                    <td className={cn(td, "text-right")}>
-                      <span className="inline-flex flex-wrap justify-end gap-2">
+                    <td className={cn(td, stack.cell, stack.full, "text-right")}>
+                      <span className="inline-flex flex-wrap justify-end gap-2 max-[820px]:flex max-[820px]:pt-1.5">
                         <button
                           type="button"
-                          className={buttonClass(
-                            f.enabled ? "danger" : "secondary",
-                            "sm",
+                          className={cn(
+                            buttonClass(f.enabled ? "danger" : "secondary", "sm"),
+                            "max-[820px]:min-h-11 max-[820px]:w-full max-[820px]:text-sm",
                           )}
                           onClick={() =>
                             openFor({ key: f.key, enabled: !f.enabled, workspace: null })

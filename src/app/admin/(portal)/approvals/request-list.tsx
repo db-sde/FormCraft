@@ -225,7 +225,7 @@ export function RequestCards({
                   <b>Approval note:</b> {r.decision_note}
                 </p>
               )}
-              <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[#E6E3DD] pt-4">
+              <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[#E6E3DD] pt-4 max-[820px]:[&>button]:min-h-12 max-[820px]:[&>button]:basis-full max-[820px]:[&>span]:basis-full">
                 {!approved && r.mine && (
                   <span className="mr-auto text-[13px] text-[#5E626B]">
                     You asked for this, so someone else has to approve it.

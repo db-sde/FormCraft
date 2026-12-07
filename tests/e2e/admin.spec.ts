@@ -602,7 +602,8 @@ test.describe("Super Admin portal", () => {
       .getByLabel("Search by workspace name, owner email or workspace id")
       .press("Enter");
     await expect(page).toHaveURL(/[?&]q=/);
-    await expect(page.getByText("Trial, 14 days left")).toBeVisible();
+    // The table (a phone shows the same rows as cards instead).
+    await expect(page.getByRole("table").getByText("Trial, 14 days left")).toBeVisible();
     await page.getByRole("link", { name: "E2E workspace" }).click();
     await expect(page.getByText("Pro trial", { exact: true })).toBeVisible();
     await expect(

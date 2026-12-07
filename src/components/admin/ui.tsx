@@ -101,10 +101,29 @@ export function PageHead({
   actions?: React.ReactNode;
   crumbs?: { href?: string; label: string }[];
 }) {
+  // On a phone the trail is a back arrow to the nearest page it names.
+  const back = [...(crumbs ?? [])]
+    .slice(0, -1)
+    .reverse()
+    .find((c) => c.href) as { href: string; label: string } | undefined;
   return (
     <div className="flex flex-col gap-3">
+      {back && (
+        <Link
+          href={back.href}
+          className="hk-focus -ml-1 inline-flex min-h-11 items-center gap-1 self-start rounded-xs text-sm font-bold text-[#17181C] min-[820px]:hidden"
+        >
+          <span aria-hidden className="text-lg leading-none">
+            ‹
+          </span>
+          Back to {back.label}
+        </Link>
+      )}
       {crumbs && crumbs.length > 0 && (
-        <nav aria-label="Breadcrumb" className="text-sm text-[#5E626B]">
+        <nav
+          aria-label="Breadcrumb"
+          className="text-sm text-[#5E626B] max-[820px]:hidden"
+        >
           {crumbs.map((c, i) => (
             <span key={`${c.label}-${i}`}>
               {i > 0 && <span aria-hidden> / </span>}
@@ -228,12 +247,13 @@ export function UnderlineTabs({
   items,
 }: {
   label: string;
-  items: { href: string; label: string; badge?: number; on: boolean }[];
+  /** `short`: what a phone shows instead ("For me"). */
+  items: { href: string; label: string; short?: string; badge?: number; on: boolean }[];
 }) {
   return (
     <nav
       aria-label={label}
-      className="flex gap-1 overflow-x-auto border-b border-[#E6E3DD]"
+      className="flex [scrollbar-width:none] gap-1 overflow-x-auto border-b border-[#E6E3DD]"
     >
       {items.map((t) => (
         <Link
@@ -241,13 +261,20 @@ export function UnderlineTabs({
           href={t.href}
           aria-current={t.on ? "page" : undefined}
           className={cn(
-            "hk-focus -mb-px inline-flex min-h-11 items-center gap-2 border-b-[3px] px-[18px] text-sm whitespace-nowrap",
+            "hk-focus -mb-px inline-flex min-h-11 items-center gap-2 border-b-[3px] px-[18px] text-sm whitespace-nowrap max-[820px]:flex-1 max-[820px]:justify-center max-[820px]:px-3",
             t.on
               ? "border-[#C93A23] font-bold text-[#17181C]"
               : "border-transparent font-medium text-[#3D4048] hover:text-[#17181C]",
           )}
         >
-          {t.label}
+          {t.short ? (
+            <>
+              <span className="max-[820px]:hidden">{t.label}</span>
+              <span className="min-[820px]:hidden">{t.short}</span>
+            </>
+          ) : (
+            t.label
+          )}
           {t.badge ? (
             <span className="rounded-full bg-[#C93A23] px-2 text-xs font-bold text-white">
               {t.badge}
@@ -416,6 +443,23 @@ export const th =
   "border-b-[1.5px] border-[#17181C] px-3.5 py-2.5 text-left text-xs font-bold whitespace-nowrap text-[#5E626B]";
 export const td = "border-b border-[#E6E3DD] px-3.5 py-3 align-middle text-sm";
 export const num = "text-right tabular-nums";
+
+/**
+ * Below 820px (where the portal switches to its phone frame) a table's
+ * rows become cards (phone fixes P1-10): the first cell and a status on
+ * top, the rest on lines under them. Add these next to th/td.
+ */
+export const stack = {
+  table: "max-[820px]:block max-[820px]:min-w-0",
+  head: "max-[820px]:hidden",
+  body: "max-[820px]:block",
+  row: "max-[820px]:grid max-[820px]:grid-cols-[minmax(0,1fr)_auto] max-[820px]:items-center max-[820px]:gap-x-3 max-[820px]:gap-y-1.5 max-[820px]:border-b max-[820px]:border-[#E6E3DD] max-[820px]:px-4 max-[820px]:py-3.5 max-[820px]:last:border-b-0",
+  cell: "max-[820px]:border-0 max-[820px]:p-0",
+  /** A cell on a line of its own. */
+  full: "max-[820px]:col-span-2",
+  /** A label shown before a value only on a phone ("Last run "). */
+  label: "text-[#5E626B] min-[820px]:hidden",
+};
 
 /** "Your role (Support) can't open Plans. Ask an owner." */
 /** Skeleton rows in the page's shape while it loads (§7). */

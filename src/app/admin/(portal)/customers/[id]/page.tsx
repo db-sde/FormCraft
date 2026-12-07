@@ -21,7 +21,9 @@ import {
   buttonClass,
   td,
   th,
+  stack,
 } from "@/components/admin/ui";
+import { cn } from "cn";
 import { PlanChange, type PlanOption } from "./plan-change";
 import { CopyId, StatusActions } from "./status-actions";
 
@@ -304,6 +306,7 @@ export default async function CustomerPage({
         items={TABS.map((t) => ({
           href: tabHref(t.id),
           label: t.label,
+          short: t.id === "plan" ? "Plan" : undefined,
           on: tab === t.id,
         }))}
       />
@@ -429,8 +432,8 @@ export default async function CustomerPage({
             Team ({profile.members.length})
           </SectionTitle>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] border-collapse">
-              <thead>
+            <table className={cn("w-full min-w-[560px] border-collapse", stack.table)}>
+              <thead className={stack.head}>
                 <tr>
                   <th className={th}>Email</th>
                   <th className={th}>Role</th>
@@ -438,19 +441,36 @@ export default async function CustomerPage({
                   <th className={th}>Last sign-in</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className={stack.body}>
                 {profile.members.map((m) => (
-                  <tr key={m.email}>
-                    <td className={td}>{m.email}</td>
-                    <td className={td}>
+                  <tr key={m.email} className={stack.row}>
+                    <td
+                      className={cn(
+                        td,
+                        stack.cell,
+                        "font-medium [overflow-wrap:anywhere] max-[820px]:col-span-2",
+                      )}
+                    >
+                      {m.email}
+                    </td>
+                    <td className={cn(td, stack.cell, "max-[820px]:text-[13px]")}>
                       {m.role.charAt(0).toUpperCase() + m.role.slice(1)}
                     </td>
-                    <td className={td}>
+                    <td className={cn(td, stack.cell)}>
                       <Pill tone={m.second_factor ? "good" : "neutral"}>
+                        <span className="min-[820px]:hidden">Two-factor&nbsp;</span>
                         {m.second_factor ? "On" : "Off"}
                       </Pill>
                     </td>
-                    <td className={td}>
+                    <td
+                      className={cn(
+                        td,
+                        stack.cell,
+                        stack.full,
+                        "max-[820px]:text-[13px]",
+                      )}
+                    >
+                      <span className={stack.label}>Last sign-in </span>
                       {m.last_sign_in_at ? (
                         <AdminTime iso={m.last_sign_in_at} />
                       ) : (

@@ -48,6 +48,22 @@ function crumbsFor(groups: NavGroup[], path: string): string[] {
   return [...head, ...extra];
 }
 
+/** The phone menu (phone fixes P1-10): Home and Approvals are in the
+ * bottom bar, so Overview goes; Alerts joins Platform. */
+function phoneGroups(groups: NavGroup[]): NavGroup[] {
+  const alerts = groups
+    .flatMap((g) => g.items)
+    .filter((i) => i.href.startsWith("/admin/operations#"));
+  return groups
+    .filter((g) => g.label !== "Overview")
+    .map((g) => (g.label === "Platform" ? { ...g, items: [...alerts, ...g.items] } : g));
+}
+
+function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] ?? "?") + (parts[1]?.[0] ?? "")).toUpperCase();
+}
+
 function Badge({ n, on }: { n?: number; on?: boolean }) {
   if (!n) return null;
   return (
@@ -246,19 +262,10 @@ export function AdminShell({
 
         {/* Phone top bar */}
         <header className="sticky top-3 z-20 mx-3 mt-3 flex items-center gap-2 rounded-full border border-[rgba(23,24,28,.08)] bg-white/90 p-1.5 shadow-[0_8px_32px_rgba(23,24,28,.08)] backdrop-blur-xl min-[820px]:hidden">
-          <button
-            type="button"
-            aria-label="Open the menu"
-            aria-expanded={open}
-            onClick={() => setOpen(true)}
-            className="hk-focus grid size-11 place-items-center rounded-full bg-[#17181C] text-white"
-          >
-            <Menu className="size-5" />
-          </button>
           <Link
             href="/admin"
             aria-label="Haikuform staff home"
-            className="hk-focus flex items-end gap-1.5 rounded-xs"
+            className="hk-focus ml-2 flex items-end gap-1.5 rounded-xs"
           >
             <Logo height={20} />
             <span className="text-xs font-medium text-[#5E626B]">staff</span>
@@ -273,6 +280,16 @@ export function AdminShell({
               <Search className="size-5" />
             </Link>
           )}
+          {/* On the right, the side the menu opens from (P1-10). */}
+          <button
+            type="button"
+            aria-label="Open the menu"
+            aria-expanded={open}
+            onClick={() => setOpen(true)}
+            className="hk-focus grid size-11 place-items-center rounded-full bg-[#17181C] text-white"
+          >
+            <Menu className="size-5" />
+          </button>
         </header>
 
         <main
@@ -332,26 +349,51 @@ export function AdminShell({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           showCloseButton={false}
-          className="top-0 left-0 flex h-dvh w-[min(300px,86vw)] max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-y-auto rounded-none border-0 border-r border-[#E6E3DD] bg-[#F4F2EE] px-4 py-4 min-[820px]:hidden sm:max-w-none"
+          className="top-0 right-0 left-auto flex h-dvh w-[min(320px,88vw)] max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-0 border-l border-[#E6E3DD] bg-[#F4F2EE] p-0 min-[820px]:hidden sm:max-w-none"
         >
           <DialogTitle className="sr-only">Menu</DialogTitle>
           <DialogDescription className="sr-only">
             Every staff portal page you can open.
           </DialogDescription>
-          <div className="flex items-center justify-between">
-            <span className="flex items-end gap-2 px-3">
-              <Logo height={22} />
-              <span className="text-sm font-medium text-[#5E626B]">staff</span>
+          <div className="flex items-center gap-3 border-b border-[#E6E3DD] px-4 py-3">
+            <span
+              aria-hidden
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-[#1E3A5F] text-sm font-bold text-white"
+            >
+              {initials(name)}
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate text-[15px] font-bold">{name}</span>
+              <span className="truncate text-[13px] text-[#5E626B]">
+                {role} · <ZoneNote />
+              </span>
             </span>
             <DialogClose
               aria-label="Close the menu"
-              className="hk-focus grid size-11 place-items-center rounded-full"
+              className="hk-focus grid size-11 shrink-0 place-items-center rounded-full"
             >
               <X className="size-5" />
             </DialogClose>
           </div>
-          <NavList groups={groups} path={path} onNavigate={() => setOpen(false)} />
-          <Footer name={name} role={role} signOut={signOut} />
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-4">
+            <NavList
+              groups={phoneGroups(groups)}
+              path={path}
+              onNavigate={() => setOpen(false)}
+            />
+          </div>
+          {/* Always in view, never below the fold (P2-9). */}
+          <form
+            action={signOut}
+            className="border-t border-[#E6E3DD] px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]"
+          >
+            <button
+              type="submit"
+              className="hk-focus min-h-12 w-full rounded-[12px] border border-[#C9C6BF] bg-white text-[15px] font-bold"
+            >
+              Sign out
+            </button>
+          </form>
         </DialogContent>
       </Dialog>
     </div>

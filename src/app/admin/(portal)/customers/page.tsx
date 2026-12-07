@@ -27,6 +27,8 @@ import {
   th,
 } from "@/components/admin/ui";
 import { ExportCustomers } from "./export-button";
+import { PhoneFilterSheet } from "@/components/admin/phone-filter-sheet";
+import { cn } from "cn";
 
 export const metadata: Metadata = { title: "Customers" };
 
@@ -107,6 +109,9 @@ function href(base: Search, change: Partial<Search>): string {
   return q ? `/admin/customers?${q}` : "/admin/customers";
 }
 
+/** The views a phone shows as chips; the rest are in "Filter and sort". */
+const PHONE_CHIPS = ["all", "paying", "payment_failed"];
+
 /** Customers (admin handoff §5.2): browse, filter, sort; every list is
  * recorded in the audit trail. */
 export default async function CustomersPage({
@@ -155,6 +160,17 @@ export default async function CustomersPage({
   const requests = upgrades.ok ? upgrades.requests : [];
   const now = requestNow();
   const planList = plans?.ok ? plans.plans : [];
+  const statusOf = (c: Customer) =>
+    c.trial_ends_at
+      ? c.status === "active"
+        ? { label: trialLeft(trialDaysLeft(c.trial_ends_at, now)), tone: "info" as const }
+        : workspaceStatus(c.status)
+      : workspaceStatus(c.status, c.billing_status);
+  const phoneFilters =
+    (sp.plan ? 1 : 0) +
+    (since ? 1 : 0) +
+    (sort !== "newest" ? 1 : 0) +
+    (PHONE_CHIPS.includes(view) ? 0 : 1);
   const from = total === 0 ? 0 : (page - 1) * PAGE + 1;
   const to = Math.min(total, page * PAGE);
 
@@ -162,7 +178,7 @@ export default async function CustomersPage({
     <>
       <PageHead
         title="Customers"
-        subtitle={`${count(counts.all)} workspaces${q || sp.plan || since ? " match" : ""} · ${count(counts.paying)} paying`}
+        subtitle={`${count(counts.all)} ${counts.all === 1 ? "workspace" : "workspaces"}${q || sp.plan || since ? " match" : ""} · ${count(counts.paying)} paying`}
         actions={
           <ExportCustomers
             filter={{
@@ -213,21 +229,135 @@ export default async function CustomersPage({
         </Card>
       )}
 
-      <ViewTabs
-        label="Saved views"
-        items={VIEWS.map((v) => ({
-          href: href(current, { view: v.id, page: "1" }),
-          label: v.label,
-          count: counts[v.id as keyof Counts],
-          on: view === v.id,
-        }))}
-      />
+      <div className="max-[820px]:hidden">
+        <ViewTabs
+          label="Saved views"
+          items={VIEWS.map((v) => ({
+            href: href(current, { view: v.id, page: "1" }),
+            label: v.label,
+            count: counts[v.id as keyof Counts],
+            on: view === v.id,
+          }))}
+        />
+      </div>
 
-      <Card className="overflow-hidden">
+      {/* Phones (P1-10): search, three chips and "Filter and sort". */}
+      <div className="flex flex-col gap-3 min-[820px]:hidden">
+        <FilterForm action="/admin/customers" label="Search customers">
+          {view !== "all" && <input type="hidden" name="view" value={view} />}
+          {sp.plan && <input type="hidden" name="plan" value={sp.plan} />}
+          {since && <input type="hidden" name="since" value={since} />}
+          {sort !== "newest" && <input type="hidden" name="sort" value={sort} />}
+          <input
+            name="q"
+            type="search"
+            defaultValue={q}
+            maxLength={120}
+            aria-label="Search customers"
+            placeholder="Search name or email"
+            className={cn(inputClass, "text-base")}
+          />
+        </FilterForm>
+        <div className="flex items-center gap-2">
+          <nav
+            aria-label="Customer views"
+            className="flex min-w-0 flex-1 [scrollbar-width:none] gap-2 overflow-x-auto"
+          >
+            {VIEWS.filter((v) => PHONE_CHIPS.includes(v.id)).map((v) => (
+              <Link
+                key={v.id}
+                href={href(current, { view: v.id, page: "1" })}
+                aria-current={view === v.id ? "true" : undefined}
+                className={cn(
+                  "hk-focus inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium whitespace-nowrap",
+                  view === v.id
+                    ? "border-[#17181C] bg-[#17181C] text-white"
+                    : "border-[#C9C6BF] bg-white",
+                )}
+              >
+                {v.label}
+                <span className={view === v.id ? "text-white/80" : "text-[#5E626B]"}>
+                  {count(counts[v.id as keyof Counts])}
+                </span>
+              </Link>
+            ))}
+          </nav>
+          <PhoneFilterSheet active={phoneFilters}>
+            <FilterForm
+              action="/admin/customers"
+              label="Filter and sort customers"
+              className="flex flex-col gap-4 pb-2"
+            >
+              {q && <input type="hidden" name="q" value={q} />}
+              <label className="flex flex-col gap-1.5 text-[13px] font-bold">
+                Show
+                <select
+                  name="view"
+                  defaultValue={view}
+                  className={cn(inputClass, "text-base")}
+                >
+                  {VIEWS.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.label} ({count(counts[v.id as keyof Counts])})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {planList.length > 0 && (
+                <label className="flex flex-col gap-1.5 text-[13px] font-bold">
+                  Plan
+                  <select
+                    name="plan"
+                    defaultValue={sp.plan ?? ""}
+                    className={cn(inputClass, "text-base")}
+                  >
+                    <option value="">Any plan</option>
+                    {planList.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              <label className="flex flex-col gap-1.5 text-[13px] font-bold">
+                Signed up
+                <select
+                  name="since"
+                  defaultValue={since}
+                  className={cn(inputClass, "text-base")}
+                >
+                  {SINCE.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="flex flex-col gap-1.5 text-[13px] font-bold">
+                Sort
+                <select
+                  name="sort"
+                  defaultValue={sort}
+                  className={cn(inputClass, "text-base")}
+                >
+                  {SORTS.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </FilterForm>
+          </PhoneFilterSheet>
+        </div>
+      </div>
+
+      <Card className="overflow-hidden max-[820px]:overflow-visible max-[820px]:border-0 max-[820px]:bg-transparent max-[820px]:shadow-none">
         <FilterForm
           action="/admin/customers"
           label="Filter customers"
-          className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[#E6E3DD] p-4"
+          className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[#E6E3DD] p-4 max-[820px]:hidden"
         >
           {view !== "all" && <input type="hidden" name="view" value={view} />}
           <label className="sr-only" htmlFor="customers-q">
@@ -290,65 +420,92 @@ export default async function CustomersPage({
               : "No workspace fits these filters. Try Any plan or Any time."}
           </Empty>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[860px] border-collapse">
-              <thead>
-                <tr>
-                  <th className={th}>Workspace</th>
-                  <th className={th}>Plan</th>
-                  <th className={`${th} ${num}`}>Forms</th>
-                  <th className={`${th} ${num}`}>Responses, 30 days</th>
-                  <th className={`${th} ${num}`}>Monthly</th>
-                  <th className={th}>Status</th>
-                  <th className={th}>Signed up</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((c) => {
-                  const status = c.trial_ends_at
-                    ? c.status === "active"
-                      ? {
-                          label: trialLeft(trialDaysLeft(c.trial_ends_at, now)),
-                          tone: "info" as const,
-                        }
-                      : workspaceStatus(c.status)
-                    : workspaceStatus(c.status, c.billing_status);
-                  return (
-                    <tr key={c.id} className="relative hover:bg-[#FBFAF8]">
-                      <td className={td}>
-                        <Link
-                          href={`/admin/customers/${c.id}`}
-                          className="hk-focus rounded-xs font-bold underline after:absolute after:inset-0"
-                        >
+          <>
+            <ul aria-label="Customers" className="flex flex-col gap-3 min-[820px]:hidden">
+              {rows.map((c) => {
+                const status = statusOf(c);
+                return (
+                  <li key={c.id}>
+                    <Link
+                      href={`/admin/customers/${c.id}`}
+                      className="hk-focus flex flex-col gap-1.5 rounded-[14px] border border-[#E6E3DD] bg-white p-4 shadow-[0_1px_2px_rgba(23,24,28,.04)]"
+                    >
+                      <span className="flex items-start justify-between gap-3">
+                        <b className="min-w-0 text-[16px] [overflow-wrap:anywhere]">
                           {c.name}
-                        </Link>
-                        <div className="text-xs text-[#5E626B]">
-                          {c.owner_email ?? "No owner"}
-                        </div>
-                      </td>
-                      <td className={td}>
-                        <Pill tone={c.trial_ends_at ? "info" : planTone(c.plan_id)}>
-                          {planName(c.plan_id, c.plan_name)}
-                          {c.trial_ends_at ? " trial" : ""}
-                        </Pill>
-                      </td>
-                      <td className={`${td} ${num}`}>{count(c.forms)}</td>
-                      <td className={`${td} ${num}`}>{count(c.responses_30d)}</td>
-                      <td className={`${td} ${num}`} title="The plan's list price">
-                        {c.monthly_usd === null ? "Custom" : usd(c.monthly_usd)}
-                      </td>
-                      <td className={td}>
+                        </b>
                         <Pill tone={status.tone}>{status.label}</Pill>
-                      </td>
-                      <td className={td}>
-                        <AdminTime iso={c.created_at} mode="date" />
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                      </span>
+                      <span className="text-[13.5px] [overflow-wrap:anywhere] text-[#3D4048]">
+                        {c.owner_email ?? "No owner"} · {planName(c.plan_id, c.plan_name)}
+                        {c.trial_ends_at ? " trial" : ""} ·{" "}
+                        {c.monthly_usd === null
+                          ? "Custom price"
+                          : `${usd(c.monthly_usd)} a month`}
+                      </span>
+                      <span className="text-[13px] text-[#5E626B]">
+                        {count(c.forms)} {c.forms === 1 ? "form" : "forms"} ·{" "}
+                        {count(c.responses_30d)}{" "}
+                        {c.responses_30d === 1 ? "response" : "responses"}, 30 days
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="overflow-x-auto max-[820px]:hidden">
+              <table className="w-full min-w-[860px] border-collapse">
+                <thead>
+                  <tr>
+                    <th className={th}>Workspace</th>
+                    <th className={th}>Plan</th>
+                    <th className={`${th} ${num}`}>Forms</th>
+                    <th className={`${th} ${num}`}>Responses, 30 days</th>
+                    <th className={`${th} ${num}`}>Monthly</th>
+                    <th className={th}>Status</th>
+                    <th className={th}>Signed up</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((c) => {
+                    const status = statusOf(c);
+                    return (
+                      <tr key={c.id} className="relative hover:bg-[#FBFAF8]">
+                        <td className={td}>
+                          <Link
+                            href={`/admin/customers/${c.id}`}
+                            className="hk-focus rounded-xs font-bold underline after:absolute after:inset-0"
+                          >
+                            {c.name}
+                          </Link>
+                          <div className="text-xs text-[#5E626B]">
+                            {c.owner_email ?? "No owner"}
+                          </div>
+                        </td>
+                        <td className={td}>
+                          <Pill tone={c.trial_ends_at ? "info" : planTone(c.plan_id)}>
+                            {planName(c.plan_id, c.plan_name)}
+                            {c.trial_ends_at ? " trial" : ""}
+                          </Pill>
+                        </td>
+                        <td className={`${td} ${num}`}>{count(c.forms)}</td>
+                        <td className={`${td} ${num}`}>{count(c.responses_30d)}</td>
+                        <td className={`${td} ${num}`} title="The plan's list price">
+                          {c.monthly_usd === null ? "Custom" : usd(c.monthly_usd)}
+                        </td>
+                        <td className={td}>
+                          <Pill tone={status.tone}>{status.label}</Pill>
+                        </td>
+                        <td className={td}>
+                          <AdminTime iso={c.created_at} mode="date" />
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
         <Pagination
           from={from}

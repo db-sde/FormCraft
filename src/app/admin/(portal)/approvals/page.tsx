@@ -9,9 +9,11 @@ import {
   Pill,
   SectionTitle,
   UnderlineTabs,
+  stack,
   td,
   th,
 } from "@/components/admin/ui";
+import { cn } from "cn";
 import { RequestCards, type ChangeRequest } from "./request-list";
 
 export const metadata: Metadata = { title: "Approvals" };
@@ -70,12 +72,14 @@ export default async function ApprovalsPage({
           {
             href: "/admin/approvals",
             label: "Waiting for me",
+            short: "For me",
             badge: actionable,
             on: tab === "waiting",
           },
           {
             href: "/admin/approvals?tab=mine",
             label: `Asked by me (${mine.length})`,
+            short: `Asked by me (${mine.length})`,
             on: tab === "mine",
           },
           {
@@ -114,26 +118,38 @@ export default async function ApprovalsPage({
             <Empty>Nothing decided yet.</Empty>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[640px] border-collapse">
-                <thead>
+              <table className={cn("w-full min-w-[640px] border-collapse", stack.table)}>
+                <thead className={stack.head}>
                   <tr>
                     <th className={th}>When</th>
                     <th className={th}>Request</th>
                     <th className={th}>Outcome</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className={stack.body}>
                   {(tab === "history" ? past : past.slice(0, 5)).map((r) => {
                     const o = outcome(r);
                     return (
-                      <tr key={r.id}>
-                        <td className={`${td} whitespace-nowrap text-[#3D4048]`}>
+                      <tr key={r.id} className={stack.row}>
+                        <td
+                          className={cn(
+                            td,
+                            stack.cell,
+                            "whitespace-nowrap text-[#3D4048] max-[820px]:order-3 max-[820px]:col-span-2 max-[820px]:text-[13px]",
+                          )}
+                        >
                           <AdminTime
                             iso={r.executed_at ?? r.decided_at ?? r.expires_at}
                             mode="day"
                           />
                         </td>
-                        <td className={`${td} [overflow-wrap:anywhere]`}>
+                        <td
+                          className={cn(
+                            td,
+                            stack.cell,
+                            "[overflow-wrap:anywhere] max-[820px]:order-1 max-[820px]:font-medium",
+                          )}
+                        >
                           {requestTitle(r)}
                           {r.decision_note && (
                             <div className="text-[13px] text-[#5E626B]">
@@ -141,7 +157,7 @@ export default async function ApprovalsPage({
                             </div>
                           )}
                         </td>
-                        <td className={td}>
+                        <td className={cn(td, stack.cell, "max-[820px]:order-2")}>
                           <Pill tone={o.tone}>{o.label}</Pill>
                         </td>
                       </tr>

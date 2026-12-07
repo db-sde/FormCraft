@@ -13,6 +13,7 @@ import {
   StatTile,
   ViewTabs,
   num,
+  stack,
   td,
   th,
 } from "@/components/admin/ui";
@@ -257,8 +258,8 @@ export default async function UsagePage({
           <Empty>No usage this month yet.</Empty>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] border-collapse">
-              <thead>
+            <table className={cn("w-full min-w-[720px] border-collapse", stack.table)}>
+              <thead className={stack.head}>
                 <tr>
                   <th className={th}>Workspace</th>
                   <th className={th}>Plan</th>
@@ -268,12 +269,15 @@ export default async function UsagePage({
                   <th className={cn(th, num)}>Forms</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className={stack.body}>
                 {heavy.workspaces.map((w) => {
                   const fair = fairUse(w.plan_id);
                   return (
-                    <tr key={w.id} className="relative hover:bg-[#FBFAF8]">
-                      <td className={td}>
+                    <tr
+                      key={w.id}
+                      className={cn("relative hover:bg-[#FBFAF8]", stack.row)}
+                    >
+                      <td className={cn(td, stack.cell)}>
                         <Link
                           className="hk-focus rounded-xs font-bold underline after:absolute after:inset-0"
                           href={`/admin/customers/${w.id}`}
@@ -281,10 +285,19 @@ export default async function UsagePage({
                           {w.name}
                         </Link>
                       </td>
-                      <td className={td}>
+                      <td className={cn(td, stack.cell)}>
                         <Pill tone={planTone(w.plan_id)}>{planName(w.plan_id)}</Pill>
                       </td>
-                      <td className={cn(td, num)}>
+                      <td
+                        className={cn(
+                          td,
+                          num,
+                          stack.cell,
+                          stack.full,
+                          "max-[820px]:text-left max-[820px]:text-[13px]",
+                        )}
+                      >
+                        <span className={stack.label}>Responses </span>
                         {count(w.responses)}
                         {fair !== null && w.responses > fair && (
                           <Pill
@@ -296,11 +309,42 @@ export default async function UsagePage({
                           </Pill>
                         )}
                       </td>
-                      <td className={cn(td, num)}>{count(w.ai_credits)}</td>
-                      <td className={cn(td, num)}>
+                      <td
+                        className={cn(
+                          td,
+                          num,
+                          stack.cell,
+                          stack.full,
+                          "max-[820px]:text-left max-[820px]:text-[13px]",
+                        )}
+                      >
+                        <span className={stack.label}>AI credits </span>
+                        {count(w.ai_credits)}
+                      </td>
+                      <td
+                        className={cn(
+                          td,
+                          num,
+                          stack.cell,
+                          stack.full,
+                          "max-[820px]:text-left max-[820px]:text-[13px]",
+                        )}
+                      >
+                        <span className={stack.label}>Storage </span>
                         {megabytes(Math.round(Number(w.storage) / 100_000) / 10)}
                       </td>
-                      <td className={cn(td, num)}>{count(w.forms)}</td>
+                      <td
+                        className={cn(
+                          td,
+                          num,
+                          stack.cell,
+                          stack.full,
+                          "max-[820px]:text-left max-[820px]:text-[13px]",
+                        )}
+                      >
+                        <span className={stack.label}>Forms </span>
+                        {count(w.forms)}
+                      </td>
                     </tr>
                   );
                 })}

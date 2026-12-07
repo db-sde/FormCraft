@@ -21,6 +21,7 @@ import {
   Pill,
   SectionTitle,
   buttonClass,
+  stack,
   td,
   th,
 } from "@/components/admin/ui";
@@ -111,7 +112,7 @@ export default async function OperationsPage() {
 
       <section
         aria-label="System health"
-        className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6"
+        className="grid grid-cols-2 gap-4 max-[820px]:hidden md:grid-cols-3 xl:grid-cols-6"
       >
         {checks.map((c) => (
           <Card key={c.key} className="flex flex-col gap-2 p-4">
@@ -177,6 +178,31 @@ export default async function OperationsPage() {
         )}
       </section>
 
+      {/* Phones (P1-10): alerts first, then health as rows. */}
+      <Card
+        as="section"
+        aria-labelledby="health-phone"
+        className="overflow-hidden min-[820px]:hidden"
+      >
+        <SectionTitle id="health-phone" className="px-4 pt-4 pb-1">
+          System health
+        </SectionTitle>
+        <ul>
+          {checks.map((c) => (
+            <li
+              key={c.key}
+              className="flex items-start justify-between gap-3 border-b border-[#E6E3DD] px-4 py-3 last:border-b-0"
+            >
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <b className="text-sm font-medium">{c.label}</b>
+                <span className="text-[13px] text-[#5E626B]">{c.detail}</span>
+              </span>
+              <Pill tone={c.tone}>{c.state}</Pill>
+            </li>
+          ))}
+        </ul>
+      </Card>
+
       {flagData.ok ? (
         <FeatureFlags
           flags={flagData.flags}
@@ -201,8 +227,8 @@ export default async function OperationsPage() {
           </Empty>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] border-collapse">
-              <thead>
+            <table className={cn("w-full min-w-[640px] border-collapse", stack.table)}>
+              <thead className={stack.head}>
                 <tr>
                   <th className={th}>Job</th>
                   <th className={th}>Runs</th>
@@ -210,28 +236,47 @@ export default async function OperationsPage() {
                   <th className={th}>Result</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className={stack.body}>
                 {jobs.jobs.map((j) => {
                   const failed = j.last_status === "failed";
                   const slow = !failed && j.last_ms !== null && j.last_ms > 60_000;
                   return (
-                    <tr key={j.name}>
-                      <td className={cn(td, "font-medium")}>{jobName(j.name)}</td>
-                      <td className={td}>
+                    <tr key={j.name} className={stack.row}>
+                      <td
+                        className={cn(td, stack.cell, "font-medium max-[820px]:order-1")}
+                      >
+                        {jobName(j.name)}
+                      </td>
+                      <td
+                        className={cn(
+                          td,
+                          stack.cell,
+                          stack.full,
+                          "max-[820px]:order-3 max-[820px]:text-[13px]",
+                        )}
+                      >
                         <span title={`Schedule: ${j.schedule} (UTC)`}>
                           {j.active
                             ? cronInWords(j.schedule, viewer.timeZone, viewer.locale)
                             : "Paused"}
                         </span>
                       </td>
-                      <td className={cn(td, "text-[#3D4048]")}>
+                      <td
+                        className={cn(
+                          td,
+                          stack.cell,
+                          stack.full,
+                          "text-[#3D4048] max-[820px]:order-4 max-[820px]:text-[13px]",
+                        )}
+                      >
+                        <span className={stack.label}>Last run </span>
                         {j.last_start ? (
                           <AdminTime iso={j.last_start} mode="day" />
                         ) : (
                           "Not yet"
                         )}
                       </td>
-                      <td className={td}>
+                      <td className={cn(td, stack.cell, "max-[820px]:order-2")}>
                         {j.last_status === null ? (
                           <span className="text-[#5E626B]">None yet</span>
                         ) : (

@@ -12,7 +12,7 @@ import {
   type Value,
   type Values,
 } from "@/lib/admin/entitlements";
-import { Pill, inputClass, th, td } from "./ui";
+import { Pill, inputClass, stack, th, td } from "./ui";
 
 export type Draft = Record<string, { text: string; unlimited: boolean; on: boolean }>;
 
@@ -87,16 +87,16 @@ export function LimitsTable({
   const { values } = readDraft(draft);
   return (
     <div className="overflow-x-auto rounded-[12px] border border-[#E6E3DD]">
-      <table className="w-full min-w-[620px] border-collapse">
+      <table className={cn("w-full min-w-[620px] border-collapse", stack.table)}>
         <caption className="sr-only">{caption}</caption>
-        <thead>
+        <thead className={stack.head}>
           <tr>
             <th className={th}>Limit</th>
             <th className={th}>{nowLabel}</th>
             <th className={th}>After change</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className={stack.body}>
           {keys.map((key) => {
             const e = ENTITLEMENTS[key];
             if (!e) return null;
@@ -105,12 +105,17 @@ export function LimitsTable({
             const changed = !errors[key] && !sameValue(key, now[key], values[key]);
             const unit = inputUnit(key);
             return (
-              <tr key={key} className={cn(changed && "bg-[#FFFBF0]")}>
-                <th scope="row" className={cn(td, "text-left font-medium")}>
+              <tr key={key} className={cn(stack.row, changed && "bg-[#FFFBF0]")}>
+                <th scope="row" className={cn(td, stack.cell, "text-left font-medium")}>
                   <label htmlFor={id}>{label(key)}</label>
                 </th>
-                <td className={cn(td, "text-[#5E626B]")}>{show(key, now[key])}</td>
-                <td className={td}>
+                <td
+                  className={cn(td, stack.cell, "text-[#5E626B] max-[820px]:text-[13px]")}
+                >
+                  <span className="min-[820px]:hidden">Now </span>
+                  {show(key, now[key])}
+                </td>
+                <td className={cn(td, stack.cell, stack.full)}>
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                     {e.kind === "feature" ? (
                       <button

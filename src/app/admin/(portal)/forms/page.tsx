@@ -15,6 +15,7 @@ import {
   buttonClass,
   inputClass,
   num,
+  stack,
   td,
   th,
 } from "@/components/admin/ui";
@@ -243,15 +244,16 @@ export default async function FormsPage({
             </Empty>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[720px] border-collapse">
-                <thead>
-                  <tr>
+              <table className={cn("w-full min-w-[720px] border-collapse", stack.table)}>
+                {/* On a phone the column heads stay as a row of sort links. */}
+                <thead className="max-[820px]:block max-[820px]:border-b max-[820px]:border-[#17181C]">
+                  <tr className="max-[820px]:flex max-[820px]:flex-wrap max-[820px]:gap-x-4 max-[820px]:gap-y-1 max-[820px]:px-4 max-[820px]:py-2">
                     {COLUMNS.map((c) => {
                       const on = sort === c.id;
                       return (
                         <th
                           key={c.id}
-                          className={cn(th, "numeric" in c && num)}
+                          className={cn(th, "numeric" in c && num, stack.cell)}
                           aria-sort={on ? (desc ? "descending" : "ascending") : undefined}
                         >
                           <Link
@@ -276,7 +278,7 @@ export default async function FormsPage({
                     })}
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className={stack.body}>
                   {rows.map((f) => {
                     const s = formState(f.state);
                     const selected = f.id === open;
@@ -285,10 +287,11 @@ export default async function FormsPage({
                         key={f.id}
                         className={cn(
                           "relative",
+                          stack.row,
                           selected ? "bg-[#F4F2EE]" : "hover:bg-[#FBFAF8]",
                         )}
                       >
-                        <td className={td}>
+                        <td className={cn(td, stack.cell)}>
                           <Link
                             href={href(current, { open: selected ? undefined : f.id })}
                             scroll={false}
@@ -298,14 +301,43 @@ export default async function FormsPage({
                             {f.title || "Untitled form"}
                           </Link>
                         </td>
-                        <td className={cn(td, "[overflow-wrap:anywhere]")}>
+                        <td
+                          className={cn(
+                            td,
+                            stack.cell,
+                            stack.full,
+                            "[overflow-wrap:anywhere] max-[820px]:order-3 max-[820px]:text-[13px]",
+                          )}
+                        >
                           {f.workspace_name}
                         </td>
-                        <td className={td}>
+                        <td className={cn(td, stack.cell, "max-[820px]:order-2")}>
                           <Pill tone={s.tone}>{s.label}</Pill>
                         </td>
-                        <td className={cn(td, num)}>{count(f.responses)}</td>
-                        <td className={cn(td, "text-[#3D4048]")}>
+                        <td
+                          className={cn(
+                            td,
+                            num,
+                            stack.cell,
+                            stack.full,
+                            "max-[820px]:order-4",
+                            "max-[820px]:text-left max-[820px]:text-[13px]",
+                          )}
+                        >
+                          {count(f.responses)}
+                          <span className={stack.label}>
+                            {f.responses === 1 ? " response" : " responses"}
+                          </span>
+                        </td>
+                        <td
+                          className={cn(
+                            td,
+                            stack.cell,
+                            stack.full,
+                            "text-[#3D4048] max-[820px]:order-5 max-[820px]:text-[13px]",
+                          )}
+                        >
+                          <span className={stack.label}>Last response </span>
                           {f.last_response_at ? (
                             <AdminTime iso={f.last_response_at} />
                           ) : (

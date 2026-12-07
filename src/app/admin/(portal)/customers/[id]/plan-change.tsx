@@ -102,7 +102,11 @@ export function PlanChange({
   }
 
   return (
-    <Card as="section" aria-labelledby="change-plan" className="flex flex-col gap-5 p-5">
+    <Card
+      as="section"
+      aria-labelledby="change-plan"
+      className="flex flex-col gap-5 p-5 max-[820px]:mb-24"
+    >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h2 id="change-plan" className="text-lg font-bold">
@@ -113,12 +117,12 @@ export function PlanChange({
             before anything is sent.
           </p>
         </div>
-        <label className="flex flex-col gap-1.5">
+        <label className="flex flex-col gap-1.5 max-[820px]:w-full">
           <span className={labelClass}>New plan</span>
           <select
             value={planId}
             onChange={(e) => pickPlan(e.target.value)}
-            className={`${inputClass} w-auto min-w-[240px]`}
+            className={`${inputClass} w-auto min-w-[240px] max-[820px]:w-full max-[820px]:min-w-0 max-[820px]:text-base`}
           >
             {plans.map((p) => (
               <option key={p.id} value={p.id}>
@@ -261,12 +265,13 @@ export function PlanChange({
         />
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E6E3DD] pt-4">
-        <p className="text-[13px] text-[#5E626B]">
+      {/* On a phone this bar is pinned above the tab bar (P1-10). */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E6E3DD] pt-4 max-[820px]:fixed max-[820px]:inset-x-0 max-[820px]:bottom-[calc(57px+env(safe-area-inset-bottom))] max-[820px]:z-10 max-[820px]:flex-col-reverse max-[820px]:items-stretch max-[820px]:gap-1.5 max-[820px]:bg-white max-[820px]:px-4 max-[820px]:pt-3 max-[820px]:pb-3 max-[820px]:shadow-[0_-6px_16px_rgba(23,24,28,.08)]">
+        <p className="text-[13px] text-[#5E626B] max-[820px]:text-center">
           A second staff member approves it, then you confirm with your authenticator
           code.
         </p>
-        <span className="flex gap-2.5">
+        <span className="flex gap-2.5 max-[820px]:[&>button]:flex-1">
           <button
             type="button"
             className={buttonClass()}

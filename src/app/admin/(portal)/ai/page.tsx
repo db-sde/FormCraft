@@ -11,6 +11,7 @@ import {
   SectionTitle,
   StatTile,
   num,
+  stack,
   td,
   th,
 } from "@/components/admin/ui";
@@ -155,8 +156,8 @@ export default async function AiPage() {
           Features, last 30 days
         </SectionTitle>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px] border-collapse">
-            <thead>
+          <table className={cn("w-full min-w-[860px] border-collapse", stack.table)}>
+            <thead className={stack.head}>
               <tr>
                 <th className={th}>Feature</th>
                 <th className={th}>State</th>
@@ -168,33 +169,60 @@ export default async function AiPage() {
                 <th className={cn(th, num)}>Average time</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className={stack.body}>
               {features.map((s) => {
                 const use = overview.by_feature.find((f) => f.feature === s.feature);
+                const line = cn(
+                  td,
+                  num,
+                  stack.cell,
+                  stack.full,
+                  "max-[820px]:text-left max-[820px]:text-[13px]",
+                );
                 return (
-                  <tr key={s.feature}>
-                    <th scope="row" className={cn(td, "text-left font-medium")}>
+                  <tr key={s.feature} className={stack.row}>
+                    <th
+                      scope="row"
+                      className={cn(td, stack.cell, "text-left font-medium")}
+                    >
                       {FEATURE_LABEL[s.feature] ?? s.feature}
                     </th>
-                    <td className={td}>
+                    <td className={cn(td, stack.cell)}>
                       <Pill tone={s.enabled ? "good" : "bad"}>
                         {s.enabled ? "On" : "Off"}
                       </Pill>
                     </td>
-                    <td className={cn(td, "text-[#3D4048]")}>
+                    <td
+                      className={cn(
+                        td,
+                        stack.cell,
+                        stack.full,
+                        "text-[#3D4048] max-[820px]:text-[13px]",
+                      )}
+                    >
+                      <span className={stack.label}>Model </span>
                       {s.model ?? `Default (${platform.model})`}
                     </td>
-                    <td className={cn(td, num)}>
+                    <td className={line}>
+                      <span className={stack.label}>Longest reply </span>
                       {s.max_tokens === null ? "No cap" : `${count(s.max_tokens)} tokens`}
                     </td>
-                    <td className={cn(td, num)}>{count(use?.calls ?? 0)}</td>
-                    <td className={cn(td, num)}>{usd(use?.cost_micros ?? 0)}</td>
-                    <td className={cn(td, num)}>
+                    <td className={line}>
+                      <span className={stack.label}>Calls </span>
+                      {count(use?.calls ?? 0)}
+                    </td>
+                    <td className={line}>
+                      <span className={stack.label}>Cost </span>
+                      {usd(use?.cost_micros ?? 0)}
+                    </td>
+                    <td className={line}>
+                      <span className={stack.label}>Refused, failed, cut off </span>
                       {use
                         ? `${count(use.refusals)}, ${count(use.errors)}, ${count(use.truncated)}`
                         : "None"}
                     </td>
-                    <td className={cn(td, num)}>
+                    <td className={line}>
+                      <span className={stack.label}>Average time </span>
                       {use?.avg_latency_ms
                         ? `${(Number(use.avg_latency_ms) / 1000).toFixed(1)} s`
                         : "None yet"}

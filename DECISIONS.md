@@ -3,6 +3,40 @@
 Record of choices made where the Phase 1 spec was ambiguous or left an
 implementation detail open. Newest first.
 
+## 2026-12-07 — Phone fixes P1-10: the staff portal on phones
+
+- **The portal's phone layout starts below 820px, not 768px.** The
+  handoff says 768, but the portal already switches to its phone frame
+  (top bar, bottom tabs, menu drawer) below 820px; between 768 and 819px
+  that frame would otherwise sit over desktop tables. Everything in this
+  stage follows the portal's own breakpoint; desktop is unchanged.
+- **Tables become cards through one helper (`stack` in
+  `components/admin/ui.tsx`):** the first cell and a status on top, the
+  rest as lines with a label, an action full width. Used for the
+  customer's team, the limits table (now vs after), approval history,
+  feature switches, scheduled jobs, the form inventory (whose column heads
+  stay as a row of sort links), heavy users and AI features. The plans
+  comparison stays a table that scrolls: it is a grid of plans by limits.
+- **Customers on a phone** are cards (name, status, owner email, plan,
+  list price, forms, 30-day responses), with search, All / Paying /
+  Payment failed chips and a "Filter and sort" sheet holding the other
+  views, plan, sign-up date and sort. The customer page shows "Back to
+  Customers", tabs named Overview, Plan, Activity, Team, and the "Send for
+  approval" bar pinned above the tab bar on the Plan tab.
+- **Approvals on a phone:** tabs "For me", "Asked by me", "History";
+  Decline and "Approve with code" full width; history as cards so the
+  outcome is never cut off.
+- **Operations on a phone:** alerts first, system health as rows with a
+  status pill, switches with a full-width red-outlined "Turn off…" that
+  still opens the confirm dialog.
+- **The menu opens from the right** (where the menu button now sits),
+  headed by who is signed in and their role, grouped Customers, Platform
+  (Alerts first), Trust and compliance, Team, with counts as badges and
+  Sign out pinned at the bottom. Home and Approvals are left out of it
+  because the bottom bar has them.
+- On a phone a page's breadcrumb is replaced by a back arrow to the
+  nearest page it names.
+
 ## 2026-12-07 — Phone fixes P1 rest: forms home, new-form sheet, Design, settings lists
 
 - **The app has a four-tab bar on a phone: Forms, Templates, Inbox,
