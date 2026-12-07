@@ -1,0 +1,169 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "test-drive-request-form",
+  "title": "Test drive request form",
+  "kind": "form",
+  "category": "lead-generation",
+  "subcategory": "Test drives",
+  "description": "Capture test drive requests for cars, bikes or scooters with model choice, preferred slot, location and buying timeline.",
+  "tags": [
+    "test drive",
+    "car dealer",
+    "two-wheeler",
+    "automotive",
+    "showroom",
+    "lead generation"
+  ],
+  "estimated_minutes": 2,
+  "seo": {
+    "title": "Test drive request form template | Haikuform",
+    "meta_description": "Turn browsers into showroom visits. Collect model choice, preferred date and time, home or showroom drive, trade-in interest and buying timeline.",
+    "h1": "Test drive request form template",
+    "intro": "Use this template for a car, bike, scooter or EV dealership. Buyers pick a model and a slot, choose a showroom or doorstep drive, and share when they plan to buy."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Book a test drive",
+    "description": "Pick your model and a time that suits you.",
+    "button": "Book now"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Your mobile number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Email address",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which model would you like to drive?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Model 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Model 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Model 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Model 4]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Where would you like the test drive?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "At the showroom"
+        },
+        {
+          "id": "b",
+          "label": "At my home"
+        },
+        {
+          "id": "c",
+          "label": "At my office"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "date",
+      "title": "Preferred date and time",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Your area or pincode",
+      "required": true,
+      "placeholder": "Area, city or pincode"
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Do you have a vehicle to exchange?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "When are you planning to buy?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "This month"
+        },
+        {
+          "id": "b",
+          "label": "In 1 to 3 months"
+        },
+        {
+          "id": "c",
+          "label": "In 3 to 6 months"
+        },
+        {
+          "id": "d",
+          "label": "Just exploring"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Driving licence",
+      "required": true,
+      "text": "I confirm I hold a valid driving licence and will bring it to the test drive."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Test drive requested",
+      "description": "Our team will call you to confirm your slot for the [Model] test drive.",
+      "button": {
+        "label": "Explore models",
+        "url": null
+      }
+    }
+  ]
+}

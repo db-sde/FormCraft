@@ -1,0 +1,171 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "complaint-escalation-form",
+  "title": "Complaint escalation form",
+  "kind": "form",
+  "category": "customer-support",
+  "subcategory": "Escalations",
+  "description": "Let customers escalate an unresolved issue to a senior team member, with history, reasons and the outcome they want.",
+  "tags": [
+    "escalation",
+    "complaint",
+    "manager",
+    "unresolved issue",
+    "customer service"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Complaint escalation form template | Haikuform",
+    "meta_description": "Give customers a clear route to escalate an unresolved issue. Capture the ticket number, history, reason and outcome they want for a senior review.",
+    "h1": "Complaint escalation form template",
+    "intro": "Offer this form when a customer feels an issue hasn't been handled well. It brings the reference number, contact history and desired outcome together, so a senior team member can review the case quickly."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Escalate your issue",
+    "description": "A senior member of our team will review your case.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Your existing ticket or reference number",
+      "required": true,
+      "placeholder": "e.g. TCK-20418"
+    },
+    {
+      "id": "q4",
+      "type": "date",
+      "title": "When did you first contact us about this?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "How many times have you contacted us about it?",
+      "required": true,
+      "min": 1,
+      "max": 50,
+      "unit": "times"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Why are you escalating, {{q1}}?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No reply in the promised time"
+        },
+        {
+          "id": "b",
+          "label": "It was closed but not fixed"
+        },
+        {
+          "id": "c",
+          "label": "I disagree with the decision"
+        },
+        {
+          "id": "d",
+          "label": "A promised callback didn't happen"
+        },
+        {
+          "id": "e",
+          "label": "The problem is getting worse"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What has happened so far?",
+      "required": true,
+      "max_length": 1000
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What outcome are you looking for?",
+      "required": true,
+      "max_length": 1000
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How should a senior team member contact you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Email"
+        },
+        {
+          "id": "b",
+          "label": "Phone call"
+        },
+        {
+          "id": "c",
+          "label": "WhatsApp"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "Phone number, if you chose a call or WhatsApp",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Attach any emails, receipts or documents (optional)",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your case has been escalated",
+      "description": "Thank you, {{q1}}. A senior team member will contact you within [number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

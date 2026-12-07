@@ -1,0 +1,176 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "van-westendorp-pricing-survey",
+  "title": "Van Westendorp pricing survey",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Pricing research",
+  "description": "Find an acceptable price range for a new product with the four classic Van Westendorp price sensitivity questions.",
+  "tags": [
+    "pricing research",
+    "van westendorp",
+    "price sensitivity",
+    "willingness to pay",
+    "market research"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Van Westendorp pricing survey template | Haikuform",
+    "meta_description": "Ask the four Van Westendorp price questions, too cheap to too expensive, to find the price range your customers will accept for a new product.",
+    "h1": "Van Westendorp pricing survey template",
+    "intro": "Use this template before you launch or reprice a product. It describes the product, checks interest, then asks the four standard price sensitivity questions so you can plot an acceptable price range. People with no interest end early."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Help us price [Product]",
+    "description": "Read a short description, then tell us what feels right. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "Meet [Product]",
+      "required": false,
+      "button": "Continue",
+      "description": "[Describe the product in 2-3 sentences: what it is, who it's for and the main benefit.]"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How interested are you in a product like this?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Very interested"
+        },
+        {
+          "id": "b",
+          "label": "Somewhat interested"
+        },
+        {
+          "id": "c",
+          "label": "Not very interested"
+        },
+        {
+          "id": "d",
+          "label": "Not at all interested"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "number",
+      "title": "At what price would [Product] be so expensive that you would not consider buying it?",
+      "required": true,
+      "min": 0,
+      "description": "Enter an amount in your local currency."
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "At what price would it be so cheap that you'd start to doubt its quality?",
+      "required": true,
+      "min": 0,
+      "description": "Enter an amount in your local currency."
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "At what price would it start to feel expensive, but you'd still consider buying it?",
+      "required": true,
+      "min": 0,
+      "description": "Enter an amount in your local currency."
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "At what price would it feel like a bargain, a great buy for the money?",
+      "required": true,
+      "min": 0,
+      "description": "Enter an amount in your local currency."
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "At the bargain price you gave, how likely would you be to buy it?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all likely",
+        "max": "Very likely"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How would you prefer to pay for it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One-time payment"
+        },
+        {
+          "id": "b",
+          "label": "Monthly subscription"
+        },
+        {
+          "id": "c",
+          "label": "Yearly subscription"
+        },
+        {
+          "id": "d",
+          "label": "Pay per use"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What would make [Product] worth more to you?",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "end_not_interested"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, that's really helpful",
+      "description": "Your answers help us set a fair price for [Product].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_not_interested",
+      "title": "Thanks for letting us know",
+      "description": "That's all we need from you today. We appreciate your time.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

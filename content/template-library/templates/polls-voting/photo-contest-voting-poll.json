@@ -1,0 +1,85 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "photo-contest-voting-poll",
+  "title": "Photo contest voting poll",
+  "kind": "poll",
+  "category": "polls-voting",
+  "subcategory": "Contests",
+  "description": "Run a photo contest vote with one vote per person and results revealed when voting closes.",
+  "tags": [
+    "poll",
+    "photo contest",
+    "competition",
+    "community",
+    "vote",
+    "social media"
+  ],
+  "estimated_minutes": 1,
+  "seo": {
+    "title": "Photo contest voting poll template | Haikuform",
+    "meta_description": "Run a fair photo contest vote with one vote per person. Add each entry's image, share the link and reveal the winner when voting closes.",
+    "h1": "Photo contest voting poll template",
+    "intro": "Great for community groups, schools, cafés and brands running photo competitions. Add each entry's image to an option, allow one vote per person and keep results hidden until you announce the winner."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Vote for the best photo",
+    "description": "Look through every entry, then pick your favourite.",
+    "button": "Vote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which photo should win?",
+      "required": true,
+      "description": "Add each entry's image and the photographer's name to its option.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Entry 1"
+        },
+        {
+          "id": "b",
+          "label": "Entry 2"
+        },
+        {
+          "id": "c",
+          "label": "Entry 3"
+        },
+        {
+          "id": "d",
+          "label": "Entry 4"
+        },
+        {
+          "id": "e",
+          "label": "Entry 5"
+        },
+        {
+          "id": "f",
+          "label": "Entry 6"
+        }
+      ]
+    }
+  ],
+  "poll": {
+    "show_results": "after_close",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your vote is in",
+      "description": "Thanks for voting. We'll announce the winner when voting closes on [Date].",
+      "button": {
+        "label": "Back to [Event name]",
+        "url": null
+      }
+    }
+  ]
+}

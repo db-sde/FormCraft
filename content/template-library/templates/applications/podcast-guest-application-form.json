@@ -1,0 +1,166 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "podcast-guest-application-form",
+  "title": "Podcast guest application form",
+  "kind": "form",
+  "category": "applications",
+  "subcategory": "Media",
+  "description": "Find great podcast guests: collect topics, talking points, past appearances, recording setup and a short voice intro.",
+  "tags": [
+    "podcast",
+    "guest",
+    "application",
+    "interview",
+    "media",
+    "speaker"
+  ],
+  "estimated_minutes": 5,
+  "requires": [
+    "audio",
+    "recall"
+  ],
+  "seo": {
+    "title": "Podcast guest application form template | Haikuform",
+    "meta_description": "Find your next podcast guest. Collect topics, talking points, a fresh story, past episodes, recording setup and a 60-second voice intro in one form.",
+    "h1": "Podcast guest application form template",
+    "intro": "Use this template to let experts and founders apply to be on your show. The short audio intro lets you hear how each applicant sounds before you book a recording."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Be a guest on [Podcast name]",
+    "description": "Takes about 5 minutes. You'll record a short voice intro at the end.",
+    "button": "Apply to be a guest"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Thanks, {{q1}}. What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "What do you do, and where?",
+      "required": true,
+      "placeholder": "e.g. Founder of [Company], a bakery chain"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which topic area fits you best?",
+      "required": true,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Entrepreneurship"
+        },
+        {
+          "id": "b",
+          "label": "Marketing and growth"
+        },
+        {
+          "id": "c",
+          "label": "Personal finance"
+        },
+        {
+          "id": "d",
+          "label": "Careers and leadership"
+        },
+        {
+          "id": "e",
+          "label": "Health and lifestyle"
+        },
+        {
+          "id": "f",
+          "label": "Technology"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What would you like to talk about on [Podcast name]?",
+      "description": "Give us two or three talking points.",
+      "required": true,
+      "max_length": 1000
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What's one story or insight our listeners probably haven't heard before?",
+      "required": true,
+      "max_length": 800
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "If you've been on a podcast before, share a link to your favourite episode",
+      "required": false,
+      "placeholder": "Paste a link"
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Where can listeners find you online?",
+      "required": false,
+      "placeholder": "Website or social profile"
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What's your setup for remote recording?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A dedicated microphone"
+        },
+        {
+          "id": "b",
+          "label": "Headphones with a built-in mic"
+        },
+        {
+          "id": "c",
+          "label": "Laptop mic only"
+        },
+        {
+          "id": "d",
+          "label": "I'd prefer to record in person"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "audio",
+      "title": "Record a 60-second intro about yourself",
+      "description": "Just talk naturally. It helps us hear how you'll sound on the show.",
+      "required": false,
+      "max_seconds": 60
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q1}}",
+      "description": "We'll listen to your intro and get back to you within [Number] weeks if there's a fit for an upcoming episode.",
+      "button": {
+        "label": "Listen to [Podcast name]",
+        "url": null
+      }
+    }
+  ]
+}

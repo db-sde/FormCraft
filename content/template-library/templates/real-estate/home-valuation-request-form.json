@@ -1,0 +1,245 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "home-valuation-request-form",
+  "title": "Home valuation request form",
+  "kind": "form",
+  "category": "real-estate",
+  "subcategory": "Sellers",
+  "description": "Let homeowners request a free valuation with property type, size, age, condition, photos and a booked visit.",
+  "tags": [
+    "home valuation",
+    "property valuation",
+    "seller lead",
+    "appraisal",
+    "real estate agent"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "bookings",
+    "file_upload",
+    "address"
+  ],
+  "seo": {
+    "title": "Home valuation request form template | Haikuform",
+    "meta_description": "Generate seller leads with a home valuation request form. Collect address, property type, size, age, condition and photos, then book a valuation visit.",
+    "h1": "Home valuation request form template",
+    "intro": "Use this template to invite homeowners to request a valuation from your agency. They share the address, type, size, age and condition of their property and can upload a few photos. They then pick a time for an agent to visit."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "What's your home worth?",
+    "description": "Tell us about your property and book a free valuation visit.",
+    "button": "Get started"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "address",
+      "title": "Property address",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode"
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What type of property is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Apartment or flat"
+        },
+        {
+          "id": "b",
+          "label": "Independent house or villa"
+        },
+        {
+          "id": "c",
+          "label": "Row house"
+        },
+        {
+          "id": "d",
+          "label": "Plot"
+        },
+        {
+          "id": "e",
+          "label": "Commercial space"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How many bedrooms?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "1 BHK"
+        },
+        {
+          "id": "b",
+          "label": "2 BHK"
+        },
+        {
+          "id": "c",
+          "label": "3 BHK"
+        },
+        {
+          "id": "d",
+          "label": "4 BHK"
+        },
+        {
+          "id": "e",
+          "label": "5 BHK or more"
+        },
+        {
+          "id": "f",
+          "label": "Not applicable"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "Approximate built-up area",
+      "required": true,
+      "min": 100,
+      "max": 50000,
+      "unit": "sq ft"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How old is the property?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under construction"
+        },
+        {
+          "id": "b",
+          "label": "Less than 5 years"
+        },
+        {
+          "id": "c",
+          "label": "5 to 10 years"
+        },
+        {
+          "id": "d",
+          "label": "10 to 20 years"
+        },
+        {
+          "id": "e",
+          "label": "More than 20 years"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How would you describe its condition?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Newly renovated"
+        },
+        {
+          "id": "b",
+          "label": "Good, ready to move in"
+        },
+        {
+          "id": "c",
+          "label": "Needs minor repairs"
+        },
+        {
+          "id": "d",
+          "label": "Needs major work"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Why are you getting a valuation?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Planning to sell soon"
+        },
+        {
+          "id": "b",
+          "label": "Thinking about selling"
+        },
+        {
+          "id": "c",
+          "label": "Planning to rent it out"
+        },
+        {
+          "id": "d",
+          "label": "Just curious"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Upload a few photos",
+      "description": "Optional. Living room, kitchen and the view help most.",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 8,
+      "max_mb": 10
+    },
+    {
+      "id": "q11",
+      "type": "booking",
+      "title": "Book a valuation visit",
+      "required": true,
+      "duration_minutes": 45,
+      "buffer_minutes": 30,
+      "availability": "workspace_calendar"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your valuation visit is booked",
+      "description": "An agent from [Your company] will visit at your chosen time and share an estimate afterwards.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

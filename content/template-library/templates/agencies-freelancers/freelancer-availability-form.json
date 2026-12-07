@@ -1,0 +1,185 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "freelancer-availability-form",
+  "title": "Freelancer availability form",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Freelancer network",
+  "description": "Check which freelancers in your network are free, for which dates, hours, working style and rates, before staffing a project.",
+  "tags": [
+    "freelancer",
+    "availability",
+    "resourcing",
+    "staffing",
+    "talent pool",
+    "contractors"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Freelancer availability form template | Haikuform",
+    "meta_description": "Staff projects faster. Ask freelancers in your network for their skills, available dates, weekly hours, working style and current rates in one form.",
+    "h1": "Freelancer availability form template",
+    "intro": "Send this template to your freelance network when a new project comes in. You'll see who's free, when and at what rate, without chasing everyone one by one."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Are you free for new work?",
+    "description": "Takes about 3 minutes. Helps us match you to upcoming projects.",
+    "button": "Share availability"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What's your main skill?",
+      "required": true,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Graphic design"
+        },
+        {
+          "id": "b",
+          "label": "Web development"
+        },
+        {
+          "id": "c",
+          "label": "Copywriting"
+        },
+        {
+          "id": "d",
+          "label": "Video editing"
+        },
+        {
+          "id": "e",
+          "label": "Illustration"
+        },
+        {
+          "id": "f",
+          "label": "Social media"
+        },
+        {
+          "id": "g",
+          "label": "Photography"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "date_range",
+      "title": "Which dates are you available?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "How many hours a week can you take on?",
+      "required": true,
+      "min": 1,
+      "max": 60,
+      "unit": "hours"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How do you prefer to work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Remote only"
+        },
+        {
+          "id": "b",
+          "label": "On-site in [City]"
+        },
+        {
+          "id": "c",
+          "label": "Hybrid"
+        },
+        {
+          "id": "d",
+          "label": "Flexible"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How do you usually charge?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Hourly"
+        },
+        {
+          "id": "b",
+          "label": "Daily"
+        },
+        {
+          "id": "c",
+          "label": "Per project"
+        },
+        {
+          "id": "d",
+          "label": "Monthly retainer"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Your current rate",
+      "required": true,
+      "placeholder": "e.g. [Amount] per day"
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Link to your latest portfolio",
+      "required": false,
+      "placeholder": "Paste a link"
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Any dates you can't work, or anything else we should know, {{q1}}?",
+      "required": false,
+      "max_length": 600
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q1}}",
+      "description": "We've noted your availability. We'll reach out when a project fits your skills and dates.",
+      "button": {
+        "label": "Back to [Your agency]",
+        "url": null
+      }
+    }
+  ]
+}

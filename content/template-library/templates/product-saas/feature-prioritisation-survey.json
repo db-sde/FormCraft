@@ -1,0 +1,212 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "feature-prioritisation-survey",
+  "title": "Feature prioritisation survey",
+  "kind": "form",
+  "category": "product-saas",
+  "subcategory": "Roadmap",
+  "description": "Ask users to rank feature ideas, pick their must-have and say what they could live without, to guide your roadmap.",
+  "tags": [
+    "feature prioritisation",
+    "roadmap",
+    "saas",
+    "product management",
+    "user research"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "recall",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Feature prioritisation survey template | Haikuform",
+    "meta_description": "Prioritise your roadmap with real user input. People pick their top features, choose one must-have, explain why and name what they could skip.",
+    "h1": "Feature prioritisation survey template",
+    "intro": "List the features you're considering and let users choose. They pick up to three they'd use most, the one feature they'd build first and the one they could live without, then explain their pick. Options appear in random order to avoid bias."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "hidden_fields": [
+    "user_id",
+    "plan"
+  ],
+  "welcome": {
+    "title": "Help shape what we build next",
+    "description": "Pick from a few ideas we're considering. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "Here's what we're considering",
+      "required": false,
+      "button": "Continue",
+      "description": "We'll show you six feature ideas. Choose based on what would help your work the most."
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which features would you use most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Feature idea 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Feature idea 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Feature idea 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Feature idea 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Feature idea 5]"
+        },
+        {
+          "id": "f",
+          "label": "[Feature idea 6]"
+        }
+      ],
+      "max_selected": 3,
+      "randomize": true,
+      "description": "Pick up to 3."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "If we could build only one, which should it be?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Feature idea 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Feature idea 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Feature idea 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Feature idea 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Feature idea 5]"
+        },
+        {
+          "id": "f",
+          "label": "[Feature idea 6]"
+        }
+      ],
+      "randomize": true
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Why does \"{{q3}}\" matter most to you?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which one could you live without?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Feature idea 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Feature idea 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Feature idea 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Feature idea 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Feature idea 5]"
+        },
+        {
+          "id": "f",
+          "label": "[Feature idea 6]"
+        }
+      ],
+      "randomize": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How often do you use [Product]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Daily"
+        },
+        {
+          "id": "b",
+          "label": "A few times a week"
+        },
+        {
+          "id": "c",
+          "label": "Weekly"
+        },
+        {
+          "id": "d",
+          "label": "Less often"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "How satisfied are you with [Product] today?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not satisfied",
+        "max": "Very satisfied"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Is there anything not on this list you'd really want?",
+      "required": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for voting with your priorities",
+      "description": "We'll share what we're building next in our changelog.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

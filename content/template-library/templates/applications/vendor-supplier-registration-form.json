@@ -1,0 +1,227 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "vendor-supplier-registration-form",
+  "title": "Vendor registration form",
+  "kind": "form",
+  "category": "applications",
+  "subcategory": "Procurement",
+  "description": "Register new suppliers with company details, address, categories, business type, payment terms and documents.",
+  "tags": [
+    "vendor",
+    "supplier",
+    "registration",
+    "procurement",
+    "onboarding",
+    "b2b"
+  ],
+  "estimated_minutes": 6,
+  "requires": [
+    "file_upload",
+    "address"
+  ],
+  "seo": {
+    "title": "Vendor registration form template | Haikuform",
+    "meta_description": "Register new vendors and suppliers online. Collect company details, address, product categories, payment terms and certificates in one tidy form.",
+    "h1": "Vendor registration form template",
+    "intro": "Use this template to build an approved supplier list for your business. Vendors share what they supply and their terms, and sensitive tax and bank details are collected separately once approved."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Become a supplier to [Your company]",
+    "description": "Takes about 6 minutes. Have your company profile ready.",
+    "button": "Register"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Registered company name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Contact person and role",
+      "required": true,
+      "placeholder": "e.g. Rahul, sales manager"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Business email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "phone",
+      "title": "Business phone",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q5",
+      "type": "address",
+      "title": "Business address",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What do you supply?",
+      "required": true,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Raw materials"
+        },
+        {
+          "id": "b",
+          "label": "Packaging"
+        },
+        {
+          "id": "c",
+          "label": "Office supplies"
+        },
+        {
+          "id": "d",
+          "label": "IT hardware and software"
+        },
+        {
+          "id": "e",
+          "label": "Logistics and transport"
+        },
+        {
+          "id": "f",
+          "label": "Facility services"
+        },
+        {
+          "id": "g",
+          "label": "Marketing and printing"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Business type",
+      "required": true,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sole proprietorship"
+        },
+        {
+          "id": "b",
+          "label": "Partnership"
+        },
+        {
+          "id": "c",
+          "label": "Limited liability partnership"
+        },
+        {
+          "id": "d",
+          "label": "Private limited company"
+        },
+        {
+          "id": "e",
+          "label": "Public limited company"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Are you registered for GST or local sales tax?",
+      "description": "Just yes or no for now. We'll ask for documents after approval.",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "number",
+      "title": "How many years have you been in business?",
+      "required": true,
+      "min": 0,
+      "max": 100,
+      "unit": "years"
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Payment terms you usually offer",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Advance payment"
+        },
+        {
+          "id": "b",
+          "label": "On delivery"
+        },
+        {
+          "id": "c",
+          "label": "15 days"
+        },
+        {
+          "id": "d",
+          "label": "30 days"
+        },
+        {
+          "id": "e",
+          "label": "45 days"
+        },
+        {
+          "id": "f",
+          "label": "60 days"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Company profile, catalogue or quality certificates",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "image/*"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Vendor terms",
+      "required": true,
+      "text": "[Your company] may store these details for supplier evaluation and contact us about purchase opportunities.",
+      "link_label": "Vendor terms"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for registering",
+      "description": "Our procurement team will review your details and get back to you within [Number] working days.",
+      "button": {
+        "label": "Back to [Your company]",
+        "url": null
+      }
+    }
+  ]
+}

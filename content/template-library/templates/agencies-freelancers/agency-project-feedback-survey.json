@@ -1,0 +1,159 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "agency-project-feedback-survey",
+  "title": "Client project feedback survey",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Feedback",
+  "description": "Ask clients how a finished project went: NPS, quality, deadlines, communication, strengths and one thing to improve.",
+  "tags": [
+    "client feedback",
+    "project feedback",
+    "nps",
+    "agency",
+    "post-project survey",
+    "review"
+  ],
+  "estimated_minutes": 3,
+  "seo": {
+    "title": "Client project feedback survey template | Haikuform",
+    "meta_description": "Find out how your client projects really went. Measure NPS, quality, deadlines and communication, and learn what to keep doing and what to improve.",
+    "h1": "Client project feedback survey template",
+    "intro": "Send this template when you wrap up a project. It takes clients about three minutes and gives your team a repeatable score to track, plus specific ideas to get better."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How did we do?",
+    "description": "Takes about 3 minutes. Your honest feedback helps us improve.",
+    "button": "Share feedback"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Which project did we work on together?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend [Your agency] to a friend or colleague?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not at all likely",
+        "max": "Extremely likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q3",
+      "type": "rating",
+      "title": "How would you rate the quality of the final work?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How did we do on deadlines?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Always on time"
+        },
+        {
+          "id": "b",
+          "label": "Mostly on time"
+        },
+        {
+          "id": "c",
+          "label": "Often late"
+        },
+        {
+          "id": "d",
+          "label": "Missed key deadlines"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "How well did we keep you in the loop?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What did we do best?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Creative ideas"
+        },
+        {
+          "id": "b",
+          "label": "Quality of work"
+        },
+        {
+          "id": "c",
+          "label": "Responsiveness"
+        },
+        {
+          "id": "d",
+          "label": "Meeting deadlines"
+        },
+        {
+          "id": "e",
+          "label": "Understanding your business"
+        },
+        {
+          "id": "f",
+          "label": "Value for money"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What's one thing we could do better next time?",
+      "required": false,
+      "max_length": 1000
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Would you work with us again?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Your name",
+      "description": "Optional. Leave blank to stay anonymous.",
+      "required": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for your feedback",
+      "description": "We read every response and share it with the whole team. It genuinely shapes how we work.",
+      "button": {
+        "label": "Back to [Your agency]",
+        "url": null
+      }
+    }
+  ]
+}

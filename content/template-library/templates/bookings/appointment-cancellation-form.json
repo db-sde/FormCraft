@@ -1,0 +1,143 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "appointment-cancellation-form",
+  "title": "Appointment cancellation form",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Changes",
+  "description": "Let clients cancel an appointment, share a reason and optionally book a new slot straight away.",
+  "tags": [
+    "cancellation",
+    "cancel appointment",
+    "cancel booking",
+    "rebook",
+    "appointment",
+    "no-show"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "bookings",
+    "logic"
+  ],
+  "seo": {
+    "title": "Appointment cancellation form template | Haikuform",
+    "meta_description": "Make cancellations easy and recover the booking. Clients confirm the appointment, tell you why and can pick a new slot right away instead of disappearing.",
+    "h1": "Appointment cancellation form template",
+    "intro": "Share this in reminder messages so clients cancel early instead of not showing up. Anyone who wants to rebook can choose a new time on the spot, and the rest get a friendly goodbye."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Cancel your appointment",
+    "description": "Sorry we won't see you this time. This takes a minute.",
+    "button": "Continue"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Email used for the booking",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "date",
+      "title": "Which appointment are you cancelling?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Reason for cancelling",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Schedule conflict"
+        },
+        {
+          "id": "b",
+          "label": "Feeling unwell"
+        },
+        {
+          "id": "c",
+          "label": "No longer needed"
+        },
+        {
+          "id": "d",
+          "label": "Found another provider"
+        },
+        {
+          "id": "e",
+          "label": "Cost"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Anything else you'd like to tell us?",
+      "required": false,
+      "max_length": 300
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Would you like to book a new time instead?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "booking",
+      "title": "Pick a new time",
+      "required": true,
+      "duration_minutes": 45,
+      "buffer_minutes": 15,
+      "availability": "workspace_calendar"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end_cancelled"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're rebooked",
+      "description": "Your old appointment is cancelled and your new time is confirmed.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_cancelled",
+      "title": "Your appointment is cancelled",
+      "description": "Thanks for letting us know. You can book again any time.",
+      "button": {
+        "label": "Book later",
+        "url": null
+      }
+    }
+  ]
+}

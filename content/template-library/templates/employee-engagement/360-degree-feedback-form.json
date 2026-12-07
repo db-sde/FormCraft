@@ -1,0 +1,142 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "360-degree-feedback-form",
+  "title": "360-degree feedback form",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Performance",
+  "description": "Collect structured feedback on a colleague from peers, reports and managers, with ratings and start, stop, continue notes.",
+  "tags": [
+    "360 feedback",
+    "peer review",
+    "performance review",
+    "feedback",
+    "leadership"
+  ],
+  "estimated_minutes": 6,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "360-degree feedback form template | Haikuform",
+    "meta_description": "Gather balanced feedback from peers, managers and direct reports. Rate key behaviours and share what the person should start, stop and keep doing.",
+    "h1": "360-degree feedback form template",
+    "intro": "Use this form during review season to collect feedback from everyone who works closely with a person. Reviewers rate five core behaviours and add specific, kind and useful comments."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "360-degree feedback",
+    "description": "Your feedback is shared without your name. About 6 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Who are you giving feedback to?",
+      "required": true,
+      "placeholder": "Their name"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How do you work with {{q1}}?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "They're my manager"
+        },
+        {
+          "id": "b",
+          "label": "We're peers"
+        },
+        {
+          "id": "c",
+          "label": "They report to me"
+        },
+        {
+          "id": "d",
+          "label": "We collaborate across teams"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "rating",
+      "title": "Communication: shares information clearly and listens well",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q4",
+      "type": "rating",
+      "title": "Collaboration: works well with others and shares credit",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "Ownership: follows through on commitments",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "rating",
+      "title": "Quality: delivers thoughtful, accurate work",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q7",
+      "type": "rating",
+      "title": "Growth: learns and helps others learn",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What should {{q1}} keep doing?",
+      "required": true,
+      "max_length": 1000
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What should {{q1}} start doing?",
+      "required": false,
+      "max_length": 1000
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What should {{q1}} do less of?",
+      "required": false,
+      "max_length": 1000
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you",
+      "description": "Your feedback for {{q1}} has been saved and will be shared anonymously.",
+      "button": {
+        "label": "Give more feedback",
+        "url": null
+      }
+    }
+  ]
+}

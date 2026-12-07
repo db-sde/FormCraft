@@ -1,0 +1,206 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "tutoring-session-booking-form",
+  "title": "Tutoring session booking form",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Tutors",
+  "description": "Let parents and students book tutoring sessions by subject, grade and mode, online or at home.",
+  "tags": [
+    "tutoring",
+    "tuition",
+    "tutor",
+    "online class",
+    "home tuition",
+    "study"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "bookings",
+    "address",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Tutoring session booking form template | Haikuform",
+    "meta_description": "Book tutoring sessions without the back and forth. Parents or students choose the subject, grade and online or home mode, then pick a slot.",
+    "h1": "Tutoring session booking form template",
+    "intro": "Use this form if you tutor school, college or exam-prep students. It collects the learner's level and the topics they're stuck on, and asks for an address only for home sessions."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Book a tutoring session",
+    "description": "One-on-one help that fits your schedule.",
+    "button": "Book a session"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Student's name",
+      "required": true,
+      "placeholder": "Type the student's name"
+    },
+    {
+      "id": "q2",
+      "type": "dropdown",
+      "title": "Which grade or level is {{q1}} in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Grade 1 to 5"
+        },
+        {
+          "id": "b",
+          "label": "Grade 6 to 8"
+        },
+        {
+          "id": "c",
+          "label": "Grade 9 to 10"
+        },
+        {
+          "id": "d",
+          "label": "Grade 11 to 12"
+        },
+        {
+          "id": "e",
+          "label": "College or university"
+        },
+        {
+          "id": "f",
+          "label": "Competitive exam prep"
+        },
+        {
+          "id": "g",
+          "label": "Adult learner"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which subject?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Mathematics"
+        },
+        {
+          "id": "b",
+          "label": "Science"
+        },
+        {
+          "id": "c",
+          "label": "English"
+        },
+        {
+          "id": "d",
+          "label": "Physics"
+        },
+        {
+          "id": "e",
+          "label": "Chemistry"
+        },
+        {
+          "id": "f",
+          "label": "Coding"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Which topics need the most help?",
+      "required": true,
+      "placeholder": "e.g. Algebra word problems, essay structure",
+      "max_length": 500
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Online or at home?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Online"
+        },
+        {
+          "id": "b",
+          "label": "At the student's home"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "address",
+      "title": "Address for home sessions",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "postcode"
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "booking",
+      "title": "Choose a session time",
+      "required": true,
+      "duration_minutes": 60,
+      "buffer_minutes": 15,
+      "availability": "workspace_calendar"
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Parent or guardian name",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "phone",
+      "title": "Contact phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "Email for session details",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Session booked for {{q1}}",
+      "description": "We'll send a reminder and any prep material before the session.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

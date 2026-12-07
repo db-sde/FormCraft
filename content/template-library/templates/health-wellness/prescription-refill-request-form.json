@@ -1,0 +1,147 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "prescription-refill-request-form",
+  "title": "Prescription refill request form",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Pharmacy",
+  "description": "Let patients request a repeat of their regular medicines with a prescription upload and a choice of pickup or home delivery.",
+  "tags": [
+    "pharmacy",
+    "prescription refill",
+    "medicine",
+    "repeat order",
+    "chemist",
+    "delivery"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "file_upload",
+    "address",
+    "logic"
+  ],
+  "seo": {
+    "title": "Prescription refill request form template | Haikuform",
+    "meta_description": "Take repeat medicine requests online. Patients list their medicines, upload a valid prescription and choose store pickup or home delivery.",
+    "h1": "Prescription refill request form template",
+    "intro": "Pharmacies and clinics can use this form to take repeat medicine requests without phone calls. Patients list what they need, upload their prescription and choose pickup or delivery. Your pharmacist checks every prescription before anything is packed."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Request a refill from [Your pharmacy]",
+    "description": "Takes about 3 minutes. Keep your prescription handy.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Patient's full name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Phone number",
+      "description": "We'll call if we need to check anything.",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "Which medicines do you need?",
+      "required": true,
+      "placeholder": "Name, strength and quantity, one per line"
+    },
+    {
+      "id": "q4",
+      "type": "file_upload",
+      "title": "Upload your prescription",
+      "description": "A clear photo or PDF of a valid prescription.",
+      "required": true,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Prescribing doctor's name",
+      "required": false
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How would you like to receive your order?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Pick up from the store"
+        },
+        {
+          "id": "b",
+          "label": "Home delivery"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "address",
+      "title": "Delivery address",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "date",
+      "title": "When do you need it by?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q9",
+      "type": "consent",
+      "title": "Prescription check",
+      "required": true,
+      "text": "I understand the pharmacist will verify my prescription and may contact me before dispensing."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Request received",
+      "description": "We'll message you when your order is ready or out for delivery.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

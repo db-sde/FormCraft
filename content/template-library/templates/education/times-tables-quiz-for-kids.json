@@ -1,0 +1,345 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "times-tables-quiz-for-kids",
+  "title": "Times tables quiz for kids",
+  "kind": "quiz",
+  "category": "education",
+  "subcategory": "Maths",
+  "description": "A quick, friendly multiplication quiz covering the 3 to 12 times tables, with tips after each answer.",
+  "tags": [
+    "times tables",
+    "multiplication",
+    "kids",
+    "maths quiz",
+    "primary school"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Times tables quiz for kids template | Haikuform",
+    "meta_description": "Practise multiplication with this times tables quiz for kids. Ten quick questions, instant marking and friendly tips for use in class or at home.",
+    "h1": "Times tables quiz for kids template",
+    "intro": "Use this quiz for warm-ups, homework or a quick check before a test. Children answer ten times-table questions, see a helpful tip after each one and get a cheerful score at the end."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Times tables challenge",
+    "description": "10 questions. How many can you get right?",
+    "button": "Let's go"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What is 7 × 8?",
+      "required": true,
+      "explanation": "Remember 5, 6, 7, 8: 56 = 7 × 8.",
+      "options": [
+        {
+          "id": "a",
+          "label": "54"
+        },
+        {
+          "id": "b",
+          "label": "56",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "48"
+        },
+        {
+          "id": "d",
+          "label": "63"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What is 6 × 9?",
+      "required": true,
+      "explanation": "6 × 9 = 54. The digits of the 9 times table add up to 9.",
+      "options": [
+        {
+          "id": "a",
+          "label": "54",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "56"
+        },
+        {
+          "id": "c",
+          "label": "63"
+        },
+        {
+          "id": "d",
+          "label": "45"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What is 12 × 12?",
+      "required": true,
+      "explanation": "12 × 12 = 144, also called a gross.",
+      "options": [
+        {
+          "id": "a",
+          "label": "124"
+        },
+        {
+          "id": "b",
+          "label": "132"
+        },
+        {
+          "id": "c",
+          "label": "144",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "148"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What is 9 × 7?",
+      "required": true,
+      "explanation": "9 × 7 = 63, the same as 7 × 9.",
+      "options": [
+        {
+          "id": "a",
+          "label": "56"
+        },
+        {
+          "id": "b",
+          "label": "72"
+        },
+        {
+          "id": "c",
+          "label": "81"
+        },
+        {
+          "id": "d",
+          "label": "63",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What is 8 × 4?",
+      "required": true,
+      "explanation": "Double 4 three times: 8, 16, 32.",
+      "options": [
+        {
+          "id": "a",
+          "label": "28"
+        },
+        {
+          "id": "b",
+          "label": "32",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "36"
+        },
+        {
+          "id": "d",
+          "label": "24"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What is 11 × 6?",
+      "required": true,
+      "explanation": "For 11 × a single digit, repeat the digit: 66.",
+      "options": [
+        {
+          "id": "a",
+          "label": "66",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "61"
+        },
+        {
+          "id": "c",
+          "label": "76"
+        },
+        {
+          "id": "d",
+          "label": "56"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What is 4 × 12?",
+      "required": true,
+      "explanation": "Double 12 to get 24, then double again to get 48.",
+      "options": [
+        {
+          "id": "a",
+          "label": "44"
+        },
+        {
+          "id": "b",
+          "label": "46"
+        },
+        {
+          "id": "c",
+          "label": "48",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "52"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "What is 3 × 9?",
+      "required": true,
+      "explanation": "Count in threes: 3, 6, 9 ... 27.",
+      "options": [
+        {
+          "id": "a",
+          "label": "24"
+        },
+        {
+          "id": "b",
+          "label": "27",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "29"
+        },
+        {
+          "id": "d",
+          "label": "36"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Which number is in both the 3 times table and the 4 times table?",
+      "required": true,
+      "explanation": "12 = 3 × 4, so it appears in both tables.",
+      "options": [
+        {
+          "id": "a",
+          "label": "9"
+        },
+        {
+          "id": "b",
+          "label": "8"
+        },
+        {
+          "id": "c",
+          "label": "16"
+        },
+        {
+          "id": "d",
+          "label": "12",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "If 6 × 7 = 42, what is 7 × 6?",
+      "required": true,
+      "explanation": "Swapping the order of multiplication doesn't change the answer.",
+      "options": [
+        {
+          "id": "a",
+          "label": "36"
+        },
+        {
+          "id": "b",
+          "label": "42",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "48"
+        },
+        {
+          "id": "d",
+          "label": "49"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Good try. Practise a few tables and have another go.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Great work. You know most of your tables.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Times tables star. Brilliant job!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "in-kind-donation-form",
+  "title": "In-kind donation form",
+  "kind": "form",
+  "category": "nonprofit",
+  "subcategory": "Donations",
+  "description": "Let people donate clothes, books, food and other goods, share photos and arrange a drop-off or pickup.",
+  "tags": [
+    "in-kind donation",
+    "donate items",
+    "clothes donation",
+    "donation drive",
+    "pickup"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "file_upload",
+    "address",
+    "logic"
+  ],
+  "seo": {
+    "title": "In-kind donation form template | Haikuform",
+    "meta_description": "Collect goods donations without the phone calls. Donors list items, condition and photos, then choose a drop-off or pickup date that suits them.",
+    "h1": "In-kind donation form template",
+    "intro": "Use this for clothes, books, toy and food drives. Donors describe what they're giving and add photos, and only those who need a pickup are asked for an address."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Donate items to [Organisation name]",
+    "description": "Tell us what you'd like to give and how it can reach us.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Your email address",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What would you like to donate?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Clothes"
+        },
+        {
+          "id": "b",
+          "label": "Books and stationery"
+        },
+        {
+          "id": "c",
+          "label": "Toys"
+        },
+        {
+          "id": "d",
+          "label": "Sealed, in-date food"
+        },
+        {
+          "id": "e",
+          "label": "Furniture"
+        },
+        {
+          "id": "f",
+          "label": "Kitchen items"
+        },
+        {
+          "id": "g",
+          "label": "Electronics"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What condition are the items in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "New"
+        },
+        {
+          "id": "b",
+          "label": "Gently used"
+        },
+        {
+          "id": "c",
+          "label": "Used but working"
+        },
+        {
+          "id": "d",
+          "label": "Mixed"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Roughly how much, and anything we should know?",
+      "required": false,
+      "placeholder": "e.g. Two bags of winter clothes, one box of children's books",
+      "max_length": 500
+    },
+    {
+      "id": "q7",
+      "type": "file_upload",
+      "title": "Add photos of the items",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How will the items reach us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I'll drop them off"
+        },
+        {
+          "id": "b",
+          "label": "Please pick them up"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q9",
+      "type": "address",
+      "title": "Pickup address",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "date",
+      "title": "Preferred drop-off or pickup date",
+      "required": true
+    }
+  ],
+  "logic": [
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for giving",
+      "description": "We'll confirm the date and share drop-off or pickup details within two working days.",
+      "button": {
+        "label": "See what we need most",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,248 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "influencer-collaboration-application-form",
+  "title": "Influencer collaboration application form",
+  "kind": "form",
+  "category": "applications",
+  "subcategory": "Creators",
+  "description": "Let creators apply to collaborate with your brand, sharing niche, audience size, formats, rates, media kit and an idea.",
+  "tags": [
+    "influencer",
+    "creator",
+    "collaboration",
+    "ugc",
+    "media kit",
+    "partnership"
+  ],
+  "estimated_minutes": 6,
+  "requires": [
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Influencer collaboration form template | Haikuform",
+    "meta_description": "Let creators and influencers apply to work with your brand. Collect niche, audience size, formats, rates, media kit and a collaboration idea in one form.",
+    "h1": "Influencer collaboration application template",
+    "intro": "Use this template on your brand's creators page. It captures everything your marketing team needs to shortlist creators, including their preferred collaboration types and a media kit."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Collaborate with [Your brand]",
+    "description": "Takes about 6 minutes. Have your media kit handy if you have one.",
+    "button": "Apply to collaborate"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name or creator handle",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What's your main niche?",
+      "required": true,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fashion and beauty"
+        },
+        {
+          "id": "b",
+          "label": "Food"
+        },
+        {
+          "id": "c",
+          "label": "Travel"
+        },
+        {
+          "id": "d",
+          "label": "Fitness"
+        },
+        {
+          "id": "e",
+          "label": "Tech and gadgets"
+        },
+        {
+          "id": "f",
+          "label": "Parenting and family"
+        },
+        {
+          "id": "g",
+          "label": "Finance and careers"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Audience size on your main platform",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 10k"
+        },
+        {
+          "id": "b",
+          "label": "10k to 50k"
+        },
+        {
+          "id": "c",
+          "label": "50k to 100k"
+        },
+        {
+          "id": "d",
+          "label": "100k to 500k"
+        },
+        {
+          "id": "e",
+          "label": "500k to 1M"
+        },
+        {
+          "id": "f",
+          "label": "Over 1M"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which content formats do you create?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Short videos"
+        },
+        {
+          "id": "b",
+          "label": "Long-form videos"
+        },
+        {
+          "id": "c",
+          "label": "Photo posts"
+        },
+        {
+          "id": "d",
+          "label": "Stories"
+        },
+        {
+          "id": "e",
+          "label": "Live streams"
+        },
+        {
+          "id": "f",
+          "label": "Blog posts"
+        },
+        {
+          "id": "g",
+          "label": "Podcast mentions"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "number",
+      "title": "Average engagement rate",
+      "description": "Leave blank if you're not sure.",
+      "required": false,
+      "min": 0,
+      "max": 100,
+      "unit": "%"
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Which kinds of collaboration are you open to?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Paid posts"
+        },
+        {
+          "id": "b",
+          "label": "Gifted products"
+        },
+        {
+          "id": "c",
+          "label": "Affiliate commission"
+        },
+        {
+          "id": "d",
+          "label": "Long-term ambassadorship"
+        },
+        {
+          "id": "e",
+          "label": "Event appearances"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Your starting rate for one post",
+      "required": false,
+      "placeholder": "e.g. [Amount] per reel"
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Upload your media kit",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "image/*"
+      ],
+      "max_files": 1,
+      "max_mb": 10
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "Pitch us one collaboration idea for [Product]",
+      "required": true,
+      "max_length": 800
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Disclosure",
+      "required": true,
+      "text": "I'll clearly label any paid or gifted content as an ad, in line with local advertising rules.",
+      "link_label": "Creator guidelines"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for applying",
+      "description": "Our team reviews creator applications every [Day]. If there's a fit, we'll email you a brief.",
+      "button": {
+        "label": "See our creator guidelines",
+        "url": null
+      }
+    }
+  ]
+}

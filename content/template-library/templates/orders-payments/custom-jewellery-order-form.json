@@ -1,0 +1,177 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "custom-jewellery-order-form",
+  "title": "Custom jewellery order form",
+  "kind": "form",
+  "category": "orders-payments",
+  "subcategory": "Custom orders",
+  "description": "Take made-to-order jewellery requests with piece type, metal, size, engraving, design references and an advance.",
+  "tags": [
+    "jewellery",
+    "jewelry",
+    "custom order",
+    "handmade",
+    "engraving",
+    "made to order"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "payments",
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Custom jewellery order form template | Haikuform",
+    "meta_description": "Take made-to-order jewellery orders with every detail upfront. Collect piece, metal, size, engraving and inspiration photos, then take an advance.",
+    "h1": "Custom jewellery order form template",
+    "intro": "Perfect for handmade jewellers and small studios. Customers describe the piece they want and upload inspiration, and an advance payment confirms the order before you start crafting."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Design your piece with [Your company]",
+    "description": "Tell us what you have in mind. We'll share a sketch and final price before making it.",
+    "button": "Begin"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What would you like made?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Ring"
+        },
+        {
+          "id": "b",
+          "label": "Earrings"
+        },
+        {
+          "id": "c",
+          "label": "Necklace or pendant"
+        },
+        {
+          "id": "d",
+          "label": "Bracelet or bangle"
+        },
+        {
+          "id": "e",
+          "label": "Anklet"
+        },
+        {
+          "id": "f",
+          "label": "Set"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Preferred metal",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sterling silver"
+        },
+        {
+          "id": "b",
+          "label": "Gold plated"
+        },
+        {
+          "id": "c",
+          "label": "Rose gold plated"
+        },
+        {
+          "id": "d",
+          "label": "Oxidised silver"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Size, if relevant",
+      "required": false,
+      "placeholder": "Ring size, chain length or wrist size"
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Engraving text",
+      "required": false,
+      "description": "Up to 25 characters.",
+      "max_length": 25
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Share inspiration photos",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q9",
+      "type": "date",
+      "title": "Do you need it by a certain date?",
+      "required": false,
+      "include_time": false
+    },
+    {
+      "id": "q10",
+      "type": "payment",
+      "title": "Pay the advance",
+      "required": true,
+      "description": "Advance for custom jewellery order",
+      "amount": null,
+      "currency": "workspace_default",
+      "allow_custom_amount": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your order",
+      "description": "We'll email a sketch and final price within [3] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

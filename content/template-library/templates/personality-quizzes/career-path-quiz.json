@@ -1,0 +1,357 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "career-path-quiz",
+  "title": "Career path quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Education and training",
+  "description": "Help students and job seekers explore career paths that match their interests, then invite them to a counselling session.",
+  "tags": [
+    "quiz",
+    "career",
+    "students",
+    "career counselling",
+    "education",
+    "courses"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "scoring",
+    "recall"
+  ],
+  "seo": {
+    "title": "Career path quiz template | Haikuform",
+    "meta_description": "Help students explore careers that fit their interests with a seven-question career path quiz. Built for colleges, coaching centres and counsellors.",
+    "h1": "Career path quiz template",
+    "intro": "Students often don't know where to start. This quiz looks at favourite subjects, projects and values to suggest a creative, analytical, people-focused, technical or business path, then invites them to talk to your counsellors."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Which career path suits you?",
+    "description": "Seven questions about what you enjoy. There are no right answers.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "First, what's your name?",
+      "required": true,
+      "placeholder": "First name",
+      "max_length": 40
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which subject did you enjoy most at school, {{q1}}?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Art or design",
+          "outcome": "creative"
+        },
+        {
+          "id": "b",
+          "label": "Maths",
+          "outcome": "analytical"
+        },
+        {
+          "id": "c",
+          "label": "Languages or social studies",
+          "outcome": "people"
+        },
+        {
+          "id": "d",
+          "label": "Science practicals",
+          "outcome": "builder"
+        },
+        {
+          "id": "e",
+          "label": "Commerce or economics",
+          "outcome": "business"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What do friends ask you for help with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fixing something that's broken",
+          "outcome": "builder"
+        },
+        {
+          "id": "b",
+          "label": "Advice and a listening ear",
+          "outcome": "people"
+        },
+        {
+          "id": "c",
+          "label": "Making something look great",
+          "outcome": "creative"
+        },
+        {
+          "id": "d",
+          "label": "Planning a trip budget",
+          "outcome": "business"
+        },
+        {
+          "id": "e",
+          "label": "Solving a tricky problem",
+          "outcome": "analytical"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Pick a project",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Finding patterns in survey results",
+          "outcome": "analytical"
+        },
+        {
+          "id": "b",
+          "label": "Starting a small online shop",
+          "outcome": "business"
+        },
+        {
+          "id": "c",
+          "label": "Building a simple app or gadget",
+          "outcome": "builder"
+        },
+        {
+          "id": "d",
+          "label": "Designing a poster campaign",
+          "outcome": "creative"
+        },
+        {
+          "id": "e",
+          "label": "Running a community workshop",
+          "outcome": "people"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Your ideal workday includes...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Talking with lots of people",
+          "outcome": "people"
+        },
+        {
+          "id": "b",
+          "label": "Sketching and brainstorming",
+          "outcome": "creative"
+        },
+        {
+          "id": "c",
+          "label": "Meetings, deals and targets",
+          "outcome": "business"
+        },
+        {
+          "id": "d",
+          "label": "Research and quiet focus",
+          "outcome": "analytical"
+        },
+        {
+          "id": "e",
+          "label": "Building and testing things",
+          "outcome": "builder"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What matters most in a career?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Making a difference to others",
+          "outcome": "people"
+        },
+        {
+          "id": "b",
+          "label": "Seeing something I made work",
+          "outcome": "builder"
+        },
+        {
+          "id": "c",
+          "label": "Intellectual challenge",
+          "outcome": "analytical"
+        },
+        {
+          "id": "d",
+          "label": "Expressing myself",
+          "outcome": "creative"
+        },
+        {
+          "id": "e",
+          "label": "Growth and earning potential",
+          "outcome": "business"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which role sounds fun?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Engineer",
+          "outcome": "builder"
+        },
+        {
+          "id": "b",
+          "label": "Brand designer",
+          "outcome": "creative"
+        },
+        {
+          "id": "c",
+          "label": "Teacher or counsellor",
+          "outcome": "people"
+        },
+        {
+          "id": "d",
+          "label": "Product or sales manager",
+          "outcome": "business"
+        },
+        {
+          "id": "e",
+          "label": "Data analyst",
+          "outcome": "analytical"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "In a group project, you usually...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Lead and present",
+          "outcome": "business"
+        },
+        {
+          "id": "b",
+          "label": "Check the numbers",
+          "outcome": "analytical"
+        },
+        {
+          "id": "c",
+          "label": "Build the prototype",
+          "outcome": "builder"
+        },
+        {
+          "id": "d",
+          "label": "Keep everyone motivated",
+          "outcome": "people"
+        },
+        {
+          "id": "e",
+          "label": "Make the slides look great",
+          "outcome": "creative"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "creative",
+        "name": "Creative"
+      },
+      {
+        "id": "analytical",
+        "name": "Analytical"
+      },
+      {
+        "id": "people",
+        "name": "People and care"
+      },
+      {
+        "id": "builder",
+        "name": "Technical"
+      },
+      {
+        "id": "business",
+        "name": "Business"
+      }
+    ]
+  },
+  "endings": [
+    {
+      "id": "end_creative",
+      "outcome": "creative",
+      "title": "{{q1}}, a creative path suits you",
+      "description": "Design, media, content and architecture let you express ideas. Talk to our counsellors at [Your company] about courses that build a strong portfolio.",
+      "button": {
+        "label": "Book a counselling session",
+        "url": null
+      }
+    },
+    {
+      "id": "end_analytical",
+      "outcome": "analytical",
+      "title": "{{q1}}, an analytical path suits you",
+      "description": "Data, finance, research and engineering reward your love of problem-solving. Talk to our counsellors about courses that build those skills.",
+      "button": {
+        "label": "Book a counselling session",
+        "url": null
+      }
+    },
+    {
+      "id": "end_people",
+      "outcome": "people",
+      "title": "{{q1}}, a people-focused path suits you",
+      "description": "Teaching, healthcare, HR and social work let you make a difference every day. Talk to our counsellors about the right next step.",
+      "button": {
+        "label": "Book a counselling session",
+        "url": null
+      }
+    },
+    {
+      "id": "end_builder",
+      "outcome": "builder",
+      "title": "{{q1}}, a technical path suits you",
+      "description": "Engineering, software, electronics and skilled trades let you build things that work. Talk to our counsellors about hands-on courses.",
+      "button": {
+        "label": "Book a counselling session",
+        "url": null
+      }
+    },
+    {
+      "id": "end_business",
+      "outcome": "business",
+      "title": "{{q1}}, a business path suits you",
+      "description": "Management, sales, marketing and entrepreneurship suit your drive. Talk to our counsellors about business and management courses.",
+      "button": {
+        "label": "Book a counselling session",
+        "url": null
+      }
+    }
+  ]
+}

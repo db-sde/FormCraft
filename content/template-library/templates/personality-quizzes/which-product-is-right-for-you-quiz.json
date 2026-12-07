@@ -1,0 +1,310 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "which-product-is-right-for-you-quiz",
+  "title": "Which product is right for you quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Product recommendations",
+  "description": "Ask shoppers a few easy questions and point each one to the product that suits them best.",
+  "tags": [
+    "quiz",
+    "product recommendation",
+    "product finder",
+    "ecommerce",
+    "shopping",
+    "personalised"
+  ],
+  "estimated_minutes": 2,
+  "featured": true,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Which product is right for you quiz template | Haikuform",
+    "meta_description": "Recommend the right product to every shopper with a short outcome quiz. Map answers to your range and show a tailored ending with a link to buy.",
+    "h1": "Which product is right for you quiz template",
+    "intro": "Help shoppers who aren't sure where to start. Seven quick questions about experience, budget and how they'll use it lead to one clear product pick, and you can collect an email to send the result."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Not sure which [Product] to pick?",
+    "description": "Answer seven quick questions and we'll match you with the right one.",
+    "button": "Find my match"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How familiar are you with [Product category]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Brand new to it",
+          "outcome": "starter"
+        },
+        {
+          "id": "b",
+          "label": "I've tried a few things",
+          "outcome": "everyday"
+        },
+        {
+          "id": "c",
+          "label": "I know exactly what I like",
+          "outcome": "pro"
+        },
+        {
+          "id": "d",
+          "label": "I'm buying for a few people",
+          "outcome": "bundle"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How often will it be used?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A few times a week",
+          "outcome": "everyday"
+        },
+        {
+          "id": "b",
+          "label": "Now and then",
+          "outcome": "starter"
+        },
+        {
+          "id": "c",
+          "label": "Different people, at different times",
+          "outcome": "bundle"
+        },
+        {
+          "id": "d",
+          "label": "Every day, sometimes more",
+          "outcome": "pro"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What matters most to you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Keeping it simple",
+          "outcome": "starter"
+        },
+        {
+          "id": "b",
+          "label": "Top performance and features",
+          "outcome": "pro"
+        },
+        {
+          "id": "c",
+          "label": "Good value for daily use",
+          "outcome": "everyday"
+        },
+        {
+          "id": "d",
+          "label": "Covering everyone's needs in one go",
+          "outcome": "bundle"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Where will it mostly be used?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Shared around the household",
+          "outcome": "bundle"
+        },
+        {
+          "id": "b",
+          "label": "Just trying it out at home",
+          "outcome": "starter"
+        },
+        {
+          "id": "c",
+          "label": "At home and on the go",
+          "outcome": "everyday"
+        },
+        {
+          "id": "d",
+          "label": "For work or serious projects",
+          "outcome": "pro"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which sounds most like you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I start small and upgrade later",
+          "outcome": "starter"
+        },
+        {
+          "id": "b",
+          "label": "I want something reliable that just works",
+          "outcome": "everyday"
+        },
+        {
+          "id": "c",
+          "label": "I'll pay more for the best",
+          "outcome": "pro"
+        },
+        {
+          "id": "d",
+          "label": "I love a good set or combo",
+          "outcome": "bundle"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How would you describe your budget?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Middle of the range",
+          "outcome": "everyday"
+        },
+        {
+          "id": "b",
+          "label": "Happy to invest",
+          "outcome": "pro"
+        },
+        {
+          "id": "c",
+          "label": "Best value per item",
+          "outcome": "bundle"
+        },
+        {
+          "id": "d",
+          "label": "Keep it light",
+          "outcome": "starter"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Is this a gift?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "No, it's for me",
+          "outcome": "everyday"
+        },
+        {
+          "id": "b",
+          "label": "Yes, for someone new to it",
+          "outcome": "starter"
+        },
+        {
+          "id": "c",
+          "label": "Yes, for an enthusiast",
+          "outcome": "pro"
+        },
+        {
+          "id": "d",
+          "label": "Yes, for a family or group",
+          "outcome": "bundle"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "email",
+      "title": "Where should we send your recommendation?",
+      "description": "Optional. We'll email your match and a few tips.",
+      "required": false,
+      "placeholder": "Your email address"
+    }
+  ],
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "starter",
+        "name": "[Starter product]"
+      },
+      {
+        "id": "everyday",
+        "name": "[Everyday product]"
+      },
+      {
+        "id": "pro",
+        "name": "[Pro product]"
+      },
+      {
+        "id": "bundle",
+        "name": "[Bundle]"
+      }
+    ]
+  },
+  "endings": [
+    {
+      "id": "end_starter",
+      "outcome": "starter",
+      "title": "Start with [Starter product]",
+      "description": "It covers the basics well, it's easy to get going with and it's light on the budget. You can upgrade any time as your needs grow.",
+      "button": {
+        "label": "Shop [Starter product]",
+        "url": null
+      }
+    },
+    {
+      "id": "end_everyday",
+      "outcome": "everyday",
+      "title": "[Everyday product] is your best fit",
+      "description": "Reliable, good value and made for regular use. It's our most popular choice for people who want something that simply works.",
+      "button": {
+        "label": "Shop [Everyday product]",
+        "url": null
+      }
+    },
+    {
+      "id": "end_pro",
+      "outcome": "pro",
+      "title": "Go for [Pro product]",
+      "description": "You know what you want and you'll use it a lot. [Pro product] gives you our best performance and every feature.",
+      "button": {
+        "label": "Shop [Pro product]",
+        "url": null
+      }
+    },
+    {
+      "id": "end_bundle",
+      "outcome": "bundle",
+      "title": "The [Bundle] suits you",
+      "description": "You're buying for more than one person, so a set gives you the best value per item and something for everyone.",
+      "button": {
+        "label": "Shop the [Bundle]",
+        "url": null
+      }
+    }
+  ]
+}

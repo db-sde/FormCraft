@@ -1,0 +1,340 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "flags-of-the-world-quiz",
+  "title": "Flags of the world quiz",
+  "kind": "quiz",
+  "category": "trivia-quizzes",
+  "subcategory": "Geography",
+  "description": "Guess the country from a description of its flag. Ten questions, no images needed.",
+  "tags": [
+    "flags quiz",
+    "geography",
+    "countries",
+    "trivia",
+    "world"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Flags of the world quiz template | Haikuform",
+    "meta_description": "A flags of the world quiz where each flag is described in words. Ten questions with instant scoring and fun facts, no images needed.",
+    "h1": "Flags of the world quiz template",
+    "intro": "Each question describes a national flag in words and asks which country it belongs to. It works anywhere, even without images, and every answer comes with a quick fact."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Flags of the world",
+    "description": "We describe the flag, you name the country. 10 questions.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which country's flag is a red circle in the centre of a white field?",
+      "required": true,
+      "explanation": "Bangladesh's flag also has a red disc, but on green.",
+      "options": [
+        {
+          "id": "a",
+          "label": "China"
+        },
+        {
+          "id": "b",
+          "label": "Japan",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "South Korea"
+        },
+        {
+          "id": "d",
+          "label": "Bangladesh"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which country has a square red flag with a white cross in the centre?",
+      "required": true,
+      "explanation": "Denmark's flag has a white cross too, but it's off-centre and the flag is rectangular.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Switzerland",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Denmark"
+        },
+        {
+          "id": "c",
+          "label": "Norway"
+        },
+        {
+          "id": "d",
+          "label": "Austria"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which country's flag has a red maple leaf on a white square between two red bands?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Peru"
+        },
+        {
+          "id": "b",
+          "label": "Austria"
+        },
+        {
+          "id": "c",
+          "label": "Canada",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Lebanon"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which country's flag has saffron, white and green stripes with a navy blue 24-spoke wheel?",
+      "required": true,
+      "explanation": "The wheel is the Ashoka Chakra.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Niger"
+        },
+        {
+          "id": "b",
+          "label": "India",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Ireland"
+        },
+        {
+          "id": "d",
+          "label": "Côte d'Ivoire"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which country's flag shows a green cedar tree on a white band between two red stripes?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Cyprus"
+        },
+        {
+          "id": "b",
+          "label": "Jordan"
+        },
+        {
+          "id": "c",
+          "label": "Lebanon",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Morocco"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which country's national flag is made of two stacked triangles instead of a rectangle?",
+      "required": true,
+      "explanation": "It's the only non-rectangular national flag.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Nepal",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Bhutan"
+        },
+        {
+          "id": "c",
+          "label": "Sri Lanka"
+        },
+        {
+          "id": "d",
+          "label": "Mongolia"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which country's flag is green with a yellow diamond and a blue globe of stars?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Argentina"
+        },
+        {
+          "id": "b",
+          "label": "Portugal"
+        },
+        {
+          "id": "c",
+          "label": "Colombia"
+        },
+        {
+          "id": "d",
+          "label": "Brazil",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Which country's flag shows a white dragon on a diagonally split yellow and orange field?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "China"
+        },
+        {
+          "id": "b",
+          "label": "Bhutan",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Vietnam"
+        },
+        {
+          "id": "d",
+          "label": "Mongolia"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Which country's flag is red with five yellow stars in the upper corner?",
+      "required": true,
+      "explanation": "Vietnam's flag is also red, but with a single star in the centre.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Vietnam"
+        },
+        {
+          "id": "b",
+          "label": "Turkey"
+        },
+        {
+          "id": "c",
+          "label": "Morocco"
+        },
+        {
+          "id": "d",
+          "label": "China",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Which country's flag has blue and white stripes with a white cross on blue in the upper corner?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Israel"
+        },
+        {
+          "id": "b",
+          "label": "Finland"
+        },
+        {
+          "id": "c",
+          "label": "Greece",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Uruguay"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Read the answers and give it another go.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Nicely done. You know your stuff.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Outstanding. You're a trivia champion!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,339 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "football-trivia-quiz",
+  "title": "Football trivia quiz",
+  "kind": "quiz",
+  "category": "trivia-quizzes",
+  "subcategory": "Sports",
+  "description": "Ten questions on football rules, restarts, cards and World Cup history.",
+  "tags": [
+    "football quiz",
+    "soccer",
+    "sports trivia",
+    "world cup",
+    "quiz night"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Football trivia quiz template | Haikuform",
+    "meta_description": "A ready-made football trivia quiz on rules, restarts, cards and World Cup history. Instant scoring and a short fact after every answer.",
+    "h1": "Football trivia quiz template",
+    "intro": "Use this quiz for a football club, watch party or fan community. It covers the basics every fan should know plus a little World Cup history, with a fact after each answer."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Football trivia",
+    "description": "10 questions for football fans.",
+    "button": "Kick off"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How long is a standard football match, not counting added time?",
+      "required": true,
+      "explanation": "Two halves of 45 minutes each.",
+      "options": [
+        {
+          "id": "a",
+          "label": "80 minutes"
+        },
+        {
+          "id": "b",
+          "label": "90 minutes",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "100 minutes"
+        },
+        {
+          "id": "d",
+          "label": "120 minutes"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How many players does each team have on the pitch?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "11",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "10"
+        },
+        {
+          "id": "c",
+          "label": "9"
+        },
+        {
+          "id": "d",
+          "label": "12"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which country hosted the first men's football World Cup in 1930?",
+      "required": true,
+      "explanation": "Uruguay also won that first tournament.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Brazil"
+        },
+        {
+          "id": "b",
+          "label": "Italy"
+        },
+        {
+          "id": "c",
+          "label": "Uruguay",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "England"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How often is the men's football World Cup held?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Every 2 years"
+        },
+        {
+          "id": "b",
+          "label": "Every 3 years"
+        },
+        {
+          "id": "c",
+          "label": "Every 5 years"
+        },
+        {
+          "id": "d",
+          "label": "Every 4 years",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "From how far is a penalty kick taken?",
+      "required": true,
+      "explanation": "The penalty mark is 11 metres, or 12 yards, from the goal line.",
+      "options": [
+        {
+          "id": "a",
+          "label": "9 metres"
+        },
+        {
+          "id": "b",
+          "label": "11 metres",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "16 metres"
+        },
+        {
+          "id": "d",
+          "label": "20 metres"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What colour card does a referee show to send a player off?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yellow"
+        },
+        {
+          "id": "b",
+          "label": "Blue"
+        },
+        {
+          "id": "c",
+          "label": "Red",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Green"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What is it called when one player scores three goals in a match?",
+      "required": true,
+      "explanation": "Two goals in a match is called a brace.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Hat-trick",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Triple"
+        },
+        {
+          "id": "c",
+          "label": "Treble"
+        },
+        {
+          "id": "d",
+          "label": "Brace"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Which player may handle the ball inside their own penalty area?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The captain"
+        },
+        {
+          "id": "b",
+          "label": "Any defender"
+        },
+        {
+          "id": "c",
+          "label": "The striker"
+        },
+        {
+          "id": "d",
+          "label": "The goalkeeper",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How is play restarted after the ball goes out over the touchline?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Corner kick"
+        },
+        {
+          "id": "b",
+          "label": "Throw-in",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Goal kick"
+        },
+        {
+          "id": "d",
+          "label": "Free kick"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "A defender last touches the ball before it crosses their own goal line, outside the goal. What is awarded?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Goal kick"
+        },
+        {
+          "id": "b",
+          "label": "Throw-in"
+        },
+        {
+          "id": "c",
+          "label": "Corner kick",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Penalty"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Read the answers and give it another go.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Nicely done. You know your stuff.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Outstanding. You're a trivia champion!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    }
+  ]
+}

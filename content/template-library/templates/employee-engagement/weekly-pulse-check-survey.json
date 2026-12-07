@@ -1,0 +1,131 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "weekly-pulse-check-survey",
+  "title": "Weekly pulse check survey",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Pulse surveys",
+  "description": "A two-minute weekly check-in on mood, workload, blockers and wins to spot issues early.",
+  "tags": [
+    "pulse survey",
+    "weekly check-in",
+    "team health",
+    "workload",
+    "engagement"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Weekly pulse check survey template | Haikuform",
+    "meta_description": "Check in with your team every week in two minutes. Track mood, workload and blockers, celebrate wins, and spot problems before they grow.",
+    "h1": "Weekly pulse check survey template",
+    "intro": "Share this pulse survey every Friday to keep a finger on how the team is doing. People with no blockers skip straight to their wins, so it never feels like a chore."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Friday pulse check",
+    "description": "Six quick questions about your week.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How was your week overall?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Great"
+        },
+        {
+          "id": "b",
+          "label": "Good"
+        },
+        {
+          "id": "c",
+          "label": "Okay"
+        },
+        {
+          "id": "d",
+          "label": "Not great"
+        },
+        {
+          "id": "e",
+          "label": "Rough"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "opinion_scale",
+      "title": "How manageable was your workload?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Far too much",
+        "max": "Very manageable"
+      }
+    },
+    {
+      "id": "q3",
+      "type": "yes_no",
+      "title": "Did you have everything you needed to get your work done?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What got in your way this week?",
+      "required": false,
+      "placeholder": "Tools, approvals, unclear priorities...",
+      "max_length": 500
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "How well did the team work together this week?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Share one win from this week",
+      "required": false,
+      "placeholder": "Big or small, it counts",
+      "max_length": 300
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": true
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, have a good weekend",
+      "description": "Your manager sees team trends, not individual answers, unless you choose to share more.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "trade-show-lead-capture-form",
+  "title": "Trade show lead capture form",
+  "kind": "form",
+  "category": "lead-generation",
+  "subcategory": "Events",
+  "description": "Capture visitor details at your expo or trade show booth on a tablet, with interest level and follow-up preference.",
+  "tags": [
+    "trade show",
+    "expo",
+    "booth",
+    "event leads",
+    "exhibition",
+    "b2b"
+  ],
+  "estimated_minutes": 1,
+  "requires": [
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Trade show lead capture form template | Haikuform",
+    "meta_description": "Capture every booth visitor at your next expo. Log contact details, products of interest, buying timeline and follow-up preference on a tablet in seconds.",
+    "h1": "Trade show lead capture form template",
+    "intro": "Use this template on a tablet or QR code at your exhibition stand. It's quick to fill in during a busy show and tags each lead with interest and timeline so you can follow up in the right order."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "hidden_fields": [
+    "event",
+    "staff"
+  ],
+  "welcome": {
+    "title": "Thanks for visiting [Your company]",
+    "description": "Leave your details and we'll follow up after [Event name].",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Company",
+      "required": true,
+      "placeholder": "[Company name]"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Job title",
+      "required": false,
+      "placeholder": "Your role"
+    },
+    {
+      "id": "q4",
+      "type": "email",
+      "title": "Email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q5",
+      "type": "phone",
+      "title": "Phone number",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which products caught your eye?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Product 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Product 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Product 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Product 4]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "When are you planning to buy?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Within a month"
+        },
+        {
+          "id": "b",
+          "label": "In 1 to 3 months"
+        },
+        {
+          "id": "c",
+          "label": "In 3 to 6 months"
+        },
+        {
+          "id": "d",
+          "label": "Just researching"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How would you like us to follow up?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Send me a brochure"
+        },
+        {
+          "id": "b",
+          "label": "Call me"
+        },
+        {
+          "id": "c",
+          "label": "Book a demo"
+        },
+        {
+          "id": "d",
+          "label": "Send a quote"
+        }
+      ],
+      "display": "buttons"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for stopping by",
+      "description": "We'll follow up after [Event name]. Enjoy the rest of the show.",
+      "button": {
+        "label": "Next visitor",
+        "url": null
+      }
+    }
+  ]
+}

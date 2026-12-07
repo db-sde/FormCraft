@@ -1,0 +1,164 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "delivery-experience-feedback-form",
+  "title": "Delivery experience feedback form",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Delivery",
+  "description": "Check how deliveries went: timing, condition of items, the delivery person and whether instructions were followed.",
+  "tags": [
+    "delivery feedback",
+    "courier",
+    "last mile",
+    "order delivery",
+    "logistics"
+  ],
+  "estimated_minutes": 1,
+  "requires": [
+    "file_upload",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Delivery experience feedback form template | Haikuform",
+    "meta_description": "Rate each delivery on timing, condition and courtesy. Customers can upload photos of any damage, and the order ID is captured from the link.",
+    "h1": "Delivery experience feedback form template",
+    "intro": "Send this form by SMS or WhatsApp right after a delivery is marked complete. It shows you which slots run late, which items arrive damaged and how your delivery team comes across at the door."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "order_id"
+  ],
+  "welcome": {
+    "title": "How was your delivery?",
+    "description": "A few quick taps. Under a minute.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "rating",
+      "title": "How was your delivery overall?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Did your order arrive in the promised time slot?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, on time"
+        },
+        {
+          "id": "b",
+          "label": "It arrived early"
+        },
+        {
+          "id": "c",
+          "label": "Up to an hour late"
+        },
+        {
+          "id": "d",
+          "label": "More than an hour late"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What condition was your order in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Perfect"
+        },
+        {
+          "id": "b",
+          "label": "Packaging slightly damaged"
+        },
+        {
+          "id": "c",
+          "label": "Some items damaged"
+        },
+        {
+          "id": "d",
+          "label": "Some items missing"
+        },
+        {
+          "id": "e",
+          "label": "Wrong items delivered"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "rating",
+      "title": "How courteous was the delivery person?",
+      "required": true,
+      "scale": 5,
+      "shape": "thumb"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Were your delivery instructions followed?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "Partly"
+        },
+        {
+          "id": "c",
+          "label": "No"
+        },
+        {
+          "id": "d",
+          "label": "I didn't leave any"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "file_upload",
+      "title": "If something was damaged, add a photo",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Anything else about the delivery?",
+      "required": false,
+      "max_length": 1000
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for the feedback",
+      "description": "We share delivery feedback with our team every day.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

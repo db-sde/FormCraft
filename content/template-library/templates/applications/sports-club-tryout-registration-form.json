@@ -1,0 +1,202 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "sports-club-tryout-registration-form",
+  "title": "Club tryout registration form",
+  "kind": "form",
+  "category": "applications",
+  "subcategory": "Sports",
+  "description": "Register players for club or academy tryouts, collect guardian details for minors and let them book a tryout slot.",
+  "tags": [
+    "tryout",
+    "trials",
+    "sports club",
+    "academy",
+    "football",
+    "registration"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "bookings",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Club tryout registration form template | Haikuform",
+    "meta_description": "Register players for sports club or academy tryouts. Collect age group, position, experience and guardian details, and let players book a tryout slot.",
+    "h1": "Club tryout registration form template",
+    "intro": "Use this template for football club or academy trials, or swap the positions for any team sport. Guardian questions only appear for junior players, and each player books a tryout slot from your calendar."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Tryouts at [Your club]",
+    "description": "Takes about 4 minutes. Pick your tryout slot at the end.",
+    "button": "Register a player"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Player's full name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "date",
+      "title": "Player's date of birth",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which age group is the player trying out for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 12"
+        },
+        {
+          "id": "b",
+          "label": "Under 14"
+        },
+        {
+          "id": "c",
+          "label": "Under 16"
+        },
+        {
+          "id": "d",
+          "label": "Under 18"
+        },
+        {
+          "id": "e",
+          "label": "Senior (18 and over)"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Parent or guardian's full name",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "phone",
+      "title": "Parent or guardian's phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q6",
+      "type": "email",
+      "title": "Email for tryout updates",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What position does {{q1}} usually play?",
+      "required": true,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Goalkeeper"
+        },
+        {
+          "id": "b",
+          "label": "Defender"
+        },
+        {
+          "id": "c",
+          "label": "Midfielder"
+        },
+        {
+          "id": "d",
+          "label": "Forward"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Playing experience so far",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "New to the sport"
+        },
+        {
+          "id": "b",
+          "label": "School team"
+        },
+        {
+          "id": "c",
+          "label": "Club or academy"
+        },
+        {
+          "id": "d",
+          "label": "District or state level"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Any injuries or medical conditions our coaches should know about?",
+      "description": "This is only shared with the coaching staff.",
+      "required": false,
+      "max_length": 500
+    },
+    {
+      "id": "q10",
+      "type": "booking",
+      "title": "Choose a tryout slot",
+      "required": true,
+      "duration_minutes": 90,
+      "buffer_minutes": 15,
+      "availability": "workspace_calendar"
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Tryout permission",
+      "required": true,
+      "text": "I agree to the tryout terms and give permission for the player to take part in the session.",
+      "link_label": "Tryout terms"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": "e"
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "See you at tryouts",
+      "description": "{{q1}} is booked in. Bring your sports kit and water, and please arrive 15 minutes early.",
+      "button": {
+        "label": "Get directions",
+        "url": null
+      }
+    }
+  ]
+}

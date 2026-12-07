@@ -1,0 +1,192 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "custom-t-shirt-order-form",
+  "title": "Custom t-shirt order form",
+  "kind": "form",
+  "category": "orders-payments",
+  "subcategory": "Custom orders",
+  "description": "Collect bulk custom t-shirt orders with design files, print placement, colours, sizes and a deposit.",
+  "tags": [
+    "custom t-shirt",
+    "tshirt printing",
+    "merch",
+    "bulk order",
+    "team shirts",
+    "apparel"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "payments",
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Custom t-shirt order form template | Haikuform",
+    "meta_description": "Take bulk custom t-shirt orders for teams, events and brands. Collect artwork, colour, print placement, sizes and a deposit in one form.",
+    "h1": "Custom t-shirt order form template",
+    "intro": "This template helps print shops and merch sellers capture a complete t-shirt order. Customers upload artwork, pick a style and print placement, list sizes, and pay a deposit so production can start."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Order custom t-shirts",
+    "description": "Upload your design and tell us what you need. We'll send a mockup before printing.",
+    "button": "Start my order"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Team, event or company name",
+      "required": false
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Email for mockups and updates",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which style?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Round neck t-shirt"
+        },
+        {
+          "id": "b",
+          "label": "Polo t-shirt"
+        },
+        {
+          "id": "c",
+          "label": "Oversized t-shirt"
+        },
+        {
+          "id": "d",
+          "label": "Hoodie"
+        },
+        {
+          "id": "e",
+          "label": "Sweatshirt"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Shirt colour",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "White"
+        },
+        {
+          "id": "b",
+          "label": "Black"
+        },
+        {
+          "id": "c",
+          "label": "Navy"
+        },
+        {
+          "id": "d",
+          "label": "Grey melange"
+        },
+        {
+          "id": "e",
+          "label": "Maroon"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Where should we print?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Front"
+        },
+        {
+          "id": "b",
+          "label": "Back"
+        },
+        {
+          "id": "c",
+          "label": "Left chest"
+        },
+        {
+          "id": "d",
+          "label": "Sleeve"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "file_upload",
+      "title": "Upload your design",
+      "required": true,
+      "description": "PNG, JPG or PDF. Higher resolution prints better.",
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "How many in each size?",
+      "required": true,
+      "placeholder": "e.g. S x 5, M x 10, L x 8, XL x 4",
+      "max_length": 300
+    },
+    {
+      "id": "q9",
+      "type": "date",
+      "title": "When do you need them?",
+      "required": true,
+      "description": "Standard turnaround is [7] working days.",
+      "include_time": false
+    },
+    {
+      "id": "q10",
+      "type": "payment",
+      "title": "Pay the deposit",
+      "required": true,
+      "description": "Deposit for custom t-shirt order",
+      "amount": null,
+      "currency": "workspace_default",
+      "allow_custom_amount": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Order received",
+      "description": "We'll email your mockup within [2] working days. Printing starts once you approve it.",
+      "button": {
+        "label": "Back to [Your company]",
+        "url": null
+      }
+    }
+  ]
+}

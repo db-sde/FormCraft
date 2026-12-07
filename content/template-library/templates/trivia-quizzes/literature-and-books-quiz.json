@@ -1,0 +1,339 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "literature-and-books-quiz",
+  "title": "Literature and books quiz",
+  "kind": "quiz",
+  "category": "trivia-quizzes",
+  "subcategory": "Literature",
+  "description": "Ten questions on classic novels, plays, poems and the authors who wrote them.",
+  "tags": [
+    "literature quiz",
+    "books",
+    "authors",
+    "classics",
+    "book club"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Literature and books quiz template | Haikuform",
+    "meta_description": "A ready-made literature quiz on classic books, plays and authors from India and around the world. Great for book clubs, libraries and English classes.",
+    "h1": "Literature and books quiz template",
+    "intro": "Use this quiz for a book club, library event or English class. It covers classic authors from India and around the world, with a short note after several answers."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Literature and books quiz",
+    "description": "10 questions for readers.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who wrote the play 'Hamlet'?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Christopher Marlowe"
+        },
+        {
+          "id": "b",
+          "label": "William Shakespeare",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Ben Jonson"
+        },
+        {
+          "id": "d",
+          "label": "John Milton"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Who wrote 'Pride and Prejudice'?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Jane Austen",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Charlotte Brontë"
+        },
+        {
+          "id": "c",
+          "label": "George Eliot"
+        },
+        {
+          "id": "d",
+          "label": "Mary Shelley"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which poet won the 1913 Nobel Prize in Literature, largely for 'Gitanjali'?",
+      "required": true,
+      "explanation": "He was the first non-European to win the Nobel Prize in Literature.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Sarojini Naidu"
+        },
+        {
+          "id": "b",
+          "label": "Kalidasa"
+        },
+        {
+          "id": "c",
+          "label": "Rabindranath Tagore",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Premchand"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Who wrote the novel 'Nineteen Eighty-Four'?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Aldous Huxley"
+        },
+        {
+          "id": "b",
+          "label": "H. G. Wells"
+        },
+        {
+          "id": "c",
+          "label": "Ray Bradbury"
+        },
+        {
+          "id": "d",
+          "label": "George Orwell",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Who wrote 'Don Quixote'?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Miguel de Cervantes",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Dante Alighieri"
+        },
+        {
+          "id": "c",
+          "label": "Victor Hugo"
+        },
+        {
+          "id": "d",
+          "label": "Leo Tolstoy"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Who wrote 'The Jungle Book'?",
+      "required": true,
+      "explanation": "He was born in Bombay, now Mumbai, in 1865.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Lewis Carroll"
+        },
+        {
+          "id": "b",
+          "label": "Rudyard Kipling",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Jules Verne"
+        },
+        {
+          "id": "d",
+          "label": "Mark Twain"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Malgudi is a fictional town created by which author?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Mulk Raj Anand"
+        },
+        {
+          "id": "b",
+          "label": "Ruskin Bond"
+        },
+        {
+          "id": "c",
+          "label": "R. K. Narayan",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Raja Rao"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Which author created the detective Sherlock Holmes?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Agatha Christie"
+        },
+        {
+          "id": "b",
+          "label": "Edgar Allan Poe"
+        },
+        {
+          "id": "c",
+          "label": "Charles Dickens"
+        },
+        {
+          "id": "d",
+          "label": "Arthur Conan Doyle",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "The Ramayana is traditionally credited to which sage?",
+      "required": true,
+      "explanation": "Tulsidas later retold the story in the Ramcharitmanas.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Vyasa"
+        },
+        {
+          "id": "b",
+          "label": "Valmiki",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Kalidasa"
+        },
+        {
+          "id": "d",
+          "label": "Tulsidas"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "How many lines does a traditional haiku have?",
+      "required": true,
+      "explanation": "A sonnet has 14 lines.",
+      "options": [
+        {
+          "id": "a",
+          "label": "3",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "4"
+        },
+        {
+          "id": "c",
+          "label": "5"
+        },
+        {
+          "id": "d",
+          "label": "14"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Read the answers and give it another go.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Nicely done. You know your stuff.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Outstanding. You're a trivia champion!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    }
+  ]
+}

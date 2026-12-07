@@ -1,0 +1,233 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "sales-executive-job-application-form",
+  "title": "Sales executive job application form",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Job applications",
+  "description": "Screen sales candidates on experience, targets achieved, territory and two-wheeler access before the first interview.",
+  "tags": [
+    "sales jobs",
+    "sales executive",
+    "job application",
+    "field sales",
+    "hiring"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "logic",
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Sales executive job application form template | Haikuform",
+    "meta_description": "Hire sales executives faster. Ask about sales experience, past targets, territory, languages and travel, and skip questions that don't apply.",
+    "h1": "Sales executive job application form template",
+    "intro": "Built for teams hiring inside or field sales staff. Freshers skip the questions about past targets, while experienced candidates share what they sold and how they performed. Every applicant also tells you the areas they can cover."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Sales roles at [Your company]",
+    "description": "Around 4 minutes. Tell us about your sales journey.",
+    "button": "Apply"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Your phone number",
+      "description": "We usually call shortlisted candidates within a few days.",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Have you worked in sales before?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, field sales"
+        },
+        {
+          "id": "b",
+          "label": "Yes, inside or telesales"
+        },
+        {
+          "id": "c",
+          "label": "Yes, retail counter sales"
+        },
+        {
+          "id": "d",
+          "label": "No, I'm a fresher"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What did you mostly sell?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Financial products"
+        },
+        {
+          "id": "b",
+          "label": "Real estate"
+        },
+        {
+          "id": "c",
+          "label": "Consumer goods"
+        },
+        {
+          "id": "d",
+          "label": "Software or services"
+        },
+        {
+          "id": "e",
+          "label": "Education programmes"
+        },
+        {
+          "id": "f",
+          "label": "Healthcare products"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How often did you meet your monthly target in the last year?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Almost every month"
+        },
+        {
+          "id": "b",
+          "label": "Most months"
+        },
+        {
+          "id": "c",
+          "label": "About half the time"
+        },
+        {
+          "id": "d",
+          "label": "Rarely"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Which areas or localities can you cover?",
+      "required": true,
+      "placeholder": "e.g. Baner, Aundh, Wakad"
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Which languages can you sell in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "English"
+        },
+        {
+          "id": "b",
+          "label": "Hindi"
+        },
+        {
+          "id": "c",
+          "label": "Marathi"
+        },
+        {
+          "id": "d",
+          "label": "Tamil"
+        },
+        {
+          "id": "e",
+          "label": "Telugu"
+        },
+        {
+          "id": "f",
+          "label": "Kannada"
+        },
+        {
+          "id": "g",
+          "label": "Bengali"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Do you have your own two-wheeler for client visits?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Upload your resume",
+      "required": false,
+      "accept": [
+        "application/pdf"
+      ],
+      "max_files": 1,
+      "max_mb": 5
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Your data",
+      "required": true,
+      "text": "I agree that [Your company] may store my details to review this application and contact me about it.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Application received",
+      "description": "Thanks for applying. Our sales manager will call shortlisted candidates for a quick conversation.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

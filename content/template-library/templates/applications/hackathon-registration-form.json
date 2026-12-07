@@ -1,0 +1,261 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "hackathon-registration-form",
+  "title": "Hackathon registration form",
+  "kind": "form",
+  "category": "applications",
+  "subcategory": "Hackathons",
+  "description": "Register hackers solo or as a team, with roles, experience, track choice and T-shirt size.",
+  "tags": [
+    "hackathon",
+    "registration",
+    "coding",
+    "developers",
+    "teams",
+    "tech event"
+  ],
+  "estimated_minutes": 4,
+  "featured": true,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Hackathon registration form template | Haikuform",
+    "meta_description": "Sign up hackers in minutes. Collect team details, roles, experience, track choice and T-shirt sizes, and skip team questions for solo participants.",
+    "h1": "Hackathon registration form template",
+    "intro": "Use this template to register participants for an in-person or online hackathon. Solo hackers skip the team questions, and you get roles and tracks to plan teams and mentors."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Register for [Hackathon name]",
+    "description": "Takes about 4 minutes. Spots are limited.",
+    "button": "Register"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Hi {{q1}}, what's your email address?",
+      "description": "We'll send your confirmation and event updates here.",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How are you joining?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "With a team"
+        },
+        {
+          "id": "b",
+          "label": "Solo, match me with a team"
+        },
+        {
+          "id": "c",
+          "label": "Solo, I'll build alone"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "What's your team name?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "How many people are in your team, including you?",
+      "required": true,
+      "min": 2,
+      "max": 5,
+      "unit": "people"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What's your main role?",
+      "required": true,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Frontend developer"
+        },
+        {
+          "id": "b",
+          "label": "Backend developer"
+        },
+        {
+          "id": "c",
+          "label": "Full-stack developer"
+        },
+        {
+          "id": "d",
+          "label": "Designer"
+        },
+        {
+          "id": "e",
+          "label": "Data or machine learning"
+        },
+        {
+          "id": "f",
+          "label": "Product or business"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How many hackathons have you done before?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "This is my first"
+        },
+        {
+          "id": "b",
+          "label": "1 to 3"
+        },
+        {
+          "id": "c",
+          "label": "4 to 10"
+        },
+        {
+          "id": "d",
+          "label": "More than 10"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Which track interests you most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fintech"
+        },
+        {
+          "id": "b",
+          "label": "Health"
+        },
+        {
+          "id": "c",
+          "label": "Education"
+        },
+        {
+          "id": "d",
+          "label": "Climate and sustainability"
+        },
+        {
+          "id": "e",
+          "label": "Open innovation"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Your code profile or portfolio link",
+      "required": false,
+      "placeholder": "Paste a link"
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "T-shirt size",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "XS"
+        },
+        {
+          "id": "b",
+          "label": "S"
+        },
+        {
+          "id": "c",
+          "label": "M"
+        },
+        {
+          "id": "d",
+          "label": "L"
+        },
+        {
+          "id": "e",
+          "label": "XL"
+        },
+        {
+          "id": "f",
+          "label": "XXL"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Code of conduct",
+      "required": true,
+      "text": "I agree to follow the [Hackathon name] code of conduct throughout the event.",
+      "link_label": "Code of conduct"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q7"
+    },
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're registered, {{q1}}",
+      "description": "Your confirmation is on its way to {{q2}}. We'll share the schedule and venue details a week before [Date].",
+      "button": {
+        "label": "Join the community chat",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "tenant-satisfaction-survey",
+  "title": "Tenant satisfaction survey",
+  "kind": "form",
+  "category": "real-estate",
+  "subcategory": "Property management",
+  "description": "Ask tenants how they feel about repairs, communication, value and their home, and whether they plan to renew.",
+  "tags": [
+    "tenant feedback",
+    "tenant survey",
+    "satisfaction",
+    "landlord",
+    "renewal"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Tenant satisfaction survey template | Haikuform",
+    "meta_description": "Find out how tenants really feel. Rate repairs, communication, cleanliness and value for rent, ask about renewal plans and collect suggestions.",
+    "h1": "Tenant satisfaction survey template",
+    "intro": "Send this survey to tenants once or twice a year. It covers repair speed, communication, common areas and value for rent, and asks whether they plan to renew. Tenants who aren't sure get one extra question so you can fix things before the lease ends."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "How's life at [Property name]?",
+    "description": "Your answers help us look after your home better. About 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Flat or unit number",
+      "description": "Optional. Leave blank to stay anonymous.",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How long have you lived here?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than 6 months"
+        },
+        {
+          "id": "b",
+          "label": "6 to 12 months"
+        },
+        {
+          "id": "c",
+          "label": "1 to 2 years"
+        },
+        {
+          "id": "d",
+          "label": "More than 2 years"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "rating",
+      "title": "How quickly are repairs handled?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q4",
+      "type": "rating",
+      "title": "How easy is it to reach us when you need something?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "How clean and well kept are the common areas?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How fair is the rent for what you get?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not fair",
+        "max": "Very fair"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Are you planning to renew your lease?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "Not sure"
+        },
+        {
+          "id": "c",
+          "label": "No"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "What would make you more likely to stay?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Faster repairs"
+        },
+        {
+          "id": "b",
+          "label": "Better communication"
+        },
+        {
+          "id": "c",
+          "label": "Cleaner common areas"
+        },
+        {
+          "id": "d",
+          "label": "Better security"
+        },
+        {
+          "id": "e",
+          "label": "More parking"
+        },
+        {
+          "id": "f",
+          "label": "Rent review"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Anything else you'd like to tell us?",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your feedback",
+      "description": "We read every response and will share what we're improving in our next update.",
+      "button": {
+        "label": "Close",
+        "url": null
+      }
+    }
+  ]
+}

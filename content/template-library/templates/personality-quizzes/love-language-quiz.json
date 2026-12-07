@@ -1,0 +1,348 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "love-language-quiz",
+  "title": "Love language quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Lifestyle and fun",
+  "description": "A light, just-for-fun quiz about how people like to give and receive appreciation, for gift shops, events and couples' workshops.",
+  "tags": [
+    "quiz",
+    "love language",
+    "relationships",
+    "fun",
+    "gifts",
+    "couples"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Love language quiz template | Haikuform",
+    "meta_description": "A light, just-for-fun love language quiz about how you like to feel appreciated. Great for gift shops, couples' events and community workshops.",
+    "h1": "Love language quiz template",
+    "intro": "Everyone feels appreciated in slightly different ways. This playful quiz asks seven everyday questions and shows whether kind words, quality time, thoughtful gifts, helpful acts or warm hugs matter most, with an idea to try."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "What's your love language?",
+    "description": "Just for fun. Seven everyday questions about feeling appreciated.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "After a long day, what would cheer you up most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Hearing 'I'm proud of you'",
+          "outcome": "words"
+        },
+        {
+          "id": "b",
+          "label": "An evening together, phones away",
+          "outcome": "time"
+        },
+        {
+          "id": "c",
+          "label": "A small surprise treat",
+          "outcome": "gifts"
+        },
+        {
+          "id": "d",
+          "label": "Someone handling dinner",
+          "outcome": "acts"
+        },
+        {
+          "id": "e",
+          "label": "A big hug",
+          "outcome": "touch"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which birthday would you love?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A whole day with favourite people",
+          "outcome": "time"
+        },
+        {
+          "id": "b",
+          "label": "Someone planning everything for you",
+          "outcome": "acts"
+        },
+        {
+          "id": "c",
+          "label": "Heartfelt messages from everyone",
+          "outcome": "words"
+        },
+        {
+          "id": "d",
+          "label": "Lots of hugs and cosy moments",
+          "outcome": "touch"
+        },
+        {
+          "id": "e",
+          "label": "A carefully chosen present",
+          "outcome": "gifts"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What makes you feel appreciated at work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A colleague who jumps in to help",
+          "outcome": "acts"
+        },
+        {
+          "id": "b",
+          "label": "A thank-you note",
+          "outcome": "words"
+        },
+        {
+          "id": "c",
+          "label": "A high five after a win",
+          "outcome": "touch"
+        },
+        {
+          "id": "d",
+          "label": "A small token after a big project",
+          "outcome": "gifts"
+        },
+        {
+          "id": "e",
+          "label": "A manager who makes time for you",
+          "outcome": "time"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How do you show friends you care?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I pick up little things they'd like",
+          "outcome": "gifts"
+        },
+        {
+          "id": "b",
+          "label": "I greet them with a hug",
+          "outcome": "touch"
+        },
+        {
+          "id": "c",
+          "label": "I make time to meet up",
+          "outcome": "time"
+        },
+        {
+          "id": "d",
+          "label": "I send encouraging messages",
+          "outcome": "words"
+        },
+        {
+          "id": "e",
+          "label": "I help with their to-do list",
+          "outcome": "acts"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What would hurt most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Feeling distant",
+          "outcome": "touch"
+        },
+        {
+          "id": "b",
+          "label": "Harsh words",
+          "outcome": "words"
+        },
+        {
+          "id": "c",
+          "label": "No help when I need it",
+          "outcome": "acts"
+        },
+        {
+          "id": "d",
+          "label": "Being too busy for me",
+          "outcome": "time"
+        },
+        {
+          "id": "e",
+          "label": "A forgotten special day",
+          "outcome": "gifts"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Pick a perfect weekend moment",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A road trip together",
+          "outcome": "time"
+        },
+        {
+          "id": "b",
+          "label": "Browsing a market for presents",
+          "outcome": "gifts"
+        },
+        {
+          "id": "c",
+          "label": "Cuddling up for a movie",
+          "outcome": "touch"
+        },
+        {
+          "id": "d",
+          "label": "Getting chores done as a team",
+          "outcome": "acts"
+        },
+        {
+          "id": "e",
+          "label": "A long heart-to-heart chat",
+          "outcome": "words"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which message would you save forever?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "'Don't worry, I've sorted it'",
+          "outcome": "acts"
+        },
+        {
+          "id": "b",
+          "label": "A note tucked into a present",
+          "outcome": "gifts"
+        },
+        {
+          "id": "c",
+          "label": "A letter about why you matter",
+          "outcome": "words"
+        },
+        {
+          "id": "d",
+          "label": "'Can't wait to see you'",
+          "outcome": "touch"
+        },
+        {
+          "id": "e",
+          "label": "A photo from a day together",
+          "outcome": "time"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "words",
+        "name": "Kind words"
+      },
+      {
+        "id": "time",
+        "name": "Quality time"
+      },
+      {
+        "id": "gifts",
+        "name": "Thoughtful gifts"
+      },
+      {
+        "id": "acts",
+        "name": "Helpful acts"
+      },
+      {
+        "id": "touch",
+        "name": "Warm hugs"
+      }
+    ]
+  },
+  "endings": [
+    {
+      "id": "end_words",
+      "outcome": "words",
+      "title": "Your love language is kind words",
+      "description": "Encouragement and a heartfelt message mean the world to you. Idea: share a note with someone you care about this week.",
+      "button": {
+        "label": "Share your result",
+        "url": null
+      }
+    },
+    {
+      "id": "end_time",
+      "outcome": "time",
+      "title": "Your love language is quality time",
+      "description": "Undivided attention matters most to you. Idea: plan a phone-free evening with someone special.",
+      "button": {
+        "label": "Share your result",
+        "url": null
+      }
+    },
+    {
+      "id": "end_gifts",
+      "outcome": "gifts",
+      "title": "Your love language is thoughtful gifts",
+      "description": "A small, well-chosen gift shows you've been remembered. Idea: browse [Your company] for a little surprise.",
+      "button": {
+        "label": "Share your result",
+        "url": null
+      }
+    },
+    {
+      "id": "end_acts",
+      "outcome": "acts",
+      "title": "Your love language is helpful acts",
+      "description": "Actions speak louder than words for you. Idea: take one task off someone's list today.",
+      "button": {
+        "label": "Share your result",
+        "url": null
+      }
+    },
+    {
+      "id": "end_touch",
+      "outcome": "touch",
+      "title": "Your love language is warm hugs",
+      "description": "Closeness and comfort make you feel cared for. Idea: make time for a cosy evening together.",
+      "button": {
+        "label": "Share your result",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,224 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "seo-services-project-brief-form",
+  "title": "SEO project brief form",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Project briefs",
+  "description": "Understand a new SEO client's site, goals, keywords, competitors, past SEO work, tool access and monthly budget.",
+  "tags": [
+    "seo brief",
+    "seo agency",
+    "search engine optimisation",
+    "keywords",
+    "audit",
+    "intake"
+  ],
+  "estimated_minutes": 6,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "SEO project brief form template | Haikuform",
+    "meta_description": "Kick off SEO projects with the right context. Collect website, goals, target keywords, competitors, past SEO work, tool access and monthly budget.",
+    "h1": "SEO project brief form template",
+    "intro": "Use this template as the first step for any SEO audit or retainer. It asks about past agency work only when relevant and flags which tools you'll need access to."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Let's grow your search traffic",
+    "description": "Takes about 6 minutes. Have your website address and a few keywords in mind.",
+    "button": "Start the brief"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Your website address",
+      "required": true,
+      "placeholder": "Paste the address"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What kind of business is it?",
+      "required": true,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Local business"
+        },
+        {
+          "id": "b",
+          "label": "Online store"
+        },
+        {
+          "id": "c",
+          "label": "B2B services"
+        },
+        {
+          "id": "d",
+          "label": "Software or app"
+        },
+        {
+          "id": "e",
+          "label": "Blog or publisher"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What do you want SEO to achieve?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "More organic traffic"
+        },
+        {
+          "id": "b",
+          "label": "More leads or sales"
+        },
+        {
+          "id": "c",
+          "label": "Rank in local map results"
+        },
+        {
+          "id": "d",
+          "label": "Recover from a traffic drop"
+        },
+        {
+          "id": "e",
+          "label": "Fix technical issues and speed"
+        },
+        {
+          "id": "f",
+          "label": "Plan new content"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Have you worked with an SEO agency or freelancer before?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What did they do, and what results did you see?",
+      "required": true,
+      "max_length": 1000
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Which searches do you most want to be found for?",
+      "description": "List up to 10 keywords or phrases.",
+      "required": true,
+      "max_length": 800
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Who are your main competitors online?",
+      "required": true,
+      "placeholder": "Names or website addresses",
+      "max_length": 600
+    },
+    {
+      "id": "q10",
+      "type": "checkboxes",
+      "title": "Which of these can you give us access to?",
+      "description": "Please don't share passwords here. We'll send you a secure way to grant access.",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Website analytics"
+        },
+        {
+          "id": "b",
+          "label": "Search console"
+        },
+        {
+          "id": "c",
+          "label": "Website admin"
+        },
+        {
+          "id": "d",
+          "label": "None set up yet"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "What's your monthly SEO budget?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, brief received",
+      "description": "We'll run a quick health check on your site and share first findings on a call within [Number] working days.",
+      "button": {
+        "label": "Book a call",
+        "url": null
+      }
+    }
+  ]
+}

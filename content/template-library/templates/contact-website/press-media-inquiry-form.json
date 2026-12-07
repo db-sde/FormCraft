@@ -1,0 +1,170 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "press-media-inquiry-form",
+  "title": "Press and media inquiry form",
+  "kind": "form",
+  "category": "contact-website",
+  "subcategory": "Press",
+  "description": "Give journalists, bloggers and podcasters one place to request interviews, quotes, images or samples, with their deadline.",
+  "tags": [
+    "press",
+    "media inquiry",
+    "pr",
+    "journalist",
+    "interview request",
+    "press kit"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Press and media inquiry form template | Haikuform",
+    "meta_description": "Handle press requests in one place. Journalists share their outlet, request type, story angle and deadline, and can attach a brief for your PR team.",
+    "h1": "Press and media inquiry form template",
+    "intro": "Link this form from your press or newsroom page. It tells your PR team who is asking, what they need and by when, so urgent requests get answered first."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Press and media",
+    "description": "Working on a story? Tell us what you need.",
+    "button": "Start request"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Your name"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Publication or outlet",
+      "required": true,
+      "placeholder": "[Publication name]"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What's your role?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Journalist or reporter"
+        },
+        {
+          "id": "b",
+          "label": "Editor"
+        },
+        {
+          "id": "c",
+          "label": "Blogger or creator"
+        },
+        {
+          "id": "d",
+          "label": "Podcast host"
+        },
+        {
+          "id": "e",
+          "label": "PR agency"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q5",
+      "type": "phone",
+      "title": "Phone number",
+      "required": false,
+      "description": "Handy for tight deadlines.",
+      "default_country": "IN"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What do you need from us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "An interview with a spokesperson"
+        },
+        {
+          "id": "b",
+          "label": "A comment or quote"
+        },
+        {
+          "id": "c",
+          "label": "Images or a press kit"
+        },
+        {
+          "id": "d",
+          "label": "A product sample for review"
+        },
+        {
+          "id": "e",
+          "label": "Event coverage"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "What's the story about?",
+      "required": true,
+      "placeholder": "Topic or angle in a line"
+    },
+    {
+      "id": "q8",
+      "type": "date",
+      "title": "What's your deadline?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Any other details or questions?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Attach a brief or question list",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        ".docx"
+      ],
+      "max_files": 2,
+      "max_mb": 10
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, your request is with our press team",
+      "description": "We aim to reply to media requests within a few hours on working days, sooner for tight deadlines.",
+      "button": {
+        "label": "Visit our newsroom",
+        "url": null
+      }
+    }
+  ]
+}

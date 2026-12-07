@@ -1,0 +1,156 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "company-event-feedback-form",
+  "title": "Company event feedback form",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Events and culture",
+  "description": "Collect feedback on an offsite, annual day or team party: venue, food, activities and ideas for next time.",
+  "tags": [
+    "event feedback",
+    "offsite feedback",
+    "annual day",
+    "team party",
+    "employee events"
+  ],
+  "estimated_minutes": 3,
+  "seo": {
+    "title": "Company event feedback form template | Haikuform",
+    "meta_description": "Find out how your offsite, annual day or office party went. Rate venue, food and activities, see what people loved and gather ideas for next time.",
+    "h1": "Company event feedback form template",
+    "intro": "Send this form the day after any company event while memories are fresh. You'll see what people enjoyed most and what to change, so the next event is even better."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How was [Event name]?",
+    "description": "Tell us what you thought. About 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Which event did you attend?",
+      "required": true,
+      "placeholder": "[Event name]"
+    },
+    {
+      "id": "q2",
+      "type": "rating",
+      "title": "Overall, how much did you enjoy it?",
+      "required": true,
+      "scale": 5,
+      "shape": "heart"
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "How was the venue?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Poor",
+        "max": "Excellent"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How was the food?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Poor",
+        "max": "Excellent"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What did you enjoy most?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Team activities"
+        },
+        {
+          "id": "b",
+          "label": "Games and contests"
+        },
+        {
+          "id": "c",
+          "label": "Food"
+        },
+        {
+          "id": "d",
+          "label": "Music and performances"
+        },
+        {
+          "id": "e",
+          "label": "Awards"
+        },
+        {
+          "id": "f",
+          "label": "Time to chat with colleagues"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Was the timing right?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, it was perfect"
+        },
+        {
+          "id": "b",
+          "label": "It went on too long"
+        },
+        {
+          "id": "c",
+          "label": "It was too short"
+        },
+        {
+          "id": "d",
+          "label": "A different day would be better"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Would you attend a similar event again?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Any ideas for next time?",
+      "required": false,
+      "max_length": 800
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for the feedback",
+      "description": "We'll use your ideas to plan the next one.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

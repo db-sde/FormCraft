@@ -1,0 +1,290 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "mattress-finder-quiz",
+  "title": "Mattress finder quiz",
+  "kind": "quiz",
+  "category": "lead-generation",
+  "subcategory": "Product finders",
+  "description": "A product-finder quiz for mattress and bedding stores that matches shoppers to a mattress feel and captures their contact details.",
+  "tags": [
+    "mattress",
+    "product finder",
+    "bedding",
+    "furniture store",
+    "recommendation",
+    "quiz"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "scoring",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Mattress finder quiz template | Haikuform",
+    "meta_description": "Help shoppers choose a mattress with confidence. This product-finder quiz asks about sleep position and comfort, then recommends a mattress range.",
+    "h1": "Mattress finder quiz template",
+    "intro": "Use this quiz on a mattress, bedding or furniture store website. Six questions about sleeping position and comfort point each shopper to a matching range, and you capture a warm lead. It recommends by preference only and gives no health advice."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "utm_source"
+  ],
+  "welcome": {
+    "title": "Find your perfect mattress",
+    "description": "6 quick questions about how you like to sleep.",
+    "button": "Find my mattress"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How do you usually fall asleep?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "On my side",
+          "outcome": "soft"
+        },
+        {
+          "id": "b",
+          "label": "On my back",
+          "outcome": "medium"
+        },
+        {
+          "id": "c",
+          "label": "On my stomach",
+          "outcome": "firm"
+        },
+        {
+          "id": "d",
+          "label": "I change position a lot",
+          "outcome": "hybrid"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How do you like a bed to feel?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Soft, like sinking into a cloud",
+          "outcome": "soft"
+        },
+        {
+          "id": "b",
+          "label": "Balanced, not too soft or hard",
+          "outcome": "medium"
+        },
+        {
+          "id": "c",
+          "label": "Firm and flat",
+          "outcome": "firm"
+        },
+        {
+          "id": "d",
+          "label": "Bouncy with some give",
+          "outcome": "hybrid"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Do you tend to feel warm at night?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No, I like to feel cosy",
+          "outcome": "soft"
+        },
+        {
+          "id": "b",
+          "label": "Sometimes",
+          "outcome": "medium"
+        },
+        {
+          "id": "c",
+          "label": "Rarely, I sleep cool",
+          "outcome": "firm"
+        },
+        {
+          "id": "d",
+          "label": "Yes, I often feel too warm",
+          "outcome": "hybrid"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Who shares the bed?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just me",
+          "outcome": "soft"
+        },
+        {
+          "id": "b",
+          "label": "My partner, and we like the same feel",
+          "outcome": "medium"
+        },
+        {
+          "id": "c",
+          "label": "Just me, and I like lots of support",
+          "outcome": "firm"
+        },
+        {
+          "id": "d",
+          "label": "My partner, and one of us moves a lot",
+          "outcome": "hybrid"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What matters most in a new mattress?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Plush comfort",
+          "outcome": "soft"
+        },
+        {
+          "id": "b",
+          "label": "All-round comfort",
+          "outcome": "medium"
+        },
+        {
+          "id": "c",
+          "label": "Firm support",
+          "outcome": "firm"
+        },
+        {
+          "id": "d",
+          "label": "Airflow and bounce",
+          "outcome": "hybrid"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What's your current mattress like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Too hard",
+          "outcome": "soft"
+        },
+        {
+          "id": "b",
+          "label": "Fine, just old",
+          "outcome": "medium"
+        },
+        {
+          "id": "c",
+          "label": "Too soft and saggy",
+          "outcome": "firm"
+        },
+        {
+          "id": "d",
+          "label": "Too warm",
+          "outcome": "hybrid"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q8",
+      "type": "phone",
+      "title": "Your phone number",
+      "description": "Optional. We can send your result and store offers.",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "soft",
+        "name": "[Plush range]"
+      },
+      {
+        "id": "medium",
+        "name": "[Balanced range]"
+      },
+      {
+        "id": "firm",
+        "name": "[Firm range]"
+      },
+      {
+        "id": "hybrid",
+        "name": "[Hybrid range]"
+      }
+    ]
+  },
+  "endings": [
+    {
+      "id": "end_soft",
+      "outcome": "soft",
+      "title": "Your match: the [Plush range]",
+      "description": "Soft, cushioning layers with a cosy feel. Try it in store or at home with our [Number]-night trial.",
+      "button": {
+        "label": "Explore the [Plush range]",
+        "url": null
+      }
+    },
+    {
+      "id": "end_medium",
+      "outcome": "medium",
+      "title": "Your match: the [Balanced range]",
+      "description": "A medium feel that suits most sleepers and couples. Try it in store or at home with our [Number]-night trial.",
+      "button": {
+        "label": "Explore the [Balanced range]",
+        "url": null
+      }
+    },
+    {
+      "id": "end_firm",
+      "outcome": "firm",
+      "title": "Your match: the [Firm range]",
+      "description": "A firm, flat surface for people who like plenty of support. Try it in store or at home with our [Number]-night trial.",
+      "button": {
+        "label": "Explore the [Firm range]",
+        "url": null
+      }
+    },
+    {
+      "id": "end_hybrid",
+      "outcome": "hybrid",
+      "title": "Your match: the [Hybrid range]",
+      "description": "Springs and foam together for bounce, airflow and less partner disturbance. Try it in store or at home with our [Number]-night trial.",
+      "button": {
+        "label": "Explore the [Hybrid range]",
+        "url": null
+      }
+    }
+  ]
+}

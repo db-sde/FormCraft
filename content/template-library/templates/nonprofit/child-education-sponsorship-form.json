@@ -1,0 +1,194 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "child-education-sponsorship-form",
+  "title": "Sponsor a child form",
+  "kind": "form",
+  "category": "nonprofit",
+  "subcategory": "Sponsorship",
+  "description": "Enrol sponsors for a child's education, with sponsorship type, age group preference, updates and payment.",
+  "tags": [
+    "child sponsorship",
+    "sponsor",
+    "education",
+    "ngo",
+    "donation",
+    "school"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "payments",
+    "address"
+  ],
+  "seo": {
+    "title": "Sponsor a child form template | Haikuform",
+    "meta_description": "Enrol education sponsors online. Sponsors choose how to give, an age group and updates, agree to safeguarding rules and make their first gift.",
+    "h1": "Sponsor a child form template",
+    "intro": "Use this form for child or student sponsorship programmes. Sponsors choose a sponsorship type and age group, pick how they hear about progress and agree to your safeguarding guidelines before paying."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Sponsor a child's education",
+    "description": "Your support covers [fees, books, uniforms and meals] for a child.",
+    "button": "Sponsor now"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "address",
+      "title": "Your postal address",
+      "description": "Only needed if you'd like printed updates.",
+      "required": false,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How would you like to sponsor?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One child for a year"
+        },
+        {
+          "id": "b",
+          "label": "One child every month"
+        },
+        {
+          "id": "c",
+          "label": "A whole classroom"
+        },
+        {
+          "id": "d",
+          "label": "Wherever support is needed most"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Any preference for age group?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Pre-school (3 to 5)"
+        },
+        {
+          "id": "b",
+          "label": "Primary (6 to 10)"
+        },
+        {
+          "id": "c",
+          "label": "Middle school (11 to 14)"
+        },
+        {
+          "id": "d",
+          "label": "High school (15 to 18)"
+        },
+        {
+          "id": "e",
+          "label": "No preference"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How would you like progress updates?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Email updates"
+        },
+        {
+          "id": "b",
+          "label": "Printed letters"
+        },
+        {
+          "id": "c",
+          "label": "Both"
+        },
+        {
+          "id": "d",
+          "label": "No updates, thanks"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Would you like to send letters to the child through our team?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "payment",
+      "title": "Your sponsorship gift",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "Education sponsorship with [Organisation name]",
+      "allow_custom_amount": true,
+      "suggested_amounts": [
+        1000,
+        2500,
+        6000,
+        12000
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Child safeguarding",
+      "required": true,
+      "text": "I agree to follow the [Organisation name] child safeguarding guidelines, including not contacting the child or family directly.",
+      "link_label": "Safeguarding guidelines"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for sponsoring",
+      "description": "We'll email your welcome pack and first progress update within a month.",
+      "button": {
+        "label": "Learn about the programme",
+        "url": null
+      }
+    }
+  ]
+}

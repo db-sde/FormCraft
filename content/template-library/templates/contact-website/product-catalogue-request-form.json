@@ -1,0 +1,174 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "product-catalogue-request-form",
+  "title": "Catalogue request form",
+  "kind": "form",
+  "category": "contact-website",
+  "subcategory": "Catalogue",
+  "description": "Let visitors request a digital or printed catalogue, choose the ranges they care about and share a postal address only when needed.",
+  "tags": [
+    "catalogue",
+    "brochure request",
+    "lookbook",
+    "product catalog",
+    "lead capture"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "address",
+    "logic"
+  ],
+  "seo": {
+    "title": "Catalogue request form template | Haikuform",
+    "meta_description": "Send catalogues to people who ask. Visitors choose digital or printed, pick the ranges they like and only share a postal address for printed copies.",
+    "h1": "Catalogue request form template",
+    "intro": "Use this form to hand out your catalogue, lookbook or brochure. It skips the address for digital requests and tells you whether each request comes from a shopper, a business or a gift buyer."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Get our catalogue",
+    "description": "Browse the full range at your own pace.",
+    "button": "Request a copy"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which format would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Digital copy by email"
+        },
+        {
+          "id": "b",
+          "label": "Printed copy by post"
+        },
+        {
+          "id": "c",
+          "label": "Both"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "address",
+      "title": "Where should we post your copy?",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which ranges interest you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Collection 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Collection 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Collection 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Collection 4]"
+        },
+        {
+          "id": "e",
+          "label": "Everything"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Who are you shopping for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Myself or my home"
+        },
+        {
+          "id": "b",
+          "label": "My business"
+        },
+        {
+          "id": "c",
+          "label": "A gift"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "phone",
+      "title": "Phone number for delivery updates",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q8",
+      "type": "consent",
+      "title": "Updates",
+      "required": false,
+      "text": "Send me news about new collections and offers from [Your company].",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your catalogue is on its way",
+      "description": "Digital copies arrive by email in a few minutes. Printed copies usually reach you within a week.",
+      "button": {
+        "label": "Shop online",
+        "url": null
+      }
+    }
+  ]
+}

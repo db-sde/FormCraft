@@ -1,0 +1,356 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "marketing-channel-fit-quiz",
+  "title": "Marketing channel fit quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Marketing",
+  "description": "Help small businesses find the marketing channel that fits their goals, time and audience, then book a strategy call.",
+  "tags": [
+    "quiz",
+    "marketing",
+    "agency",
+    "small business",
+    "lead generation",
+    "strategy"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Marketing channel fit quiz template | Haikuform",
+    "meta_description": "Help small businesses find their best marketing channel: social, email, search, paid ads or partnerships. A seven-question quiz for marketing agencies.",
+    "h1": "Marketing channel fit quiz template",
+    "intro": "Marketing agencies and consultants can use this quiz to qualify leads and start better conversations. It looks at what a business sells, its goals, time and existing assets, then recommends one channel to focus on first."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Which marketing channel fits your business?",
+    "description": "Seven questions about your business and goals.",
+    "button": "Find my channel"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What do you sell?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Products people love to photograph",
+          "outcome": "social"
+        },
+        {
+          "id": "b",
+          "label": "Things customers buy again and again",
+          "outcome": "email"
+        },
+        {
+          "id": "c",
+          "label": "Services people search for when they need them",
+          "outcome": "seo"
+        },
+        {
+          "id": "d",
+          "label": "Offers that must reach lots of people fast",
+          "outcome": "ads"
+        },
+        {
+          "id": "e",
+          "label": "High-value services sold on trust",
+          "outcome": "partners"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What's your main goal for the next three months?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Win a few big clients",
+          "outcome": "partners"
+        },
+        {
+          "id": "b",
+          "label": "Get sales quickly",
+          "outcome": "ads"
+        },
+        {
+          "id": "c",
+          "label": "Build brand awareness",
+          "outcome": "social"
+        },
+        {
+          "id": "d",
+          "label": "Grow steady traffic over time",
+          "outcome": "seo"
+        },
+        {
+          "id": "e",
+          "label": "Get more repeat customers",
+          "outcome": "email"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How much time can you give marketing each week?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A little every day",
+          "outcome": "social"
+        },
+        {
+          "id": "b",
+          "label": "Half a day for writing",
+          "outcome": "seo"
+        },
+        {
+          "id": "c",
+          "label": "Little time, but some budget",
+          "outcome": "ads"
+        },
+        {
+          "id": "d",
+          "label": "A couple of hours",
+          "outcome": "email"
+        },
+        {
+          "id": "e",
+          "label": "Time for meetings and events",
+          "outcome": "partners"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Who is your ideal customer?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "People ready to buy now",
+          "outcome": "ads"
+        },
+        {
+          "id": "b",
+          "label": "Other businesses and decision makers",
+          "outcome": "partners"
+        },
+        {
+          "id": "c",
+          "label": "Existing customers and subscribers",
+          "outcome": "email"
+        },
+        {
+          "id": "d",
+          "label": "Young people who love to scroll",
+          "outcome": "social"
+        },
+        {
+          "id": "e",
+          "label": "People who compare before buying",
+          "outcome": "seo"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What do you enjoy creating?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Guides and blog posts",
+          "outcome": "seo"
+        },
+        {
+          "id": "b",
+          "label": "Photos, reels and stories",
+          "outcome": "social"
+        },
+        {
+          "id": "c",
+          "label": "Talks and presentations",
+          "outcome": "partners"
+        },
+        {
+          "id": "d",
+          "label": "Newsletters and offers",
+          "outcome": "email"
+        },
+        {
+          "id": "e",
+          "label": "Short, punchy ad copy",
+          "outcome": "ads"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How quickly do you need results?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Right away",
+          "outcome": "ads"
+        },
+        {
+          "id": "b",
+          "label": "Within a month or two",
+          "outcome": "social"
+        },
+        {
+          "id": "c",
+          "label": "Within weeks, from people who know us",
+          "outcome": "email"
+        },
+        {
+          "id": "d",
+          "label": "I can wait six months for lasting results",
+          "outcome": "seo"
+        },
+        {
+          "id": "e",
+          "label": "Over a few quarters, through relationships",
+          "outcome": "partners"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What do you already have?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A customer list",
+          "outcome": "email"
+        },
+        {
+          "id": "b",
+          "label": "A strong professional network",
+          "outcome": "partners"
+        },
+        {
+          "id": "c",
+          "label": "A website with some content",
+          "outcome": "seo"
+        },
+        {
+          "id": "d",
+          "label": "An active social following",
+          "outcome": "social"
+        },
+        {
+          "id": "e",
+          "label": "A marketing budget",
+          "outcome": "ads"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "email",
+      "title": "Where should we send your channel plan?",
+      "description": "Optional. We'll send a one-page plan for your channel.",
+      "required": false,
+      "placeholder": "Your email address"
+    }
+  ],
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "social",
+        "name": "Social media"
+      },
+      {
+        "id": "email",
+        "name": "Email marketing"
+      },
+      {
+        "id": "seo",
+        "name": "Search and content"
+      },
+      {
+        "id": "ads",
+        "name": "Paid ads"
+      },
+      {
+        "id": "partners",
+        "name": "Events and partnerships"
+      }
+    ]
+  },
+  "endings": [
+    {
+      "id": "end_social",
+      "outcome": "social",
+      "title": "Start with social media",
+      "description": "Your product is visual and your audience loves to scroll. Post short videos and stories consistently, and reply to every comment. [Your company] can help you plan your first month.",
+      "button": {
+        "label": "Book a free strategy call",
+        "url": null
+      }
+    },
+    {
+      "id": "end_email",
+      "outcome": "email",
+      "title": "Start with email marketing",
+      "description": "You already have customers who buy again. A simple monthly newsletter and a few automated emails can drive steady repeat sales. [Your company] can help set it up.",
+      "button": {
+        "label": "Book a free strategy call",
+        "url": null
+      }
+    },
+    {
+      "id": "end_seo",
+      "outcome": "seo",
+      "title": "Start with search and content",
+      "description": "Your customers research before they buy. Helpful guides and well-structured pages bring steady traffic over time. [Your company] can help you plan your content.",
+      "button": {
+        "label": "Book a free strategy call",
+        "url": null
+      }
+    },
+    {
+      "id": "end_ads",
+      "outcome": "ads",
+      "title": "Start with paid ads",
+      "description": "You need results soon and have some budget. Small, well-targeted campaigns let you test offers quickly. [Your company] can help you launch and track them.",
+      "button": {
+        "label": "Book a free strategy call",
+        "url": null
+      }
+    },
+    {
+      "id": "end_partners",
+      "outcome": "partners",
+      "title": "Start with events and partnerships",
+      "description": "You sell high-value services built on trust. Talks, events and referral partners will win you the right clients. [Your company] can help you plan outreach.",
+      "button": {
+        "label": "Book a free strategy call",
+        "url": null
+      }
+    }
+  ]
+}

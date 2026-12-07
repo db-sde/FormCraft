@@ -1,0 +1,187 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "pet-grooming-appointment-form",
+  "title": "Pet grooming appointment form",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Pet care",
+  "description": "Let pet parents book grooming with their pet's breed, size, coat, temperament and the services they want.",
+  "tags": [
+    "pet grooming",
+    "dog grooming",
+    "cat grooming",
+    "pet salon",
+    "pets",
+    "booking"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "bookings",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Pet grooming appointment form template | Haikuform",
+    "meta_description": "Book grooming appointments for dogs and cats online. Pet parents share breed, size, coat and temperament, choose services and pick a slot that suits them.",
+    "h1": "Pet grooming appointment form template",
+    "intro": "Built for pet salons and mobile groomers. It collects the details that help your groomer plan the session, and asks about handling only for pets that get nervous."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Book a grooming session",
+    "description": "A fresh, happy pet is a few taps away.",
+    "button": "Book grooming"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your pet's name?",
+      "required": true,
+      "placeholder": "e.g. Bruno"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Is {{q1}} a dog or a cat?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Dog"
+        },
+        {
+          "id": "b",
+          "label": "Cat"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Breed",
+      "required": false,
+      "placeholder": "e.g. Labrador, Indie, Persian"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Size",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Small (under 10 kg)"
+        },
+        {
+          "id": "b",
+          "label": "Medium (10 to 25 kg)"
+        },
+        {
+          "id": "c",
+          "label": "Large (25 to 40 kg)"
+        },
+        {
+          "id": "d",
+          "label": "Extra large (over 40 kg)"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which services would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Bath and blow dry"
+        },
+        {
+          "id": "b",
+          "label": "Full haircut"
+        },
+        {
+          "id": "c",
+          "label": "Nail trim"
+        },
+        {
+          "id": "d",
+          "label": "Ear cleaning"
+        },
+        {
+          "id": "e",
+          "label": "Tick and flea bath"
+        },
+        {
+          "id": "f",
+          "label": "De-shedding treatment"
+        }
+      ],
+      "min_selected": 1
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Does {{q1}} get anxious or snappy while being groomed?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What helps {{q1}} stay calm?",
+      "required": false,
+      "placeholder": "Treats, breaks, a favourite toy",
+      "max_length": 300
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q10",
+      "type": "booking",
+      "title": "Pick a time for {{q1}}",
+      "required": true,
+      "duration_minutes": 90,
+      "buffer_minutes": 15,
+      "availability": "workspace_calendar"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "{{q1}} is booked in",
+      "description": "We'll send a reminder the day before. Please bring any medication or special shampoo.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

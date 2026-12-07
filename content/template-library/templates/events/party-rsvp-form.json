@@ -1,0 +1,159 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "party-rsvp-form",
+  "title": "Party RSVP form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "RSVP",
+  "description": "A quick RSVP for birthdays, anniversaries and house parties, with headcounts for adults and children and food needs.",
+  "tags": [
+    "party",
+    "rsvp",
+    "birthday",
+    "invitation",
+    "headcount"
+  ],
+  "estimated_minutes": 1,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Party RSVP form template | Haikuform",
+    "meta_description": "Get a headcount for your party in one link. Guests say yes, maybe or no, add adults and children, and flag food needs before the big day.",
+    "h1": "Party RSVP form template",
+    "intro": "Share this short RSVP in your invite message. Guests who can't come finish in one tap, and everyone else gives you a headcount and any food needs so you can plan with confidence."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "You're invited to [Party name]",
+    "description": "[Date], [Time] at [Venue]. Let us know if you can make it.",
+    "button": "Reply"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Can you make it, {{q1}}?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, I'll be there"
+        },
+        {
+          "id": "b",
+          "label": "Maybe"
+        },
+        {
+          "id": "c",
+          "label": "Sorry, I can't"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "number",
+      "title": "How many adults are coming, including you?",
+      "required": true,
+      "min": 1,
+      "max": 10,
+      "unit": "adults"
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "And how many children?",
+      "required": false,
+      "min": 0,
+      "max": 10,
+      "unit": "children"
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Any food needs we should plan for?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Vegetarian"
+        },
+        {
+          "id": "b",
+          "label": "Vegan"
+        },
+        {
+          "id": "c",
+          "label": "Nut allergy"
+        },
+        {
+          "id": "d",
+          "label": "Dairy free"
+        },
+        {
+          "id": "e",
+          "label": "Gluten free"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "phone",
+      "title": "Best number for party updates",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Anything else the host should know?",
+      "required": false,
+      "max_length": 300
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "end_no"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "See you there, {{q1}}",
+      "description": "Thanks for your RSVP. We'll send a reminder closer to the day.",
+      "button": {
+        "label": "Add to calendar",
+        "url": null
+      }
+    },
+    {
+      "id": "end_no",
+      "title": "Thanks for letting us know, {{q1}}",
+      "description": "We'll miss you, and we'll save you some cake.",
+      "button": {
+        "label": "Close",
+        "url": null
+      }
+    }
+  ]
+}

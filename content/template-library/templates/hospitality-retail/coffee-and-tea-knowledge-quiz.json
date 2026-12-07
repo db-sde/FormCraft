@@ -1,0 +1,344 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "coffee-and-tea-knowledge-quiz",
+  "title": "Coffee and tea knowledge quiz",
+  "kind": "quiz",
+  "category": "hospitality-retail",
+  "subcategory": "Café quizzes",
+  "description": "Ten questions on espresso drinks, chai, cold brew and tea types. Great for café staff training or a fun customer challenge.",
+  "tags": [
+    "quiz",
+    "coffee",
+    "tea",
+    "café",
+    "barista training",
+    "trivia"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Coffee and tea knowledge quiz template | Haikuform",
+    "meta_description": "A ready-made coffee and tea quiz with automatic scoring and short explanations. Use it for barista training or as a fun challenge for café regulars.",
+    "h1": "Coffee and tea knowledge quiz template",
+    "intro": "Ten multiple-choice questions on espresso drinks, cold brew, chai spices and how teas are made. Haikuform scores each answer, explains the right one and shows a different ending for each score band."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "How well do you know your coffee and tea?",
+    "description": "10 questions. No time limit.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which tea is made by whisking finely powdered green tea leaves into water?",
+      "required": true,
+      "explanation": "Matcha is whole green tea leaves stone-ground into a fine powder.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Oolong"
+        },
+        {
+          "id": "b",
+          "label": "Matcha",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Darjeeling"
+        },
+        {
+          "id": "d",
+          "label": "Rooibos"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Darjeeling tea is grown in which Indian state?",
+      "required": true,
+      "explanation": "Darjeeling is a hill district in the north of West Bengal.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Assam"
+        },
+        {
+          "id": "b",
+          "label": "Kerala"
+        },
+        {
+          "id": "c",
+          "label": "West Bengal",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Himachal Pradesh"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How is espresso made?",
+      "required": true,
+      "explanation": "Pressure is what gives espresso its body and crema.",
+      "options": [
+        {
+          "id": "a",
+          "label": "By boiling coffee with milk"
+        },
+        {
+          "id": "b",
+          "label": "By forcing hot water through finely ground coffee under pressure",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "By steeping coarse grounds in cold water overnight"
+        },
+        {
+          "id": "d",
+          "label": "By stirring instant coffee into hot water"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What does a classic cappuccino add to a shot of espresso?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Steamed milk and a layer of milk foam",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Whipped cream and chocolate syrup"
+        },
+        {
+          "id": "c",
+          "label": "Hot water only"
+        },
+        {
+          "id": "d",
+          "label": "A scoop of ice cream"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which of these is a common spice in masala chai?",
+      "required": true,
+      "explanation": "Cardamom, ginger, cinnamon and cloves are common chai spices.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Cumin"
+        },
+        {
+          "id": "b",
+          "label": "Mustard seed"
+        },
+        {
+          "id": "c",
+          "label": "Cardamom",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Fenugreek"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How is cold brew coffee made?",
+      "required": true,
+      "explanation": "The slow, cool steep usually takes 12 hours or more.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Hot espresso poured over ice"
+        },
+        {
+          "id": "b",
+          "label": "Brewed coffee frozen into cubes"
+        },
+        {
+          "id": "c",
+          "label": "Instant coffee blended with ice"
+        },
+        {
+          "id": "d",
+          "label": "Coarse grounds steeped in cold or room-temperature water for many hours",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What are arabica and robusta?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Two types of tea"
+        },
+        {
+          "id": "b",
+          "label": "Two species of coffee plant",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Two ways to froth milk"
+        },
+        {
+          "id": "d",
+          "label": "Two coffee-growing countries"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Which type of tea is fully oxidised during processing?",
+      "required": true,
+      "explanation": "Green tea is heated early to stop oxidation; oolong is only partly oxidised.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Black tea",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Green tea"
+        },
+        {
+          "id": "c",
+          "label": "White tea"
+        },
+        {
+          "id": "d",
+          "label": "Matcha"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "South Indian filter coffee is traditionally served in which pair of vessels?",
+      "required": true,
+      "explanation": "Pouring between the tumbler and davara cools the coffee and makes it frothy.",
+      "options": [
+        {
+          "id": "a",
+          "label": "A teapot and saucer"
+        },
+        {
+          "id": "b",
+          "label": "A kettle and mug"
+        },
+        {
+          "id": "c",
+          "label": "A steel tumbler and davara",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "A glass and coaster"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "What is a coffee bean, botanically speaking?",
+      "required": true,
+      "explanation": "Coffee beans are the seeds inside the coffee cherry.",
+      "options": [
+        {
+          "id": "a",
+          "label": "A nut from a tree"
+        },
+        {
+          "id": "b",
+          "label": "A dried flower bud"
+        },
+        {
+          "id": "c",
+          "label": "The root of a shrub"
+        },
+        {
+          "id": "d",
+          "label": "The seed of a fruit",
+          "correct": true
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Grab a cup and try again to see how many you remember.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      },
+      "score_range": [
+        0,
+        4
+      ]
+    },
+    {
+      "id": "end_mid",
+      "title": "You scored {{score}} out of 10",
+      "description": "Nicely done. You know your way around a café menu.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      },
+      "score_range": [
+        5,
+        7
+      ]
+    },
+    {
+      "id": "end_high",
+      "title": "You scored {{score}} out of 10",
+      "description": "Brilliant. You could run the coffee bar yourself!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      },
+      "score_range": [
+        8,
+        10
+      ]
+    }
+  ]
+}

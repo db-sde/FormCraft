@@ -1,0 +1,197 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "user-interview-screener-form",
+  "title": "User interview screener form",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Research recruiting",
+  "description": "Screen people for user interviews so you only book participants who match your study.",
+  "tags": [
+    "user research",
+    "screener",
+    "interview recruiting",
+    "ux research",
+    "participants"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "User interview screener form template | Haikuform",
+    "meta_description": "Recruit the right people for user interviews. Screen by role and how often they do the task you're studying, collect availability and get consent.",
+    "h1": "User interview screener form template",
+    "intro": "Use this screener to find the right participants before you book interviews. It checks role and how often people do the activity you're researching, ends early for people who don't fit, and collects availability and consent from those who do."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Take part in a 30-minute research call",
+    "description": "Answer a few questions to see if you're a match for our study.",
+    "button": "Check if I qualify"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your first name is fine"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Thanks, {{q1}}. What's your email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which best describes your role?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Founder or business owner"
+        },
+        {
+          "id": "b",
+          "label": "Manager"
+        },
+        {
+          "id": "c",
+          "label": "Team member"
+        },
+        {
+          "id": "d",
+          "label": "Freelancer or consultant"
+        },
+        {
+          "id": "e",
+          "label": "Student"
+        },
+        {
+          "id": "f",
+          "label": "Not working right now"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How often do you [key activity, e.g. plan your team's schedule]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Daily"
+        },
+        {
+          "id": "b",
+          "label": "Weekly"
+        },
+        {
+          "id": "c",
+          "label": "Monthly"
+        },
+        {
+          "id": "d",
+          "label": "Rarely"
+        },
+        {
+          "id": "e",
+          "label": "Never"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Have you taken part in a research interview in the last 6 months?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "In a sentence or two, how do you handle [key activity] today?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which times usually suit you for a 30-minute video call?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday mornings"
+        },
+        {
+          "id": "b",
+          "label": "Weekday afternoons"
+        },
+        {
+          "id": "c",
+          "label": "Weekday evenings"
+        },
+        {
+          "id": "d",
+          "label": "Weekends"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "phone",
+      "title": "Phone number for scheduling",
+      "required": false,
+      "default_country": "IN",
+      "description": "Optional. Only used to confirm your slot."
+    },
+    {
+      "id": "q9",
+      "type": "consent",
+      "title": "Consent",
+      "required": true,
+      "text": "I agree to be contacted about this study and understand the session may be recorded only with my permission.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "e"
+      },
+      "go_to": "end_not_fit"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q1}}",
+      "description": "We'll review your answers and email you within a few days if you're a match.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_not_fit",
+      "title": "Thanks for your interest",
+      "description": "This study is looking for people who do [key activity] regularly, so it isn't the right fit this time. We'll keep you in mind for future studies.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

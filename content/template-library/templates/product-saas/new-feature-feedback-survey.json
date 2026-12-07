@@ -1,0 +1,221 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "new-feature-feedback-survey",
+  "title": "New feature feedback survey",
+  "kind": "form",
+  "category": "product-saas",
+  "subcategory": "Product feedback",
+  "description": "Check adoption and satisfaction after a feature launch, and learn why some users haven't tried it yet.",
+  "tags": [
+    "feature launch",
+    "feature adoption",
+    "saas",
+    "product feedback",
+    "release"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "logic",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "New feature feedback survey template | Haikuform",
+    "meta_description": "Measure adoption after a feature launch. Ask users how useful and easy the new feature is, what they use it for and, if they haven't tried it, why not.",
+    "h1": "New feature feedback survey template",
+    "intro": "Send this a few weeks after a release to see how a new feature is landing. Users who tried it rate usefulness and ease and say how to improve it, while those who haven't explain why, so you can tell an awareness problem from a value problem."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "hidden_fields": [
+    "user_id"
+  ],
+  "welcome": {
+    "title": "Have you tried [Feature name]?",
+    "description": "Two minutes of your time helps us get it right.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "yes_no",
+      "title": "Have you tried [Feature name] yet?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What's kept you from trying it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I didn't know about it"
+        },
+        {
+          "id": "b",
+          "label": "I haven't had time"
+        },
+        {
+          "id": "c",
+          "label": "It isn't relevant to me"
+        },
+        {
+          "id": "d",
+          "label": "I'm not sure how to use it"
+        },
+        {
+          "id": "e",
+          "label": "I couldn't find it"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How often have you used it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Once"
+        },
+        {
+          "id": "b",
+          "label": "A few times"
+        },
+        {
+          "id": "c",
+          "label": "Regularly"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How useful is it for your work?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not useful",
+        "max": "Very useful"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How easy was it to use?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very hard",
+        "max": "Very easy"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What do you use it for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Use case 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Use case 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Use case 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Use case 4]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What's one thing that would make it better?",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How did you find out about it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In-app announcement"
+        },
+        {
+          "id": "b",
+          "label": "Email"
+        },
+        {
+          "id": "c",
+          "label": "Changelog"
+        },
+        {
+          "id": "d",
+          "label": "Help centre"
+        },
+        {
+          "id": "e",
+          "label": "A colleague"
+        }
+      ],
+      "allow_other": true
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": true
+      },
+      "go_to": "q3"
+    },
+    {
+      "from": "q2",
+      "when": {
+        "op": "answered",
+        "value": true
+      },
+      "go_to": "end_not_tried"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your feedback",
+      "description": "We'll use it to improve [Feature name] in the next release.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_not_tried",
+      "title": "Thanks for letting us know",
+      "description": "When you're ready, you'll find [Feature name] in [where to find it].",
+      "button": {
+        "label": "Try it now",
+        "url": null
+      }
+    }
+  ]
+}

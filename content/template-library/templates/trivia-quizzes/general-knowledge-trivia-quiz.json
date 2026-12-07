@@ -1,0 +1,342 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "general-knowledge-trivia-quiz",
+  "title": "General knowledge quiz",
+  "kind": "quiz",
+  "category": "trivia-quizzes",
+  "subcategory": "General knowledge",
+  "description": "Ten mixed general knowledge questions on numbers, science, places and everyday facts.",
+  "tags": [
+    "general knowledge",
+    "gk quiz",
+    "trivia",
+    "quiz night",
+    "team building"
+  ],
+  "estimated_minutes": 4,
+  "featured": true,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "General knowledge quiz template | Haikuform",
+    "meta_description": "A ready-made general knowledge quiz with ten mixed questions, instant scoring and short explanations. Perfect for quiz nights, classrooms and team breaks.",
+    "h1": "General knowledge quiz template",
+    "intro": "Use this mixed general knowledge quiz for a team break, a classroom warm-up or a social post. Questions span numbers, science and places, and every answer comes with a short explanation."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "General knowledge quiz",
+    "description": "10 mixed questions. How many can you get?",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How many days are there in a leap year?",
+      "required": true,
+      "explanation": "The extra day is 29 February.",
+      "options": [
+        {
+          "id": "a",
+          "label": "365"
+        },
+        {
+          "id": "b",
+          "label": "366",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "364"
+        },
+        {
+          "id": "d",
+          "label": "367"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How many sides does a hexagon have?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "8"
+        },
+        {
+          "id": "b",
+          "label": "5"
+        },
+        {
+          "id": "c",
+          "label": "6",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "7"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "At normal air pressure, at what temperature does water freeze?",
+      "required": true,
+      "explanation": "32 is the freezing point in Fahrenheit, not Celsius.",
+      "options": [
+        {
+          "id": "a",
+          "label": "0 °C",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "32 °C"
+        },
+        {
+          "id": "c",
+          "label": "-10 °C"
+        },
+        {
+          "id": "d",
+          "label": "10 °C"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How many hours are there in a week?",
+      "required": true,
+      "explanation": "7 days × 24 hours = 168.",
+      "options": [
+        {
+          "id": "a",
+          "label": "148"
+        },
+        {
+          "id": "b",
+          "label": "158"
+        },
+        {
+          "id": "c",
+          "label": "178"
+        },
+        {
+          "id": "d",
+          "label": "168",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which instrument measures air pressure?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Thermometer"
+        },
+        {
+          "id": "b",
+          "label": "Barometer",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Hygrometer"
+        },
+        {
+          "id": "d",
+          "label": "Speedometer"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "The Statue of Liberty in New York was a gift from which country?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "United Kingdom"
+        },
+        {
+          "id": "b",
+          "label": "Spain"
+        },
+        {
+          "id": "c",
+          "label": "Italy"
+        },
+        {
+          "id": "d",
+          "label": "France",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which metal is a liquid at room temperature?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Iron"
+        },
+        {
+          "id": "b",
+          "label": "Mercury",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Aluminium"
+        },
+        {
+          "id": "d",
+          "label": "Silver"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How many zeros are there in one million?",
+      "required": true,
+      "explanation": "One million is 1,000,000.",
+      "options": [
+        {
+          "id": "a",
+          "label": "9"
+        },
+        {
+          "id": "b",
+          "label": "5"
+        },
+        {
+          "id": "c",
+          "label": "7"
+        },
+        {
+          "id": "d",
+          "label": "6",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What is the smallest prime number?",
+      "required": true,
+      "explanation": "2 is also the only even prime number.",
+      "options": [
+        {
+          "id": "a",
+          "label": "0"
+        },
+        {
+          "id": "b",
+          "label": "1"
+        },
+        {
+          "id": "c",
+          "label": "2",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "3"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "On which continent are the Pyramids of Giza?",
+      "required": true,
+      "explanation": "They stand near Cairo, in Egypt.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Asia"
+        },
+        {
+          "id": "b",
+          "label": "Africa",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Europe"
+        },
+        {
+          "id": "d",
+          "label": "South America"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Read the answers and give it another go.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Nicely done. You know your stuff.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Outstanding. You're a trivia champion!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    }
+  ]
+}

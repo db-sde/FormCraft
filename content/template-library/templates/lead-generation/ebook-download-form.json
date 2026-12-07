@@ -1,0 +1,211 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "ebook-download-form",
+  "title": "Ebook download form",
+  "kind": "form",
+  "category": "lead-generation",
+  "subcategory": "Gated content",
+  "description": "Offer a free ebook, guide or report in exchange for a few details that help you qualify and nurture the lead.",
+  "tags": [
+    "ebook",
+    "gated content",
+    "lead magnet",
+    "download",
+    "guide",
+    "content marketing"
+  ],
+  "estimated_minutes": 1,
+  "requires": [
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Ebook download form template | Haikuform",
+    "meta_description": "Grow your email list with a gated ebook. Collect name, email, role and company size before the download, with a clear opt-in for follow-up emails.",
+    "h1": "Ebook download form template",
+    "intro": "Use this template to gate an ebook, whitepaper or checklist. It asks just enough to qualify the reader and then shows a download button on the final screen."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "utm_source"
+  ],
+  "welcome": {
+    "title": "Get your free copy of [Ebook title]",
+    "description": "Tell us where to send it. It takes under a minute.",
+    "button": "Get the ebook"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your first name?",
+      "required": true,
+      "placeholder": "First name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "description": "We'll also send a copy to your inbox.",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which best describes your role?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Founder or owner"
+        },
+        {
+          "id": "b",
+          "label": "Marketing"
+        },
+        {
+          "id": "c",
+          "label": "Sales"
+        },
+        {
+          "id": "d",
+          "label": "Operations"
+        },
+        {
+          "id": "e",
+          "label": "Student"
+        },
+        {
+          "id": "f",
+          "label": "Consultant or freelancer"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How big is your team?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just me"
+        },
+        {
+          "id": "b",
+          "label": "2 to 10 people"
+        },
+        {
+          "id": "c",
+          "label": "11 to 50 people"
+        },
+        {
+          "id": "d",
+          "label": "51 to 200 people"
+        },
+        {
+          "id": "e",
+          "label": "More than 200 people"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "dropdown",
+      "title": "Which industry are you in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Retail and ecommerce"
+        },
+        {
+          "id": "b",
+          "label": "Education"
+        },
+        {
+          "id": "c",
+          "label": "Healthcare"
+        },
+        {
+          "id": "d",
+          "label": "Finance"
+        },
+        {
+          "id": "e",
+          "label": "Real estate"
+        },
+        {
+          "id": "f",
+          "label": "Technology"
+        },
+        {
+          "id": "g",
+          "label": "Manufacturing"
+        },
+        {
+          "id": "h",
+          "label": "Hospitality"
+        },
+        {
+          "id": "i",
+          "label": "Professional services"
+        },
+        {
+          "id": "j",
+          "label": "Other"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which topics would you like more content on?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Topic 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Topic 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Topic 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Topic 4]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "consent",
+      "title": "Email updates",
+      "required": false,
+      "text": "Send me new guides and tips from [Your company]. I can unsubscribe at any time.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your ebook is ready",
+      "description": "Click below to download [Ebook title]. A copy is also on its way to your inbox.",
+      "button": {
+        "label": "Download now",
+        "url": null
+      }
+    }
+  ]
+}

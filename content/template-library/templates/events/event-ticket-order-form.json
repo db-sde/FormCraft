@@ -1,0 +1,178 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "event-ticket-order-form",
+  "title": "Event ticket order form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Ticketed events",
+  "description": "Sell tickets for a concert, play, comedy night or show with seating zones, add-ons and online payment.",
+  "tags": [
+    "tickets",
+    "ticket order",
+    "concert",
+    "show",
+    "box office",
+    "payment"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "payments",
+    "recall"
+  ],
+  "seo": {
+    "title": "Event ticket order form template | Haikuform",
+    "meta_description": "Sell show tickets straight from a form. Buyers pick a show date, seating zone, quantity and add-ons, then pay online and get e-tickets by email.",
+    "h1": "Event ticket order form template",
+    "intro": "A simple box office for concerts, plays, stand-up nights and screenings. Buyers choose a date, zone and number of tickets, add extras like parking and pay, and you get every order in one place."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Get tickets for [Show name]",
+    "description": "[Venue], [City]. E-tickets arrive by email.",
+    "button": "Buy tickets"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Where should we send your e-tickets, {{q1}}?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which show would you like to attend?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Show 1: date and time]"
+        },
+        {
+          "id": "b",
+          "label": "[Show 2: date and time]"
+        },
+        {
+          "id": "c",
+          "label": "[Show 3: date and time]"
+        },
+        {
+          "id": "d",
+          "label": "[Show 4: date and time]"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Choose your seating zone",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Front rows"
+        },
+        {
+          "id": "b",
+          "label": "Middle rows"
+        },
+        {
+          "id": "c",
+          "label": "Balcony"
+        },
+        {
+          "id": "d",
+          "label": "Standing"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "How many tickets?",
+      "required": true,
+      "min": 1,
+      "max": 10,
+      "unit": "tickets"
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Add anything else?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Parking pass"
+        },
+        {
+          "id": "b",
+          "label": "Merchandise pack"
+        },
+        {
+          "id": "c",
+          "label": "Food and drinks voucher"
+        },
+        {
+          "id": "d",
+          "label": "Early entry"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Does anyone in your group need wheelchair-accessible seating?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "payment",
+      "title": "Pay for your order",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "Tickets for [Show name]",
+      "allow_custom_amount": false
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Ticket terms",
+      "required": true,
+      "text": "I've read the ticketing terms, including the refund and entry policy.",
+      "link_label": "Ticketing terms"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Enjoy the show, {{q1}}",
+      "description": "Your e-tickets are on their way to {{q2}}. Show the QR code at the entrance.",
+      "button": {
+        "label": "Add to calendar",
+        "url": null
+      }
+    }
+  ]
+}

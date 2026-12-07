@@ -1,0 +1,233 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "agency-client-onboarding-form",
+  "title": "Client onboarding form for agencies",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Onboarding",
+  "description": "Welcome new clients and collect contacts, services, account access needs, brand assets and billing details in one go.",
+  "tags": [
+    "client onboarding",
+    "agency",
+    "new client",
+    "welcome form",
+    "kickoff",
+    "freelancer"
+  ],
+  "estimated_minutes": 7,
+  "featured": true,
+  "requires": [
+    "file_upload",
+    "address",
+    "recall"
+  ],
+  "seo": {
+    "title": "Agency client onboarding form template | Haikuform",
+    "meta_description": "Onboard new agency clients smoothly. Collect contacts, services, business context, access needs, brand assets and billing details before kickoff.",
+    "h1": "Client onboarding form template for agencies",
+    "intro": "Send this template to every new client right after they sign. It gathers what your team needs for kickoff, from brand files to billing details, without a long email thread."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Welcome to [Your agency]",
+    "description": "Takes about 7 minutes. It helps us hit the ground running on your project.",
+    "button": "Let's get started"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your company called?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Who's our main point of contact?",
+      "required": true,
+      "placeholder": "Full name and role"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Thanks, {{q2}}. Which email should we use for project updates?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "phone",
+      "title": "Best phone number to reach you",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which services are we working on together?",
+      "required": true,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Website design"
+        },
+        {
+          "id": "b",
+          "label": "SEO"
+        },
+        {
+          "id": "c",
+          "label": "Social media management"
+        },
+        {
+          "id": "d",
+          "label": "Paid ads"
+        },
+        {
+          "id": "e",
+          "label": "Branding"
+        },
+        {
+          "id": "f",
+          "label": "Content writing"
+        },
+        {
+          "id": "g",
+          "label": "Video"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Tell us about {{q1}}: what you sell and who your customers are",
+      "required": true,
+      "max_length": 1500
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which accounts will we need access to?",
+      "description": "Please don't share passwords here. We'll send you a secure way to grant access.",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Website admin"
+        },
+        {
+          "id": "b",
+          "label": "Domain and hosting"
+        },
+        {
+          "id": "c",
+          "label": "Analytics"
+        },
+        {
+          "id": "d",
+          "label": "Ad accounts"
+        },
+        {
+          "id": "e",
+          "label": "Social media pages"
+        },
+        {
+          "id": "f",
+          "label": "Email marketing tool"
+        },
+        {
+          "id": "g",
+          "label": "None yet"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Upload your logo and any brand guidelines",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf",
+        "application/zip"
+      ],
+      "max_files": 5,
+      "max_mb": 25
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How do you prefer to communicate?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Email"
+        },
+        {
+          "id": "b",
+          "label": "Phone calls"
+        },
+        {
+          "id": "c",
+          "label": "Messaging app"
+        },
+        {
+          "id": "d",
+          "label": "Weekly video call"
+        },
+        {
+          "id": "e",
+          "label": "Shared project board"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "address",
+      "title": "Billing address",
+      "description": "As it should appear on invoices.",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "Where should we send invoices?",
+      "required": true,
+      "placeholder": "accounts@example.com"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Using your details",
+      "required": true,
+      "text": "[Your agency] may store these details to deliver the services in our agreement.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're all set, {{q2}}",
+      "description": "Thanks for the details. Your project lead will email you within one working day to book a kickoff call.",
+      "button": {
+        "label": "Visit the client hub",
+        "url": null
+      }
+    }
+  ]
+}

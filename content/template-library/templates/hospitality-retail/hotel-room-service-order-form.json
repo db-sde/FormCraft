@@ -1,0 +1,227 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "hotel-room-service-order-form",
+  "title": "Room service order form",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Food orders",
+  "description": "Let hotel guests order food and drinks to their room, choose a delivery time and charge it to the room or pay online.",
+  "tags": [
+    "room service",
+    "hotel",
+    "food order",
+    "in-room dining",
+    "hospitality"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "payments",
+    "logic"
+  ],
+  "seo": {
+    "title": "Room service order form template | Haikuform",
+    "meta_description": "Take in-room dining orders by QR code. Guests pick dishes and drinks, choose when to eat and either charge the order to their room or pay online.",
+    "h1": "Room service order form template",
+    "intro": "Place a QR code in each room that opens this form. Guests choose food and drinks, set a delivery time and add cooking notes. The payment step only appears if they'd rather pay now than charge it to the room."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "In-room dining",
+    "description": "Order from your room in under 2 minutes.",
+    "button": "Start order"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your room number",
+      "required": true,
+      "placeholder": "e.g. 304"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Name on the booking",
+      "required": true,
+      "placeholder": "Your name"
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "What would you like to eat?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Masala omelette with toast"
+        },
+        {
+          "id": "b",
+          "label": "Club sandwich"
+        },
+        {
+          "id": "c",
+          "label": "Paneer butter masala with naan"
+        },
+        {
+          "id": "d",
+          "label": "Veg biryani"
+        },
+        {
+          "id": "e",
+          "label": "Chicken curry with rice"
+        },
+        {
+          "id": "f",
+          "label": "Fresh fruit platter"
+        },
+        {
+          "id": "g",
+          "label": "Chocolate brownie"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Anything to drink?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Masala chai"
+        },
+        {
+          "id": "b",
+          "label": "Filter coffee"
+        },
+        {
+          "id": "c",
+          "label": "Fresh lime soda"
+        },
+        {
+          "id": "d",
+          "label": "Fresh juice of the day"
+        },
+        {
+          "id": "e",
+          "label": "Mineral water"
+        },
+        {
+          "id": "f",
+          "label": "Soft drink"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "How many people are eating?",
+      "required": true,
+      "min": 1,
+      "max": 6,
+      "unit": "people"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "When should we bring it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "As soon as possible"
+        },
+        {
+          "id": "b",
+          "label": "In 30 minutes"
+        },
+        {
+          "id": "c",
+          "label": "In 1 hour"
+        },
+        {
+          "id": "d",
+          "label": "At a specific time"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "What time would you like it?",
+      "required": true,
+      "placeholder": "e.g. 8:30 pm"
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Any allergies or cooking instructions?",
+      "required": false,
+      "placeholder": "Less spicy, no onion, extra cutlery..."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How would you like to pay?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Charge it to my room"
+        },
+        {
+          "id": "b",
+          "label": "Pay now online"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q10",
+      "type": "payment",
+      "title": "Pay for your order",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "Room service order",
+      "allow_custom_amount": true
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is_not",
+        "value": "d"
+      },
+      "go_to": "q8"
+    },
+    {
+      "from": "q9",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your order is on its way",
+      "description": "Our kitchen has your order and will bring it to your room. Call reception if you need to change anything.",
+      "button": {
+        "label": "Order something else",
+        "url": null
+      }
+    }
+  ]
+}

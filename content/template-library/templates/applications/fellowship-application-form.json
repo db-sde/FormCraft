@@ -1,0 +1,181 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "fellowship-application-form",
+  "title": "Fellowship application form",
+  "kind": "form",
+  "category": "applications",
+  "subcategory": "Fellowships",
+  "description": "Gather background, motivation, leadership examples, CV and a referee for a fellowship or leadership programme.",
+  "tags": [
+    "fellowship",
+    "application",
+    "leadership",
+    "programme",
+    "cv",
+    "referee"
+  ],
+  "estimated_minutes": 10,
+  "requires": [
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Fellowship application form template | Haikuform",
+    "meta_description": "Accept fellowship applications online. Collect education, current role, motivation, a leadership story, CV upload and referee details in one form.",
+    "h1": "Fellowship application form template",
+    "intro": "Use this template for social impact, research or leadership fellowships. Applicants share their background, why they want to join and a project they led, then attach a CV."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Apply for [Fellowship name]",
+    "description": "Takes about 10 minutes. You can attach your CV at the end.",
+    "button": "Start application"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Which city and country do you live in?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Your highest completed education",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Class 12"
+        },
+        {
+          "id": "b",
+          "label": "Bachelor's degree"
+        },
+        {
+          "id": "c",
+          "label": "Master's degree"
+        },
+        {
+          "id": "d",
+          "label": "Doctorate"
+        },
+        {
+          "id": "e",
+          "label": "Professional qualification"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What best describes you right now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Final-year student"
+        },
+        {
+          "id": "b",
+          "label": "Working professional"
+        },
+        {
+          "id": "c",
+          "label": "Between roles"
+        },
+        {
+          "id": "d",
+          "label": "Running my own venture"
+        },
+        {
+          "id": "e",
+          "label": "Researcher"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Why do you want to join [Fellowship name], {{q1}}?",
+      "required": true,
+      "max_length": 1500
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Tell us about a project or initiative you led, and what changed because of it",
+      "required": true,
+      "max_length": 1500
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Upload your CV",
+      "required": true,
+      "accept": [
+        "application/pdf"
+      ],
+      "max_files": 1,
+      "max_mb": 5
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Can you commit full time for the [Duration] fellowship?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "One referee: their name, role and email",
+      "required": true,
+      "placeholder": "Name, role, email"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Referee check",
+      "required": true,
+      "text": "[Your organisation] may contact my referee about this application.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for applying, {{q1}}",
+      "description": "We'll review applications after [Date]. Shortlisted applicants will be invited to an interview by email.",
+      "button": {
+        "label": "Learn more about the fellowship",
+        "url": null
+      }
+    }
+  ]
+}

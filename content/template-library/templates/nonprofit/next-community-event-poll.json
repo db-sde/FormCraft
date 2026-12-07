@@ -1,0 +1,108 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "next-community-event-poll",
+  "title": "Next community event poll",
+  "kind": "poll",
+  "category": "nonprofit",
+  "subcategory": "Community polls",
+  "description": "Let members vote on the next community event and the weekend that suits them best.",
+  "tags": [
+    "poll",
+    "community event",
+    "residents",
+    "volunteers",
+    "vote"
+  ],
+  "estimated_minutes": 1,
+  "seo": {
+    "title": "Next community event poll template | Haikuform",
+    "meta_description": "Let your community choose what happens next. Members vote on the next event, from a clean-up drive to a cultural evening, and the weekend that suits them.",
+    "h1": "Next community event poll template",
+    "intro": "Share this poll in your community group or newsletter. Members pick the event they'd most like to see and a weekend, and live results show where the energy is."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "What should we do next?",
+    "description": "Two quick votes to plan our next get-together.",
+    "button": "Vote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What should our next community event be?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Neighbourhood clean-up drive"
+        },
+        {
+          "id": "b",
+          "label": "Tree planting day"
+        },
+        {
+          "id": "c",
+          "label": "Health check-up camp"
+        },
+        {
+          "id": "d",
+          "label": "Food and clothes drive"
+        },
+        {
+          "id": "e",
+          "label": "Cultural evening"
+        },
+        {
+          "id": "f",
+          "label": "Kids' sports day"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which weekend works best?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Weekend 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Weekend 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Weekend 3]"
+        },
+        {
+          "id": "d",
+          "label": "Any of these"
+        }
+      ]
+    }
+  ],
+  "poll": {
+    "show_results": "after_vote",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for voting",
+      "description": "Here's what the community has picked so far.",
+      "button": {
+        "label": "See results",
+        "url": null
+      }
+    }
+  ]
+}

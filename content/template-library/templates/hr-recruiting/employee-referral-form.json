@@ -1,0 +1,185 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "employee-referral-form",
+  "title": "Employee referral form",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Referrals",
+  "description": "Let employees refer friends and former colleagues for open roles, with the candidate's consent and resume.",
+  "tags": [
+    "employee referral",
+    "refer a friend",
+    "hiring",
+    "recruitment",
+    "referral bonus"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "logic",
+    "recall",
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Employee referral form template | Haikuform",
+    "meta_description": "Grow your team through referrals. Employees share candidate details, the role, how they know them and a resume, after confirming the candidate agreed.",
+    "h1": "Employee referral form template",
+    "intro": "Make referrals easy for your team. Employees confirm the candidate is happy to be referred, pick the role and say why they'd be a great fit, so recruiters get warm leads with context."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Refer someone great",
+    "description": "Know someone who'd fit in? Takes 3 minutes.",
+    "button": "Start referral"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your work email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "yes_no",
+      "title": "Has the person agreed to be referred?",
+      "description": "Please check with them before sharing their details.",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Candidate's full name",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "email",
+      "title": "{{q4}}'s email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q6",
+      "type": "phone",
+      "title": "{{q4}}'s phone number",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which role are you referring {{q4}} for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Open role 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Open role 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Open role 3]"
+        },
+        {
+          "id": "d",
+          "label": "Not sure yet"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How do you know {{q4}}?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Worked together before"
+        },
+        {
+          "id": "b",
+          "label": "Studied together"
+        },
+        {
+          "id": "c",
+          "label": "Friend or family"
+        },
+        {
+          "id": "d",
+          "label": "Professional network"
+        },
+        {
+          "id": "e",
+          "label": "Met at an event"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Why would {{q4}} be a great fit?",
+      "required": true,
+      "placeholder": "Skills, work style, results you've seen",
+      "max_length": 1000
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Upload {{q4}}'s resume",
+      "required": false,
+      "accept": [
+        "application/pdf"
+      ],
+      "max_files": 1,
+      "max_mb": 5
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end_no_consent"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for the referral, {{q1}}",
+      "description": "Our recruiting team will reach out to {{q4}} and keep you posted on how it goes.",
+      "button": {
+        "label": "Refer someone else",
+        "url": null
+      }
+    },
+    {
+      "id": "end_no_consent",
+      "title": "Please check with them first",
+      "description": "We only accept referrals when the candidate has agreed. Come back once they're happy to be referred.",
+      "button": {
+        "label": "Close",
+        "url": null
+      }
+    }
+  ]
+}

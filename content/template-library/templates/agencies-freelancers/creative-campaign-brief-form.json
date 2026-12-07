@@ -1,0 +1,192 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "creative-campaign-brief-form",
+  "title": "Creative brief form",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Project briefs",
+  "description": "A classic creative brief for ad campaigns: objective, audience, key message, deliverables, tone, mandatories and launch date.",
+  "tags": [
+    "creative brief",
+    "campaign brief",
+    "advertising",
+    "copywriting",
+    "marketing",
+    "agency"
+  ],
+  "estimated_minutes": 7,
+  "requires": [
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Creative brief form template | Haikuform",
+    "meta_description": "Get sharper creative work with a clear brief. Capture objective, audience, single key message, deliverables, tone, mandatories and launch date.",
+    "h1": "Creative brief form template",
+    "intro": "Use this template whenever a client or internal team asks for campaign creative or copy. It follows the classic creative brief structure, so designers and copywriters start from the same page."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Brief us on your campaign",
+    "description": "Takes about 7 minutes. Clear briefs make better work.",
+    "button": "Start the brief"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "What's the campaign called?",
+      "required": true,
+      "placeholder": "A working title is fine"
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What's the business objective of {{q3}}?",
+      "required": true,
+      "placeholder": "e.g. 20% more trial sign-ups in [Month]",
+      "max_length": 800
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Who are we talking to?",
+      "description": "Describe their age, life stage, needs and what they think today.",
+      "required": true,
+      "max_length": 1000
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "If people remember one thing, what should it be?",
+      "required": true,
+      "max_length": 150
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "What do you need us to create?",
+      "required": true,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Key visual"
+        },
+        {
+          "id": "b",
+          "label": "Social posts"
+        },
+        {
+          "id": "c",
+          "label": "Short videos"
+        },
+        {
+          "id": "d",
+          "label": "Print ads"
+        },
+        {
+          "id": "e",
+          "label": "Outdoor ads"
+        },
+        {
+          "id": "f",
+          "label": "Email creative"
+        },
+        {
+          "id": "g",
+          "label": "Landing page copy"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "What tone should it have?",
+      "required": true,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Inspiring"
+        },
+        {
+          "id": "b",
+          "label": "Witty"
+        },
+        {
+          "id": "c",
+          "label": "Premium"
+        },
+        {
+          "id": "d",
+          "label": "Warm and friendly"
+        },
+        {
+          "id": "e",
+          "label": "Urgent"
+        },
+        {
+          "id": "f",
+          "label": "Informative"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Anything that must be included or avoided?",
+      "required": false,
+      "placeholder": "Logos, legal lines, words to avoid",
+      "max_length": 600
+    },
+    {
+      "id": "q10",
+      "type": "date",
+      "title": "When does the campaign launch?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Brand guidelines or reference material",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "image/*"
+      ],
+      "max_files": 5,
+      "max_mb": 25
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Brief received for {{q3}}",
+      "description": "Thanks. Our team will review it and set up a briefing call to talk through first ideas.",
+      "button": {
+        "label": "Back to [Your agency]",
+        "url": null
+      }
+    }
+  ]
+}

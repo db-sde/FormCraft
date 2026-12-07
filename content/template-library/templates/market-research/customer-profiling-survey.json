@@ -1,0 +1,324 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "customer-profiling-survey",
+  "title": "Customer profile survey",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Customer profiling",
+  "description": "Learn who your customers are, how often they buy and what drives their choices, so you can target the right people.",
+  "tags": [
+    "market research",
+    "customer profile",
+    "demographics",
+    "segmentation",
+    "survey"
+  ],
+  "estimated_minutes": 3,
+  "featured": true,
+  "requires": [
+    "address",
+    "logic"
+  ],
+  "seo": {
+    "title": "Customer profile survey template | Haikuform",
+    "meta_description": "Build a clear picture of your customers with a short profile survey on age, location, buying habits and what matters most when they choose a brand.",
+    "h1": "Customer profile survey template",
+    "intro": "Use this survey to understand who buys from you and why. It covers age, location, buying frequency, shopping channels and decision factors, and skips the fit question for people who aren't customers yet."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Help us get to know you",
+    "description": "A few quick questions about you and how you shop. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which age group are you in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "18-24"
+        },
+        {
+          "id": "b",
+          "label": "25-34"
+        },
+        {
+          "id": "c",
+          "label": "35-44"
+        },
+        {
+          "id": "d",
+          "label": "45-54"
+        },
+        {
+          "id": "e",
+          "label": "55 and above"
+        },
+        {
+          "id": "f",
+          "label": "Prefer not to say"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which best describes what you do?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Salaried employee"
+        },
+        {
+          "id": "b",
+          "label": "Business owner or self-employed"
+        },
+        {
+          "id": "c",
+          "label": "Freelancer"
+        },
+        {
+          "id": "d",
+          "label": "Student"
+        },
+        {
+          "id": "e",
+          "label": "Homemaker"
+        },
+        {
+          "id": "f",
+          "label": "Retired"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "address",
+      "title": "Where are you based?",
+      "required": true,
+      "fields": [
+        "city",
+        "state",
+        "country"
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How often do you buy [product category]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Every week"
+        },
+        {
+          "id": "b",
+          "label": "Every month"
+        },
+        {
+          "id": "c",
+          "label": "Every few months"
+        },
+        {
+          "id": "d",
+          "label": "Once a year or less"
+        },
+        {
+          "id": "e",
+          "label": "This would be my first time"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Where do you usually shop for it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Online marketplaces"
+        },
+        {
+          "id": "b",
+          "label": "Brand websites or apps"
+        },
+        {
+          "id": "c",
+          "label": "Local shops"
+        },
+        {
+          "id": "d",
+          "label": "Supermarkets"
+        },
+        {
+          "id": "e",
+          "label": "Social media shops"
+        },
+        {
+          "id": "f",
+          "label": "Ordering over chat"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What matters most when you choose a brand?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Price"
+        },
+        {
+          "id": "b",
+          "label": "Quality"
+        },
+        {
+          "id": "c",
+          "label": "Brand reputation"
+        },
+        {
+          "id": "d",
+          "label": "Reviews and ratings"
+        },
+        {
+          "id": "e",
+          "label": "Fast delivery"
+        },
+        {
+          "id": "f",
+          "label": "Easy returns"
+        },
+        {
+          "id": "g",
+          "label": "Eco-friendly options"
+        }
+      ],
+      "max_selected": 3,
+      "description": "Pick up to 3."
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "How do you usually discover new products?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Social media"
+        },
+        {
+          "id": "b",
+          "label": "Friends and family"
+        },
+        {
+          "id": "c",
+          "label": "Search engines"
+        },
+        {
+          "id": "d",
+          "label": "Online ads"
+        },
+        {
+          "id": "e",
+          "label": "Creators and reviewers"
+        },
+        {
+          "id": "f",
+          "label": "In store"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How long have you been a customer of [Your company]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I'm not a customer yet"
+        },
+        {
+          "id": "b",
+          "label": "Less than 6 months"
+        },
+        {
+          "id": "c",
+          "label": "6 to 12 months"
+        },
+        {
+          "id": "d",
+          "label": "1 to 3 years"
+        },
+        {
+          "id": "e",
+          "label": "More than 3 years"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "opinion_scale",
+      "title": "How well do our products fit your needs?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Perfectly"
+      }
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Anything else you'd like us to know about you or your needs?",
+      "required": false,
+      "placeholder": "Optional"
+    },
+    {
+      "id": "q11",
+      "type": "email",
+      "title": "Want a summary of what we learn? Leave your email.",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for sharing",
+      "description": "Your answers help [Your company] build products for people like you.",
+      "button": {
+        "label": "Back to website",
+        "url": null
+      }
+    }
+  ]
+}

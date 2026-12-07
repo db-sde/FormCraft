@@ -1,0 +1,226 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "interior-design-consultation-quote-form",
+  "title": "Interior design quote form",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Quote requests",
+  "description": "Brief an interior designer on property, rooms, style, scope and budget, then book a design consultation.",
+  "tags": [
+    "interior design",
+    "home interiors",
+    "modular kitchen",
+    "quote",
+    "consultation",
+    "design brief"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "bookings",
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Interior design quote form template | Haikuform",
+    "meta_description": "Take better interior design briefs. Collect property type, rooms, style, budget and possession date, then let clients book a design consultation.",
+    "h1": "Interior design quote form template",
+    "intro": "Use this template for an interior design studio or home interiors company. Clients share their space and style, upload floor plans and pick a slot for the first consultation."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Let's design your space",
+    "description": "Tell us about your home and book a free design consultation.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Mobile number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What type of property is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "1 BHK apartment"
+        },
+        {
+          "id": "b",
+          "label": "2 BHK apartment"
+        },
+        {
+          "id": "c",
+          "label": "3 BHK apartment"
+        },
+        {
+          "id": "d",
+          "label": "4 BHK or larger"
+        },
+        {
+          "id": "e",
+          "label": "Villa or independent house"
+        },
+        {
+          "id": "f",
+          "label": "Office or commercial space"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which spaces do you want designed?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Living room"
+        },
+        {
+          "id": "b",
+          "label": "Bedrooms"
+        },
+        {
+          "id": "c",
+          "label": "Modular kitchen"
+        },
+        {
+          "id": "d",
+          "label": "Wardrobes and storage"
+        },
+        {
+          "id": "e",
+          "label": "Bathrooms"
+        },
+        {
+          "id": "f",
+          "label": "Pooja room"
+        },
+        {
+          "id": "g",
+          "label": "Full home"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which style do you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Modern minimal"
+        },
+        {
+          "id": "b",
+          "label": "Contemporary"
+        },
+        {
+          "id": "c",
+          "label": "Traditional Indian"
+        },
+        {
+          "id": "d",
+          "label": "Scandinavian"
+        },
+        {
+          "id": "e",
+          "label": "Industrial"
+        },
+        {
+          "id": "f",
+          "label": "Not sure, I'd like ideas"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Your budget for the project",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under [amount]"
+        },
+        {
+          "id": "b",
+          "label": "[amount] to [amount]"
+        },
+        {
+          "id": "c",
+          "label": "[amount] to [amount]"
+        },
+        {
+          "id": "d",
+          "label": "More than [amount]"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "date",
+      "title": "When do you get possession, or want to start?",
+      "required": false,
+      "include_time": false
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Floor plan or photos of the space",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 6,
+      "max_mb": 20
+    },
+    {
+      "id": "q10",
+      "type": "booking",
+      "title": "Book your design consultation",
+      "required": true,
+      "duration_minutes": 45,
+      "buffer_minutes": 15,
+      "availability": "workspace_calendar"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your consultation is booked",
+      "description": "We've sent the details to your email. Our designer will bring ideas and a rough estimate to the meeting.",
+      "button": {
+        "label": "See our portfolio",
+        "url": null
+      }
+    }
+  ]
+}

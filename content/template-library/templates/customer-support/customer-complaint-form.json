@@ -1,0 +1,190 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "customer-complaint-form",
+  "title": "Customer complaint form",
+  "kind": "form",
+  "category": "customer-support",
+  "subcategory": "Complaints",
+  "description": "Give customers a calm, structured way to raise a complaint, share evidence and say what would put things right.",
+  "tags": [
+    "complaint",
+    "grievance",
+    "customer service",
+    "feedback",
+    "resolution"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Customer complaint form template | Haikuform",
+    "meta_description": "Record complaints clearly and fairly. Capture what happened, when, supporting evidence and the outcome the customer wants, with any earlier reference.",
+    "h1": "Customer complaint form template",
+    "intro": "Use this form so complaints reach the right person with everything needed to resolve them. Customers explain what happened, attach evidence and say what would put it right, and repeat issues are linked to earlier tickets."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "We're sorry something went wrong",
+    "description": "Tell us what happened and we'll look into it properly.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Phone number",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What is your complaint about?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Product quality"
+        },
+        {
+          "id": "b",
+          "label": "A delay in delivery or service"
+        },
+        {
+          "id": "c",
+          "label": "How a staff member treated me"
+        },
+        {
+          "id": "d",
+          "label": "Billing or overcharging"
+        },
+        {
+          "id": "e",
+          "label": "Not as advertised"
+        },
+        {
+          "id": "f",
+          "label": "A hygiene or safety concern"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "date",
+      "title": "When did this happen?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Order, booking or invoice number",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Tell us what happened, {{q1}}",
+      "required": true,
+      "placeholder": "Include as much detail as you can",
+      "max_length": 1000
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Add photos, receipts or other evidence (optional)",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What would you like us to do?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Give a refund"
+        },
+        {
+          "id": "b",
+          "label": "Send a replacement"
+        },
+        {
+          "id": "c",
+          "label": "Repair or redo the service"
+        },
+        {
+          "id": "d",
+          "label": "Explain what went wrong"
+        },
+        {
+          "id": "e",
+          "label": "Have a manager call me"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Have you raised this with us before?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Your earlier reference number",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q10",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "We've received your complaint",
+      "description": "Thank you, {{q1}}. A member of our team will reply within [number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

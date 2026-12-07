@@ -1,0 +1,339 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "space-and-astronomy-quiz",
+  "title": "Space and astronomy quiz",
+  "kind": "quiz",
+  "category": "trivia-quizzes",
+  "subcategory": "Science",
+  "description": "Ten questions on planets, the Sun, the Moon landing and the first humans in space.",
+  "tags": [
+    "space quiz",
+    "astronomy",
+    "planets",
+    "solar system",
+    "science trivia"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Space and astronomy quiz template | Haikuform",
+    "meta_description": "A ready-made space and astronomy quiz on planets, stars and space exploration. Ten questions with instant scoring and a fact after every answer.",
+    "h1": "Space and astronomy quiz template",
+    "intro": "Use this quiz for a science club, classroom or space-themed event. It covers the solar system and the big moments of space exploration, with a short fact after each answer."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Space and astronomy quiz",
+    "description": "10 questions about our solar system and beyond.",
+    "button": "Launch quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which is the largest planet in our solar system?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Saturn"
+        },
+        {
+          "id": "b",
+          "label": "Jupiter",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Neptune"
+        },
+        {
+          "id": "d",
+          "label": "Earth"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which planet is closest to the Sun?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Mercury",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Venus"
+        },
+        {
+          "id": "c",
+          "label": "Mars"
+        },
+        {
+          "id": "d",
+          "label": "Earth"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which planet is known as the Red Planet?",
+      "required": true,
+      "explanation": "Iron oxide, or rust, in its soil gives Mars its colour.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Jupiter"
+        },
+        {
+          "id": "b",
+          "label": "Venus"
+        },
+        {
+          "id": "c",
+          "label": "Mars",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Mercury"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How many planets are in our solar system?",
+      "required": true,
+      "explanation": "Pluto was reclassified as a dwarf planet in 2006.",
+      "options": [
+        {
+          "id": "a",
+          "label": "7"
+        },
+        {
+          "id": "b",
+          "label": "9"
+        },
+        {
+          "id": "c",
+          "label": "10"
+        },
+        {
+          "id": "d",
+          "label": "8",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Who became the first person to travel into space, in 1961?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Neil Armstrong"
+        },
+        {
+          "id": "b",
+          "label": "Yuri Gagarin",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "John Glenn"
+        },
+        {
+          "id": "d",
+          "label": "Alan Shepard"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "In which year did humans first land on the Moon?",
+      "required": true,
+      "explanation": "Apollo 11 landed on the Moon in July 1969.",
+      "options": [
+        {
+          "id": "a",
+          "label": "1959"
+        },
+        {
+          "id": "b",
+          "label": "1965"
+        },
+        {
+          "id": "c",
+          "label": "1969",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "1972"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which is the hottest planet in our solar system?",
+      "required": true,
+      "explanation": "Its thick atmosphere traps heat, so it's even hotter than Mercury.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Venus",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Mercury"
+        },
+        {
+          "id": "c",
+          "label": "Mars"
+        },
+        {
+          "id": "d",
+          "label": "Jupiter"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Roughly how long does sunlight take to reach Earth?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "8 seconds"
+        },
+        {
+          "id": "b",
+          "label": "8 hours"
+        },
+        {
+          "id": "c",
+          "label": "8 days"
+        },
+        {
+          "id": "d",
+          "label": "8 minutes",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What kind of object is the Sun?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A planet"
+        },
+        {
+          "id": "b",
+          "label": "A star",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "A comet"
+        },
+        {
+          "id": "d",
+          "label": "A nebula"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "What is the name of the galaxy our solar system is in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Andromeda"
+        },
+        {
+          "id": "b",
+          "label": "Triangulum"
+        },
+        {
+          "id": "c",
+          "label": "Milky Way",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Whirlpool"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Read the answers and give it another go.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Nicely done. You know your stuff.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Outstanding. You're a trivia champion!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    }
+  ]
+}

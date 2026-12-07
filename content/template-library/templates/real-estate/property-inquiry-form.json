@@ -1,0 +1,173 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "property-inquiry-form",
+  "title": "Property inquiry form",
+  "kind": "form",
+  "category": "real-estate",
+  "subcategory": "Leads",
+  "description": "Capture interest in a listed property with buy or rent intent, budget, timeline and a preferred time for a call or site visit.",
+  "tags": [
+    "property inquiry",
+    "real estate lead",
+    "listing",
+    "site visit",
+    "broker"
+  ],
+  "estimated_minutes": 2,
+  "featured": true,
+  "requires": [
+    "recall",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Property inquiry form template | Haikuform",
+    "meta_description": "Turn listing views into leads. Collect buy or rent intent, budget, timeline and the best time to call or visit with a short property inquiry form.",
+    "h1": "Property inquiry form template",
+    "intro": "Add this form to every listing so interested buyers and tenants can reach you in seconds. It records whether they want to buy or rent, their budget, how soon they plan to move and when they'd like a call. Hidden fields tell you which listing and ad brought them in."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "hidden_fields": [
+    "listing_id",
+    "utm_source",
+    "utm_campaign"
+  ],
+  "welcome": {
+    "title": "Interested in this property?",
+    "description": "Leave your details and we'll call you back.",
+    "button": "Enquire"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Email address",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Are you looking to buy or rent, {{q1}}?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Buy"
+        },
+        {
+          "id": "b",
+          "label": "Rent"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What's your budget?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Budget band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Budget band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Budget band 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Budget band 4]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How soon are you planning to move?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Immediately"
+        },
+        {
+          "id": "b",
+          "label": "Within 3 months"
+        },
+        {
+          "id": "c",
+          "label": "3 to 6 months"
+        },
+        {
+          "id": "d",
+          "label": "Just exploring"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How would you like to take this forward?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Call me back"
+        },
+        {
+          "id": "b",
+          "label": "Book a site visit"
+        },
+        {
+          "id": "c",
+          "label": "Send more photos and details"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Any questions about the property?",
+      "required": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q1}}",
+      "description": "Our property advisor will contact you shortly at {{q2}}.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

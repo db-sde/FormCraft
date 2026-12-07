@@ -1,0 +1,231 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "grocery-order-form",
+  "title": "Grocery order form",
+  "kind": "form",
+  "category": "orders-payments",
+  "subcategory": "Product orders",
+  "description": "Take weekly grocery, fresh produce or kirana orders with items, quantities, delivery slot and payment.",
+  "tags": [
+    "grocery",
+    "kirana",
+    "fresh produce",
+    "home delivery",
+    "farm",
+    "vegetables"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "payments",
+    "address",
+    "logic"
+  ],
+  "seo": {
+    "title": "Grocery order form template | Haikuform",
+    "meta_description": "Take grocery and fresh produce orders from regulars. Collect items and quantities, a delivery slot or pickup, and payment online or on delivery.",
+    "h1": "Grocery order form template",
+    "intro": "Made for local grocers, farm shops and organic stores. Regulars can repeat last week's order in one tap or list new items, and the form skips the address for pickups."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Order your groceries",
+    "description": "Fresh from [Your store] to your door.",
+    "button": "Start my order"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Same as your last order?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, repeat my last order"
+        },
+        {
+          "id": "b",
+          "label": "No, I'll list my items"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Which sections are you shopping from?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fruits and vegetables"
+        },
+        {
+          "id": "b",
+          "label": "Dairy and eggs"
+        },
+        {
+          "id": "c",
+          "label": "Staples and grains"
+        },
+        {
+          "id": "d",
+          "label": "Snacks and beverages"
+        },
+        {
+          "id": "e",
+          "label": "Household and cleaning"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "List your items and quantities",
+      "required": true,
+      "placeholder": "e.g. Tomatoes 1 kg, Milk 2 litres, Atta 5 kg",
+      "max_length": 1000
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Delivery or pickup?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Home delivery"
+        },
+        {
+          "id": "b",
+          "label": "Pickup from store"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "address",
+      "title": "Delivery address",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "postcode"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Preferred slot",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Morning (7 to 10 am)"
+        },
+        {
+          "id": "b",
+          "label": "Late morning (10 am to 1 pm)"
+        },
+        {
+          "id": "c",
+          "label": "Evening (5 to 8 pm)"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How would you like to pay?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Pay online now"
+        },
+        {
+          "id": "b",
+          "label": "Pay on delivery or pickup"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "payment",
+      "title": "Pay for your order",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "Grocery order from [Your store]",
+      "allow_custom_amount": true
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q6"
+    },
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q8"
+    },
+    {
+      "from": "q9",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "end_cod"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Order placed",
+      "description": "We'll message you when your order is packed and on its way.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_cod",
+      "title": "Order placed",
+      "description": "Please keep the payment ready for delivery or pickup. We'll message you when it's on its way.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

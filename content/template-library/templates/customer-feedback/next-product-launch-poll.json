@@ -1,0 +1,101 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "next-product-launch-poll",
+  "title": "Next product launch poll",
+  "kind": "poll",
+  "category": "customer-feedback",
+  "subcategory": "Quick polls",
+  "description": "Let customers vote on which new product or flavour you should launch next and how likely they are to buy it.",
+  "tags": [
+    "product poll",
+    "new product",
+    "customer vote",
+    "launch",
+    "product ideas"
+  ],
+  "estimated_minutes": 1,
+  "seo": {
+    "title": "Next product launch poll template | Haikuform",
+    "meta_description": "Let your customers choose what you launch next. Two quick questions, one vote per person and live results once they have voted.",
+    "h1": "Next product launch poll template",
+    "intro": "Share this poll with your customers on social media, WhatsApp or email. They vote for the product idea they want most, and you see buying intent before you invest in stock."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Help us choose what's next",
+    "description": "Two quick picks.",
+    "button": "Vote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which should we launch next?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Product idea 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Product idea 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Product idea 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Product idea 4]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How likely are you to buy it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Definitely"
+        },
+        {
+          "id": "b",
+          "label": "Probably"
+        },
+        {
+          "id": "c",
+          "label": "Maybe"
+        },
+        {
+          "id": "d",
+          "label": "Unlikely"
+        }
+      ],
+      "display": "buttons"
+    }
+  ],
+  "poll": {
+    "show_results": "after_vote",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for voting",
+      "description": "Here's how everyone has voted so far.",
+      "button": {
+        "label": "See results",
+        "url": null
+      }
+    }
+  ]
+}

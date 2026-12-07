@@ -1,0 +1,200 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "message-testing-survey",
+  "title": "Message testing survey",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Messaging research",
+  "description": "Compare taglines, headlines or value propositions to find the message that's most appealing, clear and believable.",
+  "tags": [
+    "message testing",
+    "tagline test",
+    "value proposition",
+    "copy testing",
+    "market research"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Message testing survey template | Haikuform",
+    "meta_description": "Test headlines, taglines and value propositions side by side. Find which message is most appealing, easiest to understand and most believable.",
+    "h1": "Message testing survey template",
+    "intro": "Before you launch a campaign or a homepage, test your messages with your audience. Options appear in random order, and people pick the most appealing, clearest and most believable message, then explain their favourite in their own words."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Which message works best?",
+    "description": "You'll compare a few short messages. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "You'll see four short messages",
+      "required": false,
+      "button": "Continue",
+      "description": "Read each one, then answer a few questions. There are no right answers."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which message appeals to you most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Message A]"
+        },
+        {
+          "id": "b",
+          "label": "[Message B]"
+        },
+        {
+          "id": "c",
+          "label": "[Message C]"
+        },
+        {
+          "id": "d",
+          "label": "[Message D]"
+        }
+      ],
+      "randomize": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which message is easiest to understand?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Message A]"
+        },
+        {
+          "id": "b",
+          "label": "[Message B]"
+        },
+        {
+          "id": "c",
+          "label": "[Message C]"
+        },
+        {
+          "id": "d",
+          "label": "[Message D]"
+        }
+      ],
+      "randomize": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which message is most believable?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Message A]"
+        },
+        {
+          "id": "b",
+          "label": "[Message B]"
+        },
+        {
+          "id": "c",
+          "label": "[Message C]"
+        },
+        {
+          "id": "d",
+          "label": "[Message D]"
+        }
+      ],
+      "randomize": true
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What makes \"{{q2}}\" stand out for you?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which message would least make you want to learn more?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Message A]"
+        },
+        {
+          "id": "b",
+          "label": "[Message B]"
+        },
+        {
+          "id": "c",
+          "label": "[Message C]"
+        },
+        {
+          "id": "d",
+          "label": "[Message D]"
+        }
+      ],
+      "randomize": true
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "Overall, how relevant are these messages to you?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not relevant",
+        "max": "Very relevant"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Which best describes you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A current customer"
+        },
+        {
+          "id": "b",
+          "label": "Considering [Your company]"
+        },
+        {
+          "id": "c",
+          "label": "Using another provider"
+        },
+        {
+          "id": "d",
+          "label": "New to [product category]"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your input",
+      "description": "You've helped us choose words that make sense to people like you.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

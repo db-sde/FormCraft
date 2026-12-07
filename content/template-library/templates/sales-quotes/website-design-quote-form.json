@@ -1,0 +1,267 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "website-design-quote-form",
+  "title": "Web design quote form",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Quote requests",
+  "description": "Scope a website project with business details, page count, features, design references, budget and launch timeline.",
+  "tags": [
+    "web design",
+    "website quote",
+    "agency",
+    "freelancer",
+    "web development",
+    "ecommerce website"
+  ],
+  "estimated_minutes": 3,
+  "featured": true,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Web design quote form template | Haikuform",
+    "meta_description": "Scope website projects before the first call. Collect business details, website type, pages, features, design references, budget and launch timeline.",
+    "h1": "Web design quote form template",
+    "intro": "Use this template if you design or build websites. It asks the questions you'd ask on a first call, lets clients upload references, and skips the redesign questions for brand-new sites."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Tell us about your website project",
+    "description": "Takes about 3 minutes. We'll reply with a quote and timeline.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Business or brand name",
+      "required": true,
+      "placeholder": "[Business name]"
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Do you already have a website?",
+      "description": "Choose yes if this is a redesign.",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Current website address",
+      "required": true,
+      "placeholder": "yourbusiness.com"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What type of website do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Business or company site"
+        },
+        {
+          "id": "b",
+          "label": "Online store"
+        },
+        {
+          "id": "c",
+          "label": "Landing page"
+        },
+        {
+          "id": "d",
+          "label": "Portfolio"
+        },
+        {
+          "id": "e",
+          "label": "Blog or content site"
+        },
+        {
+          "id": "f",
+          "label": "Web app or portal"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How many pages do you expect?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "1 to 5"
+        },
+        {
+          "id": "b",
+          "label": "6 to 10"
+        },
+        {
+          "id": "c",
+          "label": "11 to 25"
+        },
+        {
+          "id": "d",
+          "label": "More than 25"
+        },
+        {
+          "id": "e",
+          "label": "Not sure"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Which features do you need?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Contact or enquiry forms"
+        },
+        {
+          "id": "b",
+          "label": "Online payments"
+        },
+        {
+          "id": "c",
+          "label": "Booking or appointments"
+        },
+        {
+          "id": "d",
+          "label": "Blog"
+        },
+        {
+          "id": "e",
+          "label": "Multiple languages"
+        },
+        {
+          "id": "f",
+          "label": "Customer login area"
+        },
+        {
+          "id": "g",
+          "label": "Content management so I can edit"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Upload a logo, brand guide or designs you like",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Any websites you like the look of? Tell us what you like about them.",
+      "required": false,
+      "max_length": 800
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "What's your budget?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under [amount]"
+        },
+        {
+          "id": "b",
+          "label": "[amount] to [amount]"
+        },
+        {
+          "id": "c",
+          "label": "[amount] to [amount]"
+        },
+        {
+          "id": "d",
+          "label": "More than [amount]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "title": "When would you like to launch?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Within a month"
+        },
+        {
+          "id": "b",
+          "label": "In 1 to 3 months"
+        },
+        {
+          "id": "c",
+          "label": "In 3 to 6 months"
+        },
+        {
+          "id": "d",
+          "label": "No fixed date"
+        }
+      ]
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for the details",
+      "description": "We'll review your project and send a quote and timeline within [Number] working days.",
+      "button": {
+        "label": "See our work",
+        "url": null
+      }
+    }
+  ]
+}

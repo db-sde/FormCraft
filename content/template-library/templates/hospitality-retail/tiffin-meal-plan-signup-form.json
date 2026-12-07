@@ -1,0 +1,234 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "tiffin-meal-plan-signup-form",
+  "title": "Tiffin meal plan sign-up form",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Food orders",
+  "description": "Sign customers up for a daily tiffin or meal plan with meals, food type, plan length, days, delivery address and payment.",
+  "tags": [
+    "tiffin",
+    "meal plan",
+    "subscription",
+    "home food",
+    "cloud kitchen",
+    "food delivery"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "payments",
+    "address",
+    "logic"
+  ],
+  "seo": {
+    "title": "Tiffin meal plan sign-up form template | Haikuform",
+    "meta_description": "Take tiffin and meal plan sign-ups online. Customers pick meals, food type, plan length, days and start date, add a delivery address and pay for the plan.",
+    "h1": "Tiffin meal plan sign-up form template",
+    "intro": "Home kitchens and cloud kitchens can use this form to sign up regular customers. It collects everything you need to plan the week's cooking, skips the address for pickup customers and takes payment for the plan."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Start your meal plan",
+    "description": "Fresh home-style meals, delivered on your schedule.",
+    "button": "Sign up"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your name"
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Your phone or WhatsApp number",
+      "required": true,
+      "description": "We'll send delivery updates here.",
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which meals would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Lunch only"
+        },
+        {
+          "id": "b",
+          "label": "Dinner only"
+        },
+        {
+          "id": "c",
+          "label": "Lunch and dinner"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What type of food do you prefer?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Vegetarian"
+        },
+        {
+          "id": "b",
+          "label": "Non-vegetarian"
+        },
+        {
+          "id": "c",
+          "label": "Eggetarian"
+        },
+        {
+          "id": "d",
+          "label": "Jain"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which plan would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "3-day trial"
+        },
+        {
+          "id": "b",
+          "label": "Weekly"
+        },
+        {
+          "id": "c",
+          "label": "Monthly"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which days should we deliver?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Monday"
+        },
+        {
+          "id": "b",
+          "label": "Tuesday"
+        },
+        {
+          "id": "c",
+          "label": "Wednesday"
+        },
+        {
+          "id": "d",
+          "label": "Thursday"
+        },
+        {
+          "id": "e",
+          "label": "Friday"
+        },
+        {
+          "id": "f",
+          "label": "Saturday"
+        },
+        {
+          "id": "g",
+          "label": "Sunday"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "date",
+      "title": "When would you like to start?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Delivery or pickup?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Deliver to me"
+        },
+        {
+          "id": "b",
+          "label": "I'll pick it up"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q9",
+      "type": "address",
+      "title": "Delivery address",
+      "required": true,
+      "description": "Add a landmark to help our delivery partner.",
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "postcode"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Any food preferences or allergies?",
+      "required": false,
+      "placeholder": "Less oil, no onion and garlic, no peanuts..."
+    },
+    {
+      "id": "q11",
+      "type": "payment",
+      "title": "Pay for your plan",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "Tiffin meal plan",
+      "allow_custom_amount": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your meal plan is booked",
+      "description": "Thanks for signing up. We'll message you the day before your first meal to confirm the timing.",
+      "button": {
+        "label": "See this week's menu",
+        "url": null
+      }
+    }
+  ]
+}

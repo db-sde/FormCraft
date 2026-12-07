@@ -1,0 +1,159 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "coaching-discovery-call-booking-form",
+  "title": "Coaching discovery call form",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Coaches",
+  "description": "Let prospective clients book a free discovery call and share their goals before you speak.",
+  "tags": [
+    "coaching",
+    "discovery call",
+    "life coach",
+    "business coach",
+    "free call",
+    "booking"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "bookings",
+    "recall"
+  ],
+  "seo": {
+    "title": "Coaching discovery call form template | Haikuform",
+    "meta_description": "Book discovery calls with clients who are ready. They share their goals, what they've tried and their timeline, then pick a free slot in your calendar.",
+    "h1": "Coaching discovery call form template",
+    "intro": "Use this template for life, career, business, fitness or nutrition coaching. The few questions before the booking help you tailor the call and spot good-fit clients early."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Book a free discovery call",
+    "description": "A relaxed 30 minutes to see if we're a good fit.",
+    "button": "Let's talk"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your first name?",
+      "required": true,
+      "placeholder": "Type your first name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Nice to meet you, {{q1}}. What's your email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What would you like coaching on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Career growth"
+        },
+        {
+          "id": "b",
+          "label": "Starting or growing a business"
+        },
+        {
+          "id": "c",
+          "label": "Leadership"
+        },
+        {
+          "id": "d",
+          "label": "Health and habits"
+        },
+        {
+          "id": "e",
+          "label": "Confidence and mindset"
+        },
+        {
+          "id": "f",
+          "label": "Work-life balance"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What's the biggest challenge you're facing right now?",
+      "required": true,
+      "max_length": 600
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Have you worked with a coach before?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "No"
+        },
+        {
+          "id": "c",
+          "label": "I've used books or courses"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "When would you like to start?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Right away"
+        },
+        {
+          "id": "b",
+          "label": "Within a month"
+        },
+        {
+          "id": "c",
+          "label": "In 2 to 3 months"
+        },
+        {
+          "id": "d",
+          "label": "Just exploring"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "booking",
+      "title": "Pick a time for your call",
+      "required": true,
+      "duration_minutes": 30,
+      "buffer_minutes": 15,
+      "availability": "workspace_calendar"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Talk soon, {{q1}}",
+      "description": "Your discovery call is booked. Look out for a calendar invite with the video link.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

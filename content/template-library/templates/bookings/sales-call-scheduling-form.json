@@ -1,0 +1,178 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "sales-call-scheduling-form",
+  "title": "Schedule a call form",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Call scheduling",
+  "description": "Let prospects schedule a sales or demo call and share their company, team size and needs upfront.",
+  "tags": [
+    "schedule a call",
+    "demo booking",
+    "sales call",
+    "book a meeting",
+    "b2b",
+    "calendar"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "bookings",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Schedule a call form template | Haikuform",
+    "meta_description": "Let prospects book sales and demo calls in your calendar. Collect company, role, team size and what they need so every call is relevant.",
+    "h1": "Schedule a call form template",
+    "intro": "Add this form to your pricing or contact page. A few short questions qualify the lead before they pick a time, so your team shows up knowing the context."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "utm_source",
+    "utm_campaign"
+  ],
+  "welcome": {
+    "title": "Schedule a call with [Your company]",
+    "description": "Pick a time that works. Calls are 30 minutes.",
+    "button": "Schedule"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Work email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Company name",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Your role",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Founder or owner"
+        },
+        {
+          "id": "b",
+          "label": "Manager"
+        },
+        {
+          "id": "c",
+          "label": "Team member"
+        },
+        {
+          "id": "d",
+          "label": "Consultant or agency"
+        },
+        {
+          "id": "e",
+          "label": "Student"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Team size",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just me"
+        },
+        {
+          "id": "b",
+          "label": "2 to 10"
+        },
+        {
+          "id": "c",
+          "label": "11 to 50"
+        },
+        {
+          "id": "d",
+          "label": "51 to 200"
+        },
+        {
+          "id": "e",
+          "label": "200+"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What would you like to cover?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Product demo"
+        },
+        {
+          "id": "b",
+          "label": "Pricing and plans"
+        },
+        {
+          "id": "c",
+          "label": "Integrations"
+        },
+        {
+          "id": "d",
+          "label": "Migrating from another tool"
+        },
+        {
+          "id": "e",
+          "label": "Partnership"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Anything we should prepare?",
+      "required": false,
+      "max_length": 500
+    },
+    {
+      "id": "q8",
+      "type": "booking",
+      "title": "Pick a time for your call",
+      "required": true,
+      "duration_minutes": 30,
+      "buffer_minutes": 15,
+      "availability": "workspace_calendar"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your call is scheduled",
+      "description": "Check your inbox for a calendar invite with the meeting link.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

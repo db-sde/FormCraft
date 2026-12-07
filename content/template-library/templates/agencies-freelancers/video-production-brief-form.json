@@ -1,0 +1,267 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "video-production-brief-form",
+  "title": "Video production brief",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Project briefs",
+  "description": "Scope a video shoot or animation: video type, where it runs, length, location, extras, deadline, budget and references.",
+  "tags": [
+    "video brief",
+    "video production",
+    "shoot",
+    "animation",
+    "explainer video",
+    "reels"
+  ],
+  "estimated_minutes": 6,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Video production brief template | Haikuform",
+    "meta_description": "Plan video projects without the guesswork. Collect video type, usage, length, shoot location, extras like voiceover, deadline, budget and references.",
+    "h1": "Video production brief template",
+    "intro": "Use this template for brand films, product demos, explainers or reels. Location questions only show when a shoot is needed, so animation clients get a shorter brief."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Let's make your video",
+    "description": "Takes about 6 minutes. Add scripts or reference clips at the end.",
+    "button": "Start the brief"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Company or brand name",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What kind of video do you need?",
+      "required": true,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Brand film"
+        },
+        {
+          "id": "b",
+          "label": "Product demo"
+        },
+        {
+          "id": "c",
+          "label": "Animated explainer"
+        },
+        {
+          "id": "d",
+          "label": "Social media reels"
+        },
+        {
+          "id": "e",
+          "label": "Customer testimonial"
+        },
+        {
+          "id": "f",
+          "label": "Event coverage"
+        },
+        {
+          "id": "g",
+          "label": "Training video"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Where will the video be used?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Website"
+        },
+        {
+          "id": "b",
+          "label": "Social media"
+        },
+        {
+          "id": "c",
+          "label": "Paid ads"
+        },
+        {
+          "id": "d",
+          "label": "Internal or training"
+        },
+        {
+          "id": "e",
+          "label": "Events and presentations"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How long should the final video be?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 30 seconds"
+        },
+        {
+          "id": "b",
+          "label": "30 to 60 seconds"
+        },
+        {
+          "id": "c",
+          "label": "1 to 3 minutes"
+        },
+        {
+          "id": "d",
+          "label": "3 to 10 minutes"
+        },
+        {
+          "id": "e",
+          "label": "Longer than 10 minutes"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Will we need to shoot on location?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Where would the shoot be?",
+      "required": true,
+      "placeholder": "City and type of place, e.g. our factory in [City]"
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Which extras do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Scriptwriting"
+        },
+        {
+          "id": "b",
+          "label": "Voiceover"
+        },
+        {
+          "id": "c",
+          "label": "Subtitles"
+        },
+        {
+          "id": "d",
+          "label": "Licensed music"
+        },
+        {
+          "id": "e",
+          "label": "Actors or presenters"
+        },
+        {
+          "id": "f",
+          "label": "Aerial shots"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "date",
+      "title": "When do you need the final video?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "What's your budget range?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "file_upload",
+      "title": "Scripts, storyboards or reference clips",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "video/*",
+        "image/*"
+      ],
+      "max_files": 3,
+      "max_mb": 100
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, brief received",
+      "description": "Our producer will review it and get back to you with ideas and a quote within [Number] working days.",
+      "button": {
+        "label": "Watch our showreel",
+        "url": null
+      }
+    }
+  ]
+}

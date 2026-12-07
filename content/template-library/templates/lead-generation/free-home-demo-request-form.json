@@ -1,0 +1,174 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "free-home-demo-request-form",
+  "title": "Free home demo request form",
+  "kind": "form",
+  "category": "lead-generation",
+  "subcategory": "Home demos",
+  "description": "Let customers request a free at-home product demo for appliances, purifiers, furniture or home tech, with an address and time slot.",
+  "tags": [
+    "home demo",
+    "free demo",
+    "appliances",
+    "doorstep demo",
+    "lead generation",
+    "home products"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "address",
+    "recall"
+  ],
+  "seo": {
+    "title": "Free home demo request form template | Haikuform",
+    "meta_description": "Book free at-home product demos. Collect the product of interest, household details, preferred visit date and time, and full address for your field team.",
+    "h1": "Free home demo request form template",
+    "intro": "Use this template if your team shows products at the customer's home, like water purifiers, kitchen appliances, mattresses or home automation. It greets customers by name and gives your field team everything they need for the visit."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Book a free demo at your home",
+    "description": "See [Product] in action before you buy. No obligation.",
+    "button": "Book my demo"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Thanks, {{q1}}. Your mobile number?",
+      "description": "Our demo expert will call to confirm.",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Email address",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which product would you like to see?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Product 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Product 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Product 3]"
+        },
+        {
+          "id": "d",
+          "label": "Not sure, show me the range"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How many people live in your home?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "1 to 2"
+        },
+        {
+          "id": "b",
+          "label": "3 to 4"
+        },
+        {
+          "id": "c",
+          "label": "5 to 6"
+        },
+        {
+          "id": "d",
+          "label": "More than 6"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Do you currently use a similar product?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "date",
+      "title": "Preferred demo date",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Preferred time slot",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "9 am to 12 pm"
+        },
+        {
+          "id": "b",
+          "label": "12 pm to 3 pm"
+        },
+        {
+          "id": "c",
+          "label": "3 pm to 6 pm"
+        },
+        {
+          "id": "d",
+          "label": "6 pm to 8 pm"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q9",
+      "type": "address",
+      "title": "Your address",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode"
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Demo requested, {{q1}}",
+      "description": "Our demo expert will call {{q2}} to confirm the visit. See you soon.",
+      "button": {
+        "label": "Back to website",
+        "url": null
+      }
+    }
+  ]
+}

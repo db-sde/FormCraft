@@ -1,0 +1,338 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "coding-basics-quiz",
+  "title": "Coding basics quiz",
+  "kind": "quiz",
+  "category": "education",
+  "subcategory": "Computer science",
+  "description": "Ten beginner questions on algorithms, variables, loops, conditions and data types, with a little Python.",
+  "tags": [
+    "coding quiz",
+    "programming",
+    "python",
+    "computer science",
+    "beginners"
+  ],
+  "estimated_minutes": 5,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Coding basics quiz template | Haikuform",
+    "meta_description": "A ready-made coding basics quiz for beginners on algorithms, variables, loops, conditions and data types, with simple explanations after each answer.",
+    "h1": "Coding basics quiz template",
+    "intro": "Use this quiz to check understanding after an intro to programming lesson or bootcamp session. It covers the core ideas every beginner needs and includes two short Python questions."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Coding basics",
+    "description": "10 questions for new programmers. No setup needed.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What is an algorithm?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A type of computer virus"
+        },
+        {
+          "id": "b",
+          "label": "A step-by-step set of instructions to solve a problem",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "A programming language"
+        },
+        {
+          "id": "d",
+          "label": "A part inside the computer"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What is a variable in programming?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A named place to store a value",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "A number that can never change"
+        },
+        {
+          "id": "c",
+          "label": "A kind of error"
+        },
+        {
+          "id": "d",
+          "label": "A type of loop"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What does a loop do?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Stops the program"
+        },
+        {
+          "id": "b",
+          "label": "Deletes data"
+        },
+        {
+          "id": "c",
+          "label": "Repeats a set of instructions",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Connects to the internet"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What is a bug?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A fast program"
+        },
+        {
+          "id": "b",
+          "label": "A type of variable"
+        },
+        {
+          "id": "c",
+          "label": "A helpful shortcut"
+        },
+        {
+          "id": "d",
+          "label": "An error in a program",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What does an 'if' statement do?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Runs code only when a condition is true",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Repeats code forever"
+        },
+        {
+          "id": "c",
+          "label": "Stores a list of items"
+        },
+        {
+          "id": "d",
+          "label": "Prints text on screen"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which data type stores only true or false?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "String"
+        },
+        {
+          "id": "b",
+          "label": "Boolean",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Integer"
+        },
+        {
+          "id": "d",
+          "label": "Float"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What is a string?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A whole number"
+        },
+        {
+          "id": "b",
+          "label": "A list of numbers"
+        },
+        {
+          "id": "c",
+          "label": "A sequence of characters, like text",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "A type of loop"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "In most programming languages, what does '==' check?",
+      "required": true,
+      "explanation": "A single '=' assigns a value. A double '==' compares two values.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Whether two values are equal",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "It stores a value in a variable"
+        },
+        {
+          "id": "c",
+          "label": "It adds two numbers"
+        },
+        {
+          "id": "d",
+          "label": "It divides two numbers"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "In Python, what does print(3 + 4 * 2) show?",
+      "required": true,
+      "explanation": "Multiplication happens before addition: 4 * 2 = 8, then 3 + 8 = 11.",
+      "options": [
+        {
+          "id": "a",
+          "label": "14"
+        },
+        {
+          "id": "b",
+          "label": "11",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "10"
+        },
+        {
+          "id": "d",
+          "label": "24"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "In Python, what is the index of the first item in a list?",
+      "required": true,
+      "explanation": "Python counts list positions from 0.",
+      "options": [
+        {
+          "id": "a",
+          "label": "1"
+        },
+        {
+          "id": "b",
+          "label": "-1"
+        },
+        {
+          "id": "c",
+          "label": "It depends on the list"
+        },
+        {
+          "id": "d",
+          "label": "0",
+          "correct": true
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Review the explanations and try again.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Nicely done. A little more practice and you'll have it.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Excellent work. You really know this topic!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "community-meetup-rsvp-form",
+  "title": "Meetup RSVP form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "RSVP",
+  "description": "Register people for a free community meetup, learn who's coming and find future lightning-talk speakers.",
+  "tags": [
+    "meetup",
+    "rsvp",
+    "community",
+    "networking",
+    "free event"
+  ],
+  "estimated_minutes": 2,
+  "seo": {
+    "title": "Meetup RSVP form template | Haikuform",
+    "meta_description": "Fill your next meetup with the right people. Learn who's coming, their experience level and what they hope to get, and find speakers for future sessions.",
+    "h1": "Meetup RSVP form template",
+    "intro": "Perfect for tech, design, founder or hobby meetups. Attendees RSVP in a minute, agree to your code of conduct and can raise a hand to speak at a future session."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "RSVP for [Meetup name]",
+    "description": "[Date] at [Venue]. Free to attend, seats are limited.",
+    "button": "Save my spot"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What best describes you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Student"
+        },
+        {
+          "id": "b",
+          "label": "Working professional"
+        },
+        {
+          "id": "c",
+          "label": "Founder or freelancer"
+        },
+        {
+          "id": "d",
+          "label": "Hiring for my team"
+        },
+        {
+          "id": "e",
+          "label": "Just curious"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Where do you work or study?",
+      "required": false
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How familiar are you with [Topic]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "New to it"
+        },
+        {
+          "id": "b",
+          "label": "Getting started"
+        },
+        {
+          "id": "c",
+          "label": "Use it regularly"
+        },
+        {
+          "id": "d",
+          "label": "Expert"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Would you like to give a 5-minute lightning talk at a future meetup?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "If yes, what would you talk about?",
+      "required": false,
+      "max_length": 120
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What do you hope to get from the meetup?",
+      "required": false,
+      "max_length": 400
+    },
+    {
+      "id": "q9",
+      "type": "consent",
+      "title": "Code of conduct",
+      "required": true,
+      "text": "I agree to follow the [Meetup name] code of conduct.",
+      "link_label": "Code of conduct"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're on the list",
+      "description": "We'll email the venue details and a reminder the day before.",
+      "button": {
+        "label": "Add to calendar",
+        "url": null
+      }
+    }
+  ]
+}

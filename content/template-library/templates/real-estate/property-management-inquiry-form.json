@@ -1,0 +1,181 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "property-management-inquiry-form",
+  "title": "Property management inquiry form",
+  "kind": "form",
+  "category": "real-estate",
+  "subcategory": "Leads",
+  "description": "Capture landlord leads for a property management service with property count, type, location and services needed.",
+  "tags": [
+    "property management",
+    "landlord",
+    "lead generation",
+    "rental management",
+    "nri"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "bookings",
+    "recall"
+  ],
+  "seo": {
+    "title": "Property management inquiry form template | Haikuform",
+    "meta_description": "Capture landlord leads for your property management business. Learn how many properties they own, where, current status and which services they need.",
+    "h1": "Property management inquiry form template",
+    "intro": "Property managers can use this form to qualify landlords, including owners living in another city or abroad. It asks how many properties they have, where they are, whether they're rented and which services they need. Book the first call straight from the form."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Let us manage your property",
+    "description": "Tell us about your property. About 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Phone number",
+      "description": "Include your country code if you live outside India.",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "How many properties would you like us to manage?",
+      "required": true,
+      "min": 1,
+      "max": 100,
+      "unit": "properties"
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What type of properties are they?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Apartment"
+        },
+        {
+          "id": "b",
+          "label": "Independent house or villa"
+        },
+        {
+          "id": "c",
+          "label": "Shop or office"
+        },
+        {
+          "id": "d",
+          "label": "Plot or land"
+        },
+        {
+          "id": "e",
+          "label": "Serviced or holiday home"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "City or locality of the properties",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Are they rented out right now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "All rented"
+        },
+        {
+          "id": "b",
+          "label": "Some rented"
+        },
+        {
+          "id": "c",
+          "label": "All vacant"
+        },
+        {
+          "id": "d",
+          "label": "Under construction"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Which services do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Finding and screening tenants"
+        },
+        {
+          "id": "b",
+          "label": "Rent collection"
+        },
+        {
+          "id": "c",
+          "label": "Repairs and maintenance"
+        },
+        {
+          "id": "d",
+          "label": "Regular inspections"
+        },
+        {
+          "id": "e",
+          "label": "Lease paperwork"
+        },
+        {
+          "id": "f",
+          "label": "Property tax and bill payments"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "booking",
+      "title": "Book a call with our team",
+      "required": true,
+      "duration_minutes": 30,
+      "buffer_minutes": 15,
+      "availability": "workspace_calendar"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q1}}",
+      "description": "Your call is booked. We'll email a short checklist of what to keep ready.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

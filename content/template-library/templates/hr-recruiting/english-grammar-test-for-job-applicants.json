@@ -1,0 +1,343 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "english-grammar-test-for-job-applicants",
+  "title": "English grammar test for job applicants",
+  "kind": "quiz",
+  "category": "hr-recruiting",
+  "subcategory": "Skills tests",
+  "description": "Ten fill-in-the-blank questions on tenses, articles, prepositions and commonly confused words for office and support roles.",
+  "tags": [
+    "english test",
+    "grammar test",
+    "communication skills",
+    "pre-employment test",
+    "quiz"
+  ],
+  "estimated_minutes": 5,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "English grammar test for job applicants | Haikuform",
+    "meta_description": "Check written English before you hire. Ten scored grammar questions on tenses, articles, prepositions, pronouns and commonly confused words.",
+    "h1": "English grammar test for job applicants",
+    "intro": "Use this test for roles where clear written English matters, such as support, sales and admin. Candidates pick the right word in ten everyday work sentences and see a short explanation for each answer."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "English grammar test",
+    "description": "10 questions. Choose the word that completes each sentence correctly.",
+    "button": "Start test"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "She ___ to the office every day.",
+      "required": true,
+      "explanation": "With he, she or it, simple present verbs take -s.",
+      "options": [
+        {
+          "id": "a",
+          "label": "go"
+        },
+        {
+          "id": "b",
+          "label": "goes",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "going"
+        },
+        {
+          "id": "d",
+          "label": "gone"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "___ meeting starts at 10 am.",
+      "required": true,
+      "explanation": "Their shows belonging; they're means they are.",
+      "options": [
+        {
+          "id": "a",
+          "label": "There"
+        },
+        {
+          "id": "b",
+          "label": "They're"
+        },
+        {
+          "id": "c",
+          "label": "Their",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Theyre"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "The company updated ___ leave policy.",
+      "required": true,
+      "explanation": "Its shows possession; it's means it is.",
+      "options": [
+        {
+          "id": "a",
+          "label": "it's"
+        },
+        {
+          "id": "b",
+          "label": "its",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "its'"
+        },
+        {
+          "id": "d",
+          "label": "it is"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Yesterday, I ___ the report to the client.",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "send"
+        },
+        {
+          "id": "b",
+          "label": "sended"
+        },
+        {
+          "id": "c",
+          "label": "sent",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "sending"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Please send the files to Ravi and ___.",
+      "required": true,
+      "explanation": "After a preposition like to, use the object pronoun me.",
+      "options": [
+        {
+          "id": "a",
+          "label": "I"
+        },
+        {
+          "id": "b",
+          "label": "me",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "myself"
+        },
+        {
+          "id": "d",
+          "label": "mine"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which sentence is correct?",
+      "required": true,
+      "explanation": "Use the present perfect with since for something that is still true.",
+      "options": [
+        {
+          "id": "a",
+          "label": "I am working here since 2020."
+        },
+        {
+          "id": "b",
+          "label": "I work here since 2020."
+        },
+        {
+          "id": "c",
+          "label": "I have worked here since 2020.",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "I worked here since 2020."
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "The new schedule will ___ everyone on the team.",
+      "required": true,
+      "explanation": "Affect is usually the verb; effect is usually the noun.",
+      "options": [
+        {
+          "id": "a",
+          "label": "effect"
+        },
+        {
+          "id": "b",
+          "label": "affect",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "affects"
+        },
+        {
+          "id": "d",
+          "label": "effecting"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "She is ___ honest manager.",
+      "required": true,
+      "explanation": "Use an before a vowel sound; the h in honest is silent.",
+      "options": [
+        {
+          "id": "a",
+          "label": "a"
+        },
+        {
+          "id": "b",
+          "label": "an",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "the"
+        },
+        {
+          "id": "d",
+          "label": "no article"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "We look forward ___ hearing from you.",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "for"
+        },
+        {
+          "id": "b",
+          "label": "at"
+        },
+        {
+          "id": "c",
+          "label": "to",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "on"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "We received ___ complaints this month than last month.",
+      "required": true,
+      "explanation": "Use fewer for things you can count.",
+      "options": [
+        {
+          "id": "a",
+          "label": "less"
+        },
+        {
+          "id": "b",
+          "label": "fewer",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "lesser"
+        },
+        {
+          "id": "d",
+          "label": "few"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Regular reading and practice with tenses will help.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Good command of English with a few slips to watch.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Excellent grammar. Your writing will be clear and professional.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "mobile-app-feedback-survey",
+  "title": "Mobile app feedback survey",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Digital",
+  "description": "Ask app users how often they use it, what they use it for, what breaks and which feature they want next.",
+  "tags": [
+    "app feedback",
+    "mobile app",
+    "user survey",
+    "product feedback",
+    "feature ideas"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Mobile app feedback survey template | Haikuform",
+    "meta_description": "Get feedback from app users on speed, problems and missing features. Find out what they use most and how likely they are to recommend the app.",
+    "h1": "Mobile app feedback survey template",
+    "intro": "Link this survey from your app's settings menu or an in-app message. Users tell you how they use the app, which problems they hit and what to build next, so your roadmap reflects real needs."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "app_version"
+  ],
+  "welcome": {
+    "title": "Tell us about our app",
+    "description": "Nine short questions. About 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which device do you use our app on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Android phone"
+        },
+        {
+          "id": "b",
+          "label": "iPhone"
+        },
+        {
+          "id": "c",
+          "label": "Android tablet"
+        },
+        {
+          "id": "d",
+          "label": "iPad"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How often do you use the app?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Every day"
+        },
+        {
+          "id": "b",
+          "label": "A few times a week"
+        },
+        {
+          "id": "c",
+          "label": "A few times a month"
+        },
+        {
+          "id": "d",
+          "label": "Rarely"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "rating",
+      "title": "How would you rate the app overall?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What do you use the app for most?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Browsing products"
+        },
+        {
+          "id": "b",
+          "label": "Placing orders"
+        },
+        {
+          "id": "c",
+          "label": "Tracking orders"
+        },
+        {
+          "id": "d",
+          "label": "Managing my account"
+        },
+        {
+          "id": "e",
+          "label": "Getting support"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How fast does the app feel?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very slow",
+        "max": "Very fast"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Have you run into any of these?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Crashes or freezes"
+        },
+        {
+          "id": "b",
+          "label": "Slow loading"
+        },
+        {
+          "id": "c",
+          "label": "Trouble logging in"
+        },
+        {
+          "id": "d",
+          "label": "Notifications not arriving"
+        },
+        {
+          "id": "e",
+          "label": "Payment errors"
+        },
+        {
+          "id": "f",
+          "label": "Hard to find features"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Which feature would you most like us to add?",
+      "required": false,
+      "max_length": 1000
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend our app to a friend?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not at all likely",
+        "max": "Extremely likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "Your email, if you're happy for us to follow up",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for the feedback",
+      "description": "Every response is read by our product team.",
+      "button": {
+        "label": "Back to the app",
+        "url": null
+      }
+    }
+  ]
+}

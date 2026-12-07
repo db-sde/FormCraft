@@ -1,0 +1,343 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "festivals-around-the-world-icebreaker-quiz",
+  "title": "Festivals around the world quiz",
+  "kind": "quiz",
+  "category": "events",
+  "subcategory": "Icebreakers",
+  "description": "Ten light questions about festivals and celebrations around the world, perfect as an event warm-up.",
+  "tags": [
+    "icebreaker",
+    "quiz",
+    "festivals",
+    "trivia",
+    "event warm-up",
+    "celebrations"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Festivals around the world quiz template | Haikuform",
+    "meta_description": "Warm up any event with a ten-question festivals trivia quiz. Automatic scoring, short explanations and score-based endings make it easy to run.",
+    "h1": "Festivals around the world quiz template",
+    "intro": "Open your event, team party or community gathering with this festivals quiz. Guests answer ten questions about celebrations around the world, see the right answer after each one and get a score at the end."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "How well do you know the world's festivals?",
+    "description": "10 questions. No time limit, just fun.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which festival is known as the festival of lights?",
+      "required": true,
+      "explanation": "Diwali celebrates light over darkness with lamps, candles and fireworks.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Holi"
+        },
+        {
+          "id": "b",
+          "label": "Diwali",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Pongal"
+        },
+        {
+          "id": "d",
+          "label": "Baisakhi"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which festival is famous for throwing coloured powder?",
+      "required": true,
+      "explanation": "Holi welcomes spring with colours, music and sweets.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Onam"
+        },
+        {
+          "id": "b",
+          "label": "Navratri"
+        },
+        {
+          "id": "c",
+          "label": "Holi",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Lohri"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "For how many nights is Hanukkah celebrated?",
+      "required": true,
+      "explanation": "One more candle on the menorah is lit on each of the eight nights.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Three"
+        },
+        {
+          "id": "b",
+          "label": "Five"
+        },
+        {
+          "id": "c",
+          "label": "Seven"
+        },
+        {
+          "id": "d",
+          "label": "Eight",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How many animals are there in the Chinese zodiac?",
+      "required": true,
+      "explanation": "Each lunar year is linked to one of twelve animals.",
+      "options": [
+        {
+          "id": "a",
+          "label": "10"
+        },
+        {
+          "id": "b",
+          "label": "12",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "14"
+        },
+        {
+          "id": "d",
+          "label": "16"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "In which country is La Tomatina, the tomato-throwing festival, held?",
+      "required": true,
+      "explanation": "It takes place in the town of Buñol.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Italy"
+        },
+        {
+          "id": "b",
+          "label": "Mexico"
+        },
+        {
+          "id": "c",
+          "label": "Spain",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Portugal"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Oktoberfest began in which city?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Vienna"
+        },
+        {
+          "id": "b",
+          "label": "Munich",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Berlin"
+        },
+        {
+          "id": "d",
+          "label": "Zurich"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which country is best known for celebrating the Day of the Dead (Día de Muertos)?",
+      "required": true,
+      "explanation": "Families build altars to remember loved ones who have passed.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Mexico",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Spain"
+        },
+        {
+          "id": "c",
+          "label": "Peru"
+        },
+        {
+          "id": "d",
+          "label": "Argentina"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Songkran, the new year festival celebrated with water fights, is from which country?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Vietnam"
+        },
+        {
+          "id": "b",
+          "label": "Thailand",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Indonesia"
+        },
+        {
+          "id": "d",
+          "label": "Japan"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Onam is mainly celebrated in which Indian state?",
+      "required": true,
+      "explanation": "Onam is known for flower carpets, boat races and the Onam sadya feast.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Kerala",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Punjab"
+        },
+        {
+          "id": "c",
+          "label": "Gujarat"
+        },
+        {
+          "id": "d",
+          "label": "Assam"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "In which country does the famous Rio Carnival take place?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Argentina"
+        },
+        {
+          "id": "b",
+          "label": "Colombia"
+        },
+        {
+          "id": "c",
+          "label": "Brazil",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Cuba"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Swap answers with the people around you and try again.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      },
+      "score_range": [
+        0,
+        4
+      ]
+    },
+    {
+      "id": "end_mid",
+      "title": "You scored {{score}} out of 10",
+      "description": "Nicely done. You clearly know how the world celebrates.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      },
+      "score_range": [
+        5,
+        7
+      ]
+    },
+    {
+      "id": "end_high",
+      "title": "You scored {{score}} out of 10",
+      "description": "Brilliant. You're the festival expert in the room!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      },
+      "score_range": [
+        8,
+        10
+      ]
+    }
+  ]
+}

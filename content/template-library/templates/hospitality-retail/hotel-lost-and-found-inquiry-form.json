@@ -1,0 +1,206 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "hotel-lost-and-found-inquiry-form",
+  "title": "Hotel lost and found inquiry form",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Guest services",
+  "description": "Help guests report items left behind during their stay, with a description, photo and how they'd like it returned.",
+  "tags": [
+    "lost and found",
+    "hotel",
+    "lost item",
+    "guest services",
+    "hospitality"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "file_upload",
+    "address",
+    "logic"
+  ],
+  "seo": {
+    "title": "Hotel lost and found inquiry form template | Haikuform",
+    "meta_description": "Help guests find items left behind. Collect stay dates, room number, item details, where it was last seen, a photo and whether to hold it or courier it.",
+    "h1": "Hotel lost and found inquiry form template",
+    "intro": "Link this form in your check-out email or website footer. Guests describe what they lost and where, and your housekeeping team gets a clear record to match against found items. The address step only appears when the guest wants it sent."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Left something behind?",
+    "description": "Tell us what you lost and we'll start looking.",
+    "button": "Report an item"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "date_range",
+      "title": "When did you stay with us?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Room number, if you remember it",
+      "required": false
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What kind of item is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Phone or electronics"
+        },
+        {
+          "id": "b",
+          "label": "Charger or cable"
+        },
+        {
+          "id": "c",
+          "label": "Jewellery or watch"
+        },
+        {
+          "id": "d",
+          "label": "Clothing or shoes"
+        },
+        {
+          "id": "e",
+          "label": "Wallet or documents"
+        },
+        {
+          "id": "f",
+          "label": "Bag or luggage"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Describe the item",
+      "required": true,
+      "placeholder": "Colour, brand, size or anything that helps us recognise it"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Where do you think you left it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In my room"
+        },
+        {
+          "id": "b",
+          "label": "Restaurant or bar"
+        },
+        {
+          "id": "c",
+          "label": "Pool or gym"
+        },
+        {
+          "id": "d",
+          "label": "Lobby or reception"
+        },
+        {
+          "id": "e",
+          "label": "Not sure"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Have a photo of the item? Add it here",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "If we find it, what should we do?",
+      "required": true,
+      "description": "Courier charges are paid by the guest.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Hold it, I'll collect it"
+        },
+        {
+          "id": "b",
+          "label": "Send it to me by courier"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q11",
+      "type": "address",
+      "title": "Where should we send it?",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    }
+  ],
+  "logic": [
+    {
+      "from": "q10",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "We're on it",
+      "description": "Our housekeeping team will check and get back to you within two days, whether or not we find it.",
+      "button": {
+        "label": "Back to our website",
+        "url": null
+      }
+    }
+  ]
+}

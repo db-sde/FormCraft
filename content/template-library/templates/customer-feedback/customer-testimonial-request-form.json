@@ -1,0 +1,180 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "customer-testimonial-request-form",
+  "title": "Customer testimonial request form",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Testimonials",
+  "description": "Collect written testimonials, photos and video interest from happy customers, with clear permission to use them.",
+  "tags": [
+    "testimonial",
+    "reviews",
+    "social proof",
+    "case study",
+    "customer stories"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Customer testimonial request form template | Haikuform",
+    "meta_description": "Gather testimonials that tell a story: the problem, the result and a rating. Collect a photo, video interest and clear permission to publish.",
+    "h1": "Customer testimonial request form template",
+    "intro": "Send this form to happy customers to collect testimonials you can use on your website, proposals and social media. It guides people to describe the before and after, and asks for permission in plain words."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Share your story with [Your company]",
+    "description": "A few short questions. About 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Your role and company, if relevant",
+      "required": false,
+      "placeholder": "e.g. Owner, [Company name]"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which of our products or services did you use?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Service 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Service 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Service 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Service 4]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Thanks, {{q1}}. What problem were you trying to solve before working with us?",
+      "required": true,
+      "max_length": 1000
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What has changed since? Any results you can share?",
+      "required": true,
+      "placeholder": "e.g. saved 5 hours a week, doubled enquiries",
+      "max_length": 1000
+    },
+    {
+      "id": "q6",
+      "type": "rating",
+      "title": "How would you rate working with us?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Would you be open to recording a short video testimonial?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "When would suit you for a 10-minute recording?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday mornings"
+        },
+        {
+          "id": "b",
+          "label": "Weekday afternoons"
+        },
+        {
+          "id": "c",
+          "label": "Weekday evenings"
+        },
+        {
+          "id": "d",
+          "label": "Weekends"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Add a photo of yourself or your logo (optional)",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 1,
+      "max_mb": 5
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "Your email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Permission to publish",
+      "required": true,
+      "text": "I agree that [Your company] can use my name, testimonial and photo on its website and in its marketing.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you, {{q1}}",
+      "description": "We'll share a draft with you before anything goes live.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,340 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "inventions-and-inventors-quiz",
+  "title": "Inventions and inventors quiz",
+  "kind": "quiz",
+  "category": "trivia-quizzes",
+  "subcategory": "History",
+  "description": "Ten questions on the people behind world-changing inventions and discoveries, from the printing press to penicillin.",
+  "tags": [
+    "inventions quiz",
+    "inventors",
+    "discoveries",
+    "science history",
+    "trivia"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Inventions and inventors quiz template | Haikuform",
+    "meta_description": "A ready-made inventions quiz on the people behind world-changing inventions and discoveries. Ten questions with instant scoring and short notes.",
+    "h1": "Inventions and inventors quiz template",
+    "intro": "Use this quiz for a science or history class, a maker club or a quiz night. It covers famous inventions and discoveries, with a short note after several answers."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Inventions and inventors",
+    "description": "10 questions on ideas that changed the world.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who developed the printing press with movable metal type in Europe around 1440?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Johannes Gutenberg",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Leonardo da Vinci"
+        },
+        {
+          "id": "c",
+          "label": "Galileo Galilei"
+        },
+        {
+          "id": "d",
+          "label": "William Caxton"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Who discovered penicillin in 1928?",
+      "required": true,
+      "explanation": "It became the first widely used antibiotic.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Louis Pasteur"
+        },
+        {
+          "id": "b",
+          "label": "Alexander Fleming",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Joseph Lister"
+        },
+        {
+          "id": "d",
+          "label": "Robert Koch"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which brothers made the first powered aeroplane flight in 1903?",
+      "required": true,
+      "explanation": "The Montgolfier brothers flew hot-air balloons over a century earlier.",
+      "options": [
+        {
+          "id": "a",
+          "label": "The Lumière brothers"
+        },
+        {
+          "id": "b",
+          "label": "The Montgolfier brothers"
+        },
+        {
+          "id": "c",
+          "label": "The Wright brothers",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "The Grimm brothers"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Who invented dynamite?",
+      "required": true,
+      "explanation": "He later used his fortune to found the Nobel Prizes.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Thomas Edison"
+        },
+        {
+          "id": "b",
+          "label": "James Watt"
+        },
+        {
+          "id": "c",
+          "label": "Michael Faraday"
+        },
+        {
+          "id": "d",
+          "label": "Alfred Nobel",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Who was granted a patent for the telephone in 1876?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Alexander Graham Bell",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Samuel Morse"
+        },
+        {
+          "id": "c",
+          "label": "Thomas Edison"
+        },
+        {
+          "id": "d",
+          "label": "Nikola Tesla"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Who developed the first widely used polio vaccine, introduced in 1955?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Edward Jenner"
+        },
+        {
+          "id": "b",
+          "label": "Jonas Salk",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Marie Curie"
+        },
+        {
+          "id": "d",
+          "label": "Louis Pasteur"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Who discovered X-rays in 1895?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Marie Curie"
+        },
+        {
+          "id": "b",
+          "label": "Ernest Rutherford"
+        },
+        {
+          "id": "c",
+          "label": "Wilhelm Röntgen",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Niels Bohr"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Who created the raised-dot reading and writing system for blind people?",
+      "required": true,
+      "explanation": "He created it as a teenager in the 1820s.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Helen Keller"
+        },
+        {
+          "id": "b",
+          "label": "Samuel Morse"
+        },
+        {
+          "id": "c",
+          "label": "Anne Sullivan"
+        },
+        {
+          "id": "d",
+          "label": "Louis Braille",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Mathematicians of which ancient civilisation first set out rules for using zero as a number?",
+      "required": true,
+      "explanation": "Brahmagupta described rules for calculating with zero in the 7th century.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Ancient Rome"
+        },
+        {
+          "id": "b",
+          "label": "Ancient India",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Ancient Greece"
+        },
+        {
+          "id": "d",
+          "label": "Ancient Egypt"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Who invented the phonograph, an early machine for recording and playing sound, in 1877?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Thomas Edison",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Guglielmo Marconi"
+        },
+        {
+          "id": "c",
+          "label": "Alexander Graham Bell"
+        },
+        {
+          "id": "d",
+          "label": "James Watt"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Read the answers and give it another go.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Nicely done. You know your stuff.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Outstanding. You're a trivia champion!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    }
+  ]
+}

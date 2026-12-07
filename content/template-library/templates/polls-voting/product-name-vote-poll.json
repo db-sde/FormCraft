@@ -1,0 +1,85 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "product-name-vote-poll",
+  "title": "Product name vote poll",
+  "kind": "poll",
+  "category": "polls-voting",
+  "subcategory": "Branding",
+  "description": "Shortlist a few names for a new product, service or brand and let people vote, with space for fresh ideas.",
+  "tags": [
+    "poll",
+    "naming",
+    "product name",
+    "branding",
+    "vote",
+    "launch"
+  ],
+  "estimated_minutes": 1,
+  "seo": {
+    "title": "Product name vote poll template | Haikuform",
+    "meta_description": "Choose a name for your new product or brand with a quick vote. Share your shortlist, see live results and collect new name ideas from your audience.",
+    "h1": "Product name vote poll template",
+    "intro": "Naming is hard, so get a second opinion. Add your shortlisted names, let your team or customers pick a favourite, and invite them to suggest a name you haven't thought of."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Help us name [Product]",
+    "description": "Vote for the name you like best.",
+    "button": "Vote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which name do you like best?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Name option 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Name option 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Name option 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Name option 4]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Got a better idea?",
+      "required": false,
+      "placeholder": "Your name suggestion",
+      "max_length": 60
+    }
+  ],
+  "poll": {
+    "show_results": "after_vote",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for voting",
+      "description": "Here's the leading name so far.",
+      "button": {
+        "label": "See results",
+        "url": null
+      }
+    }
+  ]
+}

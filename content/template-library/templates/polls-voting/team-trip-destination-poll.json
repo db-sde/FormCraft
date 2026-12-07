@@ -1,0 +1,131 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "team-trip-destination-poll",
+  "title": "Holiday destination poll",
+  "kind": "poll",
+  "category": "polls-voting",
+  "subcategory": "Team decisions",
+  "description": "Let your team, family or group vote on the type of destination and trip length for the next holiday or offsite.",
+  "tags": [
+    "poll",
+    "holiday",
+    "trip",
+    "offsite",
+    "travel",
+    "group vote"
+  ],
+  "estimated_minutes": 1,
+  "seo": {
+    "title": "Holiday destination poll template | Haikuform",
+    "meta_description": "Plan a group holiday or team offsite everyone looks forward to. Vote on the destination type, trip length and best months, with live results.",
+    "h1": "Holiday destination poll template",
+    "intro": "Group trips start with agreement. Share this poll with your team, friends or family, let everyone vote on the kind of place, the number of days and the months that suit them, then plan around the winners."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Where should we go for [Trip name]?",
+    "description": "Three quick picks to plan the trip.",
+    "button": "Vote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of place should we go to?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Beach town"
+        },
+        {
+          "id": "b",
+          "label": "Hill station"
+        },
+        {
+          "id": "c",
+          "label": "Heritage city"
+        },
+        {
+          "id": "d",
+          "label": "Wildlife reserve"
+        },
+        {
+          "id": "e",
+          "label": "Lakes and backwaters"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How many days?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "2"
+        },
+        {
+          "id": "b",
+          "label": "3"
+        },
+        {
+          "id": "c",
+          "label": "4"
+        },
+        {
+          "id": "d",
+          "label": "5 or more"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which months suit you?",
+      "required": true,
+      "description": "Pick all that work.",
+      "options": [
+        {
+          "id": "a",
+          "label": "October to December"
+        },
+        {
+          "id": "b",
+          "label": "January to March"
+        },
+        {
+          "id": "c",
+          "label": "April to June"
+        },
+        {
+          "id": "d",
+          "label": "July to September"
+        }
+      ]
+    }
+  ],
+  "poll": {
+    "show_results": "after_vote",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for voting",
+      "description": "Here's where the group wants to go so far.",
+      "button": {
+        "label": "See results",
+        "url": null
+      }
+    }
+  ]
+}

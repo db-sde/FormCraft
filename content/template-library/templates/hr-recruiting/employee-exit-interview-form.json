@@ -1,0 +1,232 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "employee-exit-interview-form",
+  "title": "Exit interview form",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Offboarding",
+  "description": "Understand why people leave with a confidential exit interview on reasons, manager support and what could have helped.",
+  "tags": [
+    "exit interview",
+    "offboarding",
+    "attrition",
+    "employee feedback",
+    "resignation"
+  ],
+  "estimated_minutes": 5,
+  "seo": {
+    "title": "Exit interview form template | Haikuform",
+    "meta_description": "Learn why employees leave. Ask about reasons for leaving, manager support, culture, what could have kept them and whether they'd return.",
+    "h1": "Exit interview form template",
+    "intro": "Share this form in an employee's last week to capture honest feedback while it's fresh. The answers help you spot patterns in attrition and fix what matters before others leave for the same reasons."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Before you go",
+    "description": "Thank you for your time with us. Your answers are shared only with HR.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "description": "Optional. Leave blank if you prefer.",
+      "required": false
+    },
+    {
+      "id": "q2",
+      "type": "dropdown",
+      "title": "Which team were you in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sales"
+        },
+        {
+          "id": "b",
+          "label": "Marketing"
+        },
+        {
+          "id": "c",
+          "label": "Operations"
+        },
+        {
+          "id": "d",
+          "label": "Engineering"
+        },
+        {
+          "id": "e",
+          "label": "Product"
+        },
+        {
+          "id": "f",
+          "label": "Finance"
+        },
+        {
+          "id": "g",
+          "label": "HR and admin"
+        },
+        {
+          "id": "h",
+          "label": "Customer support"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How long were you with us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than 6 months"
+        },
+        {
+          "id": "b",
+          "label": "6 months to 1 year"
+        },
+        {
+          "id": "c",
+          "label": "1 to 3 years"
+        },
+        {
+          "id": "d",
+          "label": "3 to 5 years"
+        },
+        {
+          "id": "e",
+          "label": "More than 5 years"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What's the main reason you're leaving?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Better pay elsewhere"
+        },
+        {
+          "id": "b",
+          "label": "Career growth"
+        },
+        {
+          "id": "c",
+          "label": "Relationship with my manager"
+        },
+        {
+          "id": "d",
+          "label": "Work-life balance"
+        },
+        {
+          "id": "e",
+          "label": "Relocation"
+        },
+        {
+          "id": "f",
+          "label": "Higher studies"
+        },
+        {
+          "id": "g",
+          "label": "Personal reasons"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "How would you rate your overall experience here?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How supported did you feel by your manager?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not supported",
+        "max": "Very supported"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "What did you enjoy most?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "My team"
+        },
+        {
+          "id": "b",
+          "label": "The work itself"
+        },
+        {
+          "id": "c",
+          "label": "Learning opportunities"
+        },
+        {
+          "id": "d",
+          "label": "Flexibility"
+        },
+        {
+          "id": "e",
+          "label": "Company culture"
+        },
+        {
+          "id": "f",
+          "label": "Benefits"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What could we have done to keep you?",
+      "required": false,
+      "max_length": 1000
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Would you consider working with us again in the future?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Any other feedback for leadership?",
+      "required": false,
+      "max_length": 1000
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you",
+      "description": "We wish you the very best in what comes next. Stay in touch.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

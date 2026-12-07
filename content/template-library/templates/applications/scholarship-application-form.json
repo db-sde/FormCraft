@@ -1,0 +1,201 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "scholarship-application-form",
+  "title": "Scholarship application form",
+  "kind": "form",
+  "category": "applications",
+  "subcategory": "Education funding",
+  "description": "Collect student details, grades, family income band, a short essay and mark sheets for your scholarship programme.",
+  "tags": [
+    "scholarship",
+    "application",
+    "students",
+    "education",
+    "grant",
+    "essay"
+  ],
+  "estimated_minutes": 8,
+  "featured": true,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Scholarship application form template | Haikuform",
+    "meta_description": "Run your scholarship round online. Collect student details, grades, income band, a personal essay and mark sheets in one friendly application form.",
+    "h1": "Scholarship application form template",
+    "intro": "Use this template to accept scholarship applications from school or college students. It gathers academic details, a short essay and supporting documents, and skips follow-up questions that don't apply."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Apply for the [Scholarship name]",
+    "description": "Takes about 8 minutes. Keep your latest mark sheet handy.",
+    "button": "Start application"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "As it appears on your mark sheet"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Thanks, {{q1}}. What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What are you studying right now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Class 11 or 12"
+        },
+        {
+          "id": "b",
+          "label": "Undergraduate degree"
+        },
+        {
+          "id": "c",
+          "label": "Postgraduate degree"
+        },
+        {
+          "id": "d",
+          "label": "Diploma or certificate course"
+        },
+        {
+          "id": "e",
+          "label": "Not currently enrolled"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Name of your school or college, and your course",
+      "required": true,
+      "placeholder": "e.g. B.Com, [College name]"
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "Your most recent overall percentage",
+      "description": "If you have a CGPA, convert it to a percentage.",
+      "required": true,
+      "min": 0,
+      "max": 100,
+      "unit": "%"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Annual family income",
+      "description": "This helps us prioritise students with the greatest need.",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Prefer not to say"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Why are you applying, and what do you hope to do after your studies?",
+      "description": "250 words or less.",
+      "required": true,
+      "placeholder": "Tell us in your own words",
+      "max_length": 1800
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Upload your latest mark sheet or transcript",
+      "required": true,
+      "accept": [
+        "application/pdf",
+        "image/*"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Are you receiving any other scholarship this academic year?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Which scholarship, and what does it cover?",
+      "required": true,
+      "placeholder": "e.g. tuition fees only"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Before you submit",
+      "required": true,
+      "text": "The details I've shared are accurate, and [Your organisation] may contact my school or college to verify them.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q10",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q12"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Application received, {{q1}}",
+      "description": "We review all applications after the deadline on [Date] and will email you at {{q2}}.",
+      "button": {
+        "label": "Back to [Your organisation]",
+        "url": null
+      }
+    }
+  ]
+}

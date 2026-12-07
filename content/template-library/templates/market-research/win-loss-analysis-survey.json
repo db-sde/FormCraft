@@ -1,0 +1,187 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "win-loss-analysis-survey",
+  "title": "Win-loss analysis survey",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Sales research",
+  "description": "Learn why prospects chose you, picked a competitor or decided not to buy, with a branch for each outcome.",
+  "tags": [
+    "win loss",
+    "sales research",
+    "competitor",
+    "b2b",
+    "deal analysis",
+    "survey"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Win-loss analysis survey template | Haikuform",
+    "meta_description": "Find out why you win and lose deals. Ask recent prospects what they decided, who they chose and why, with a separate path for each outcome.",
+    "h1": "Win-loss analysis survey template",
+    "intro": "Send this after a sales decision to learn what really drove it. Prospects who chose a competitor say who and why, new customers say what won them over, and everyone rates your sales experience and names what mattered most."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Help us learn from your decision",
+    "description": "Whatever you chose, your honest view helps us improve. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What did your team decide?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "We chose [Your company]"
+        },
+        {
+          "id": "b",
+          "label": "We chose another provider"
+        },
+        {
+          "id": "c",
+          "label": "We decided not to buy for now"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Which provider did you choose?",
+      "required": false,
+      "placeholder": "Optional"
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "What was the main reason you chose them?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What made you choose [Your company]?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What mattered most in your decision?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Price"
+        },
+        {
+          "id": "b",
+          "label": "Features"
+        },
+        {
+          "id": "c",
+          "label": "Ease of use"
+        },
+        {
+          "id": "d",
+          "label": "Time to set up"
+        },
+        {
+          "id": "e",
+          "label": "Support quality"
+        },
+        {
+          "id": "f",
+          "label": "Vendor reputation"
+        },
+        {
+          "id": "g",
+          "label": "Integrations"
+        }
+      ],
+      "max_selected": 3,
+      "description": "Pick up to 3."
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How well did we understand your needs?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Completely"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "rating",
+      "title": "How would you rate your experience with our sales team?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What's one thing we could have done better?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Company name",
+      "required": false,
+      "placeholder": "Optional"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q4"
+    },
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "q5"
+    },
+    {
+      "from": "q3",
+      "when": {
+        "op": "answered",
+        "value": true
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for your candour",
+      "description": "Your feedback helps us serve teams like yours better.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

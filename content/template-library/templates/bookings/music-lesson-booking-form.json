@@ -1,0 +1,190 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "music-lesson-booking-form",
+  "title": "Music lesson booking form",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Classes and studios",
+  "description": "Let students book music lessons by instrument, level and mode, with a slot from the teacher's calendar.",
+  "tags": [
+    "music lessons",
+    "guitar",
+    "piano",
+    "singing",
+    "music teacher",
+    "booking"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "bookings"
+  ],
+  "seo": {
+    "title": "Music lesson booking form template | Haikuform",
+    "meta_description": "Book music lessons online. Students choose an instrument, share their level and goals, pick online or in-person lessons and book a slot in your calendar.",
+    "h1": "Music lesson booking form template",
+    "intro": "Use this template if you teach guitar, piano, vocals, drums or any instrument. It helps you plan the first lesson around the student's level, goals and practice time."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Book a music lesson",
+    "description": "Lessons for every age and level.",
+    "button": "Book a lesson"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Student's name",
+      "required": true,
+      "placeholder": "Type the student's name"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Student's age group",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 10"
+        },
+        {
+          "id": "b",
+          "label": "10 to 17"
+        },
+        {
+          "id": "c",
+          "label": "18 to 30"
+        },
+        {
+          "id": "d",
+          "label": "Over 30"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which instrument?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Guitar"
+        },
+        {
+          "id": "b",
+          "label": "Keyboard or piano"
+        },
+        {
+          "id": "c",
+          "label": "Vocals"
+        },
+        {
+          "id": "d",
+          "label": "Drums"
+        },
+        {
+          "id": "e",
+          "label": "Violin"
+        },
+        {
+          "id": "f",
+          "label": "Ukulele"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Current level",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Never played"
+        },
+        {
+          "id": "b",
+          "label": "Beginner"
+        },
+        {
+          "id": "c",
+          "label": "Intermediate"
+        },
+        {
+          "id": "d",
+          "label": "Advanced"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Lesson mode",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "In person at the studio"
+        },
+        {
+          "id": "b",
+          "label": "Online"
+        },
+        {
+          "id": "c",
+          "label": "At home"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Any goals or songs you'd love to learn?",
+      "required": false,
+      "max_length": 400
+    },
+    {
+      "id": "q7",
+      "type": "booking",
+      "title": "Pick your first lesson",
+      "required": true,
+      "duration_minutes": 45,
+      "buffer_minutes": 15,
+      "availability": "workspace_calendar"
+    },
+    {
+      "id": "q8",
+      "type": "phone",
+      "title": "Contact phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "Email for lesson details",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your lesson is booked",
+      "description": "We'll send a reminder and anything you need to bring before your first lesson.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "meeting-time-poll",
+  "title": "Meeting time poll",
+  "kind": "poll",
+  "category": "polls-voting",
+  "subcategory": "Scheduling",
+  "description": "Find a meeting slot that works for everyone. People tick every time they can make and pick how they'll join.",
+  "tags": [
+    "poll",
+    "meeting",
+    "scheduling",
+    "availability",
+    "team"
+  ],
+  "estimated_minutes": 1,
+  "featured": true,
+  "seo": {
+    "title": "Meeting time poll template | Haikuform",
+    "meta_description": "Find a meeting time that suits everyone with a quick availability poll. People tick every slot they can make, and you see the best option at a glance.",
+    "h1": "Meeting time poll template",
+    "intro": "Stop the back-and-forth over email. Share this poll, let everyone tick the slots that work for them and choose how they'll join, then book the slot with the most votes."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "When can you meet?",
+    "description": "Tick every slot that works for you.",
+    "button": "Vote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which time slots work for you?",
+      "required": true,
+      "description": "Pick as many as you like.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Monday, 10 to 11 am"
+        },
+        {
+          "id": "b",
+          "label": "Tuesday, 3 to 4 pm"
+        },
+        {
+          "id": "c",
+          "label": "Wednesday, 11:30 am to 12:30 pm"
+        },
+        {
+          "id": "d",
+          "label": "Thursday, 4 to 5 pm"
+        },
+        {
+          "id": "e",
+          "label": "Friday, 10 to 11 am"
+        }
+      ],
+      "allow_other": false
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How would you like to join?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In person"
+        },
+        {
+          "id": "b",
+          "label": "Video call"
+        },
+        {
+          "id": "c",
+          "label": "Either works"
+        }
+      ],
+      "display": "buttons"
+    }
+  ],
+  "poll": {
+    "show_results": "after_vote",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, you're counted",
+      "description": "Here are the slots that work for most people so far.",
+      "button": {
+        "label": "See results",
+        "url": null
+      }
+    }
+  ]
+}

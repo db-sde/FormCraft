@@ -1,0 +1,196 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "delivery-driver-job-application-form",
+  "title": "Delivery driver job application form",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Job applications",
+  "description": "Recruit delivery riders and drivers with questions on vehicle, licence, areas, shifts and smartphone access.",
+  "tags": [
+    "delivery jobs",
+    "driver hiring",
+    "rider",
+    "logistics",
+    "job application"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Delivery driver job application form template | Haikuform",
+    "meta_description": "Hire delivery riders and drivers with one short form. Ask about vehicle, valid licence, areas they know, shift times and smartphone access.",
+    "h1": "Delivery driver job application form template",
+    "intro": "Use this form to build a pool of delivery partners for your shop, kitchen or courier service. Applicants without a vehicle skip the vehicle questions and can still apply for roles where you provide one."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Deliver with [Your company]",
+    "description": "About 3 minutes. We'll call you back.",
+    "button": "Apply now"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Which area do you live in?",
+      "required": true,
+      "placeholder": "Locality and city"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Do you have your own vehicle?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, a bicycle"
+        },
+        {
+          "id": "b",
+          "label": "Yes, a scooter or motorbike"
+        },
+        {
+          "id": "c",
+          "label": "Yes, a car or van"
+        },
+        {
+          "id": "d",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Do you hold a valid driving licence for that vehicle?",
+      "description": "We'll check documents in person. Please don't type any licence numbers here.",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Is the vehicle insured?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which shifts suit you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Early morning"
+        },
+        {
+          "id": "b",
+          "label": "Lunch rush"
+        },
+        {
+          "id": "c",
+          "label": "Afternoon"
+        },
+        {
+          "id": "d",
+          "label": "Dinner rush"
+        },
+        {
+          "id": "e",
+          "label": "Late night"
+        },
+        {
+          "id": "f",
+          "label": "Weekends"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Do you have a smartphone with mobile data?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Which languages do you speak?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Hindi"
+        },
+        {
+          "id": "b",
+          "label": "English"
+        },
+        {
+          "id": "c",
+          "label": "Marathi"
+        },
+        {
+          "id": "d",
+          "label": "Tamil"
+        },
+        {
+          "id": "e",
+          "label": "Telugu"
+        },
+        {
+          "id": "f",
+          "label": "Kannada"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Your data",
+      "required": true,
+      "text": "I agree that [Your company] may contact me about delivery roles."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for applying",
+      "description": "Our team will call you within a few days to talk about routes and next steps.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

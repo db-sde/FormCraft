@@ -1,0 +1,157 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "employee-of-the-month-nomination-form",
+  "title": "Employee of the month nomination form",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Recognition",
+  "description": "Let colleagues nominate someone for employee of the month and explain the values and impact behind the nomination.",
+  "tags": [
+    "employee of the month",
+    "nomination",
+    "recognition",
+    "awards",
+    "appreciation"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "recall",
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Employee of the month nomination form template | Haikuform",
+    "meta_description": "Collect employee of the month nominations with the values shown, what the person did and its impact. Simple for colleagues, easy for HR to judge.",
+    "h1": "Employee of the month nomination form template",
+    "intro": "Share this form at the start of each month to gather nominations. Each one explains what the nominee did and which values they showed, so choosing a winner is fair and the announcement writes itself."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Nominate a star",
+    "description": "Recognise a colleague who went above and beyond. About 3 minutes.",
+    "button": "Nominate"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Who are you nominating?",
+      "required": true,
+      "placeholder": "Their full name"
+    },
+    {
+      "id": "q3",
+      "type": "dropdown",
+      "title": "Which team is {{q2}} in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sales"
+        },
+        {
+          "id": "b",
+          "label": "Marketing"
+        },
+        {
+          "id": "c",
+          "label": "Operations"
+        },
+        {
+          "id": "d",
+          "label": "Engineering"
+        },
+        {
+          "id": "e",
+          "label": "Product"
+        },
+        {
+          "id": "f",
+          "label": "Finance"
+        },
+        {
+          "id": "g",
+          "label": "HR and admin"
+        },
+        {
+          "id": "h",
+          "label": "Customer support"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Which of our values did {{q2}} show?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Value 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Value 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Value 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Value 4]"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What did {{q2}} do?",
+      "required": true,
+      "placeholder": "Share a specific moment or project",
+      "max_length": 1000
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What impact did it have?",
+      "required": false,
+      "placeholder": "On customers, the team or results",
+      "max_length": 800
+    },
+    {
+      "id": "q7",
+      "type": "file_upload",
+      "title": "Add a photo or document",
+      "description": "Optional: a customer message, a screenshot or a team photo.",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 2,
+      "max_mb": 10
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Nomination received",
+      "description": "Thanks for recognising {{q2}}. Winners are announced at the end of the month.",
+      "button": {
+        "label": "Nominate someone else",
+        "url": null
+      }
+    }
+  ]
+}

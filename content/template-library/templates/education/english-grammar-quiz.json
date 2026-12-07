@@ -1,0 +1,344 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "english-grammar-quiz",
+  "title": "English grammar quiz",
+  "kind": "quiz",
+  "category": "education",
+  "subcategory": "English",
+  "description": "Test everyday English grammar: verb forms, parts of speech, articles, plurals and common mix-ups.",
+  "tags": [
+    "grammar quiz",
+    "english",
+    "parts of speech",
+    "students",
+    "esl"
+  ],
+  "estimated_minutes": 5,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "English grammar quiz template | Haikuform",
+    "meta_description": "A ready-made English grammar quiz on verb forms, parts of speech, articles and plurals, with instant marking and a short tip after each answer.",
+    "h1": "English grammar quiz template",
+    "intro": "Use this quiz with school students or English learners. It covers the grammar points people mix up most often and explains each answer in one simple line."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "English grammar check",
+    "description": "10 questions on everyday grammar.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which sentence is correct?",
+      "required": true,
+      "explanation": "With he, she or it, use doesn't followed by the base verb.",
+      "options": [
+        {
+          "id": "a",
+          "label": "She don't like tea."
+        },
+        {
+          "id": "b",
+          "label": "She doesn't like tea.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "She not like tea."
+        },
+        {
+          "id": "d",
+          "label": "She doesn't likes tea."
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which word is the adjective in 'The tall girl ran quickly'?",
+      "required": true,
+      "explanation": "An adjective describes a noun. 'Tall' describes the girl.",
+      "options": [
+        {
+          "id": "a",
+          "label": "girl"
+        },
+        {
+          "id": "b",
+          "label": "ran"
+        },
+        {
+          "id": "c",
+          "label": "tall",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "quickly"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What is the past tense of 'go'?",
+      "required": true,
+      "explanation": "'Go' is irregular: go, went, gone.",
+      "options": [
+        {
+          "id": "a",
+          "label": "goed"
+        },
+        {
+          "id": "b",
+          "label": "went",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "gone"
+        },
+        {
+          "id": "d",
+          "label": "going"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Fill in the blank: 'They ___ playing football now.'",
+      "required": true,
+      "explanation": "Use 'are' with 'they' in the present continuous.",
+      "options": [
+        {
+          "id": "a",
+          "label": "is"
+        },
+        {
+          "id": "b",
+          "label": "am"
+        },
+        {
+          "id": "c",
+          "label": "be"
+        },
+        {
+          "id": "d",
+          "label": "are",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which of these is a proper noun?",
+      "required": true,
+      "explanation": "Proper nouns name a particular person, place or thing and start with a capital letter.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Mumbai",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "city"
+        },
+        {
+          "id": "c",
+          "label": "river"
+        },
+        {
+          "id": "d",
+          "label": "teacher"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which sentence uses 'its' correctly?",
+      "required": true,
+      "explanation": "'Its' shows belonging. 'It's' is short for 'it is' or 'it has'.",
+      "options": [
+        {
+          "id": "a",
+          "label": "The dog wagged its tail.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Its a sunny day."
+        },
+        {
+          "id": "c",
+          "label": "The cat licked it's paw."
+        },
+        {
+          "id": "d",
+          "label": "Its' going to rain."
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What is the plural of 'child'?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "childs"
+        },
+        {
+          "id": "b",
+          "label": "childes"
+        },
+        {
+          "id": "c",
+          "label": "children",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "childrens"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Which of these words is an adverb?",
+      "required": true,
+      "explanation": "Adverbs often describe how something is done, and many end in -ly.",
+      "options": [
+        {
+          "id": "a",
+          "label": "happy"
+        },
+        {
+          "id": "b",
+          "label": "slowly",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "table"
+        },
+        {
+          "id": "d",
+          "label": "jump"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Which of these uses the correct article?",
+      "required": true,
+      "explanation": "Use 'an' before a vowel sound. The 'h' in 'hour' is silent.",
+      "options": [
+        {
+          "id": "a",
+          "label": "a hour"
+        },
+        {
+          "id": "b",
+          "label": "a honest man"
+        },
+        {
+          "id": "c",
+          "label": "an university"
+        },
+        {
+          "id": "d",
+          "label": "an hour",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Which word is the conjunction in 'I wanted to go, but it was raining'?",
+      "required": true,
+      "explanation": "Conjunctions join words or clauses. 'But' links the two parts.",
+      "options": [
+        {
+          "id": "a",
+          "label": "wanted"
+        },
+        {
+          "id": "b",
+          "label": "but",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "it"
+        },
+        {
+          "id": "d",
+          "label": "raining"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Review the explanations and try again.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Nicely done. A little more practice and you'll have it.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Excellent work. You really know this topic!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    }
+  ]
+}

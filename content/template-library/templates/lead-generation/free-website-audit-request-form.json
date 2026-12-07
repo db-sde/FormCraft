@@ -1,0 +1,178 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "free-website-audit-request-form",
+  "title": "Free website audit request form",
+  "kind": "form",
+  "category": "lead-generation",
+  "subcategory": "Lead magnets",
+  "description": "Offer a free website or SEO audit as a lead magnet and collect the site address, goals and current marketing setup.",
+  "tags": [
+    "website audit",
+    "seo audit",
+    "free audit",
+    "agency",
+    "lead magnet",
+    "marketing"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Free website audit request form template | Haikuform",
+    "meta_description": "Win agency clients with a free website audit. Collect the site name, goals, traffic sources and marketing budget so your audit hits the right notes.",
+    "h1": "Free website audit request form template",
+    "intro": "Use this template to offer a free website, SEO or ads audit. It asks about goals and current marketing, and skips the budget question for people who don't run any paid marketing yet."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Get a free audit of your website",
+    "description": "We'll review your site and send practical fixes within [Number] working days.",
+    "button": "Request my audit"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your work email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Your website address",
+      "description": "Just the domain is fine.",
+      "required": true,
+      "placeholder": "yourbusiness.com"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What should the audit focus on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Search rankings (SEO)"
+        },
+        {
+          "id": "b",
+          "label": "Speed and performance"
+        },
+        {
+          "id": "c",
+          "label": "Conversions and leads"
+        },
+        {
+          "id": "d",
+          "label": "Design and user experience"
+        },
+        {
+          "id": "e",
+          "label": "All of the above"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What's your main goal for the next 6 months?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "More traffic"
+        },
+        {
+          "id": "b",
+          "label": "More leads or enquiries"
+        },
+        {
+          "id": "c",
+          "label": "More online sales"
+        },
+        {
+          "id": "d",
+          "label": "Better brand presence"
+        },
+        {
+          "id": "e",
+          "label": "Launching a new product"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Do you currently spend on paid ads or marketing?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Roughly how much do you spend each month?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under [amount]"
+        },
+        {
+          "id": "b",
+          "label": "[amount] to [amount]"
+        },
+        {
+          "id": "c",
+          "label": "[amount] to [amount]"
+        },
+        {
+          "id": "d",
+          "label": "More than [amount]"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Anything specific you'd like us to look at?",
+      "required": false,
+      "max_length": 800,
+      "placeholder": "Pages, competitors or problems you've noticed"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Audit request received",
+      "description": "We'll review your site and email your free audit within [Number] working days.",
+      "button": {
+        "label": "Back to website",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,203 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "community-needs-assessment-survey",
+  "title": "Community needs survey",
+  "kind": "form",
+  "category": "nonprofit",
+  "subcategory": "Community surveys",
+  "description": "Ask residents about the biggest needs in their area, local services and safety, and find people willing to help.",
+  "tags": [
+    "community survey",
+    "needs assessment",
+    "residents",
+    "neighbourhood",
+    "ngo",
+    "research"
+  ],
+  "estimated_minutes": 4,
+  "seo": {
+    "title": "Community needs survey template | Haikuform",
+    "meta_description": "Understand what your community needs most. Residents rate local services and safety, pick their top issues and can sign up to help with local projects.",
+    "h1": "Community needs survey template",
+    "intro": "Run this survey before planning a new programme or applying for funding. Residents share their top needs, how they rate local services and safety, and whether they'd like to get involved."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Help shape [Area name]",
+    "description": "Your answers are anonymous unless you choose to share your email.",
+    "button": "Start survey"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which part of [Area name] do you live in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Ward or block 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Ward or block 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Ward or block 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Ward or block 4]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How long have you lived here?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than a year"
+        },
+        {
+          "id": "b",
+          "label": "1 to 5 years"
+        },
+        {
+          "id": "c",
+          "label": "6 to 10 years"
+        },
+        {
+          "id": "d",
+          "label": "More than 10 years"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "What are the biggest needs in your area?",
+      "description": "Pick up to three.",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Clean water"
+        },
+        {
+          "id": "b",
+          "label": "Waste collection"
+        },
+        {
+          "id": "c",
+          "label": "Street lighting and safety"
+        },
+        {
+          "id": "d",
+          "label": "Access to healthcare"
+        },
+        {
+          "id": "e",
+          "label": "Children's education"
+        },
+        {
+          "id": "f",
+          "label": "Jobs and skills"
+        },
+        {
+          "id": "g",
+          "label": "Public transport"
+        }
+      ],
+      "max_selected": 3
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How safe do you feel walking in your area after dark?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not safe at all",
+        "max": "Very safe"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "How would you rate local public services overall?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which age group are you in?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 18"
+        },
+        {
+          "id": "b",
+          "label": "18 to 29"
+        },
+        {
+          "id": "c",
+          "label": "30 to 44"
+        },
+        {
+          "id": "d",
+          "label": "45 to 59"
+        },
+        {
+          "id": "e",
+          "label": "60 and above"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "If you could change one thing about your neighbourhood, what would it be?",
+      "required": false,
+      "max_length": 600
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Would you like to help with local projects?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "Leave your email if you'd like to help",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for sharing",
+      "description": "We'll publish what we learn and invite residents to help plan the next steps.",
+      "button": {
+        "label": "Close",
+        "url": null
+      }
+    }
+  ]
+}

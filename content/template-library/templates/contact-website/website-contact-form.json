@@ -1,0 +1,117 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "website-contact-form",
+  "title": "Simple contact form",
+  "kind": "form",
+  "category": "contact-website",
+  "subcategory": "Contact",
+  "description": "A short, friendly contact form for any website: name, email, topic and message, with the page it was sent from.",
+  "tags": [
+    "contact form",
+    "contact us",
+    "website",
+    "enquiry",
+    "message"
+  ],
+  "estimated_minutes": 1,
+  "featured": true,
+  "requires": [
+    "recall",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Simple contact form template | Haikuform",
+    "meta_description": "Add a clean contact us form to your website in minutes. Collect name, email, phone, topic and message, and see which page each enquiry came from.",
+    "h1": "Simple contact form template",
+    "intro": "This is the contact form most websites need. It asks a few short questions, routes each message by topic and quietly records the page it was sent from, so you can reply faster."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "page_url"
+  ],
+  "welcome": {
+    "title": "Get in touch",
+    "description": "We usually reply within one working day.",
+    "button": "Send a message"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Thanks, {{q1}}. What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What's this about?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A general question"
+        },
+        {
+          "id": "b",
+          "label": "Sales or pricing"
+        },
+        {
+          "id": "c",
+          "label": "Help with an order or account"
+        },
+        {
+          "id": "d",
+          "label": "Feedback"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "How can we help?",
+      "required": true,
+      "placeholder": "Type your message",
+      "max_length": 2000
+    },
+    {
+      "id": "q6",
+      "type": "consent",
+      "title": "Updates",
+      "required": false,
+      "text": "Send me occasional news and offers from [Your company].",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q1}}. Your message is on its way",
+      "description": "We'll reply to {{q2}} within one working day.",
+      "button": {
+        "label": "Back to the website",
+        "url": null
+      }
+    }
+  ]
+}

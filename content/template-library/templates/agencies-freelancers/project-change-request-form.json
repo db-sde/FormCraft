@@ -1,0 +1,180 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "project-change-request-form",
+  "title": "Project change request form",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Project management",
+  "description": "Log scope, timeline or budget changes on a client project with reasons, priority, deadline and how to handle extra cost.",
+  "tags": [
+    "change request",
+    "scope change",
+    "project management",
+    "variation",
+    "client request"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Project change request form template | Haikuform",
+    "meta_description": "Manage scope creep calmly. Log project change requests with the type, details, reason, priority, deadline and how to handle any extra cost or time.",
+    "h1": "Project change request form template",
+    "intro": "Share this template with clients whenever they want something new or different mid-project. Every request is documented with its priority and a clear choice on extra cost, so nothing is agreed by accident."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Request a change",
+    "description": "Takes about 4 minutes. We'll come back with the impact on cost and timeline.",
+    "button": "Start request"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Which project is this for?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What kind of change is it?",
+      "required": true,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A new feature or deliverable"
+        },
+        {
+          "id": "b",
+          "label": "A change to existing work"
+        },
+        {
+          "id": "c",
+          "label": "A timeline change"
+        },
+        {
+          "id": "d",
+          "label": "Reducing the scope"
+        },
+        {
+          "id": "e",
+          "label": "A budget change"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Describe the change you'd like on {{q3}}",
+      "required": true,
+      "max_length": 2000
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Why is this change needed?",
+      "required": true,
+      "max_length": 800
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How important is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Critical, it blocks launch"
+        },
+        {
+          "id": "b",
+          "label": "High"
+        },
+        {
+          "id": "c",
+          "label": "Medium"
+        },
+        {
+          "id": "d",
+          "label": "Low"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "date",
+      "title": "When do you need it by?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "If this adds cost or time, how should we go ahead?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Send me a quote first"
+        },
+        {
+          "id": "b",
+          "label": "Go ahead if it's under [Amount]"
+        },
+        {
+          "id": "c",
+          "label": "Swap it for something already in scope"
+        },
+        {
+          "id": "d",
+          "label": "Move it to the next phase"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Supporting files",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 5,
+      "max_mb": 20
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Change request logged",
+      "description": "We'll assess the impact on {{q3}} and send you an updated quote and timeline within [Number] working days.",
+      "button": {
+        "label": "Back to the project board",
+        "url": null
+      }
+    }
+  ]
+}

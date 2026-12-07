@@ -1,0 +1,202 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "webinar-replay-request-form",
+  "title": "Webinar replay request form",
+  "kind": "form",
+  "category": "lead-generation",
+  "subcategory": "Webinars",
+  "description": "Gate an on-demand webinar recording behind a short form, and learn each viewer's role, interest and buying stage.",
+  "tags": [
+    "webinar replay",
+    "on-demand webinar",
+    "gated video",
+    "recording",
+    "lead magnet",
+    "b2b"
+  ],
+  "estimated_minutes": 1,
+  "requires": [
+    "logic",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Webinar replay request form template | Haikuform",
+    "meta_description": "Keep your webinars working after the live session. Gate the recording behind a short form that captures role, company size, interest and buying stage.",
+    "h1": "Webinar replay request form template",
+    "intro": "Use this template to share a webinar recording or on-demand video with people who missed the live event. Viewers who are only researching skip the follow-up questions and go straight to the replay."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "utm_source",
+    "utm_medium"
+  ],
+  "welcome": {
+    "title": "Watch [Webinar title] on demand",
+    "description": "Get instant access to the full recording and slides.",
+    "button": "Watch the replay"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your full name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Work email",
+      "description": "We'll also email you the replay link.",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Company",
+      "required": false,
+      "placeholder": "[Company name]"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Your role",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Founder or leadership"
+        },
+        {
+          "id": "b",
+          "label": "Marketing"
+        },
+        {
+          "id": "c",
+          "label": "Sales"
+        },
+        {
+          "id": "d",
+          "label": "Product or tech"
+        },
+        {
+          "id": "e",
+          "label": "Operations"
+        },
+        {
+          "id": "f",
+          "label": "Student"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Company size",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just me"
+        },
+        {
+          "id": "b",
+          "label": "2 to 10"
+        },
+        {
+          "id": "c",
+          "label": "11 to 50"
+        },
+        {
+          "id": "d",
+          "label": "51 to 250"
+        },
+        {
+          "id": "e",
+          "label": "More than 250"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Where are you in your search for a solution?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just learning about the topic"
+        },
+        {
+          "id": "b",
+          "label": "Comparing options"
+        },
+        {
+          "id": "c",
+          "label": "Ready to buy in the next 3 months"
+        },
+        {
+          "id": "d",
+          "label": "Already a customer"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Would you like a short call to see how this applies to your business?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "phone",
+      "title": "Best number for the call",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q9",
+      "type": "consent",
+      "title": "Updates",
+      "required": false,
+      "text": "Send me future webinar invites and resources from [Your company].",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q9"
+    },
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Enjoy the replay",
+      "description": "Click below to watch [Webinar title]. We've also emailed the link and slides so you can come back to them later.",
+      "button": {
+        "label": "Watch now",
+        "url": null
+      }
+    }
+  ]
+}

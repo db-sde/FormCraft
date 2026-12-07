@@ -1,0 +1,171 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "product-review-form",
+  "title": "Product review form",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Reviews",
+  "description": "Collect star ratings, written reviews and customer photos for any product, with permission to publish them.",
+  "tags": [
+    "product review",
+    "reviews",
+    "ratings",
+    "ecommerce",
+    "customer photos"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Product review form template | Haikuform",
+    "meta_description": "Gather product reviews with star ratings, headlines, written comments and photos. Includes a publishing consent so you can show reviews on your site.",
+    "h1": "Product review form template",
+    "intro": "Send this form after delivery to collect honest reviews you can show on product pages. Customers rate the product, describe it in their own words, add photos and choose the name shown with their review."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Review your purchase",
+    "description": "Your review helps other shoppers decide. It takes about 3 minutes.",
+    "button": "Write a review"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Which product are you reviewing?",
+      "required": true,
+      "placeholder": "[Product]"
+    },
+    {
+      "id": "q2",
+      "type": "rating",
+      "title": "How would you rate it overall?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Give your review a headline",
+      "required": true,
+      "placeholder": "e.g. Great fit, easy to use"
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Tell other shoppers what you think",
+      "required": true,
+      "placeholder": "What did you like? Anything to watch out for?",
+      "max_length": 1000
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What stood out most?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Quality"
+        },
+        {
+          "id": "b",
+          "label": "Value for money"
+        },
+        {
+          "id": "c",
+          "label": "Design"
+        },
+        {
+          "id": "d",
+          "label": "Comfort or ease of use"
+        },
+        {
+          "id": "e",
+          "label": "Durability"
+        },
+        {
+          "id": "f",
+          "label": "Packaging"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How long have you been using it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than a week"
+        },
+        {
+          "id": "b",
+          "label": "1 to 4 weeks"
+        },
+        {
+          "id": "c",
+          "label": "1 to 6 months"
+        },
+        {
+          "id": "d",
+          "label": "More than 6 months"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "file_upload",
+      "title": "Add photos of the product (optional)",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 4,
+      "max_mb": 10
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What name should we show with your review?",
+      "required": true,
+      "placeholder": "e.g. Priya S."
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "Your email",
+      "description": "We won't publish this.",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Thanks, {{q8}}. Can we publish your review?",
+      "required": true,
+      "text": "I agree that [Your company] can publish my review, display name and photos on its website and social media.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your review is in",
+      "description": "Thanks, {{q8}}. We'll publish it once our team has checked it.",
+      "button": {
+        "label": "Back to shop",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,348 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "team-role-quiz",
+  "title": "Team role quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Workplace and teams",
+  "description": "Show each person the role they naturally play in a team, from ideas person to finisher, for workshops and offsites.",
+  "tags": [
+    "quiz",
+    "team roles",
+    "team building",
+    "workshop",
+    "offsite",
+    "hr"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Team role quiz template | Haikuform",
+    "meta_description": "Find out which role each person naturally plays in a team with this seven-question quiz. Great for workshops, offsites and project kick-offs.",
+    "h1": "Team role quiz template",
+    "intro": "Strong teams need a mix of strengths. This quiz shows whether someone is the ideas person, the organiser, the finisher, the connector or the challenger, so you can build balanced project teams and value every role."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "What role do you play in a team?",
+    "description": "Seven quick questions about how you work with others.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "At the start of a project, you...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Throw out lots of ideas",
+          "outcome": "ideas"
+        },
+        {
+          "id": "b",
+          "label": "Draft the plan and timeline",
+          "outcome": "organiser"
+        },
+        {
+          "id": "c",
+          "label": "Ask what done looks like",
+          "outcome": "finisher"
+        },
+        {
+          "id": "d",
+          "label": "Make sure everyone knows each other",
+          "outcome": "connector"
+        },
+        {
+          "id": "e",
+          "label": "Question whether it's the right project",
+          "outcome": "challenger"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "In meetings, you're the one who...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Keeps us on the agenda",
+          "outcome": "organiser"
+        },
+        {
+          "id": "b",
+          "label": "Pushes for a decision",
+          "outcome": "challenger"
+        },
+        {
+          "id": "c",
+          "label": "Suggests a fresh angle",
+          "outcome": "ideas"
+        },
+        {
+          "id": "d",
+          "label": "Draws quieter people in",
+          "outcome": "connector"
+        },
+        {
+          "id": "e",
+          "label": "Notes the action items",
+          "outcome": "finisher"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What frustrates you most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sloppy work",
+          "outcome": "finisher"
+        },
+        {
+          "id": "b",
+          "label": "Hearing 'we've always done it this way'",
+          "outcome": "ideas"
+        },
+        {
+          "id": "c",
+          "label": "Team conflict",
+          "outcome": "connector"
+        },
+        {
+          "id": "d",
+          "label": "Slow progress",
+          "outcome": "challenger"
+        },
+        {
+          "id": "e",
+          "label": "Missed deadlines",
+          "outcome": "organiser"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Your best contribution is...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Harmony",
+          "outcome": "connector"
+        },
+        {
+          "id": "b",
+          "label": "Drive",
+          "outcome": "challenger"
+        },
+        {
+          "id": "c",
+          "label": "Structure",
+          "outcome": "organiser"
+        },
+        {
+          "id": "d",
+          "label": "Creativity",
+          "outcome": "ideas"
+        },
+        {
+          "id": "e",
+          "label": "Quality",
+          "outcome": "finisher"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "A plan isn't working. You...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Find exactly where it's going wrong",
+          "outcome": "finisher"
+        },
+        {
+          "id": "b",
+          "label": "Check how everyone's feeling",
+          "outcome": "connector"
+        },
+        {
+          "id": "c",
+          "label": "Come up with a new approach",
+          "outcome": "ideas"
+        },
+        {
+          "id": "d",
+          "label": "Call it out and push for change",
+          "outcome": "challenger"
+        },
+        {
+          "id": "e",
+          "label": "Reassign tasks and owners",
+          "outcome": "organiser"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Pick a superpower",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Perfect timing",
+          "outcome": "organiser"
+        },
+        {
+          "id": "b",
+          "label": "Endless imagination",
+          "outcome": "ideas"
+        },
+        {
+          "id": "c",
+          "label": "Unstoppable energy",
+          "outcome": "challenger"
+        },
+        {
+          "id": "d",
+          "label": "An eagle eye for detail",
+          "outcome": "finisher"
+        },
+        {
+          "id": "e",
+          "label": "Making friends anywhere",
+          "outcome": "connector"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What do teammates thank you for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Getting things moving",
+          "outcome": "challenger"
+        },
+        {
+          "id": "b",
+          "label": "Making work fun",
+          "outcome": "connector"
+        },
+        {
+          "id": "c",
+          "label": "Catching a mistake before launch",
+          "outcome": "finisher"
+        },
+        {
+          "id": "d",
+          "label": "Keeping things on track",
+          "outcome": "organiser"
+        },
+        {
+          "id": "e",
+          "label": "A brilliant idea",
+          "outcome": "ideas"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "ideas",
+        "name": "The ideas person"
+      },
+      {
+        "id": "organiser",
+        "name": "The organiser"
+      },
+      {
+        "id": "finisher",
+        "name": "The finisher"
+      },
+      {
+        "id": "connector",
+        "name": "The connector"
+      },
+      {
+        "id": "challenger",
+        "name": "The challenger"
+      }
+    ]
+  },
+  "endings": [
+    {
+      "id": "end_ideas",
+      "outcome": "ideas",
+      "title": "You're the ideas person",
+      "description": "You bring fresh thinking and new angles. Pair with an organiser and a finisher so your best ideas get built.",
+      "button": {
+        "label": "Share your result",
+        "url": null
+      }
+    },
+    {
+      "id": "end_organiser",
+      "outcome": "organiser",
+      "title": "You're the organiser",
+      "description": "You turn plans into timelines and keep everyone on track. Leave room for new ideas, even mid-project.",
+      "button": {
+        "label": "Share your result",
+        "url": null
+      }
+    },
+    {
+      "id": "end_finisher",
+      "outcome": "finisher",
+      "title": "You're the finisher",
+      "description": "You catch mistakes and make sure work is done properly. Remember that good enough is sometimes the right call.",
+      "button": {
+        "label": "Share your result",
+        "url": null
+      }
+    },
+    {
+      "id": "end_connector",
+      "outcome": "connector",
+      "title": "You're the connector",
+      "description": "You build trust and keep the team working well together. Speak up with your own views too, they matter.",
+      "button": {
+        "label": "Share your result",
+        "url": null
+      }
+    },
+    {
+      "id": "end_challenger",
+      "outcome": "challenger",
+      "title": "You're the challenger",
+      "description": "You bring drive and push the team to decide and move. Pause to bring quieter voices along with you.",
+      "button": {
+        "label": "Share your result",
+        "url": null
+      }
+    }
+  ]
+}

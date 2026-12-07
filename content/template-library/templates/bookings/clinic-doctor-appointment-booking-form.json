@@ -1,0 +1,190 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "clinic-doctor-appointment-booking-form",
+  "title": "Doctor appointment booking form",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Clinics",
+  "description": "Let patients book a clinic appointment, choose a doctor and share the reason for their visit.",
+  "tags": [
+    "doctor appointment",
+    "clinic",
+    "patient booking",
+    "opd",
+    "healthcare",
+    "appointment request"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "bookings",
+    "logic"
+  ],
+  "seo": {
+    "title": "Doctor appointment booking form template | Haikuform",
+    "meta_description": "Let patients book clinic visits online. They choose a doctor and visit type, share the reason for the visit and pick a slot that suits them.",
+    "h1": "Doctor appointment booking form template",
+    "intro": "This template helps clinics cut phone queues. It only collects what the front desk needs to schedule a visit, and the doctor reviews any health details at the appointment."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Book an appointment at [Clinic name]",
+    "description": "Takes about 2 minutes. For emergencies, please call [Emergency number] or visit the nearest hospital.",
+    "button": "Book"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Patient's full name",
+      "required": true,
+      "placeholder": "Type the patient's name"
+    },
+    {
+      "id": "q2",
+      "type": "date",
+      "title": "Patient's date of birth",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Contact phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Have you visited us before?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, I'm a returning patient"
+        },
+        {
+          "id": "b",
+          "label": "No, this is my first visit"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "email",
+      "title": "Email address",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Name of your regular doctor, if any",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which doctor would you like to see?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "First available"
+        },
+        {
+          "id": "b",
+          "label": "[Doctor 1]"
+        },
+        {
+          "id": "c",
+          "label": "[Doctor 2]"
+        },
+        {
+          "id": "d",
+          "label": "[Doctor 3]"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Type of visit",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "New concern"
+        },
+        {
+          "id": "b",
+          "label": "Follow-up visit"
+        },
+        {
+          "id": "c",
+          "label": "Routine check-up"
+        },
+        {
+          "id": "d",
+          "label": "Test results discussion"
+        },
+        {
+          "id": "e",
+          "label": "Vaccination"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Briefly, what's the reason for your visit?",
+      "required": false,
+      "placeholder": "This helps us plan your appointment",
+      "max_length": 400
+    },
+    {
+      "id": "q10",
+      "type": "booking",
+      "title": "Choose an appointment time",
+      "required": true,
+      "duration_minutes": 20,
+      "buffer_minutes": 5,
+      "availability": "workspace_calendar"
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Privacy",
+      "required": true,
+      "text": "I agree that [Clinic name] can store these details to manage my appointment.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your appointment is booked",
+      "description": "We'll send a confirmation and reminder by SMS. Please arrive 10 minutes early.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

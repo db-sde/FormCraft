@@ -1,0 +1,255 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "startup-accelerator-application-form",
+  "title": "Startup accelerator application form",
+  "kind": "form",
+  "category": "applications",
+  "subcategory": "Startups",
+  "description": "Collect founder details, stage, traction, problem statement and pitch deck for your accelerator or incubator cohort.",
+  "tags": [
+    "accelerator",
+    "incubator",
+    "startup",
+    "founders",
+    "pitch deck",
+    "cohort"
+  ],
+  "estimated_minutes": 8,
+  "requires": [
+    "file_upload",
+    "logic",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Startup accelerator application form template | Haikuform",
+    "meta_description": "Accept accelerator and incubator applications online. Collect founder details, stage, revenue, sector, problem statement and a pitch deck upload.",
+    "h1": "Startup accelerator application form template",
+    "intro": "Use this template to shortlist startups for an accelerator, incubator or demo day. It asks for revenue only when a startup has launched and tracks where each application came from."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "utm_source",
+    "ref"
+  ],
+  "welcome": {
+    "title": "Apply to [Program name]",
+    "description": "Takes about 8 minutes. Have your pitch deck ready as a PDF.",
+    "button": "Start application"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your startup called?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Your name and role",
+      "required": true,
+      "placeholder": "e.g. Arjun, co-founder and CEO"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Describe your startup in one line",
+      "required": true,
+      "placeholder": "We help ... do ... by ...",
+      "max_length": 140
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What stage are you at?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Idea"
+        },
+        {
+          "id": "b",
+          "label": "Prototype or MVP"
+        },
+        {
+          "id": "c",
+          "label": "Launched, no revenue yet"
+        },
+        {
+          "id": "d",
+          "label": "Early revenue"
+        },
+        {
+          "id": "e",
+          "label": "Growing revenue"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "number",
+      "title": "Average monthly revenue over the last 3 months",
+      "description": "In your local currency.",
+      "required": true,
+      "min": 0
+    },
+    {
+      "id": "q8",
+      "type": "number",
+      "title": "How many founders work on it full time?",
+      "required": true,
+      "min": 1,
+      "max": 10,
+      "unit": "founders"
+    },
+    {
+      "id": "q9",
+      "type": "dropdown",
+      "title": "Which sector best fits?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fintech"
+        },
+        {
+          "id": "b",
+          "label": "Edtech"
+        },
+        {
+          "id": "c",
+          "label": "Healthtech"
+        },
+        {
+          "id": "d",
+          "label": "Agritech"
+        },
+        {
+          "id": "e",
+          "label": "Consumer and D2C"
+        },
+        {
+          "id": "f",
+          "label": "B2B software"
+        },
+        {
+          "id": "g",
+          "label": "Climate"
+        },
+        {
+          "id": "h",
+          "label": "Logistics"
+        },
+        {
+          "id": "i",
+          "label": "Other"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What problem are you solving, and for whom?",
+      "required": true,
+      "max_length": 1500
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Upload your pitch deck",
+      "description": "PDF, up to 15 MB.",
+      "required": true,
+      "accept": [
+        "application/pdf"
+      ],
+      "max_files": 1,
+      "max_mb": 15
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "title": "How did you hear about [Program name]?",
+      "required": false,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A founder or alumni"
+        },
+        {
+          "id": "b",
+          "label": "Social media"
+        },
+        {
+          "id": "c",
+          "label": "An event or demo day"
+        },
+        {
+          "id": "d",
+          "label": "Newsletter"
+        },
+        {
+          "id": "e",
+          "label": "Search"
+        }
+      ]
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q8"
+    },
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q8"
+    },
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, we've got your application",
+      "description": "We'll review your application and get back to you by [Date]. Shortlisted founders are invited to a 30-minute call.",
+      "button": {
+        "label": "Read the program FAQ",
+        "url": null
+      }
+    }
+  ]
+}

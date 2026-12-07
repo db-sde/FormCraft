@@ -1,0 +1,186 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "award-nomination-form",
+  "title": "Award nomination form",
+  "kind": "form",
+  "category": "applications",
+  "subcategory": "Awards",
+  "description": "Let people nominate themselves, colleagues or local businesses for an award, with reasons and supporting documents.",
+  "tags": [
+    "award",
+    "nomination",
+    "recognition",
+    "awards night",
+    "nominate"
+  ],
+  "estimated_minutes": 5,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Award nomination form template | Haikuform",
+    "meta_description": "Collect award nominations online. Capture nominator and nominee details, award category, the reasons behind each nomination and supporting files.",
+    "h1": "Award nomination form template",
+    "intro": "Use this template for business awards, community honours or employee recognition. It works for self-nominations too and skips the nominee's contact details when someone nominates themselves."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Nominate someone for [Award name]",
+    "description": "Takes about 5 minutes. Nominations close on [Date].",
+    "button": "Make a nomination"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Who are you nominating?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Myself"
+        },
+        {
+          "id": "b",
+          "label": "A colleague"
+        },
+        {
+          "id": "c",
+          "label": "A business or team"
+        },
+        {
+          "id": "d",
+          "label": "Someone in my community"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Name of the person or business you're nominating",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "email",
+      "title": "The nominee's email address",
+      "description": "We'll let them know they've been nominated.",
+      "required": false
+    },
+    {
+      "id": "q6",
+      "type": "dropdown",
+      "title": "Which award category?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Business of the year"
+        },
+        {
+          "id": "b",
+          "label": "Young entrepreneur"
+        },
+        {
+          "id": "c",
+          "label": "Woman entrepreneur"
+        },
+        {
+          "id": "d",
+          "label": "Innovation"
+        },
+        {
+          "id": "e",
+          "label": "Customer service excellence"
+        },
+        {
+          "id": "f",
+          "label": "Community impact"
+        },
+        {
+          "id": "g",
+          "label": "Sustainability"
+        },
+        {
+          "id": "h",
+          "label": "Lifetime achievement"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Why do they deserve this award?",
+      "required": true,
+      "max_length": 1500
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Share one specific achievement from the last 12 months",
+      "description": "Numbers, results or stories all help the judges.",
+      "required": true,
+      "max_length": 1000
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Supporting documents or photos",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "image/*"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Contact permission",
+      "required": true,
+      "text": "[Your organisation] may contact me and the nominee about this nomination.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for your nomination",
+      "description": "We've received your nomination. Shortlisted nominees will be announced on [Date].",
+      "button": {
+        "label": "Nominate someone else",
+        "url": null
+      }
+    }
+  ]
+}

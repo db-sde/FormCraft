@@ -1,0 +1,194 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "careers-talent-pool-interest-form",
+  "title": "Careers interest form",
+  "kind": "form",
+  "category": "contact-website",
+  "subcategory": "Careers",
+  "description": "Collect CVs and contact details from people who want to work with you, even when no role is open right now.",
+  "tags": [
+    "careers",
+    "talent pool",
+    "job interest",
+    "cv upload",
+    "hiring",
+    "recruitment"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Careers interest form template | Haikuform",
+    "meta_description": "Build a talent pool from your careers page. Get contact details, preferred team, experience, work setup, city and a CV from people who want to join you.",
+    "h1": "Careers interest form template",
+    "intro": "No open roles that fit? This form lets people register their interest anyway. You get a tidy list of candidates by team and experience level, ready for the next time you hire."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Work with us",
+    "description": "No matching role right now? Tell us about yourself and we'll reach out when one opens.",
+    "button": "Register interest"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Nice to meet you, {{q1}}. What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which team would you like to join?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Engineering"
+        },
+        {
+          "id": "b",
+          "label": "Design"
+        },
+        {
+          "id": "c",
+          "label": "Sales"
+        },
+        {
+          "id": "d",
+          "label": "Marketing"
+        },
+        {
+          "id": "e",
+          "label": "Customer support"
+        },
+        {
+          "id": "f",
+          "label": "Operations"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How much work experience do you have?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Student or fresher"
+        },
+        {
+          "id": "b",
+          "label": "1 to 2 years"
+        },
+        {
+          "id": "c",
+          "label": "3 to 5 years"
+        },
+        {
+          "id": "d",
+          "label": "6 to 10 years"
+        },
+        {
+          "id": "e",
+          "label": "More than 10 years"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which way of working suits you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In the office"
+        },
+        {
+          "id": "b",
+          "label": "Hybrid"
+        },
+        {
+          "id": "c",
+          "label": "Remote"
+        },
+        {
+          "id": "d",
+          "label": "Open to any"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Which city are you based in?",
+      "required": true,
+      "placeholder": "City"
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Upload your CV",
+      "required": true,
+      "accept": [
+        "application/pdf",
+        ".doc",
+        ".docx"
+      ],
+      "max_files": 1,
+      "max_mb": 5
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Portfolio or professional profile",
+      "required": false,
+      "placeholder": "Paste a link if you have one"
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Keep my details",
+      "required": true,
+      "text": "Keep my details on file and contact me about future openings at [Your company].",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q1}}",
+      "description": "Your details are in our talent pool. We'll reach out when a role matches your experience.",
+      "button": {
+        "label": "See open roles",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "teacher-feedback-survey",
+  "title": "Teacher feedback survey",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Feedback",
+  "description": "Let students give anonymous, constructive feedback on a teacher's clarity, support and classroom routines.",
+  "tags": [
+    "teacher feedback",
+    "teacher evaluation",
+    "students",
+    "classroom",
+    "survey"
+  ],
+  "estimated_minutes": 3,
+  "seo": {
+    "title": "Teacher feedback survey template | Haikuform",
+    "meta_description": "Collect anonymous teacher feedback from students. Rate clarity, support and feedback quality, and gather kind, specific ideas for the classroom.",
+    "h1": "Teacher feedback survey template",
+    "intro": "Use this survey to give teachers useful, anonymous feedback from their students. Short agree-disagree scales keep it quick, and two open questions capture what works and what could improve."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Feedback for your teacher",
+    "description": "This is anonymous. Please be honest and kind.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Which teacher are you giving feedback for?",
+      "required": true,
+      "placeholder": "[Teacher name]"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which subject do they teach you?",
+      "required": true,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Mathematics"
+        },
+        {
+          "id": "b",
+          "label": "Science"
+        },
+        {
+          "id": "c",
+          "label": "English"
+        },
+        {
+          "id": "d",
+          "label": "Social studies"
+        },
+        {
+          "id": "e",
+          "label": "Languages"
+        },
+        {
+          "id": "f",
+          "label": "Computer science"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "They explain new topics clearly.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "I feel comfortable asking questions in class.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "Their feedback on my work helps me improve.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "Classes are well planned and use time well.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "rating",
+      "title": "Overall, how would you rate this teacher's classes?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What does this teacher do really well?",
+      "required": false,
+      "max_length": 800
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What one thing would make the class even better?",
+      "required": false,
+      "max_length": 800
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you",
+      "description": "Your feedback has been shared anonymously. It really does help.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

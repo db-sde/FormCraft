@@ -1,0 +1,258 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "social-media-management-brief-form",
+  "title": "Social media management brief",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Project briefs",
+  "description": "Brief a social media manager on platforms, goals, services, posting frequency, brand voice, approvals and budget.",
+  "tags": [
+    "social media brief",
+    "smm",
+    "content calendar",
+    "social media agency",
+    "social media marketing"
+  ],
+  "estimated_minutes": 5,
+  "seo": {
+    "title": "Social media management brief template | Haikuform",
+    "meta_description": "Onboard social media clients faster. Collect platforms, goals, services, posting frequency, brand voice, approval process and monthly budget.",
+    "h1": "Social media management brief template",
+    "intro": "Use this template before you take on a social media retainer. You'll know exactly which platforms and services the client expects and who signs off posts."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Plan your social media with us",
+    "description": "Takes about 5 minutes.",
+    "button": "Start the brief"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Business or brand name",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Which kinds of platforms should we manage?",
+      "required": true,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Photo and short-video apps"
+        },
+        {
+          "id": "b",
+          "label": "Professional networks"
+        },
+        {
+          "id": "c",
+          "label": "Video channels"
+        },
+        {
+          "id": "d",
+          "label": "Short text and news feeds"
+        },
+        {
+          "id": "e",
+          "label": "Community groups"
+        },
+        {
+          "id": "f",
+          "label": "Business messaging"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What's the main goal for social media?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Brand awareness"
+        },
+        {
+          "id": "b",
+          "label": "Grow followers and community"
+        },
+        {
+          "id": "c",
+          "label": "Website traffic"
+        },
+        {
+          "id": "d",
+          "label": "Leads and enquiries"
+        },
+        {
+          "id": "e",
+          "label": "Online sales"
+        },
+        {
+          "id": "f",
+          "label": "Customer support"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which services do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Content calendar"
+        },
+        {
+          "id": "b",
+          "label": "Graphic design"
+        },
+        {
+          "id": "c",
+          "label": "Short-video editing"
+        },
+        {
+          "id": "d",
+          "label": "Captions and copy"
+        },
+        {
+          "id": "e",
+          "label": "Replying to comments and messages"
+        },
+        {
+          "id": "f",
+          "label": "Paid social ads"
+        },
+        {
+          "id": "g",
+          "label": "Monthly reporting"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How often should we post?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "1 to 2 times a week"
+        },
+        {
+          "id": "b",
+          "label": "3 to 4 times a week"
+        },
+        {
+          "id": "c",
+          "label": "5 to 7 times a week"
+        },
+        {
+          "id": "d",
+          "label": "More than once a day"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "How should your brand sound?",
+      "required": true,
+      "placeholder": "e.g. friendly and expert, never pushy",
+      "max_length": 600
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Any accounts you admire?",
+      "required": false,
+      "placeholder": "Handles or names"
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Who approves posts before they go live?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Me"
+        },
+        {
+          "id": "b",
+          "label": "Our marketing team"
+        },
+        {
+          "id": "c",
+          "label": "The founder or owner"
+        },
+        {
+          "id": "d",
+          "label": "No approval needed, post directly"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "What's your monthly budget?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, we've got your brief",
+      "description": "We'll put together a sample content plan and pricing within [Number] working days.",
+      "button": {
+        "label": "See our social work",
+        "url": null
+      }
+    }
+  ]
+}

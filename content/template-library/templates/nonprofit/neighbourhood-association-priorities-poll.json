@@ -1,0 +1,109 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "neighbourhood-association-priorities-poll",
+  "title": "Neighbourhood priorities poll",
+  "kind": "poll",
+  "category": "nonprofit",
+  "subcategory": "Community polls",
+  "description": "Let residents vote on which local issues your association or welfare group should tackle first.",
+  "tags": [
+    "poll",
+    "residents association",
+    "neighbourhood",
+    "priorities",
+    "community"
+  ],
+  "estimated_minutes": 1,
+  "seo": {
+    "title": "Neighbourhood priorities poll template | Haikuform",
+    "meta_description": "Find out what matters most to residents. Each person picks up to two issues for your association to tackle first and says if they'd join a working group.",
+    "h1": "Neighbourhood priorities poll template",
+    "intro": "Use this before your next residents' meeting. Results show which issues matter most and how many people are ready to help, so the meeting can focus on action."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "What should we fix first?",
+    "description": "Pick up to two issues for our association to tackle.",
+    "button": "Vote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which issues should we tackle first?",
+      "description": "Pick up to two.",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Street lighting"
+        },
+        {
+          "id": "b",
+          "label": "Waste segregation"
+        },
+        {
+          "id": "c",
+          "label": "Parking"
+        },
+        {
+          "id": "d",
+          "label": "Park upkeep"
+        },
+        {
+          "id": "e",
+          "label": "Water supply"
+        },
+        {
+          "id": "f",
+          "label": "Care for stray animals"
+        }
+      ],
+      "max_selected": 2
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Would you join a working group on your top issue?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, count me in"
+        },
+        {
+          "id": "b",
+          "label": "Maybe, tell me more"
+        },
+        {
+          "id": "c",
+          "label": "Not right now"
+        },
+        {
+          "id": "d",
+          "label": "I can help with donations"
+        }
+      ]
+    }
+  ],
+  "poll": {
+    "show_results": "after_vote",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for voting",
+      "description": "Here are the residents' top priorities so far.",
+      "button": {
+        "label": "See results",
+        "url": null
+      }
+    }
+  ]
+}

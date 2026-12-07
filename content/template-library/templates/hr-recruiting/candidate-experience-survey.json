@@ -1,0 +1,194 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "candidate-experience-survey",
+  "title": "Candidate experience survey",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Interviews",
+  "description": "Ask applicants how your hiring process felt, from the job post to the final decision, so you can improve it.",
+  "tags": [
+    "candidate experience",
+    "hiring feedback",
+    "recruitment survey",
+    "employer brand",
+    "applicants"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Candidate experience survey template | Haikuform",
+    "meta_description": "Find out how candidates feel about your hiring process. Rate job clarity, communication, response time and interviews, plus an NPS question.",
+    "h1": "Candidate experience survey template",
+    "intro": "Send this short survey to everyone who went through your hiring process, hired or not. It shows where candidates felt informed, where they waited too long and what would make them recommend applying to friends."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "role"
+  ],
+  "welcome": {
+    "title": "How was applying to [Your company]?",
+    "description": "Your honest feedback helps us treat every candidate well. Takes 3 minutes.",
+    "button": "Share feedback"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How far did you get in our process?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Applied only"
+        },
+        {
+          "id": "b",
+          "label": "Had a first call"
+        },
+        {
+          "id": "c",
+          "label": "Completed interviews"
+        },
+        {
+          "id": "d",
+          "label": "Received an offer"
+        },
+        {
+          "id": "e",
+          "label": "Joined the team"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "opinion_scale",
+      "title": "How clear was the job description?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very unclear",
+        "max": "Very clear"
+      }
+    },
+    {
+      "id": "q3",
+      "type": "rating",
+      "title": "How would you rate our communication during the process?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How long did it take to hear back after applying?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Within a week"
+        },
+        {
+          "id": "b",
+          "label": "1 to 2 weeks"
+        },
+        {
+          "id": "c",
+          "label": "2 to 4 weeks"
+        },
+        {
+          "id": "d",
+          "label": "More than a month"
+        },
+        {
+          "id": "e",
+          "label": "I never heard back"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How prepared and respectful were your interviewers?",
+      "required": false,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Very much"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What could we improve?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Faster responses"
+        },
+        {
+          "id": "b",
+          "label": "Clearer job details"
+        },
+        {
+          "id": "c",
+          "label": "Fewer interview rounds"
+        },
+        {
+          "id": "d",
+          "label": "Better interview scheduling"
+        },
+        {
+          "id": "e",
+          "label": "More feedback after interviews"
+        },
+        {
+          "id": "f",
+          "label": "Clearer salary information"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend applying here to a friend?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not at all likely",
+        "max": "Extremely likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Anything else you'd like to share?",
+      "required": false,
+      "max_length": 1000
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for your feedback",
+      "description": "We read every response and use it to make hiring at [Your company] better.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

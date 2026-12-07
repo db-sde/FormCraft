@@ -1,0 +1,108 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "changelog-reaction-poll",
+  "title": "Changelog reaction poll",
+  "kind": "poll",
+  "category": "product-saas",
+  "subcategory": "Release feedback",
+  "description": "Add a quick reaction poll to your changelog or release notes to see how each update lands.",
+  "tags": [
+    "changelog",
+    "release notes",
+    "product update",
+    "saas",
+    "reaction",
+    "poll"
+  ],
+  "estimated_minutes": 1,
+  "requires": [
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Changelog reaction poll template | Haikuform",
+    "meta_description": "See how your product updates land. Add this reaction poll to changelog entries or release emails and get live results on sentiment and planned use.",
+    "h1": "Changelog reaction poll template",
+    "intro": "Embed this poll under a changelog entry or in a release email. Users react to the update in one tap and say whether they'll use it, giving you a quick read on each release."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "hidden_fields": [
+    "release"
+  ],
+  "welcome": {
+    "title": "What do you think of this update?",
+    "description": "One tap to react.",
+    "button": "Vote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How do you feel about [Update name]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Love it"
+        },
+        {
+          "id": "b",
+          "label": "Like it"
+        },
+        {
+          "id": "c",
+          "label": "Neutral"
+        },
+        {
+          "id": "d",
+          "label": "Not for me"
+        },
+        {
+          "id": "e",
+          "label": "Confused by it"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Will you use it in your work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I already am"
+        },
+        {
+          "id": "b",
+          "label": "I plan to"
+        },
+        {
+          "id": "c",
+          "label": "Probably not"
+        }
+      ],
+      "display": "buttons"
+    }
+  ],
+  "poll": {
+    "show_results": "after_vote",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your reaction",
+      "description": "Here's how everyone feels about this update.",
+      "button": {
+        "label": "See results",
+        "url": null
+      }
+    }
+  ]
+}

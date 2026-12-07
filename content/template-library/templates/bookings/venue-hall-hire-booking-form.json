@@ -1,0 +1,182 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "venue-hall-hire-booking-form",
+  "title": "Venue hire booking form",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Venues",
+  "description": "Take venue and hall hire bookings with event type, guest count, add-on services and a booking deposit.",
+  "tags": [
+    "venue hire",
+    "hall booking",
+    "banquet",
+    "event space",
+    "party hall",
+    "rental"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "payments",
+    "bookings"
+  ],
+  "seo": {
+    "title": "Venue hire booking form template | Haikuform",
+    "meta_description": "Rent out your hall, studio or event space with less admin. Collect event type, guest count, add-ons and timings, then take a deposit to confirm.",
+    "h1": "Venue hire booking form template",
+    "intro": "Built for banquet halls, community halls, rooftops and studios. Hirers describe their event and book a block of time from your calendar, and a deposit locks in the slot."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Book [Venue name]",
+    "description": "Tell us about your event and choose your slot.",
+    "button": "Check dates"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What kind of event?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Birthday or private party"
+        },
+        {
+          "id": "b",
+          "label": "Wedding function"
+        },
+        {
+          "id": "c",
+          "label": "Corporate event"
+        },
+        {
+          "id": "d",
+          "label": "Workshop or class"
+        },
+        {
+          "id": "e",
+          "label": "Photo or video shoot"
+        },
+        {
+          "id": "f",
+          "label": "Community gathering"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "Expected number of guests",
+      "required": true,
+      "min": 1,
+      "max": 1000,
+      "unit": "guests"
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which add-ons do you need?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Catering"
+        },
+        {
+          "id": "b",
+          "label": "Decoration"
+        },
+        {
+          "id": "c",
+          "label": "Sound and projector"
+        },
+        {
+          "id": "d",
+          "label": "Extra chairs and tables"
+        },
+        {
+          "id": "e",
+          "label": "Parking attendant"
+        },
+        {
+          "id": "f",
+          "label": "None"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "booking",
+      "title": "Choose your hire slot",
+      "required": true,
+      "description": "Slots are 4 hours, including setup. Ask us about longer hires.",
+      "duration_minutes": 240,
+      "buffer_minutes": 60,
+      "availability": "workspace_calendar"
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Anything else about your event?",
+      "required": false,
+      "max_length": 600
+    },
+    {
+      "id": "q9",
+      "type": "payment",
+      "title": "Pay the booking deposit",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "Deposit for [Venue name] hire",
+      "allow_custom_amount": false
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Venue rules",
+      "required": true,
+      "text": "I've read the venue rules, including noise limits, cleanup and the cancellation policy.",
+      "link_label": "Venue rules"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your booking request is in",
+      "description": "We'll confirm availability and share the final invoice within [1] working day.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

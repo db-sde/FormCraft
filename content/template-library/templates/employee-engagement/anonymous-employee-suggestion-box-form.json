@@ -1,0 +1,145 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "anonymous-employee-suggestion-box-form",
+  "title": "Anonymous employee suggestion box",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Ideas and suggestions",
+  "description": "An always-open suggestion box where employees share ideas anonymously, or leave their name if they'd like a reply.",
+  "tags": [
+    "suggestion box",
+    "employee ideas",
+    "anonymous feedback",
+    "improvement",
+    "innovation"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Anonymous employee suggestion box template | Haikuform",
+    "meta_description": "Open a digital suggestion box for your team. Employees share ideas by topic and impact, stay anonymous or leave their name for a reply.",
+    "h1": "Anonymous employee suggestion box template",
+    "intro": "Keep this form linked in your intranet or team chat so ideas can come in any time. It's anonymous by default, and people who want a reply can choose to leave their contact details."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Got an idea?",
+    "description": "Share it anonymously. We read every suggestion.",
+    "button": "Share an idea"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What's your suggestion about?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Workplace and facilities"
+        },
+        {
+          "id": "b",
+          "label": "Processes and ways of working"
+        },
+        {
+          "id": "c",
+          "label": "Tools and technology"
+        },
+        {
+          "id": "d",
+          "label": "Benefits and policies"
+        },
+        {
+          "id": "e",
+          "label": "Culture and events"
+        },
+        {
+          "id": "f",
+          "label": "Customers"
+        },
+        {
+          "id": "g",
+          "label": "Saving costs"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "long_text",
+      "title": "What's your idea?",
+      "required": true,
+      "placeholder": "Describe the idea in a few lines",
+      "max_length": 1500
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "What difference would it make?",
+      "required": false,
+      "placeholder": "Time saved, happier customers, lower costs...",
+      "max_length": 800
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How important is this to you?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Nice to have",
+        "max": "Very important"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Would you like a reply about your suggestion?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "email",
+      "title": "Your email, {{q6}}",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your suggestion",
+      "description": "Our team reviews ideas every month and shares the ones we're taking forward.",
+      "button": {
+        "label": "Share another idea",
+        "url": null
+      }
+    }
+  ]
+}

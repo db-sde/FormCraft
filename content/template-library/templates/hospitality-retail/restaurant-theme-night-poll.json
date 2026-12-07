@@ -1,0 +1,106 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "restaurant-theme-night-poll",
+  "title": "Restaurant theme night poll",
+  "kind": "poll",
+  "category": "hospitality-retail",
+  "subcategory": "Menu polls",
+  "description": "Let regulars vote on your next theme night and the best evening to hold it, with live results after voting.",
+  "tags": [
+    "poll",
+    "restaurant",
+    "theme night",
+    "events",
+    "vote",
+    "diners"
+  ],
+  "estimated_minutes": 1,
+  "seo": {
+    "title": "Restaurant theme night poll template | Haikuform",
+    "meta_description": "Ask your regulars what theme night to host next and which evening suits them best. One vote per person, with live results shown after voting.",
+    "h1": "Restaurant theme night poll template",
+    "intro": "Share this poll on social media, WhatsApp or a table QR code. Guests pick the theme night they would turn up for and the best evening, so you plan events people actually come to."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Pick our next theme night",
+    "description": "Two quick taps. Your vote decides.",
+    "button": "Vote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which theme night would you come to?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Biryani festival"
+        },
+        {
+          "id": "b",
+          "label": "Live acoustic music"
+        },
+        {
+          "id": "c",
+          "label": "Karaoke night"
+        },
+        {
+          "id": "d",
+          "label": "Street food special"
+        },
+        {
+          "id": "e",
+          "label": "Coastal seafood week"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which evening suits you best?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Thursday"
+        },
+        {
+          "id": "b",
+          "label": "Friday"
+        },
+        {
+          "id": "c",
+          "label": "Saturday"
+        },
+        {
+          "id": "d",
+          "label": "Sunday"
+        }
+      ],
+      "display": "buttons"
+    }
+  ],
+  "poll": {
+    "show_results": "after_vote",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for voting",
+      "description": "Here's how everyone has voted so far. Watch our page for the date.",
+      "button": {
+        "label": "See results",
+        "url": null
+      }
+    }
+  ]
+}

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { getPublicTemplate } from "@/domains/templates";
+import { categoryName, getPublicTemplate } from "@/domains/templates";
 import { compileFormSchema } from "@/domains/forms/schema/compile";
 import { SiteHeader } from "@/components/marketing/site-header";
 import { SiteFooter } from "@/components/marketing/site-footer";
@@ -57,7 +57,7 @@ export default async function GalleryTemplatePage({
             All templates
           </Link>
           <p className="text-muted-foreground text-[13.5px] font-medium">
-            {template.category}
+            {categoryName(template.category)}
           </p>
           <h1 className="font-heading text-[clamp(30px,4.4vw,48px)] leading-[1.08] font-bold tracking-[-0.015em]">
             {template.title}

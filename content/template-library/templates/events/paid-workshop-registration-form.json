@@ -1,0 +1,190 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "paid-workshop-registration-form",
+  "title": "Paid workshop registration form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Ticketed events",
+  "description": "Sell seats for a workshop or masterclass. Attendees pick a batch and ticket type, share their goals and pay.",
+  "tags": [
+    "workshop",
+    "registration",
+    "masterclass",
+    "paid event",
+    "tickets",
+    "class"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "payments",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Paid workshop registration form template | Haikuform",
+    "meta_description": "Sell workshop seats without a separate checkout. Attendees choose a batch and ticket type, tell you their goals and pay in one registration form.",
+    "h1": "Paid workshop registration form template",
+    "intro": "Use this for cooking classes, design bootcamps, art workshops or any paid session. People pick a batch, share their level and goals, then pay, and anyone waiting for a later batch joins your waitlist instead."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Join [Workshop name]",
+    "description": "A hands-on session with [Host name]. Seats are limited.",
+    "button": "Book my seat"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Thanks, {{q1}}. Where should we send your booking?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "description": "For reminders on the day.",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which batch would you like to join?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Batch 1: date and time]"
+        },
+        {
+          "id": "b",
+          "label": "[Batch 2: date and time]"
+        },
+        {
+          "id": "c",
+          "label": "[Batch 3: date and time]"
+        },
+        {
+          "id": "d",
+          "label": "None of these, tell me about future batches"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How would you describe your experience?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Complete beginner"
+        },
+        {
+          "id": "b",
+          "label": "Tried it a few times"
+        },
+        {
+          "id": "c",
+          "label": "Comfortable with the basics"
+        },
+        {
+          "id": "d",
+          "label": "Experienced"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which ticket would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Early bird"
+        },
+        {
+          "id": "b",
+          "label": "Regular"
+        },
+        {
+          "id": "c",
+          "label": "Student"
+        },
+        {
+          "id": "d",
+          "label": "Pair (2 people)"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Will you bring your own [Equipment, e.g. laptop]?",
+      "description": "We have a few spares to lend if needed.",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What would you like to be able to do after the workshop?",
+      "required": false,
+      "max_length": 500
+    },
+    {
+      "id": "q9",
+      "type": "payment",
+      "title": "Pay for your seat",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "[Workshop name] registration",
+      "allow_custom_amount": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "end_waitlist"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your seat is confirmed, {{q1}}",
+      "description": "We've emailed your booking and what to bring to {{q2}}.",
+      "button": {
+        "label": "Add to calendar",
+        "url": null
+      }
+    },
+    {
+      "id": "end_waitlist",
+      "title": "You're on the waitlist",
+      "description": "We'll email {{q2}} as soon as the next batch opens.",
+      "button": {
+        "label": "Close",
+        "url": null
+      }
+    }
+  ]
+}

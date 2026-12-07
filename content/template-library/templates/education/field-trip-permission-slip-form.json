@@ -1,0 +1,169 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "field-trip-permission-slip-form",
+  "title": "Field trip permission slip",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Parent consent",
+  "description": "Collect parent permission, emergency contacts, medical notes and the trip contribution for a school outing.",
+  "tags": [
+    "permission slip",
+    "field trip",
+    "parent consent",
+    "school trip",
+    "excursion"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "payments",
+    "logic"
+  ],
+  "seo": {
+    "title": "Field trip permission slip template | Haikuform",
+    "meta_description": "Replace paper permission slips with an online form. Parents give consent, share emergency contacts and medical notes, and pay for the school trip.",
+    "h1": "Field trip permission slip template",
+    "intro": "Send this form to parents before any school outing. It explains the trip, records permission, collects emergency and medical details for the teachers and ends early if a parent says no."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "[Trip name] permission slip",
+    "description": "Please complete this by [Date]. It takes about 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "About the trip",
+      "description": "Students will visit [Destination] on [Date]. They leave school at [Time] and return by [Time]. Teachers in charge: [Teacher names].",
+      "required": true,
+      "button": "Continue"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Student's full name",
+      "required": true,
+      "placeholder": "Full name"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Class and section",
+      "required": true,
+      "placeholder": "e.g. 7B"
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Parent or guardian's full name",
+      "required": true,
+      "placeholder": "Full name"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Do you give permission for your child to go on this trip?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, they can go"
+        },
+        {
+          "id": "b",
+          "label": "No, they won't be going"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "phone",
+      "title": "Emergency contact number for the day",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Any allergies, medical conditions or medicines the teachers should know about?",
+      "required": false,
+      "placeholder": "Leave blank if none",
+      "max_length": 800
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "What will your child do for lunch?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Packed lunch from home"
+        },
+        {
+          "id": "b",
+          "label": "School-provided meal"
+        },
+        {
+          "id": "c",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "payment",
+      "title": "Trip contribution",
+      "description": "Covers transport and entry tickets.",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "allow_custom_amount": false,
+      "suggested_amounts": []
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Permission",
+      "required": true,
+      "text": "I give permission for my child to take part in this trip and confirm the details above are correct."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "end_no"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you",
+      "description": "Your permission slip has been received. The class teacher will share any last-minute updates.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_no",
+      "title": "Thanks for letting us know",
+      "description": "We've noted that your child won't be joining this trip. The school will share plans for that day.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

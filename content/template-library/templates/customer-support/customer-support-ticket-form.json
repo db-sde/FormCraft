@@ -1,0 +1,163 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "customer-support-ticket-form",
+  "title": "Customer support ticket form",
+  "kind": "form",
+  "category": "customer-support",
+  "subcategory": "Tickets",
+  "description": "Let customers raise a support request with the topic, urgency, a clear description and screenshots in one go.",
+  "tags": [
+    "support ticket",
+    "help desk",
+    "customer service",
+    "contact support",
+    "helpdesk form"
+  ],
+  "estimated_minutes": 3,
+  "featured": true,
+  "requires": [
+    "file_upload",
+    "recall",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Customer support ticket form template | Haikuform",
+    "meta_description": "Collect complete support requests the first time. Capture the topic, urgency, order number, a clear description and screenshots in one simple form.",
+    "h1": "Customer support ticket form template",
+    "intro": "Put this form on your help page or contact page so every request arrives with the details your team needs. Customers pick a topic and urgency, describe the issue and attach screenshots, which cuts down back-and-forth."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "page_url"
+  ],
+  "welcome": {
+    "title": "How can we help?",
+    "description": "Tell us what's going on and we'll get back to you soon.",
+    "button": "Get help"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Thanks, {{q1}}. What's your email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What do you need help with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "An order or delivery"
+        },
+        {
+          "id": "b",
+          "label": "Billing or payment"
+        },
+        {
+          "id": "c",
+          "label": "A technical problem"
+        },
+        {
+          "id": "d",
+          "label": "My account or login"
+        },
+        {
+          "id": "e",
+          "label": "A question about a product"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Order or account number, if you have one",
+      "required": false
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How urgent is this?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Low: just a question"
+        },
+        {
+          "id": "b",
+          "label": "Normal"
+        },
+        {
+          "id": "c",
+          "label": "High: it's affecting my work"
+        },
+        {
+          "id": "d",
+          "label": "Critical: I can't use the service at all"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Give your request a short subject",
+      "required": true,
+      "placeholder": "e.g. Can't download my invoice"
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Describe the issue",
+      "required": true,
+      "placeholder": "What happened, when, and what you've already tried",
+      "max_length": 1000
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Add screenshots or files (optional)",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q9",
+      "type": "phone",
+      "title": "Phone number, if you'd prefer a call",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "We've got your request, {{q1}}",
+      "description": "A confirmation is on its way to {{q2}}. Our team usually replies within [response time].",
+      "button": {
+        "label": "Visit help centre",
+        "url": null
+      }
+    }
+  ]
+}

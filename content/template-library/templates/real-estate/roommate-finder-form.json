@@ -1,0 +1,240 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "roommate-finder-form",
+  "title": "Roommate finder form",
+  "kind": "form",
+  "category": "real-estate",
+  "subcategory": "Leasing",
+  "description": "Match flatmates on budget, location, move-in date and lifestyle preferences like food habits, guests and work hours.",
+  "tags": [
+    "roommate",
+    "flatmate",
+    "shared housing",
+    "pg",
+    "co-living",
+    "matching"
+  ],
+  "estimated_minutes": 4,
+  "seo": {
+    "title": "Roommate finder form template | Haikuform",
+    "meta_description": "Match compatible flatmates on budget, area, move-in date and lifestyle, from food habits and work hours to guests and smoking, with one short form.",
+    "h1": "Roommate finder form template",
+    "intro": "Co-living operators, PG owners and flat-share groups can use this form to match compatible roommates. It covers budget, preferred area and move-in date, plus lifestyle habits that matter when sharing a home. Use the answers to suggest good matches."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Find your roommate",
+    "description": "Tell us about yourself and what you're looking for. About 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "number",
+      "title": "Your age",
+      "required": true,
+      "min": 18,
+      "max": 99,
+      "unit": "years"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Do you already have a place, or are you looking for one?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I have a room to share"
+        },
+        {
+          "id": "b",
+          "label": "I'm looking for a room"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Preferred area or locality",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Monthly budget for your share of rent",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Budget band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Budget band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Budget band 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Budget band 4]"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "date",
+      "title": "When do you want to move in?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "What are your food habits?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Vegetarian"
+        },
+        {
+          "id": "b",
+          "label": "Non-vegetarian"
+        },
+        {
+          "id": "c",
+          "label": "Eggetarian"
+        },
+        {
+          "id": "d",
+          "label": "Vegan"
+        },
+        {
+          "id": "e",
+          "label": "No preference"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What are your usual work hours?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Day shift"
+        },
+        {
+          "id": "b",
+          "label": "Night shift"
+        },
+        {
+          "id": "c",
+          "label": "Work from home"
+        },
+        {
+          "id": "d",
+          "label": "Student"
+        },
+        {
+          "id": "e",
+          "label": "Varies"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "checkboxes",
+      "title": "Which of these are fine with you?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Guests staying over"
+        },
+        {
+          "id": "b",
+          "label": "Smoking"
+        },
+        {
+          "id": "c",
+          "label": "Drinking at home"
+        },
+        {
+          "id": "d",
+          "label": "Pets"
+        },
+        {
+          "id": "e",
+          "label": "Late nights"
+        },
+        {
+          "id": "f",
+          "label": "None of these"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "Who would you prefer to share with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Women only"
+        },
+        {
+          "id": "b",
+          "label": "Men only"
+        },
+        {
+          "id": "c",
+          "label": "Anyone"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q12",
+      "type": "long_text",
+      "title": "Tell potential roommates a little about yourself",
+      "required": false,
+      "placeholder": "Hobbies, routine, what you value in a home"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're on the list",
+      "description": "We'll message you when we find roommates who match your preferences.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

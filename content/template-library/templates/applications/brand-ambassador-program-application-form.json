@@ -1,0 +1,188 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "brand-ambassador-program-application-form",
+  "title": "Brand ambassador program application",
+  "kind": "form",
+  "category": "applications",
+  "subcategory": "Ambassadors",
+  "description": "Recruit students, creators and fans as brand ambassadors, with their reach, community and time commitment.",
+  "tags": [
+    "brand ambassador",
+    "campus ambassador",
+    "community",
+    "referral",
+    "application"
+  ],
+  "estimated_minutes": 5,
+  "seo": {
+    "title": "Brand ambassador application form template | Haikuform",
+    "meta_description": "Recruit brand and campus ambassadors online. Learn who applicants are, where their community is, their reach and how much time they can give each week.",
+    "h1": "Brand ambassador program application template",
+    "intro": "Use this template to recruit campus ambassadors, superfans or local champions for your brand. You'll see each applicant's reach and motivation at a glance and can shortlist quickly."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Become a [Your brand] ambassador",
+    "description": "Takes about 5 minutes. Perks, early access and more.",
+    "button": "Apply now"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Which city are you in?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which best describes you?",
+      "required": true,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "College student"
+        },
+        {
+          "id": "b",
+          "label": "Working professional"
+        },
+        {
+          "id": "c",
+          "label": "Content creator"
+        },
+        {
+          "id": "d",
+          "label": "Fitness or wellness coach"
+        },
+        {
+          "id": "e",
+          "label": "Small business owner"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Where is your community most active?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Photo and short-video apps"
+        },
+        {
+          "id": "b",
+          "label": "Long-form video"
+        },
+        {
+          "id": "c",
+          "label": "Professional networks"
+        },
+        {
+          "id": "d",
+          "label": "Messaging groups"
+        },
+        {
+          "id": "e",
+          "label": "Campus clubs and societies"
+        },
+        {
+          "id": "f",
+          "label": "Local events and meetups"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "number",
+      "title": "Roughly how many people do you reach across these?",
+      "required": true,
+      "min": 0,
+      "unit": "people"
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Why do you like [Your brand], and how would you spread the word?",
+      "required": true,
+      "max_length": 1000
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How much time could you give each week?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 2 hours"
+        },
+        {
+          "id": "b",
+          "label": "2 to 5 hours"
+        },
+        {
+          "id": "c",
+          "label": "5 to 10 hours"
+        },
+        {
+          "id": "d",
+          "label": "More than 10 hours"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Link to your main social profile",
+      "required": false,
+      "placeholder": "Paste a link"
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Programme updates",
+      "required": true,
+      "text": "Send me updates about the [Your brand] ambassador programme. I can unsubscribe at any time.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Application received",
+      "description": "Thanks for wanting to represent [Your brand]. We'll be in touch within [Number] days with next steps.",
+      "button": {
+        "label": "Follow [Your brand]",
+        "url": null
+      }
+    }
+  ]
+}

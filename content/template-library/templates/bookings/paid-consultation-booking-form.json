@@ -1,0 +1,201 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "paid-consultation-booking-form",
+  "title": "Paid consultation booking form",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Consultants",
+  "description": "Let clients book and pay for a consultation in your calendar, and share their goals and documents first.",
+  "tags": [
+    "paid consultation",
+    "appointment",
+    "book a call",
+    "consultant",
+    "advisor",
+    "session fee"
+  ],
+  "estimated_minutes": 3,
+  "featured": true,
+  "requires": [
+    "payments",
+    "bookings",
+    "file_upload",
+    "recall",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Paid consultation booking form template | Haikuform",
+    "meta_description": "Let clients book and pay for consultations in your calendar. Collect their topic, meeting mode, goals and documents so every session starts well.",
+    "h1": "Paid consultation booking form template",
+    "intro": "Built for consultants, advisors, lawyers, accountants and designers. Clients pick a free slot, tell you what they need and pay the session fee upfront, so you walk into every meeting prepared and no-shows drop."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "utm_source"
+  ],
+  "welcome": {
+    "title": "Book a consultation with [Your name]",
+    "description": "Pick a time that suits you. Takes about 2 minutes.",
+    "button": "Book now"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Thanks, {{q1}}. Where should we send the confirmation?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What would you like to discuss?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Service 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Service 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Service 3]"
+        },
+        {
+          "id": "d",
+          "label": "A second opinion"
+        },
+        {
+          "id": "e",
+          "label": "Something else"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How would you like to meet?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Video call"
+        },
+        {
+          "id": "b",
+          "label": "Phone call"
+        },
+        {
+          "id": "c",
+          "label": "In person at our office"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "booking",
+      "title": "Pick a time for your consultation",
+      "required": true,
+      "duration_minutes": 45,
+      "buffer_minutes": 15,
+      "availability": "workspace_calendar"
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What would you like to get out of the session?",
+      "required": true,
+      "placeholder": "A few lines on your situation and goals",
+      "max_length": 1000
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Anything you'd like us to review first?",
+      "required": false,
+      "description": "Optional. Documents stay private.",
+      "accept": [
+        "application/pdf",
+        "image/*",
+        ".doc",
+        ".docx"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How did you hear about us?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Search"
+        },
+        {
+          "id": "b",
+          "label": "Social media"
+        },
+        {
+          "id": "c",
+          "label": "Referral from a friend"
+        },
+        {
+          "id": "d",
+          "label": "Returning client"
+        },
+        {
+          "id": "e",
+          "label": "Event or talk"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q10",
+      "type": "payment",
+      "title": "Pay the consultation fee",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "Consultation session with [Your name]",
+      "allow_custom_amount": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're booked, {{q1}}",
+      "description": "Your session is paid and a calendar invite is on its way to {{q2}}.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,197 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "event-venue-booking-inquiry-form",
+  "title": "Venue booking inquiry form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Venues",
+  "description": "For banquet halls, lawns and event spaces: capture event type, date, guest count and services, and book a site visit.",
+  "tags": [
+    "venue",
+    "banquet hall",
+    "event space",
+    "booking inquiry",
+    "site visit",
+    "party hall"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "bookings"
+  ],
+  "seo": {
+    "title": "Venue booking inquiry form template | Haikuform",
+    "meta_description": "Turn venue enquiries into site visits. Collect event type, date, guest count, preferred space and services, then let people book a visit on your calendar.",
+    "h1": "Venue booking inquiry form template",
+    "intro": "Made for banquet halls, lawns, rooftops and conference spaces. Enquirers share the essentials of their event and can book a site visit straight away, so your team calls back with a quote that fits."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Plan your event at [Venue name]",
+    "description": "Tell us about your event and we'll get back with availability and a quote.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What are you celebrating or hosting?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Wedding or reception"
+        },
+        {
+          "id": "b",
+          "label": "Birthday or anniversary"
+        },
+        {
+          "id": "c",
+          "label": "Corporate event"
+        },
+        {
+          "id": "d",
+          "label": "Conference or seminar"
+        },
+        {
+          "id": "e",
+          "label": "Exhibition"
+        },
+        {
+          "id": "f",
+          "label": "Private dinner"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "date",
+      "title": "Preferred event date",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "Expected number of guests",
+      "required": true,
+      "min": 10,
+      "max": 3000,
+      "unit": "guests"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which space interests you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Banquet hall]"
+        },
+        {
+          "id": "b",
+          "label": "[Lawn]"
+        },
+        {
+          "id": "c",
+          "label": "[Rooftop]"
+        },
+        {
+          "id": "d",
+          "label": "[Conference room]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Which services would you like?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "In-house catering"
+        },
+        {
+          "id": "b",
+          "label": "Decor"
+        },
+        {
+          "id": "c",
+          "label": "Sound and lighting"
+        },
+        {
+          "id": "d",
+          "label": "Projector and screen"
+        },
+        {
+          "id": "e",
+          "label": "Rooms for guests"
+        },
+        {
+          "id": "f",
+          "label": "Valet parking"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "booking",
+      "title": "Book a site visit",
+      "description": "Optional. Come and see the space before you decide.",
+      "required": false,
+      "duration_minutes": 30,
+      "buffer_minutes": 15,
+      "availability": "workspace_calendar"
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Anything else we should know?",
+      "required": false,
+      "max_length": 500
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your enquiry",
+      "description": "Our events team will call you within one working day with availability and a quote.",
+      "button": {
+        "label": "Explore the venue",
+        "url": null
+      }
+    }
+  ]
+}

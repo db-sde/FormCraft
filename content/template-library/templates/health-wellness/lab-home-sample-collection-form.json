@@ -1,0 +1,168 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "lab-home-sample-collection-form",
+  "title": "Lab home sample collection booking form",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Diagnostics",
+  "description": "Book a home visit for blood or urine sample collection with tests, address, time slot and advance payment.",
+  "tags": [
+    "diagnostics",
+    "lab test",
+    "home collection",
+    "blood test",
+    "booking",
+    "pathology"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "payments",
+    "bookings",
+    "file_upload",
+    "address"
+  ],
+  "seo": {
+    "title": "Lab home sample collection form | Haikuform",
+    "meta_description": "Book home sample collection for lab tests online. Patients choose tests, upload a prescription, add their address, pick a slot and pay in advance.",
+    "h1": "Lab home sample collection booking form template",
+    "intro": "Diagnostic labs can use this form to book home visits for sample collection. Patients pick their tests, upload a doctor's prescription if they have one, choose a time slot and pay online. Your team gets the address and slot ready for the collection staff."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Book a home sample collection",
+    "description": "Our team comes to you. Takes about 3 minutes.",
+    "button": "Book now"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Patient's full name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "number",
+      "title": "Patient's age",
+      "required": true,
+      "min": 0,
+      "max": 120,
+      "unit": "years"
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Which tests would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Complete blood count (CBC)"
+        },
+        {
+          "id": "b",
+          "label": "Lipid profile"
+        },
+        {
+          "id": "c",
+          "label": "Thyroid profile"
+        },
+        {
+          "id": "d",
+          "label": "Blood sugar"
+        },
+        {
+          "id": "e",
+          "label": "HbA1c"
+        },
+        {
+          "id": "f",
+          "label": "Liver function test"
+        },
+        {
+          "id": "g",
+          "label": "Kidney function test"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "file_upload",
+      "title": "Upload your doctor's prescription, if you have one",
+      "description": "Optional, but it helps us book the right tests.",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "How many people at this address need a test?",
+      "required": true,
+      "min": 1,
+      "max": 10,
+      "unit": "people"
+    },
+    {
+      "id": "q7",
+      "type": "address",
+      "title": "Collection address",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "booking",
+      "title": "Choose a collection slot",
+      "description": "Our team will tell you if any test needs fasting or other preparation.",
+      "required": true,
+      "duration_minutes": 15,
+      "buffer_minutes": 15,
+      "availability": "workspace_calendar"
+    },
+    {
+      "id": "q9",
+      "type": "payment",
+      "title": "Pay for your tests",
+      "required": true,
+      "currency": "workspace_default",
+      "description": "[Your lab] tests and home collection",
+      "allow_custom_amount": false,
+      "amount": null
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your collection is booked",
+      "description": "We'll message you the name of the staff member visiting before your slot. Reports usually arrive within [24 to 48 hours].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

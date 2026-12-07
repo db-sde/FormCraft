@@ -1,0 +1,220 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "school-admission-enquiry-form",
+  "title": "School admission enquiry form",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Admissions",
+  "description": "Let parents enquire about admission, share their child's details and request a call from your admissions team.",
+  "tags": [
+    "admission",
+    "school",
+    "enquiry",
+    "enrollment",
+    "parents"
+  ],
+  "estimated_minutes": 3,
+  "featured": true,
+  "requires": [
+    "logic",
+    "recall",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "School admission enquiry form template | Haikuform",
+    "meta_description": "Collect admission enquiries from parents online. Capture the child's details, grade, current school and questions, then follow up quickly.",
+    "h1": "School admission enquiry form template",
+    "intro": "Use this template to handle admission enquiries for your school or preschool. It asks for the child's details and grade, skips the current school question for first-time students and greets parents by name."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "utm_source"
+  ],
+  "welcome": {
+    "title": "Admissions at [School name]",
+    "description": "Tell us a little about your child and we'll be in touch within [2 working days].",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Parent or guardian's full name"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Thanks, {{q1}}. What's your child's full name?",
+      "required": true,
+      "placeholder": "Child's full name"
+    },
+    {
+      "id": "q3",
+      "type": "date",
+      "title": "What is {{q2}}'s date of birth?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q4",
+      "type": "dropdown",
+      "title": "Which grade are you applying for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Nursery"
+        },
+        {
+          "id": "b",
+          "label": "LKG"
+        },
+        {
+          "id": "c",
+          "label": "UKG"
+        },
+        {
+          "id": "d",
+          "label": "Grade 1-2"
+        },
+        {
+          "id": "e",
+          "label": "Grade 3-5"
+        },
+        {
+          "id": "f",
+          "label": "Grade 6-8"
+        },
+        {
+          "id": "g",
+          "label": "Grade 9-10"
+        },
+        {
+          "id": "h",
+          "label": "Grade 11-12"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Is {{q2}} currently enrolled in a school or preschool?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Which school does {{q2}} attend now?",
+      "required": true,
+      "placeholder": "School name and city"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which academic year are you applying for?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "[Current academic year]"
+        },
+        {
+          "id": "b",
+          "label": "[Next academic year]"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Would you like information about any of these?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "School transport"
+        },
+        {
+          "id": "b",
+          "label": "Meals and canteen"
+        },
+        {
+          "id": "c",
+          "label": "After-school care"
+        },
+        {
+          "id": "d",
+          "label": "Sports and clubs"
+        },
+        {
+          "id": "e",
+          "label": "Scholarships"
+        },
+        {
+          "id": "f",
+          "label": "Fee structure"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "And your phone number?",
+      "description": "Our admissions team will call you on this number.",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "Anything else you'd like us to know about {{q2}}?",
+      "required": false,
+      "placeholder": "Interests, learning needs, questions for us",
+      "max_length": 1000
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Keep in touch",
+      "required": false,
+      "text": "Send me updates about admissions and open days at [School name].",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you, {{q1}}",
+      "description": "We've received your enquiry for {{q2}}. Our admissions team will call you within [2 working days].",
+      "button": {
+        "label": "Visit our website",
+        "url": null
+      }
+    }
+  ]
+}

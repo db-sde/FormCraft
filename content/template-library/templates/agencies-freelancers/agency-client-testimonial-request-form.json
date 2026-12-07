@@ -1,0 +1,162 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "agency-client-testimonial-request-form",
+  "title": "Client testimonial request form",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Testimonials",
+  "description": "Collect client testimonials in a before-and-after format, with clear permission on how you can use their name and logo.",
+  "tags": [
+    "testimonial",
+    "client review",
+    "case study",
+    "social proof",
+    "agency",
+    "freelancer"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Client testimonial request form template | Haikuform",
+    "meta_description": "Turn happy clients into great testimonials. Ask about the challenge, the results and working with you, then get clear permission to publish.",
+    "h1": "Client testimonial request form for agencies",
+    "intro": "Send this template to clients after a successful project. Guided questions produce stronger, more specific testimonials, and clients choose exactly how their name can be shown."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Would you share a few words?",
+    "description": "Takes about 4 minutes. It means a lot to a small team like ours.",
+    "button": "Write a testimonial"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Your role and company",
+      "required": true,
+      "placeholder": "e.g. Marketing head, [Company]"
+    },
+    {
+      "id": "q3",
+      "type": "rating",
+      "title": "Overall, how was working with [Your agency]?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What challenge were you facing before we worked together?",
+      "required": true,
+      "max_length": 800
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What's changed since?",
+      "description": "Numbers help, like more leads, faster launches or time saved.",
+      "required": true,
+      "max_length": 800
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "In a sentence or two, how would you describe working with us?",
+      "required": true,
+      "max_length": 400
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How may we use your testimonial?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "With my name, role and company"
+        },
+        {
+          "id": "b",
+          "label": "With my name and company only"
+        },
+        {
+          "id": "c",
+          "label": "Anonymously"
+        },
+        {
+          "id": "d",
+          "label": "Please keep it private"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Add a headshot or company logo to go with it",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 2,
+      "max_mb": 10
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Would you be open to a short video testimonial later?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "Your email, in case we have a quick follow-up",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "q9"
+    },
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you, {{q1}}",
+      "description": "Your words mean a lot to our team. We'll only use your testimonial in the way you chose.",
+      "button": {
+        "label": "See our client stories",
+        "url": null
+      }
+    }
+  ]
+}

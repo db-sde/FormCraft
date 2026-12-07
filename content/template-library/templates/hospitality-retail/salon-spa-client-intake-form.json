@@ -1,0 +1,212 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "salon-spa-client-intake-form",
+  "title": "Salon and spa client intake form",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Salon and spa",
+  "description": "Collect contact details, the service a client wants, product sensitivities and visit preferences before their first appointment.",
+  "tags": [
+    "salon",
+    "spa",
+    "client intake",
+    "beauty",
+    "new client",
+    "wellness"
+  ],
+  "estimated_minutes": 3,
+  "seo": {
+    "title": "Salon and spa client intake form template | Haikuform",
+    "meta_description": "Welcome new salon and spa clients with a short intake form covering services, product sensitivities, notes for your therapist and visit preferences.",
+    "h1": "Salon and spa client intake form template",
+    "intro": "Send this form when a client books or hand them a tablet at reception. It records the service they want, any product sensitivities and anything your therapist should know, so every visit starts on the right foot."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Welcome to [Your salon]",
+    "description": "A few quick questions so we can look after you properly.",
+    "button": "Get started"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your name"
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Your mobile number",
+      "required": true,
+      "description": "For appointment reminders.",
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Your email address",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which service are you here for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Haircut and styling"
+        },
+        {
+          "id": "b",
+          "label": "Hair colour"
+        },
+        {
+          "id": "c",
+          "label": "Facial or skin treatment"
+        },
+        {
+          "id": "d",
+          "label": "Massage"
+        },
+        {
+          "id": "e",
+          "label": "Manicure and pedicure"
+        },
+        {
+          "id": "f",
+          "label": "Waxing or threading"
+        },
+        {
+          "id": "g",
+          "label": "Bridal or party package"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Is this your first visit with us?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Are you sensitive to any of these products?",
+      "required": false,
+      "description": "This helps us choose the right products for you.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Hair dye"
+        },
+        {
+          "id": "b",
+          "label": "Fragrances"
+        },
+        {
+          "id": "c",
+          "label": "Nut or seed oils"
+        },
+        {
+          "id": "d",
+          "label": "Latex"
+        },
+        {
+          "id": "e",
+          "label": "Certain skincare ingredients"
+        },
+        {
+          "id": "f",
+          "label": "None that I know of"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Is there anything your therapist should know before your treatment?",
+      "required": false,
+      "description": "For example pregnancy, a recent injury or anything that affects how you'd like to be treated."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How do you like your visit to feel?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Quiet and relaxing"
+        },
+        {
+          "id": "b",
+          "label": "Happy to chat"
+        },
+        {
+          "id": "c",
+          "label": "No preference"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How did you hear about us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Instagram"
+        },
+        {
+          "id": "b",
+          "label": "A friend or family member"
+        },
+        {
+          "id": "c",
+          "label": "Google search"
+        },
+        {
+          "id": "d",
+          "label": "Walked past"
+        },
+        {
+          "id": "e",
+          "label": "Gift voucher"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Stay in touch",
+      "required": false,
+      "text": "Send me appointment reminders and occasional offers from [Your salon].",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, you're all set",
+      "description": "Your details are saved. Our team will go over everything with you before your treatment starts.",
+      "button": {
+        "label": "Book your next visit",
+        "url": null
+      }
+    }
+  ]
+}

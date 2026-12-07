@@ -1,0 +1,264 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "catering-quote-form",
+  "title": "Catering quote form",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Quote requests",
+  "description": "Collect event type, date, guest count, cuisine, dietary needs and service style to quote catering for any event.",
+  "tags": [
+    "catering",
+    "event catering",
+    "quote",
+    "food",
+    "wedding",
+    "party",
+    "corporate events"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "address",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Catering quote form template | Haikuform",
+    "meta_description": "Quote events faster with every detail in one place. Collect event type, date, venue, guest count, cuisines, dietary needs, service style and budget.",
+    "h1": "Catering quote form template",
+    "intro": "Use this template for a catering business or cloud kitchen taking event orders. It greets the customer by name, captures dietary needs such as Jain or vegan food and skips the venue questions if the event is at your premises."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Let's plan the food for your event",
+    "description": "Share a few details and we'll send a menu and quote.",
+    "button": "Get a quote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Thanks, {{q1}}. Your phone number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What's the occasion?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Wedding or engagement"
+        },
+        {
+          "id": "b",
+          "label": "Birthday or anniversary"
+        },
+        {
+          "id": "c",
+          "label": "Corporate event"
+        },
+        {
+          "id": "d",
+          "label": "Religious function or pooja"
+        },
+        {
+          "id": "e",
+          "label": "House party"
+        },
+        {
+          "id": "f",
+          "label": "Conference or seminar"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "date",
+      "title": "Event date and start time",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "How many guests are you expecting?",
+      "required": true,
+      "min": 10,
+      "unit": "guests"
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which cuisines would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "North Indian"
+        },
+        {
+          "id": "b",
+          "label": "South Indian"
+        },
+        {
+          "id": "c",
+          "label": "Chinese and Indo-Chinese"
+        },
+        {
+          "id": "d",
+          "label": "Continental"
+        },
+        {
+          "id": "e",
+          "label": "Mughlai"
+        },
+        {
+          "id": "f",
+          "label": "Regional specialities"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Food preference",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Vegetarian only"
+        },
+        {
+          "id": "b",
+          "label": "Vegetarian and non-vegetarian"
+        },
+        {
+          "id": "c",
+          "label": "Jain only"
+        },
+        {
+          "id": "d",
+          "label": "Vegan"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Service style",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Buffet"
+        },
+        {
+          "id": "b",
+          "label": "Plated or sit-down"
+        },
+        {
+          "id": "c",
+          "label": "Live counters"
+        },
+        {
+          "id": "d",
+          "label": "Boxed meals"
+        },
+        {
+          "id": "e",
+          "label": "Drop-off only"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Is the event at your own venue?",
+      "description": "Choose no if you'd like to host it at our premises.",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "address",
+      "title": "Venue address",
+      "required": true,
+      "fields": [
+        "line1",
+        "city",
+        "postcode"
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "title": "Budget per plate",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under [amount]"
+        },
+        {
+          "id": "b",
+          "label": "[amount] to [amount]"
+        },
+        {
+          "id": "c",
+          "label": "[amount] to [amount]"
+        },
+        {
+          "id": "d",
+          "label": "More than [amount]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure, please suggest"
+        }
+      ]
+    }
+  ],
+  "logic": [
+    {
+      "from": "q10",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q12"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q1}}",
+      "description": "We'll send a sample menu and quote to {{q3}} within [Number] hours. We can also arrange a tasting.",
+      "button": {
+        "label": "See our menus",
+        "url": null
+      }
+    }
+  ]
+}

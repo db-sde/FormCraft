@@ -1,0 +1,213 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "sales-discovery-call-form",
+  "title": "Sales discovery call questionnaire",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Sales discovery",
+  "description": "Send before a first sales call to learn the prospect's challenges, goals, decision process, budget and timeline.",
+  "tags": [
+    "sales discovery",
+    "pre-call questionnaire",
+    "qualification",
+    "bant",
+    "b2b sales",
+    "prospect"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "recall",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Sales discovery call questionnaire template | Haikuform",
+    "meta_description": "Walk into every sales call prepared. Learn the prospect's goals, current process, challenges, decision makers, budget and timeline before you speak.",
+    "h1": "Sales discovery call questionnaire template",
+    "intro": "Send this questionnaire to prospects before a discovery call. It covers the questions you'd normally spend the first half of the call on, so the conversation can go straight to solutions."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "deal_id"
+  ],
+  "welcome": {
+    "title": "Before we speak",
+    "description": "A few questions so we can make the most of our time together.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Company name",
+      "required": true,
+      "placeholder": "[Company name]"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Thanks, {{q1}}. What prompted you to look for a solution now?",
+      "required": true,
+      "max_length": 800
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which challenges are you facing?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Too much manual work"
+        },
+        {
+          "id": "b",
+          "label": "Losing leads or customers"
+        },
+        {
+          "id": "c",
+          "label": "Poor visibility into numbers"
+        },
+        {
+          "id": "d",
+          "label": "Tools that don't talk to each other"
+        },
+        {
+          "id": "e",
+          "label": "Rising costs"
+        },
+        {
+          "id": "f",
+          "label": "Hard to scale the team"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "How do you handle this today?",
+      "required": false,
+      "max_length": 1000,
+      "placeholder": "Tools, people and processes"
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "How urgent is solving this for {{q2}}?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Nice to have",
+        "max": "Top priority"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Who else is involved in the decision?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just me"
+        },
+        {
+          "id": "b",
+          "label": "My manager"
+        },
+        {
+          "id": "c",
+          "label": "Leadership team"
+        },
+        {
+          "id": "d",
+          "label": "Finance or procurement"
+        },
+        {
+          "id": "e",
+          "label": "IT team"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Have you set aside a budget?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, it's approved"
+        },
+        {
+          "id": "b",
+          "label": "Yes, roughly"
+        },
+        {
+          "id": "c",
+          "label": "Not yet"
+        },
+        {
+          "id": "d",
+          "label": "I'd like to understand pricing first"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "When would you like a solution in place?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Within a month"
+        },
+        {
+          "id": "b",
+          "label": "In 1 to 3 months"
+        },
+        {
+          "id": "c",
+          "label": "In 3 to 6 months"
+        },
+        {
+          "id": "d",
+          "label": "No fixed timeline"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q1}}",
+      "description": "This helps a lot. We'll tailor our call to {{q2}}'s needs and see you soon.",
+      "button": {
+        "label": "Back to website",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "fun-run-registration-form",
+  "title": "Fun run registration form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Sports events",
+  "description": "Register runners for a fun run, marathon or walkathon with race category, T-shirt size, emergency contact and entry fee.",
+  "tags": [
+    "fun run",
+    "marathon",
+    "race registration",
+    "walkathon",
+    "running",
+    "sports event"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "payments"
+  ],
+  "seo": {
+    "title": "Fun run registration form template | Haikuform",
+    "meta_description": "Register runners online for your fun run or marathon. Collect race category, T-shirt size, team, emergency contact and the entry fee in one form.",
+    "h1": "Fun run registration form template",
+    "intro": "Use this for fun runs, walkathons, cyclathons and charity races. Runners choose a distance, add a team name if they have one and pay the entry fee, and you get the details needed for bibs and race day."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Run [Race name]",
+    "description": "[Date], starting at [Venue]. Every runner gets a T-shirt and medal.",
+    "button": "Register"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "date",
+      "title": "Date of birth",
+      "description": "Used for age categories only.",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which race are you entering?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "3 km fun run"
+        },
+        {
+          "id": "b",
+          "label": "5 km"
+        },
+        {
+          "id": "c",
+          "label": "10 km"
+        },
+        {
+          "id": "d",
+          "label": "Half marathon (21.1 km)"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "T-shirt size",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "XS"
+        },
+        {
+          "id": "b",
+          "label": "S"
+        },
+        {
+          "id": "c",
+          "label": "M"
+        },
+        {
+          "id": "d",
+          "label": "L"
+        },
+        {
+          "id": "e",
+          "label": "XL"
+        },
+        {
+          "id": "f",
+          "label": "XXL"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Team or club name",
+      "required": false,
+      "placeholder": "Leave blank if running solo"
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Emergency contact name and number",
+      "required": true,
+      "placeholder": "Name and phone number"
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Is there anything the on-site medical team should know?",
+      "description": "Optional, and shared only with the medical team.",
+      "required": false,
+      "max_length": 300
+    },
+    {
+      "id": "q10",
+      "type": "payment",
+      "title": "Pay your entry fee",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "[Race name] entry fee",
+      "allow_custom_amount": false
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Race rules",
+      "required": true,
+      "text": "I have read the race rules and the race-day safety guidance.",
+      "link_label": "Race rules"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're registered",
+      "description": "Your bib number and race-day guide will arrive by email a week before the race.",
+      "button": {
+        "label": "Add to calendar",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "job-application-form",
+  "title": "Job application form",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Job applications",
+  "description": "Collect contact details, role, experience, notice period and a resume from every applicant in one simple form.",
+  "tags": [
+    "job application",
+    "hiring",
+    "recruitment",
+    "resume",
+    "careers",
+    "candidates"
+  ],
+  "estimated_minutes": 4,
+  "featured": true,
+  "requires": [
+    "recall",
+    "hidden_fields",
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Free job application form template | Haikuform",
+    "meta_description": "Accept job applications online. Collect contact details, role, experience, notice period, salary expectations and a resume in one friendly form.",
+    "h1": "Job application form template",
+    "intro": "Use this template on your careers page or in job posts to collect complete applications. Candidates answer one question at a time, upload a resume and share their notice period, so your shortlist starts with everything you need."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "utm_source"
+  ],
+  "welcome": {
+    "title": "Apply to join [Your company]",
+    "description": "Takes about 4 minutes. Keep your resume handy.",
+    "button": "Start application"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Thanks, {{q1}}. What's the best email to reach you?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which role are you applying for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Role 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Role 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Role 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Role 4]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How many years of relevant experience do you have?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fresher"
+        },
+        {
+          "id": "b",
+          "label": "Less than 1 year"
+        },
+        {
+          "id": "c",
+          "label": "1 to 3 years"
+        },
+        {
+          "id": "d",
+          "label": "3 to 5 years"
+        },
+        {
+          "id": "e",
+          "label": "5 to 10 years"
+        },
+        {
+          "id": "f",
+          "label": "More than 10 years"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Which city are you based in?",
+      "required": true,
+      "placeholder": "e.g. Pune"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What's your notice period?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Immediately"
+        },
+        {
+          "id": "b",
+          "label": "15 days"
+        },
+        {
+          "id": "c",
+          "label": "30 days"
+        },
+        {
+          "id": "d",
+          "label": "60 days"
+        },
+        {
+          "id": "e",
+          "label": "90 days"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q8",
+      "type": "number",
+      "title": "What's your expected annual salary?",
+      "description": "An approximate figure is fine.",
+      "required": false,
+      "min": 0,
+      "unit": "per year"
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Upload your resume",
+      "required": true,
+      "accept": [
+        "application/pdf",
+        "application/msword",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      ],
+      "max_files": 1,
+      "max_mb": 5
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Why would you like to work with us?",
+      "required": false,
+      "placeholder": "A few lines is plenty",
+      "max_length": 1000
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Your data",
+      "required": true,
+      "text": "I agree that [Your company] may store my details to review this application and contact me about it.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Application received, {{q1}}",
+      "description": "Thanks for applying. Our team reviews every application and will get back to you at {{q2}}.",
+      "button": {
+        "label": "Visit our careers page",
+        "url": null
+      }
+    }
+  ]
+}

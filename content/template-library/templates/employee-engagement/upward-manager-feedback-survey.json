@@ -1,0 +1,157 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "upward-manager-feedback-survey",
+  "title": "Manager feedback survey",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Performance",
+  "description": "Let team members give their manager anonymous feedback on clarity, support, recognition and fairness.",
+  "tags": [
+    "manager feedback",
+    "upward feedback",
+    "leadership",
+    "anonymous",
+    "team survey"
+  ],
+  "estimated_minutes": 4,
+  "seo": {
+    "title": "Manager feedback survey template | Haikuform",
+    "meta_description": "Collect honest upward feedback for managers. Team members rate clarity, coaching, recognition and fairness anonymously and suggest one change.",
+    "h1": "Manager feedback survey template",
+    "intro": "Help managers grow with anonymous feedback from their teams. The survey covers the habits that matter most, and results are best shared once at least five people have answered."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Feedback for your manager",
+    "description": "Anonymous and about 4 minutes. Be kind, be honest.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How long have you reported to this manager?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than 3 months"
+        },
+        {
+          "id": "b",
+          "label": "3 to 12 months"
+        },
+        {
+          "id": "c",
+          "label": "1 to 2 years"
+        },
+        {
+          "id": "d",
+          "label": "More than 2 years"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "opinion_scale",
+      "title": "My manager sets clear expectations.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "My manager gives me regular, useful feedback.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "My manager supports my career growth.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "My manager recognises good work.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "My manager treats everyone on the team fairly.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "I would recommend my manager to a friend looking for a job.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What should your manager keep doing?",
+      "required": false,
+      "max_length": 800
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What's one thing your manager could do differently?",
+      "required": false,
+      "max_length": 800
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you",
+      "description": "Your manager will see grouped results only, never individual answers.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

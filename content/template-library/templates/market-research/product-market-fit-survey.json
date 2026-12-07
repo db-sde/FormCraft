@@ -1,0 +1,186 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "product-market-fit-survey",
+  "title": "Product-market fit survey (Sean Ellis test)",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Product-market fit",
+  "description": "Run the Sean Ellis test: ask users how they'd feel without your product to measure product-market fit.",
+  "tags": [
+    "product-market fit",
+    "sean ellis",
+    "pmf",
+    "startup",
+    "market research",
+    "survey"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Product-market fit survey (Sean Ellis) | Haikuform",
+    "meta_description": "Measure product-market fit with the Sean Ellis question, plus follow-ups on who benefits most, the main benefit, alternatives and how to improve.",
+    "h1": "Product-market fit survey (Sean Ellis test) template",
+    "intro": "Send this to active users to measure product-market fit. The key question asks how they'd feel if they could no longer use your product; the share answering very disappointed is your signal. Follow-up questions show who benefits most and what to improve."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "hidden_fields": [
+    "user_id",
+    "plan"
+  ],
+  "welcome": {
+    "title": "Help us make [Product] better",
+    "description": "Six quick questions. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How would you feel if you could no longer use [Product]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Very disappointed"
+        },
+        {
+          "id": "b",
+          "label": "Somewhat disappointed"
+        },
+        {
+          "id": "c",
+          "label": "Not disappointed, it isn't that useful"
+        },
+        {
+          "id": "d",
+          "label": "I no longer use it"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "long_text",
+      "title": "What type of person do you think would benefit most from [Product]?",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "What is the main benefit you get from [Product]?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "How can we improve [Product] for you?",
+      "required": false
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What would you likely use instead if [Product] were no longer available?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A similar product"
+        },
+        {
+          "id": "b",
+          "label": "A manual workaround"
+        },
+        {
+          "id": "c",
+          "label": "Nothing"
+        },
+        {
+          "id": "d",
+          "label": "I'm not sure"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How often do you use [Product]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Daily"
+        },
+        {
+          "id": "b",
+          "label": "Several times a week"
+        },
+        {
+          "id": "c",
+          "label": "Weekly"
+        },
+        {
+          "id": "d",
+          "label": "Monthly"
+        },
+        {
+          "id": "e",
+          "label": "Less often"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which best describes you?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Founder or business owner"
+        },
+        {
+          "id": "b",
+          "label": "Manager"
+        },
+        {
+          "id": "c",
+          "label": "Team member"
+        },
+        {
+          "id": "d",
+          "label": "Freelancer"
+        },
+        {
+          "id": "e",
+          "label": "Student"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "email",
+      "title": "May we follow up? Leave your email.",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you",
+      "description": "Your answers help us focus on what matters most to you.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

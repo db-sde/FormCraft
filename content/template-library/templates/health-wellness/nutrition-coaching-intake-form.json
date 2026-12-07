@@ -1,0 +1,219 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "nutrition-coaching-intake-form",
+  "title": "Nutrition coaching intake form",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Nutrition",
+  "description": "Collect a new client's goals, food preferences, typical meals, routine and reports before the first nutrition session.",
+  "tags": [
+    "nutrition",
+    "dietitian",
+    "diet plan",
+    "coaching",
+    "intake",
+    "meal plan"
+  ],
+  "estimated_minutes": 6,
+  "requires": [
+    "bookings",
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Nutrition coaching intake form template | Haikuform",
+    "meta_description": "Onboard nutrition clients with their goals, food preferences, typical meals, routine and recent reports, plus a booked first call with their coach.",
+    "h1": "Nutrition coaching intake form template",
+    "intro": "Dietitians and nutrition coaches can send this form before the first session. It captures goals, food preferences like vegetarian or Jain, a typical day of eating and daily routine. Clients can upload recent reports and book their first call at the end."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Let's get to know your eating habits",
+    "description": "There are no right or wrong answers. About 6 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your full name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "What would you like help with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weight management"
+        },
+        {
+          "id": "b",
+          "label": "More energy through the day"
+        },
+        {
+          "id": "c",
+          "label": "Building muscle"
+        },
+        {
+          "id": "d",
+          "label": "Eating for a health condition my doctor mentioned"
+        },
+        {
+          "id": "e",
+          "label": "Healthier family meals"
+        },
+        {
+          "id": "f",
+          "label": "Sports nutrition"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which best describes how you eat?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Vegetarian"
+        },
+        {
+          "id": "b",
+          "label": "Eggetarian"
+        },
+        {
+          "id": "c",
+          "label": "Non-vegetarian"
+        },
+        {
+          "id": "d",
+          "label": "Vegan"
+        },
+        {
+          "id": "e",
+          "label": "Jain"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Walk us through a typical day of eating",
+      "required": true,
+      "placeholder": "Breakfast, lunch, snacks, dinner and drinks"
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Any foods you dislike or can't eat?",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Who usually cooks your meals?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I do"
+        },
+        {
+          "id": "b",
+          "label": "Family member"
+        },
+        {
+          "id": "c",
+          "label": "Cook or helper"
+        },
+        {
+          "id": "d",
+          "label": "I mostly eat out or order in"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How would you describe your daily routine?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Desk job, mostly sitting"
+        },
+        {
+          "id": "b",
+          "label": "On my feet a lot"
+        },
+        {
+          "id": "c",
+          "label": "Shift work"
+        },
+        {
+          "id": "d",
+          "label": "Student"
+        },
+        {
+          "id": "e",
+          "label": "Home maker"
+        },
+        {
+          "id": "f",
+          "label": "Retired"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Upload any recent blood test reports",
+      "description": "Optional. Your coach will read them before your first session.",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "image/*"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q10",
+      "type": "booking",
+      "title": "Book your first call",
+      "required": true,
+      "duration_minutes": 30,
+      "buffer_minutes": 10,
+      "availability": "workspace_calendar"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, you're booked in",
+      "description": "Your coach will review your answers before your call. Keep a note of what you eat for the next few days if you can.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "wedding-vendor-client-feedback-form",
+  "title": "Wedding vendor client feedback form",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Weddings",
+  "description": "For photographers, caterers, decorators and planners: ask couples how you did and get permission to feature their day.",
+  "tags": [
+    "wedding",
+    "vendor feedback",
+    "photographer",
+    "caterer",
+    "wedding planner"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Wedding vendor client feedback form template | Haikuform",
+    "meta_description": "Collect feedback from couples after the wedding. Rate communication, delivery and your team on the day, and ask permission to share their story.",
+    "h1": "Wedding vendor client feedback form template",
+    "intro": "Send this form to couples a couple of weeks after the wedding. Photographers, caterers, decorators and planners learn what worked and can ask, with clear permission, to feature the couple's words and photos."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Thank you for having us",
+    "description": "We'd love to hear how we did on your big day. About 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your names",
+      "required": true,
+      "placeholder": "e.g. Ananya and Rohan"
+    },
+    {
+      "id": "q2",
+      "type": "date",
+      "title": "Your wedding date",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which service did we provide?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Photography and video"
+        },
+        {
+          "id": "b",
+          "label": "Catering"
+        },
+        {
+          "id": "c",
+          "label": "Decor"
+        },
+        {
+          "id": "d",
+          "label": "Wedding planning"
+        },
+        {
+          "id": "e",
+          "label": "Makeup and styling"
+        },
+        {
+          "id": "f",
+          "label": "Music or DJ"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "rating",
+      "title": "How happy are you with our work overall?",
+      "required": true,
+      "scale": 5,
+      "shape": "heart"
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "How was our communication before the wedding?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "We delivered everything we promised",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "rating",
+      "title": "How was our team on the day?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What was your favourite part of working with us, {{q1}}?",
+      "required": false,
+      "max_length": 1000
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What could we have done better?",
+      "required": false,
+      "max_length": 1000
+    },
+    {
+      "id": "q10",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend us to friends who are getting married?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not at all likely",
+        "max": "Extremely likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Can we feature your day?",
+      "required": false,
+      "text": "[Your company] may share our feedback and photos from our wedding on its website and social media.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you, {{q1}}",
+      "description": "Wishing you both a lifetime of happiness.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

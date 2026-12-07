@@ -1,0 +1,208 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "equipment-demo-request-form",
+  "title": "Equipment demo request form",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Demos",
+  "description": "Let businesses request a live or on-site demo of machinery or equipment, with their site details, use case and buying timeline.",
+  "tags": [
+    "equipment demo",
+    "machinery",
+    "b2b sales",
+    "on-site demo",
+    "industrial",
+    "book a demo"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "bookings",
+    "recall",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Equipment demo request form template | Haikuform",
+    "meta_description": "Book more qualified equipment demos. Collect business type, product of interest, current setup, site location and buying timeline, then schedule the visit.",
+    "h1": "Equipment demo request form template",
+    "intro": "Use this template if you sell machinery, kitchen equipment, medical devices or other equipment to businesses. Buyers choose an on-site, showroom or video demo, share their requirements and pick a slot on your calendar."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "utm_source",
+    "utm_campaign"
+  ],
+  "welcome": {
+    "title": "See [Product] working for your business",
+    "description": "Request a live demo at your site, our showroom or on video.",
+    "button": "Request a demo"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Company name",
+      "required": true,
+      "placeholder": "[Company name]"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Thanks, {{q1}}. Your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "phone",
+      "title": "Phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What type of business are you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Factory or workshop"
+        },
+        {
+          "id": "b",
+          "label": "Restaurant or commercial kitchen"
+        },
+        {
+          "id": "c",
+          "label": "Clinic or lab"
+        },
+        {
+          "id": "d",
+          "label": "Retail store"
+        },
+        {
+          "id": "e",
+          "label": "Warehouse or logistics"
+        },
+        {
+          "id": "f",
+          "label": "School or institution"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which product are you interested in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Product 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Product 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Product 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Product 4]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure, please advise"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What do you need it to do?",
+      "required": true,
+      "max_length": 800,
+      "placeholder": "Capacity, output, space available or problems with your current setup"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How would you like the demo?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "At my site"
+        },
+        {
+          "id": "b",
+          "label": "At your showroom"
+        },
+        {
+          "id": "c",
+          "label": "Video call"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "When are you planning to buy?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Within a month"
+        },
+        {
+          "id": "b",
+          "label": "In 1 to 3 months"
+        },
+        {
+          "id": "c",
+          "label": "In 3 to 6 months"
+        },
+        {
+          "id": "d",
+          "label": "Researching for a future project"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "booking",
+      "title": "Pick a time for your demo",
+      "required": true,
+      "duration_minutes": 60,
+      "buffer_minutes": 30,
+      "availability": "workspace_calendar"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Demo requested, {{q1}}",
+      "description": "We've sent the details to {{q3}}. Our product specialist will confirm the setup before the demo.",
+      "button": {
+        "label": "Download brochure",
+        "url": null
+      }
+    }
+  ]
+}

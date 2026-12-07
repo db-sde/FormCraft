@@ -1,0 +1,251 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "solar-installation-quote-form",
+  "title": "Solar panel installation quote form",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Quote requests",
+  "description": "Qualify solar enquiries with property type, roof details, monthly electricity bill, ownership and site photos.",
+  "tags": [
+    "solar",
+    "rooftop solar",
+    "installation",
+    "quote",
+    "renewable energy",
+    "site survey"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "file_upload",
+    "address",
+    "logic"
+  ],
+  "seo": {
+    "title": "Solar panel installation quote form template | Haikuform",
+    "meta_description": "Qualify rooftop solar leads before the site visit. Collect property type, roof type and area, monthly electricity bill, ownership, address and roof photos.",
+    "h1": "Solar panel installation quote form template",
+    "intro": "Use this template for a solar installer or dealer. It captures what you need to size a system, and politely ends early for tenants who would need the owner's approval first."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Find out what solar could save you",
+    "description": "Answer a few questions for a free quote and site survey.",
+    "button": "Get started"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Mobile number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Email address",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Do you own the property?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, I own it"
+        },
+        {
+          "id": "b",
+          "label": "No, I rent it"
+        },
+        {
+          "id": "c",
+          "label": "It's owned by my company"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What type of property is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Independent house"
+        },
+        {
+          "id": "b",
+          "label": "Apartment building or society"
+        },
+        {
+          "id": "c",
+          "label": "Shop or office"
+        },
+        {
+          "id": "d",
+          "label": "Factory or warehouse"
+        },
+        {
+          "id": "e",
+          "label": "School, hospital or institution"
+        },
+        {
+          "id": "f",
+          "label": "Farm"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What kind of roof do you have?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Flat concrete roof"
+        },
+        {
+          "id": "b",
+          "label": "Sloped tiled roof"
+        },
+        {
+          "id": "c",
+          "label": "Metal sheet roof"
+        },
+        {
+          "id": "d",
+          "label": "Not sure"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "number",
+      "title": "Approximate shadow-free roof area",
+      "required": false,
+      "min": 0,
+      "unit": "sq ft"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Average monthly electricity bill",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under [amount]"
+        },
+        {
+          "id": "b",
+          "label": "[amount] to [amount]"
+        },
+        {
+          "id": "c",
+          "label": "[amount] to [amount]"
+        },
+        {
+          "id": "d",
+          "label": "More than [amount]"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "address",
+      "title": "Property address",
+      "required": true,
+      "fields": [
+        "line1",
+        "city",
+        "state",
+        "postcode"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Photos of your roof and a recent electricity bill",
+      "description": "Optional. Helps us size the system before the visit.",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 6,
+      "max_mb": 10
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "When are you hoping to install?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "As soon as possible"
+        },
+        {
+          "id": "b",
+          "label": "Within 3 months"
+        },
+        {
+          "id": "c",
+          "label": "In 3 to 6 months"
+        },
+        {
+          "id": "d",
+          "label": "Just researching"
+        }
+      ]
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "end_tenant"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your enquiry",
+      "description": "Our solar advisor will call you within [Number] working days to book a free site survey.",
+      "button": {
+        "label": "Learn how solar works",
+        "url": null
+      }
+    },
+    {
+      "id": "end_tenant",
+      "title": "You'll need the owner's go-ahead",
+      "description": "Rooftop solar needs the property owner's approval. Share this page with them, or ask them to fill in the form and we'll take it from there.",
+      "button": {
+        "label": "Share with the owner",
+        "url": null
+      }
+    }
+  ]
+}

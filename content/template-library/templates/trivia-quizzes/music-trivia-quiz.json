@@ -1,0 +1,337 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "music-trivia-quiz",
+  "title": "Music trivia quiz",
+  "kind": "quiz",
+  "category": "trivia-quizzes",
+  "subcategory": "Entertainment",
+  "description": "Ten questions on instruments, notes, voices and classical composers, from the sitar to the symphony.",
+  "tags": [
+    "music quiz",
+    "instruments",
+    "classical music",
+    "trivia",
+    "quiz night"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Music trivia quiz template | Haikuform",
+    "meta_description": "A ready-made music trivia quiz on instruments, notation, singing voices and great composers. Instant scoring and a fact after every answer.",
+    "h1": "Music trivia quiz template",
+    "intro": "Use this quiz for a music class, quiz night or a fun post for your community. It mixes Indian and Western music with questions on instruments, notes and composers."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Music trivia",
+    "description": "10 questions for music lovers.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How many lines are there in a standard musical staff?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "4"
+        },
+        {
+          "id": "b",
+          "label": "5",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "6"
+        },
+        {
+          "id": "d",
+          "label": "7"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How many keys does a standard modern piano have?",
+      "required": true,
+      "explanation": "52 white keys and 36 black keys.",
+      "options": [
+        {
+          "id": "a",
+          "label": "76"
+        },
+        {
+          "id": "b",
+          "label": "92"
+        },
+        {
+          "id": "c",
+          "label": "88",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "100"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How many strings does a standard guitar have?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "6",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "4"
+        },
+        {
+          "id": "c",
+          "label": "5"
+        },
+        {
+          "id": "d",
+          "label": "7"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which of these is a percussion instrument?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sitar"
+        },
+        {
+          "id": "b",
+          "label": "Flute"
+        },
+        {
+          "id": "c",
+          "label": "Veena"
+        },
+        {
+          "id": "d",
+          "label": "Tabla",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What type of instrument is the sitar?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Wind"
+        },
+        {
+          "id": "b",
+          "label": "Percussion"
+        },
+        {
+          "id": "c",
+          "label": "Stringed",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Keyboard"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How many symphonies did Beethoven complete?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "5"
+        },
+        {
+          "id": "b",
+          "label": "9",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "7"
+        },
+        {
+          "id": "d",
+          "label": "12"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "In which city was Mozart born?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Salzburg",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Vienna"
+        },
+        {
+          "id": "c",
+          "label": "Prague"
+        },
+        {
+          "id": "d",
+          "label": "Munich"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "What does 'allegro' mean in music?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Slow"
+        },
+        {
+          "id": "b",
+          "label": "Very soft"
+        },
+        {
+          "id": "c",
+          "label": "Gradually louder"
+        },
+        {
+          "id": "d",
+          "label": "Fast and lively",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Which is the highest standard female singing voice?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Alto"
+        },
+        {
+          "id": "b",
+          "label": "Soprano",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Mezzo-soprano"
+        },
+        {
+          "id": "d",
+          "label": "Contralto"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "How many basic notes (swaras) are there in Indian classical music?",
+      "required": true,
+      "explanation": "Sa, Re, Ga, Ma, Pa, Dha and Ni.",
+      "options": [
+        {
+          "id": "a",
+          "label": "5"
+        },
+        {
+          "id": "b",
+          "label": "8"
+        },
+        {
+          "id": "c",
+          "label": "7",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "12"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Read the answers and give it another go.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Nicely done. You know your stuff.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Outstanding. You're a trivia champion!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    }
+  ]
+}

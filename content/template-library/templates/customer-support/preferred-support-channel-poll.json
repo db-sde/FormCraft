@@ -1,0 +1,107 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "preferred-support-channel-poll",
+  "title": "Preferred support channel poll",
+  "kind": "poll",
+  "category": "customer-support",
+  "subcategory": "Quick polls",
+  "description": "Ask customers how and when they prefer to get help, so you can staff the right channels at the right hours.",
+  "tags": [
+    "support channel",
+    "customer preference",
+    "live chat",
+    "whatsapp support",
+    "support hours"
+  ],
+  "estimated_minutes": 1,
+  "seo": {
+    "title": "Preferred support channel poll template | Haikuform",
+    "meta_description": "Find out how customers want to get help, from chat and email to WhatsApp and phone, and when they need it. Plan support hours with real data.",
+    "h1": "Preferred support channel poll template",
+    "intro": "Share this poll in your newsletter or after a support conversation. Customers pick their favourite way to reach you and the times they usually need help, so you can plan channels and shifts."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "How should we help you?",
+    "description": "Two quick picks.",
+    "button": "Vote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How do you prefer to get help from us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Live chat"
+        },
+        {
+          "id": "b",
+          "label": "Email"
+        },
+        {
+          "id": "c",
+          "label": "Phone call"
+        },
+        {
+          "id": "d",
+          "label": "WhatsApp"
+        },
+        {
+          "id": "e",
+          "label": "Help centre articles"
+        },
+        {
+          "id": "f",
+          "label": "Video call"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "When do you usually need help?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday mornings"
+        },
+        {
+          "id": "b",
+          "label": "Weekday afternoons"
+        },
+        {
+          "id": "c",
+          "label": "Weekday evenings"
+        },
+        {
+          "id": "d",
+          "label": "Weekends"
+        }
+      ]
+    }
+  ],
+  "poll": {
+    "show_results": "after_vote",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for voting",
+      "description": "Here's how other customers prefer to get help.",
+      "button": {
+        "label": "See results",
+        "url": null
+      }
+    }
+  ]
+}

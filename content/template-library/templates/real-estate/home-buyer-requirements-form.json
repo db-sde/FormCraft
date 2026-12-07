@@ -1,0 +1,258 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "home-buyer-requirements-form",
+  "title": "Home buyer requirements form",
+  "kind": "form",
+  "category": "real-estate",
+  "subcategory": "Buyers",
+  "description": "Understand exactly what a buyer is looking for, from location and configuration to budget, amenities and financing plans.",
+  "tags": [
+    "home buyer",
+    "buyer requirements",
+    "property search",
+    "real estate",
+    "broker"
+  ],
+  "estimated_minutes": 4,
+  "seo": {
+    "title": "Home buyer requirements form template | Haikuform",
+    "meta_description": "Learn what buyers want before you shortlist homes. Capture location, configuration, budget, amenities, possession timeline and loan plans in one form.",
+    "h1": "Home buyer requirements form template",
+    "intro": "Send this to new buyers so you can shortlist the right homes before the first meeting. It covers preferred areas, configuration, budget, must-have amenities and possession timeline. It also notes whether they'll need a home loan, so you can plan the next step."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Let's find your next home",
+    "description": "Tell us what you're looking for. About 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Which areas or localities do you prefer?",
+      "required": true,
+      "placeholder": "List up to three"
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What type of home are you looking for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Apartment"
+        },
+        {
+          "id": "b",
+          "label": "Independent house"
+        },
+        {
+          "id": "c",
+          "label": "Villa"
+        },
+        {
+          "id": "d",
+          "label": "Row house"
+        },
+        {
+          "id": "e",
+          "label": "Plot"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which configurations work for you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "1 BHK"
+        },
+        {
+          "id": "b",
+          "label": "2 BHK"
+        },
+        {
+          "id": "c",
+          "label": "3 BHK"
+        },
+        {
+          "id": "d",
+          "label": "4 BHK or bigger"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What's your total budget?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Budget band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Budget band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Budget band 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Budget band 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Budget band 5]"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "New or resale?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "New project"
+        },
+        {
+          "id": "b",
+          "label": "Resale"
+        },
+        {
+          "id": "c",
+          "label": "Either"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "When do you need possession?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Ready to move"
+        },
+        {
+          "id": "b",
+          "label": "Within 1 year"
+        },
+        {
+          "id": "c",
+          "label": "1 to 3 years"
+        },
+        {
+          "id": "d",
+          "label": "Flexible"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "checkboxes",
+      "title": "Which amenities matter most?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Covered parking"
+        },
+        {
+          "id": "b",
+          "label": "Lift"
+        },
+        {
+          "id": "c",
+          "label": "Power backup"
+        },
+        {
+          "id": "d",
+          "label": "Gym or pool"
+        },
+        {
+          "id": "e",
+          "label": "Children's play area"
+        },
+        {
+          "id": "f",
+          "label": "Security and gated entry"
+        },
+        {
+          "id": "g",
+          "label": "Near schools or offices"
+        }
+      ],
+      "allow_other": true,
+      "max_selected": 4
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "Will you need a home loan?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "No"
+        },
+        {
+          "id": "c",
+          "label": "Not sure yet"
+        }
+      ],
+      "display": "buttons"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for sharing your wish list",
+      "description": "We'll put together a shortlist that matches your needs and share it with you soon.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

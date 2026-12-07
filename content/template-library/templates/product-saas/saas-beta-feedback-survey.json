@@ -1,0 +1,200 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "saas-beta-feedback-survey",
+  "title": "Beta feedback survey",
+  "kind": "form",
+  "category": "product-saas",
+  "subcategory": "Beta programs",
+  "description": "Gather structured feedback from beta testers on stability, ease of use, bugs and launch readiness.",
+  "tags": [
+    "beta feedback",
+    "beta testing",
+    "saas",
+    "product feedback",
+    "launch readiness"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "file_upload",
+    "logic",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Beta feedback survey template | Haikuform",
+    "meta_description": "Get structured feedback from beta testers. Measure stability and ease of use, collect bug details and screenshots, and ask if it feels ready to launch.",
+    "h1": "Beta feedback survey template",
+    "intro": "Send this to beta testers at the end of a test round. It checks which features they tried, rates stability and ease of use, collects bug details with screenshots and asks how ready it feels for launch. Testers who haven't tried anything yet finish early."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "hidden_fields": [
+    "user_id",
+    "beta_build"
+  ],
+  "welcome": {
+    "title": "How's the beta going?",
+    "description": "Your feedback decides what we fix before launch. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which beta features did you try?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Feature 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Feature 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Feature 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Feature 4]"
+        },
+        {
+          "id": "e",
+          "label": "I haven't tried them yet"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "rating",
+      "title": "Overall, how would you rate the beta?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "How stable did it feel?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very buggy",
+        "max": "Rock solid"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How easy was it to use?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very hard",
+        "max": "Very easy"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What did you like most?",
+      "required": false
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Did you run into any bugs?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Describe the bugs you found",
+      "required": true,
+      "placeholder": "What happened, where, and how often"
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Add screenshots of the bugs",
+      "required": false,
+      "accept": [
+        "image/*",
+        "video/*"
+      ],
+      "max_files": 5,
+      "max_mb": 25
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How ready does it feel for everyone?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Ready to launch"
+        },
+        {
+          "id": "b",
+          "label": "Needs a few small fixes"
+        },
+        {
+          "id": "c",
+          "label": "Needs a lot more work"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Anything else you'd like to tell the team?",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "contains",
+        "value": "e"
+      },
+      "go_to": "end_not_tried"
+    },
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for testing",
+      "description": "Your feedback goes straight to the team building these features.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_not_tried",
+      "title": "No problem",
+      "description": "Try the beta features when you get a moment, and we'll check in again soon.",
+      "button": {
+        "label": "Open [Product]",
+        "url": null
+      }
+    }
+  ]
+}

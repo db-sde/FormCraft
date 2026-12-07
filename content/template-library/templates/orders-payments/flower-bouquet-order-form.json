@@ -1,0 +1,211 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "flower-bouquet-order-form",
+  "title": "Flower order form",
+  "kind": "form",
+  "category": "orders-payments",
+  "subcategory": "Product orders",
+  "description": "Take bouquet and flower arrangement orders with occasion, style, colours, card message and delivery details.",
+  "tags": [
+    "flowers",
+    "bouquet",
+    "florist",
+    "flower delivery",
+    "gift",
+    "arrangement"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "payments",
+    "address"
+  ],
+  "seo": {
+    "title": "Flower order form template | Haikuform",
+    "meta_description": "Take flower orders for any occasion. Customers choose the arrangement, colours and budget, write a card message and set a delivery date and address.",
+    "h1": "Flower order form template",
+    "intro": "Built for florists and flower studios, this form captures everything needed to make and deliver an arrangement. The card message and recipient details come in one go, so nothing is missed on a busy day."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Send flowers with [Your company]",
+    "description": "Fresh arrangements, hand-delivered. Takes about 2 minutes.",
+    "button": "Order flowers"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What's the occasion?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Birthday"
+        },
+        {
+          "id": "b",
+          "label": "Anniversary"
+        },
+        {
+          "id": "c",
+          "label": "Get well soon"
+        },
+        {
+          "id": "d",
+          "label": "Congratulations"
+        },
+        {
+          "id": "e",
+          "label": "Sympathy"
+        },
+        {
+          "id": "f",
+          "label": "Just because"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which arrangement?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Hand-tied bouquet"
+        },
+        {
+          "id": "b",
+          "label": "Flower basket"
+        },
+        {
+          "id": "c",
+          "label": "Vase arrangement"
+        },
+        {
+          "id": "d",
+          "label": "Single-stem gift box"
+        },
+        {
+          "id": "e",
+          "label": "Table centrepiece"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Colour palette",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Reds and pinks"
+        },
+        {
+          "id": "b",
+          "label": "Whites and creams"
+        },
+        {
+          "id": "c",
+          "label": "Bright and mixed"
+        },
+        {
+          "id": "d",
+          "label": "Pastels"
+        },
+        {
+          "id": "e",
+          "label": "Florist's choice"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Recipient's name",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "phone",
+      "title": "Recipient's phone number",
+      "required": true,
+      "description": "So our driver can reach them.",
+      "default_country": "IN"
+    },
+    {
+      "id": "q8",
+      "type": "address",
+      "title": "Delivery address",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "postcode"
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "date",
+      "title": "Delivery date",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Message for the card",
+      "required": false,
+      "placeholder": "Keep it short and sweet",
+      "max_length": 200
+    },
+    {
+      "id": "q11",
+      "type": "payment",
+      "title": "Pay for your flowers",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "Flower order",
+      "allow_custom_amount": true,
+      "suggested_amounts": [
+        800,
+        1500,
+        2500
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your flowers are on order",
+      "description": "We'll message you once they're delivered.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

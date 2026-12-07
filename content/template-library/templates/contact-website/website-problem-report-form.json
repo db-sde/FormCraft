@@ -1,0 +1,179 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "website-problem-report-form",
+  "title": "Report a website problem form",
+  "kind": "form",
+  "category": "contact-website",
+  "subcategory": "Website support",
+  "description": "Let visitors report broken pages, links, forms or checkout errors with a screenshot, device and the page they were on.",
+  "tags": [
+    "bug report",
+    "website problem",
+    "broken link",
+    "error report",
+    "support",
+    "website"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "logic",
+    "file_upload",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Report a website problem form template | Haikuform",
+    "meta_description": "Catch website bugs early. Visitors report broken pages, links or checkout errors with a description, device, screenshot and the page they were on.",
+    "h1": "Report a website problem form template",
+    "intro": "Link this form from your footer or error pages. It captures what went wrong, how often it happens and a screenshot, and only asks for an email if the visitor wants to hear back."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "page_url"
+  ],
+  "welcome": {
+    "title": "Spotted a problem?",
+    "description": "Tell us what went wrong and we'll fix it.",
+    "button": "Report a problem"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What went wrong?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Page won't load"
+        },
+        {
+          "id": "b",
+          "label": "Broken link or missing image"
+        },
+        {
+          "id": "c",
+          "label": "Form or checkout error"
+        },
+        {
+          "id": "d",
+          "label": "Can't log in"
+        },
+        {
+          "id": "e",
+          "label": "Information is wrong or out of date"
+        },
+        {
+          "id": "f",
+          "label": "Layout looks broken"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Which page were you on?",
+      "required": false,
+      "placeholder": "Paste the page address or describe it"
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "Describe what happened",
+      "required": true,
+      "placeholder": "What you clicked, what you expected and what you saw instead"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How often does it happen?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Every time"
+        },
+        {
+          "id": "b",
+          "label": "Sometimes"
+        },
+        {
+          "id": "c",
+          "label": "It happened once"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What device were you using?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Desktop or laptop"
+        },
+        {
+          "id": "b",
+          "label": "Mobile phone"
+        },
+        {
+          "id": "c",
+          "label": "Tablet"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "file_upload",
+      "title": "Add a screenshot if you can",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Would you like us to let you know when it's fixed?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for letting us know",
+      "description": "Our team will look into it. Reports like yours help us keep the site working for everyone.",
+      "button": {
+        "label": "Back to the website",
+        "url": null
+      }
+    }
+  ]
+}

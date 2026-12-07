@@ -1,0 +1,232 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "new-location-demand-survey",
+  "title": "New location demand survey",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Location research",
+  "description": "Check local demand before you open a new shop, café, studio or branch, and learn when and how people would visit.",
+  "tags": [
+    "location research",
+    "new store",
+    "local demand",
+    "feasibility",
+    "market research"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "address"
+  ],
+  "seo": {
+    "title": "New location demand survey template | Haikuform",
+    "meta_description": "Test demand for a new shop, café or branch before you sign a lease. Learn how likely locals are to visit, when they would come and what they would spend.",
+    "h1": "New location demand survey template",
+    "intro": "Planning a new branch or first shop? Share this survey in the neighbourhood to check demand. It asks where people live or work, how likely they are to visit, when they'd come, how they'd get there and what would win them over."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "We're thinking of opening near you",
+    "description": "Tell us what you'd want from a new [type of business] in [Area name]. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "address",
+      "title": "Which area do you live or work in?",
+      "required": true,
+      "fields": [
+        "city",
+        "postcode"
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How often are you in [Area name]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Every day"
+        },
+        {
+          "id": "b",
+          "label": "A few times a week"
+        },
+        {
+          "id": "c",
+          "label": "Once a week"
+        },
+        {
+          "id": "d",
+          "label": "Now and then"
+        },
+        {
+          "id": "e",
+          "label": "Rarely"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How likely would you be to visit a [type of business] at [Proposed location]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Very likely"
+        },
+        {
+          "id": "b",
+          "label": "Somewhat likely"
+        },
+        {
+          "id": "c",
+          "label": "Not sure"
+        },
+        {
+          "id": "d",
+          "label": "Unlikely"
+        },
+        {
+          "id": "e",
+          "label": "Not at all likely"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "When would you most likely visit?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday mornings"
+        },
+        {
+          "id": "b",
+          "label": "Weekday lunchtime"
+        },
+        {
+          "id": "c",
+          "label": "Weekday evenings"
+        },
+        {
+          "id": "d",
+          "label": "Weekends"
+        },
+        {
+          "id": "e",
+          "label": "Late night"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How would you usually get there?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Walking"
+        },
+        {
+          "id": "b",
+          "label": "Two-wheeler"
+        },
+        {
+          "id": "c",
+          "label": "Car"
+        },
+        {
+          "id": "d",
+          "label": "Public transport"
+        },
+        {
+          "id": "e",
+          "label": "Cab or auto"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What would make you choose us over places nearby?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Better prices"
+        },
+        {
+          "id": "b",
+          "label": "Better quality"
+        },
+        {
+          "id": "c",
+          "label": "Easy parking"
+        },
+        {
+          "id": "d",
+          "label": "Longer opening hours"
+        },
+        {
+          "id": "e",
+          "label": "Home delivery"
+        },
+        {
+          "id": "f",
+          "label": "Friendly service"
+        },
+        {
+          "id": "g",
+          "label": "Comfortable seating"
+        }
+      ],
+      "max_selected": 3,
+      "description": "Pick up to 3."
+    },
+    {
+      "id": "q7",
+      "type": "number",
+      "title": "Roughly how much would you spend on a typical visit?",
+      "required": true,
+      "min": 0,
+      "description": "Enter an amount in your local currency."
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Is there anything missing in the area that you wish existed?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "Want an invite to our opening? Leave your email.",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, neighbour",
+      "description": "Your answers help us decide where and how to open. We hope to see you soon.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

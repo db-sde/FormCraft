@@ -1,0 +1,201 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "free-trial-feedback-survey",
+  "title": "Free trial feedback survey",
+  "kind": "form",
+  "category": "product-saas",
+  "subcategory": "Trials and conversion",
+  "description": "Ask trial users how far they got, whether they plan to upgrade and what's holding them back.",
+  "tags": [
+    "free trial",
+    "trial conversion",
+    "saas",
+    "upgrade",
+    "product feedback"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "logic",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Free trial feedback survey template | Haikuform",
+    "meta_description": "Learn why trial users do or don't upgrade. Ask how far they got, their upgrade plans, what's holding them back and which feature helped most.",
+    "h1": "Free trial feedback survey template",
+    "intro": "Send this near the end of a free trial to understand conversion. It asks how far people got, whether they plan to upgrade and, for those who aren't sure, what's holding them back and what would make it worth paying for."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "hidden_fields": [
+    "user_id"
+  ],
+  "welcome": {
+    "title": "How was your trial?",
+    "description": "A few quick questions about your time with [Product]. Takes about 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How far did you get during your trial?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I only signed up"
+        },
+        {
+          "id": "b",
+          "label": "I explored a little"
+        },
+        {
+          "id": "c",
+          "label": "I set up my first project"
+        },
+        {
+          "id": "d",
+          "label": "I used it regularly"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Are you planning to upgrade to a paid plan?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "Maybe later"
+        },
+        {
+          "id": "c",
+          "label": "No"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "What's holding you back?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The price"
+        },
+        {
+          "id": "b",
+          "label": "A missing feature"
+        },
+        {
+          "id": "c",
+          "label": "Not enough time to try it"
+        },
+        {
+          "id": "d",
+          "label": "It felt too complex"
+        },
+        {
+          "id": "e",
+          "label": "My team didn't use it"
+        },
+        {
+          "id": "f",
+          "label": "I chose another tool"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What would make [Product] worth paying for?",
+      "required": false
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which feature was most useful?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Feature 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Feature 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Feature 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Feature 4]"
+        },
+        {
+          "id": "e",
+          "label": "None stood out"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How easy was it to get started?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very hard",
+        "max": "Very easy"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Would a longer trial or a guided demo help?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "email",
+      "title": "Want help choosing a plan? Leave your email.",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for trying [Product]",
+      "description": "Your feedback helps us make the first days with [Product] better for everyone.",
+      "button": {
+        "label": "See plans",
+        "url": null
+      }
+    }
+  ]
+}

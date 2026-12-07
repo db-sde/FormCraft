@@ -1,0 +1,156 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "product-pre-order-form",
+  "title": "Pre-order form",
+  "kind": "form",
+  "category": "orders-payments",
+  "subcategory": "Product orders",
+  "description": "Let customers reserve a new product before launch, choose a variant and pay upfront or a deposit.",
+  "tags": [
+    "pre-order",
+    "preorder",
+    "product launch",
+    "reserve",
+    "new product",
+    "deposit"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "payments",
+    "address",
+    "recall"
+  ],
+  "seo": {
+    "title": "Pre-order form template | Haikuform",
+    "meta_description": "Open pre-orders for a new product or restock. Customers pick a variant and quantity, add a shipping address and pay in full or a deposit.",
+    "h1": "Pre-order form template",
+    "intro": "Use this pre-order template to gauge demand and fund your next batch before launch day. It collects variant, quantity and shipping details and lets customers choose between paying in full or a deposit."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Reserve [Product] before launch",
+    "description": "Be first in line. Pre-orders ship from [Ship date].",
+    "button": "Reserve mine"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Where should we send shipping updates?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which variant would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Variant 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Variant 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Variant 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Variant 4]"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "How many would you like?",
+      "required": true,
+      "min": 1,
+      "max": 10,
+      "unit": "units"
+    },
+    {
+      "id": "q5",
+      "type": "address",
+      "title": "Shipping address",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How would you like to pay?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Pay in full now"
+        },
+        {
+          "id": "b",
+          "label": "Pay a deposit now, the rest before shipping"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "payment",
+      "title": "Complete your pre-order payment",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "Pre-order for [Product]",
+      "allow_custom_amount": false
+    },
+    {
+      "id": "q8",
+      "type": "consent",
+      "title": "Pre-order terms",
+      "required": true,
+      "text": "I understand pre-orders ship from [Ship date] and that dates may move slightly. I can cancel for a full refund before shipping.",
+      "link_label": "Pre-order policy"
+    },
+    {
+      "id": "q9",
+      "type": "consent",
+      "title": "Launch updates",
+      "required": false,
+      "text": "Email me about [Product] news and future launches from [Your company].",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're on the list, {{q1}}",
+      "description": "Your pre-order is reserved. We'll email {{q2}} when it ships.",
+      "button": {
+        "label": "Back to store",
+        "url": null
+      }
+    }
+  ]
+}

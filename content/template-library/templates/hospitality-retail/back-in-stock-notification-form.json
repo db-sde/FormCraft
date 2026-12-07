@@ -1,0 +1,120 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "back-in-stock-notification-form",
+  "title": "Back in stock notification form",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Retail",
+  "description": "Let shoppers sign up to hear the moment a sold-out product, size or colour is available again.",
+  "tags": [
+    "back in stock",
+    "restock alert",
+    "waitlist",
+    "retail",
+    "ecommerce",
+    "product notify"
+  ],
+  "estimated_minutes": 1,
+  "requires": [
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Back in stock notification form template | Haikuform",
+    "meta_description": "Turn sold-out products into future sales. Shoppers leave their size, colour and contact details and you let them know as soon as the item is back.",
+    "h1": "Back in stock notification form template",
+    "intro": "Link this form from any sold-out product page. It records exactly which item and variant the shopper wants, how many, and how they'd like to be told, so you can see demand before you reorder."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "product_id",
+    "variant_id"
+  ],
+  "welcome": {
+    "title": "Get notified when it's back",
+    "description": "We'll let you know as soon as it's on the shelf again.",
+    "button": "Notify me"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Which product are you waiting for?",
+      "required": true,
+      "placeholder": "[Product]"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Which size, colour or variant?",
+      "required": false,
+      "placeholder": "e.g. Medium, navy blue"
+    },
+    {
+      "id": "q3",
+      "type": "number",
+      "title": "How many would you like?",
+      "required": true,
+      "min": 1,
+      "max": 50,
+      "unit": "items"
+    },
+    {
+      "id": "q4",
+      "type": "email",
+      "title": "Where should we email you?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q5",
+      "type": "phone",
+      "title": "Your mobile number for an SMS or WhatsApp alert",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "If it takes a while to restock, what should we do?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Keep me on the list"
+        },
+        {
+          "id": "b",
+          "label": "Tell me about similar items"
+        },
+        {
+          "id": "c",
+          "label": "Remove me after 30 days"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "consent",
+      "title": "Updates",
+      "required": false,
+      "text": "Also send me occasional news about new arrivals from [Your store].",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're on the list",
+      "description": "We'll message you as soon as your item is back in stock. Keep an eye on your inbox.",
+      "button": {
+        "label": "Keep shopping",
+        "url": null
+      }
+    }
+  ]
+}

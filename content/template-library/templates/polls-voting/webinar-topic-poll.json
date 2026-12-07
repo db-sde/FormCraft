@@ -1,0 +1,105 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "webinar-topic-poll",
+  "title": "Webinar topic poll",
+  "kind": "poll",
+  "category": "polls-voting",
+  "subcategory": "Events and content",
+  "description": "Ask your audience what your next webinar should cover and when they'd like to attend.",
+  "tags": [
+    "poll",
+    "webinar",
+    "topic",
+    "content planning",
+    "audience",
+    "events"
+  ],
+  "estimated_minutes": 1,
+  "seo": {
+    "title": "Webinar topic poll template | Haikuform",
+    "meta_description": "Let your audience choose your next webinar topic and time slot. A two-question poll for marketers, trainers and communities planning live sessions.",
+    "h1": "Webinar topic poll template",
+    "intro": "Plan webinars people actually want to attend. Share this poll with subscribers or past attendees, let them vote on the topic and the best time, and use the results to plan your next session."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "What should our next webinar cover?",
+    "description": "Two quick questions to plan a session you'll enjoy.",
+    "button": "Vote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which topic interests you most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Getting started with [Product]"
+        },
+        {
+          "id": "b",
+          "label": "Advanced tips and shortcuts"
+        },
+        {
+          "id": "c",
+          "label": "Customer success stories"
+        },
+        {
+          "id": "d",
+          "label": "Live Q&A with our team"
+        },
+        {
+          "id": "e",
+          "label": "Trends to watch in [Industry]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "When would you prefer to attend?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday morning"
+        },
+        {
+          "id": "b",
+          "label": "Weekday lunchtime"
+        },
+        {
+          "id": "c",
+          "label": "Weekday evening"
+        },
+        {
+          "id": "d",
+          "label": "Weekend"
+        }
+      ]
+    }
+  ],
+  "poll": {
+    "show_results": "after_vote",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for voting",
+      "description": "We'll announce the topic soon. Here's what others picked.",
+      "button": {
+        "label": "See results",
+        "url": null
+      }
+    }
+  ]
+}

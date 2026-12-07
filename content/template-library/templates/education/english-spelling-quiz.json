@@ -1,0 +1,345 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "english-spelling-quiz",
+  "title": "English spelling quiz",
+  "kind": "quiz",
+  "category": "education",
+  "subcategory": "English",
+  "description": "Ten commonly misspelt English words. Pick the correct spelling and see a memory tip.",
+  "tags": [
+    "spelling quiz",
+    "english",
+    "commonly misspelt words",
+    "students",
+    "writing"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "English spelling quiz template | Haikuform",
+    "meta_description": "A ready-made spelling quiz on commonly misspelt English words. Learners pick the correct spelling and get a simple memory tip after each answer.",
+    "h1": "English spelling quiz template",
+    "intro": "Use this quiz to tackle the words people misspell most often. Each question shows four versions of a word, and the explanation gives a quick tip to remember the right one."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Spelling challenge",
+    "description": "Pick the correct spelling. 10 words.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which spelling is correct?",
+      "required": true,
+      "explanation": "One collar and two sleeves: one c, two s.",
+      "options": [
+        {
+          "id": "a",
+          "label": "neccessary"
+        },
+        {
+          "id": "b",
+          "label": "necessary",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "necesary"
+        },
+        {
+          "id": "d",
+          "label": "neccesary"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which spelling is correct?",
+      "required": true,
+      "explanation": "It's big enough to accommodate two c's and two m's.",
+      "options": [
+        {
+          "id": "a",
+          "label": "accomodate"
+        },
+        {
+          "id": "b",
+          "label": "acommodate"
+        },
+        {
+          "id": "c",
+          "label": "accommodate",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "acomodate"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which spelling is correct?",
+      "required": true,
+      "explanation": "There's 'a rat' in separate.",
+      "options": [
+        {
+          "id": "a",
+          "label": "separate",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "seperate"
+        },
+        {
+          "id": "c",
+          "label": "separete"
+        },
+        {
+          "id": "d",
+          "label": "seperete"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which spelling is correct?",
+      "required": true,
+      "explanation": "It comes from 'finite', so there's no 'a'.",
+      "options": [
+        {
+          "id": "a",
+          "label": "definately"
+        },
+        {
+          "id": "b",
+          "label": "definitly"
+        },
+        {
+          "id": "c",
+          "label": "defenitely"
+        },
+        {
+          "id": "d",
+          "label": "definitely",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which spelling is correct?",
+      "required": true,
+      "explanation": "I before e, except after c.",
+      "options": [
+        {
+          "id": "a",
+          "label": "recieve"
+        },
+        {
+          "id": "b",
+          "label": "receive",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "receeve"
+        },
+        {
+          "id": "d",
+          "label": "riceive"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which spelling is correct?",
+      "required": true,
+      "explanation": "Double r and double s.",
+      "options": [
+        {
+          "id": "a",
+          "label": "embarass"
+        },
+        {
+          "id": "b",
+          "label": "embarras"
+        },
+        {
+          "id": "c",
+          "label": "embarrass",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "emberrass"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which spelling is correct?",
+      "required": true,
+      "explanation": "Rhythm Helps Your Two Hips Move.",
+      "options": [
+        {
+          "id": "a",
+          "label": "rhythm",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "rythm"
+        },
+        {
+          "id": "c",
+          "label": "rhytm"
+        },
+        {
+          "id": "d",
+          "label": "rhythem"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Which spelling is correct?",
+      "required": true,
+      "explanation": "Double c, double r, and it ends in -ence.",
+      "options": [
+        {
+          "id": "a",
+          "label": "occurence"
+        },
+        {
+          "id": "b",
+          "label": "occurrance"
+        },
+        {
+          "id": "c",
+          "label": "ocurrence"
+        },
+        {
+          "id": "d",
+          "label": "occurrence",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Which spelling is correct?",
+      "required": true,
+      "explanation": "Don't forget the 'n' before 'ment'.",
+      "options": [
+        {
+          "id": "a",
+          "label": "enviroment"
+        },
+        {
+          "id": "b",
+          "label": "environment",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "enviornment"
+        },
+        {
+          "id": "d",
+          "label": "envirnment"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Which spelling is correct?",
+      "required": true,
+      "explanation": "It ends in -ar, not -er.",
+      "options": [
+        {
+          "id": "a",
+          "label": "calender"
+        },
+        {
+          "id": "b",
+          "label": "calandar"
+        },
+        {
+          "id": "c",
+          "label": "calendar",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "calander"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Review the explanations and try again.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Nicely done. A little more practice and you'll have it.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Excellent work. You really know this topic!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    }
+  ]
+}

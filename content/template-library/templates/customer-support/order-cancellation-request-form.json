@@ -1,0 +1,199 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "order-cancellation-request-form",
+  "title": "Order cancellation request form",
+  "kind": "form",
+  "category": "customer-support",
+  "subcategory": "Orders",
+  "description": "Let customers cancel all or part of an order before it ships, with the reason and how they'd like to be refunded.",
+  "tags": [
+    "cancel order",
+    "order cancellation",
+    "ecommerce",
+    "refund",
+    "online store"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Order cancellation request form template | Haikuform",
+    "meta_description": "Take order cancellations before they ship. Customers cancel all or part of an order, give a reason and pick a refund. Shipped orders get return help.",
+    "h1": "Order cancellation request form template",
+    "intro": "Link this form from order confirmation emails and your help page. Orders that have already shipped are pointed to your returns process, and partial cancellations ask which items to remove."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Cancel an order",
+    "description": "Have your order number ready. Takes about 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Email used for the order",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Order number",
+      "required": true,
+      "placeholder": "e.g. #10234"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Has your order shipped yet?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No, not yet"
+        },
+        {
+          "id": "b",
+          "label": "Yes, it's on the way"
+        },
+        {
+          "id": "c",
+          "label": "I'm not sure"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What would you like to cancel?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The whole order"
+        },
+        {
+          "id": "b",
+          "label": "Just some items"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Which items should we cancel?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Why are you cancelling?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I ordered by mistake"
+        },
+        {
+          "id": "b",
+          "label": "I found it cheaper elsewhere"
+        },
+        {
+          "id": "c",
+          "label": "Delivery will take too long"
+        },
+        {
+          "id": "d",
+          "label": "I want a different size, colour or quantity"
+        },
+        {
+          "id": "e",
+          "label": "I don't need it any more"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How would you like your refund?",
+      "description": "For your security, we never ask for card or bank details in this form.",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Back to my original payment method"
+        },
+        {
+          "id": "b",
+          "label": "As store credit"
+        },
+        {
+          "id": "c",
+          "label": "As a discount on my next order"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Anything else we should know?",
+      "required": false,
+      "max_length": 1000
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "end_shipped"
+    },
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Cancellation request received, {{q1}}",
+      "description": "We'll confirm by email at {{q2}} once it's done. Refunds usually take [number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_shipped",
+      "title": "Your order is already on its way",
+      "description": "We can't cancel a shipped order, but you can refuse the delivery or start a return once it arrives.",
+      "button": {
+        "label": "Start a return",
+        "url": null
+      }
+    }
+  ]
+}

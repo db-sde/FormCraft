@@ -1,0 +1,193 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "hotel-pre-arrival-check-in-form",
+  "title": "Hotel pre-arrival check-in form",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Guest services",
+  "description": "Collect arrival times, pickup needs, room preferences and special requests before guests reach the front desk.",
+  "tags": [
+    "hotel",
+    "pre-arrival",
+    "online check-in",
+    "guest services",
+    "hospitality"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Hotel pre-arrival check-in form template | Haikuform",
+    "meta_description": "Speed up check-in with a pre-arrival form. Collect arrival time, guest count, airport pickup, room preferences and special requests before guests arrive.",
+    "h1": "Hotel pre-arrival check-in form template",
+    "intro": "Send this form a few days before arrival so your front desk is ready when guests walk in. It asks for arrival time, pickup needs and room preferences, and only asks for travel details if the guest wants a pickup."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Check in before you arrive",
+    "description": "Answer a few questions now and skip the queue at reception.",
+    "button": "Start check-in"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Full name on the booking",
+      "required": true,
+      "placeholder": "Your name"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Booking reference",
+      "required": false,
+      "description": "You'll find it in your confirmation email.",
+      "placeholder": "e.g. [Booking reference]"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Hi {{q1}}, what's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "phone",
+      "title": "Your mobile number",
+      "required": true,
+      "description": "We'll message you when your room is ready.",
+      "default_country": "IN"
+    },
+    {
+      "id": "q5",
+      "type": "date",
+      "title": "When do you expect to arrive?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "How many guests are staying, including you?",
+      "required": true,
+      "min": 1,
+      "max": 10,
+      "unit": "guests"
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Would you like us to arrange an airport or station pickup?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Your flight or train number and arrival point",
+      "required": true,
+      "placeholder": "e.g. arriving at [Airport or station]"
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Any room preferences?",
+      "required": false,
+      "description": "We'll do our best, subject to availability.",
+      "options": [
+        {
+          "id": "a",
+          "label": "High floor"
+        },
+        {
+          "id": "b",
+          "label": "Quiet room away from the lift"
+        },
+        {
+          "id": "c",
+          "label": "Twin beds"
+        },
+        {
+          "id": "d",
+          "label": "Extra pillows"
+        },
+        {
+          "id": "e",
+          "label": "Baby cot"
+        },
+        {
+          "id": "f",
+          "label": "Accessible room"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Are you celebrating anything during your stay?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Nothing special"
+        },
+        {
+          "id": "b",
+          "label": "Birthday"
+        },
+        {
+          "id": "c",
+          "label": "Anniversary"
+        },
+        {
+          "id": "d",
+          "label": "Honeymoon"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "Any other requests for your stay?",
+      "required": false
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Stay updates",
+      "required": false,
+      "text": "Send me my room-ready alert and stay updates by SMS and email.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're all set, {{q1}}",
+      "description": "Your details are with our front desk. We'll have everything ready for your arrival on {{q5}}.",
+      "button": {
+        "label": "View booking details",
+        "url": null
+      }
+    }
+  ]
+}

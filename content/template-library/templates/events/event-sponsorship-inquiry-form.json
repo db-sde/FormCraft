@@ -1,0 +1,166 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "event-sponsorship-inquiry-form",
+  "title": "Event sponsorship form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Sponsors and exhibitors",
+  "description": "Capture sponsor interest, preferred tier, the benefits they care about and their logo in one form.",
+  "tags": [
+    "sponsorship",
+    "sponsor",
+    "event",
+    "partners",
+    "brand"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Event sponsorship form template | Haikuform",
+    "meta_description": "Turn sponsor interest into clear leads. Collect company details, preferred sponsorship tier, wanted benefits and logos with this sponsorship form.",
+    "h1": "Event sponsorship form template",
+    "intro": "Add this form to your sponsor deck or event page. It captures who is interested, which tier and benefits they want and what success looks like, so your first call starts in the right place."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Partner with [Event name]",
+    "description": "Tell us about your brand and goals. We'll send the sponsorship deck within two working days.",
+    "button": "Get started"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Company name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Your name and role",
+      "required": true,
+      "placeholder": "e.g. Neha, Marketing manager"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Work email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which sponsorship tier interests you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Title sponsor"
+        },
+        {
+          "id": "b",
+          "label": "Gold"
+        },
+        {
+          "id": "c",
+          "label": "Silver"
+        },
+        {
+          "id": "d",
+          "label": "Community partner"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which benefits matter most to you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Logo on stage and screens"
+        },
+        {
+          "id": "b",
+          "label": "Booth space"
+        },
+        {
+          "id": "c",
+          "label": "Speaking slot"
+        },
+        {
+          "id": "d",
+          "label": "Branded items in attendee kits"
+        },
+        {
+          "id": "e",
+          "label": "Social media mentions"
+        },
+        {
+          "id": "f",
+          "label": "Leads from opted-in attendees"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What would make this sponsorship a success for you?",
+      "required": false,
+      "max_length": 600
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Upload your logo",
+      "description": "High-resolution PNG, SVG or PDF.",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 2,
+      "max_mb": 10
+    },
+    {
+      "id": "q9",
+      "type": "consent",
+      "title": "Stay in touch",
+      "required": true,
+      "text": "I agree to be contacted by [Your company] about sponsoring [Event name].",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your interest",
+      "description": "We'll send the sponsorship deck and next steps within two working days.",
+      "button": {
+        "label": "Visit event page",
+        "url": null
+      }
+    }
+  ]
+}

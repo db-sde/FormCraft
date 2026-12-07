@@ -1,0 +1,210 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "interview-feedback-scorecard",
+  "title": "Interview feedback scorecard",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Interviews",
+  "description": "A structured scorecard for interviewers to rate candidates on skills, communication and values, with a clear hire recommendation.",
+  "tags": [
+    "interview feedback",
+    "scorecard",
+    "hiring panel",
+    "candidate evaluation",
+    "recruitment"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Interview feedback scorecard template | Haikuform",
+    "meta_description": "Help interviewers give consistent feedback. Rate skills, communication, problem solving and values, note strengths and concerns, then recommend a decision.",
+    "h1": "Interview feedback scorecard template",
+    "intro": "Share this scorecard with your interview panel right after each round. Everyone rates the same criteria, so comparing candidates is fair and quick, and a no-hire answer prompts the interviewer to suggest other roles that might suit."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Interview scorecard",
+    "description": "Fill this in right after the interview, while it's fresh.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Candidate's name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Role they interviewed for",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which round was this?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Phone screen"
+        },
+        {
+          "id": "b",
+          "label": "Technical or skills round"
+        },
+        {
+          "id": "c",
+          "label": "Assignment review"
+        },
+        {
+          "id": "d",
+          "label": "Culture and values"
+        },
+        {
+          "id": "e",
+          "label": "Final round"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Your name",
+      "description": "So the hiring manager knows who to follow up with.",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "Role-specific skills",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "rating",
+      "title": "Communication",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q7",
+      "type": "rating",
+      "title": "Problem solving",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q8",
+      "type": "rating",
+      "title": "Alignment with our values",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Key strengths you noticed",
+      "required": true,
+      "max_length": 1000
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Concerns or gaps",
+      "required": false,
+      "max_length": 1000
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "Your recommendation",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Strong hire"
+        },
+        {
+          "id": "b",
+          "label": "Hire"
+        },
+        {
+          "id": "c",
+          "label": "No hire"
+        },
+        {
+          "id": "d",
+          "label": "Strong no hire"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "title": "Could they fit a different role with us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, a more junior role"
+        },
+        {
+          "id": "b",
+          "label": "Yes, a more senior role"
+        },
+        {
+          "id": "c",
+          "label": "Yes, a different team"
+        },
+        {
+          "id": "d",
+          "label": "No"
+        }
+      ]
+    }
+  ],
+  "logic": [
+    {
+      "from": "q11",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "end"
+    },
+    {
+      "from": "q11",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Feedback submitted",
+      "description": "Thanks. The hiring manager will review all scorecards before the debrief.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

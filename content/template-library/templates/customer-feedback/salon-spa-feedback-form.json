@@ -1,0 +1,168 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "salon-spa-feedback-form",
+  "title": "Salon and spa feedback form",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Beauty and wellness",
+  "description": "Ask salon and spa clients about their service, stylist, hygiene and timing, and invite them to book again.",
+  "tags": [
+    "salon",
+    "spa",
+    "beauty",
+    "client feedback",
+    "parlour"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Salon and spa feedback form template | Haikuform",
+    "meta_description": "Collect client feedback after a salon or spa visit. Rate the result, hygiene, timing and value, and note preferences for the next appointment.",
+    "h1": "Salon and spa feedback form template",
+    "intro": "Share this form by WhatsApp or a QR code at the counter after each visit. Clients rate the service and the person who looked after them, and can leave notes you can use at their next appointment."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How was your visit?",
+    "description": "Tell us about your time at [Your company]. Takes 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which services did you have today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Haircut and styling"
+        },
+        {
+          "id": "b",
+          "label": "Hair colour"
+        },
+        {
+          "id": "c",
+          "label": "Facial or skincare"
+        },
+        {
+          "id": "d",
+          "label": "Manicure or pedicure"
+        },
+        {
+          "id": "e",
+          "label": "Massage"
+        },
+        {
+          "id": "f",
+          "label": "Waxing or threading"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Who looked after you?",
+      "required": false,
+      "placeholder": "Stylist or therapist name"
+    },
+    {
+      "id": "q4",
+      "type": "rating",
+      "title": "How happy are you with the result, {{q1}}?",
+      "required": true,
+      "scale": 5,
+      "shape": "heart"
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "How clean and hygienic did everything feel?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Did your appointment start on time?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, right on time"
+        },
+        {
+          "id": "b",
+          "label": "A few minutes late"
+        },
+        {
+          "id": "c",
+          "label": "More than 15 minutes late"
+        },
+        {
+          "id": "d",
+          "label": "I came in as a walk-in"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "rating",
+      "title": "How was the value for money?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Anything we should remember for your next visit?",
+      "required": false,
+      "placeholder": "e.g. preferred products, sensitivities, music volume",
+      "max_length": 1000
+    },
+    {
+      "id": "q9",
+      "type": "phone",
+      "title": "Phone number for appointment reminders",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Offers",
+      "required": false,
+      "text": "Send me occasional offers and reminders from [Your company].",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you, {{q1}}",
+      "description": "We loved having you in. See you at your next appointment.",
+      "button": {
+        "label": "Book again",
+        "url": null
+      }
+    }
+  ]
+}

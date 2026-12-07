@@ -1,0 +1,299 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "which-dish-are-you-quiz",
+  "title": "Which dish are you quiz",
+  "kind": "quiz",
+  "category": "hospitality-retail",
+  "subcategory": "Restaurant fun",
+  "description": "A playful personality quiz that matches guests to a dish on your menu, with a recommendation for their next visit.",
+  "tags": [
+    "personality quiz",
+    "restaurant",
+    "food quiz",
+    "menu",
+    "engagement",
+    "fun"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Which dish are you quiz template | Haikuform",
+    "meta_description": "Engage diners with a fun personality quiz that matches each person to a dish and suggests what to order on their next visit to your restaurant.",
+    "h1": "Which dish are you quiz template",
+    "intro": "Share this quiz on social media or on table QR codes. Seven light questions match each guest to one of four dishes, and the result points them to the dish on your menu that suits them best."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Which dish are you?",
+    "description": "Seven quick questions. No wrong answers.",
+    "button": "Find my dish"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Pick your ideal weekend plan",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A big family get-together",
+          "outcome": "biryani"
+        },
+        {
+          "id": "b",
+          "label": "An early walk and a long breakfast",
+          "outcome": "dosa"
+        },
+        {
+          "id": "c",
+          "label": "Game night with friends",
+          "outcome": "pizza"
+        },
+        {
+          "id": "d",
+          "label": "Exploring a part of the city I've never been to",
+          "outcome": "ramen"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which weather feels most like you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A cool festive evening",
+          "outcome": "biryani"
+        },
+        {
+          "id": "b",
+          "label": "A bright, sunny morning",
+          "outcome": "dosa"
+        },
+        {
+          "id": "c",
+          "label": "A warm summer night",
+          "outcome": "pizza"
+        },
+        {
+          "id": "d",
+          "label": "A rainy monsoon afternoon",
+          "outcome": "ramen"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How do you order at a restaurant?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I order for the whole table",
+          "outcome": "biryani"
+        },
+        {
+          "id": "b",
+          "label": "I stick to my favourite",
+          "outcome": "dosa"
+        },
+        {
+          "id": "c",
+          "label": "Whatever we can all share",
+          "outcome": "pizza"
+        },
+        {
+          "id": "d",
+          "label": "The dish I've never tried before",
+          "outcome": "ramen"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Your friends would describe you as",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Generous",
+          "outcome": "biryani"
+        },
+        {
+          "id": "b",
+          "label": "Dependable",
+          "outcome": "dosa"
+        },
+        {
+          "id": "c",
+          "label": "The life of the party",
+          "outcome": "pizza"
+        },
+        {
+          "id": "d",
+          "label": "Curious",
+          "outcome": "ramen"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Pick a drink",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sweet lassi",
+          "outcome": "biryani"
+        },
+        {
+          "id": "b",
+          "label": "Filter coffee",
+          "outcome": "dosa"
+        },
+        {
+          "id": "c",
+          "label": "Iced lemonade",
+          "outcome": "pizza"
+        },
+        {
+          "id": "d",
+          "label": "Green tea",
+          "outcome": "ramen"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What's on your playlist right now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Dance hits for every celebration",
+          "outcome": "biryani"
+        },
+        {
+          "id": "b",
+          "label": "Old classics I know by heart",
+          "outcome": "dosa"
+        },
+        {
+          "id": "c",
+          "label": "Party anthems",
+          "outcome": "pizza"
+        },
+        {
+          "id": "d",
+          "label": "Indie finds from around the world",
+          "outcome": "ramen"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Choose a dessert",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Gulab jamun",
+          "outcome": "biryani"
+        },
+        {
+          "id": "b",
+          "label": "Payasam",
+          "outcome": "dosa"
+        },
+        {
+          "id": "c",
+          "label": "Chocolate brownie",
+          "outcome": "pizza"
+        },
+        {
+          "id": "d",
+          "label": "Mochi",
+          "outcome": "ramen"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "biryani",
+        "name": "The Biryani"
+      },
+      {
+        "id": "dosa",
+        "name": "The Masala Dosa"
+      },
+      {
+        "id": "pizza",
+        "name": "The Wood-fired Pizza"
+      },
+      {
+        "id": "ramen",
+        "name": "The Ramen Bowl"
+      }
+    ]
+  },
+  "endings": [
+    {
+      "id": "end_biryani",
+      "title": "You're a biryani",
+      "description": "Rich, generous and made for a crowd. Next time you visit [Your restaurant], order our [Biryani dish] for the table.",
+      "button": {
+        "label": "See our menu",
+        "url": null
+      },
+      "outcome": "biryani"
+    },
+    {
+      "id": "end_dosa",
+      "title": "You're a masala dosa",
+      "description": "Classic, dependable and everyone's favourite. Start your next visit with our [Dosa dish].",
+      "button": {
+        "label": "See our menu",
+        "url": null
+      },
+      "outcome": "dosa"
+    },
+    {
+      "id": "end_pizza",
+      "title": "You're a wood-fired pizza",
+      "description": "Easygoing, social and best shared. Bring your friends and try our [Pizza dish].",
+      "button": {
+        "label": "See our menu",
+        "url": null
+      },
+      "outcome": "pizza"
+    },
+    {
+      "id": "end_ramen",
+      "title": "You're a ramen bowl",
+      "description": "Curious, comforting and full of layers. Warm up with our [Noodle dish] on your next visit.",
+      "button": {
+        "label": "See our menu",
+        "url": null
+      },
+      "outcome": "ramen"
+    }
+  ]
+}

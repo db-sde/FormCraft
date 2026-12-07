@@ -1,0 +1,337 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "india-general-knowledge-quiz",
+  "title": "India general knowledge quiz",
+  "kind": "quiz",
+  "category": "trivia-quizzes",
+  "subcategory": "India GK",
+  "description": "Ten questions on India's national symbols, rivers, time zone and space history.",
+  "tags": [
+    "india gk",
+    "general knowledge",
+    "national symbols",
+    "india quiz",
+    "trivia"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "India general knowledge quiz template | Haikuform",
+    "meta_description": "A ready-made India general knowledge quiz on national symbols, rivers, time and space history. Ten questions with instant scoring and short facts.",
+    "h1": "India general knowledge quiz template",
+    "intro": "Use this quiz for Independence Day or Republic Day events, classrooms or community groups. It covers India's national symbols and a few geography and science facts, with a note after each answer."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "India GK quiz",
+    "description": "10 questions on India's symbols and facts.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What is the national animal of India?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Lion"
+        },
+        {
+          "id": "b",
+          "label": "Elephant"
+        },
+        {
+          "id": "c",
+          "label": "Tiger",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Leopard"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What is the national bird of India?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Peacock",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Parrot"
+        },
+        {
+          "id": "c",
+          "label": "Eagle"
+        },
+        {
+          "id": "d",
+          "label": "Sparrow"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What is the national flower of India?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Rose"
+        },
+        {
+          "id": "b",
+          "label": "Lotus",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Marigold"
+        },
+        {
+          "id": "d",
+          "label": "Jasmine"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How many spokes does the Ashoka Chakra on India's flag have?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "12"
+        },
+        {
+          "id": "b",
+          "label": "16"
+        },
+        {
+          "id": "c",
+          "label": "20"
+        },
+        {
+          "id": "d",
+          "label": "24",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which of these is India's national song?",
+      "required": true,
+      "explanation": "Jana Gana Mana is the national anthem; Vande Mataram is the national song.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Jana Gana Mana"
+        },
+        {
+          "id": "b",
+          "label": "Vande Mataram",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Saare Jahan Se Achha"
+        },
+        {
+          "id": "d",
+          "label": "Raghupati Raghava"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What is the national fruit of India?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Banana"
+        },
+        {
+          "id": "b",
+          "label": "Jackfruit"
+        },
+        {
+          "id": "c",
+          "label": "Mango",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Guava"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which is the longest river flowing within India?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Godavari"
+        },
+        {
+          "id": "b",
+          "label": "Yamuna"
+        },
+        {
+          "id": "c",
+          "label": "Narmada"
+        },
+        {
+          "id": "d",
+          "label": "Ganga",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Which animal is India's national aquatic animal?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Ganges river dolphin",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Olive ridley turtle"
+        },
+        {
+          "id": "c",
+          "label": "Gharial"
+        },
+        {
+          "id": "d",
+          "label": "Blue whale"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What was the name of India's first satellite, launched in 1975?",
+      "required": true,
+      "explanation": "It was named after the ancient Indian mathematician and astronomer.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Rohini"
+        },
+        {
+          "id": "b",
+          "label": "Aryabhata",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Bhaskara"
+        },
+        {
+          "id": "d",
+          "label": "INSAT-1A"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Indian Standard Time is how far ahead of UTC?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "4 hours 30 minutes"
+        },
+        {
+          "id": "b",
+          "label": "5 hours"
+        },
+        {
+          "id": "c",
+          "label": "5 hours 30 minutes",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "6 hours"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Read the answers and give it another go.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Nicely done. You know your stuff.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Outstanding. You're a trivia champion!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    }
+  ]
+}

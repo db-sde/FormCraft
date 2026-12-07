@@ -1,0 +1,193 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "bug-report-form",
+  "title": "Bug report form",
+  "kind": "form",
+  "category": "customer-support",
+  "subcategory": "Bug reports",
+  "description": "Collect clear, reproducible bug reports with steps, expected and actual results, how often it happens and screen recordings.",
+  "tags": [
+    "bug report",
+    "software",
+    "qa",
+    "issue tracker",
+    "app bug"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "file_upload",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Bug report form template | Haikuform",
+    "meta_description": "Get bug reports your developers can act on: steps to reproduce, expected vs actual results, frequency, impact and screenshots or screen recordings.",
+    "h1": "Bug report form template",
+    "intro": "Link this form from your app, website footer or beta programme. It walks people through the details developers need, from steps to reproduce to how badly the bug affects them, so fixes start sooner."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "app_version",
+    "user_id"
+  ],
+  "welcome": {
+    "title": "Report a bug",
+    "description": "Thanks for helping us fix things. About 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "email",
+      "title": "Your email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Sum up the bug in one line",
+      "required": true,
+      "placeholder": "e.g. Checkout button does nothing on mobile"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Where did it happen?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Website"
+        },
+        {
+          "id": "b",
+          "label": "Android app"
+        },
+        {
+          "id": "c",
+          "label": "iPhone app"
+        },
+        {
+          "id": "d",
+          "label": "Desktop app"
+        },
+        {
+          "id": "e",
+          "label": "Admin dashboard"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Browser, device or app version",
+      "required": false,
+      "placeholder": "e.g. browser on a laptop, app version 2.3"
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What steps lead to the problem?",
+      "required": true,
+      "placeholder": "1. Go to...\n2. Click...\n3. See the error",
+      "max_length": 1000
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What did you expect to happen?",
+      "required": true,
+      "max_length": 1000
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What actually happened?",
+      "required": true,
+      "max_length": 1000
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How often does it happen?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Every time"
+        },
+        {
+          "id": "b",
+          "label": "Often"
+        },
+        {
+          "id": "c",
+          "label": "Sometimes"
+        },
+        {
+          "id": "d",
+          "label": "It happened once"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How much does it affect you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I can't use the product"
+        },
+        {
+          "id": "b",
+          "label": "A key feature is broken"
+        },
+        {
+          "id": "c",
+          "label": "Annoying, but there's a workaround"
+        },
+        {
+          "id": "d",
+          "label": "It's only cosmetic"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Attach screenshots or a screen recording",
+      "required": false,
+      "accept": [
+        "image/*",
+        "video/*"
+      ],
+      "max_files": 3,
+      "max_mb": 50
+    },
+    {
+      "id": "q11",
+      "type": "yes_no",
+      "title": "Can we contact you if we need more details?",
+      "required": true
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for the report",
+      "description": "Our team will look into it. If we need more details, we'll email you.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

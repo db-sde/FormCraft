@@ -1,0 +1,172 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "clinic-new-patient-intake-form",
+  "title": "New patient intake form",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Patient intake",
+  "description": "Collect a new patient's contact details, reason for visit, allergies and current medicines before their first appointment.",
+  "tags": [
+    "patient intake",
+    "clinic",
+    "new patient",
+    "registration",
+    "healthcare"
+  ],
+  "estimated_minutes": 4,
+  "featured": true,
+  "requires": [
+    "address",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "New patient intake form template | Haikuform",
+    "meta_description": "Register new patients before they arrive. Collect contact details, reason for visit, allergies, medicines and emergency contacts in one friendly form.",
+    "h1": "New patient intake form template",
+    "intro": "Send this form to new patients before their first visit so your front desk spends less time on paperwork. It gathers contact details, the reason for the visit, allergies, current medicines and an emergency contact. Your team reviews everything before the appointment."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Welcome to [Your clinic]",
+    "description": "A few details before your first visit. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's the patient's full name?",
+      "required": true,
+      "placeholder": "First and last name"
+    },
+    {
+      "id": "q2",
+      "type": "date",
+      "title": "Date of birth",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Gender",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Female"
+        },
+        {
+          "id": "b",
+          "label": "Male"
+        },
+        {
+          "id": "c",
+          "label": "Non-binary"
+        },
+        {
+          "id": "d",
+          "label": "Prefer not to say"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "phone",
+      "title": "Best phone number to reach you",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q5",
+      "type": "email",
+      "title": "Email address",
+      "description": "We'll send appointment reminders here.",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q6",
+      "type": "address",
+      "title": "Home address",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode"
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What brings you in, {{q1}}?",
+      "required": true,
+      "placeholder": "For example, a routine check-up or a cough that has lasted two weeks"
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Do you have any allergies to medicines, foods or anything else?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Please list your allergies and what happens",
+      "required": true,
+      "placeholder": "For example, penicillin: rash"
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Which medicines or supplements do you take regularly?",
+      "required": false,
+      "placeholder": "Name and dose, if you know it"
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Emergency contact name and relationship",
+      "required": true,
+      "placeholder": "For example, Asha Rao, sister"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Your information",
+      "required": true,
+      "text": "I confirm these details are correct and agree that [Your clinic] may store them for my care.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you, {{q1}}",
+      "description": "Your details are with our front desk. Please arrive 10 minutes early for your first visit.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

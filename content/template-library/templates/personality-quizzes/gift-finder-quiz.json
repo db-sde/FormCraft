@@ -1,0 +1,283 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "gift-finder-quiz",
+  "title": "Gift finder quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Gifting",
+  "description": "Help shoppers find the right gift by asking about the person they're buying for, with results that use their name.",
+  "tags": [
+    "quiz",
+    "gift finder",
+    "gifts",
+    "gift shop",
+    "shopping",
+    "recommendation"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "scoring",
+    "recall"
+  ],
+  "seo": {
+    "title": "Gift finder quiz template | Haikuform",
+    "meta_description": "Help shoppers pick the perfect present with a gift finder quiz. Ask about the person they're buying for and recommend a gift type from your shop.",
+    "h1": "Gift finder quiz template",
+    "intro": "Shoppers often know the person well but not what to buy. This quiz asks who the gift is for, then uses their name in every question and suggests an experience, a gadget, a personalised gift or a pamper set."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Find the perfect gift",
+    "description": "Tell us a little about who you're shopping for.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Who are you shopping for?",
+      "description": "Their first name or a nickname is enough.",
+      "required": true,
+      "placeholder": "Their name",
+      "max_length": 40
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How well do you know {{q1}}?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Very well, we're close",
+          "outcome": "personalised"
+        },
+        {
+          "id": "b",
+          "label": "Well enough to know their hobbies",
+          "outcome": "experience"
+        },
+        {
+          "id": "c",
+          "label": "We mostly talk about work",
+          "outcome": "tech"
+        },
+        {
+          "id": "d",
+          "label": "Not that well yet",
+          "outcome": "pamper"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What does {{q1}} do on a free afternoon?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Plays with the latest gadget",
+          "outcome": "tech"
+        },
+        {
+          "id": "b",
+          "label": "Tries something new outside",
+          "outcome": "experience"
+        },
+        {
+          "id": "c",
+          "label": "Relaxes with a long nap",
+          "outcome": "pamper"
+        },
+        {
+          "id": "d",
+          "label": "Looks through old photos",
+          "outcome": "personalised"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which words describe {{q1}} best?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sentimental and thoughtful",
+          "outcome": "personalised"
+        },
+        {
+          "id": "b",
+          "label": "Busy and always on the go",
+          "outcome": "pamper"
+        },
+        {
+          "id": "c",
+          "label": "Adventurous and social",
+          "outcome": "experience"
+        },
+        {
+          "id": "d",
+          "label": "Curious and practical",
+          "outcome": "tech"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What's your budget feel?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Small and sweet",
+          "outcome": "personalised"
+        },
+        {
+          "id": "b",
+          "label": "Mid-range",
+          "outcome": "pamper"
+        },
+        {
+          "id": "c",
+          "label": "Something special",
+          "outcome": "experience"
+        },
+        {
+          "id": "d",
+          "label": "Whatever it takes for the right thing",
+          "outcome": "tech"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How should {{q1}} feel when they open it?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Excited",
+          "outcome": "experience"
+        },
+        {
+          "id": "b",
+          "label": "Touched",
+          "outcome": "personalised"
+        },
+        {
+          "id": "c",
+          "label": "Calm",
+          "outcome": "pamper"
+        },
+        {
+          "id": "d",
+          "label": "Impressed",
+          "outcome": "tech"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What would {{q1}} never say no to?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A spa day",
+          "outcome": "pamper"
+        },
+        {
+          "id": "b",
+          "label": "A smart upgrade",
+          "outcome": "tech"
+        },
+        {
+          "id": "c",
+          "label": "A day out",
+          "outcome": "experience"
+        },
+        {
+          "id": "d",
+          "label": "Something with their name on it",
+          "outcome": "personalised"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "experience",
+        "name": "An experience"
+      },
+      {
+        "id": "tech",
+        "name": "A useful gadget"
+      },
+      {
+        "id": "personalised",
+        "name": "A personalised gift"
+      },
+      {
+        "id": "pamper",
+        "name": "A pamper set"
+      }
+    ]
+  },
+  "endings": [
+    {
+      "id": "end_experience",
+      "outcome": "experience",
+      "title": "{{q1}} would love an experience",
+      "description": "Think of a class, a day out or a trip they'll remember. Browse our [Experience gifts] or pick a gift card they can use any time.",
+      "button": {
+        "label": "See experience gifts",
+        "url": null
+      }
+    },
+    {
+      "id": "end_tech",
+      "outcome": "tech",
+      "title": "{{q1}} would love a smart gadget",
+      "description": "Something practical that makes their day easier. Browse our [Gadgets] for ideas at every budget.",
+      "button": {
+        "label": "See gadgets",
+        "url": null
+      }
+    },
+    {
+      "id": "end_personalised",
+      "outcome": "personalised",
+      "title": "{{q1}} would love something personal",
+      "description": "A gift with their name, a photo or a message will mean the most. Browse our [Personalised gifts] and add your own touch.",
+      "button": {
+        "label": "See personalised gifts",
+        "url": null
+      }
+    },
+    {
+      "id": "end_pamper",
+      "outcome": "pamper",
+      "title": "{{q1}} would love some time to relax",
+      "description": "A self-care set, candles or a spa voucher will help them slow down. Browse our [Pamper gifts].",
+      "button": {
+        "label": "See pamper gifts",
+        "url": null
+      }
+    }
+  ]
+}

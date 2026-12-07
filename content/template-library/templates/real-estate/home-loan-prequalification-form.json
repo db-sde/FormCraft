@@ -1,0 +1,201 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "home-loan-prequalification-form",
+  "title": "Home loan pre-qualification form",
+  "kind": "form",
+  "category": "real-estate",
+  "subcategory": "Finance leads",
+  "description": "Collect home loan leads with property stage, loan amount, income range and employment type, without asking for any bank details.",
+  "tags": [
+    "home loan",
+    "mortgage",
+    "pre-qualification",
+    "loan lead",
+    "housing finance"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Home loan pre-qualification form template | Haikuform",
+    "meta_description": "Collect home loan leads with property stage, loan amount, income range, employment and existing EMIs, with no bank details or ID numbers requested.",
+    "h1": "Home loan pre-qualification form template",
+    "intro": "Loan advisors and real estate agents can use this form to understand a buyer's loan needs before the first call. It asks about the property, loan amount, income range, work type and existing EMIs. It never asks for bank details, card numbers or ID numbers."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Check your home loan options",
+    "description": "A few questions so our advisor can call you with options. About 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Email address",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Where are you in your home search, {{q1}}?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Still looking"
+        },
+        {
+          "id": "b",
+          "label": "Shortlisted a property"
+        },
+        {
+          "id": "c",
+          "label": "Booked a property"
+        },
+        {
+          "id": "d",
+          "label": "Want to transfer an existing loan"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "City where the property is",
+      "required": false
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Approximate loan amount you need",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Amount band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Amount band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Amount band 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Amount band 4]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Employment type",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Salaried"
+        },
+        {
+          "id": "b",
+          "label": "Self-employed professional"
+        },
+        {
+          "id": "c",
+          "label": "Business owner"
+        },
+        {
+          "id": "d",
+          "label": "Retired with pension"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Monthly income range",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Income band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Income band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Income band 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Income band 4]"
+        },
+        {
+          "id": "e",
+          "label": "Prefer not to say"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Do you have any existing loans or EMIs?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Will someone apply with you as a co-applicant?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Contact consent",
+      "required": true,
+      "text": "I agree that [Your company] may contact me about home loan options by phone, message or email.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q1}}",
+      "description": "A loan advisor will call you to talk through your options. We'll never ask for your bank details over the phone.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

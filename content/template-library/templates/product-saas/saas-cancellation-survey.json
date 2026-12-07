@@ -1,0 +1,214 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "saas-cancellation-survey",
+  "title": "Subscription cancellation survey",
+  "kind": "form",
+  "category": "product-saas",
+  "subcategory": "Churn",
+  "description": "Learn why customers cancel, which tool they're moving to and what might have kept them, right in the cancel flow.",
+  "tags": [
+    "churn",
+    "cancellation",
+    "exit survey",
+    "saas",
+    "retention",
+    "subscription"
+  ],
+  "estimated_minutes": 2,
+  "featured": true,
+  "requires": [
+    "logic",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Subscription cancellation survey template | Haikuform",
+    "meta_description": "Understand churn with a short cancellation survey. Capture the main reason, the tool they are moving to, what might have kept them and win-back openness.",
+    "h1": "Subscription cancellation survey template",
+    "intro": "Add this survey to your cancel flow to learn why customers leave. It asks for the main reason, which tool they're switching to (only when that's the reason), what could have kept them and whether they'd come back. Plan and user ID are captured from the link."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "hidden_fields": [
+    "user_id",
+    "plan"
+  ],
+  "welcome": {
+    "title": "Sorry to see you go",
+    "description": "Before you leave, would you share why? It takes about 2 minutes and helps us improve.",
+    "button": "Share feedback"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What's the main reason you're cancelling?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "It's too expensive"
+        },
+        {
+          "id": "b",
+          "label": "It's missing features I need"
+        },
+        {
+          "id": "c",
+          "label": "It's too hard to use"
+        },
+        {
+          "id": "d",
+          "label": "I'm switching to another tool"
+        },
+        {
+          "id": "e",
+          "label": "I don't need it anymore"
+        },
+        {
+          "id": "f",
+          "label": "Technical problems"
+        },
+        {
+          "id": "g",
+          "label": "I'm just taking a break"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Which tool are you switching to?",
+      "required": true,
+      "placeholder": "Tool name"
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "Could you tell us a bit more?",
+      "required": false,
+      "placeholder": "Optional"
+    },
+    {
+      "id": "q4",
+      "type": "rating",
+      "title": "How would you rate your overall experience with [Product]?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What could have kept you with us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A lower price"
+        },
+        {
+          "id": "b",
+          "label": "A feature I need"
+        },
+        {
+          "id": "c",
+          "label": "Better onboarding"
+        },
+        {
+          "id": "d",
+          "label": "Faster support"
+        },
+        {
+          "id": "e",
+          "label": "A way to pause my plan"
+        },
+        {
+          "id": "f",
+          "label": "Nothing"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How long did you use [Product]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than a month"
+        },
+        {
+          "id": "b",
+          "label": "1-6 months"
+        },
+        {
+          "id": "c",
+          "label": "6-12 months"
+        },
+        {
+          "id": "d",
+          "label": "1-2 years"
+        },
+        {
+          "id": "e",
+          "label": "More than 2 years"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Would you consider coming back in the future?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Can we contact you about your feedback?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "What's the best email to reach you?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is_not",
+        "value": "d"
+      },
+      "go_to": "q3"
+    },
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your feedback",
+      "description": "Your cancellation is being processed. Your data stays available until the end of your billing period.",
+      "button": {
+        "label": "Finish",
+        "url": null
+      }
+    }
+  ]
+}

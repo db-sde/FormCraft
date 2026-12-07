@@ -1,0 +1,202 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "personal-training-intake-form",
+  "title": "Personal training intake form",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Fitness",
+  "description": "Understand a new client's goals, activity level, schedule and past injuries, then book their first consultation.",
+  "tags": [
+    "personal training",
+    "trainer",
+    "fitness",
+    "intake",
+    "client onboarding"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "bookings",
+    "logic"
+  ],
+  "seo": {
+    "title": "Personal training intake form template | Haikuform",
+    "meta_description": "Onboard personal training clients with one form for goals, current activity, schedule, past injuries and a booked first consultation with their trainer.",
+    "h1": "Personal training intake form template",
+    "intro": "Use this template when a new client signs up for personal training. It covers goals, current activity, how many days they can train and any past injuries. At the end they book a first consultation straight into your calendar."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Let's plan your training",
+    "description": "Tell us about your goals. About 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What would you like to achieve?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Lose fat"
+        },
+        {
+          "id": "b",
+          "label": "Build muscle"
+        },
+        {
+          "id": "c",
+          "label": "Get stronger"
+        },
+        {
+          "id": "d",
+          "label": "Improve fitness and stamina"
+        },
+        {
+          "id": "e",
+          "label": "Prepare for an event or race"
+        },
+        {
+          "id": "f",
+          "label": "Move better and with less stiffness"
+        }
+      ],
+      "allow_other": true,
+      "max_selected": 3
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How active are you right now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Mostly inactive"
+        },
+        {
+          "id": "b",
+          "label": "Light activity, like walks"
+        },
+        {
+          "id": "c",
+          "label": "Exercise 1 to 2 times a week"
+        },
+        {
+          "id": "d",
+          "label": "Exercise 3 or more times a week"
+        },
+        {
+          "id": "e",
+          "label": "Training for a sport"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "How many days a week can you train?",
+      "required": true,
+      "min": 1,
+      "max": 7,
+      "unit": "days"
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "When do you prefer to train?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Early morning"
+        },
+        {
+          "id": "b",
+          "label": "Morning"
+        },
+        {
+          "id": "c",
+          "label": "Afternoon"
+        },
+        {
+          "id": "d",
+          "label": "Evening"
+        },
+        {
+          "id": "e",
+          "label": "Weekends"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Do you have any past injuries or surgeries your trainer should know about?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Tell us about them",
+      "required": true,
+      "placeholder": "What it was, when, and anything that still bothers you"
+    },
+    {
+      "id": "q10",
+      "type": "booking",
+      "title": "Book your first consultation",
+      "required": true,
+      "duration_minutes": 45,
+      "buffer_minutes": 15,
+      "availability": "workspace_calendar"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "See you soon",
+      "description": "Your consultation is booked. Wear training clothes and bring water.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

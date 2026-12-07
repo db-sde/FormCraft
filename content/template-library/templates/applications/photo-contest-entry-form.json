@@ -1,0 +1,175 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "photo-contest-entry-form",
+  "title": "Photo contest entry form",
+  "kind": "form",
+  "category": "applications",
+  "subcategory": "Contests",
+  "description": "Accept photo uploads, titles and stories for your photography contest, with rules consent and an optional entry fee.",
+  "tags": [
+    "photo contest",
+    "competition",
+    "entry form",
+    "photography",
+    "submission"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "payments",
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Photo contest entry form template | Haikuform",
+    "meta_description": "Run a photography contest online. Collect photo uploads, categories, titles, the story behind each shot, rules consent and an entry fee in one form.",
+    "h1": "Photo contest entry form template",
+    "intro": "Use this template to collect entries for a photography competition. Entrants pick a category, upload their best shot and agree to your rules, and you can charge an entry fee at the end."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Enter [Contest name]",
+    "description": "Takes about 4 minutes. Have your photo ready to upload.",
+    "button": "Submit an entry"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "description": "This is how you'll be credited if you win.",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which category are you entering?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Nature and wildlife"
+        },
+        {
+          "id": "b",
+          "label": "Street and city life"
+        },
+        {
+          "id": "c",
+          "label": "Portraits"
+        },
+        {
+          "id": "d",
+          "label": "Travel and places"
+        },
+        {
+          "id": "e",
+          "label": "Food"
+        },
+        {
+          "id": "f",
+          "label": "Black and white"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Give your photo a title",
+      "required": true,
+      "max_length": 80
+    },
+    {
+      "id": "q6",
+      "type": "file_upload",
+      "title": "Upload your photo",
+      "description": "JPG or PNG, at least 3000 px on the long side, up to 20 MB.",
+      "required": true,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 1,
+      "max_mb": 20
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Where was it taken, and what's the story behind it?",
+      "required": false,
+      "max_length": 500
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Did you take this photo yourself, and do you own the rights to it?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "consent",
+      "title": "Contest rules",
+      "required": true,
+      "text": "I agree to the contest rules and allow [Your company] to show my photo, with credit, in contest promotions.",
+      "link_label": "Contest rules"
+    },
+    {
+      "id": "q10",
+      "type": "payment",
+      "title": "Pay the entry fee",
+      "description": "Entry fee for [Contest name]",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "allow_custom_amount": false,
+      "suggested_amounts": []
+    }
+  ],
+  "logic": [
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "not-own-work"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your entry is in",
+      "description": "Good luck. We'll announce the winners on [Date] and email every entrant with the results.",
+      "button": {
+        "label": "See the contest page",
+        "url": null
+      }
+    },
+    {
+      "id": "not-own-work",
+      "title": "Only original photos can be entered",
+      "description": "Entries must be taken by you and owned by you. You're welcome to come back with one of your own shots.",
+      "button": {
+        "label": "Back to [Contest name]",
+        "url": null
+      }
+    }
+  ]
+}

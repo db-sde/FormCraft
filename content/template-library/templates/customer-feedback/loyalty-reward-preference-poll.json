@@ -1,0 +1,104 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "loyalty-reward-preference-poll",
+  "title": "Loyalty reward preference poll",
+  "kind": "poll",
+  "category": "customer-feedback",
+  "subcategory": "Quick polls",
+  "description": "Ask regular customers which loyalty rewards they'd value most before you launch or refresh a rewards programme.",
+  "tags": [
+    "loyalty",
+    "rewards",
+    "customer poll",
+    "retention",
+    "repeat customers"
+  ],
+  "estimated_minutes": 1,
+  "seo": {
+    "title": "Loyalty reward preference poll template | Haikuform",
+    "meta_description": "Ask customers which loyalty rewards they want before you launch a programme. Two quick questions with live results once they vote.",
+    "h1": "Loyalty reward preference poll template",
+    "intro": "Share this poll with regular customers by WhatsApp, email or a QR code at the counter. They pick the rewards they'd value most and how they'd like to track points, so your programme gets used."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Help shape our rewards",
+    "description": "Two quick questions.",
+    "button": "Vote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which reward would you value most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A discount on every visit"
+        },
+        {
+          "id": "b",
+          "label": "A free item after a few visits"
+        },
+        {
+          "id": "c",
+          "label": "Early access to new products"
+        },
+        {
+          "id": "d",
+          "label": "A birthday treat"
+        },
+        {
+          "id": "e",
+          "label": "Free delivery"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How would you like to track your points?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "WhatsApp messages"
+        },
+        {
+          "id": "b",
+          "label": "An app"
+        },
+        {
+          "id": "c",
+          "label": "A physical card"
+        },
+        {
+          "id": "d",
+          "label": "Just my phone number at billing"
+        }
+      ]
+    }
+  ],
+  "poll": {
+    "show_results": "after_vote",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for voting",
+      "description": "Here's what other customers picked.",
+      "button": {
+        "label": "See results",
+        "url": null
+      }
+    }
+  ]
+}

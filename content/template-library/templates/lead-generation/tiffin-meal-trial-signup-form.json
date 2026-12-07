@@ -1,0 +1,195 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "tiffin-meal-trial-signup-form",
+  "title": "Tiffin service trial sign-up form",
+  "kind": "form",
+  "category": "lead-generation",
+  "subcategory": "Free trials",
+  "description": "Sign up customers for a trial meal or week of a tiffin or meal subscription, with food preferences and delivery details.",
+  "tags": [
+    "tiffin service",
+    "meal subscription",
+    "home food",
+    "trial meal",
+    "food delivery",
+    "lead generation"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "address",
+    "recall"
+  ],
+  "seo": {
+    "title": "Tiffin service trial sign-up form template | Haikuform",
+    "meta_description": "Win regular tiffin customers with a trial meal. Collect food preferences, spice level, meals per day, delivery address and start date in one quick form.",
+    "h1": "Tiffin service trial sign-up form template",
+    "intro": "Use this template for a tiffin service, cloud kitchen or meal subscription. New customers choose their trial, share food preferences and delivery details, and see a personal confirmation."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Try [Your company] meals",
+    "description": "Start with a trial and see if you like the taste of home.",
+    "button": "Start my trial"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Hi {{q1}}, your mobile number?",
+      "description": "We'll share the menu and delivery updates here.",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which trial would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One trial meal"
+        },
+        {
+          "id": "b",
+          "label": "3-day trial"
+        },
+        {
+          "id": "c",
+          "label": "1-week trial"
+        },
+        {
+          "id": "d",
+          "label": "Not sure, tell me more"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Food preference",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Vegetarian"
+        },
+        {
+          "id": "b",
+          "label": "Non-vegetarian"
+        },
+        {
+          "id": "c",
+          "label": "Jain"
+        },
+        {
+          "id": "d",
+          "label": "Vegan"
+        },
+        {
+          "id": "e",
+          "label": "Eggetarian"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which meals do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Breakfast"
+        },
+        {
+          "id": "b",
+          "label": "Lunch"
+        },
+        {
+          "id": "c",
+          "label": "Dinner"
+        },
+        {
+          "id": "d",
+          "label": "Evening snacks"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How spicy do you like your food?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Mild"
+        },
+        {
+          "id": "b",
+          "label": "Medium"
+        },
+        {
+          "id": "c",
+          "label": "Spicy"
+        },
+        {
+          "id": "d",
+          "label": "Extra spicy"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Any allergies or foods to avoid?",
+      "required": false,
+      "max_length": 300,
+      "placeholder": "e.g. no onion and garlic, nut allergy"
+    },
+    {
+      "id": "q8",
+      "type": "date",
+      "title": "When should we start?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q9",
+      "type": "address",
+      "title": "Delivery address",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "postcode"
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q1}}",
+      "description": "We'll message {{q2}} with this week's menu and confirm your trial start date.",
+      "button": {
+        "label": "See the menu",
+        "url": null
+      }
+    }
+  ]
+}

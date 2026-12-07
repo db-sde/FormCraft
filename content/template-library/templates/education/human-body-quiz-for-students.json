@@ -1,0 +1,341 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "human-body-quiz-for-students",
+  "title": "Human body quiz for students",
+  "kind": "quiz",
+  "category": "education",
+  "subcategory": "Science",
+  "description": "Ten questions on bones, organs, blood and the senses, with a fun fact after every answer.",
+  "tags": [
+    "human body",
+    "biology quiz",
+    "science",
+    "students",
+    "anatomy"
+  ],
+  "estimated_minutes": 5,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Human body quiz for students template | Haikuform",
+    "meta_description": "A ready-made human body quiz for students on bones, organs, blood and digestion, with instant marking and a fun fact after every answer.",
+    "h1": "Human body quiz for students template",
+    "intro": "Use this quiz to revise how the body works in a biology or science class. Each question comes with a short fact, and students get a score-based ending."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Inside the human body",
+    "description": "10 questions on bones, organs and blood.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How many bones are there in an adult human body?",
+      "required": true,
+      "explanation": "Babies are born with more, and some fuse together as they grow.",
+      "options": [
+        {
+          "id": "a",
+          "label": "106"
+        },
+        {
+          "id": "b",
+          "label": "206",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "306"
+        },
+        {
+          "id": "d",
+          "label": "186"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which organ pumps blood around the body?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Lungs"
+        },
+        {
+          "id": "b",
+          "label": "Liver"
+        },
+        {
+          "id": "c",
+          "label": "Heart",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Kidneys"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which is the largest organ of the human body?",
+      "required": true,
+      "explanation": "Your skin covers and protects your whole body.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Skin",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Liver"
+        },
+        {
+          "id": "c",
+          "label": "Brain"
+        },
+        {
+          "id": "d",
+          "label": "Lungs"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which is the longest bone in the human body?",
+      "required": true,
+      "explanation": "The femur is the thigh bone.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Spine"
+        },
+        {
+          "id": "b",
+          "label": "Humerus"
+        },
+        {
+          "id": "c",
+          "label": "Tibia"
+        },
+        {
+          "id": "d",
+          "label": "Femur",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which blood cells help the body fight infection?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Red blood cells"
+        },
+        {
+          "id": "b",
+          "label": "White blood cells",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Platelets"
+        },
+        {
+          "id": "d",
+          "label": "Plasma"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "In which organs does oxygen pass from the air into the blood?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Lungs",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Stomach"
+        },
+        {
+          "id": "c",
+          "label": "Kidneys"
+        },
+        {
+          "id": "d",
+          "label": "Heart"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How many chambers does the human heart have?",
+      "required": true,
+      "explanation": "Two atria on top and two ventricles below.",
+      "options": [
+        {
+          "id": "a",
+          "label": "2"
+        },
+        {
+          "id": "b",
+          "label": "3"
+        },
+        {
+          "id": "c",
+          "label": "4",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "5"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Where is the smallest bone in the human body?",
+      "required": true,
+      "explanation": "The stapes, in the middle ear, is the smallest bone.",
+      "options": [
+        {
+          "id": "a",
+          "label": "In the toe"
+        },
+        {
+          "id": "b",
+          "label": "In the finger"
+        },
+        {
+          "id": "c",
+          "label": "In the nose"
+        },
+        {
+          "id": "d",
+          "label": "In the ear",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Where does the digestion of food begin?",
+      "required": true,
+      "explanation": "Chewing and saliva start breaking food down in the mouth.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Stomach"
+        },
+        {
+          "id": "b",
+          "label": "Mouth",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Small intestine"
+        },
+        {
+          "id": "d",
+          "label": "Large intestine"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Which organ controls thinking, memory and movement?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Brain",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Heart"
+        },
+        {
+          "id": "c",
+          "label": "Liver"
+        },
+        {
+          "id": "d",
+          "label": "Spinal cord"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Review the explanations and try again.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Nicely done. A little more practice and you'll have it.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Excellent work. You really know this topic!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    }
+  ]
+}

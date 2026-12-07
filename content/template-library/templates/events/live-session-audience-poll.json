@@ -1,0 +1,101 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "live-session-audience-poll",
+  "title": "Live audience poll",
+  "kind": "poll",
+  "category": "events",
+  "subcategory": "Session polls",
+  "description": "Read the room during a talk or workshop: check how familiar people are with the topic and what to focus on.",
+  "tags": [
+    "poll",
+    "live poll",
+    "audience",
+    "presentation",
+    "workshop",
+    "speaker"
+  ],
+  "estimated_minutes": 1,
+  "seo": {
+    "title": "Live audience poll template | Haikuform",
+    "meta_description": "Engage your audience during a talk with a two-question live poll. Check what people already know and let them choose where you spend more time.",
+    "h1": "Live audience poll template",
+    "intro": "Show this poll's QR code at the start of your talk. You'll see the audience's experience level and what they want covered, and can adjust your session on the spot."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Quick poll",
+    "description": "Two taps. Results appear on screen.",
+    "button": "Vote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How familiar are you with today's topic?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Brand new to it"
+        },
+        {
+          "id": "b",
+          "label": "Know the basics"
+        },
+        {
+          "id": "c",
+          "label": "Use it regularly"
+        },
+        {
+          "id": "d",
+          "label": "Could teach it"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What should we spend more time on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Topic 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Topic 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Topic 3]"
+        },
+        {
+          "id": "d",
+          "label": "Audience Q&A"
+        }
+      ]
+    }
+  ],
+  "poll": {
+    "show_results": "after_vote",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for voting",
+      "description": "Watch the screen to see how the room voted.",
+      "button": {
+        "label": "See results",
+        "url": null
+      }
+    }
+  ]
+}

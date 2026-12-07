@@ -1,0 +1,341 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "excel-skills-assessment-quiz",
+  "title": "Excel skills assessment quiz",
+  "kind": "quiz",
+  "category": "hr-recruiting",
+  "subcategory": "Skills tests",
+  "description": "Ten practical questions on formulas, lookups, references and PivotTables to check a candidate's spreadsheet basics.",
+  "tags": [
+    "excel test",
+    "skills assessment",
+    "spreadsheet",
+    "pre-employment test",
+    "quiz"
+  ],
+  "estimated_minutes": 6,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Excel skills assessment quiz template | Haikuform",
+    "meta_description": "Test spreadsheet skills before you hire. Ten scored questions on formulas, absolute references, VLOOKUP, IF, PivotTables and common errors.",
+    "h1": "Excel skills assessment quiz template",
+    "intro": "Add this quiz to your hiring process for admin, finance, operations and analyst roles. Candidates answer ten practical questions, get scored automatically and see the right answers at the end."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Excel skills check",
+    "description": "10 questions. Answer from what you know, without opening a spreadsheet.",
+    "button": "Start test"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which function adds up the values in a range of cells?",
+      "required": true,
+      "explanation": "SUM adds numbers, while COUNT only counts how many cells hold numbers.",
+      "options": [
+        {
+          "id": "a",
+          "label": "COUNT"
+        },
+        {
+          "id": "b",
+          "label": "SUM",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "ADD"
+        },
+        {
+          "id": "d",
+          "label": "TOTAL"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What does the formula =$A$1 do when you copy it to another cell?",
+      "required": true,
+      "explanation": "The dollar signs make the reference absolute, so it doesn't shift when copied.",
+      "options": [
+        {
+          "id": "a",
+          "label": "It always refers to cell A1",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "It formats A1 as currency"
+        },
+        {
+          "id": "c",
+          "label": "It moves one cell to the right"
+        },
+        {
+          "id": "d",
+          "label": "It shows an error"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which function looks up a value in the first column of a table and returns a value from the same row?",
+      "required": true,
+      "explanation": "VLOOKUP searches vertically down the first column; HLOOKUP searches across the first row.",
+      "options": [
+        {
+          "id": "a",
+          "label": "HLOOKUP"
+        },
+        {
+          "id": "b",
+          "label": "MATCH"
+        },
+        {
+          "id": "c",
+          "label": "VLOOKUP",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "INDEX"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What do you type first to start a formula in a cell?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "#"
+        },
+        {
+          "id": "b",
+          "label": "=",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "@"
+        },
+        {
+          "id": "d",
+          "label": "&"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What does COUNTA count?",
+      "required": true,
+      "explanation": "COUNTA counts any non-empty cell, including text.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Only cells with numbers"
+        },
+        {
+          "id": "b",
+          "label": "Cells that are not empty",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Blank cells"
+        },
+        {
+          "id": "d",
+          "label": "Unique values"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "If A1 contains 10, what does =IF(A1>10,\"High\",\"Low\") return?",
+      "required": true,
+      "explanation": "10 is not greater than 10, so the condition is false and the formula returns Low.",
+      "options": [
+        {
+          "id": "a",
+          "label": "High"
+        },
+        {
+          "id": "b",
+          "label": "Low",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "10"
+        },
+        {
+          "id": "d",
+          "label": "An error"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which feature summarises large data by grouping rows and showing totals?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Conditional formatting"
+        },
+        {
+          "id": "b",
+          "label": "Data validation"
+        },
+        {
+          "id": "c",
+          "label": "PivotTable",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Freeze panes"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "What does Freeze Panes do?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Locks the file so no one can edit it"
+        },
+        {
+          "id": "b",
+          "label": "Keeps chosen rows or columns visible while you scroll",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Stops formulas from recalculating"
+        },
+        {
+          "id": "d",
+          "label": "Hides selected columns"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What does the #DIV/0! error mean?",
+      "required": true,
+      "explanation": "Dividing by zero, or by a blank cell, triggers #DIV/0!.",
+      "options": [
+        {
+          "id": "a",
+          "label": "A formula is dividing by zero or an empty cell",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "The column is too narrow"
+        },
+        {
+          "id": "c",
+          "label": "A function name is misspelt"
+        },
+        {
+          "id": "d",
+          "label": "A referenced cell was deleted"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Which keyboard shortcut saves a workbook in Excel on Windows?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Ctrl + P"
+        },
+        {
+          "id": "b",
+          "label": "Ctrl + S",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Ctrl + Z"
+        },
+        {
+          "id": "d",
+          "label": "Ctrl + W"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "You know a few basics. A short course on formulas and lookups would help a lot.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Solid working knowledge. Brushing up on lookups and PivotTables will take you further.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Excellent. You clearly know your way around a spreadsheet.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

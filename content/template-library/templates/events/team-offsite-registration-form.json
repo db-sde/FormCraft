@@ -1,0 +1,272 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "team-offsite-registration-form",
+  "title": "Team offsite registration form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Corporate events",
+  "description": "Plan a company offsite or retreat. Collect travel needs, room sharing, food preferences, activity picks and sizes.",
+  "tags": [
+    "offsite",
+    "retreat",
+    "corporate event",
+    "team outing",
+    "travel",
+    "company trip"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Team offsite registration form template | Haikuform",
+    "meta_description": "Plan your company offsite with less back and forth. Collect travel needs, rooming, food preferences, activity choices and T-shirt sizes in one form.",
+    "h1": "Team offsite registration form template",
+    "intro": "Send this to everyone invited to your offsite or retreat. Travel and roommate questions only appear for people who need them, and you get a clean list for the travel desk and venue."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "[Company] offsite [Year]",
+    "description": "Help us plan travel, rooms and activities. Takes about 4 minutes.",
+    "button": "Let's go"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Work email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Team or department",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Where will you travel from?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Office 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Office 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Office 3]"
+        },
+        {
+          "id": "d",
+          "label": "Working remotely"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Do you need us to book your travel?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How would you prefer to travel?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Flight"
+        },
+        {
+          "id": "b",
+          "label": "Train"
+        },
+        {
+          "id": "c",
+          "label": "Bus"
+        },
+        {
+          "id": "d",
+          "label": "Own vehicle"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Rooming preference",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Happy to share a room"
+        },
+        {
+          "id": "b",
+          "label": "I need a single room"
+        },
+        {
+          "id": "c",
+          "label": "I'll stay elsewhere"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Anyone you'd like to share with?",
+      "required": false,
+      "placeholder": "Colleague's name"
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Food preferences",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Vegetarian"
+        },
+        {
+          "id": "b",
+          "label": "Vegan"
+        },
+        {
+          "id": "c",
+          "label": "Jain"
+        },
+        {
+          "id": "d",
+          "label": "Non-vegetarian"
+        },
+        {
+          "id": "e",
+          "label": "Gluten free"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q10",
+      "type": "checkboxes",
+      "title": "Which activities would you join?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Morning trek"
+        },
+        {
+          "id": "b",
+          "label": "Team games"
+        },
+        {
+          "id": "c",
+          "label": "Workshop sessions"
+        },
+        {
+          "id": "d",
+          "label": "Pool and downtime"
+        },
+        {
+          "id": "e",
+          "label": "Bonfire night"
+        },
+        {
+          "id": "f",
+          "label": "Local sightseeing"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "T-shirt size",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "XS"
+        },
+        {
+          "id": "b",
+          "label": "S"
+        },
+        {
+          "id": "c",
+          "label": "M"
+        },
+        {
+          "id": "d",
+          "label": "L"
+        },
+        {
+          "id": "e",
+          "label": "XL"
+        },
+        {
+          "id": "f",
+          "label": "XXL"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q12",
+      "type": "short_text",
+      "title": "Emergency contact name and number",
+      "required": true,
+      "placeholder": "Name and phone number"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q7"
+    },
+    {
+      "from": "q7",
+      "when": {
+        "op": "is_not",
+        "value": "a"
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're all set",
+      "description": "The people team will share your travel and room details a week before the offsite.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

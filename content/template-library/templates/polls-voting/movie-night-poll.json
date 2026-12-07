@@ -1,0 +1,106 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "movie-night-poll",
+  "title": "Movie night poll",
+  "kind": "poll",
+  "category": "polls-voting",
+  "subcategory": "Fun and engagement",
+  "description": "Pick the genre and night for a team, club or community movie night.",
+  "tags": [
+    "poll",
+    "movie night",
+    "film",
+    "team event",
+    "community",
+    "fun"
+  ],
+  "estimated_minutes": 1,
+  "seo": {
+    "title": "Movie night poll template | Haikuform",
+    "meta_description": "Plan a movie night everyone will enjoy. Guests vote on the genre and the best night, and live results help you settle it in minutes.",
+    "h1": "Movie night poll template",
+    "intro": "Great for offices, hostels, clubs and community groups. Guests vote for a genre and the night that suits them, so you can book the room and pick the film with confidence."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Movie night: you choose",
+    "description": "Two quick picks.",
+    "button": "Vote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of movie should we watch?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Comedy"
+        },
+        {
+          "id": "b",
+          "label": "Thriller"
+        },
+        {
+          "id": "c",
+          "label": "Animated"
+        },
+        {
+          "id": "d",
+          "label": "Romance"
+        },
+        {
+          "id": "e",
+          "label": "Action"
+        },
+        {
+          "id": "f",
+          "label": "Documentary"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which night works best?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Friday"
+        },
+        {
+          "id": "b",
+          "label": "Saturday"
+        },
+        {
+          "id": "c",
+          "label": "Sunday"
+        }
+      ],
+      "display": "buttons"
+    }
+  ],
+  "poll": {
+    "show_results": "after_vote",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for voting",
+      "description": "Here's what everyone wants to watch so far.",
+      "button": {
+        "label": "See results",
+        "url": null
+      }
+    }
+  ]
+}

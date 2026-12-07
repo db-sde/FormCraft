@@ -1,0 +1,212 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "restaurant-private-dining-inquiry-form",
+  "title": "Restaurant private dining inquiry form",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Reservations",
+  "description": "Take enquiries for private dining, parties and restaurant buyouts with date, guest count, space, menu style and extras.",
+  "tags": [
+    "private dining",
+    "party booking",
+    "restaurant",
+    "group dining",
+    "events",
+    "hospitality"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Restaurant private dining inquiry form template | Haikuform",
+    "meta_description": "Turn party enquiries into bookings. Collect the occasion, date, guest count, preferred space, menu style and extras like decor, cake or a projector.",
+    "h1": "Restaurant private dining inquiry form template",
+    "intro": "Add this form to your private dining or parties page. It gives your events team everything needed to check availability and send a proposal, without a long back-and-forth over the phone."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Plan a private event with us",
+    "description": "Tell us about your gathering and we'll send options within a day.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Thanks, {{q1}}. What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What are you celebrating?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Birthday"
+        },
+        {
+          "id": "b",
+          "label": "Anniversary"
+        },
+        {
+          "id": "c",
+          "label": "Office party"
+        },
+        {
+          "id": "d",
+          "label": "Engagement or pre-wedding"
+        },
+        {
+          "id": "e",
+          "label": "Farewell"
+        },
+        {
+          "id": "f",
+          "label": "Reunion"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "date",
+      "title": "When is your event?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "How many guests are you expecting?",
+      "required": true,
+      "min": 8,
+      "max": 200,
+      "unit": "guests"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which space would suit you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Private room"
+        },
+        {
+          "id": "b",
+          "label": "Semi-private area"
+        },
+        {
+          "id": "c",
+          "label": "Rooftop or terrace"
+        },
+        {
+          "id": "d",
+          "label": "Full restaurant buyout"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How would you like to serve food?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Set menu"
+        },
+        {
+          "id": "b",
+          "label": "Buffet"
+        },
+        {
+          "id": "c",
+          "label": "Sharing platters"
+        },
+        {
+          "id": "d",
+          "label": "Help me choose"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Would you like any extras?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Decorations"
+        },
+        {
+          "id": "b",
+          "label": "Celebration cake"
+        },
+        {
+          "id": "c",
+          "label": "Mic and speakers"
+        },
+        {
+          "id": "d",
+          "label": "Projector and screen"
+        },
+        {
+          "id": "e",
+          "label": "Live music"
+        },
+        {
+          "id": "f",
+          "label": "Photographer"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Anything else we should plan for?",
+      "required": false,
+      "placeholder": "Dietary needs, timings, a surprise..."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q1}}. We've got your request",
+      "description": "Our events team will check availability and send you a proposal within one working day.",
+      "button": {
+        "label": "See our menus",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,252 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "small-business-grant-application-form",
+  "title": "Small business grant application form",
+  "kind": "form",
+  "category": "applications",
+  "subcategory": "Grants",
+  "description": "Screen eligibility, then collect business details, funding request, planned use and a budget for a small business grant.",
+  "tags": [
+    "grant",
+    "small business",
+    "funding",
+    "application",
+    "msme"
+  ],
+  "estimated_minutes": 7,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Small business grant application form template | Haikuform",
+    "meta_description": "Accept small business grant applications online. Check eligibility first, then collect business details, funding needs, impact and a budget file.",
+    "h1": "Small business grant application form template",
+    "intro": "Use this template to run a grant round for local shops, makers and small companies. It checks eligibility on the first screen and politely ends early for businesses outside your criteria."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Apply for the [Grant name]",
+    "description": "Takes about 7 minutes. You can attach a business plan at the end.",
+    "button": "Check eligibility"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "yes_no",
+      "title": "Is your business registered and operating in [Region]?",
+      "description": "This grant is open only to registered businesses in [Region].",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "What's the name of your business?",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Your full name and role",
+      "required": true,
+      "placeholder": "e.g. Priya, founder"
+    },
+    {
+      "id": "q4",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How long has your business been trading?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than 1 year"
+        },
+        {
+          "id": "b",
+          "label": "1 to 3 years"
+        },
+        {
+          "id": "c",
+          "label": "3 to 5 years"
+        },
+        {
+          "id": "d",
+          "label": "5 to 10 years"
+        },
+        {
+          "id": "e",
+          "label": "More than 10 years"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "dropdown",
+      "title": "Which sector are you in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Retail"
+        },
+        {
+          "id": "b",
+          "label": "Food and beverage"
+        },
+        {
+          "id": "c",
+          "label": "Manufacturing"
+        },
+        {
+          "id": "d",
+          "label": "Professional services"
+        },
+        {
+          "id": "e",
+          "label": "Agriculture"
+        },
+        {
+          "id": "f",
+          "label": "Technology"
+        },
+        {
+          "id": "g",
+          "label": "Handicrafts and textiles"
+        },
+        {
+          "id": "h",
+          "label": "Health and wellness"
+        },
+        {
+          "id": "i",
+          "label": "Education"
+        },
+        {
+          "id": "j",
+          "label": "Other"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "number",
+      "title": "How many people work in the business, including you?",
+      "required": true,
+      "min": 1,
+      "max": 500,
+      "unit": "people"
+    },
+    {
+      "id": "q8",
+      "type": "number",
+      "title": "How much funding are you requesting?",
+      "description": "Enter the amount in your local currency.",
+      "required": true,
+      "min": 0
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "What would you use the grant for?",
+      "required": true,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "New equipment"
+        },
+        {
+          "id": "b",
+          "label": "Hiring"
+        },
+        {
+          "id": "c",
+          "label": "Marketing"
+        },
+        {
+          "id": "d",
+          "label": "Inventory"
+        },
+        {
+          "id": "e",
+          "label": "Training and skills"
+        },
+        {
+          "id": "f",
+          "label": "Premises upgrade"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Describe the project this grant would fund and the difference it would make",
+      "required": true,
+      "max_length": 2000
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Attach a business plan or budget",
+      "description": "Optional, but it helps our panel.",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "application/vnd.ms-excel",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      ],
+      "max_files": 2,
+      "max_mb": 10
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Before you submit",
+      "required": true,
+      "text": "The information I've given is accurate, and [Your organisation] may contact me about this application.",
+      "link_label": "Grant terms"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "not-eligible"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, your application is in",
+      "description": "Our panel reviews applications after [Date]. We'll email you with the outcome.",
+      "button": {
+        "label": "Back to [Your organisation]",
+        "url": null
+      }
+    },
+    {
+      "id": "not-eligible",
+      "title": "Sorry, this grant isn't a fit right now",
+      "description": "The [Grant name] is only open to registered businesses in [Region]. Keep an eye on our page for future funding rounds.",
+      "button": {
+        "label": "See other programmes",
+        "url": null
+      }
+    }
+  ]
+}

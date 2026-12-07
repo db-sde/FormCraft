@@ -1,0 +1,105 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "homepage-visitor-intent-poll",
+  "title": "Homepage visitor quick poll",
+  "kind": "poll",
+  "category": "contact-website",
+  "subcategory": "Homepage polls",
+  "description": "A two-question homepage poll that asks visitors why they're here and how they found you.",
+  "tags": [
+    "poll",
+    "homepage",
+    "visitor intent",
+    "website",
+    "quick poll"
+  ],
+  "estimated_minutes": 1,
+  "seo": {
+    "title": "Homepage visitor quick poll template | Haikuform",
+    "meta_description": "Learn why people land on your homepage. A two-question poll on visit intent and how visitors found you, with live results shown after they vote.",
+    "h1": "Homepage visitor quick poll template",
+    "intro": "Embed this poll on your homepage or as a small pop-up. It shows you what visitors came to do and where they came from, so you can shape your homepage around real intent."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Quick question",
+    "description": "Two taps. Help us make this site more useful.",
+    "button": "Answer"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What brings you here today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just browsing"
+        },
+        {
+          "id": "b",
+          "label": "Comparing options"
+        },
+        {
+          "id": "c",
+          "label": "Ready to buy"
+        },
+        {
+          "id": "d",
+          "label": "Looking for support"
+        },
+        {
+          "id": "e",
+          "label": "Researching for work"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How did you find us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Search"
+        },
+        {
+          "id": "b",
+          "label": "Social media"
+        },
+        {
+          "id": "c",
+          "label": "A friend or colleague"
+        },
+        {
+          "id": "d",
+          "label": "An ad"
+        }
+      ],
+      "allow_other": true
+    }
+  ],
+  "poll": {
+    "show_results": "after_vote",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for answering",
+      "description": "Here's what other visitors said.",
+      "button": {
+        "label": "See results",
+        "url": null
+      }
+    }
+  ]
+}

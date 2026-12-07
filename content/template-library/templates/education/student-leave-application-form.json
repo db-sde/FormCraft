@@ -1,0 +1,140 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "student-leave-application-form",
+  "title": "Student leave application form",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Attendance",
+  "description": "Let parents apply for a student's leave of absence with dates, reason and an optional supporting note.",
+  "tags": [
+    "leave application",
+    "absence",
+    "attendance",
+    "school",
+    "parents"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Student leave application form template | Haikuform",
+    "meta_description": "Let parents request student leave online. Collect the dates, reason and an optional medical or supporting note, and keep attendance records tidy.",
+    "h1": "Student leave application form template",
+    "intro": "Use this template instead of handwritten leave letters. Parents choose the dates and reason, attach a note if they have one and confirm the request in under two minutes."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Apply for student leave",
+    "description": "Let the class teacher know when your child will be away.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Student's full name",
+      "required": true,
+      "placeholder": "Full name"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Class and section",
+      "required": true,
+      "placeholder": "e.g. 6B"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What's the reason for leave?",
+      "required": true,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Illness"
+        },
+        {
+          "id": "b",
+          "label": "Medical appointment"
+        },
+        {
+          "id": "c",
+          "label": "Family function"
+        },
+        {
+          "id": "d",
+          "label": "Travel"
+        },
+        {
+          "id": "e",
+          "label": "Religious or cultural festival"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "date_range",
+      "title": "Which dates will your child be away?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Any details you'd like to add?",
+      "required": false,
+      "max_length": 600
+    },
+    {
+      "id": "q6",
+      "type": "file_upload",
+      "title": "Attach a medical certificate or supporting note",
+      "description": "Optional. Usually needed for leave of more than [3] days.",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "image/*"
+      ],
+      "max_files": 2,
+      "max_mb": 10
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Parent or guardian's name",
+      "required": true,
+      "placeholder": "Full name"
+    },
+    {
+      "id": "q8",
+      "type": "phone",
+      "title": "Parent's phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q9",
+      "type": "consent",
+      "title": "Confirmation",
+      "required": true,
+      "text": "I'm the student's parent or guardian and the details above are correct."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Leave request sent",
+      "description": "The class teacher will review it and contact you if anything else is needed.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

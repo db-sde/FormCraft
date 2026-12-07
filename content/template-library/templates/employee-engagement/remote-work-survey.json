@@ -1,0 +1,206 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "remote-work-survey",
+  "title": "Remote work survey",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Surveys",
+  "description": "Learn how remote and hybrid work is going: productivity, challenges, home setup and preferred office days.",
+  "tags": [
+    "remote work",
+    "hybrid work",
+    "work from home",
+    "wfh survey",
+    "employee survey"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Remote work survey template | Haikuform",
+    "meta_description": "Understand how remote and hybrid work is going. Ask about productivity, challenges, home setup, preferred office days and the support people need.",
+    "h1": "Remote work survey template",
+    "intro": "Use this survey to shape your remote or hybrid policy with real data. People who mostly work from the office skip the home setup questions and go straight to their preferences."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How's remote work going?",
+    "description": "About 4 minutes. Your answers are anonymous.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How do you mostly work today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fully remote"
+        },
+        {
+          "id": "b",
+          "label": "Hybrid"
+        },
+        {
+          "id": "c",
+          "label": "Mostly from the office"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "opinion_scale",
+      "title": "I'm as productive at home as in the office.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "What makes working from home hard?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Distractions at home"
+        },
+        {
+          "id": "b",
+          "label": "Unreliable internet"
+        },
+        {
+          "id": "c",
+          "label": "Feeling isolated"
+        },
+        {
+          "id": "d",
+          "label": "Slow replies from colleagues"
+        },
+        {
+          "id": "e",
+          "label": "Too many video calls"
+        },
+        {
+          "id": "f",
+          "label": "Poor desk or chair setup"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "rating",
+      "title": "How would you rate your home work setup?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How would you like to work going forward?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fully remote"
+        },
+        {
+          "id": "b",
+          "label": "Hybrid, mostly home"
+        },
+        {
+          "id": "c",
+          "label": "Hybrid, mostly office"
+        },
+        {
+          "id": "d",
+          "label": "Fully in the office"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "Ideally, how many days a week would you come to the office?",
+      "required": true,
+      "min": 0,
+      "max": 5,
+      "unit": "days"
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "What support would help you most?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Internet allowance"
+        },
+        {
+          "id": "b",
+          "label": "Second monitor"
+        },
+        {
+          "id": "c",
+          "label": "Ergonomic chair"
+        },
+        {
+          "id": "d",
+          "label": "Co-working space access"
+        },
+        {
+          "id": "e",
+          "label": "Clearer meeting norms"
+        },
+        {
+          "id": "f",
+          "label": "More team meetups"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Anything else about remote or hybrid work?",
+      "required": false,
+      "max_length": 800
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "q5"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for sharing",
+      "description": "We'll share a summary of the results and any policy changes with everyone.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

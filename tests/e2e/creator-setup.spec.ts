@@ -164,6 +164,9 @@ test.describe("creator setup screens", () => {
     await expect.poll(async () => (await coupon()).data?.[0]?.active).toBe(false);
     await expect(page.getByText("Couldn't save the coupon")).toHaveCount(0);
 
+    // The toasts sit over the coupon row and stay while hovered: move the
+    // mouse off them so they close before the Delete click.
+    await page.mouse.move(0, 0);
     await page.getByRole("button", { name: "Delete SAVE10" }).click();
     await expect.poll(async () => (await coupon()).data).toEqual([]);
 

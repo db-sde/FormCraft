@@ -1,0 +1,235 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "pest-control-service-quote-form",
+  "title": "Pest control quote form",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Quote requests",
+  "description": "Collect pest type, property type, size, severity and preferred visit time to quote a pest control treatment.",
+  "tags": [
+    "pest control",
+    "termite treatment",
+    "fumigation",
+    "quote",
+    "home services",
+    "inspection"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "file_upload",
+    "address"
+  ],
+  "seo": {
+    "title": "Pest control quote form template | Haikuform",
+    "meta_description": "Quote pest control jobs quickly. Collect the pest problem, property type and size, how long it's been going on, preferred visit time and address.",
+    "h1": "Pest control quote form template",
+    "intro": "Use this template for a pest control or termite treatment service. Customers describe the problem and their property, upload photos if they have them and choose a time for the inspection."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Get a pest control quote",
+    "description": "Tell us about the problem and we'll suggest the right treatment.",
+    "button": "Get a quote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Mobile number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which pests are you dealing with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Cockroaches"
+        },
+        {
+          "id": "b",
+          "label": "Termites"
+        },
+        {
+          "id": "c",
+          "label": "Bed bugs"
+        },
+        {
+          "id": "d",
+          "label": "Rodents"
+        },
+        {
+          "id": "e",
+          "label": "Mosquitoes"
+        },
+        {
+          "id": "f",
+          "label": "Ants"
+        },
+        {
+          "id": "g",
+          "label": "Lizards"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Type of property",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Apartment"
+        },
+        {
+          "id": "b",
+          "label": "Independent house"
+        },
+        {
+          "id": "c",
+          "label": "Office"
+        },
+        {
+          "id": "d",
+          "label": "Restaurant or food business"
+        },
+        {
+          "id": "e",
+          "label": "Warehouse or factory"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Size of the property",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "1 BHK or under 600 sq ft"
+        },
+        {
+          "id": "b",
+          "label": "2 BHK or 600 to 1,000 sq ft"
+        },
+        {
+          "id": "c",
+          "label": "3 BHK or 1,000 to 1,500 sq ft"
+        },
+        {
+          "id": "d",
+          "label": "Larger than 1,500 sq ft"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How long have you noticed the problem?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just this week"
+        },
+        {
+          "id": "b",
+          "label": "A few weeks"
+        },
+        {
+          "id": "c",
+          "label": "A few months"
+        },
+        {
+          "id": "d",
+          "label": "It keeps coming back"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Are there children or pets at home?",
+      "description": "Helps us pick a suitable treatment.",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Children"
+        },
+        {
+          "id": "b",
+          "label": "Pets"
+        },
+        {
+          "id": "c",
+          "label": "Both"
+        },
+        {
+          "id": "d",
+          "label": "Neither"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Photos of the problem area",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q9",
+      "type": "date",
+      "title": "Preferred inspection date and time",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q10",
+      "type": "address",
+      "title": "Property address",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "postcode"
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Request received",
+      "description": "Our team will call you to confirm the inspection and share a quote for the treatment.",
+      "button": {
+        "label": "Back to website",
+        "url": null
+      }
+    }
+  ]
+}

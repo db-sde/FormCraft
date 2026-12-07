@@ -1,0 +1,146 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "live-qa-question-form",
+  "title": "Live Q&A question form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "During the event",
+  "description": "Let your audience send questions to speakers during a talk or panel, by name or anonymously.",
+  "tags": [
+    "q&a",
+    "live questions",
+    "audience",
+    "panel",
+    "conference",
+    "town hall"
+  ],
+  "estimated_minutes": 1,
+  "requires": [
+    "logic",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Live Q&A question form template | Haikuform",
+    "meta_description": "Collect audience questions during talks, panels and town halls. People can ask anonymously, tag a session and leave an email for follow-up.",
+    "h1": "Live Q&A question form template",
+    "intro": "Put this form's QR code on screen during a session and let questions roll in. The moderator sees which session each question is for, and people can leave an email for answers you run out of time for."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "session"
+  ],
+  "welcome": {
+    "title": "Ask the speakers",
+    "description": "Questions are shared with the moderator. You can stay anonymous.",
+    "button": "Ask a question"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "description": "Leave blank to ask anonymously.",
+      "required": false,
+      "placeholder": "Optional"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which session is your question for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Session 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Session 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Session 3]"
+        },
+        {
+          "id": "d",
+          "label": "Panel discussion"
+        },
+        {
+          "id": "e",
+          "label": "General question for the organisers"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "What's your question?",
+      "required": true,
+      "max_length": 300
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What is it about?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Strategy"
+        },
+        {
+          "id": "b",
+          "label": "Tools and how-to"
+        },
+        {
+          "id": "c",
+          "label": "Careers"
+        },
+        {
+          "id": "d",
+          "label": "Getting started"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Can we email you if we don't get to your question?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "email",
+      "title": "Your email for the follow-up",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Question sent",
+      "description": "Thanks. Keep an eye on the screen, the moderator picks questions live.",
+      "button": {
+        "label": "Ask another",
+        "url": null
+      }
+    }
+  ]
+}

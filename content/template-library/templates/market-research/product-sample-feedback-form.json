@@ -1,0 +1,216 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "product-sample-feedback-form",
+  "title": "Product sample feedback form",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Product testing",
+  "description": "Collect structured feedback on product samples or taste tests, including a just-about-right scale and purchase intent.",
+  "tags": [
+    "product sampling",
+    "taste test",
+    "sample feedback",
+    "consumer testing",
+    "market research"
+  ],
+  "estimated_minutes": 3,
+  "seo": {
+    "title": "Product sample feedback form template | Haikuform",
+    "meta_description": "Run taste tests and sample trials with a ready-made feedback form. Capture liking, just-about-right ratings, comparison with current products and intent.",
+    "h1": "Product sample feedback form template",
+    "intro": "Hand out samples and collect feedback in one place. Testers enter the sample code, rate how much they liked it, use a just-about-right scale for key attributes and say how it compares with what they use now. Works for food, drinks, skincare and more."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Thanks for trying our sample",
+    "description": "Tell us what you thought. Takes about 3 minutes.",
+    "button": "Give feedback"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's the code on your sample?",
+      "required": true,
+      "placeholder": "e.g. A12",
+      "max_length": 20
+    },
+    {
+      "id": "q2",
+      "type": "rating",
+      "title": "Overall, how much did you like it?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "How did you find the [taste / texture / scent]?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Didn't like it",
+        "max": "Loved it"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How was the [sweetness / strength / fragrance]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Far too little"
+        },
+        {
+          "id": "b",
+          "label": "A bit too little"
+        },
+        {
+          "id": "c",
+          "label": "Just right"
+        },
+        {
+          "id": "d",
+          "label": "A bit too much"
+        },
+        {
+          "id": "e",
+          "label": "Far too much"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How does it compare with what you use now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Much better"
+        },
+        {
+          "id": "b",
+          "label": "A bit better"
+        },
+        {
+          "id": "c",
+          "label": "About the same"
+        },
+        {
+          "id": "d",
+          "label": "A bit worse"
+        },
+        {
+          "id": "e",
+          "label": "Much worse"
+        },
+        {
+          "id": "f",
+          "label": "I don't use anything similar"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Would you buy it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Definitely"
+        },
+        {
+          "id": "b",
+          "label": "Probably"
+        },
+        {
+          "id": "c",
+          "label": "Not sure"
+        },
+        {
+          "id": "d",
+          "label": "Probably not"
+        },
+        {
+          "id": "e",
+          "label": "Definitely not"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What would you change about it?",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Which age group are you in?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "18-24"
+        },
+        {
+          "id": "b",
+          "label": "25-34"
+        },
+        {
+          "id": "c",
+          "label": "35-44"
+        },
+        {
+          "id": "d",
+          "label": "45-54"
+        },
+        {
+          "id": "e",
+          "label": "55 and above"
+        },
+        {
+          "id": "f",
+          "label": "Prefer not to say"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "Want to hear when it launches? Leave your email.",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Updates",
+      "required": false,
+      "text": "Send me news and offers when [Product] launches.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for tasting with us",
+      "description": "Your feedback goes straight to our product team.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

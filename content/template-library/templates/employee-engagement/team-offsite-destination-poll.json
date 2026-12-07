@@ -1,0 +1,121 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "team-offsite-destination-poll",
+  "title": "Team offsite destination poll",
+  "kind": "poll",
+  "category": "employee-engagement",
+  "subcategory": "Team polls",
+  "description": "Vote on the type of place, length and month for your next company or team offsite.",
+  "tags": [
+    "poll",
+    "offsite",
+    "team retreat",
+    "company trip",
+    "vote"
+  ],
+  "estimated_minutes": 1,
+  "seo": {
+    "title": "Team offsite destination poll template | Haikuform",
+    "meta_description": "Plan the team offsite together. Vote on the kind of destination, how many days and which month suits most people, with live results after voting.",
+    "h1": "Team offsite destination poll template",
+    "intro": "Use this poll before you start booking an offsite. The team picks the kind of place, the length and the month, so you can plan around what most people want."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Where should we go?",
+    "description": "Three quick votes for our next offsite.",
+    "button": "Vote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of place should we go to?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Hill station"
+        },
+        {
+          "id": "b",
+          "label": "Beach resort"
+        },
+        {
+          "id": "c",
+          "label": "Heritage town"
+        },
+        {
+          "id": "d",
+          "label": "Farm stay in the countryside"
+        },
+        {
+          "id": "e",
+          "label": "A nice venue in the city"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How long should the offsite be?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "1 day"
+        },
+        {
+          "id": "b",
+          "label": "2 days, 1 night"
+        },
+        {
+          "id": "c",
+          "label": "3 days, 2 nights"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which month works best for you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Month 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Month 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Month 3]"
+        }
+      ],
+      "display": "buttons"
+    }
+  ],
+  "poll": {
+    "show_results": "after_vote",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for voting",
+      "description": "We'll share the plan once the votes are in.",
+      "button": {
+        "label": "See results",
+        "url": null
+      }
+    }
+  ]
+}

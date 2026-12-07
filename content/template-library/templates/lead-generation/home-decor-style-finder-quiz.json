@@ -1,0 +1,287 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "home-decor-style-finder-quiz",
+  "title": "Home decor style finder quiz",
+  "kind": "quiz",
+  "category": "lead-generation",
+  "subcategory": "Product finders",
+  "description": "Help shoppers or design clients discover their home decor style and capture their details for tailored suggestions.",
+  "tags": [
+    "home decor",
+    "interior design",
+    "style quiz",
+    "furniture",
+    "product finder",
+    "quiz"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Home decor style finder quiz template | Haikuform",
+    "meta_description": "Help customers discover their home decor style. Six visual-style questions lead to a matching collection and capture the lead for your design team.",
+    "h1": "Home decor style finder quiz template",
+    "intro": "Use this quiz on a furniture, decor or interior design website. Six quick questions reveal each visitor's style, recommend a matching collection and collect contact details for follow-up."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "What's your home decor style?",
+    "description": "6 quick questions. Find the look that feels like you.",
+    "button": "Find my style"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Pick a colour palette you love",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "White, grey and black",
+          "outcome": "modern"
+        },
+        {
+          "id": "b",
+          "label": "Warm wood, cream and brass",
+          "outcome": "classic"
+        },
+        {
+          "id": "c",
+          "label": "Terracotta, mustard and green",
+          "outcome": "boho"
+        },
+        {
+          "id": "d",
+          "label": "Charcoal, rust and raw metal",
+          "outcome": "industrial"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Your ideal sofa is...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Low, sleek and simple",
+          "outcome": "modern"
+        },
+        {
+          "id": "b",
+          "label": "Deep and tufted with cushions",
+          "outcome": "classic"
+        },
+        {
+          "id": "c",
+          "label": "Covered in throws and patterned cushions",
+          "outcome": "boho"
+        },
+        {
+          "id": "d",
+          "label": "Leather with a metal frame",
+          "outcome": "industrial"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which weekend sounds best?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A tidy home and a good book",
+          "outcome": "modern"
+        },
+        {
+          "id": "b",
+          "label": "Hosting family for a long lunch",
+          "outcome": "classic"
+        },
+        {
+          "id": "c",
+          "label": "Browsing a craft market",
+          "outcome": "boho"
+        },
+        {
+          "id": "d",
+          "label": "Exploring a converted warehouse cafe",
+          "outcome": "industrial"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Choose a lighting piece",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A slim floor lamp",
+          "outcome": "modern"
+        },
+        {
+          "id": "b",
+          "label": "A crystal or brass chandelier",
+          "outcome": "classic"
+        },
+        {
+          "id": "c",
+          "label": "A woven rattan pendant",
+          "outcome": "boho"
+        },
+        {
+          "id": "d",
+          "label": "Exposed bulbs on black cords",
+          "outcome": "industrial"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What's on your walls?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One large abstract print",
+          "outcome": "modern"
+        },
+        {
+          "id": "b",
+          "label": "Framed family photos and paintings",
+          "outcome": "classic"
+        },
+        {
+          "id": "c",
+          "label": "Macrame, plants and mixed art",
+          "outcome": "boho"
+        },
+        {
+          "id": "d",
+          "label": "Exposed brick or concrete",
+          "outcome": "industrial"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Pick a dining table",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Glossy white with clean lines",
+          "outcome": "modern"
+        },
+        {
+          "id": "b",
+          "label": "Solid carved wood",
+          "outcome": "classic"
+        },
+        {
+          "id": "c",
+          "label": "Reclaimed wood with mismatched chairs",
+          "outcome": "boho"
+        },
+        {
+          "id": "d",
+          "label": "Thick wood top on steel legs",
+          "outcome": "industrial"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "email",
+      "title": "Where should we send your style guide?",
+      "description": "We'll include pieces from [Your company] that match your style.",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q8",
+      "type": "consent",
+      "title": "Design advice",
+      "required": false,
+      "text": "I'd like [Your company] to contact me with design ideas and offers.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "modern",
+        "name": "Modern minimal"
+      },
+      {
+        "id": "classic",
+        "name": "Warm classic"
+      },
+      {
+        "id": "boho",
+        "name": "Bohemian"
+      },
+      {
+        "id": "industrial",
+        "name": "Urban industrial"
+      }
+    ]
+  },
+  "endings": [
+    {
+      "id": "end_modern",
+      "outcome": "modern",
+      "title": "You're modern minimal",
+      "description": "Clean lines, calm colours and nothing out of place. Explore our [Modern collection] for pieces that keep things simple.",
+      "button": {
+        "label": "Shop the look",
+        "url": null
+      }
+    },
+    {
+      "id": "end_classic",
+      "outcome": "classic",
+      "title": "You're warm classic",
+      "description": "Rich wood, soft fabrics and timeless pieces made for gathering. Explore our [Classic collection] for the full look.",
+      "button": {
+        "label": "Shop the look",
+        "url": null
+      }
+    },
+    {
+      "id": "end_boho",
+      "outcome": "boho",
+      "title": "You're bohemian",
+      "description": "Layered textures, plants and colour with a story behind every piece. Explore our [Boho collection] to bring it together.",
+      "button": {
+        "label": "Shop the look",
+        "url": null
+      }
+    },
+    {
+      "id": "end_industrial",
+      "outcome": "industrial",
+      "title": "You're urban industrial",
+      "description": "Raw materials, metal and bold character. Explore our [Industrial collection] to get the loft feel at home.",
+      "button": {
+        "label": "Shop the look",
+        "url": null
+      }
+    }
+  ]
+}

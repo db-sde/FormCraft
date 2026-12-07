@@ -1,0 +1,209 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "logo-branding-design-brief-form",
+  "title": "Logo and branding design brief",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Project briefs",
+  "description": "Gather everything a designer needs for a logo or brand identity: business story, deliverables, style, colours and references.",
+  "tags": [
+    "logo brief",
+    "branding",
+    "brand identity",
+    "design brief",
+    "graphic design"
+  ],
+  "estimated_minutes": 6,
+  "requires": [
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Logo and branding brief template | Haikuform",
+    "meta_description": "Brief your logo or brand identity project well. Collect business story, deliverables, brand personality, logo style, colours and inspiration files.",
+    "h1": "Logo and branding design brief template",
+    "intro": "Use this template before starting any logo, rebrand or brand identity job. Clients describe their business, the feel they want and what to avoid, so your first concepts land closer to the mark."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Tell us about your brand",
+    "description": "Takes about 6 minutes. Add any inspiration images at the end.",
+    "button": "Start the brief"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Business name, exactly as it should appear in the logo",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Tagline, if you have one",
+      "required": false
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What does your business do, and who is it for?",
+      "required": true,
+      "max_length": 1000
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What do you need from us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Logo"
+        },
+        {
+          "id": "b",
+          "label": "Colour palette"
+        },
+        {
+          "id": "c",
+          "label": "Typography"
+        },
+        {
+          "id": "d",
+          "label": "Brand guidelines"
+        },
+        {
+          "id": "e",
+          "label": "Business cards and stationery"
+        },
+        {
+          "id": "f",
+          "label": "Social media kit"
+        },
+        {
+          "id": "g",
+          "label": "Packaging design"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Pick up to three words for how your brand should feel",
+      "required": true,
+      "max_selected": 3,
+      "options": [
+        {
+          "id": "a",
+          "label": "Modern"
+        },
+        {
+          "id": "b",
+          "label": "Classic"
+        },
+        {
+          "id": "c",
+          "label": "Playful"
+        },
+        {
+          "id": "d",
+          "label": "Premium"
+        },
+        {
+          "id": "e",
+          "label": "Minimal"
+        },
+        {
+          "id": "f",
+          "label": "Bold"
+        },
+        {
+          "id": "g",
+          "label": "Earthy"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Which logo style appeals to you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Name only (wordmark)"
+        },
+        {
+          "id": "b",
+          "label": "Initials (lettermark)"
+        },
+        {
+          "id": "c",
+          "label": "Symbol with name"
+        },
+        {
+          "id": "d",
+          "label": "Emblem or badge"
+        },
+        {
+          "id": "e",
+          "label": "Not sure, guide me"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Any colours you'd love to use, or avoid?",
+      "required": false,
+      "max_length": 500
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Upload your current logo or images that inspire you",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 5,
+      "max_mb": 20
+    },
+    {
+      "id": "q11",
+      "type": "date",
+      "title": "When do you need the final files?",
+      "required": true,
+      "include_time": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Brief received",
+      "description": "Thanks for sharing your story. We'll come back with questions or a proposal within [Number] working days.",
+      "button": {
+        "label": "See our branding work",
+        "url": null
+      }
+    }
+  ]
+}

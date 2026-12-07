@@ -1,0 +1,193 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "service-outage-report-form",
+  "title": "Service outage report form",
+  "kind": "form",
+  "category": "customer-support",
+  "subcategory": "Outages",
+  "description": "Let customers report an internet, app or service outage with when it started, where they are and whether it's still down.",
+  "tags": [
+    "outage",
+    "service down",
+    "internet",
+    "isp",
+    "incident report"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Service outage report form template | Haikuform",
+    "meta_description": "Collect outage reports with start time, area, symptoms and screenshots. Customers can ask for an SMS update when the service is back.",
+    "h1": "Service outage report form template",
+    "intro": "Use this form for internet providers, software services or any business where customers need to report that something is down. Reports include the area and start time, so you can spot patterns and update people faster."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Report a service problem",
+    "description": "Tell us what's down and we'll look into it right away.",
+    "button": "Report"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "email",
+      "title": "Your email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What are you experiencing?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The service is completely down"
+        },
+        {
+          "id": "b",
+          "label": "It's very slow"
+        },
+        {
+          "id": "c",
+          "label": "Some features aren't working"
+        },
+        {
+          "id": "d",
+          "label": "It keeps dropping in and out"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "date",
+      "title": "When did it start?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Is it still happening?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "It's working again now"
+        },
+        {
+          "id": "c",
+          "label": "It comes and goes"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Have you tried restarting your device or router?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, it didn't help"
+        },
+        {
+          "id": "b",
+          "label": "Not yet"
+        },
+        {
+          "id": "c",
+          "label": "Not relevant for this service"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Your area and postcode",
+      "required": true,
+      "placeholder": "e.g. Kothrud, 411038"
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Account or customer number",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Anything else we should know?",
+      "required": false,
+      "placeholder": "Error messages, lights on your router, what you were doing",
+      "max_length": 1000
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Add a screenshot of any error (optional)",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Would you like an SMS when it's fixed?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "Mobile number for updates",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q6"
+    },
+    {
+      "from": "q10",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for letting us know",
+      "description": "Our team is on it. You can check the latest status on our help page.",
+      "button": {
+        "label": "Check status",
+        "url": null
+      }
+    }
+  ]
+}

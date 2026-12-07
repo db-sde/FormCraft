@@ -1,0 +1,106 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "product-colour-vote-poll",
+  "title": "Product colour vote poll",
+  "kind": "poll",
+  "category": "polls-voting",
+  "subcategory": "Product feedback",
+  "description": "Let customers vote on the next colour for a product and say whether they'd buy it.",
+  "tags": [
+    "poll",
+    "product colour",
+    "customers",
+    "ecommerce",
+    "launch",
+    "feedback"
+  ],
+  "estimated_minutes": 1,
+  "seo": {
+    "title": "Product colour vote poll template | Haikuform",
+    "meta_description": "Let customers choose your next product colour with a quick vote. See which shade leads and whether people would actually buy it.",
+    "h1": "Product colour vote poll template",
+    "intro": "Test demand before you place a production order. Customers vote for the colour they'd like next and say how likely they are to buy it, so you launch the shade people want."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Pick our next colour",
+    "description": "Help us choose the next colour for [Product].",
+    "button": "Vote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which colour should we launch next?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sage green"
+        },
+        {
+          "id": "b",
+          "label": "Terracotta"
+        },
+        {
+          "id": "c",
+          "label": "Midnight blue"
+        },
+        {
+          "id": "d",
+          "label": "Blush pink"
+        },
+        {
+          "id": "e",
+          "label": "Charcoal"
+        },
+        {
+          "id": "f",
+          "label": "Mustard yellow"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Would you buy [Product] in that colour?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, definitely"
+        },
+        {
+          "id": "b",
+          "label": "Maybe"
+        },
+        {
+          "id": "c",
+          "label": "Probably not"
+        }
+      ],
+      "display": "buttons"
+    }
+  ],
+  "poll": {
+    "show_results": "after_vote",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for voting",
+      "description": "Here's the leading colour so far.",
+      "button": {
+        "label": "See results",
+        "url": null
+      }
+    }
+  ]
+}

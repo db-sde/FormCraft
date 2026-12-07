@@ -1,0 +1,170 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "course-evaluation-survey",
+  "title": "Course evaluation survey",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Feedback",
+  "description": "Gather honest end-of-course feedback on content, pace, workload and what students would change.",
+  "tags": [
+    "course evaluation",
+    "feedback",
+    "students",
+    "survey",
+    "end of term"
+  ],
+  "estimated_minutes": 4,
+  "seo": {
+    "title": "Course evaluation survey template | Haikuform",
+    "meta_description": "Get honest end-of-course feedback from students. Rate content, pace and workload, find out what helped them learn and collect ideas to improve.",
+    "h1": "Course evaluation survey template",
+    "intro": "Share this survey in the last week of a course or term. Students rate the content, pace and workload, tell you what helped them learn and suggest one thing to change."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How was [Course name]?",
+    "description": "Your answers are anonymous and help us improve the course for next time.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Which course are you reviewing?",
+      "required": true,
+      "placeholder": "[Course name]"
+    },
+    {
+      "id": "q2",
+      "type": "rating",
+      "title": "Overall, how would you rate this course?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "The course content was clear and well organised.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "The pace of the course was right for me.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How did you find the workload?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Too light"
+        },
+        {
+          "id": "b",
+          "label": "About right"
+        },
+        {
+          "id": "c",
+          "label": "A bit heavy"
+        },
+        {
+          "id": "d",
+          "label": "Far too heavy"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which parts helped you learn the most?",
+      "required": false,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Lectures"
+        },
+        {
+          "id": "b",
+          "label": "Readings and notes"
+        },
+        {
+          "id": "c",
+          "label": "Assignments"
+        },
+        {
+          "id": "d",
+          "label": "Group work"
+        },
+        {
+          "id": "e",
+          "label": "Labs or practicals"
+        },
+        {
+          "id": "f",
+          "label": "One-to-one help"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend this course to a friend?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "nps": true,
+      "labels": {
+        "min": "Not likely",
+        "max": "Very likely"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What should we definitely keep?",
+      "required": false,
+      "max_length": 1000
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What one change would make this course better?",
+      "required": false,
+      "max_length": 1000
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your feedback",
+      "description": "We read every response and use it to plan the next run of the course.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

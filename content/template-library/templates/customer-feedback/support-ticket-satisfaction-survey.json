@@ -1,0 +1,146 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "support-ticket-satisfaction-survey",
+  "title": "Support ticket satisfaction survey",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "CSAT",
+  "description": "Send after a support ticket is closed to check whether the issue was solved and how your team handled it.",
+  "tags": [
+    "support csat",
+    "ticket survey",
+    "helpdesk feedback",
+    "customer service",
+    "agent rating"
+  ],
+  "estimated_minutes": 1,
+  "requires": [
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Support ticket satisfaction survey template | Haikuform",
+    "meta_description": "Measure support quality after every closed ticket. Check resolution, speed and knowledge, and see how often customers had to repeat themselves.",
+    "h1": "Support ticket satisfaction survey template",
+    "intro": "Trigger this survey when a support ticket is closed. The ticket ID comes from the link, so each answer is tied to the right conversation and you can see which issues and agents need attention."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "ticket_id"
+  ],
+  "welcome": {
+    "title": "How did our support team do?",
+    "description": "A few quick questions about your recent request.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Was your issue resolved?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, completely"
+        },
+        {
+          "id": "b",
+          "label": "Partly"
+        },
+        {
+          "id": "c",
+          "label": "No"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "opinion_scale",
+      "title": "How satisfied are you with the support you received?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very dissatisfied",
+        "max": "Very satisfied"
+      }
+    },
+    {
+      "id": "q3",
+      "type": "rating",
+      "title": "How knowledgeable was the person who helped you?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How quickly did we respond?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Faster than I expected"
+        },
+        {
+          "id": "b",
+          "label": "About as I expected"
+        },
+        {
+          "id": "c",
+          "label": "Slower than I expected"
+        },
+        {
+          "id": "d",
+          "label": "Far too slow"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How many times did you have to explain your issue?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Once"
+        },
+        {
+          "id": "b",
+          "label": "Twice"
+        },
+        {
+          "id": "c",
+          "label": "Three times or more"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What could we have done better?",
+      "required": false,
+      "max_length": 1000
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your feedback",
+      "description": "If your issue still isn't fixed, reply to your last support email and we'll pick it up again.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

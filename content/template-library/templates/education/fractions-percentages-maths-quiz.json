@@ -1,0 +1,345 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "fractions-percentages-maths-quiz",
+  "title": "Maths quiz: fractions and percentages",
+  "kind": "quiz",
+  "category": "education",
+  "subcategory": "Maths",
+  "description": "Ten questions on adding, simplifying and comparing fractions and working out percentages, with worked explanations.",
+  "tags": [
+    "maths quiz",
+    "fractions",
+    "percentages",
+    "students",
+    "practice"
+  ],
+  "estimated_minutes": 6,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Maths quiz: fractions and percentages template | Haikuform",
+    "meta_description": "A ready-made maths quiz on fractions and percentages with automatic scoring, worked explanations and score-based endings for students.",
+    "h1": "Maths quiz: fractions and percentages template",
+    "intro": "Give students quick practice on fractions, decimals and percentages. Each answer is marked instantly with a short worked explanation, and the ending changes with the score."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Fractions and percentages",
+    "description": "10 questions. Keep a pencil and paper handy.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What is 1/2 + 1/4?",
+      "required": true,
+      "explanation": "1/2 is the same as 2/4, and 2/4 + 1/4 = 3/4.",
+      "options": [
+        {
+          "id": "a",
+          "label": "1/6"
+        },
+        {
+          "id": "b",
+          "label": "2/6"
+        },
+        {
+          "id": "c",
+          "label": "3/4",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "1/8"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What is 25% of 80?",
+      "required": true,
+      "explanation": "25% is one quarter, and 80 ÷ 4 = 20.",
+      "options": [
+        {
+          "id": "a",
+          "label": "20",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "25"
+        },
+        {
+          "id": "c",
+          "label": "30"
+        },
+        {
+          "id": "d",
+          "label": "40"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which fraction is equal to 0.75?",
+      "required": true,
+      "explanation": "0.75 is 75 hundredths, which simplifies to 3/4.",
+      "options": [
+        {
+          "id": "a",
+          "label": "3/5"
+        },
+        {
+          "id": "b",
+          "label": "3/4",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "2/3"
+        },
+        {
+          "id": "d",
+          "label": "7/10"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What is 12/16 in its simplest form?",
+      "required": true,
+      "explanation": "Divide the top and bottom by 4.",
+      "options": [
+        {
+          "id": "a",
+          "label": "2/3"
+        },
+        {
+          "id": "b",
+          "label": "6/7"
+        },
+        {
+          "id": "c",
+          "label": "4/5"
+        },
+        {
+          "id": "d",
+          "label": "3/4",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which of these fractions is the largest?",
+      "required": true,
+      "explanation": "2/3 is about 0.667, larger than 0.625, 0.6 and 0.583.",
+      "options": [
+        {
+          "id": "a",
+          "label": "3/5"
+        },
+        {
+          "id": "b",
+          "label": "5/8"
+        },
+        {
+          "id": "c",
+          "label": "2/3",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "7/12"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What is 3/4 written as a percentage?",
+      "required": true,
+      "explanation": "3/4 = 75/100 = 75%.",
+      "options": [
+        {
+          "id": "a",
+          "label": "34%"
+        },
+        {
+          "id": "b",
+          "label": "43%"
+        },
+        {
+          "id": "c",
+          "label": "80%"
+        },
+        {
+          "id": "d",
+          "label": "75%",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What is 2/3 of 18?",
+      "required": true,
+      "explanation": "18 ÷ 3 = 6, and 6 × 2 = 12.",
+      "options": [
+        {
+          "id": "a",
+          "label": "12",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "6"
+        },
+        {
+          "id": "c",
+          "label": "9"
+        },
+        {
+          "id": "d",
+          "label": "15"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "A shirt priced at 500 is on sale at 20% off. What is the sale price?",
+      "required": true,
+      "explanation": "20% of 500 is 100, and 500 - 100 = 400.",
+      "options": [
+        {
+          "id": "a",
+          "label": "480"
+        },
+        {
+          "id": "b",
+          "label": "450"
+        },
+        {
+          "id": "c",
+          "label": "400",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "100"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What is 1 - 3/8?",
+      "required": true,
+      "explanation": "1 is 8/8, and 8/8 - 3/8 = 5/8.",
+      "options": [
+        {
+          "id": "a",
+          "label": "3/8"
+        },
+        {
+          "id": "b",
+          "label": "5/8",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "1/8"
+        },
+        {
+          "id": "d",
+          "label": "5/16"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "What is 0.2 as a fraction in its simplest form?",
+      "required": true,
+      "explanation": "0.2 = 2/10, which simplifies to 1/5.",
+      "options": [
+        {
+          "id": "a",
+          "label": "2/100"
+        },
+        {
+          "id": "b",
+          "label": "1/2"
+        },
+        {
+          "id": "c",
+          "label": "1/5",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "2/5"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Review the explanations and try again.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Nicely done. A little more practice and you'll have it.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Excellent work. You really know this topic!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    }
+  ]
+}

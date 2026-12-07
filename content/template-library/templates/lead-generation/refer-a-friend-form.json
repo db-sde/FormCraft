@@ -1,0 +1,147 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "refer-a-friend-form",
+  "title": "Refer a friend form",
+  "kind": "form",
+  "category": "lead-generation",
+  "subcategory": "Referrals",
+  "description": "Let happy customers refer friends or colleagues, with their contact details and what they might need.",
+  "tags": [
+    "referral",
+    "refer a friend",
+    "word of mouth",
+    "customer referral",
+    "rewards",
+    "leads"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Refer a friend form template | Haikuform",
+    "meta_description": "Turn happy customers into your best source of leads. Collect referrer and friend details, what the friend needs and consent to get in touch.",
+    "h1": "Refer a friend form template",
+    "intro": "Use this template to run a referral programme. Customers share a friend's details and what they might be interested in, and the form thanks them by name."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Know someone who'd love [Your company]?",
+    "description": "Refer a friend and you both get [Reward].",
+    "button": "Refer a friend"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "First, your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "description": "So we can send your reward.",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Thanks, {{q1}}. What's your friend's name?",
+      "required": true,
+      "placeholder": "Friend's name"
+    },
+    {
+      "id": "q4",
+      "type": "email",
+      "title": "Their email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q5",
+      "type": "phone",
+      "title": "Their phone number",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What might {{q3}} be interested in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Product or service 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Product or service 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Product or service 3]"
+        },
+        {
+          "id": "d",
+          "label": "Not sure"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How do you know them?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Friend"
+        },
+        {
+          "id": "b",
+          "label": "Family"
+        },
+        {
+          "id": "c",
+          "label": "Colleague"
+        },
+        {
+          "id": "d",
+          "label": "Neighbour"
+        },
+        {
+          "id": "e",
+          "label": "Business contact"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "consent",
+      "title": "Permission",
+      "required": true,
+      "text": "I confirm my friend is happy for [Your company] to contact them about this referral."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for the referral, {{q1}}",
+      "description": "We'll reach out to {{q3}} soon. Once they sign up, your reward will land in {{q2}}.",
+      "button": {
+        "label": "Refer someone else",
+        "url": null
+      }
+    }
+  ]
+}

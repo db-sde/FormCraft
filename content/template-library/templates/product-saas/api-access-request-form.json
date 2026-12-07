@@ -1,0 +1,189 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "api-access-request-form",
+  "title": "API access request form",
+  "kind": "form",
+  "category": "product-saas",
+  "subcategory": "Developers",
+  "description": "Let customers and partners request API access, describe their use case and expected volume, and agree to your API terms.",
+  "tags": [
+    "api",
+    "developer access",
+    "saas",
+    "integrations",
+    "partners"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "logic",
+    "recall",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "API access request form template | Haikuform",
+    "meta_description": "Review API access requests in one place. Collect the use case, environment, expected request volume and who is building it, plus agreement to API terms.",
+    "h1": "API access request form template",
+    "intro": "Use this form to approve API access before handing out credentials. It captures who is asking, what they plan to build, whether they need sandbox or production access, expected daily volume and who will do the build. Sandbox-only requests skip the volume question."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "hidden_fields": [
+    "workspace_id",
+    "plan"
+  ],
+  "welcome": {
+    "title": "Request API access",
+    "description": "Tell us what you'd like to build. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Thanks, {{q1}}. What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Company name",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What will you build with the [Product] API?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sync data with an internal system"
+        },
+        {
+          "id": "b",
+          "label": "A custom integration with another tool"
+        },
+        {
+          "id": "c",
+          "label": "Automated reports"
+        },
+        {
+          "id": "d",
+          "label": "An app for other [Product] users"
+        },
+        {
+          "id": "e",
+          "label": "A one-time data migration"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Describe your use case in a few sentences",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which environment do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sandbox only"
+        },
+        {
+          "id": "b",
+          "label": "Sandbox and production"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Roughly how many API requests do you expect per day?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 1,000"
+        },
+        {
+          "id": "b",
+          "label": "1,000-10,000"
+        },
+        {
+          "id": "c",
+          "label": "10,000-100,000"
+        },
+        {
+          "id": "d",
+          "label": "More than 100,000"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Who will build it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Our in-house developers"
+        },
+        {
+          "id": "b",
+          "label": "An agency or freelancer"
+        },
+        {
+          "id": "c",
+          "label": "I'll build it myself"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "consent",
+      "title": "API terms",
+      "required": true,
+      "text": "I agree to follow the [Product] API terms of use and to keep access credentials secure.",
+      "link_label": "API terms"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Request received, {{q1}}",
+      "description": "We'll review it and email {{q2}} with next steps within [2 business days].",
+      "button": {
+        "label": "Read the API docs",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "photography-session-booking-form",
+  "title": "Photography session booking form",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Photographers",
+  "description": "Let clients book a photo shoot, choose the shoot type and location, and pay a booking deposit.",
+  "tags": [
+    "photography",
+    "photo shoot",
+    "photographer",
+    "portrait",
+    "booking",
+    "deposit"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "payments",
+    "bookings",
+    "logic"
+  ],
+  "seo": {
+    "title": "Photography session booking form template | Haikuform",
+    "meta_description": "Book photo shoots and secure them with a deposit. Clients choose the shoot type, group size and location, pick a slot and pay to hold the date.",
+    "h1": "Photography session booking form template",
+    "intro": "Made for portrait, family, product and maternity photographers. It skips the location questions for studio shoots and takes a deposit so your calendar fills with committed clients."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Book your photo shoot",
+    "description": "Choose a shoot, pick a time and lock it in.",
+    "button": "Book a shoot"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What kind of shoot?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Portraits"
+        },
+        {
+          "id": "b",
+          "label": "Family"
+        },
+        {
+          "id": "c",
+          "label": "Maternity or newborn"
+        },
+        {
+          "id": "d",
+          "label": "Couple or pre-wedding"
+        },
+        {
+          "id": "e",
+          "label": "Product"
+        },
+        {
+          "id": "f",
+          "label": "Personal branding"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "How many people will be in the photos?",
+      "required": true,
+      "description": "Enter 0 for product shoots.",
+      "min": 0,
+      "max": 30,
+      "unit": "people"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Where would you like to shoot?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In our studio"
+        },
+        {
+          "id": "b",
+          "label": "Outdoors"
+        },
+        {
+          "id": "c",
+          "label": "At my home or venue"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Location details",
+      "required": true,
+      "placeholder": "Area, venue or a place you love"
+    },
+    {
+      "id": "q8",
+      "type": "booking",
+      "title": "Pick a date and time",
+      "required": true,
+      "duration_minutes": 90,
+      "buffer_minutes": 30,
+      "availability": "workspace_calendar"
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Any ideas, outfits or must-have shots?",
+      "required": false,
+      "max_length": 600
+    },
+    {
+      "id": "q10",
+      "type": "payment",
+      "title": "Pay the booking deposit",
+      "required": true,
+      "description": "Deposit for photo shoot",
+      "amount": null,
+      "currency": "workspace_default",
+      "allow_custom_amount": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your shoot is booked",
+      "description": "We'll email a prep guide with tips on outfits and timing.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

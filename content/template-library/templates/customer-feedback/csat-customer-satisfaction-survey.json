@@ -1,0 +1,178 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "csat-customer-satisfaction-survey",
+  "title": "Customer satisfaction (CSAT) survey",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "CSAT",
+  "description": "Measure how satisfied customers are after a purchase, visit or support conversation, and learn what to fix first.",
+  "tags": [
+    "csat",
+    "customer satisfaction",
+    "survey",
+    "feedback",
+    "service quality"
+  ],
+  "estimated_minutes": 2,
+  "featured": true,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Customer satisfaction (CSAT) survey template | Haikuform",
+    "meta_description": "Find out how satisfied customers are with a short CSAT survey. Rate the experience, quality and staff, then see exactly what to improve first.",
+    "h1": "Customer satisfaction (CSAT) survey template",
+    "intro": "Use this survey to measure satisfaction right after a customer interacts with your business. Happy customers skip straight to what they liked, and anyone who wants a reply can leave their email."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How did we do?",
+    "description": "A few quick questions about your recent experience with [Your company].",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "opinion_scale",
+      "title": "How satisfied are you with your recent experience with us?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very dissatisfied",
+        "max": "Very satisfied"
+      }
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What was your visit or contact about?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Buying a product"
+        },
+        {
+          "id": "b",
+          "label": "Booking a service"
+        },
+        {
+          "id": "c",
+          "label": "Getting help with an issue"
+        },
+        {
+          "id": "d",
+          "label": "A billing question"
+        },
+        {
+          "id": "e",
+          "label": "General enquiry"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "rating",
+      "title": "How would you rate the quality of what you received?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q4",
+      "type": "rating",
+      "title": "How helpful was our team?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Did we sort out what you came to us for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, completely"
+        },
+        {
+          "id": "b",
+          "label": "Partly"
+        },
+        {
+          "id": "c",
+          "label": "Not yet"
+        },
+        {
+          "id": "d",
+          "label": "Not applicable"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What could we have done better?",
+      "required": false,
+      "placeholder": "Tell us what went wrong or felt slow",
+      "max_length": 1000
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Was there anything you particularly liked?",
+      "required": false,
+      "max_length": 1000
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Would you like someone from our team to get back to you?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "What's the best email to reach you?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "gte",
+        "value": 4
+      },
+      "go_to": "q7"
+    },
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for taking the time",
+      "description": "Your feedback goes straight to the team that served you.",
+      "button": {
+        "label": "Back to website",
+        "url": null
+      }
+    }
+  ]
+}

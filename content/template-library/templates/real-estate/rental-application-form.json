@@ -1,0 +1,208 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "rental-application-form",
+  "title": "Rental application form",
+  "kind": "form",
+  "category": "real-estate",
+  "subcategory": "Leasing",
+  "description": "Screen prospective tenants with move-in date, household, employment, income range, pets and references, without collecting ID or bank numbers.",
+  "tags": [
+    "rental application",
+    "tenant",
+    "lease",
+    "landlord",
+    "renting",
+    "property"
+  ],
+  "estimated_minutes": 6,
+  "featured": true,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Rental application form template | Haikuform",
+    "meta_description": "Collect rental applications online: move-in date, household, employment, income range, pets and references, all in one form for landlords and agents.",
+    "h1": "Rental application form template",
+    "intro": "Landlords and letting agents can share this form with anyone interested in a property. It covers move-in date, who will live there, work and income range, pets and a reference. It never asks for ID or bank numbers; you can verify documents in person later."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Apply for [Property address]",
+    "description": "About 6 minutes. You can verify documents with us in person later.",
+    "button": "Start application"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "date",
+      "title": "When would you like to move in, {{q1}}?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How long would you like to rent for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "11 months"
+        },
+        {
+          "id": "b",
+          "label": "1 to 2 years"
+        },
+        {
+          "id": "c",
+          "label": "2 years or more"
+        },
+        {
+          "id": "d",
+          "label": "Flexible"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "How many people will live in the home, including you?",
+      "required": true,
+      "min": 1,
+      "max": 12,
+      "unit": "people"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What's your current work status?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Salaried"
+        },
+        {
+          "id": "b",
+          "label": "Self-employed or business owner"
+        },
+        {
+          "id": "c",
+          "label": "Student"
+        },
+        {
+          "id": "d",
+          "label": "Retired"
+        },
+        {
+          "id": "e",
+          "label": "Between jobs"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Monthly household income range",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under [Range 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Range 1] to [Range 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Range 2] to [Range 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Range 3]"
+        },
+        {
+          "id": "e",
+          "label": "Prefer not to say"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Will you have any pets?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Tell us about your pets",
+      "required": true,
+      "placeholder": "For example, one small dog"
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Name and phone number of a reference",
+      "required": false,
+      "placeholder": "A previous landlord or employer"
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Your information",
+      "required": true,
+      "text": "I confirm these details are correct and agree that [Your company] may store them to process my application.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q9",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q11"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Application received, {{q1}}",
+      "description": "Thanks for applying. We'll review your details and get back to you within [3 working days].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

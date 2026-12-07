@@ -1,0 +1,205 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "in-app-bug-report-form",
+  "title": "In-app bug report form",
+  "kind": "form",
+  "category": "product-saas",
+  "subcategory": "Bug reports",
+  "description": "Let users report bugs from inside your app with steps, severity, device and screenshots, plus app version captured automatically.",
+  "tags": [
+    "bug report",
+    "in-app",
+    "saas",
+    "qa",
+    "screenshot",
+    "product feedback"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "file_upload",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "In-app bug report form template | Haikuform",
+    "meta_description": "Collect clear bug reports from inside your app. Capture product area, steps to reproduce, severity, device and screenshots, with app version passed in.",
+    "h1": "In-app bug report form template",
+    "intro": "Embed this form in your app's help menu so users can report bugs without leaving the product. It asks where the bug happened, the steps to reproduce it, expected versus actual behaviour, severity and device, and accepts screenshots or a screen recording, with user and app version passed in through hidden fields."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "hidden_fields": [
+    "user_id",
+    "workspace_id",
+    "app_version"
+  ],
+  "welcome": {
+    "title": "Report a bug",
+    "description": "Tell us what went wrong and we'll look into it. Takes about 3 minutes.",
+    "button": "Report a bug"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Where in [Product] did it happen?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Dashboard"
+        },
+        {
+          "id": "b",
+          "label": "Editor"
+        },
+        {
+          "id": "c",
+          "label": "Settings"
+        },
+        {
+          "id": "d",
+          "label": "Billing"
+        },
+        {
+          "id": "e",
+          "label": "Integrations"
+        },
+        {
+          "id": "f",
+          "label": "Notifications"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Give the bug a short title",
+      "required": true,
+      "placeholder": "e.g. Export button does nothing",
+      "max_length": 100
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "What steps lead to the bug?",
+      "required": true,
+      "placeholder": "1. I opened...\n2. I clicked...\n3. Then..."
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What did you expect to happen, and what happened instead?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How much does it affect your work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "It blocks me completely"
+        },
+        {
+          "id": "b",
+          "label": "It slows me down"
+        },
+        {
+          "id": "c",
+          "label": "Minor annoyance"
+        },
+        {
+          "id": "d",
+          "label": "Just cosmetic"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How often does it happen?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Every time"
+        },
+        {
+          "id": "b",
+          "label": "Sometimes"
+        },
+        {
+          "id": "c",
+          "label": "It happened once"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What were you using?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Browser on a computer"
+        },
+        {
+          "id": "b",
+          "label": "Browser on a phone"
+        },
+        {
+          "id": "c",
+          "label": "Desktop app"
+        },
+        {
+          "id": "d",
+          "label": "Phone app"
+        },
+        {
+          "id": "e",
+          "label": "Tablet app"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Add a screenshot or screen recording",
+      "required": false,
+      "accept": [
+        "image/*",
+        "video/*"
+      ],
+      "max_files": 3,
+      "max_mb": 25,
+      "description": "Optional, but it helps us fix things faster."
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "Where can we reach you about this bug?",
+      "required": false,
+      "placeholder": "name@example.com",
+      "description": "Optional. We'll only email you about this report."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for reporting this",
+      "description": "Our team will look into it. If we need more details, we'll get in touch.",
+      "button": {
+        "label": "Back to [Product]",
+        "url": null
+      }
+    }
+  ]
+}

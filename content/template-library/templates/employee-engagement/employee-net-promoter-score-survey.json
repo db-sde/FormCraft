@@ -1,0 +1,168 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "employee-net-promoter-score-survey",
+  "title": "Employee net promoter score (eNPS) survey",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Surveys",
+  "description": "A quick anonymous eNPS survey with a follow-up question that changes depending on the score.",
+  "tags": [
+    "eNPS",
+    "employee nps",
+    "pulse",
+    "engagement",
+    "anonymous survey"
+  ],
+  "estimated_minutes": 2,
+  "featured": true,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "eNPS survey template for employees | Haikuform",
+    "meta_description": "Track employee loyalty with a two-minute eNPS survey. One 0 to 10 question, a smart follow-up based on the score, and team and tenure for analysis.",
+    "h1": "Employee net promoter score (eNPS) survey template",
+    "intro": "Send this survey every quarter to measure how likely people are to recommend working with you. Low scorers go straight to what should change, while everyone else also shares what they value most."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Quick question for you",
+    "description": "Anonymous and about 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend [Your company] as a place to work?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not at all likely",
+        "max": "Extremely likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q2",
+      "type": "long_text",
+      "title": "What do you value most about working here?",
+      "required": false,
+      "max_length": 500
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "What's one thing we could change to make this a better place to work?",
+      "required": false,
+      "max_length": 500
+    },
+    {
+      "id": "q4",
+      "type": "dropdown",
+      "title": "Which team are you in?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sales"
+        },
+        {
+          "id": "b",
+          "label": "Marketing"
+        },
+        {
+          "id": "c",
+          "label": "Operations"
+        },
+        {
+          "id": "d",
+          "label": "Engineering"
+        },
+        {
+          "id": "e",
+          "label": "Product"
+        },
+        {
+          "id": "f",
+          "label": "Finance"
+        },
+        {
+          "id": "g",
+          "label": "HR and admin"
+        },
+        {
+          "id": "h",
+          "label": "Customer support"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How long have you worked here?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than 6 months"
+        },
+        {
+          "id": "b",
+          "label": "6 months to 1 year"
+        },
+        {
+          "id": "c",
+          "label": "1 to 3 years"
+        },
+        {
+          "id": "d",
+          "label": "3 to 5 years"
+        },
+        {
+          "id": "e",
+          "label": "More than 5 years"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "I see myself still working here in two years.",
+      "required": false,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "lte",
+        "value": 6
+      },
+      "go_to": "q3"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your feedback",
+      "description": "We review every response and share the results with the whole team each quarter.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

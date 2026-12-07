@@ -1,0 +1,301 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "fitness-plan-quiz",
+  "title": "Fitness plan quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Fitness and wellness",
+  "description": "Match gym members and clients with a training style they'll enjoy: strength, cardio, yoga or short high-intensity sessions.",
+  "tags": [
+    "quiz",
+    "fitness",
+    "gym",
+    "personal trainer",
+    "workout plan",
+    "wellness"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Fitness plan quiz template | Haikuform",
+    "meta_description": "Recommend a workout plan members will enjoy with a seven-question fitness quiz. Built for gyms, studios and personal trainers to share with new members.",
+    "h1": "Fitness plan quiz template",
+    "intro": "New members often don't know which class or plan to join. This light quiz asks about goals, time, favourite workouts and schedule, then suggests strength, cardio, yoga and mobility, or short high-intensity sessions."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Find your fitness plan",
+    "description": "Seven quick questions about what you enjoy and how much time you have.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What's your main fitness goal?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Get stronger",
+          "outcome": "strength"
+        },
+        {
+          "id": "b",
+          "label": "Build stamina",
+          "outcome": "cardio"
+        },
+        {
+          "id": "c",
+          "label": "Feel more flexible and relaxed",
+          "outcome": "yoga"
+        },
+        {
+          "id": "d",
+          "label": "Get fit with short workouts",
+          "outcome": "hiit"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How long can you train per session?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "20 to 30 minutes",
+          "outcome": "hiit"
+        },
+        {
+          "id": "b",
+          "label": "About an hour",
+          "outcome": "strength"
+        },
+        {
+          "id": "c",
+          "label": "45 minutes",
+          "outcome": "cardio"
+        },
+        {
+          "id": "d",
+          "label": "30 to 60 minutes, at a calm pace",
+          "outcome": "yoga"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which workout sounds fun?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A sunrise yoga flow",
+          "outcome": "yoga"
+        },
+        {
+          "id": "b",
+          "label": "A fast circuit class",
+          "outcome": "hiit"
+        },
+        {
+          "id": "c",
+          "label": "Lifting weights",
+          "outcome": "strength"
+        },
+        {
+          "id": "d",
+          "label": "A long run or ride",
+          "outcome": "cardio"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How do you like to feel after a workout?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Energised",
+          "outcome": "cardio"
+        },
+        {
+          "id": "b",
+          "label": "Powerful",
+          "outcome": "strength"
+        },
+        {
+          "id": "c",
+          "label": "Tired but proud",
+          "outcome": "hiit"
+        },
+        {
+          "id": "d",
+          "label": "Calm and loose",
+          "outcome": "yoga"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Where do you prefer to work out?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In a group class",
+          "outcome": "hiit"
+        },
+        {
+          "id": "b",
+          "label": "In a quiet studio or at home",
+          "outcome": "yoga"
+        },
+        {
+          "id": "c",
+          "label": "Outdoors",
+          "outcome": "cardio"
+        },
+        {
+          "id": "d",
+          "label": "In the gym",
+          "outcome": "strength"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Pick a playlist",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Heavy beats",
+          "outcome": "strength"
+        },
+        {
+          "id": "b",
+          "label": "Soft instrumental",
+          "outcome": "yoga"
+        },
+        {
+          "id": "c",
+          "label": "Upbeat pop",
+          "outcome": "cardio"
+        },
+        {
+          "id": "d",
+          "label": "High-tempo remixes",
+          "outcome": "hiit"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How often can you work out?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Three days a week",
+          "outcome": "strength"
+        },
+        {
+          "id": "b",
+          "label": "Four to five days",
+          "outcome": "cardio"
+        },
+        {
+          "id": "c",
+          "label": "Most days, gently",
+          "outcome": "yoga"
+        },
+        {
+          "id": "d",
+          "label": "Two or three busy days",
+          "outcome": "hiit"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "strength",
+        "name": "Strength training"
+      },
+      {
+        "id": "cardio",
+        "name": "Cardio and endurance"
+      },
+      {
+        "id": "yoga",
+        "name": "Yoga and mobility"
+      },
+      {
+        "id": "hiit",
+        "name": "Short high-intensity sessions"
+      }
+    ]
+  },
+  "endings": [
+    {
+      "id": "end_strength",
+      "outcome": "strength",
+      "title": "Strength training suits you",
+      "description": "Three sessions a week of guided weight training will help you feel strong and confident. Ask about our [Strength programme] and a free form-check session.",
+      "button": {
+        "label": "See the strength programme",
+        "url": null
+      }
+    },
+    {
+      "id": "end_cardio",
+      "outcome": "cardio",
+      "title": "Cardio and endurance suit you",
+      "description": "Runs, cycling and endurance classes will keep your energy high. Try our [Cardio classes] and build up gradually each week.",
+      "button": {
+        "label": "See cardio classes",
+        "url": null
+      }
+    },
+    {
+      "id": "end_yoga",
+      "outcome": "yoga",
+      "title": "Yoga and mobility suit you",
+      "description": "Calm, flowing sessions will help you move more freely and unwind. Join our [Yoga classes], with options for every level.",
+      "button": {
+        "label": "See yoga classes",
+        "url": null
+      }
+    },
+    {
+      "id": "end_hiit",
+      "outcome": "hiit",
+      "title": "Short high-intensity sessions suit you",
+      "description": "Fast 20 to 30 minute circuits fit your busy schedule. Try our [HIIT classes] and start at your own pace.",
+      "button": {
+        "label": "See HIIT classes",
+        "url": null
+      }
+    }
+  ]
+}

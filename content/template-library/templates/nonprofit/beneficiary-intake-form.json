@@ -1,0 +1,240 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "beneficiary-intake-form",
+  "title": "Beneficiary intake form",
+  "kind": "form",
+  "category": "nonprofit",
+  "subcategory": "Programmes",
+  "description": "A gentle form for people asking your organisation for help, covering household, needs, urgency and how to reach them.",
+  "tags": [
+    "intake",
+    "beneficiary",
+    "aid request",
+    "case management",
+    "ngo",
+    "support"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "address",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Beneficiary intake form template | Haikuform",
+    "meta_description": "Take requests for help with care. Collect contact details, household size, type of support needed, urgency and the best way to reach each person.",
+    "h1": "Beneficiary intake form template",
+    "intro": "Use this form at your help desk, in the field or online. It asks only what your team needs to respond, explains that answers are confidential and lets people choose how you get back to them."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Ask [Organisation name] for support",
+    "description": "We're here to help. This takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "Your answers are confidential",
+      "description": "Only our support team sees what you share. Answer what you're comfortable with.",
+      "required": true,
+      "button": "Continue"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "address",
+      "title": "Where do you live?",
+      "required": false,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode"
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "How many people live in your household?",
+      "required": true,
+      "min": 1,
+      "max": 20,
+      "unit": "people"
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What kind of support do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Food and groceries"
+        },
+        {
+          "id": "b",
+          "label": "School fees or supplies"
+        },
+        {
+          "id": "c",
+          "label": "Help with medical costs"
+        },
+        {
+          "id": "d",
+          "label": "Skills training or job help"
+        },
+        {
+          "id": "e",
+          "label": "Shelter or housing"
+        },
+        {
+          "id": "f",
+          "label": "Legal aid"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How urgent is your need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Today or tomorrow"
+        },
+        {
+          "id": "b",
+          "label": "Within a week"
+        },
+        {
+          "id": "c",
+          "label": "Within a month"
+        },
+        {
+          "id": "d",
+          "label": "Not urgent"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How did you hear about us?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "A community worker"
+        },
+        {
+          "id": "b",
+          "label": "A friend or neighbour"
+        },
+        {
+          "id": "c",
+          "label": "A school"
+        },
+        {
+          "id": "d",
+          "label": "Social media"
+        },
+        {
+          "id": "e",
+          "label": "Another organisation"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Tell us a little more about your situation",
+      "required": false,
+      "max_length": 1000
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Sharing with our partners",
+      "required": true,
+      "text": "I agree that [Organisation name] may share my details with partner organisations only when needed to help me.",
+      "link_label": "Privacy policy"
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "How should we contact you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Phone call"
+        },
+        {
+          "id": "b",
+          "label": "Text message"
+        },
+        {
+          "id": "c",
+          "label": "In person at our centre"
+        },
+        {
+          "id": "d",
+          "label": "Email"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q12",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q11",
+      "when": {
+        "op": "is_not",
+        "value": "d"
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you, {{q2}}",
+      "description": "Our team has your request and will contact you soon. If your need is urgent, please call [Helpline number].",
+      "button": {
+        "label": "Close",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,218 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "agency-discovery-call-booking-form",
+  "title": "Discovery call booking form",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Sales",
+  "description": "Qualify new leads and let them book a discovery call with services, budget, timeline and goals already captured.",
+  "tags": [
+    "discovery call",
+    "booking",
+    "consultation",
+    "sales call",
+    "agency",
+    "freelancer"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "bookings",
+    "recall",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Discovery call booking form template | Haikuform",
+    "meta_description": "Book better discovery calls. Capture services, budget, timeline and goals before the call, then let prospects pick a slot from your calendar.",
+    "h1": "Discovery call booking form template",
+    "intro": "Put this template behind the book-a-call button on your agency or freelance site. You walk into every call knowing what the prospect needs, and they choose a time that suits them."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "utm_source",
+    "utm_campaign"
+  ],
+  "welcome": {
+    "title": "Book a free discovery call",
+    "description": "Takes about 3 minutes, then pick a time that suits you.",
+    "button": "Get started"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Nice to meet you, {{q1}}. What's your email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Company name and website",
+      "required": true,
+      "placeholder": "e.g. [Company], website address"
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What can we help with?",
+      "required": true,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Website"
+        },
+        {
+          "id": "b",
+          "label": "Branding"
+        },
+        {
+          "id": "c",
+          "label": "SEO"
+        },
+        {
+          "id": "d",
+          "label": "Social media"
+        },
+        {
+          "id": "e",
+          "label": "Paid ads"
+        },
+        {
+          "id": "f",
+          "label": "Video"
+        },
+        {
+          "id": "g",
+          "label": "App development"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What budget do you have in mind?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "When would you like to start?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "As soon as possible"
+        },
+        {
+          "id": "b",
+          "label": "Within a month"
+        },
+        {
+          "id": "c",
+          "label": "In 1 to 3 months"
+        },
+        {
+          "id": "d",
+          "label": "Just exploring for now"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What would make this call useful for you?",
+      "required": false,
+      "max_length": 800
+    },
+    {
+      "id": "q9",
+      "type": "booking",
+      "title": "Pick a time for your call",
+      "required": true,
+      "duration_minutes": 30,
+      "buffer_minutes": 15,
+      "availability": "workspace_calendar"
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "How did you hear about us?",
+      "required": false,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Search"
+        },
+        {
+          "id": "b",
+          "label": "Referral"
+        },
+        {
+          "id": "c",
+          "label": "Social media"
+        },
+        {
+          "id": "d",
+          "label": "Saw our work"
+        },
+        {
+          "id": "e",
+          "label": "Event or talk"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your call is booked, {{q1}}",
+      "description": "A calendar invite is on its way to {{q2}}. Looking forward to hearing about your plans.",
+      "button": {
+        "label": "See our work",
+        "url": null
+      }
+    }
+  ]
+}

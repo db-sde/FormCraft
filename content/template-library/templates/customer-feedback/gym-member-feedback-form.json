@@ -1,0 +1,219 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "gym-member-feedback-form",
+  "title": "Gym and fitness studio member feedback form",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Fitness",
+  "description": "Ask gym and studio members about equipment, cleanliness, crowding, trainers and whether they plan to renew.",
+  "tags": [
+    "gym",
+    "fitness studio",
+    "member feedback",
+    "health club",
+    "membership"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Gym member feedback form template | Haikuform",
+    "meta_description": "Hear from gym and studio members about equipment, cleanliness, crowding and trainers, and see who plans to renew before memberships run out.",
+    "h1": "Gym and fitness studio member feedback form template",
+    "intro": "Send this form to members every few months or a few weeks before renewal. It shows what keeps people coming back, when the floor gets too crowded and how your trainers are doing, and members without a trainer skip that question."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How's your training going?",
+    "description": "Tell us about your time at [Your company]. About 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your first name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How long have you been a member?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than a month"
+        },
+        {
+          "id": "b",
+          "label": "1 to 6 months"
+        },
+        {
+          "id": "c",
+          "label": "6 to 12 months"
+        },
+        {
+          "id": "d",
+          "label": "More than a year"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "What do you mainly come in for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weights and strength"
+        },
+        {
+          "id": "b",
+          "label": "Cardio"
+        },
+        {
+          "id": "c",
+          "label": "Group classes"
+        },
+        {
+          "id": "d",
+          "label": "Yoga"
+        },
+        {
+          "id": "e",
+          "label": "Personal training"
+        },
+        {
+          "id": "f",
+          "label": "Swimming"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "rating",
+      "title": "How happy are you with [Your company] overall, {{q1}}?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "How would you rate the condition of our equipment?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "rating",
+      "title": "How clean are the workout areas and changing rooms?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How busy is it at the time you usually train?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Rarely crowded"
+        },
+        {
+          "id": "b",
+          "label": "Busy now and then"
+        },
+        {
+          "id": "c",
+          "label": "Often too crowded"
+        },
+        {
+          "id": "d",
+          "label": "I wait for equipment most days"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Do you train with one of our trainers?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "rating",
+      "title": "How would you rate your trainer?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What would you add or change?",
+      "required": false,
+      "placeholder": "Classes, timings, equipment, anything",
+      "max_length": 1000
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "How likely are you to renew your membership?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Definitely"
+        },
+        {
+          "id": "b",
+          "label": "Probably"
+        },
+        {
+          "id": "c",
+          "label": "Not sure yet"
+        },
+        {
+          "id": "d",
+          "label": "Probably not"
+        }
+      ]
+    }
+  ],
+  "logic": [
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q1}}",
+      "description": "Your feedback helps us make every session better. See you on the floor.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

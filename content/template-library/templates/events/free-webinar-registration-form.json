@@ -1,0 +1,168 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "free-webinar-registration-form",
+  "title": "Webinar registration form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Online events",
+  "description": "Sign people up for a free webinar or live online session, offer time slots and collect questions in advance.",
+  "tags": [
+    "webinar",
+    "online event",
+    "registration",
+    "live session",
+    "virtual event"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "recall",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Webinar registration form template | Haikuform",
+    "meta_description": "Grow webinar sign-ups with a short registration form. Attendees choose a time slot or the recording, share their role and send questions in advance.",
+    "h1": "Webinar registration form template",
+    "intro": "Use this for product demos, expert talks and online classes. Attendees pick a time slot or ask for the recording, and questions sent in advance help your speaker prepare."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "utm_source",
+    "utm_campaign"
+  ],
+  "welcome": {
+    "title": "[Webinar title]",
+    "description": "A free live session with [Speaker name]. Takes one minute to register.",
+    "button": "Register free"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Where should we send the joining link, {{q1}}?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Company or organisation",
+      "required": false
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What best describes your role?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Founder or owner"
+        },
+        {
+          "id": "b",
+          "label": "Manager"
+        },
+        {
+          "id": "c",
+          "label": "Team member"
+        },
+        {
+          "id": "d",
+          "label": "Freelancer"
+        },
+        {
+          "id": "e",
+          "label": "Student"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which time suits you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Slot 1: date and time]"
+        },
+        {
+          "id": "b",
+          "label": "[Slot 2: date and time]"
+        },
+        {
+          "id": "c",
+          "label": "I can't attend live, send me the recording"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Got a question for the speaker? Send it in advance.",
+      "required": false,
+      "max_length": 400
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How did you hear about this webinar?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Email"
+        },
+        {
+          "id": "b",
+          "label": "Social media"
+        },
+        {
+          "id": "c",
+          "label": "A colleague"
+        },
+        {
+          "id": "d",
+          "label": "Search"
+        },
+        {
+          "id": "e",
+          "label": "Our website"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "consent",
+      "title": "Stay in the loop",
+      "required": false,
+      "text": "Send me news about future webinars from [Your company].",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're registered, {{q1}}",
+      "description": "Your joining link is on its way to {{q2}}. We'll send a reminder an hour before we start.",
+      "button": {
+        "label": "Add to calendar",
+        "url": null
+      }
+    }
+  ]
+}

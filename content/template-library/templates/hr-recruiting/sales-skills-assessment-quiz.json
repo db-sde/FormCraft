@@ -1,0 +1,340 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "sales-skills-assessment-quiz",
+  "title": "Sales skills assessment quiz",
+  "kind": "quiz",
+  "category": "hr-recruiting",
+  "subcategory": "Skills tests",
+  "description": "Ten questions on lead qualification, discovery, objections, upselling and pipeline basics for sales candidates.",
+  "tags": [
+    "sales test",
+    "sales hiring",
+    "skills assessment",
+    "bant",
+    "quiz"
+  ],
+  "estimated_minutes": 5,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Sales skills assessment quiz template | Haikuform",
+    "meta_description": "Screen sales candidates with ten scored questions on qualifying leads, BANT, discovery calls, handling objections, upselling and conversion rates.",
+    "h1": "Sales skills assessment quiz template",
+    "intro": "Add this quiz to your sales hiring funnel to see how candidates think before the interview. It covers the fundamentals every good salesperson uses, with short explanations that double as coaching."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Sales skills check",
+    "description": "10 questions on the fundamentals of selling.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What does BANT stand for in lead qualification?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Budget, Authority, Need, Timeline",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Buyer, Account, Next step, Target"
+        },
+        {
+          "id": "c",
+          "label": "Brand, Audience, Niche, Trend"
+        },
+        {
+          "id": "d",
+          "label": "Budget, Approval, Network, Terms"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which lead is the most qualified?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Someone who downloaded a free guide"
+        },
+        {
+          "id": "b",
+          "label": "A decision maker with a clear need, budget and timeline",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "A student researching the industry"
+        },
+        {
+          "id": "d",
+          "label": "A competitor checking prices"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What's the best way to open a discovery call?",
+      "required": true,
+      "explanation": "Discovery is about understanding the buyer before proposing anything.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Pitch every feature you offer"
+        },
+        {
+          "id": "b",
+          "label": "Share the price list"
+        },
+        {
+          "id": "c",
+          "label": "Ask open questions about their challenges",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Ask for a decision today"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which of these is an open-ended question?",
+      "required": true,
+      "explanation": "Open questions can't be answered with a simple yes or no.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Do you have a budget?"
+        },
+        {
+          "id": "b",
+          "label": "Is Friday good for a demo?"
+        },
+        {
+          "id": "c",
+          "label": "What's the biggest challenge with your current process?",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Are you the decision maker?"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "A prospect says your product is too expensive. What should you do first?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Offer the biggest discount you can"
+        },
+        {
+          "id": "b",
+          "label": "Ask questions to understand what's behind the concern",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "End the conversation"
+        },
+        {
+          "id": "d",
+          "label": "Criticise cheaper competitors"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What is upselling?",
+      "required": true,
+      "explanation": "Offering a related, different product is cross-selling.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Selling a related but different product"
+        },
+        {
+          "id": "b",
+          "label": "Offering a higher-value version or upgrade of what they're buying",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Giving a discount to close faster"
+        },
+        {
+          "id": "d",
+          "label": "Finding new leads"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What is a sales pipeline?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A list of all past customers"
+        },
+        {
+          "id": "b",
+          "label": "A view of open deals grouped by stage",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "A pricing document"
+        },
+        {
+          "id": "d",
+          "label": "A marketing email series"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "If 200 leads turn into 10 customers, what's the conversion rate?",
+      "required": true,
+      "explanation": "10 divided by 200 is 0.05, or 5%.",
+      "options": [
+        {
+          "id": "a",
+          "label": "2%"
+        },
+        {
+          "id": "b",
+          "label": "5%",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "10%"
+        },
+        {
+          "id": "d",
+          "label": "20%"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Which statement describes a benefit rather than a feature?",
+      "required": true,
+      "explanation": "A benefit explains what the customer gains.",
+      "options": [
+        {
+          "id": "a",
+          "label": "It has 24/7 chat support"
+        },
+        {
+          "id": "b",
+          "label": "It saves your team two hours a day",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "It comes in three colours"
+        },
+        {
+          "id": "d",
+          "label": "It integrates with spreadsheets"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Why should you send a recap after a sales meeting?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "To confirm next steps and keep momentum",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "To restart the pitch"
+        },
+        {
+          "id": "c",
+          "label": "Because it's required by law"
+        },
+        {
+          "id": "d",
+          "label": "To share internal pricing notes"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "You're getting started. Learn to qualify leads and ask better questions, and results will follow.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Good grasp of the basics. Sharpen your discovery and objection handling next.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Excellent. You think like a seasoned salesperson.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "photo-print-framing-order-form",
+  "title": "Photo print and framing order form",
+  "kind": "form",
+  "category": "orders-payments",
+  "subcategory": "Custom orders",
+  "description": "Take photo print and framing orders with uploaded photos, print size, finish, frame style and quantity.",
+  "tags": [
+    "photo prints",
+    "framing",
+    "photo order",
+    "canvas print",
+    "photo studio",
+    "wall art"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "payments",
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Photo print and framing order form template | Haikuform",
+    "meta_description": "Turn customers' photos into prints and framed wall art. Collect uploads, print size, paper finish, frame style and quantity, then take payment online.",
+    "h1": "Photo print and framing order form template",
+    "intro": "Use this template for a photo studio, frame shop or print lab. Customers upload their best photos, choose sizes and frames, and pay, so you can start printing straight away."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Print and frame your photos",
+    "description": "Upload your photos and choose how you'd like them printed.",
+    "button": "Upload photos"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "file_upload",
+      "title": "Upload your photos",
+      "required": true,
+      "description": "High-resolution JPG or PNG works best.",
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 10,
+      "max_mb": 25
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Print size",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "4 x 6 in"
+        },
+        {
+          "id": "b",
+          "label": "5 x 7 in"
+        },
+        {
+          "id": "c",
+          "label": "8 x 10 in"
+        },
+        {
+          "id": "d",
+          "label": "12 x 18 in"
+        },
+        {
+          "id": "e",
+          "label": "16 x 24 in"
+        },
+        {
+          "id": "f",
+          "label": "20 x 30 in"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Paper or finish",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Glossy"
+        },
+        {
+          "id": "b",
+          "label": "Matte"
+        },
+        {
+          "id": "c",
+          "label": "Lustre"
+        },
+        {
+          "id": "d",
+          "label": "Canvas wrap"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Frame",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No frame, print only"
+        },
+        {
+          "id": "b",
+          "label": "Black frame"
+        },
+        {
+          "id": "c",
+          "label": "White frame"
+        },
+        {
+          "id": "d",
+          "label": "Natural wood frame"
+        },
+        {
+          "id": "e",
+          "label": "Floating frame"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "number",
+      "title": "How many copies of each photo?",
+      "required": true,
+      "min": 1,
+      "max": 50,
+      "unit": "copies"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Pickup or delivery?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Pickup from our studio"
+        },
+        {
+          "id": "b",
+          "label": "Delivery"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "payment",
+      "title": "Pay for your order",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "Photo print and framing order",
+      "allow_custom_amount": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Order received",
+      "description": "We'll email you when your prints are ready.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "patient-medical-history-form",
+  "title": "Medical history form",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Patient intake",
+  "description": "Collect a patient's past conditions, surgeries, family history, medicines and lifestyle so the clinic has their background on file.",
+  "tags": [
+    "medical history",
+    "patient",
+    "clinic",
+    "health record",
+    "intake"
+  ],
+  "estimated_minutes": 6,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Medical history form template | Haikuform",
+    "meta_description": "Gather patient medical history online: past conditions, surgeries, family history, medicines, allergies and lifestyle, ready for your doctor to review.",
+    "h1": "Medical history form template",
+    "intro": "Use this template to keep a complete history on file for each patient. It records past conditions, surgeries, family history, medicines, allergies and a few lifestyle details. The form only collects information for your doctors; it doesn't give any results or advice."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Your medical history",
+    "description": "This helps your doctor understand your background. About 6 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Patient's full name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "date",
+      "title": "Date of birth",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Have you ever been told you have any of these?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Diabetes"
+        },
+        {
+          "id": "b",
+          "label": "High blood pressure"
+        },
+        {
+          "id": "c",
+          "label": "Asthma"
+        },
+        {
+          "id": "d",
+          "label": "Thyroid condition"
+        },
+        {
+          "id": "e",
+          "label": "Heart condition"
+        },
+        {
+          "id": "f",
+          "label": "Kidney condition"
+        },
+        {
+          "id": "g",
+          "label": "None of these"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Have you had any surgeries or hospital stays?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Please list them with approximate years",
+      "required": true,
+      "placeholder": "For example, appendix removed, 2018"
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Does anyone in your close family have any of these?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Diabetes"
+        },
+        {
+          "id": "b",
+          "label": "High blood pressure"
+        },
+        {
+          "id": "c",
+          "label": "Heart disease"
+        },
+        {
+          "id": "d",
+          "label": "Cancer"
+        },
+        {
+          "id": "e",
+          "label": "Stroke"
+        },
+        {
+          "id": "f",
+          "label": "None that I know of"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Which medicines or supplements do you take?",
+      "required": false,
+      "placeholder": "Name and dose, if you know it"
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Any allergies?",
+      "required": false,
+      "placeholder": "Medicines, foods, latex or other"
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Do you smoke or use tobacco?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Never"
+        },
+        {
+          "id": "b",
+          "label": "Used to, but quit"
+        },
+        {
+          "id": "c",
+          "label": "Occasionally"
+        },
+        {
+          "id": "d",
+          "label": "Daily"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "How often do you drink alcohol?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Never"
+        },
+        {
+          "id": "b",
+          "label": "Rarely"
+        },
+        {
+          "id": "c",
+          "label": "Weekly"
+        },
+        {
+          "id": "d",
+          "label": "Most days"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Your information",
+      "required": true,
+      "text": "I confirm this information is accurate to the best of my knowledge and agree that [Your clinic] may store it for my care.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you",
+      "description": "Your history is saved with [Your clinic]. Your doctor will go through it with you at your visit.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

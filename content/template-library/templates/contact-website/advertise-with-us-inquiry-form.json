@@ -1,0 +1,187 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "advertise-with-us-inquiry-form",
+  "title": "Advertise with us inquiry form",
+  "kind": "form",
+  "category": "contact-website",
+  "subcategory": "Advertising",
+  "description": "Collect advertising and sponsorship enquiries for your website, newsletter, podcast or social channels.",
+  "tags": [
+    "advertise with us",
+    "advertising inquiry",
+    "sponsored content",
+    "media kit",
+    "sponsorship",
+    "website"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "recall",
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Advertise with us inquiry form template | Haikuform",
+    "meta_description": "Turn your audience into ad revenue. Advertisers share their brand, goal, placements, campaign length and dates, and can attach a brief or creative.",
+    "h1": "Advertise with us inquiry form template",
+    "intro": "Publishers, bloggers, creators and community sites can link this form from an Advertise page. It shows what each advertiser wants to promote, where and for how long, so you can reply with the right rate card."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Advertise with [Your company]",
+    "description": "Reach our audience. Tell us about your campaign.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Thanks, {{q1}}. What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Brand or company name",
+      "required": true,
+      "placeholder": "[Brand name]"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What are you looking to promote?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A product launch"
+        },
+        {
+          "id": "b",
+          "label": "An event"
+        },
+        {
+          "id": "c",
+          "label": "A service or app"
+        },
+        {
+          "id": "d",
+          "label": "Brand awareness"
+        },
+        {
+          "id": "e",
+          "label": "Job openings"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which placements interest you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Website banner ads"
+        },
+        {
+          "id": "b",
+          "label": "Sponsored article"
+        },
+        {
+          "id": "c",
+          "label": "Newsletter sponsorship"
+        },
+        {
+          "id": "d",
+          "label": "Social media posts"
+        },
+        {
+          "id": "e",
+          "label": "Podcast or video mention"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How long would the campaign run?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One-off"
+        },
+        {
+          "id": "b",
+          "label": "About a month"
+        },
+        {
+          "id": "c",
+          "label": "About three months"
+        },
+        {
+          "id": "d",
+          "label": "Ongoing"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "date_range",
+      "title": "Preferred campaign dates",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What does success look like for this campaign?",
+      "required": true,
+      "placeholder": "Clicks, sign-ups, sales, awareness..."
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Attach a brief or creative",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf",
+        ".pptx"
+      ],
+      "max_files": 3,
+      "max_mb": 20
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "Phone number",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for reaching out",
+      "description": "We'll reply within two working days with our media kit, audience details and rates.",
+      "button": {
+        "label": "Back to the website",
+        "url": null
+      }
+    }
+  ]
+}

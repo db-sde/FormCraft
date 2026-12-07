@@ -1,0 +1,225 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "freelance-contractor-onboarding-form",
+  "title": "Contractor onboarding form",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Onboarding",
+  "description": "Onboard freelancers and contractors with contact details, business setup, payment preferences, start date and tools.",
+  "tags": [
+    "contractor onboarding",
+    "freelancer onboarding",
+    "new contractor",
+    "agency",
+    "vendor setup"
+  ],
+  "estimated_minutes": 5,
+  "requires": [
+    "file_upload",
+    "address"
+  ],
+  "seo": {
+    "title": "Contractor onboarding form template | Haikuform",
+    "meta_description": "Onboard freelancers and contractors smoothly. Collect contact details, business setup, payment and invoicing preferences, start date and tools used.",
+    "h1": "Contractor onboarding form template",
+    "intro": "Use this template when a freelancer joins one of your projects. It covers the admin basics up front, while bank and tax details are collected later through a secure channel."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Welcome to the team",
+    "description": "Takes about 5 minutes. No bank details needed here.",
+    "button": "Get started"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your full name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "address",
+      "title": "Your address",
+      "description": "For contracts and invoices.",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How are you set up?",
+      "required": true,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Individual freelancer"
+        },
+        {
+          "id": "b",
+          "label": "Sole proprietor"
+        },
+        {
+          "id": "c",
+          "label": "Registered company"
+        },
+        {
+          "id": "d",
+          "label": "Limited liability partnership"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Business name on your invoices, if different",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How would you like to be paid?",
+      "description": "We'll collect account details securely later. Please don't enter them here.",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Domestic bank transfer"
+        },
+        {
+          "id": "b",
+          "label": "International wire transfer"
+        },
+        {
+          "id": "c",
+          "label": "Online payment platform"
+        },
+        {
+          "id": "d",
+          "label": "Cheque"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How often will you invoice?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Per milestone"
+        },
+        {
+          "id": "b",
+          "label": "Every 2 weeks"
+        },
+        {
+          "id": "c",
+          "label": "Monthly"
+        },
+        {
+          "id": "d",
+          "label": "At project completion"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "date",
+      "title": "When can you start?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q10",
+      "type": "checkboxes",
+      "title": "Which tools are you comfortable with?",
+      "required": true,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Project boards"
+        },
+        {
+          "id": "b",
+          "label": "Team chat"
+        },
+        {
+          "id": "c",
+          "label": "Design tools"
+        },
+        {
+          "id": "d",
+          "label": "Code repositories"
+        },
+        {
+          "id": "e",
+          "label": "Time tracking"
+        },
+        {
+          "id": "f",
+          "label": "Video calls"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "A profile photo for our team directory",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 1,
+      "max_mb": 5
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Confidentiality",
+      "required": true,
+      "text": "I've read the contractor handbook and will keep all client information confidential.",
+      "link_label": "Contractor handbook"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're onboarded",
+      "description": "Thanks. Your project lead will add you to our tools and share the brief before your start date.",
+      "button": {
+        "label": "Read the contractor handbook",
+        "url": null
+      }
+    }
+  ]
+}

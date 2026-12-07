@@ -1,0 +1,166 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "store-loyalty-program-signup-form",
+  "title": "Loyalty program sign-up form",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Loyalty",
+  "description": "Enrol customers in your rewards program with their mobile number, birthday, favourite store and interests.",
+  "tags": [
+    "loyalty",
+    "rewards",
+    "membership",
+    "retail",
+    "customer sign-up",
+    "points"
+  ],
+  "estimated_minutes": 2,
+  "featured": true,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Loyalty program sign-up form template | Haikuform",
+    "meta_description": "Grow your rewards club. Sign customers up with mobile number, birthday, favourite store, interests and their preferred way to hear about offers.",
+    "h1": "Loyalty program sign-up form template",
+    "intro": "Use this form at the counter on a tablet or behind a QR code. Customers join in under two minutes, and you get the details you need for birthday treats and offers they actually care about."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Join [Rewards club name]",
+    "description": "Earn points on every purchase and get a treat on your birthday.",
+    "button": "Join now"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your first name?",
+      "required": true,
+      "placeholder": "Your first name"
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Hi {{q1}}, what's your mobile number?",
+      "required": true,
+      "description": "This becomes your membership ID at the counter.",
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Your email address",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "date",
+      "title": "When's your birthday?",
+      "required": false,
+      "description": "We'll send you a little something on the day.",
+      "include_time": false
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which store do you visit most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Store location 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Store location 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Store location 3]"
+        },
+        {
+          "id": "d",
+          "label": "I mostly shop online"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What would you like to hear about?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "New arrivals"
+        },
+        {
+          "id": "b",
+          "label": "Sales and offers"
+        },
+        {
+          "id": "c",
+          "label": "Members-only events"
+        },
+        {
+          "id": "d",
+          "label": "Gift ideas"
+        },
+        {
+          "id": "e",
+          "label": "Seasonal collections"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How should we send you rewards and offers?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "WhatsApp"
+        },
+        {
+          "id": "b",
+          "label": "SMS"
+        },
+        {
+          "id": "c",
+          "label": "Email"
+        },
+        {
+          "id": "d",
+          "label": "Please don't send offers"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "consent",
+      "title": "Rewards terms",
+      "required": true,
+      "text": "I agree to the [Rewards club name] terms and to receiving messages about my points.",
+      "link_label": "Rewards terms"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Welcome to the club, {{q1}}",
+      "description": "Your membership is active. Just share your mobile number at checkout to start earning points.",
+      "button": {
+        "label": "See member perks",
+        "url": null
+      }
+    }
+  ]
+}

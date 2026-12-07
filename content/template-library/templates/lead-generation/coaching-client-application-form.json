@@ -1,0 +1,195 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "coaching-client-application-form",
+  "title": "Coaching client application form",
+  "kind": "form",
+  "category": "lead-generation",
+  "subcategory": "Qualifying",
+  "description": "Qualify prospective coaching or consulting clients before a discovery call, with goals, commitment and investment readiness.",
+  "tags": [
+    "coaching",
+    "application",
+    "client intake",
+    "lead qualification",
+    "consulting",
+    "discovery"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Coaching client application form template | Haikuform",
+    "meta_description": "Spend your calls with ready clients. Ask about goals, past attempts, commitment and investment readiness before you offer a coaching discovery call.",
+    "h1": "Coaching client application form template",
+    "intro": "Use this template to screen applicants for a coaching, mentoring or consulting programme. Applicants who aren't ready to invest yet see a friendly ending with free resources instead of a call invite."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Apply to work with [Coach name]",
+    "description": "Answer a few questions so we can see if we're a good fit. Takes about 3 minutes.",
+    "button": "Start application"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your full name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Phone or WhatsApp number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which area would you like coaching on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Career growth"
+        },
+        {
+          "id": "b",
+          "label": "Business growth"
+        },
+        {
+          "id": "c",
+          "label": "Leadership"
+        },
+        {
+          "id": "d",
+          "label": "Productivity and focus"
+        },
+        {
+          "id": "e",
+          "label": "Personal finance habits"
+        },
+        {
+          "id": "f",
+          "label": "Public speaking"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Where are you now, and where do you want to be in 6 months?",
+      "required": true,
+      "max_length": 1000,
+      "placeholder": "Be as specific as you can"
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What have you already tried?",
+      "required": false,
+      "max_length": 1000
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "How committed are you to making this change now?",
+      "required": true,
+      "min": 1,
+      "max": 10,
+      "labels": {
+        "min": "Not yet",
+        "max": "Fully committed"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Are you ready to invest in a coaching programme in the next 30 days?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, I'm ready"
+        },
+        {
+          "id": "b",
+          "label": "Yes, depending on the fee"
+        },
+        {
+          "id": "c",
+          "label": "Not right now"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Which programme length interests you?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "One-off session"
+        },
+        {
+          "id": "b",
+          "label": "4 weeks"
+        },
+        {
+          "id": "c",
+          "label": "3 months"
+        },
+        {
+          "id": "d",
+          "label": "6 months or more"
+        }
+      ]
+    }
+  ],
+  "logic": [
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "end_not_ready"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Application received",
+      "description": "Thank you for applying. We'll review your answers and email you within two working days to book a discovery call.",
+      "button": {
+        "label": "Back to website",
+        "url": null
+      }
+    },
+    {
+      "id": "end_not_ready",
+      "title": "Thanks for your honesty",
+      "description": "It sounds like now isn't quite the right time. We've added you to our free resources list so you can keep growing in the meantime.",
+      "button": {
+        "label": "Browse free resources",
+        "url": null
+      }
+    }
+  ]
+}

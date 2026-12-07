@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { listPublicTemplates } from "@/domains/templates";
+import { categoryName, categoryRank, listPublicTemplates } from "@/domains/templates";
 import { SiteHeader } from "@/components/marketing/site-header";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { FormPreviewArt } from "@/components/forms/form-preview-art";
@@ -28,7 +28,9 @@ export default async function GalleryPage() {
     supabase.auth.getUser(),
   ]);
   const signedIn = Boolean(auth.user);
-  const categories = [...new Set(templates.map((t) => t.category))];
+  const categories = [...new Set(templates.map((t) => t.category))].sort(
+    (a, b) => categoryRank(a) - categoryRank(b),
+  );
 
   return (
     <div className="bg-background min-h-dvh">
@@ -52,7 +54,7 @@ export default async function GalleryPage() {
           return (
             <section key={category} className="flex flex-col gap-4">
               <h2 className="font-heading text-[clamp(22px,3vw,28px)] font-bold">
-                {category}
+                {categoryName(category)}
               </h2>
               <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-4">
                 {items.map((t) => (

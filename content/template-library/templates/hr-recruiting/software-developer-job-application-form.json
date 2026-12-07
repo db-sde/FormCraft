@@ -1,0 +1,233 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "software-developer-job-application-form",
+  "title": "Software developer job application form",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Job applications",
+  "description": "Hire developers with a form that captures level, tech stack, work preference, code samples and a resume.",
+  "tags": [
+    "developer hiring",
+    "software engineer",
+    "tech jobs",
+    "job application",
+    "recruitment"
+  ],
+  "estimated_minutes": 5,
+  "requires": [
+    "recall",
+    "hidden_fields",
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Software developer job application form template | Haikuform",
+    "meta_description": "Collect developer applications with tech stack, experience level, work preference, code samples and resume upload. Ready to use on your careers page.",
+    "h1": "Software developer job application form template",
+    "intro": "This template helps tech teams screen developer candidates from the first touch. It asks for level, languages, preferred way of working and a project they are proud of, so you can spot strong fits before the first call."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "utm_source"
+  ],
+  "welcome": {
+    "title": "Build with us at [Your company]",
+    "description": "About 5 minutes. A link to your code helps us a lot.",
+    "button": "Apply now"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Hi {{q1}}, what's your email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which level fits you best?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Intern"
+        },
+        {
+          "id": "b",
+          "label": "Junior (0 to 2 years)"
+        },
+        {
+          "id": "c",
+          "label": "Mid-level (2 to 5 years)"
+        },
+        {
+          "id": "d",
+          "label": "Senior (5+ years)"
+        },
+        {
+          "id": "e",
+          "label": "Tech lead"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which languages do you work with most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "JavaScript or TypeScript"
+        },
+        {
+          "id": "b",
+          "label": "Python"
+        },
+        {
+          "id": "c",
+          "label": "Java"
+        },
+        {
+          "id": "d",
+          "label": "Go"
+        },
+        {
+          "id": "e",
+          "label": "PHP"
+        },
+        {
+          "id": "f",
+          "label": "C# or .NET"
+        },
+        {
+          "id": "g",
+          "label": "Kotlin or Swift"
+        }
+      ],
+      "allow_other": true,
+      "max_selected": 3
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How would you like to work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "On-site"
+        },
+        {
+          "id": "b",
+          "label": "Hybrid"
+        },
+        {
+          "id": "c",
+          "label": "Remote"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Where can we see your code?",
+      "description": "A public repository, portfolio or personal site.",
+      "required": false,
+      "placeholder": "Code profile or portfolio link"
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Tell us about a project you're proud of",
+      "required": true,
+      "placeholder": "What you built, your role and what you learned",
+      "max_length": 1000
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Are you open to a short take-home exercise?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "What's your notice period?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Immediately"
+        },
+        {
+          "id": "b",
+          "label": "15 days"
+        },
+        {
+          "id": "c",
+          "label": "30 days"
+        },
+        {
+          "id": "d",
+          "label": "60 days"
+        },
+        {
+          "id": "e",
+          "label": "90 days"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Upload your resume",
+      "required": true,
+      "accept": [
+        "application/pdf"
+      ],
+      "max_files": 1,
+      "max_mb": 5
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Your data",
+      "required": true,
+      "text": "I agree that [Your company] may store my details to review this application and contact me about it.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q1}}",
+      "description": "We've got your application. If your profile matches the role, our engineering team will reach out within two weeks.",
+      "button": {
+        "label": "Meet the team",
+        "url": null
+      }
+    }
+  ]
+}

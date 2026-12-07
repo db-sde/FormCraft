@@ -1,0 +1,222 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "tenant-maintenance-request-form",
+  "title": "Maintenance request form",
+  "kind": "form",
+  "category": "real-estate",
+  "subcategory": "Property management",
+  "description": "Let tenants report repairs with the issue type, location, urgency, photos and a convenient time for the technician.",
+  "tags": [
+    "maintenance request",
+    "repair",
+    "tenant",
+    "property management",
+    "work order"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Maintenance request form template | Haikuform",
+    "meta_description": "Let tenants report repairs online with issue type, room, urgency, photos and access times, so your team can schedule the right technician quickly.",
+    "h1": "Maintenance request form template",
+    "intro": "Share this form with tenants so repair requests arrive in one place with everything you need. They choose the type of issue, where it is and how urgent it feels, and attach photos. Emergencies end the form straight away so your team can call the tenant without delay."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Report a maintenance issue",
+    "description": "Tell us what needs fixing. About 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Flat or unit number",
+      "required": true,
+      "placeholder": "For example, B-304"
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Describe the problem",
+      "required": true,
+      "placeholder": "What happened and when you first noticed it"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Is this an emergency, like a major leak, gas smell or no power?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, it's an emergency"
+        },
+        {
+          "id": "b",
+          "label": "No, it can wait for a visit"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What type of issue is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Plumbing"
+        },
+        {
+          "id": "b",
+          "label": "Electrical"
+        },
+        {
+          "id": "c",
+          "label": "Appliance"
+        },
+        {
+          "id": "d",
+          "label": "Doors, windows or locks"
+        },
+        {
+          "id": "e",
+          "label": "Walls, paint or damp"
+        },
+        {
+          "id": "f",
+          "label": "Pest control"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Where is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Kitchen"
+        },
+        {
+          "id": "b",
+          "label": "Bathroom"
+        },
+        {
+          "id": "c",
+          "label": "Bedroom"
+        },
+        {
+          "id": "d",
+          "label": "Living room"
+        },
+        {
+          "id": "e",
+          "label": "Balcony"
+        },
+        {
+          "id": "f",
+          "label": "Common area"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Upload photos or a short video",
+      "required": false,
+      "accept": [
+        "image/*",
+        "video/*"
+      ],
+      "max_files": 5,
+      "max_mb": 25
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "When can a technician visit?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday mornings"
+        },
+        {
+          "id": "b",
+          "label": "Weekday afternoons"
+        },
+        {
+          "id": "c",
+          "label": "Weekday evenings"
+        },
+        {
+          "id": "d",
+          "label": "Weekends"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Can we enter if you're not home?",
+      "required": true
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "emergency"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Request logged, {{q1}}",
+      "description": "We'll confirm a visit time shortly. Please keep the area clear for the technician.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "emergency",
+      "title": "We're on it",
+      "description": "Our emergency team will call you right away. If anyone is in danger, contact local emergency services first.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

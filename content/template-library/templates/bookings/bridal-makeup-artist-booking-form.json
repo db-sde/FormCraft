@@ -1,0 +1,183 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "bridal-makeup-artist-booking-form",
+  "title": "Makeup artist booking form",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Salons and beauty",
+  "description": "Let brides and clients book a makeup artist for weddings, parties or shoots, with a trial and a deposit.",
+  "tags": [
+    "makeup artist",
+    "bridal makeup",
+    "wedding",
+    "party makeup",
+    "mua",
+    "deposit"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "payments",
+    "bookings",
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Makeup artist booking form template | Haikuform",
+    "meta_description": "Book bridal and party makeup clients with every detail upfront. Collect event date, looks, number of people, venue and inspiration, then take a deposit.",
+    "h1": "Makeup artist booking form template",
+    "intro": "Made for makeup artists and bridal studios. Clients share their events and the look they want, book a trial session and pay a deposit to block their wedding or party date."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Book your makeup with [Artist name]",
+    "description": "Tell us about your big day and choose a trial slot.",
+    "button": "Let's begin"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "description": "We'll send updates by message.",
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What's the occasion, {{q1}}?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Wedding day"
+        },
+        {
+          "id": "b",
+          "label": "Engagement"
+        },
+        {
+          "id": "c",
+          "label": "Mehendi, haldi or sangeet"
+        },
+        {
+          "id": "d",
+          "label": "Reception"
+        },
+        {
+          "id": "e",
+          "label": "Party or festival"
+        },
+        {
+          "id": "f",
+          "label": "Photo shoot"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "date",
+      "title": "Event date",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "How many people need makeup?",
+      "required": true,
+      "description": "Include family and bridesmaids.",
+      "min": 1,
+      "max": 20,
+      "unit": "people"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which look do you prefer?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Natural and dewy"
+        },
+        {
+          "id": "b",
+          "label": "Soft glam"
+        },
+        {
+          "id": "c",
+          "label": "Traditional bridal"
+        },
+        {
+          "id": "d",
+          "label": "Bold and dramatic"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Venue or area",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Share inspiration photos",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q9",
+      "type": "booking",
+      "title": "Book a trial session",
+      "required": true,
+      "duration_minutes": 90,
+      "buffer_minutes": 30,
+      "availability": "workspace_calendar"
+    },
+    {
+      "id": "q10",
+      "type": "payment",
+      "title": "Pay the booking deposit",
+      "required": true,
+      "description": "Deposit to block your event date",
+      "amount": null,
+      "currency": "workspace_default",
+      "allow_custom_amount": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're booked in, {{q1}}",
+      "description": "We'll message you to confirm the trial and talk through your looks.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

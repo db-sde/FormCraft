@@ -1,0 +1,265 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "brand-awareness-perception-survey",
+  "title": "Brand awareness and perception survey",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Brand research",
+  "description": "Measure how many people know your brand, where they heard of it and how they see it compared with others.",
+  "tags": [
+    "brand awareness",
+    "brand perception",
+    "market research",
+    "brand health",
+    "nps",
+    "survey"
+  ],
+  "estimated_minutes": 4,
+  "featured": true,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Brand awareness and perception survey | Haikuform",
+    "meta_description": "Track unaided and aided brand awareness, where people heard of you, the words they link to your brand and how likely they are to recommend it.",
+    "h1": "Brand awareness and perception survey template",
+    "intro": "This survey combines brand awareness and brand perception in one flow. It starts with unaided recall, moves to aided awareness, then asks people who know you how they see your brand. People who have never heard of you skip straight to the last question."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Tell us what you think of [product category] brands",
+    "description": "There are no right or wrong answers. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "When you think of [product category], which brands come to mind first?",
+      "required": true,
+      "placeholder": "Type any brands you can think of"
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which of these brands have you heard of?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Your company]"
+        },
+        {
+          "id": "b",
+          "label": "[Competitor 1]"
+        },
+        {
+          "id": "c",
+          "label": "[Competitor 2]"
+        },
+        {
+          "id": "d",
+          "label": "[Competitor 3]"
+        },
+        {
+          "id": "e",
+          "label": "[Competitor 4]"
+        },
+        {
+          "id": "f",
+          "label": "None of these"
+        }
+      ],
+      "randomize": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Before today, how familiar were you with [Your company]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Never heard of it"
+        },
+        {
+          "id": "b",
+          "label": "I know the name only"
+        },
+        {
+          "id": "c",
+          "label": "I know a little about it"
+        },
+        {
+          "id": "d",
+          "label": "I know it well"
+        },
+        {
+          "id": "e",
+          "label": "I'm a current customer"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Where have you seen or heard about [Your company]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Social media"
+        },
+        {
+          "id": "b",
+          "label": "Search results"
+        },
+        {
+          "id": "c",
+          "label": "Friends or family"
+        },
+        {
+          "id": "d",
+          "label": "Online ads"
+        },
+        {
+          "id": "e",
+          "label": "In a store or at an event"
+        },
+        {
+          "id": "f",
+          "label": "News or articles"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which words best describe [Your company]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Trustworthy"
+        },
+        {
+          "id": "b",
+          "label": "Affordable"
+        },
+        {
+          "id": "c",
+          "label": "Premium"
+        },
+        {
+          "id": "d",
+          "label": "Innovative"
+        },
+        {
+          "id": "e",
+          "label": "Friendly"
+        },
+        {
+          "id": "f",
+          "label": "Old-fashioned"
+        },
+        {
+          "id": "g",
+          "label": "Overpriced"
+        }
+      ],
+      "max_selected": 3,
+      "randomize": true,
+      "description": "Pick up to 3."
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How does [Your company] compare with other brands on quality?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Much worse",
+        "max": "Much better"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend [Your company] to a friend?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not at all likely",
+        "max": "Extremely likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What's one thing [Your company] could do to earn more of your trust?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Which age group are you in?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "18-24"
+        },
+        {
+          "id": "b",
+          "label": "25-34"
+        },
+        {
+          "id": "c",
+          "label": "35-44"
+        },
+        {
+          "id": "d",
+          "label": "45-54"
+        },
+        {
+          "id": "e",
+          "label": "55 and above"
+        },
+        {
+          "id": "f",
+          "label": "Prefer not to say"
+        }
+      ]
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your time",
+      "description": "Your answers help us understand how people see [Your company].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

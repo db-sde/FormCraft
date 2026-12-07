@@ -1,0 +1,337 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "sports-trivia-quiz",
+  "title": "Sports trivia quiz",
+  "kind": "quiz",
+  "category": "trivia-quizzes",
+  "subcategory": "Sports",
+  "description": "Ten questions across basketball, tennis, golf, chess, athletics and the Olympics.",
+  "tags": [
+    "sports quiz",
+    "olympics",
+    "trivia",
+    "athletics",
+    "quiz night"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Sports trivia quiz template | Haikuform",
+    "meta_description": "A ready-made sports trivia quiz covering the Olympics, athletics, tennis, golf, chess and more. Instant scoring and quick facts for every answer.",
+    "h1": "Sports trivia quiz template",
+    "intro": "Use this multi-sport quiz for a club newsletter, gym community or office quiz night. It covers rules and terms from popular sports, with a short fact after each answer."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Sports trivia",
+    "description": "10 questions across your favourite sports.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How many players does a basketball team have on court at one time?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "5",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "6"
+        },
+        {
+          "id": "c",
+          "label": "7"
+        },
+        {
+          "id": "d",
+          "label": "11"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How many rings are on the Olympic flag?",
+      "required": true,
+      "explanation": "The rings represent the coming together of the world's continents.",
+      "options": [
+        {
+          "id": "a",
+          "label": "4"
+        },
+        {
+          "id": "b",
+          "label": "6"
+        },
+        {
+          "id": "c",
+          "label": "5",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "7"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What is the official distance of a marathon?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "21.1 km"
+        },
+        {
+          "id": "b",
+          "label": "40 km"
+        },
+        {
+          "id": "c",
+          "label": "50 km"
+        },
+        {
+          "id": "d",
+          "label": "42.195 km",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "In tennis, what word means a score of zero?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Nil"
+        },
+        {
+          "id": "b",
+          "label": "Love",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Duck"
+        },
+        {
+          "id": "d",
+          "label": "Blank"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "In which sport is a shuttlecock used?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Squash"
+        },
+        {
+          "id": "b",
+          "label": "Table tennis"
+        },
+        {
+          "id": "c",
+          "label": "Badminton",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Volleyball"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Where did the ancient Olympic Games begin?",
+      "required": true,
+      "explanation": "They were held at Olympia in ancient Greece.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Greece",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Italy"
+        },
+        {
+          "id": "c",
+          "label": "Egypt"
+        },
+        {
+          "id": "d",
+          "label": "Turkey"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How many players per team are on court in indoor volleyball?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "5"
+        },
+        {
+          "id": "b",
+          "label": "6",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "7"
+        },
+        {
+          "id": "d",
+          "label": "9"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "In golf, what is a score of one stroke under par called?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Eagle"
+        },
+        {
+          "id": "b",
+          "label": "Bogey"
+        },
+        {
+          "id": "c",
+          "label": "Albatross"
+        },
+        {
+          "id": "d",
+          "label": "Birdie",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How many players per team are on the field in field hockey?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "9"
+        },
+        {
+          "id": "b",
+          "label": "10"
+        },
+        {
+          "id": "c",
+          "label": "11",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "12"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "In chess, which piece can only move diagonally?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Rook"
+        },
+        {
+          "id": "b",
+          "label": "Bishop",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Knight"
+        },
+        {
+          "id": "d",
+          "label": "King"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Read the answers and give it another go.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Nicely done. You know your stuff.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Outstanding. You're a trivia champion!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    }
+  ]
+}

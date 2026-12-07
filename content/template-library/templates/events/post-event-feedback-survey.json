@@ -1,0 +1,195 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "post-event-feedback-survey",
+  "title": "Post-event feedback survey",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Feedback",
+  "description": "Measure how attendees felt about your event with NPS, ratings and open feedback to plan a better next one.",
+  "tags": [
+    "feedback",
+    "event survey",
+    "nps",
+    "attendees",
+    "post-event"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Post-event feedback survey template | Haikuform",
+    "meta_description": "Find out what attendees loved and what to fix. An NPS question, quick ratings and open feedback make this post-event survey easy to answer.",
+    "h1": "Post-event feedback survey template",
+    "intro": "Send this survey within a day of your event while memories are fresh. It covers recommendation score, organisation and highlights, and asks what to improve and which topics people want next time."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How was [Event name]?",
+    "description": "Five minutes of your thoughts help us plan the next one.",
+    "button": "Share feedback"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend [Event name] to a friend or colleague?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not likely",
+        "max": "Very likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q2",
+      "type": "rating",
+      "title": "How would you rate the event overall?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "What did you enjoy most?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Talks and sessions"
+        },
+        {
+          "id": "b",
+          "label": "Networking"
+        },
+        {
+          "id": "c",
+          "label": "Workshops"
+        },
+        {
+          "id": "d",
+          "label": "Venue"
+        },
+        {
+          "id": "e",
+          "label": "Food"
+        },
+        {
+          "id": "f",
+          "label": "Organisation and timing"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How smooth was registration and check-in?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very difficult",
+        "max": "Very smooth"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How did you find the length of the event?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Too short"
+        },
+        {
+          "id": "b",
+          "label": "Just right"
+        },
+        {
+          "id": "c",
+          "label": "A bit long"
+        },
+        {
+          "id": "d",
+          "label": "Much too long"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What's one thing we should improve?",
+      "required": false,
+      "max_length": 800
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Would you come to our next event?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Which topics would you like next time?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Topic 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Topic 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Topic 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Topic 4]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "Leave your email if we can follow up",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your feedback",
+      "description": "Every answer is read by the [Your company] team and shapes our next event.",
+      "button": {
+        "label": "Close",
+        "url": null
+      }
+    }
+  ]
+}

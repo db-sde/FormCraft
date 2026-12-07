@@ -1,0 +1,220 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "foundation-grant-inquiry-form",
+  "title": "Grant inquiry form",
+  "kind": "form",
+  "category": "nonprofit",
+  "subcategory": "Grants",
+  "description": "For foundations and grant-makers: screen funding inquiries with organisation details, focus area, reach and a project summary.",
+  "tags": [
+    "grant",
+    "funding",
+    "foundation",
+    "grant application",
+    "proposal",
+    "ngo"
+  ],
+  "estimated_minutes": 6,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Grant inquiry form template | Haikuform",
+    "meta_description": "Screen grant requests before full applications. Collect organisation details, registration status, focus area, reach, summary and amount requested.",
+    "h1": "Grant inquiry form template",
+    "intro": "Foundations and grant-makers can use this as a first-stage letter of inquiry. Unregistered groups are told kindly where to look instead, and eligible ones share a project summary and proposal for review."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Apply for a [Fund name] grant",
+    "description": "Start with a short inquiry. We'll invite promising projects to apply in full.",
+    "button": "Begin inquiry"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Organisation name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Contact person and role",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Is your organisation registered as a nonprofit?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, registered"
+        },
+        {
+          "id": "b",
+          "label": "Registration in progress"
+        },
+        {
+          "id": "c",
+          "label": "No, we're an informal community group"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "dropdown",
+      "title": "What is your main focus area?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Education"
+        },
+        {
+          "id": "b",
+          "label": "Health"
+        },
+        {
+          "id": "c",
+          "label": "Livelihoods"
+        },
+        {
+          "id": "d",
+          "label": "Environment"
+        },
+        {
+          "id": "e",
+          "label": "Women and girls"
+        },
+        {
+          "id": "f",
+          "label": "Children and youth"
+        },
+        {
+          "id": "g",
+          "label": "Disability inclusion"
+        },
+        {
+          "id": "h",
+          "label": "Arts and culture"
+        },
+        {
+          "id": "i",
+          "label": "Disaster relief"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How many people does your work reach each year?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 500"
+        },
+        {
+          "id": "b",
+          "label": "500 to 5,000"
+        },
+        {
+          "id": "c",
+          "label": "5,000 to 50,000"
+        },
+        {
+          "id": "d",
+          "label": "Over 50,000"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Project title",
+      "required": true,
+      "max_length": 100
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Project summary",
+      "description": "The need, what you'll do and the change you expect.",
+      "required": true,
+      "max_length": 2000
+    },
+    {
+      "id": "q10",
+      "type": "number",
+      "title": "How much funding are you requesting?",
+      "description": "In [currency].",
+      "required": true,
+      "min": 0
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Upload a short proposal",
+      "description": "PDF, up to 5 pages.",
+      "required": false,
+      "accept": [
+        "application/pdf"
+      ],
+      "max_files": 1,
+      "max_mb": 10
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "end_not_eligible"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Inquiry received",
+      "description": "Our programme team reviews inquiries every [month]. We'll reply by email either way.",
+      "button": {
+        "label": "Read our funding guidelines",
+        "url": null
+      }
+    },
+    {
+      "id": "end_not_eligible",
+      "title": "Thanks for your interest",
+      "description": "This fund supports registered nonprofits. We'd love to hear from you again once you're registered or partnered with one.",
+      "button": {
+        "label": "See other resources",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "driving-lesson-booking-form",
+  "title": "Driving lesson booking form",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Classes and studios",
+  "description": "Let learners book driving lessons, choose car type and pickup point, and share their experience level.",
+  "tags": [
+    "driving lessons",
+    "driving school",
+    "learner",
+    "car training",
+    "instructor",
+    "booking"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "bookings",
+    "recall"
+  ],
+  "seo": {
+    "title": "Driving lesson booking form template | Haikuform",
+    "meta_description": "Book driving lessons without the phone tag. Learners choose a manual or automatic car, share their experience and pickup point, and book a lesson slot.",
+    "h1": "Driving lesson booking form template",
+    "intro": "Built for driving schools and independent instructors. It captures each learner's experience and goals so the instructor can plan the first lesson, and books it straight into the calendar."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Book a driving lesson",
+    "description": "Learn at your pace with a patient instructor.",
+    "button": "Book a lesson"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Thanks, {{q1}}. Your phone number",
+      "required": true,
+      "description": "Your instructor will call on the day.",
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Manual or automatic?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Manual"
+        },
+        {
+          "id": "b",
+          "label": "Automatic"
+        },
+        {
+          "id": "c",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How much driving have you done?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "None at all"
+        },
+        {
+          "id": "b",
+          "label": "A few times with family"
+        },
+        {
+          "id": "c",
+          "label": "I drive but need confidence"
+        },
+        {
+          "id": "d",
+          "label": "Refresher after a long break"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Do you have a learner's licence?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What would you like to focus on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Basics and car control"
+        },
+        {
+          "id": "b",
+          "label": "City traffic"
+        },
+        {
+          "id": "c",
+          "label": "Highway driving"
+        },
+        {
+          "id": "d",
+          "label": "Parking"
+        },
+        {
+          "id": "e",
+          "label": "Getting ready for the driving test"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Pickup point",
+      "required": true,
+      "placeholder": "Area or landmark"
+    },
+    {
+      "id": "q8",
+      "type": "booking",
+      "title": "Pick your lesson time",
+      "required": true,
+      "duration_minutes": 60,
+      "buffer_minutes": 15,
+      "availability": "workspace_calendar"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "See you on the road, {{q1}}",
+      "description": "Your lesson is booked. Your instructor will call before pickup.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

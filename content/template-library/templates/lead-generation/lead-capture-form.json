@@ -1,0 +1,190 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "lead-capture-form",
+  "title": "Lead capture form",
+  "kind": "form",
+  "category": "lead-generation",
+  "subcategory": "Lead capture",
+  "description": "Capture new leads with their contact details, what they need, budget and timeline, so your team can follow up fast.",
+  "tags": [
+    "lead capture",
+    "leads",
+    "contact",
+    "sales",
+    "enquiry",
+    "marketing"
+  ],
+  "estimated_minutes": 2,
+  "featured": true,
+  "requires": [
+    "logic",
+    "recall",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Lead capture form template | Haikuform",
+    "meta_description": "Turn website visitors into qualified leads. Collect contact details, needs, budget and timeline in one friendly form your sales team can act on.",
+    "h1": "Lead capture form template",
+    "intro": "Use this template on your website, landing pages or ads to capture leads. It greets people by name, asks what they need and how soon, and skips the budget question for people who are just browsing."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "utm_source",
+    "utm_campaign"
+  ],
+  "welcome": {
+    "title": "Let's see how we can help",
+    "description": "A few quick questions. Takes about 2 minutes.",
+    "button": "Get started"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "First, what's your name?",
+      "required": true,
+      "placeholder": "Type your full name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Nice to meet you, {{q1}}. What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "And a phone number we can reach you on",
+      "description": "Optional. We'll only call if you'd like us to.",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Which company are you with?",
+      "required": false,
+      "placeholder": "[Company name]"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What are you looking for help with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Product or service 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Product or service 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Product or service 3]"
+        },
+        {
+          "id": "d",
+          "label": "Not sure yet, I'd like advice"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How soon are you looking to get started?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Right away"
+        },
+        {
+          "id": "b",
+          "label": "Within a month"
+        },
+        {
+          "id": "c",
+          "label": "In 1 to 3 months"
+        },
+        {
+          "id": "d",
+          "label": "Just exploring for now"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What budget do you have in mind?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under [amount]"
+        },
+        {
+          "id": "b",
+          "label": "[amount] to [amount]"
+        },
+        {
+          "id": "c",
+          "label": "[amount] to [amount]"
+        },
+        {
+          "id": "d",
+          "label": "Over [amount]"
+        },
+        {
+          "id": "e",
+          "label": "Not decided yet"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Anything else we should know?",
+      "required": false,
+      "max_length": 1000,
+      "placeholder": "Tell us a little about your goals or current setup"
+    },
+    {
+      "id": "q9",
+      "type": "consent",
+      "title": "Stay in touch",
+      "required": false,
+      "text": "I agree that [Your company] may contact me about my enquiry and related offers.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q1}}. We'll be in touch soon",
+      "description": "Someone from our team will reach out to {{q2}} within one working day.",
+      "button": {
+        "label": "Back to website",
+        "url": null
+      }
+    }
+  ]
+}

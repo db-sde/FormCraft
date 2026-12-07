@@ -1,0 +1,194 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "car-service-appointment-booking-form",
+  "title": "Car service appointment form",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Vehicle service",
+  "description": "Let customers book a car service or repair slot, choose the work needed and request pickup and drop.",
+  "tags": [
+    "car service",
+    "garage",
+    "workshop",
+    "vehicle repair",
+    "pickup and drop",
+    "booking"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "bookings",
+    "address",
+    "logic"
+  ],
+  "seo": {
+    "title": "Car service appointment form template | Haikuform",
+    "meta_description": "Fill your service bays with online bookings. Customers share their car model and mileage, choose the work needed, request pickup and drop, and pick a slot.",
+    "h1": "Car service appointment form template",
+    "intro": "Built for garages, car workshops and detailing studios. It collects the car and service details your team needs and asks for a pickup address only when the customer wants one."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Book your car service",
+    "description": "Choose your service and time. We'll take it from there.",
+    "button": "Book a service"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "description": "We'll call or message when your car is ready.",
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Car make and model",
+      "required": true,
+      "placeholder": "e.g. Hatchback, sedan or SUV model"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Fuel type",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Petrol"
+        },
+        {
+          "id": "b",
+          "label": "Diesel"
+        },
+        {
+          "id": "c",
+          "label": "CNG"
+        },
+        {
+          "id": "d",
+          "label": "Electric"
+        },
+        {
+          "id": "e",
+          "label": "Hybrid"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "Current odometer reading",
+      "required": false,
+      "min": 0,
+      "max": 500000,
+      "unit": "km"
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What does your car need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Periodic service"
+        },
+        {
+          "id": "b",
+          "label": "Oil change"
+        },
+        {
+          "id": "c",
+          "label": "Brakes"
+        },
+        {
+          "id": "d",
+          "label": "AC service"
+        },
+        {
+          "id": "e",
+          "label": "Wheel alignment and balancing"
+        },
+        {
+          "id": "f",
+          "label": "Denting and painting"
+        },
+        {
+          "id": "g",
+          "label": "Cleaning and detailing"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Describe any issues you've noticed",
+      "required": false,
+      "placeholder": "Noises, warning lights, anything unusual",
+      "max_length": 500
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Would you like free pickup and drop?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "address",
+      "title": "Pickup address",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "postcode"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "booking",
+      "title": "Choose a drop-off or pickup time",
+      "required": true,
+      "duration_minutes": 60,
+      "buffer_minutes": 30,
+      "availability": "workspace_calendar"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your service is booked",
+      "description": "We'll confirm the estimate before starting any work.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

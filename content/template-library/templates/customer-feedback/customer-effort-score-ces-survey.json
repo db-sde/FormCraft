@@ -1,0 +1,193 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "customer-effort-score-ces-survey",
+  "title": "Customer effort score (CES) survey",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "CES",
+  "description": "Find out how easy it was for customers to get something done with you, and which steps made it harder than it should be.",
+  "tags": [
+    "ces",
+    "customer effort score",
+    "survey",
+    "customer experience",
+    "friction"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Customer effort score (CES) survey template | Haikuform",
+    "meta_description": "Measure how easy it is to do business with you. This CES survey rates effort on a 1-7 scale and pinpoints the steps that slow customers down.",
+    "h1": "Customer effort score (CES) survey template",
+    "intro": "Send this survey after an order, a support request or an account change. It asks how easy the task was, which channel the customer used and what got in the way, so you can remove friction where it matters."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How easy was it?",
+    "description": "A few short questions. About a minute.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "opinion_scale",
+      "title": "How easy was it to get what you needed from us today?",
+      "required": true,
+      "min": 1,
+      "max": 7,
+      "labels": {
+        "min": "Very difficult",
+        "max": "Very easy"
+      }
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What were you trying to do?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Place an order"
+        },
+        {
+          "id": "b",
+          "label": "Track an order"
+        },
+        {
+          "id": "c",
+          "label": "Change or cancel an order"
+        },
+        {
+          "id": "d",
+          "label": "Fix a technical problem"
+        },
+        {
+          "id": "e",
+          "label": "Sort out a billing question"
+        },
+        {
+          "id": "f",
+          "label": "Update my account details"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How did you get in touch?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Phone"
+        },
+        {
+          "id": "b",
+          "label": "Email"
+        },
+        {
+          "id": "c",
+          "label": "Live chat"
+        },
+        {
+          "id": "d",
+          "label": "WhatsApp"
+        },
+        {
+          "id": "e",
+          "label": "In person"
+        },
+        {
+          "id": "f",
+          "label": "Help centre articles only"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "How many times did you have to contact us about this?",
+      "required": true,
+      "min": 1,
+      "max": 20,
+      "unit": "times"
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What made it harder than it should have been?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Long wait times"
+        },
+        {
+          "id": "b",
+          "label": "Being passed between people"
+        },
+        {
+          "id": "c",
+          "label": "Repeating my details"
+        },
+        {
+          "id": "d",
+          "label": "Unclear instructions"
+        },
+        {
+          "id": "e",
+          "label": "Website or app problems"
+        },
+        {
+          "id": "f",
+          "label": "Policies that didn't make sense"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What one change would make it easier next time?",
+      "required": false,
+      "max_length": 1000
+    },
+    {
+      "id": "q7",
+      "type": "email",
+      "title": "Your email, if you'd like us to follow up",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "gte",
+        "value": 6
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, that helps a lot",
+      "description": "We use these answers to cut out the steps that waste your time.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

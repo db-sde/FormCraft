@@ -1,0 +1,181 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "home-service-visit-feedback-form",
+  "title": "Home service visit feedback form",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Home services",
+  "description": "Get feedback after a cleaning, plumbing, electrical or repair visit: punctuality, quality, tidiness and whether the job is done.",
+  "tags": [
+    "home services",
+    "technician feedback",
+    "cleaning",
+    "repair",
+    "service visit"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Home service visit feedback form template | Haikuform",
+    "meta_description": "Collect feedback after every home service visit. Rate punctuality, quality and professionalism, and find out whether the problem is fully fixed.",
+    "h1": "Home service visit feedback form template",
+    "intro": "Send this form after a technician or cleaning crew leaves a customer's home. It covers arrival time, quality and tidiness, and flags any job that still needs a follow-up visit."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How did our visit go?",
+    "description": "Tell us about your recent service from [Your company]. About 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which service did we provide?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Home cleaning"
+        },
+        {
+          "id": "b",
+          "label": "Plumbing"
+        },
+        {
+          "id": "c",
+          "label": "Electrical work"
+        },
+        {
+          "id": "d",
+          "label": "Pest control"
+        },
+        {
+          "id": "e",
+          "label": "Appliance repair"
+        },
+        {
+          "id": "f",
+          "label": "Painting"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "date",
+      "title": "When was the visit?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Did our team arrive on time, {{q1}}?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, on time"
+        },
+        {
+          "id": "b",
+          "label": "Up to 30 minutes late"
+        },
+        {
+          "id": "c",
+          "label": "More than 30 minutes late"
+        },
+        {
+          "id": "d",
+          "label": "The visit was rescheduled"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "How would you rate the quality of the work?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "rating",
+      "title": "How professional and polite was our team?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Did they leave the area clean and tidy?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Is the problem fully sorted?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, fully"
+        },
+        {
+          "id": "b",
+          "label": "Partly"
+        },
+        {
+          "id": "c",
+          "label": "No, it's still happening"
+        },
+        {
+          "id": "d",
+          "label": "Too early to tell"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "If anything still needs attention, tell us here",
+      "required": false,
+      "max_length": 1000
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "Best phone number if we need to follow up",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q1}}",
+      "description": "If anything still needs fixing, our team will call you to arrange a visit.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

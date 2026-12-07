@@ -1,0 +1,339 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "english-vocabulary-quiz",
+  "title": "English vocabulary quiz",
+  "kind": "quiz",
+  "category": "education",
+  "subcategory": "English",
+  "description": "Build word power with ten questions on synonyms, antonyms and word meanings.",
+  "tags": [
+    "vocabulary quiz",
+    "synonyms",
+    "antonyms",
+    "english",
+    "word power"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "English vocabulary quiz template | Haikuform",
+    "meta_description": "A ready-made English vocabulary quiz with synonyms, antonyms and word meanings. Instant marking and simple explanations help learners remember new words.",
+    "h1": "English vocabulary quiz template",
+    "intro": "Use this quiz to stretch students' vocabulary or warm up an English class. It mixes synonyms, opposites and meanings, and explains each answer in plain words."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Word power",
+    "description": "10 questions on synonyms, opposites and meanings.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which word means the same as 'joyful'?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Angry"
+        },
+        {
+          "id": "b",
+          "label": "Happy",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Tired"
+        },
+        {
+          "id": "d",
+          "label": "Quiet"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What is the opposite of 'ancient'?",
+      "required": true,
+      "explanation": "'Ancient' means very old, so its opposite is 'modern'.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Old"
+        },
+        {
+          "id": "b",
+          "label": "Historic"
+        },
+        {
+          "id": "c",
+          "label": "Modern",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Antique"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What does 'generous' mean?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Easily angered"
+        },
+        {
+          "id": "b",
+          "label": "Very careful"
+        },
+        {
+          "id": "c",
+          "label": "Always on time"
+        },
+        {
+          "id": "d",
+          "label": "Willing to give freely",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which word means the same as 'enormous'?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Huge",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Tiny"
+        },
+        {
+          "id": "c",
+          "label": "Narrow"
+        },
+        {
+          "id": "d",
+          "label": "Quick"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What is the opposite of 'brave'?",
+      "required": true,
+      "explanation": "The other three words all mean brave.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Bold"
+        },
+        {
+          "id": "b",
+          "label": "Fearless"
+        },
+        {
+          "id": "c",
+          "label": "Cowardly",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Heroic"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What does 'reluctant' mean?",
+      "required": true,
+      "explanation": "A reluctant person doesn't really want to do something.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Eager"
+        },
+        {
+          "id": "b",
+          "label": "Unwilling",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Forgetful"
+        },
+        {
+          "id": "d",
+          "label": "Delighted"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which word means 'a person who writes books'?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Author",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Reader"
+        },
+        {
+          "id": "c",
+          "label": "Librarian"
+        },
+        {
+          "id": "d",
+          "label": "Publisher"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Which word means the same as 'begin'?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Finish"
+        },
+        {
+          "id": "b",
+          "label": "Pause"
+        },
+        {
+          "id": "c",
+          "label": "Delay"
+        },
+        {
+          "id": "d",
+          "label": "Commence",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What is the opposite of 'transparent'?",
+      "required": true,
+      "explanation": "You can see through something transparent, but not through something opaque.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Clear"
+        },
+        {
+          "id": "b",
+          "label": "Opaque",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Shiny"
+        },
+        {
+          "id": "d",
+          "label": "Thin"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "What does 'benevolent' mean?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Cruel"
+        },
+        {
+          "id": "b",
+          "label": "Lazy"
+        },
+        {
+          "id": "c",
+          "label": "Kind and well-meaning",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Talkative"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Review the explanations and try again.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Nicely done. A little more practice and you'll have it.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Excellent work. You really know this topic!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    }
+  ]
+}

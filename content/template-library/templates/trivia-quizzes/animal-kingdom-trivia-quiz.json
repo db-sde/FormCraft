@@ -1,0 +1,338 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "animal-kingdom-trivia-quiz",
+  "title": "Animal kingdom quiz",
+  "kind": "quiz",
+  "category": "trivia-quizzes",
+  "subcategory": "Nature",
+  "description": "Ten questions on record-breaking animals, baby names, group names and surprising animal facts.",
+  "tags": [
+    "animal quiz",
+    "wildlife",
+    "nature",
+    "kids",
+    "trivia"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Animal kingdom quiz template | Haikuform",
+    "meta_description": "A ready-made animal trivia quiz on record-breakers, baby animal names and surprising facts. Fun for kids, families, zoos and nature clubs.",
+    "h1": "Animal kingdom quiz template",
+    "intro": "Use this quiz for a nature club, zoo visit, classroom or family quiz night. It covers record-breaking animals and surprising facts, with a short note after several answers."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Animal kingdom quiz",
+    "description": "10 questions about the animal world.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which is the largest mammal in the world?",
+      "required": true,
+      "explanation": "The blue whale is the largest animal known to have ever lived.",
+      "options": [
+        {
+          "id": "a",
+          "label": "African elephant"
+        },
+        {
+          "id": "b",
+          "label": "Blue whale",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Giraffe"
+        },
+        {
+          "id": "d",
+          "label": "Sperm whale"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which is the fastest land animal?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Cheetah",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Lion"
+        },
+        {
+          "id": "c",
+          "label": "Horse"
+        },
+        {
+          "id": "d",
+          "label": "Greyhound"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which is the only mammal capable of true flight?",
+      "required": true,
+      "explanation": "Flying squirrels and sugar gliders glide, but bats truly fly.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Flying squirrel"
+        },
+        {
+          "id": "b",
+          "label": "Sugar glider"
+        },
+        {
+          "id": "c",
+          "label": "Bat",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Colugo"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How many legs does a spider have?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "6"
+        },
+        {
+          "id": "b",
+          "label": "10"
+        },
+        {
+          "id": "c",
+          "label": "12"
+        },
+        {
+          "id": "d",
+          "label": "8",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How many legs does an insect have?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "4"
+        },
+        {
+          "id": "b",
+          "label": "6",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "8"
+        },
+        {
+          "id": "d",
+          "label": "10"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What is a group of lions called?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A herd"
+        },
+        {
+          "id": "b",
+          "label": "A pack"
+        },
+        {
+          "id": "c",
+          "label": "A pride",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "A flock"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What is a baby kangaroo called?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Joey",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Cub"
+        },
+        {
+          "id": "c",
+          "label": "Kit"
+        },
+        {
+          "id": "d",
+          "label": "Calf"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Which is the tallest land animal?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Elephant"
+        },
+        {
+          "id": "b",
+          "label": "Ostrich"
+        },
+        {
+          "id": "c",
+          "label": "Camel"
+        },
+        {
+          "id": "d",
+          "label": "Giraffe",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How many hearts does an octopus have?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "1"
+        },
+        {
+          "id": "b",
+          "label": "3",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "2"
+        },
+        {
+          "id": "d",
+          "label": "4"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Which of these mammals lays eggs?",
+      "required": true,
+      "explanation": "The platypus is one of the very few egg-laying mammals.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Dolphin"
+        },
+        {
+          "id": "b",
+          "label": "Bat"
+        },
+        {
+          "id": "c",
+          "label": "Platypus",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Kangaroo"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Read the answers and give it another go.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Nicely done. You know your stuff.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Outstanding. You're a trivia champion!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    }
+  ]
+}

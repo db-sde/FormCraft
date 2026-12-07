@@ -1,0 +1,166 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "rfp-proposal-request-form",
+  "title": "Request for proposal form",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Proposals and RFPs",
+  "description": "Take structured RFP or proposal requests with project scope, deliverables, budget, deadlines and supporting documents.",
+  "tags": [
+    "rfp",
+    "request for proposal",
+    "proposal",
+    "tender",
+    "b2b",
+    "project brief"
+  ],
+  "estimated_minutes": 5,
+  "requires": [
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Request for proposal form template | Haikuform",
+    "meta_description": "Receive clear, comparable proposal requests. Collect organisation details, project scope, deliverables, budget, deadlines and RFP documents in one place.",
+    "h1": "Request for proposal form template",
+    "intro": "Use this template to accept requests for proposals from potential clients, or to send to vendors when you need quotes. It keeps every brief in the same structure, so comparing and pricing work is quicker."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Request a proposal from [Your company]",
+    "description": "Share your project brief. It takes about 5 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your full name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Organisation name",
+      "required": true,
+      "placeholder": "[Organisation name]"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Your job title",
+      "required": false,
+      "placeholder": "Your role"
+    },
+    {
+      "id": "q4",
+      "type": "email",
+      "title": "Work email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q5",
+      "type": "phone",
+      "title": "Phone number",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Project name",
+      "required": true,
+      "placeholder": "A short title for the project"
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Project overview and goals",
+      "required": true,
+      "max_length": 2000,
+      "placeholder": "What you want to achieve and why"
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Scope and key deliverables",
+      "required": true,
+      "max_length": 2000,
+      "placeholder": "List what you expect us to deliver"
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Budget range",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under [amount]"
+        },
+        {
+          "id": "b",
+          "label": "[amount] to [amount]"
+        },
+        {
+          "id": "c",
+          "label": "[amount] to [amount]"
+        },
+        {
+          "id": "d",
+          "label": "More than [amount]"
+        },
+        {
+          "id": "e",
+          "label": "To be confirmed"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "date",
+      "title": "Proposal submission deadline",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q11",
+      "type": "date",
+      "title": "Expected project start date",
+      "required": false,
+      "include_time": false
+    },
+    {
+      "id": "q12",
+      "type": "file_upload",
+      "title": "Upload your RFP or supporting documents",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "application/msword",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "application/vnd.ms-excel",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      ],
+      "max_files": 5,
+      "max_mb": 25
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your request",
+      "description": "We'll review your brief and confirm receipt within one working day. Our proposal will reach you before your deadline.",
+      "button": {
+        "label": "Back to website",
+        "url": null
+      }
+    }
+  ]
+}

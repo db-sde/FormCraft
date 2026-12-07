@@ -1,0 +1,290 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "workplace-code-of-conduct-quiz",
+  "title": "Workplace code of conduct quiz",
+  "kind": "quiz",
+  "category": "employee-engagement",
+  "subcategory": "Compliance training",
+  "description": "Eight scenario questions on gifts, conflicts of interest, confidentiality, speaking up and fair treatment.",
+  "tags": [
+    "code of conduct",
+    "compliance",
+    "ethics",
+    "workplace policy",
+    "quiz",
+    "training"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Workplace code of conduct quiz template | Haikuform",
+    "meta_description": "Check that your team understands the code of conduct. Eight scenario questions on gifts, conflicts of interest, confidentiality and speaking up.",
+    "h1": "Workplace code of conduct quiz template",
+    "intro": "Add this quiz to onboarding or annual compliance training. Each question is a realistic situation, and the explanations reinforce what your code of conduct expects."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Code of conduct check",
+    "description": "8 short scenarios. Pick the best response.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "A supplier offers you an expensive gift while a contract is being negotiated. What should you do?",
+      "required": true,
+      "explanation": "Gifts during negotiations can influence, or appear to influence, decisions.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Accept it quietly"
+        },
+        {
+          "id": "b",
+          "label": "Politely decline and follow the gifts policy",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Accept it and share it with the team"
+        },
+        {
+          "id": "d",
+          "label": "Ask for cash instead"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which of these is a conflict of interest?",
+      "required": true,
+      "explanation": "Conflicts must be disclosed so someone else can make the decision.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Recommending a vendor owned by your relative without telling anyone",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Taking a training course"
+        },
+        {
+          "id": "c",
+          "label": "Working late on a deadline"
+        },
+        {
+          "id": "d",
+          "label": "Helping a new colleague"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "You see a colleague being harassed. What's the best step?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Stay out of it"
+        },
+        {
+          "id": "b",
+          "label": "Report it to your manager, HR or the internal committee",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Post about it on social media"
+        },
+        {
+          "id": "d",
+          "label": "Wait for it to happen again"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Who should have access to confidential customer data?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Anyone in the company"
+        },
+        {
+          "id": "b",
+          "label": "Only people who need it for their work",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Friends who ask politely"
+        },
+        {
+          "id": "d",
+          "label": "Former employees"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "You know the company's quarterly numbers before they're announced. Can you post about them online?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, if you don't name the company"
+        },
+        {
+          "id": "b",
+          "label": "Yes, on a personal account"
+        },
+        {
+          "id": "c",
+          "label": "No, they stay confidential until officially shared",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Only after hours"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "You made a mistake that cost a client money. What should you do?",
+      "required": true,
+      "explanation": "Raising mistakes early limits the damage and builds trust.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Hide it and hope no one notices"
+        },
+        {
+          "id": "b",
+          "label": "Blame the client"
+        },
+        {
+          "id": "c",
+          "label": "Tell your manager promptly and help fix it",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Quit"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "You're asked to backdate a document so it looks signed earlier. What should you do?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Do it if your manager asks"
+        },
+        {
+          "id": "b",
+          "label": "Refuse and raise your concern",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Change the date slightly"
+        },
+        {
+          "id": "d",
+          "label": "Ask a colleague to do it"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "A colleague raises a concern in good faith. Is it okay to treat them worse because of it?",
+      "required": true,
+      "explanation": "People must feel safe to speak up.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, if the concern was wrong"
+        },
+        {
+          "id": "b",
+          "label": "No, retaliation is not allowed",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Only if it caused extra work"
+        },
+        {
+          "id": "d",
+          "label": "Yes, if they're new"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        3
+      ],
+      "title": "You scored {{score}} out of 8",
+      "description": "Worth a second look. Please read the code of conduct and try again.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        4,
+        6
+      ],
+      "title": "You scored {{score}} out of 8",
+      "description": "Good understanding. Review the answers you missed.",
+      "button": {
+        "label": "Review answers",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        7,
+        8
+      ],
+      "title": "You scored {{score}} out of 8",
+      "description": "Excellent. You know how to do the right thing at work.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

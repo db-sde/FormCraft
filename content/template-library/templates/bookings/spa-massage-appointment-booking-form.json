@@ -1,0 +1,188 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "spa-massage-appointment-booking-form",
+  "title": "Spa appointment booking form",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Salons and beauty",
+  "description": "Let guests book massages and spa treatments, choose duration and pressure, and share comfort preferences.",
+  "tags": [
+    "spa",
+    "massage",
+    "wellness",
+    "spa booking",
+    "treatment",
+    "relaxation"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "bookings"
+  ],
+  "seo": {
+    "title": "Spa appointment booking form template | Haikuform",
+    "meta_description": "Let guests book spa treatments online. They choose a treatment and duration, set pressure and therapist preferences, and pick a free slot.",
+    "h1": "Spa appointment booking form template",
+    "intro": "Made for day spas, wellness studios and hotel spas. Guests note allergies and areas to avoid in advance, so your therapist can prepare the room and products before they arrive."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Book your spa time",
+    "description": "Choose a treatment and relax. We'll take care of the rest.",
+    "button": "Book a treatment"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which treatment?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Swedish massage"
+        },
+        {
+          "id": "b",
+          "label": "Deep tissue massage"
+        },
+        {
+          "id": "c",
+          "label": "Aromatherapy massage"
+        },
+        {
+          "id": "d",
+          "label": "Head, neck and shoulder massage"
+        },
+        {
+          "id": "e",
+          "label": "Foot reflexology"
+        },
+        {
+          "id": "f",
+          "label": "Body scrub and wrap"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Duration",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "30 minutes"
+        },
+        {
+          "id": "b",
+          "label": "60 minutes"
+        },
+        {
+          "id": "c",
+          "label": "90 minutes"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Preferred pressure",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Light"
+        },
+        {
+          "id": "b",
+          "label": "Medium"
+        },
+        {
+          "id": "c",
+          "label": "Firm"
+        },
+        {
+          "id": "d",
+          "label": "Therapist's choice"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Therapist preference",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "No preference"
+        },
+        {
+          "id": "b",
+          "label": "Female therapist"
+        },
+        {
+          "id": "c",
+          "label": "Male therapist"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Allergies or areas to avoid",
+      "required": false,
+      "placeholder": "e.g. nut oil allergy, recent injury to avoid",
+      "max_length": 300
+    },
+    {
+      "id": "q8",
+      "type": "booking",
+      "title": "Pick your appointment time",
+      "required": true,
+      "description": "We'll hold a 90-minute slot and adjust it to your treatment.",
+      "duration_minutes": 90,
+      "buffer_minutes": 15,
+      "availability": "workspace_calendar"
+    },
+    {
+      "id": "q9",
+      "type": "consent",
+      "title": "Spa policy",
+      "required": true,
+      "text": "I'll arrive 10 minutes early and give [24] hours' notice if I need to cancel.",
+      "link_label": "Spa policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your treatment is booked",
+      "description": "We'll send a reminder the day before. Please arrive 10 minutes early to settle in.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

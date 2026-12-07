@@ -1,0 +1,159 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "homework-submission-form",
+  "title": "Homework submission form",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Assignments",
+  "description": "Let students hand in homework and assignments online with file uploads, subject and notes for the teacher.",
+  "tags": [
+    "homework",
+    "assignment",
+    "submission",
+    "file upload",
+    "students"
+  ],
+  "estimated_minutes": 2,
+  "featured": true,
+  "requires": [
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Homework submission form template | Haikuform",
+    "meta_description": "Collect homework and assignments online. Students upload photos or files, pick the subject and add notes, and teachers get every submission in one place.",
+    "h1": "Homework submission form template",
+    "intro": "Use this template to collect homework without paper. Students upload a photo or document of their work, pick the subject and add a note for the teacher, and every submission is time-stamped."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Hand in your homework",
+    "description": "Upload your work and add a note for your teacher.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your full name",
+      "required": true,
+      "placeholder": "Full name"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Class and section",
+      "required": true,
+      "placeholder": "e.g. 8A"
+    },
+    {
+      "id": "q3",
+      "type": "dropdown",
+      "title": "Which subject is this for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Mathematics"
+        },
+        {
+          "id": "b",
+          "label": "Science"
+        },
+        {
+          "id": "c",
+          "label": "English"
+        },
+        {
+          "id": "d",
+          "label": "Hindi"
+        },
+        {
+          "id": "e",
+          "label": "Social studies"
+        },
+        {
+          "id": "f",
+          "label": "Computer science"
+        },
+        {
+          "id": "g",
+          "label": "Art"
+        },
+        {
+          "id": "h",
+          "label": "Second language"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Assignment title",
+      "required": true,
+      "placeholder": "e.g. Chapter 4 exercises"
+    },
+    {
+      "id": "q5",
+      "type": "file_upload",
+      "title": "Upload your work",
+      "description": "Photos, PDFs or documents. Make sure every page is clear and in order.",
+      "required": true,
+      "accept": [
+        "image/*",
+        "application/pdf",
+        ".doc",
+        ".docx"
+      ],
+      "max_files": 5,
+      "max_mb": 20
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Roughly how long did it take you?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 30 minutes"
+        },
+        {
+          "id": "b",
+          "label": "30 to 60 minutes"
+        },
+        {
+          "id": "c",
+          "label": "1 to 2 hours"
+        },
+        {
+          "id": "d",
+          "label": "More than 2 hours"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Anything you'd like your teacher to know?",
+      "required": false,
+      "placeholder": "e.g. I found question 5 tricky",
+      "max_length": 600
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Homework submitted",
+      "description": "Your work has been sent to your teacher. Keep a copy until it's marked.",
+      "button": {
+        "label": "Submit another",
+        "url": null
+      }
+    }
+  ]
+}

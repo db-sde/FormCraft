@@ -1,0 +1,180 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "employee-stay-interview-form",
+  "title": "Stay interview form",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Retention",
+  "description": "Ask current employees what keeps them, what might tempt them away and what would help, with an option to book a career chat.",
+  "tags": [
+    "stay interview",
+    "retention",
+    "employee feedback",
+    "career growth",
+    "attrition"
+  ],
+  "estimated_minutes": 5,
+  "requires": [
+    "logic",
+    "recall",
+    "bookings"
+  ],
+  "seo": {
+    "title": "Stay interview form template | Haikuform",
+    "meta_description": "Learn why your people stay before they think of leaving. Ask what keeps them, what might pull them away and what would help, then offer a career chat.",
+    "h1": "Stay interview form template",
+    "intro": "Stay interviews help you keep good people by asking early. This form captures what matters to each person and lets them book a follow-up conversation with HR if they'd like to talk about their career."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Let's talk about you",
+    "description": "Help us understand what makes work good for you. About 5 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "What keeps you working here, {{q1}}?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "My team"
+        },
+        {
+          "id": "b",
+          "label": "My manager"
+        },
+        {
+          "id": "c",
+          "label": "The work itself"
+        },
+        {
+          "id": "d",
+          "label": "Learning and growth"
+        },
+        {
+          "id": "e",
+          "label": "Flexibility"
+        },
+        {
+          "id": "f",
+          "label": "Pay and benefits"
+        },
+        {
+          "id": "g",
+          "label": "Company mission"
+        }
+      ],
+      "allow_other": true,
+      "max_selected": 3
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "How likely are you to be working here a year from now?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very unlikely",
+        "max": "Very likely"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What might tempt you to leave?",
+      "required": false,
+      "max_length": 800
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What would make your job more satisfying?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Clearer career path"
+        },
+        {
+          "id": "b",
+          "label": "New challenges"
+        },
+        {
+          "id": "c",
+          "label": "More recognition"
+        },
+        {
+          "id": "d",
+          "label": "Better tools"
+        },
+        {
+          "id": "e",
+          "label": "More flexibility"
+        },
+        {
+          "id": "f",
+          "label": "Learning budget"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "If you ran the company for a day, what's one thing you'd change?",
+      "required": false,
+      "max_length": 800
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Would you like a career conversation with HR?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "booking",
+      "title": "Pick a time for your career chat",
+      "required": true,
+      "duration_minutes": 30,
+      "buffer_minutes": 10,
+      "availability": "workspace_calendar"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you, {{q1}}",
+      "description": "We really value your honesty. Your answers help us make this a place people want to stay.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "doctor-appointment-request-form",
+  "title": "Doctor appointment request form",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Appointments",
+  "description": "Let patients pick a doctor, visit type and time slot online, with a short note on the reason for the visit.",
+  "tags": [
+    "appointment",
+    "doctor",
+    "booking",
+    "clinic",
+    "schedule"
+  ],
+  "estimated_minutes": 2,
+  "featured": true,
+  "requires": [
+    "bookings",
+    "recall"
+  ],
+  "seo": {
+    "title": "Doctor appointment request form template | Haikuform",
+    "meta_description": "Let patients book clinic appointments online. They choose a doctor, in-person or video visit and a time slot, and share the reason for their visit.",
+    "h1": "Doctor appointment request form template",
+    "intro": "Put this form on your clinic website or share it on messaging apps so patients can book without calling. They pick a doctor, choose an in-person or video visit and select a free slot from your calendar. New patients get one extra question so your desk knows to prepare their file."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Book an appointment",
+    "description": "Pick a time that suits you. Takes about 2 minutes.",
+    "button": "Book now"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Patient's full name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Phone number",
+      "description": "We'll send your confirmation here.",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Email address",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Is this your first visit to [Your clinic]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, I'm new"
+        },
+        {
+          "id": "b",
+          "label": "No, I've visited before"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "dropdown",
+      "title": "Which doctor would you like to see?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Doctor 1], General physician"
+        },
+        {
+          "id": "b",
+          "label": "[Doctor 2], Paediatrics"
+        },
+        {
+          "id": "c",
+          "label": "[Doctor 3], Gynaecology"
+        },
+        {
+          "id": "d",
+          "label": "[Doctor 4], Orthopaedics"
+        },
+        {
+          "id": "e",
+          "label": "[Doctor 5], Dermatology"
+        },
+        {
+          "id": "f",
+          "label": "[Doctor 6], ENT"
+        },
+        {
+          "id": "g",
+          "label": "[Doctor 7], Cardiology"
+        },
+        {
+          "id": "h",
+          "label": "Any available doctor"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How would you like to meet?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In person at the clinic"
+        },
+        {
+          "id": "b",
+          "label": "Video consultation"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "booking",
+      "title": "Choose a time slot",
+      "required": true,
+      "duration_minutes": 15,
+      "buffer_minutes": 5,
+      "availability": "workspace_calendar"
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Briefly, what's the reason for the visit?",
+      "required": false,
+      "placeholder": "For example, follow-up on blood test results"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your appointment is requested, {{q1}}",
+      "description": "We'll confirm by phone or message shortly. Please bring any earlier prescriptions or reports.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

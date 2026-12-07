@@ -1,0 +1,194 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "community-club-membership-form",
+  "title": "Club membership form",
+  "kind": "form",
+  "category": "nonprofit",
+  "subcategory": "Membership",
+  "description": "Sign up members for a residents' club, hobby group or community association, with membership type, interests and fees.",
+  "tags": [
+    "club membership",
+    "membership",
+    "community club",
+    "association",
+    "members",
+    "renewal"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "payments",
+    "address"
+  ],
+  "seo": {
+    "title": "Club membership form template | Haikuform",
+    "meta_description": "Welcome new members to your club. Collect membership type, family details, interests and address, then take the membership fee in the same form.",
+    "h1": "Club membership form template",
+    "intro": "Ideal for residents' associations, sports and hobby clubs, alumni groups and book clubs. Members choose a plan, share their interests and pay their fee, and you get a tidy members list."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Join [Club name]",
+    "description": "Become a member in about 3 minutes.",
+    "button": "Join now"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which membership would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Individual"
+        },
+        {
+          "id": "b",
+          "label": "Family (up to 4 people)"
+        },
+        {
+          "id": "c",
+          "label": "Student"
+        },
+        {
+          "id": "d",
+          "label": "Senior (60 and above)"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Names of other family members",
+      "description": "Only for family membership.",
+      "required": false,
+      "placeholder": "Separate names with commas"
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What are you interested in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sports and fitness"
+        },
+        {
+          "id": "b",
+          "label": "Book club"
+        },
+        {
+          "id": "c",
+          "label": "Music and arts"
+        },
+        {
+          "id": "d",
+          "label": "Walks and treks"
+        },
+        {
+          "id": "e",
+          "label": "Social events"
+        },
+        {
+          "id": "f",
+          "label": "Volunteering"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "address",
+      "title": "Your address",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How did you hear about us?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "A friend or neighbour"
+        },
+        {
+          "id": "b",
+          "label": "Social media"
+        },
+        {
+          "id": "c",
+          "label": "Notice board"
+        },
+        {
+          "id": "d",
+          "label": "A club event"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "payment",
+      "title": "Pay your membership fee",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "[Club name] annual membership",
+      "allow_custom_amount": false
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Club rules",
+      "required": true,
+      "text": "I agree to follow the [Club name] rules and code of conduct.",
+      "link_label": "Club rules"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Welcome to [Club name]",
+      "description": "Your membership card and the events calendar are on their way by email.",
+      "button": {
+        "label": "See upcoming events",
+        "url": null
+      }
+    }
+  ]
+}

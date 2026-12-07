@@ -1,0 +1,272 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "marketing-readiness-assessment-quiz",
+  "title": "Marketing readiness quiz",
+  "kind": "quiz",
+  "category": "lead-generation",
+  "subcategory": "Lead qualifying",
+  "description": "A lead-qualifying quiz for agencies and consultants that sorts businesses into marketing stages and captures contact details.",
+  "tags": [
+    "marketing",
+    "assessment",
+    "lead qualification",
+    "agency",
+    "scorecard",
+    "quiz"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "scoring",
+    "recall"
+  ],
+  "seo": {
+    "title": "Marketing readiness quiz template | Haikuform",
+    "meta_description": "Qualify agency leads with a marketing readiness quiz. Businesses learn their marketing stage and next steps, and you learn who is ready to grow.",
+    "h1": "Marketing readiness quiz template",
+    "intro": "Use this quiz as a lead magnet for a marketing agency or consultant. Seven questions place each business in one of three stages, with practical next steps and an invitation that fits their stage."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How ready is your business to grow?",
+    "description": "7 questions. Get your marketing stage and next steps.",
+    "button": "Take the quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How do most new customers find you today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Word of mouth only",
+          "outcome": "starting"
+        },
+        {
+          "id": "b",
+          "label": "Social media and some search",
+          "outcome": "growing"
+        },
+        {
+          "id": "c",
+          "label": "A mix of paid, search and referrals we track",
+          "outcome": "scaling"
+        },
+        {
+          "id": "d",
+          "label": "I'm not really sure",
+          "outcome": "starting"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Do you have a written marketing plan?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No, we do things as they come",
+          "outcome": "starting"
+        },
+        {
+          "id": "b",
+          "label": "A rough plan in someone's head",
+          "outcome": "growing"
+        },
+        {
+          "id": "c",
+          "label": "Yes, with goals and a budget",
+          "outcome": "scaling"
+        },
+        {
+          "id": "d",
+          "label": "We had one, but it's out of date",
+          "outcome": "growing"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How often do you post or publish content?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Rarely",
+          "outcome": "starting"
+        },
+        {
+          "id": "b",
+          "label": "A few times a month",
+          "outcome": "growing"
+        },
+        {
+          "id": "c",
+          "label": "Every week, on a schedule",
+          "outcome": "scaling"
+        },
+        {
+          "id": "d",
+          "label": "In bursts when we have time",
+          "outcome": "starting"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Do you track where your leads come from?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No",
+          "outcome": "starting"
+        },
+        {
+          "id": "b",
+          "label": "Roughly, in a spreadsheet",
+          "outcome": "growing"
+        },
+        {
+          "id": "c",
+          "label": "Yes, in a CRM or dashboard",
+          "outcome": "scaling"
+        },
+        {
+          "id": "d",
+          "label": "Only for paid ads",
+          "outcome": "growing"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Who handles marketing?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I do it myself when I can",
+          "outcome": "starting"
+        },
+        {
+          "id": "b",
+          "label": "One person alongside other work",
+          "outcome": "growing"
+        },
+        {
+          "id": "c",
+          "label": "A dedicated person or team",
+          "outcome": "scaling"
+        },
+        {
+          "id": "d",
+          "label": "A freelancer, now and then",
+          "outcome": "growing"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What's holding you back most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Knowing where to start",
+          "outcome": "starting"
+        },
+        {
+          "id": "b",
+          "label": "Time to do it consistently",
+          "outcome": "growing"
+        },
+        {
+          "id": "c",
+          "label": "Getting more from what already works",
+          "outcome": "scaling"
+        },
+        {
+          "id": "d",
+          "label": "Budget",
+          "outcome": "starting"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q8",
+      "type": "email",
+      "title": "Where should we send your full report, {{q7}}?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "starting",
+        "name": "Getting started"
+      },
+      {
+        "id": "growing",
+        "name": "Ready to grow"
+      },
+      {
+        "id": "scaling",
+        "name": "Ready to scale"
+      }
+    ]
+  },
+  "endings": [
+    {
+      "id": "end_starting",
+      "outcome": "starting",
+      "title": "Stage 1: Getting started",
+      "description": "You have a business people like, now it needs a simple, steady plan. Start with one channel and track every lead. We can help you build that plan in a free call.",
+      "button": {
+        "label": "Book a free call",
+        "url": null
+      }
+    },
+    {
+      "id": "end_growing",
+      "outcome": "growing",
+      "title": "Stage 2: Ready to grow",
+      "description": "You have the basics in place. The next step is consistency: a content calendar, clear tracking and a small test budget. Let's map it out together.",
+      "button": {
+        "label": "Get a growth plan",
+        "url": null
+      }
+    },
+    {
+      "id": "end_scaling",
+      "outcome": "scaling",
+      "title": "Stage 3: Ready to scale",
+      "description": "Your marketing engine is running. Now it's about doubling down on your best channels and improving conversion. Let's find your next big win.",
+      "button": {
+        "label": "Talk to a strategist",
+        "url": null
+      }
+    }
+  ]
+}

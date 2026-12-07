@@ -1,0 +1,180 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "artist-open-call-submission-form",
+  "title": "Artist submission form",
+  "kind": "form",
+  "category": "applications",
+  "subcategory": "Creative submissions",
+  "description": "Collect artwork images, artist statements, pricing and exhibition history for an open call or gallery show.",
+  "tags": [
+    "artist",
+    "open call",
+    "gallery",
+    "exhibition",
+    "submission",
+    "art"
+  ],
+  "estimated_minutes": 6,
+  "requires": [
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Artist submission form template | Haikuform",
+    "meta_description": "Run an open call for artists. Collect artwork images, medium, artist statement, pricing and exhibition history in one tidy submission form.",
+    "h1": "Artist submission form template",
+    "intro": "Use this template for gallery open calls, art fairs or group exhibitions. Artists upload their work, statement and pricing, so your curators have everything in one place."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Submit your work to [Exhibition name]",
+    "description": "Takes about 6 minutes. Have 3 to 5 images of your work ready.",
+    "button": "Start submission"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name, as you'd like it shown",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Which city are you based in?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What's your main medium?",
+      "required": true,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Painting"
+        },
+        {
+          "id": "b",
+          "label": "Drawing and illustration"
+        },
+        {
+          "id": "c",
+          "label": "Photography"
+        },
+        {
+          "id": "d",
+          "label": "Sculpture"
+        },
+        {
+          "id": "e",
+          "label": "Printmaking"
+        },
+        {
+          "id": "f",
+          "label": "Digital art"
+        },
+        {
+          "id": "g",
+          "label": "Mixed media"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "file_upload",
+      "title": "Upload 3 to 5 images of your work",
+      "description": "Include the title, size and year in each file name.",
+      "required": true,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 5,
+      "max_mb": 15
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Your artist statement",
+      "description": "Up to 150 words about your practice and these works.",
+      "required": true,
+      "max_length": 1000
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Link to your portfolio or social profile",
+      "required": false,
+      "placeholder": "Paste a link"
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "If the works are for sale, what's the asking price for each?",
+      "required": false,
+      "placeholder": "e.g. Work 1: [Amount], Work 2: [Amount]"
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Have you exhibited before?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Not yet"
+        },
+        {
+          "id": "b",
+          "label": "In group shows"
+        },
+        {
+          "id": "c",
+          "label": "In a solo show"
+        },
+        {
+          "id": "d",
+          "label": "Both group and solo shows"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Open call terms",
+      "required": true,
+      "text": "I agree to the open call terms and allow [Your organisation] to share images of my work, with credit, to promote the exhibition.",
+      "link_label": "Open call terms"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for submitting",
+      "description": "Your submission is in. Our curators will review all work and email selected artists by [Date].",
+      "button": {
+        "label": "Back to [Your organisation]",
+        "url": null
+      }
+    }
+  ]
+}

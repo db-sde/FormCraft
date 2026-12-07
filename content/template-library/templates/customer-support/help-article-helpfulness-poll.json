@@ -1,0 +1,107 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "help-article-helpfulness-poll",
+  "title": "Help article helpfulness poll",
+  "kind": "poll",
+  "category": "customer-support",
+  "subcategory": "Quick polls",
+  "description": "Add a 'Was this helpful?' poll to the end of help centre articles and FAQs to see which ones need work.",
+  "tags": [
+    "was this helpful",
+    "help centre",
+    "faq",
+    "knowledge base",
+    "article feedback"
+  ],
+  "estimated_minutes": 1,
+  "requires": [
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Help article helpfulness poll template | Haikuform",
+    "meta_description": "Find out which help articles work. Add a quick 'Was this helpful?' poll to any FAQ or guide, and learn what would make weak articles better.",
+    "h1": "Help article helpfulness poll template",
+    "intro": "Embed this poll at the bottom of help centre articles and FAQs. Readers say whether the article helped and what would improve it, and the article ID is captured from the link so you know which page to fix."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "hidden_fields": [
+    "article_id"
+  ],
+  "welcome": {
+    "title": "Was this article helpful?",
+    "description": "Let us know in one tap.",
+    "button": "Submit"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Did this article answer your question?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "Partly"
+        },
+        {
+          "id": "c",
+          "label": "No"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "What would make it better?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Clearer steps"
+        },
+        {
+          "id": "b",
+          "label": "More screenshots"
+        },
+        {
+          "id": "c",
+          "label": "A video walkthrough"
+        },
+        {
+          "id": "d",
+          "label": "More up-to-date information"
+        },
+        {
+          "id": "e",
+          "label": "Covering my exact problem"
+        }
+      ],
+      "allow_other": true
+    }
+  ],
+  "poll": {
+    "show_results": "never",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your feedback",
+      "description": "We use it to keep our help articles useful.",
+      "button": {
+        "label": "Back to help centre",
+        "url": null
+      }
+    }
+  ]
+}

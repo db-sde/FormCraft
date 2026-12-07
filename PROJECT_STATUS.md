@@ -1,8 +1,25 @@
 # Project Status
 
-Last updated: 2026-12-07
+Last updated: 2026-12-08
 
 ## Current milestone
+
+**Template library** (`~/Downloads/haikuform-templates.zip`, in
+`content/template-library/`): 420 templates replace the 30 starters, in
+three stages, each pushed on the owner's OK. The owner chose to build
+live poll results and the quiz answer review, and not pay-what-you-want.
+
+- **Stage 1, the library** (migration 106): converter, metadata
+  columns, `npm run templates:import`, unit tests over all 420. See
+  DECISIONS.md (2026-12-08, Template library, stage 1). **To deploy:**
+  `npx supabase db push --linked` (106) before the code. Importing into
+  production (`.template-sql/*.sql` with `supabase db query --linked`)
+  needs the owner's OK.
+- **Next:** stage 2, the gallery (categories, kind filter, search,
+  Popular) and public `/templates/<slug>` pages with the sitemap; stage
+  3, live poll results and the quiz answer review.
+
+## Previous milestone
 
 **Phone fixes** (`~/Downloads/haikuform-phone-fixes`, FIXES.md), one
 stage at a time, each pushed on the owner's OK:
@@ -26,7 +43,7 @@ stage at a time, each pushed on the owner's OK:
   "Untitled form" drafts. The phone fixes handoff is complete.
 - **Next:** the owner's tasks above.
 
-## Previous milestone
+## Earlier milestone
 
 **Pause form, staff preview and trials** (2026-12-05, migration 102):
 the three admin-handoff pieces the owner asked for ("build it", and a

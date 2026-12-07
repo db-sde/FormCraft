@@ -1,0 +1,187 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "nonprofit-donation-form",
+  "title": "Donation form",
+  "kind": "form",
+  "category": "nonprofit",
+  "subcategory": "Donations",
+  "description": "Accept one-time donations online, let donors choose a cause, give in honour of someone and get a receipt.",
+  "tags": [
+    "donation",
+    "donate",
+    "charity",
+    "fundraising",
+    "ngo",
+    "giving"
+  ],
+  "estimated_minutes": 2,
+  "featured": true,
+  "requires": [
+    "payments",
+    "address",
+    "logic",
+    "recall",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Donation form template | Haikuform",
+    "meta_description": "Accept online donations with a warm, simple form. Donors pick a cause and amount, give in honour or memory of someone and get a receipt by email.",
+    "h1": "Donation form template",
+    "intro": "Add this form to your website, social bio or campaign posts. Donors choose a cause, an amount and whether the gift honours someone, then pay in a few taps and get a receipt by email."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "campaign"
+  ],
+  "welcome": {
+    "title": "Support [Organisation name]",
+    "description": "Your gift helps [what your work does]. It takes about 2 minutes.",
+    "button": "Donate"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which cause would you like to support?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Programme 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Programme 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Programme 3]"
+        },
+        {
+          "id": "d",
+          "label": "Wherever it's needed most"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Is this gift in someone's honour or memory?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No, it's from me"
+        },
+        {
+          "id": "b",
+          "label": "In honour of someone"
+        },
+        {
+          "id": "c",
+          "label": "In memory of someone"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Who is this gift for?",
+      "description": "We'll mention them in your receipt.",
+      "required": true,
+      "placeholder": "Their name"
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q5",
+      "type": "email",
+      "title": "Thank you, {{q4}}. Where should we send your receipt?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q6",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q7",
+      "type": "address",
+      "title": "Your address for the receipt",
+      "required": false,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Would you like to stay anonymous on our donor wall?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "payment",
+      "title": "Choose your gift",
+      "description": "Donation to [Organisation name]",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "allow_custom_amount": true,
+      "suggested_amounts": [
+        500,
+        1000,
+        2500,
+        5000
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Stay in touch",
+      "required": false,
+      "text": "Send me stories about the impact of my gift from [Organisation name].",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q4"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you, {{q4}}",
+      "description": "Your donation is complete and a receipt is on its way to {{q5}}. You've made a real difference today.",
+      "button": {
+        "label": "Share with friends",
+        "url": null
+      }
+    }
+  ]
+}

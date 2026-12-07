@@ -1,0 +1,177 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "product-concept-test-survey",
+  "title": "Product concept test survey",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Concept testing",
+  "description": "Test a new product idea before you build it. Measure appeal, uniqueness, relevance and purchase intent.",
+  "tags": [
+    "concept test",
+    "product idea",
+    "purchase intent",
+    "market research",
+    "validation"
+  ],
+  "estimated_minutes": 3,
+  "seo": {
+    "title": "Product concept test survey template | Haikuform",
+    "meta_description": "Validate a product idea before you build it. Show your concept, then measure appeal, uniqueness, relevance, purchase intent and what holds people back.",
+    "h1": "Product concept test survey template",
+    "intro": "Share your product idea and get honest reactions before you invest in it. The survey measures first impressions, how new and relevant the idea feels and how likely people are to buy, then asks what they like and what would stop them."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "We'd love your take on a new idea",
+    "description": "Read a short concept, then answer a few questions. Takes about 3 minutes.",
+    "button": "Show me"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "Here's the idea",
+      "required": false,
+      "button": "Continue",
+      "description": "[Describe your concept in 2-3 sentences: what it is, who it's for and the main benefit. Add an image if you have one.]"
+    },
+    {
+      "id": "q2",
+      "type": "opinion_scale",
+      "title": "What's your first reaction to this idea?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very negative",
+        "max": "Very positive"
+      }
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "How new and different does it feel?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Nothing new",
+        "max": "Completely new"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How relevant is it to your everyday needs?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not relevant",
+        "max": "Very relevant"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "If it were available today, how likely would you be to buy it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Definitely would"
+        },
+        {
+          "id": "b",
+          "label": "Probably would"
+        },
+        {
+          "id": "c",
+          "label": "Might or might not"
+        },
+        {
+          "id": "d",
+          "label": "Probably wouldn't"
+        },
+        {
+          "id": "e",
+          "label": "Definitely wouldn't"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What do you like most about it?",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What, if anything, would stop you from buying it?",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What do you use today instead?",
+      "required": false,
+      "placeholder": "e.g. a product, a service or a workaround"
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Which age group are you in?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "18-24"
+        },
+        {
+          "id": "b",
+          "label": "25-34"
+        },
+        {
+          "id": "c",
+          "label": "35-44"
+        },
+        {
+          "id": "d",
+          "label": "45-54"
+        },
+        {
+          "id": "e",
+          "label": "55 and above"
+        },
+        {
+          "id": "f",
+          "label": "Prefer not to say"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "Want early access when it launches? Leave your email.",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your honest feedback",
+      "description": "You've helped shape what [Your company] builds next.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

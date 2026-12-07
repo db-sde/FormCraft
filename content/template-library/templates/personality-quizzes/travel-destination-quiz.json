@@ -1,0 +1,349 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "travel-destination-quiz",
+  "title": "Travel destination quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Travel",
+  "description": "Help travellers discover the kind of holiday that suits them, then point them to your matching packages.",
+  "tags": [
+    "quiz",
+    "travel",
+    "holiday",
+    "destination",
+    "travel agency",
+    "tour packages"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Travel destination quiz template | Haikuform",
+    "meta_description": "Match travellers with their ideal kind of holiday: beach, hills, city, heritage or wildlife. A seven-question quiz for travel agencies and tour operators.",
+    "h1": "Travel destination quiz template",
+    "intro": "Turn browsers into enquiries by helping them picture their next trip. Seven questions about mornings, activities and stays point each traveller to a beach, hills, city, heritage or wildlife holiday, with a link to your packages."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Where should your next holiday be?",
+    "description": "Seven quick questions and we'll match you with a trip style.",
+    "button": "Find my trip"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What does a perfect holiday morning look like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Waves and a slow breakfast",
+          "outcome": "beach"
+        },
+        {
+          "id": "b",
+          "label": "Mist, tea and a cool breeze",
+          "outcome": "hills"
+        },
+        {
+          "id": "c",
+          "label": "A café on a busy street",
+          "outcome": "city"
+        },
+        {
+          "id": "d",
+          "label": "An old fort before the crowds",
+          "outcome": "heritage"
+        },
+        {
+          "id": "e",
+          "label": "An early safari drive",
+          "outcome": "wild"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Pick an activity",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A guided walk through monuments",
+          "outcome": "heritage"
+        },
+        {
+          "id": "b",
+          "label": "Snorkelling or a sunset cruise",
+          "outcome": "beach"
+        },
+        {
+          "id": "c",
+          "label": "Birdwatching",
+          "outcome": "wild"
+        },
+        {
+          "id": "d",
+          "label": "Shopping and food tours",
+          "outcome": "city"
+        },
+        {
+          "id": "e",
+          "label": "A forest trek",
+          "outcome": "hills"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Where would you love to stay?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A cottage with a view",
+          "outcome": "hills"
+        },
+        {
+          "id": "b",
+          "label": "A jungle lodge",
+          "outcome": "wild"
+        },
+        {
+          "id": "c",
+          "label": "A beach resort",
+          "outcome": "beach"
+        },
+        {
+          "id": "d",
+          "label": "A restored palace or old mansion",
+          "outcome": "heritage"
+        },
+        {
+          "id": "e",
+          "label": "A stylish hotel downtown",
+          "outcome": "city"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What weather do you enjoy most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Warm and sunny",
+          "outcome": "beach"
+        },
+        {
+          "id": "b",
+          "label": "Cool and crisp",
+          "outcome": "hills"
+        },
+        {
+          "id": "c",
+          "label": "Anything, if there's lots to do",
+          "outcome": "city"
+        },
+        {
+          "id": "d",
+          "label": "Pleasant and dry",
+          "outcome": "heritage"
+        },
+        {
+          "id": "e",
+          "label": "Fresh and green after the rains",
+          "outcome": "wild"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Who's coming with you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Friends",
+          "outcome": "city"
+        },
+        {
+          "id": "b",
+          "label": "Just me",
+          "outcome": "wild"
+        },
+        {
+          "id": "c",
+          "label": "My partner",
+          "outcome": "beach"
+        },
+        {
+          "id": "d",
+          "label": "Parents or grandparents",
+          "outcome": "heritage"
+        },
+        {
+          "id": "e",
+          "label": "Family with kids",
+          "outcome": "hills"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How long is your trip?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "A long weekend",
+          "outcome": "city"
+        },
+        {
+          "id": "b",
+          "label": "4 to 6 days",
+          "outcome": "beach"
+        },
+        {
+          "id": "c",
+          "label": "About a week",
+          "outcome": "heritage"
+        },
+        {
+          "id": "d",
+          "label": "More than a week",
+          "outcome": "hills"
+        },
+        {
+          "id": "e",
+          "label": "Flexible, I follow the season",
+          "outcome": "wild"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What souvenir do you bring home?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Handicrafts",
+          "outcome": "heritage"
+        },
+        {
+          "id": "b",
+          "label": "Local tea or spices",
+          "outcome": "hills"
+        },
+        {
+          "id": "c",
+          "label": "Hundreds of animal photos",
+          "outcome": "wild"
+        },
+        {
+          "id": "d",
+          "label": "New clothes",
+          "outcome": "city"
+        },
+        {
+          "id": "e",
+          "label": "Seashells and a tan",
+          "outcome": "beach"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "beach",
+        "name": "Beach escape"
+      },
+      {
+        "id": "hills",
+        "name": "Hill retreat"
+      },
+      {
+        "id": "city",
+        "name": "City break"
+      },
+      {
+        "id": "heritage",
+        "name": "Heritage trail"
+      },
+      {
+        "id": "wild",
+        "name": "Wildlife and nature"
+      }
+    ]
+  },
+  "endings": [
+    {
+      "id": "end_beach",
+      "outcome": "beach",
+      "title": "A beach escape is calling you",
+      "description": "Sun, sea and slow breakfasts. Ask us about our [Beach packages], with resorts, water sports and sunset cruises.",
+      "button": {
+        "label": "See beach packages",
+        "url": null
+      }
+    },
+    {
+      "id": "end_hills",
+      "outcome": "hills",
+      "title": "A hill retreat is calling you",
+      "description": "Cool air, misty views and cosy evenings. Our [Hill packages] include scenic stays and easy guided treks.",
+      "button": {
+        "label": "See hill packages",
+        "url": null
+      }
+    },
+    {
+      "id": "end_city",
+      "outcome": "city",
+      "title": "A city break is calling you",
+      "description": "Food streets, shopping and plenty to do. Our [City break packages] pack the best of a city into a few days.",
+      "button": {
+        "label": "See city breaks",
+        "url": null
+      }
+    },
+    {
+      "id": "end_heritage",
+      "outcome": "heritage",
+      "title": "A heritage trail is calling you",
+      "description": "Forts, palaces and stories from the past. Our [Heritage tours] come with guided walks and characterful stays.",
+      "button": {
+        "label": "See heritage tours",
+        "url": null
+      }
+    },
+    {
+      "id": "end_wild",
+      "outcome": "wild",
+      "title": "A wildlife trip is calling you",
+      "description": "Early drives, forest lodges and wide open nature. Our [Wildlife packages] include safaris with experienced naturalists.",
+      "button": {
+        "label": "See wildlife trips",
+        "url": null
+      }
+    }
+  ]
+}

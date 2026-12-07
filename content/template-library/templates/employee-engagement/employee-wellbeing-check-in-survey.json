@@ -1,0 +1,162 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "employee-wellbeing-check-in-survey",
+  "title": "Employee wellbeing check-in survey",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Wellbeing",
+  "description": "A light, anonymous check-in on workload, breaks and work-life balance, with an option to ask HR for a chat.",
+  "tags": [
+    "wellbeing",
+    "work-life balance",
+    "workload",
+    "employee wellness",
+    "check-in"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Employee wellbeing check-in survey template | Haikuform",
+    "meta_description": "Check in on workload, breaks and work-life balance with a short anonymous survey. Find out what would help, and let people ask HR for a chat.",
+    "h1": "Employee wellbeing check-in survey template",
+    "intro": "Use this check-in to understand everyday workload and balance across your team. It stays anonymous unless someone chooses to leave an email for HR to follow up."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Wellbeing check-in",
+    "description": "Anonymous and about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "opinion_scale",
+      "title": "My workload is manageable.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q2",
+      "type": "opinion_scale",
+      "title": "I can switch off from work after hours.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How often do you take a proper break during the workday?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Every day"
+        },
+        {
+          "id": "b",
+          "label": "Most days"
+        },
+        {
+          "id": "c",
+          "label": "Sometimes"
+        },
+        {
+          "id": "d",
+          "label": "Rarely"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What would help your wellbeing at work?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Flexible hours"
+        },
+        {
+          "id": "b",
+          "label": "Protected focus time"
+        },
+        {
+          "id": "c",
+          "label": "Fewer meetings"
+        },
+        {
+          "id": "d",
+          "label": "Healthier snacks"
+        },
+        {
+          "id": "e",
+          "label": "Movement or yoga sessions"
+        },
+        {
+          "id": "f",
+          "label": "Team social activities"
+        }
+      ],
+      "allow_other": true,
+      "max_selected": 3
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Do you know where to find our wellbeing resources and benefits?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Would you like someone from HR to reach out for a chat?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "email",
+      "title": "Where can HR reach you?",
+      "description": "Only HR will see this.",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for checking in",
+      "description": "Your answers help us make work better for everyone.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,232 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "email-preferences-unsubscribe-form",
+  "title": "Email preferences and unsubscribe form",
+  "kind": "form",
+  "category": "contact-website",
+  "subcategory": "Newsletter",
+  "description": "Let subscribers change how often they hear from you, pick topics, pause emails or unsubscribe, and tell you why.",
+  "tags": [
+    "email preferences",
+    "unsubscribe",
+    "newsletter",
+    "subscription centre",
+    "email list"
+  ],
+  "estimated_minutes": 1,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Email preferences and unsubscribe form template | Haikuform",
+    "meta_description": "Keep subscribers who would otherwise leave. Let them change frequency, choose topics or pause emails, and learn why people unsubscribe.",
+    "h1": "Email preferences and unsubscribe form template",
+    "intro": "Link this form from the footer of your emails. Each reader sees only the options that match what they want to do, and anyone who leaves can tell you why in a few taps."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Manage your email preferences",
+    "description": "Change what you get from us, or take a break.",
+    "button": "Continue"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "email",
+      "title": "Which email address is this for?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What would you like to do?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Get emails less often"
+        },
+        {
+          "id": "b",
+          "label": "Choose different topics"
+        },
+        {
+          "id": "c",
+          "label": "Pause emails for a while"
+        },
+        {
+          "id": "d",
+          "label": "Unsubscribe from everything"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How often would you like to hear from us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekly"
+        },
+        {
+          "id": "b",
+          "label": "Twice a month"
+        },
+        {
+          "id": "c",
+          "label": "Monthly"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Which topics would you like to keep?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Product updates"
+        },
+        {
+          "id": "b",
+          "label": "Tips and how-tos"
+        },
+        {
+          "id": "c",
+          "label": "Offers and discounts"
+        },
+        {
+          "id": "d",
+          "label": "Events and webinars"
+        },
+        {
+          "id": "e",
+          "label": "Company news"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How long should we pause for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "1 month"
+        },
+        {
+          "id": "b",
+          "label": "3 months"
+        },
+        {
+          "id": "c",
+          "label": "6 months"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Sorry to see you go. What's the main reason?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Too many emails"
+        },
+        {
+          "id": "b",
+          "label": "The content isn't relevant to me"
+        },
+        {
+          "id": "c",
+          "label": "I only signed up for a one-off offer"
+        },
+        {
+          "id": "d",
+          "label": "I don't remember signing up"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Anything else you'd like to tell us?",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q4"
+    },
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "q5"
+    },
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q6"
+    },
+    {
+      "from": "q3",
+      "when": {
+        "op": "answered",
+        "value": true
+      },
+      "go_to": "q7"
+    },
+    {
+      "from": "q4",
+      "when": {
+        "op": "answered",
+        "value": true
+      },
+      "go_to": "q7"
+    },
+    {
+      "from": "q5",
+      "when": {
+        "op": "answered",
+        "value": true
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your preferences are saved",
+      "description": "Changes can take up to 48 hours to apply. You can update them again any time from the link in our emails.",
+      "button": {
+        "label": "Back to the website",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,343 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "math-puzzles-brain-teaser-quiz",
+  "title": "Maths puzzles and brain teasers quiz",
+  "kind": "quiz",
+  "category": "trivia-quizzes",
+  "subcategory": "Puzzles",
+  "description": "Ten number puzzles and classic brain teasers that reward careful thinking over quick answers.",
+  "tags": [
+    "math puzzles",
+    "brain teasers",
+    "logic",
+    "riddles",
+    "quiz"
+  ],
+  "estimated_minutes": 5,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Maths puzzles and brain teasers quiz template | Haikuform",
+    "meta_description": "A ready-made maths puzzles quiz with number patterns and classic brain teasers. Ten questions with instant scoring and an explanation for every answer.",
+    "h1": "Maths puzzles and brain teasers quiz template",
+    "intro": "Use this quiz to challenge your community, class or team. It mixes number patterns with classic trick questions, and every answer explains the reasoning."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Maths puzzles and brain teasers",
+    "description": "10 puzzles. Read each one carefully.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What comes next: 2, 4, 8, 16, ...?",
+      "required": true,
+      "explanation": "Each number doubles.",
+      "options": [
+        {
+          "id": "a",
+          "label": "24"
+        },
+        {
+          "id": "b",
+          "label": "32",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "30"
+        },
+        {
+          "id": "d",
+          "label": "64"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What comes next: 1, 1, 2, 3, 5, 8, ...?",
+      "required": true,
+      "explanation": "Each number is the sum of the two before it.",
+      "options": [
+        {
+          "id": "a",
+          "label": "11"
+        },
+        {
+          "id": "b",
+          "label": "12"
+        },
+        {
+          "id": "c",
+          "label": "13",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "15"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "If 3 cats catch 3 mice in 3 minutes, how many cats are needed to catch 100 mice in 100 minutes?",
+      "required": true,
+      "explanation": "Together, 3 cats catch one mouse a minute, so in 100 minutes they catch 100.",
+      "options": [
+        {
+          "id": "a",
+          "label": "3",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "33"
+        },
+        {
+          "id": "c",
+          "label": "100"
+        },
+        {
+          "id": "d",
+          "label": "300"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "A bat and a ball cost 110 in total. The bat costs 100 more than the ball. How much does the ball cost?",
+      "required": true,
+      "explanation": "If the ball is 5, the bat is 105, and 5 + 105 = 110.",
+      "options": [
+        {
+          "id": "a",
+          "label": "10"
+        },
+        {
+          "id": "b",
+          "label": "1"
+        },
+        {
+          "id": "c",
+          "label": "15"
+        },
+        {
+          "id": "d",
+          "label": "5",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How many months of the year have 28 days?",
+      "required": true,
+      "explanation": "Every month has at least 28 days.",
+      "options": [
+        {
+          "id": "a",
+          "label": "1"
+        },
+        {
+          "id": "b",
+          "label": "12",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "2"
+        },
+        {
+          "id": "d",
+          "label": "4"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "In a race, you overtake the person in second place. What place are you in now?",
+      "required": true,
+      "explanation": "You've taken their place, which is second.",
+      "options": [
+        {
+          "id": "a",
+          "label": "First"
+        },
+        {
+          "id": "b",
+          "label": "Third"
+        },
+        {
+          "id": "c",
+          "label": "Second",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Last"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What do the inside angles of any triangle add up to?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "90°"
+        },
+        {
+          "id": "b",
+          "label": "270°"
+        },
+        {
+          "id": "c",
+          "label": "360°"
+        },
+        {
+          "id": "d",
+          "label": "180°",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "What is 15% of 200?",
+      "required": true,
+      "explanation": "10% is 20 and 5% is 10, so 15% is 30.",
+      "options": [
+        {
+          "id": "a",
+          "label": "30",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "15"
+        },
+        {
+          "id": "c",
+          "label": "20"
+        },
+        {
+          "id": "d",
+          "label": "35"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What is the square root of 144?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "14"
+        },
+        {
+          "id": "b",
+          "label": "12",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "16"
+        },
+        {
+          "id": "d",
+          "label": "72"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "A farmer has 17 sheep. All but 9 run away. How many are left?",
+      "required": true,
+      "explanation": "'All but 9' means 9 stay behind.",
+      "options": [
+        {
+          "id": "a",
+          "label": "8"
+        },
+        {
+          "id": "b",
+          "label": "17"
+        },
+        {
+          "id": "c",
+          "label": "9",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "0"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Read the answers and give it another go.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Nicely done. You know your stuff.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Outstanding. You're a trivia champion!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    }
+  ]
+}

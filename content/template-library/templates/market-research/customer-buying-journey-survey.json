@@ -1,0 +1,248 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "customer-buying-journey-survey",
+  "title": "Customer buying journey survey",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Customer journey",
+  "description": "Map how customers discover you, research, compare and decide, and spot friction on the path to purchase.",
+  "tags": [
+    "customer journey",
+    "path to purchase",
+    "attribution",
+    "decision making",
+    "market research"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "logic",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Customer buying journey survey template | Haikuform",
+    "meta_description": "Map the path to purchase. Ask new customers how they found you, what they compared, why they chose you and what got in the way while buying.",
+    "h1": "Customer buying journey survey template",
+    "intro": "Send this to recent customers to see how they found and chose you. It covers discovery, research steps, alternatives considered, the deciding factor and how easy it was to buy. People who didn't compare options skip the competitor question."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "hidden_fields": [
+    "order_id"
+  ],
+  "welcome": {
+    "title": "How did you find us?",
+    "description": "Tell us about your recent purchase. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How did you first hear about [Your company]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Social media"
+        },
+        {
+          "id": "b",
+          "label": "Search engine"
+        },
+        {
+          "id": "c",
+          "label": "Friend or family"
+        },
+        {
+          "id": "d",
+          "label": "Online ad"
+        },
+        {
+          "id": "e",
+          "label": "Marketplace listing"
+        },
+        {
+          "id": "f",
+          "label": "In a shop or at an event"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How long did you think it over before buying?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Same day"
+        },
+        {
+          "id": "b",
+          "label": "A few days"
+        },
+        {
+          "id": "c",
+          "label": "1-2 weeks"
+        },
+        {
+          "id": "d",
+          "label": "A month or more"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "What did you do before deciding?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Read reviews"
+        },
+        {
+          "id": "b",
+          "label": "Compared prices"
+        },
+        {
+          "id": "c",
+          "label": "Visited our website"
+        },
+        {
+          "id": "d",
+          "label": "Asked friends"
+        },
+        {
+          "id": "e",
+          "label": "Watched videos"
+        },
+        {
+          "id": "f",
+          "label": "Visited a shop"
+        },
+        {
+          "id": "g",
+          "label": "Contacted our team"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Did you consider any other brands?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Which other brands did you consider?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What finally made you choose us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Price"
+        },
+        {
+          "id": "b",
+          "label": "Quality"
+        },
+        {
+          "id": "c",
+          "label": "Reviews"
+        },
+        {
+          "id": "d",
+          "label": "An offer or discount"
+        },
+        {
+          "id": "e",
+          "label": "A recommendation"
+        },
+        {
+          "id": "f",
+          "label": "Delivery speed"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Where did you buy?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Our website"
+        },
+        {
+          "id": "b",
+          "label": "Our app"
+        },
+        {
+          "id": "c",
+          "label": "An online marketplace"
+        },
+        {
+          "id": "d",
+          "label": "Our shop"
+        },
+        {
+          "id": "e",
+          "label": "Over the phone or chat"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "How easy was it to buy?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very difficult",
+        "max": "Very easy"
+      }
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Was anything confusing or frustrating along the way?",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for walking us through it",
+      "description": "Your answers help us make buying from [Your company] easier.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

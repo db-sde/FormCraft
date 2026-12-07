@@ -1,0 +1,215 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "coaching-class-parent-feedback-form",
+  "title": "Coaching class parent feedback form",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Education",
+  "description": "Ask parents of students at your tuition or coaching centre about teaching, progress, homework and how well you keep them updated.",
+  "tags": [
+    "tuition",
+    "coaching class",
+    "parent feedback",
+    "school",
+    "education"
+  ],
+  "estimated_minutes": 3,
+  "seo": {
+    "title": "Coaching class parent feedback form template | Haikuform",
+    "meta_description": "Collect feedback from parents at your tuition or coaching centre on teaching, progress, homework load and communication, with room for suggestions.",
+    "h1": "Coaching class parent feedback form template",
+    "intro": "Send this form to parents once a term or after exam results. It shows how parents see teaching quality and their child's progress, and which updates they'd like more of from your centre."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Your feedback matters",
+    "description": "Help us support your child better. About 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Parent or guardian name"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Your child's first name",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which level is your child in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Classes 1 to 5"
+        },
+        {
+          "id": "b",
+          "label": "Classes 6 to 8"
+        },
+        {
+          "id": "c",
+          "label": "Classes 9 and 10"
+        },
+        {
+          "id": "d",
+          "label": "Classes 11 and 12"
+        },
+        {
+          "id": "e",
+          "label": "Entrance exam preparation"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Which subjects does your child take with us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Maths"
+        },
+        {
+          "id": "b",
+          "label": "Science"
+        },
+        {
+          "id": "c",
+          "label": "English"
+        },
+        {
+          "id": "d",
+          "label": "Social studies"
+        },
+        {
+          "id": "e",
+          "label": "Languages"
+        },
+        {
+          "id": "f",
+          "label": "Computer science"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "How would you rate the quality of teaching?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "My child's understanding has improved since joining",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How do you find the homework load?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Too little"
+        },
+        {
+          "id": "b",
+          "label": "About right"
+        },
+        {
+          "id": "c",
+          "label": "A bit much"
+        },
+        {
+          "id": "d",
+          "label": "Far too much"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "rating",
+      "title": "How well do we keep you updated on progress?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Which updates would you like more of?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Test results"
+        },
+        {
+          "id": "b",
+          "label": "Attendance"
+        },
+        {
+          "id": "c",
+          "label": "Homework reminders"
+        },
+        {
+          "id": "d",
+          "label": "Parent-teacher meetings"
+        },
+        {
+          "id": "e",
+          "label": "Study tips for home"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Any suggestions for us?",
+      "required": false,
+      "max_length": 1000
+    },
+    {
+      "id": "q11",
+      "type": "phone",
+      "title": "Best phone number to reach you",
+      "required": false,
+      "default_country": "IN"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for your feedback",
+      "description": "Our teachers will read every response before the next term begins.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

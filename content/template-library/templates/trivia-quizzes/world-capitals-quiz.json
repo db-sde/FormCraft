@@ -1,0 +1,294 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "world-capitals-quiz",
+  "title": "World capitals quiz",
+  "kind": "quiz",
+  "category": "trivia-quizzes",
+  "subcategory": "Geography",
+  "description": "Eight quick questions on world capitals with instant answers and a score at the end.",
+  "tags": [
+    "quiz",
+    "trivia",
+    "geography",
+    "capitals",
+    "general knowledge"
+  ],
+  "estimated_minutes": 2,
+  "featured": true,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "World capitals quiz template | Haikuform",
+    "meta_description": "A ready-made world capitals trivia quiz with automatic scoring, answer explanations and score-based endings. Great for classrooms and quiz nights.",
+    "h1": "World capitals quiz template",
+    "intro": "Test geography knowledge with eight multiple-choice questions. Haikuform scores each answer, explains the right one and shows a different ending for each score band."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "How well do you know world capitals?",
+    "description": "8 questions. No time limit.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What is the capital of Australia?",
+      "required": true,
+      "explanation": "Canberra was purpose-built as a compromise between Sydney and Melbourne.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Sydney"
+        },
+        {
+          "id": "b",
+          "label": "Canberra",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Melbourne"
+        },
+        {
+          "id": "d",
+          "label": "Perth"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What is the capital of Canada?",
+      "required": true,
+      "explanation": "Ottawa sits in Ontario, on the Ottawa River.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Toronto"
+        },
+        {
+          "id": "b",
+          "label": "Vancouver"
+        },
+        {
+          "id": "c",
+          "label": "Ottawa",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Montreal"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What is the capital of Brazil?",
+      "required": true,
+      "explanation": "Brasília became the capital in 1960.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Rio de Janeiro"
+        },
+        {
+          "id": "b",
+          "label": "São Paulo"
+        },
+        {
+          "id": "c",
+          "label": "Brasília",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Salvador"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What is the capital of Japan?",
+      "required": true,
+      "explanation": "Kyoto was the imperial capital for over a thousand years before Tokyo.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Tokyo",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Kyoto"
+        },
+        {
+          "id": "c",
+          "label": "Osaka"
+        },
+        {
+          "id": "d",
+          "label": "Hiroshima"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What is the capital of Kenya?",
+      "required": true,
+      "explanation": "Mombasa is Kenya's main port, but Nairobi is the capital.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Mombasa"
+        },
+        {
+          "id": "b",
+          "label": "Nairobi",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Kisumu"
+        },
+        {
+          "id": "d",
+          "label": "Nakuru"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What is the capital of Turkey?",
+      "required": true,
+      "explanation": "Ankara, not Istanbul, has been the capital since 1923.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Istanbul"
+        },
+        {
+          "id": "b",
+          "label": "Izmir"
+        },
+        {
+          "id": "c",
+          "label": "Ankara",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Antalya"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What is the capital of New Zealand?",
+      "required": true,
+      "explanation": "Auckland is the largest city, but Wellington is the capital.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Auckland"
+        },
+        {
+          "id": "b",
+          "label": "Wellington",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Christchurch"
+        },
+        {
+          "id": "d",
+          "label": "Queenstown"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "What is the capital of Switzerland?",
+      "required": true,
+      "explanation": "Bern is the federal city; Zurich and Geneva are larger.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Zurich"
+        },
+        {
+          "id": "b",
+          "label": "Geneva"
+        },
+        {
+          "id": "c",
+          "label": "Bern",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Basel"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        3
+      ],
+      "title": "You scored {{score}} out of 8",
+      "description": "A good start. Try again and see how many you remember.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        4,
+        6
+      ],
+      "title": "You scored {{score}} out of 8",
+      "description": "Nicely done. You know your way around a map.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        7,
+        8
+      ],
+      "title": "You scored {{score}} out of 8",
+      "description": "Excellent. You're a capitals expert!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,300 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "plant-match-quiz",
+  "title": "Plant match quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Home and garden",
+  "description": "Help nursery and plant shop customers pick plants that suit their light, space and watering habits.",
+  "tags": [
+    "quiz",
+    "plants",
+    "nursery",
+    "gardening",
+    "home decor",
+    "recommendation"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Plant match quiz template | Haikuform",
+    "meta_description": "Help customers choose plants that will thrive in their space. A seven-question plant match quiz for nurseries, plant shops and garden centres.",
+    "h1": "Plant match quiz template",
+    "intro": "Happy plants mean happy customers. The quiz asks about light, watering habits, space and style, then recommends easy indoor foliage, succulents, flowering plants or kitchen herbs, with examples from your nursery."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Which plant is your perfect match?",
+    "description": "Seven questions about your space and routine.",
+    "button": "Find my plant"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How much sunlight does your spot get?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Very little, it's indoors",
+          "outcome": "lowlight"
+        },
+        {
+          "id": "b",
+          "label": "Hours of direct sun",
+          "outcome": "succulent"
+        },
+        {
+          "id": "c",
+          "label": "Bright light with some sun",
+          "outcome": "flowering"
+        },
+        {
+          "id": "d",
+          "label": "Morning sun on a sill or railing",
+          "outcome": "herb"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How often will you remember to water?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Every couple of days",
+          "outcome": "flowering"
+        },
+        {
+          "id": "b",
+          "label": "Hardly ever",
+          "outcome": "succulent"
+        },
+        {
+          "id": "c",
+          "label": "Daily, I'm in the kitchen anyway",
+          "outcome": "herb"
+        },
+        {
+          "id": "d",
+          "label": "About once a week",
+          "outcome": "lowlight"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What do you want from your plant?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Something I can cook with",
+          "outcome": "herb"
+        },
+        {
+          "id": "b",
+          "label": "Fresh green leaves indoors",
+          "outcome": "lowlight"
+        },
+        {
+          "id": "c",
+          "label": "Colour and blooms",
+          "outcome": "flowering"
+        },
+        {
+          "id": "d",
+          "label": "Something hard to kill",
+          "outcome": "succulent"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Where will it live?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Office desk or bedroom",
+          "outcome": "lowlight"
+        },
+        {
+          "id": "b",
+          "label": "Kitchen",
+          "outcome": "herb"
+        },
+        {
+          "id": "c",
+          "label": "Sunny windowsill",
+          "outcome": "succulent"
+        },
+        {
+          "id": "d",
+          "label": "Balcony or garden",
+          "outcome": "flowering"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How much space do you have?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A few pots on a balcony",
+          "outcome": "flowering"
+        },
+        {
+          "id": "b",
+          "label": "A corner of the floor",
+          "outcome": "lowlight"
+        },
+        {
+          "id": "c",
+          "label": "A windowsill or railing planter",
+          "outcome": "herb"
+        },
+        {
+          "id": "d",
+          "label": "A tiny shelf",
+          "outcome": "succulent"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Pick a style",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Modern and minimal",
+          "outcome": "succulent"
+        },
+        {
+          "id": "b",
+          "label": "Practical and fragrant",
+          "outcome": "herb"
+        },
+        {
+          "id": "c",
+          "label": "Lush and leafy",
+          "outcome": "lowlight"
+        },
+        {
+          "id": "d",
+          "label": "Bright and cheerful",
+          "outcome": "flowering"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How experienced are you with plants?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Total beginner",
+          "outcome": "succulent"
+        },
+        {
+          "id": "b",
+          "label": "I've kept a few alive",
+          "outcome": "flowering"
+        },
+        {
+          "id": "c",
+          "label": "A little",
+          "outcome": "lowlight"
+        },
+        {
+          "id": "d",
+          "label": "I like tending to things daily",
+          "outcome": "herb"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "lowlight",
+        "name": "Easy indoor foliage"
+      },
+      {
+        "id": "succulent",
+        "name": "Succulents"
+      },
+      {
+        "id": "flowering",
+        "name": "Flowering plants"
+      },
+      {
+        "id": "herb",
+        "name": "Kitchen herbs"
+      }
+    ]
+  },
+  "endings": [
+    {
+      "id": "end_lowlight",
+      "outcome": "lowlight",
+      "title": "Easy indoor foliage is your match",
+      "description": "Try a snake plant, ZZ plant or pothos. They cope well with indoor light and weekly watering. Ask us at [Your company] for the right pot and soil.",
+      "button": {
+        "label": "Shop indoor plants",
+        "url": null
+      }
+    },
+    {
+      "id": "end_succulent",
+      "outcome": "succulent",
+      "title": "Succulents are your match",
+      "description": "Try aloe, jade or echeveria. They love sun, need little water and suit small spaces. We'll help you pick a well-draining pot.",
+      "button": {
+        "label": "Shop succulents",
+        "url": null
+      }
+    },
+    {
+      "id": "end_flowering",
+      "outcome": "flowering",
+      "title": "Flowering plants are your match",
+      "description": "Try hibiscus, periwinkle or marigold for colour on a sunny balcony. Water every couple of days and enjoy the blooms.",
+      "button": {
+        "label": "Shop flowering plants",
+        "url": null
+      }
+    },
+    {
+      "id": "end_herb",
+      "outcome": "herb",
+      "title": "Kitchen herbs are your match",
+      "description": "Try basil, mint or coriander on a sunny sill. Water regularly and pick often to keep them growing. Ask us for a starter herb kit.",
+      "button": {
+        "label": "Shop herb kits",
+        "url": null
+      }
+    }
+  ]
+}

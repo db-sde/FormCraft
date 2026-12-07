@@ -1,0 +1,197 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "course-feedback-form",
+  "title": "Course feedback form",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Education",
+  "description": "Get feedback from learners on a course, workshop or training programme, from content and pace to the trainer.",
+  "tags": [
+    "course feedback",
+    "training",
+    "workshop",
+    "education",
+    "learners"
+  ],
+  "estimated_minutes": 3,
+  "seo": {
+    "title": "Course feedback form template | Haikuform",
+    "meta_description": "Ask learners to rate a course or workshop on content, trainer, pace and useful parts. Collect quotes you can use as testimonials, with permission.",
+    "h1": "Course feedback form template",
+    "intro": "Share this form at the end of a course, workshop or cohort. Learners rate the content, trainer and pace, tell you which parts helped most and can let you quote them on your course page."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How was the course?",
+    "description": "Your feedback shapes the next batch. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Which course or workshop did you take?",
+      "required": true,
+      "placeholder": "[Course name]"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How did you take it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In person"
+        },
+        {
+          "id": "b",
+          "label": "Live online"
+        },
+        {
+          "id": "c",
+          "label": "Self-paced recordings"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "rating",
+      "title": "How would you rate the course overall?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "The content matched what was promised",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "How would you rate the trainer?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How was the pace?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Too slow"
+        },
+        {
+          "id": "b",
+          "label": "A bit slow"
+        },
+        {
+          "id": "c",
+          "label": "About right"
+        },
+        {
+          "id": "d",
+          "label": "A bit fast"
+        },
+        {
+          "id": "e",
+          "label": "Too fast"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which parts were most useful?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Live sessions"
+        },
+        {
+          "id": "b",
+          "label": "Hands-on exercises"
+        },
+        {
+          "id": "c",
+          "label": "Notes and slides"
+        },
+        {
+          "id": "d",
+          "label": "Q&A time"
+        },
+        {
+          "id": "e",
+          "label": "Assignments and feedback"
+        },
+        {
+          "id": "f",
+          "label": "Group chat or community"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What should we add, cut or change?",
+      "required": false,
+      "max_length": 1000
+    },
+    {
+      "id": "q9",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend this course to a friend?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not at all likely",
+        "max": "Extremely likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Can we quote you?",
+      "required": false,
+      "text": "You can quote my comments with my first name on [Your company]'s course pages."
+    },
+    {
+      "id": "q11",
+      "type": "short_text",
+      "title": "Your first name",
+      "required": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for learning with us",
+      "description": "Your feedback goes to the course team before the next batch starts.",
+      "button": {
+        "label": "See more courses",
+        "url": null
+      }
+    }
+  ]
+}

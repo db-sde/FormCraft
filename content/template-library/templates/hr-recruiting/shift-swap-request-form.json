@@ -1,0 +1,165 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "shift-swap-request-form",
+  "title": "Shift swap request form",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Leave and time off",
+  "description": "Let shift workers request a swap or cover for a shift, name the colleague taking over and give a reason.",
+  "tags": [
+    "shift swap",
+    "rota",
+    "shift work",
+    "staff scheduling",
+    "retail",
+    "restaurant staff"
+  ],
+  "estimated_minutes": 2,
+  "seo": {
+    "title": "Shift swap request form template | Haikuform",
+    "meta_description": "Handle shift swaps without chaos. Staff pick the shift, name the colleague covering, choose a reason and add notes, so managers can approve in seconds.",
+    "h1": "Shift swap request form template",
+    "intro": "Ideal for shops, restaurants, clinics and warehouses that run on rotas. Staff request a swap from their phone, and managers see the shift, the cover and the reason in one place before they approve."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Request a shift swap",
+    "description": "Takes 2 minutes. Your manager will confirm.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your full name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which location do you work at?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Location 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Location 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Location 3]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "date",
+      "title": "Date of the shift you want to swap",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which shift is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Morning"
+        },
+        {
+          "id": "b",
+          "label": "Afternoon"
+        },
+        {
+          "id": "c",
+          "label": "Evening"
+        },
+        {
+          "id": "d",
+          "label": "Night"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Colleague who agreed to cover it",
+      "description": "Leave blank if you'd like your manager to find cover.",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "date",
+      "title": "Shift you'll take in return",
+      "description": "If you're swapping rather than giving the shift away.",
+      "required": false,
+      "include_time": false
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Reason for the swap",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Personal commitment"
+        },
+        {
+          "id": "b",
+          "label": "Medical appointment"
+        },
+        {
+          "id": "c",
+          "label": "Family event"
+        },
+        {
+          "id": "d",
+          "label": "Exams or classes"
+        },
+        {
+          "id": "e",
+          "label": "Travel"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Anything else your manager should know?",
+      "required": false,
+      "max_length": 300
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Swap request sent",
+      "description": "Your manager will confirm the swap. Please keep your original shift until it's approved.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

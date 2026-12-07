@@ -1,0 +1,211 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "photography-videography-quote-form",
+  "title": "Photography quote form",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Quote requests",
+  "description": "Get the shoot type, date, location, coverage hours, deliverables and budget to quote a photography or video job.",
+  "tags": [
+    "photography",
+    "videography",
+    "photoshoot",
+    "quote",
+    "wedding photography",
+    "event photography"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Photography quote form template | Haikuform",
+    "meta_description": "Quote photo and video shoots with confidence. Collect shoot type, date, location, hours of coverage, deliverables, number of people and budget.",
+    "h1": "Photography quote form template",
+    "intro": "Use this template if you're a photographer or videographer. Clients describe the shoot and deliverables they want, and the confirmation screen thanks them by name."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Let's plan your shoot",
+    "description": "Tell us about the occasion and we'll send packages and pricing.",
+    "button": "Get a quote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Hi {{q1}}, what's your email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Phone or WhatsApp number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What kind of shoot is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Wedding or pre-wedding"
+        },
+        {
+          "id": "b",
+          "label": "Birthday or family event"
+        },
+        {
+          "id": "c",
+          "label": "Corporate event"
+        },
+        {
+          "id": "d",
+          "label": "Product or ecommerce"
+        },
+        {
+          "id": "e",
+          "label": "Portraits or headshots"
+        },
+        {
+          "id": "f",
+          "label": "Maternity or newborn"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "date",
+      "title": "Date of the shoot",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Location",
+      "required": true,
+      "placeholder": "Venue name and city"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How many hours of coverage do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to 2 hours"
+        },
+        {
+          "id": "b",
+          "label": "Half day (4 hours)"
+        },
+        {
+          "id": "c",
+          "label": "Full day (8 hours)"
+        },
+        {
+          "id": "d",
+          "label": "Multiple days"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "What would you like delivered?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Edited photos"
+        },
+        {
+          "id": "b",
+          "label": "Printed album"
+        },
+        {
+          "id": "c",
+          "label": "Highlight video"
+        },
+        {
+          "id": "d",
+          "label": "Full-length film"
+        },
+        {
+          "id": "e",
+          "label": "Drone shots"
+        },
+        {
+          "id": "f",
+          "label": "Same-day social media edits"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Your budget",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under [amount]"
+        },
+        {
+          "id": "b",
+          "label": "[amount] to [amount]"
+        },
+        {
+          "id": "c",
+          "label": "[amount] to [amount]"
+        },
+        {
+          "id": "d",
+          "label": "More than [amount]"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Share mood board or reference images",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 8,
+      "max_mb": 10
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q1}}",
+      "description": "We'll check our availability for your date and send packages to {{q2}} within [Number] hours.",
+      "button": {
+        "label": "See our portfolio",
+        "url": null
+      }
+    }
+  ]
+}

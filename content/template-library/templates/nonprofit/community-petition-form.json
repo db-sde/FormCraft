@@ -1,0 +1,130 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "community-petition-form",
+  "title": "Community petition form",
+  "kind": "form",
+  "category": "nonprofit",
+  "subcategory": "Advocacy",
+  "description": "Gather supporters for a local cause, like safer roads or a cleaner park, and show decision-makers the support behind it.",
+  "tags": [
+    "petition",
+    "community",
+    "local cause",
+    "supporters",
+    "advocacy",
+    "neighbourhood"
+  ],
+  "estimated_minutes": 2,
+  "seo": {
+    "title": "Community petition form template | Haikuform",
+    "meta_description": "Build support for a local cause. Supporters add their name and area, say how the issue affects them and choose whether to appear on the public list.",
+    "h1": "Community petition form template",
+    "intro": "Use this for local causes like a safer school crossing, a cleaner lake or better street lights. Supporters add their name, area and reason in a minute, and you can share the totals with the right local office."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "[Petition title]",
+    "description": "We're asking [Local authority] to [the change you want]. Add your name if you agree.",
+    "button": "Add my name"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "About this petition",
+      "description": "[Two or three sentences on the problem, the change you're asking for and why it matters to the community.]",
+      "required": true,
+      "button": "Continue"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Your city or neighbourhood",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How does this issue affect you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I live nearby"
+        },
+        {
+          "id": "b",
+          "label": "I work nearby"
+        },
+        {
+          "id": "c",
+          "label": "My children study nearby"
+        },
+        {
+          "id": "d",
+          "label": "I travel through the area"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Why does this matter to you?",
+      "description": "Comments may be shared with [Local authority].",
+      "required": false,
+      "max_length": 500
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Can we show your name on the public list of supporters?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "consent",
+      "title": "Support this petition",
+      "required": true,
+      "text": "I support this petition and agree that my name and area may be shared with [Local authority]."
+    },
+    {
+      "id": "q9",
+      "type": "consent",
+      "title": "Updates",
+      "required": false,
+      "text": "Email me updates on this petition from [Organisation name].",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for adding your name",
+      "description": "Every name counts. Share the petition with neighbours to grow the support.",
+      "button": {
+        "label": "Share petition",
+        "url": null
+      }
+    }
+  ]
+}

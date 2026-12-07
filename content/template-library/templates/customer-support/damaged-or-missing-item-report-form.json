@@ -1,0 +1,168 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "damaged-or-missing-item-report-form",
+  "title": "Damaged or missing item report form",
+  "kind": "form",
+  "category": "customer-support",
+  "subcategory": "Delivery issues",
+  "description": "Let customers report damaged, missing, wrong or undelivered items, with photos and the fix they'd like.",
+  "tags": [
+    "damaged item",
+    "missing item",
+    "delivery issue",
+    "wrong item",
+    "ecommerce support"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "file_upload",
+    "logic",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Damaged or missing item report form template | Haikuform",
+    "meta_description": "Handle delivery problems fast. Customers report damaged, missing or wrong items with photos, or flag a parcel that never arrived.",
+    "h1": "Damaged or missing item report form template",
+    "intro": "Send this form from your order emails or help page. Customers say what went wrong and upload photos of the item and packaging, while parcels that never arrived skip straight to the fix they'd like."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "order_id"
+  ],
+  "welcome": {
+    "title": "Report a problem with your order",
+    "description": "We'll put it right. Takes about 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Order number",
+      "required": true,
+      "placeholder": "e.g. #10234"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Email used for the order",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What went wrong?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "An item arrived damaged"
+        },
+        {
+          "id": "b",
+          "label": "An item is missing from the parcel"
+        },
+        {
+          "id": "c",
+          "label": "I received the wrong item"
+        },
+        {
+          "id": "d",
+          "label": "The parcel never arrived"
+        },
+        {
+          "id": "e",
+          "label": "The parcel was opened or tampered with"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "date",
+      "title": "When was it delivered?",
+      "required": false,
+      "include_time": false
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Which items are affected?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "file_upload",
+      "title": "Add photos of the items and packaging",
+      "required": true,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Do you still have the original packaging?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "What would you like us to do?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Send a replacement"
+        },
+        {
+          "id": "b",
+          "label": "Send the missing item"
+        },
+        {
+          "id": "c",
+          "label": "Give me a refund"
+        },
+        {
+          "id": "d",
+          "label": "Let me choose something else"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Anything else we should know?",
+      "required": false,
+      "max_length": 1000
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, we're on it",
+      "description": "We'll email you within [number] working days with the next steps.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

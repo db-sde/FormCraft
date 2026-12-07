@@ -1,0 +1,194 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "subscription-box-signup-form",
+  "title": "Subscription sign-up form",
+  "kind": "form",
+  "category": "orders-payments",
+  "subcategory": "Subscriptions",
+  "description": "Sign customers up for a monthly subscription box or plan with preferences, delivery address and first payment.",
+  "tags": [
+    "subscription",
+    "subscription box",
+    "monthly plan",
+    "recurring order",
+    "sign up",
+    "membership"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "payments",
+    "address"
+  ],
+  "seo": {
+    "title": "Subscription sign-up form template | Haikuform",
+    "meta_description": "Grow recurring revenue with a subscription sign-up form. Customers pick a plan and delivery frequency, share their preferences and pay for the first box.",
+    "h1": "Subscription sign-up form template",
+    "intro": "Use this template for snack boxes, coffee beans, plants, books or any product you send on repeat. It captures plan, frequency and taste preferences so every box feels personal."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Start your [Product] subscription",
+    "description": "Choose a plan that suits you. You can pause or cancel any time.",
+    "button": "Choose my plan"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "description": "For delivery updates only.",
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which plan would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Starter plan]"
+        },
+        {
+          "id": "b",
+          "label": "[Classic plan]"
+        },
+        {
+          "id": "c",
+          "label": "[Premium plan]"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How often should we deliver?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Every week"
+        },
+        {
+          "id": "b",
+          "label": "Every 2 weeks"
+        },
+        {
+          "id": "c",
+          "label": "Every month"
+        },
+        {
+          "id": "d",
+          "label": "Every 2 months"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Tell us what you like",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Preference 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Preference 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Preference 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Preference 4]"
+        },
+        {
+          "id": "e",
+          "label": "Surprise me"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Anything you'd like us to avoid?",
+      "required": false,
+      "placeholder": "Allergies, dislikes, items you already have",
+      "max_length": 300
+    },
+    {
+      "id": "q8",
+      "type": "address",
+      "title": "Delivery address",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "date",
+      "title": "When should your first delivery arrive?",
+      "required": false,
+      "include_time": false
+    },
+    {
+      "id": "q10",
+      "type": "payment",
+      "title": "Pay for your first delivery",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "First [Product] subscription delivery",
+      "allow_custom_amount": false
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Subscription terms",
+      "required": true,
+      "text": "I understand my plan renews automatically at the frequency I chose until I pause or cancel.",
+      "link_label": "Subscription terms"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Welcome to the club",
+      "description": "Your first delivery is being packed. We'll email your tracking details before it ships.",
+      "button": {
+        "label": "Manage my plan",
+        "url": null
+      }
+    }
+  ]
+}

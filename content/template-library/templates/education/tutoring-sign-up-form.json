@@ -1,0 +1,241 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "tutoring-sign-up-form",
+  "title": "Tutoring sign-up form",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Tutoring",
+  "description": "Sign up students for home, centre or online tutoring and let them book a free trial session.",
+  "tags": [
+    "tutoring",
+    "tuition",
+    "sign up",
+    "trial class",
+    "booking"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "bookings",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Tutoring sign-up form template | Haikuform",
+    "meta_description": "Sign up students for tutoring and book a free trial class in one go. Collect grade, subjects, preferred format and timings for your tutors.",
+    "h1": "Tutoring sign-up form template",
+    "intro": "Use this template for a tuition centre or independent tutor. It works for adult learners and parents alike, collects subjects and timings, and lets people book a free trial session from your calendar."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Find the right tutor with [Your company]",
+    "description": "Tell us what you need and book a free trial session.",
+    "button": "Get started"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your full name"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Who is the tutoring for?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Me"
+        },
+        {
+          "id": "b",
+          "label": "My child"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "What's your child's name?",
+      "required": true,
+      "placeholder": "Child's first name"
+    },
+    {
+      "id": "q4",
+      "type": "dropdown",
+      "title": "Which grade or level?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Grade 1-2"
+        },
+        {
+          "id": "b",
+          "label": "Grade 3-5"
+        },
+        {
+          "id": "c",
+          "label": "Grade 6-8"
+        },
+        {
+          "id": "d",
+          "label": "Grade 9-10"
+        },
+        {
+          "id": "e",
+          "label": "Grade 11-12"
+        },
+        {
+          "id": "f",
+          "label": "College or university"
+        },
+        {
+          "id": "g",
+          "label": "Entrance exam preparation"
+        },
+        {
+          "id": "h",
+          "label": "Adult learner"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which subjects do you need help with?",
+      "required": true,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Mathematics"
+        },
+        {
+          "id": "b",
+          "label": "Science"
+        },
+        {
+          "id": "c",
+          "label": "English"
+        },
+        {
+          "id": "d",
+          "label": "Physics"
+        },
+        {
+          "id": "e",
+          "label": "Chemistry"
+        },
+        {
+          "id": "f",
+          "label": "Coding"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Where would you like the sessions?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "At home"
+        },
+        {
+          "id": "b",
+          "label": "At our centre"
+        },
+        {
+          "id": "c",
+          "label": "Online"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which times usually work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday afternoons"
+        },
+        {
+          "id": "b",
+          "label": "Weekday evenings"
+        },
+        {
+          "id": "c",
+          "label": "Saturdays"
+        },
+        {
+          "id": "d",
+          "label": "Sundays"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "email",
+      "title": "Thanks, {{q1}}. What's your email address?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q9",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q10",
+      "type": "booking",
+      "title": "Pick a time for your free 30-minute trial session",
+      "required": true,
+      "duration_minutes": 30,
+      "buffer_minutes": 15,
+      "availability": "workspace_calendar"
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "What would you like to achieve with tutoring?",
+      "required": false,
+      "placeholder": "e.g. improve exam marks, build confidence in algebra",
+      "max_length": 800
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q4"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "See you soon, {{q1}}",
+      "description": "Your trial session is booked. We'll match you with a tutor and send the details to {{q8}}.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

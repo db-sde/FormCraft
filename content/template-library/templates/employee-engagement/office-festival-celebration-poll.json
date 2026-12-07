@@ -1,0 +1,106 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "office-festival-celebration-poll",
+  "title": "Office festival celebration poll",
+  "kind": "poll",
+  "category": "employee-engagement",
+  "subcategory": "Team polls",
+  "description": "Let everyone choose how to celebrate the next festival at work, from potlucks to dress-up days.",
+  "tags": [
+    "poll",
+    "festival",
+    "office celebration",
+    "diwali party",
+    "team event"
+  ],
+  "estimated_minutes": 1,
+  "seo": {
+    "title": "Office festival celebration poll template | Haikuform",
+    "meta_description": "Plan a festival celebration your whole office enjoys. Vote on up to two activities and the best time of day, with one vote per person.",
+    "h1": "Office festival celebration poll template",
+    "intro": "Use this poll before Diwali, Christmas, Eid, Onam or any festival your team celebrates. People choose their favourite activities and timing, so the plan suits as many people as possible."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Let's celebrate [Festival]",
+    "description": "Pick what you'd enjoy most.",
+    "button": "Vote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "How should we celebrate? Pick up to two.",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Potluck lunch"
+        },
+        {
+          "id": "b",
+          "label": "Traditional wear day"
+        },
+        {
+          "id": "c",
+          "label": "Rangoli or decoration contest"
+        },
+        {
+          "id": "d",
+          "label": "Gift exchange"
+        },
+        {
+          "id": "e",
+          "label": "Games and music"
+        },
+        {
+          "id": "f",
+          "label": "Charity drive"
+        }
+      ],
+      "allow_other": true,
+      "max_selected": 2
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "When should we celebrate?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Lunchtime"
+        },
+        {
+          "id": "b",
+          "label": "Late afternoon"
+        },
+        {
+          "id": "c",
+          "label": "After work"
+        }
+      ],
+      "display": "buttons"
+    }
+  ],
+  "poll": {
+    "show_results": "after_vote",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for voting",
+      "description": "See what everyone's looking forward to.",
+      "button": {
+        "label": "See results",
+        "url": null
+      }
+    }
+  ]
+}

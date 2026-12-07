@@ -1,0 +1,179 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "candidate-reference-check-form",
+  "title": "Reference check form",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Interviews",
+  "description": "Send referees a short form to rate a candidate's reliability, work quality and teamwork, and share strengths.",
+  "tags": [
+    "reference check",
+    "referee",
+    "background",
+    "hiring",
+    "candidate"
+  ],
+  "estimated_minutes": 4,
+  "seo": {
+    "title": "Reference check form template | Haikuform",
+    "meta_description": "Run reference checks without phone tag. Referees rate reliability, work quality and teamwork, share strengths and growth areas, and say if they'd rehire.",
+    "h1": "Reference check form template",
+    "intro": "Send this form to a candidate's referees and get structured answers you can compare. It covers how they worked together, ratings on the essentials and a simple would-you-rehire question."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Reference for [Candidate name]",
+    "description": "Thank you for helping us. Your answers stay confidential.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your full name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Your current company and role",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Candidate's name",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How did you work together?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I was their manager"
+        },
+        {
+          "id": "b",
+          "label": "We were peers"
+        },
+        {
+          "id": "c",
+          "label": "They reported to me indirectly"
+        },
+        {
+          "id": "d",
+          "label": "I was their client"
+        },
+        {
+          "id": "e",
+          "label": "I reported to them"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How long did you work together?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than 1 year"
+        },
+        {
+          "id": "b",
+          "label": "1 to 2 years"
+        },
+        {
+          "id": "c",
+          "label": "3 to 5 years"
+        },
+        {
+          "id": "d",
+          "label": "More than 5 years"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "rating",
+      "title": "Reliability and ownership",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q7",
+      "type": "rating",
+      "title": "Quality of work",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q8",
+      "type": "rating",
+      "title": "Teamwork and communication",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What are their biggest strengths?",
+      "required": true,
+      "max_length": 1000
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Where could they grow?",
+      "required": false,
+      "max_length": 1000
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "Would you work with them again?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, without hesitation"
+        },
+        {
+          "id": "b",
+          "label": "Yes"
+        },
+        {
+          "id": "c",
+          "label": "Probably not"
+        },
+        {
+          "id": "d",
+          "label": "No"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for your time",
+      "description": "Your reference helps us make a fair decision. We really appreciate it.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

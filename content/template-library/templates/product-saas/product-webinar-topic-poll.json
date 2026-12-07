@@ -1,0 +1,105 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "product-webinar-topic-poll",
+  "title": "Product webinar topic poll",
+  "kind": "poll",
+  "category": "product-saas",
+  "subcategory": "Customer education",
+  "description": "Ask users which product webinar or training session they'd join and which time suits them.",
+  "tags": [
+    "webinar",
+    "customer education",
+    "training",
+    "saas",
+    "poll"
+  ],
+  "estimated_minutes": 1,
+  "seo": {
+    "title": "Product webinar topic poll template | Haikuform",
+    "meta_description": "Plan product webinars people actually attend. Let users vote for a session topic and the best time slot, with one vote each and live results.",
+    "h1": "Product webinar topic poll template",
+    "intro": "Before you schedule your next product webinar or training session, let users choose the topic and time. Each person votes once and sees the live results, so you can plan sessions around real demand."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Help us plan our next session",
+    "description": "Pick a topic and a time.",
+    "button": "Vote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which session would you join?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Getting started in 30 minutes"
+        },
+        {
+          "id": "b",
+          "label": "Advanced automations"
+        },
+        {
+          "id": "c",
+          "label": "Reports and dashboards"
+        },
+        {
+          "id": "d",
+          "label": "Tips from power users"
+        },
+        {
+          "id": "e",
+          "label": "What's new this quarter"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which time works best for you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday morning"
+        },
+        {
+          "id": "b",
+          "label": "Weekday afternoon"
+        },
+        {
+          "id": "c",
+          "label": "Weekday evening"
+        },
+        {
+          "id": "d",
+          "label": "Weekend"
+        }
+      ],
+      "display": "buttons"
+    }
+  ],
+  "poll": {
+    "show_results": "after_vote",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for voting",
+      "description": "Here's what everyone wants to learn. We'll email the schedule soon.",
+      "button": {
+        "label": "See results",
+        "url": null
+      }
+    }
+  ]
+}

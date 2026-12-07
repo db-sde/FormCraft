@@ -1,0 +1,221 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "ad-creative-test-survey",
+  "title": "Ad creative test survey",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Advertising research",
+  "description": "Test an ad before it runs. Check what people remember, how they feel about it and what they'd do next.",
+  "tags": [
+    "ad testing",
+    "advertising",
+    "creative test",
+    "brand recall",
+    "market research"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Ad creative test survey template | Haikuform",
+    "meta_description": "Pre-test your ads with real people. Measure message take-out, brand recall, likeability and intent, and compare ad versions with a hidden variant field.",
+    "h1": "Ad creative test survey template",
+    "intro": "Show people your ad and find out what sticks. The survey checks what they think the ad was about, whether they remember the brand, how much they liked it and what they'd do next. Add a variant value to the link to compare two versions."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "hidden_fields": [
+    "variant",
+    "utm_source"
+  ],
+  "welcome": {
+    "title": "Quick ad check",
+    "description": "Watch or view a short ad, then answer 8 quick questions.",
+    "button": "Show the ad"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "Take a look at this ad",
+      "required": false,
+      "button": "Continue",
+      "description": "[Add your ad image or video here.] Take a few seconds with it, then continue."
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "In a few words, what was the ad about?",
+      "required": true,
+      "placeholder": "Type what you remember"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which brand was the ad for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Your company]"
+        },
+        {
+          "id": "b",
+          "label": "[Competitor 1]"
+        },
+        {
+          "id": "c",
+          "label": "[Competitor 2]"
+        },
+        {
+          "id": "d",
+          "label": "I'm not sure"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How much did you like the ad?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "A lot"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which words describe the ad?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Eye-catching"
+        },
+        {
+          "id": "b",
+          "label": "Clear"
+        },
+        {
+          "id": "c",
+          "label": "Funny"
+        },
+        {
+          "id": "d",
+          "label": "Believable"
+        },
+        {
+          "id": "e",
+          "label": "Confusing"
+        },
+        {
+          "id": "f",
+          "label": "Boring"
+        },
+        {
+          "id": "g",
+          "label": "Annoying"
+        }
+      ],
+      "randomize": true
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "After seeing it, how interested are you in [Product]?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not interested",
+        "max": "Very interested"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What would you most likely do next?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Visit the website"
+        },
+        {
+          "id": "b",
+          "label": "Search for more information"
+        },
+        {
+          "id": "c",
+          "label": "Ask friends about it"
+        },
+        {
+          "id": "d",
+          "label": "Buy it"
+        },
+        {
+          "id": "e",
+          "label": "Nothing"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What, if anything, would you change about the ad?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Where do you usually notice ads like this?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Social media feeds"
+        },
+        {
+          "id": "b",
+          "label": "Video platforms"
+        },
+        {
+          "id": "c",
+          "label": "Search results"
+        },
+        {
+          "id": "d",
+          "label": "TV"
+        },
+        {
+          "id": "e",
+          "label": "Billboards and outdoor"
+        },
+        {
+          "id": "f",
+          "label": "Newspapers and magazines"
+        }
+      ],
+      "allow_other": true
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for watching",
+      "description": "Your feedback helps us make ads people actually enjoy.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

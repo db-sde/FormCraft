@@ -1,0 +1,196 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "sports-league-team-registration-form",
+  "title": "Sports team registration form",
+  "kind": "form",
+  "category": "applications",
+  "subcategory": "Sports",
+  "description": "Let team captains register a team for your league or tournament, list players, pick match days and pay the entry fee.",
+  "tags": [
+    "team registration",
+    "league",
+    "tournament",
+    "sports",
+    "captain",
+    "entry fee"
+  ],
+  "estimated_minutes": 5,
+  "requires": [
+    "payments",
+    "recall"
+  ],
+  "seo": {
+    "title": "Sports team registration form template | Haikuform",
+    "meta_description": "Register teams for your league or tournament. Collect captain details, division, player list, match-day preferences and kit needs, and take the team fee.",
+    "h1": "Sports team registration form template",
+    "intro": "Use this template for corporate leagues, weekend tournaments or community sports days. The captain registers the whole team and pays the entry fee in one go."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Register your team for [League name]",
+    "description": "Takes about 5 minutes. Have your players' names ready.",
+    "button": "Register a team"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your team called?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Captain's full name",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Captain's email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "phone",
+      "title": "Captain's phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which division are you entering?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Men's open"
+        },
+        {
+          "id": "b",
+          "label": "Women's open"
+        },
+        {
+          "id": "c",
+          "label": "Mixed"
+        },
+        {
+          "id": "d",
+          "label": "Under 16"
+        },
+        {
+          "id": "e",
+          "label": "Corporate"
+        },
+        {
+          "id": "f",
+          "label": "Veterans (35 and over)"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "How many players are in your squad?",
+      "required": true,
+      "min": 5,
+      "max": 20,
+      "unit": "players"
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "List your players' full names",
+      "description": "One per line. You can add up to [Number] substitutes later.",
+      "required": true,
+      "max_length": 1500
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "When can your team play?",
+      "required": true,
+      "min_selected": 1,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday evenings"
+        },
+        {
+          "id": "b",
+          "label": "Saturday mornings"
+        },
+        {
+          "id": "c",
+          "label": "Saturday evenings"
+        },
+        {
+          "id": "d",
+          "label": "Sunday mornings"
+        },
+        {
+          "id": "e",
+          "label": "Sunday evenings"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Do you need team kits?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, full kits"
+        },
+        {
+          "id": "b",
+          "label": "Jerseys only"
+        },
+        {
+          "id": "c",
+          "label": "No, we have our own"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "League rules",
+      "required": true,
+      "text": "Every player in this team has agreed to follow the [League name] rules and fair-play policy.",
+      "link_label": "League rules"
+    },
+    {
+      "id": "q11",
+      "type": "payment",
+      "title": "Pay the team entry fee",
+      "description": "Team registration for [League name]",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "allow_custom_amount": false,
+      "suggested_amounts": []
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "{{q1}} is registered",
+      "description": "Thanks, {{q2}}. We'll email the fixture list to {{q3}} by [Date].",
+      "button": {
+        "label": "View league rules",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "leave-request-form",
+  "title": "Leave request form",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Leave and time off",
+  "description": "Let employees request annual, sick, casual or other leave with dates, cover arrangements and supporting documents.",
+  "tags": [
+    "leave request",
+    "time off",
+    "sick leave",
+    "vacation",
+    "hr forms",
+    "attendance"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "logic",
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Leave request form template | Haikuform",
+    "meta_description": "Request leave in two minutes. Employees choose leave type and dates, add handover notes, and attach a medical certificate only for sick leave.",
+    "h1": "Leave request form template",
+    "intro": "Replace leave emails and paper slips with one simple form. Employees pick the leave type and dates, name who will cover for them, and only see the document upload when they request sick leave."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Request leave",
+    "description": "Takes about 2 minutes. Your manager will be notified.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your full name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your work email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Your manager's email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What type of leave are you requesting?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Annual or earned leave"
+        },
+        {
+          "id": "b",
+          "label": "Sick leave"
+        },
+        {
+          "id": "c",
+          "label": "Casual leave"
+        },
+        {
+          "id": "d",
+          "label": "Parental leave"
+        },
+        {
+          "id": "e",
+          "label": "Bereavement leave"
+        },
+        {
+          "id": "f",
+          "label": "Unpaid leave"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "date_range",
+      "title": "Which dates will you be away?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Is this a full or half day?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Full days"
+        },
+        {
+          "id": "b",
+          "label": "Half day, morning"
+        },
+        {
+          "id": "c",
+          "label": "Half day, afternoon"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "file_upload",
+      "title": "Upload a medical certificate",
+      "description": "Needed for sick leave longer than [number] days.",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "image/*"
+      ],
+      "max_files": 1,
+      "max_mb": 5
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Who will cover your work while you're away?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Any notes for your manager?",
+      "required": false,
+      "max_length": 500
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is_not",
+        "value": "b"
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Leave request sent",
+      "description": "Your manager will review it and you'll get an email once it's approved.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

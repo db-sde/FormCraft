@@ -1,0 +1,212 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "course-registration-payment-form",
+  "title": "Course registration form",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Enrollment",
+  "description": "Register students for a course or batch, collect their level and preferred timing, and take the fee or deposit online.",
+  "tags": [
+    "course registration",
+    "enrollment",
+    "coaching",
+    "batch",
+    "payment"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "payments",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Course registration form template | Haikuform",
+    "meta_description": "Register students for your courses and batches. Collect contact details, batch timing, learning mode and the course fee in one simple online form.",
+    "h1": "Course registration form template",
+    "intro": "Use this template to enrol students in a coaching class, training course or workshop series. Students pick a course, batch and mode, then pay the fee or deposit to confirm their seat."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "utm_source"
+  ],
+  "welcome": {
+    "title": "Register for a course at [Your institute]",
+    "description": "Takes about 3 minutes. Your seat is confirmed once payment goes through.",
+    "button": "Register"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Student's full name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which course would you like to join?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Course 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Course 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Course 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Course 4]"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which batch suits you best?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday mornings"
+        },
+        {
+          "id": "b",
+          "label": "Weekday evenings"
+        },
+        {
+          "id": "c",
+          "label": "Weekend batch"
+        },
+        {
+          "id": "d",
+          "label": "Fast-track batch"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How would you like to attend?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "In person"
+        },
+        {
+          "id": "b",
+          "label": "Live online"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How would you describe your current level?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Complete beginner"
+        },
+        {
+          "id": "b",
+          "label": "I know the basics"
+        },
+        {
+          "id": "c",
+          "label": "Intermediate"
+        },
+        {
+          "id": "d",
+          "label": "Advanced"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How did you hear about us?",
+      "required": false,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Friend or family"
+        },
+        {
+          "id": "b",
+          "label": "Social media"
+        },
+        {
+          "id": "c",
+          "label": "Search"
+        },
+        {
+          "id": "d",
+          "label": "Poster or leaflet"
+        },
+        {
+          "id": "e",
+          "label": "Existing student"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "payment",
+      "title": "Pay your course fee",
+      "description": "Pay the full fee or the registration deposit to confirm your seat.",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "allow_custom_amount": false,
+      "suggested_amounts": []
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Course terms",
+      "required": true,
+      "text": "I have read and agree to the course rules and refund policy of [Your institute].",
+      "link_label": "Course terms"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're registered",
+      "description": "Thanks for joining. We'll email your batch details and joining instructions before the course starts.",
+      "button": {
+        "label": "Back to courses",
+        "url": null
+      }
+    }
+  ]
+}

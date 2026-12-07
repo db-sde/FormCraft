@@ -1,0 +1,179 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "school-scholarship-application-form",
+  "title": "School scholarship application form",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Scholarships",
+  "description": "Accept scholarship applications with academic results, a personal statement and supporting documents.",
+  "tags": [
+    "scholarship",
+    "school",
+    "financial aid",
+    "merit",
+    "students"
+  ],
+  "estimated_minutes": 10,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "School scholarship application form template | Haikuform",
+    "meta_description": "Accept scholarship applications online. Collect results, a personal statement and documents, with income questions only for need-based awards.",
+    "h1": "School scholarship application form template",
+    "intro": "Use this template to run merit, need-based, sports or arts scholarships. Applicants upload their documents and write a short statement, and income questions only appear for need-based awards."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Apply for a [School name] scholarship",
+    "description": "Have your latest marksheet and certificates ready. It takes about 10 minutes.",
+    "button": "Begin application"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Applicant's full name",
+      "required": true,
+      "placeholder": "Full name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "date",
+      "title": "Date of birth",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which scholarship are you applying for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Merit scholarship]"
+        },
+        {
+          "id": "b",
+          "label": "[Need-based scholarship]"
+        },
+        {
+          "id": "c",
+          "label": "[Sports scholarship]"
+        },
+        {
+          "id": "d",
+          "label": "[Arts scholarship]"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "What percentage did you score in your last exam?",
+      "required": true,
+      "min": 0,
+      "max": 100,
+      "unit": "%"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What is your family's approximate annual income?",
+      "description": "Only used to assess need-based awards. Kept confidential.",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Below [amount A]"
+        },
+        {
+          "id": "b",
+          "label": "[amount A] to [amount B]"
+        },
+        {
+          "id": "c",
+          "label": "[amount B] to [amount C]"
+        },
+        {
+          "id": "d",
+          "label": "Above [amount C]"
+        },
+        {
+          "id": "e",
+          "label": "Prefer not to say"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Tell us why you're applying and what you hope to achieve.",
+      "description": "300 to 500 words is ideal.",
+      "required": true,
+      "max_length": 4000
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Upload your latest marksheet and any certificates",
+      "required": true,
+      "accept": [
+        "application/pdf",
+        "image/*"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Declaration",
+      "required": true,
+      "text": "I confirm that the information and documents I've shared are accurate and my own.",
+      "link_label": "Scholarship rules"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is_not",
+        "value": "b"
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Application received",
+      "description": "Thank you for applying. We'll review every application and contact shortlisted students by [Date].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

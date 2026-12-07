@@ -1,0 +1,119 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "office-snacks-poll",
+  "title": "Office snacks poll",
+  "kind": "poll",
+  "category": "polls-voting",
+  "subcategory": "Team decisions",
+  "description": "Let the team choose which snacks and drinks to stock in the office pantry.",
+  "tags": [
+    "poll",
+    "office",
+    "snacks",
+    "pantry",
+    "team",
+    "workplace"
+  ],
+  "estimated_minutes": 1,
+  "seo": {
+    "title": "Office snacks poll template | Haikuform",
+    "meta_description": "Stock the office pantry with snacks people actually want. Everyone picks up to three snacks and their favourite drinks, with live results.",
+    "h1": "Office snacks poll template",
+    "intro": "Stop guessing what to order for the pantry. Share this poll with the team, let everyone pick up to three snacks and the drinks they want, and order based on the results."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Restock the pantry",
+    "description": "Pick the snacks and drinks you'd like to see.",
+    "button": "Vote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which snacks should we stock?",
+      "required": true,
+      "description": "Pick up to three.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Fresh fruit"
+        },
+        {
+          "id": "b",
+          "label": "Roasted makhana"
+        },
+        {
+          "id": "c",
+          "label": "Nuts and trail mix"
+        },
+        {
+          "id": "d",
+          "label": "Biscuits and cookies"
+        },
+        {
+          "id": "e",
+          "label": "Protein bars"
+        },
+        {
+          "id": "f",
+          "label": "Masala chips"
+        },
+        {
+          "id": "g",
+          "label": "Dark chocolate"
+        }
+      ],
+      "max_selected": 3,
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which drinks should we keep?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Tea"
+        },
+        {
+          "id": "b",
+          "label": "Coffee"
+        },
+        {
+          "id": "c",
+          "label": "Green tea"
+        },
+        {
+          "id": "d",
+          "label": "Fresh juice"
+        },
+        {
+          "id": "e",
+          "label": "Soda water"
+        }
+      ]
+    }
+  ],
+  "poll": {
+    "show_results": "after_vote",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, noted",
+      "description": "Here's what the team wants in the pantry so far.",
+      "button": {
+        "label": "See results",
+        "url": null
+      }
+    }
+  ]
+}

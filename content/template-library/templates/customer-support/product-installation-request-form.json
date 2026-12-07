@@ -1,0 +1,202 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "product-installation-request-form",
+  "title": "Product installation request form",
+  "kind": "form",
+  "category": "customer-support",
+  "subcategory": "Installation",
+  "description": "Book installation for an AC, water purifier, TV mount, washing machine or router, with site details and a time slot.",
+  "tags": [
+    "installation",
+    "setup request",
+    "appliance",
+    "home service",
+    "technician visit"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "bookings",
+    "file_upload",
+    "address"
+  ],
+  "seo": {
+    "title": "Product installation request form template | Haikuform",
+    "meta_description": "Book product installations online. Collect the product, invoice, site details and what's ready, then let customers choose a technician slot.",
+    "h1": "Product installation request form template",
+    "intro": "Send this form with every delivery of a product that needs installing. Customers share the model, invoice and site details and pick a slot, so technicians arrive with the right parts and know what to expect."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Book your installation",
+    "description": "Tell us about your product and pick a time. About 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Your email",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What needs installing?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Air conditioner"
+        },
+        {
+          "id": "b",
+          "label": "Water purifier"
+        },
+        {
+          "id": "c",
+          "label": "TV wall mount"
+        },
+        {
+          "id": "d",
+          "label": "Washing machine"
+        },
+        {
+          "id": "e",
+          "label": "Wi-Fi router"
+        },
+        {
+          "id": "f",
+          "label": "Inverter or battery"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Brand and model",
+      "required": true,
+      "placeholder": "e.g. [Brand] [Model]"
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Order or invoice number",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "file_upload",
+      "title": "Upload your invoice (optional)",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Where will it be installed?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Apartment"
+        },
+        {
+          "id": "b",
+          "label": "Independent house"
+        },
+        {
+          "id": "c",
+          "label": "Office"
+        },
+        {
+          "id": "d",
+          "label": "Shop"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Which of these are ready?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Power point near the spot"
+        },
+        {
+          "id": "b",
+          "label": "Wall ready for drilling"
+        },
+        {
+          "id": "c",
+          "label": "Water connection nearby"
+        },
+        {
+          "id": "d",
+          "label": "Product unboxed and on site"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "address",
+      "title": "Installation address",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "booking",
+      "title": "Pick a time for our technician",
+      "required": true,
+      "duration_minutes": 60,
+      "buffer_minutes": 30,
+      "availability": "workspace_calendar"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your installation is booked",
+      "description": "We'll send a confirmation with your slot and technician details.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

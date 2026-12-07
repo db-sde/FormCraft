@@ -1,0 +1,141 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "digital-product-purchase-form",
+  "title": "Digital product purchase form",
+  "kind": "form",
+  "category": "orders-payments",
+  "subcategory": "Digital products",
+  "description": "Sell an ebook, template pack, course or other digital download and deliver it by email after payment.",
+  "tags": [
+    "digital product",
+    "ebook",
+    "download",
+    "templates",
+    "online course",
+    "creator"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "payments"
+  ],
+  "seo": {
+    "title": "Digital product purchase form template | Haikuform",
+    "meta_description": "Sell ebooks, template packs, presets and recorded courses with one simple form. Buyers choose a format, pay what you ask and get the download by email.",
+    "h1": "Digital product purchase form template",
+    "intro": "This template suits creators, coaches and educators selling digital goods. It keeps checkout short, offers an optional bonus bundle and collects consent for future updates."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Get [Product]",
+    "description": "Instant access by email after payment.",
+    "button": "Get it now"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Where should we send your download?",
+      "required": true,
+      "description": "Double-check it, this is where your files go.",
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which version would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Product] - standard"
+        },
+        {
+          "id": "b",
+          "label": "[Product] - with bonus bundle"
+        },
+        {
+          "id": "c",
+          "label": "[Product] - team licence"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What best describes you?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Student"
+        },
+        {
+          "id": "b",
+          "label": "Freelancer"
+        },
+        {
+          "id": "c",
+          "label": "Small business owner"
+        },
+        {
+          "id": "d",
+          "label": "Working professional"
+        },
+        {
+          "id": "e",
+          "label": "Educator"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "payment",
+      "title": "Complete your purchase",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "[Product] digital download",
+      "allow_custom_amount": false
+    },
+    {
+      "id": "q6",
+      "type": "consent",
+      "title": "Licence",
+      "required": true,
+      "text": "I understand this is a digital product for my own use and that downloads are non-refundable once accessed.",
+      "link_label": "Licence terms"
+    },
+    {
+      "id": "q7",
+      "type": "consent",
+      "title": "Stay in the loop",
+      "required": false,
+      "text": "Email me when [Product] gets free updates and new releases.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "It's on its way",
+      "description": "Check your inbox for your download link. If it's not there in 10 minutes, look in spam or promotions.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "monthly-donation-signup-form",
+  "title": "Monthly donation form",
+  "kind": "form",
+  "category": "nonprofit",
+  "subcategory": "Donations",
+  "description": "Invite supporters to become monthly donors, choose what their gift funds and pick a start date.",
+  "tags": [
+    "monthly giving",
+    "recurring donation",
+    "donor",
+    "charity",
+    "ngo",
+    "sustainer"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "payments",
+    "recall"
+  ],
+  "seo": {
+    "title": "Monthly donation form template | Haikuform",
+    "meta_description": "Grow steady income with monthly donors. Supporters choose what their gift funds, a start date and amount, and opt in to quarterly impact updates.",
+    "h1": "Monthly donation form template",
+    "intro": "Monthly donors let you plan ahead. This form explains why regular giving matters, lets supporters choose a focus and start date, and collects the first monthly gift."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Become a monthly supporter",
+    "description": "Regular gifts help us plan programmes months ahead.",
+    "button": "Join"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "Why monthly giving matters",
+      "description": "A small amount every month lets [Organisation name] commit to [programme] for the whole year, not just one month at a time.",
+      "required": true,
+      "button": "Continue"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What would you like your monthly gift to fund?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Programme 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Programme 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Programme 3]"
+        },
+        {
+          "id": "d",
+          "label": "Wherever it's needed most"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "date",
+      "title": "When should your first gift go out?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How did you first hear about us?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "A friend or family member"
+        },
+        {
+          "id": "b",
+          "label": "Social media"
+        },
+        {
+          "id": "c",
+          "label": "An event"
+        },
+        {
+          "id": "d",
+          "label": "News or media"
+        },
+        {
+          "id": "e",
+          "label": "Our volunteers"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "payment",
+      "title": "Your monthly gift",
+      "description": "Monthly gift to [Organisation name]",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "allow_custom_amount": true,
+      "suggested_amounts": [
+        300,
+        500,
+        1000,
+        2000
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "consent",
+      "title": "Impact updates",
+      "required": false,
+      "text": "Send me a short update each quarter on what monthly donors have made possible.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Welcome to the family, {{q2}}",
+      "description": "Thank you for giving every month. We'll email {{q3}} to confirm your monthly schedule.",
+      "button": {
+        "label": "Tell a friend",
+        "url": null
+      }
+    }
+  ]
+}

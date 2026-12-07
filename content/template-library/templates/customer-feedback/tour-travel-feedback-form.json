@@ -1,0 +1,185 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "tour-travel-feedback-form",
+  "title": "Tour and travel feedback form",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Travel",
+  "description": "Ask travellers how their tour or holiday package went: guide, stays, transport, pace and highlights.",
+  "tags": [
+    "travel",
+    "tour operator",
+    "holiday package",
+    "trip feedback",
+    "tourism"
+  ],
+  "estimated_minutes": 3,
+  "seo": {
+    "title": "Tour and travel feedback form template | Haikuform",
+    "meta_description": "Collect traveller feedback after a tour or holiday package. Rate the guide, stays, transport and pace, and find out where they want to go next.",
+    "h1": "Tour and travel feedback form template",
+    "intro": "Send this form when travellers get home from a tour or holiday package. It rates each part of the trip, captures the highlights and asks where they'd like to go next, so you can plan future departures."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Welcome back",
+    "description": "Tell us about your trip with [Your company]. About 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Which tour or package did you take?",
+      "required": true,
+      "placeholder": "[Tour name]"
+    },
+    {
+      "id": "q3",
+      "type": "date_range",
+      "title": "When did you travel?",
+      "required": false
+    },
+    {
+      "id": "q4",
+      "type": "rating",
+      "title": "How was your trip overall?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "How was your tour guide or trip leader?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "rating",
+      "title": "How were the hotels and stays?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q7",
+      "type": "rating",
+      "title": "How comfortable was the transport?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "How was the pace of the itinerary?",
+      "description": "3 means just right.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Far too rushed",
+        "max": "Far too slow"
+      }
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "What were the highlights?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sightseeing"
+        },
+        {
+          "id": "b",
+          "label": "Local food"
+        },
+        {
+          "id": "c",
+          "label": "Our guide's stories"
+        },
+        {
+          "id": "d",
+          "label": "Hotels and stays"
+        },
+        {
+          "id": "e",
+          "label": "The group"
+        },
+        {
+          "id": "f",
+          "label": "Free time to explore"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What should we improve?",
+      "required": false,
+      "max_length": 1000
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "Where would you like to travel with us next?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Mountains"
+        },
+        {
+          "id": "b",
+          "label": "Beaches"
+        },
+        {
+          "id": "c",
+          "label": "Heritage and culture"
+        },
+        {
+          "id": "d",
+          "label": "Wildlife"
+        },
+        {
+          "id": "e",
+          "label": "International"
+        },
+        {
+          "id": "f",
+          "label": "Pilgrimage trips"
+        }
+      ],
+      "allow_other": true
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for travelling with us",
+      "description": "We hope to plan your next trip soon.",
+      "button": {
+        "label": "See upcoming tours",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "salon-appointment-booking-form",
+  "title": "Salon appointment booking form",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Salons and beauty",
+  "description": "Let clients book hair, skin and nail appointments, pick a stylist and flag anything you should know.",
+  "tags": [
+    "salon",
+    "hair appointment",
+    "beauty",
+    "stylist",
+    "booking",
+    "haircut"
+  ],
+  "estimated_minutes": 3,
+  "featured": true,
+  "requires": [
+    "bookings",
+    "logic"
+  ],
+  "seo": {
+    "title": "Salon appointment booking form template | Haikuform",
+    "meta_description": "Fill your salon chair with online bookings. Clients choose services and a stylist, book a free slot and mention allergies in advance.",
+    "h1": "Salon appointment booking form template",
+    "intro": "Share this booking link on social media, your website and in chats so clients can book any time. First-time clients answer a couple of extra questions so your stylist knows what to expect."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Book your salon appointment",
+    "description": "Choose your services and a time. See you soon.",
+    "button": "Book"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "description": "We'll send a reminder the day before.",
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which services would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Haircut and styling"
+        },
+        {
+          "id": "b",
+          "label": "Hair colour"
+        },
+        {
+          "id": "c",
+          "label": "Hair spa or treatment"
+        },
+        {
+          "id": "d",
+          "label": "Facial"
+        },
+        {
+          "id": "e",
+          "label": "Manicure or pedicure"
+        },
+        {
+          "id": "f",
+          "label": "Threading and waxing"
+        }
+      ],
+      "min_selected": 1
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Any stylist preference?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No preference"
+        },
+        {
+          "id": "b",
+          "label": "[Stylist 1]"
+        },
+        {
+          "id": "c",
+          "label": "[Stylist 2]"
+        },
+        {
+          "id": "d",
+          "label": "[Stylist 3]"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Is this your first visit with us?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What's your hair length?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Short"
+        },
+        {
+          "id": "b",
+          "label": "Shoulder length"
+        },
+        {
+          "id": "c",
+          "label": "Long"
+        },
+        {
+          "id": "d",
+          "label": "Very long"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Any allergies or sensitivities we should know about?",
+      "required": false,
+      "placeholder": "e.g. sensitive scalp, reaction to a product",
+      "max_length": 300
+    },
+    {
+      "id": "q8",
+      "type": "booking",
+      "title": "Pick your appointment time",
+      "required": true,
+      "duration_minutes": 60,
+      "buffer_minutes": 10,
+      "availability": "workspace_calendar"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "See you soon",
+      "description": "Your appointment is booked. We'll send a reminder the day before.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

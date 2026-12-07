@@ -1,0 +1,214 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "nonprofit-volunteer-application-form",
+  "title": "Volunteer application form",
+  "kind": "form",
+  "category": "nonprofit",
+  "subcategory": "Volunteers",
+  "description": "Recruit ongoing volunteers for your NGO with interests, availability, experience and an optional CV.",
+  "tags": [
+    "volunteer",
+    "volunteer application",
+    "ngo",
+    "charity",
+    "community",
+    "recruitment"
+  ],
+  "estimated_minutes": 4,
+  "featured": true,
+  "requires": [
+    "file_upload",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Volunteer application form template | Haikuform",
+    "meta_description": "Recruit dedicated volunteers for your nonprofit. Collect interests, weekly availability, past experience and motivation in one volunteer application form.",
+    "h1": "Volunteer application form template",
+    "intro": "Use this form to build a regular volunteer team. Applicants share where they live, what they'd like to do and when they're free, and first-time volunteers skip the experience question."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Volunteer with [Organisation name]",
+    "description": "Tell us a bit about yourself. It takes about 4 minutes.",
+    "button": "Apply"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Which city or area do you live in?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which areas interest you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Teaching and tutoring"
+        },
+        {
+          "id": "b",
+          "label": "Fundraising and events"
+        },
+        {
+          "id": "c",
+          "label": "Field work in the community"
+        },
+        {
+          "id": "d",
+          "label": "Social media and design"
+        },
+        {
+          "id": "e",
+          "label": "Admin and data entry"
+        },
+        {
+          "id": "f",
+          "label": "Health camps and outreach"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How much time can you give?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A few hours a month"
+        },
+        {
+          "id": "b",
+          "label": "A few hours a week"
+        },
+        {
+          "id": "c",
+          "label": "One full day a week"
+        },
+        {
+          "id": "d",
+          "label": "Only one-off events"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "When are you usually free?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday mornings"
+        },
+        {
+          "id": "b",
+          "label": "Weekday afternoons"
+        },
+        {
+          "id": "c",
+          "label": "Weekday evenings"
+        },
+        {
+          "id": "d",
+          "label": "Weekends"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Have you volunteered before?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Tell us about your past volunteering",
+      "required": false,
+      "max_length": 500
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Why would you like to volunteer with us, {{q1}}?",
+      "required": true,
+      "max_length": 600
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Upload your CV",
+      "description": "Optional, but helpful for skilled roles.",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "application/msword",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      ],
+      "max_files": 1,
+      "max_mb": 5
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Contact and data",
+      "required": true,
+      "text": "I'm happy for [Organisation name] to store my details and contact me about volunteering.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for applying, {{q1}}",
+      "description": "Our volunteer coordinator will get in touch within a week about an orientation session.",
+      "button": {
+        "label": "Learn about our work",
+        "url": null
+      }
+    }
+  ]
+}

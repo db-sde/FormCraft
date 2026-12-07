@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, FilePlus, LayoutTemplate, Plus } from "lucide-react";
-import { listTemplates, listWorkspaceTemplates } from "@/domains/templates";
+import {
+  categoryName,
+  categoryRank,
+  listTemplates,
+  listWorkspaceTemplates,
+} from "@/domains/templates";
 import { canAdmin, canEdit } from "@/domains/workspaces";
 import { WorkspaceTemplates } from "@/components/dashboard/workspace-template-card";
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
@@ -34,7 +39,9 @@ export default async function TemplatesPage({
     listWorkspaceTemplates(supabase, workspace.id, user.id),
     getWorkspacePlan(supabase, workspace.id),
   ]);
-  const allCategories = [...new Set(templates.map((tpl) => tpl.category))];
+  const allCategories = [...new Set(templates.map((tpl) => tpl.category))].sort(
+    (a, b) => categoryRank(a) - categoryRank(b),
+  );
   // A phone's category chips (phone fixes P1-2) narrow to one category.
   const category = allCategories.includes(picked ?? "") ? picked : undefined;
   const categories = category ? [category] : allCategories;
@@ -66,7 +73,7 @@ export default async function TemplatesPage({
                   : "border-input bg-card border",
               )}
             >
-              {c ?? "All"}
+              {c ? categoryName(c) : "All"}
             </Link>
           ))}
         </nav>
@@ -167,7 +174,10 @@ export default async function TemplatesPage({
       {categories.map((category) => {
         const items = templates.filter((tpl) => tpl.category === category);
         return (
-          <section key={category} className="mt-3 flex flex-col gap-3.5 max-md:mt-0">
+          <section
+            key={categoryName(category)}
+            className="mt-3 flex flex-col gap-3.5 max-md:mt-0"
+          >
             <div className="flex items-baseline gap-2.5">
               <h2 className="font-heading text-[26px] leading-[1.1] font-bold tracking-[-0.02em] max-md:text-[20px]">
                 {category}

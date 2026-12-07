@@ -1,0 +1,100 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "lesson-understanding-check-poll",
+  "title": "Lesson understanding check poll",
+  "kind": "poll",
+  "category": "education",
+  "subcategory": "Classroom polls",
+  "description": "A quick end-of-lesson check so you can see how well the class understood and what to revisit.",
+  "tags": [
+    "classroom poll",
+    "exit ticket",
+    "understanding check",
+    "lesson",
+    "students"
+  ],
+  "estimated_minutes": 1,
+  "seo": {
+    "title": "Lesson understanding check poll template | Haikuform",
+    "meta_description": "Run a quick exit-ticket poll at the end of any lesson. Students say how well they understood and which part to revisit, and you see results instantly.",
+    "h1": "Lesson understanding check poll template",
+    "intro": "Share this poll in the last two minutes of class. Students rate their understanding and pick the part they'd like to go over again, so you know where to start next time."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Quick check before you go",
+    "description": "Two taps. Be honest, it helps us both.",
+    "button": "Answer"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How well did you understand today's lesson?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I could explain it to a friend"
+        },
+        {
+          "id": "b",
+          "label": "I got most of it"
+        },
+        {
+          "id": "c",
+          "label": "I'm a bit unsure"
+        },
+        {
+          "id": "d",
+          "label": "I'm lost"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "Which part should we go over again?",
+      "required": false,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Topic 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Topic 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Topic 3]"
+        },
+        {
+          "id": "d",
+          "label": "Nothing, I'm good"
+        }
+      ]
+    }
+  ],
+  "poll": {
+    "show_results": "after_vote",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for answering",
+      "description": "Here's how the class is feeling about today's lesson.",
+      "button": {
+        "label": "See results",
+        "url": null
+      }
+    }
+  ]
+}

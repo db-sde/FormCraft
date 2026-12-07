@@ -1,0 +1,339 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "science-trivia-quiz",
+  "title": "Science trivia quiz",
+  "kind": "quiz",
+  "category": "trivia-quizzes",
+  "subcategory": "Science",
+  "description": "Ten questions on elements, cells, light and famous scientific ideas.",
+  "tags": [
+    "science quiz",
+    "chemistry",
+    "physics",
+    "biology",
+    "trivia"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Science trivia quiz template | Haikuform",
+    "meta_description": "A ready-made science trivia quiz on chemical elements, cells, light and famous theories. Ten questions with instant scoring and a fact after each answer.",
+    "h1": "Science trivia quiz template",
+    "intro": "Use this quiz for a science club, classroom or quiz night. It mixes chemistry, physics and biology, and explains each answer in one line."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Science trivia",
+    "description": "10 questions on elements, cells and light.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What is the chemical symbol for gold?",
+      "required": true,
+      "explanation": "Au comes from 'aurum', the Latin word for gold.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Go"
+        },
+        {
+          "id": "b",
+          "label": "Gd"
+        },
+        {
+          "id": "c",
+          "label": "Au",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Ag"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which element has the chemical symbol Fe?",
+      "required": true,
+      "explanation": "Fe comes from 'ferrum', Latin for iron.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Iron",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Fluorine"
+        },
+        {
+          "id": "c",
+          "label": "Lead"
+        },
+        {
+          "id": "d",
+          "label": "Francium"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What is the hardest natural substance?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Quartz"
+        },
+        {
+          "id": "b",
+          "label": "Granite"
+        },
+        {
+          "id": "c",
+          "label": "Steel"
+        },
+        {
+          "id": "d",
+          "label": "Diamond",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which element has the atomic number 1?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Helium"
+        },
+        {
+          "id": "b",
+          "label": "Hydrogen",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Oxygen"
+        },
+        {
+          "id": "d",
+          "label": "Carbon"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which part of a cell is known as its powerhouse?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Nucleus"
+        },
+        {
+          "id": "b",
+          "label": "Ribosome"
+        },
+        {
+          "id": "c",
+          "label": "Mitochondria",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Cell wall"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What is the pH of pure water at room temperature?",
+      "required": true,
+      "explanation": "A pH of 7 is neutral.",
+      "options": [
+        {
+          "id": "a",
+          "label": "7",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "0"
+        },
+        {
+          "id": "c",
+          "label": "5"
+        },
+        {
+          "id": "d",
+          "label": "14"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Who developed the theory of relativity?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Isaac Newton"
+        },
+        {
+          "id": "b",
+          "label": "Albert Einstein",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Galileo Galilei"
+        },
+        {
+          "id": "d",
+          "label": "Nikola Tesla"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Roughly how fast does light travel in a vacuum?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "300 km per second"
+        },
+        {
+          "id": "b",
+          "label": "3,000 km per second"
+        },
+        {
+          "id": "c",
+          "label": "30,000 km per second"
+        },
+        {
+          "id": "d",
+          "label": "300,000 km per second",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Which gas makes up most of Earth's atmosphere?",
+      "required": true,
+      "explanation": "Nitrogen makes up about 78% of the air.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Oxygen"
+        },
+        {
+          "id": "b",
+          "label": "Carbon dioxide"
+        },
+        {
+          "id": "c",
+          "label": "Nitrogen",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Argon"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "What does DNA stand for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Deoxyribonucleic acid",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Dinitrogen acid"
+        },
+        {
+          "id": "c",
+          "label": "Double nucleic acid"
+        },
+        {
+          "id": "d",
+          "label": "Dynamic nuclear atom"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Read the answers and give it another go.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Nicely done. You know your stuff.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Outstanding. You're a trivia champion!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    }
+  ]
+}

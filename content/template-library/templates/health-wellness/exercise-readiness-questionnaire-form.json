@@ -1,0 +1,117 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "exercise-readiness-questionnaire-form",
+  "title": "Exercise readiness questionnaire",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Fitness",
+  "description": "A PAR-Q style pre-exercise questionnaire that gyms and trainers collect before a new member starts training.",
+  "tags": [
+    "par-q",
+    "exercise readiness",
+    "gym",
+    "pre-exercise",
+    "fitness",
+    "health questionnaire"
+  ],
+  "estimated_minutes": 3,
+  "seo": {
+    "title": "Exercise readiness questionnaire (PAR-Q) | Haikuform",
+    "meta_description": "Collect PAR-Q style pre-exercise answers from new gym members and clients so your trainers can review them before the first session starts.",
+    "h1": "Exercise readiness questionnaire template",
+    "intro": "Ask new members these standard pre-exercise questions before they start training. Their answers go to your team to review before the first session. The form only collects information; it doesn't assess anyone or clear them for exercise."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Before you start training",
+    "description": "Seven quick yes or no questions. Answer as honestly as you can.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your full name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "yes_no",
+      "title": "Has a doctor ever said you have a heart condition and should only do physical activity they recommend?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Do you feel pain in your chest when you do physical activity?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "In the past month, have you had chest pain when you were not doing physical activity?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Do you lose your balance because of dizziness, or have you ever lost consciousness?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Do you have a bone, joint or muscle problem that could be made worse by a change in physical activity?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Are you currently taking medicine for blood pressure or a heart condition?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Do you know of any other reason you should not do physical activity?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "If you answered yes to any question, tell us a little more",
+      "required": false,
+      "placeholder": "This helps your trainer plan around it"
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Confirmation",
+      "required": true,
+      "text": "I confirm my answers are true and I'll tell [Your gym] if my health changes."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for completing this",
+      "description": "A member of our team will look over your answers before your first session and may contact you if they have questions.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "free-trial-signup-form",
+  "title": "Free trial sign-up form",
+  "kind": "form",
+  "category": "lead-generation",
+  "subcategory": "Free trials",
+  "description": "Sign people up for a free trial of your software or service and learn their team size, goals and current tools.",
+  "tags": [
+    "free trial",
+    "saas",
+    "sign up",
+    "onboarding",
+    "software",
+    "trial"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Free trial sign-up form template | Haikuform",
+    "meta_description": "Start more free trials with a simple sign-up. Collect work email, team size, goals and current tools so you can personalise onboarding from day one.",
+    "h1": "Free trial sign-up form template",
+    "intro": "Use this template to start free trials for your app or service. It asks what people want to achieve and offers a guided setup call to larger teams only."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Start your free [Number]-day trial",
+    "description": "No payment details needed. Takes about 2 minutes.",
+    "button": "Start free trial"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your full name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your work email",
+      "description": "We'll use this to set up your account.",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Company name",
+      "required": false,
+      "placeholder": "[Company name]"
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What do you want to achieve with [Product]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Goal 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Goal 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Goal 3]"
+        },
+        {
+          "id": "d",
+          "label": "Save time on manual work"
+        },
+        {
+          "id": "e",
+          "label": "Replace an existing tool"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Which tool do you use for this today?",
+      "required": false,
+      "placeholder": "e.g. spreadsheets, paper, another app"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How many people will use [Product]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just me"
+        },
+        {
+          "id": "b",
+          "label": "2 to 5"
+        },
+        {
+          "id": "c",
+          "label": "6 to 20"
+        },
+        {
+          "id": "d",
+          "label": "21 to 100"
+        },
+        {
+          "id": "e",
+          "label": "More than 100"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Would you like a free guided setup call with our team?",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "phone",
+      "title": "Best number for your setup call",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q9",
+      "type": "consent",
+      "title": "Terms",
+      "required": true,
+      "text": "I agree to the trial terms and to receive onboarding emails from [Your company].",
+      "link_label": "Trial terms"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q9"
+    },
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your trial is ready",
+      "description": "Check your inbox for your login link. Your [Number]-day trial starts as soon as you sign in.",
+      "button": {
+        "label": "Go to my account",
+        "url": null
+      }
+    }
+  ]
+}

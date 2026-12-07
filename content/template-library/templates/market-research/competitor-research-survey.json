@@ -1,0 +1,244 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "competitor-research-survey",
+  "title": "Competitor research survey",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Competitor research",
+  "description": "Find out which competitors your market uses, why they chose them, what frustrates them and what would make them switch.",
+  "tags": [
+    "competitor research",
+    "competitive analysis",
+    "switching",
+    "market research",
+    "survey"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Competitor research survey template | Haikuform",
+    "meta_description": "Learn why people choose your competitors, how satisfied they are and what would make them switch, with a short survey that recalls their answers.",
+    "h1": "Competitor research survey template",
+    "intro": "Run this survey with people in your market to see the competition through customers' eyes. It asks what they use today, why they picked it, how satisfied they are and what would make them switch. People who use nothing in the category finish early."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Tell us about the [product category] you use",
+    "description": "Takes about 3 minutes. Your answers stay anonymous.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which of these do you currently use for [product category]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Competitor 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Competitor 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Competitor 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Your company]"
+        },
+        {
+          "id": "e",
+          "label": "None of these"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How long have you been using it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than 6 months"
+        },
+        {
+          "id": "b",
+          "label": "6-12 months"
+        },
+        {
+          "id": "c",
+          "label": "1-3 years"
+        },
+        {
+          "id": "d",
+          "label": "More than 3 years"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Why did you choose it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Price"
+        },
+        {
+          "id": "b",
+          "label": "Features"
+        },
+        {
+          "id": "c",
+          "label": "Ease of use"
+        },
+        {
+          "id": "d",
+          "label": "Someone recommended it"
+        },
+        {
+          "id": "e",
+          "label": "Customer support"
+        },
+        {
+          "id": "f",
+          "label": "Brand reputation"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "rating",
+      "title": "How satisfied are you with {{q1}}?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What do you like most about it?",
+      "required": false
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What frustrates you about it?",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How likely are you to switch in the next 6 months?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Very likely"
+        },
+        {
+          "id": "b",
+          "label": "Somewhat likely"
+        },
+        {
+          "id": "c",
+          "label": "Not sure"
+        },
+        {
+          "id": "d",
+          "label": "Unlikely"
+        },
+        {
+          "id": "e",
+          "label": "Very unlikely"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "What would make you switch?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A lower price"
+        },
+        {
+          "id": "b",
+          "label": "Better features"
+        },
+        {
+          "id": "c",
+          "label": "Better support"
+        },
+        {
+          "id": "d",
+          "label": "Easier to use"
+        },
+        {
+          "id": "e",
+          "label": "Better integrations"
+        },
+        {
+          "id": "f",
+          "label": "Recommendations from peers"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "Can we follow up with a few more questions? Leave your email.",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "e"
+      },
+      "go_to": "end_none"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your insights",
+      "description": "Your answers help us understand what people really need.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_none",
+      "title": "Thanks for your time",
+      "description": "That's all we need from you today.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

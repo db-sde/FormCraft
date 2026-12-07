@@ -1,0 +1,140 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "gift-card-purchase-form",
+  "title": "Gift card purchase form",
+  "kind": "form",
+  "category": "orders-payments",
+  "subcategory": "Gift cards",
+  "description": "Sell gift cards online with a chosen value, a personal message and delivery by email on a date you pick.",
+  "tags": [
+    "gift card",
+    "gift voucher",
+    "e-gift",
+    "present",
+    "store credit",
+    "gifting"
+  ],
+  "estimated_minutes": 3,
+  "featured": true,
+  "requires": [
+    "payments",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Gift card purchase form template | Haikuform",
+    "meta_description": "Sell digital gift cards in minutes. Buyers choose an amount, add a personal message and pick who receives it and when, then pay online.",
+    "h1": "Gift card purchase form template",
+    "intro": "This template lets any shop, salon, cafe or studio sell gift vouchers without extra software. Buyers can send the card to a friend on a set date or keep it for themselves."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Give a [Your company] gift card",
+    "description": "Pick an amount, add a message and we'll handle the rest.",
+    "button": "Buy a gift card"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email for the receipt",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Who is the gift card for?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Someone else"
+        },
+        {
+          "id": "b",
+          "label": "Me"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Recipient's name",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "email",
+      "title": "Recipient's email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Your message",
+      "required": false,
+      "placeholder": "Write a short note to go with the gift",
+      "max_length": 250
+    },
+    {
+      "id": "q7",
+      "type": "date",
+      "title": "When should we send it?",
+      "required": true,
+      "description": "We'll email it at 9 am on this date.",
+      "include_time": false
+    },
+    {
+      "id": "q8",
+      "type": "payment",
+      "title": "Choose an amount",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "[Your company] gift card",
+      "allow_custom_amount": true,
+      "suggested_amounts": [
+        500,
+        1000,
+        2000,
+        5000
+      ]
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you, {{q1}}",
+      "description": "Your gift card is ready. The receipt is on its way to {{q2}}.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

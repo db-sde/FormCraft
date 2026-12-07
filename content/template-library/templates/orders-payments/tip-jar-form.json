@@ -1,0 +1,121 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "tip-jar-form",
+  "title": "Tip jar form",
+  "kind": "form",
+  "category": "orders-payments",
+  "subcategory": "Tips",
+  "description": "Let happy customers leave a tip for your team, with suggested amounts and a short thank-you note.",
+  "tags": [
+    "tips",
+    "tip jar",
+    "gratuity",
+    "thank you",
+    "staff tips",
+    "pay what you want"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "payments"
+  ],
+  "seo": {
+    "title": "Tip jar form template | Haikuform",
+    "meta_description": "Give happy customers an easy way to say thanks. This tip jar form offers suggested amounts, a custom amount and space for a note to your team.",
+    "h1": "Tip jar form template",
+    "intro": "Put this tip form on a QR code at your counter, in your receipts or after a delivery. Customers choose who to thank, pick an amount and leave a kind note your team will actually read."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Say thanks to our team",
+    "description": "Tips go straight to the people who served you.",
+    "button": "Leave a tip"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Who would you like to thank?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The whole team"
+        },
+        {
+          "id": "b",
+          "label": "[Staff member 1]"
+        },
+        {
+          "id": "c",
+          "label": "[Staff member 2]"
+        },
+        {
+          "id": "d",
+          "label": "[Staff member 3]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "rating",
+      "title": "How was your experience today?",
+      "required": false,
+      "scale": 5,
+      "shape": "heart"
+    },
+    {
+      "id": "q3",
+      "type": "payment",
+      "title": "Choose your tip",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "Tip for the team at [Your company]",
+      "allow_custom_amount": true,
+      "suggested_amounts": [
+        50,
+        100,
+        200,
+        500
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Your name",
+      "required": false,
+      "description": "Optional, so we know who to thank."
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Leave a note for the team",
+      "required": false,
+      "placeholder": "Say something nice",
+      "max_length": 300
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Can we share your note on our wall of thanks?",
+      "required": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you",
+      "description": "Your tip and kind words mean a lot to our team.",
+      "button": {
+        "label": "Close",
+        "url": null
+      }
+    }
+  ]
+}

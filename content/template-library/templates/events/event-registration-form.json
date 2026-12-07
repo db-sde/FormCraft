@@ -1,0 +1,235 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "event-registration-form",
+  "title": "Event registration form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Registration",
+  "description": "Collect attendee details, ticket choice, dietary and access needs for any in-person or online event.",
+  "tags": [
+    "event",
+    "registration",
+    "rsvp",
+    "tickets",
+    "attendees",
+    "conference"
+  ],
+  "estimated_minutes": 3,
+  "featured": true,
+  "requires": [
+    "logic",
+    "recall",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Event registration form template | Haikuform",
+    "meta_description": "Register attendees in minutes. Collect names, ticket type, sessions, dietary and access needs with a friendly event registration form.",
+    "h1": "Event registration form template",
+    "intro": "Use this template to sign people up for a workshop, meetup or conference. It asks one question at a time, skips the food questions for online guests and ends with a clear confirmation screen."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "utm_source"
+  ],
+  "welcome": {
+    "title": "Join us at [Event name]",
+    "description": "Takes about 3 minutes. We'll email your confirmation.",
+    "button": "Register"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Thanks, {{q1}}. Where should we send your ticket?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "description": "Only used for event-day updates.",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Which company or organisation are you with?",
+      "required": false,
+      "placeholder": "Leave blank if you're coming as an individual"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which ticket would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "General"
+        },
+        {
+          "id": "b",
+          "label": "Student"
+        },
+        {
+          "id": "c",
+          "label": "Group (3 or more)"
+        },
+        {
+          "id": "d",
+          "label": "VIP"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How will you attend?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In person"
+        },
+        {
+          "id": "b",
+          "label": "Online"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Any dietary needs?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Vegetarian"
+        },
+        {
+          "id": "b",
+          "label": "Vegan"
+        },
+        {
+          "id": "c",
+          "label": "Jain"
+        },
+        {
+          "id": "d",
+          "label": "Gluten free"
+        },
+        {
+          "id": "e",
+          "label": "No preference"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Is there anything we can do to make the event easier for you?",
+      "description": "Step-free access, seating, captions or anything else.",
+      "required": false,
+      "max_length": 500
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Which sessions interest you most?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Session 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Session 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Session 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Session 4]"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "How did you hear about the event?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Email"
+        },
+        {
+          "id": "b",
+          "label": "Social media"
+        },
+        {
+          "id": "c",
+          "label": "A friend or colleague"
+        },
+        {
+          "id": "d",
+          "label": "Search"
+        },
+        {
+          "id": "e",
+          "label": "A community group"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Keep me posted",
+      "required": false,
+      "text": "Send me updates about future events from [Your company].",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're registered, {{q1}}",
+      "description": "Your confirmation is on its way to {{q2}}. See you at [Event name].",
+      "button": {
+        "label": "Add to calendar",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "coworking-space-tour-request-form",
+  "title": "Coworking space tour request form",
+  "kind": "form",
+  "category": "lead-generation",
+  "subcategory": "Tours and visits",
+  "description": "Turn coworking and office space enquiries into booked tours, with team size, desk type, move-in date and budget.",
+  "tags": [
+    "coworking",
+    "office space",
+    "space tour",
+    "flexible office",
+    "lead generation",
+    "booking"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "bookings",
+    "logic"
+  ],
+  "seo": {
+    "title": "Coworking space tour request form template | Haikuform",
+    "meta_description": "Fill your coworking space faster. Collect team size, desk or cabin needs, move-in date and budget, then let prospects book a tour on your calendar.",
+    "h1": "Coworking space tour request form template",
+    "intro": "Use this template for a coworking space, business centre or managed office. Visitors who only want a day pass skip the long-term questions and still get to book a visit."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Come see [Space name]",
+    "description": "Tell us what you need and book a free tour.",
+    "button": "Book a tour"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What are you looking for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Day pass"
+        },
+        {
+          "id": "b",
+          "label": "Hot desk"
+        },
+        {
+          "id": "c",
+          "label": "Dedicated desk"
+        },
+        {
+          "id": "d",
+          "label": "Private cabin"
+        },
+        {
+          "id": "e",
+          "label": "Managed office for a team"
+        },
+        {
+          "id": "f",
+          "label": "Meeting or event space"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "How many seats do you need?",
+      "required": true,
+      "min": 1,
+      "unit": "seats"
+    },
+    {
+      "id": "q6",
+      "type": "date",
+      "title": "When would you like to move in?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Monthly budget per seat",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under [amount]"
+        },
+        {
+          "id": "b",
+          "label": "[amount] to [amount]"
+        },
+        {
+          "id": "c",
+          "label": "[amount] to [amount]"
+        },
+        {
+          "id": "d",
+          "label": "More than [amount]"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Which amenities matter most?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Meeting rooms"
+        },
+        {
+          "id": "b",
+          "label": "Parking"
+        },
+        {
+          "id": "c",
+          "label": "24/7 access"
+        },
+        {
+          "id": "d",
+          "label": "Cafe or pantry"
+        },
+        {
+          "id": "e",
+          "label": "Phone booths"
+        },
+        {
+          "id": "f",
+          "label": "Mail handling"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "booking",
+      "title": "Pick a time for your tour",
+      "required": true,
+      "duration_minutes": 30,
+      "buffer_minutes": 15,
+      "availability": "workspace_calendar"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q9"
+    },
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "f"
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your tour is booked",
+      "description": "We've emailed the details and directions. Ask for [Host name] at reception when you arrive.",
+      "button": {
+        "label": "Get directions",
+        "url": null
+      }
+    }
+  ]
+}

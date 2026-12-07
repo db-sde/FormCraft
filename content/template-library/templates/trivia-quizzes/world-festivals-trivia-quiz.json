@@ -1,0 +1,336 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "world-festivals-trivia-quiz",
+  "title": "World festivals trivia quiz",
+  "kind": "quiz",
+  "category": "trivia-quizzes",
+  "subcategory": "Festivals",
+  "description": "Ten questions on festivals from India and around the world, from Diwali and Onam to Hanukkah and Songkran.",
+  "tags": [
+    "festivals quiz",
+    "culture",
+    "celebrations",
+    "india",
+    "world"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "World festivals trivia quiz template | Haikuform",
+    "meta_description": "A ready-made festivals quiz covering celebrations from India and around the world. Ten questions with instant scoring and a fact after each answer.",
+    "h1": "World festivals trivia quiz template",
+    "intro": "Use this quiz around the festive season, in a classroom or with a multicultural team. It covers festivals from India and around the world, with a short note on several of them."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "World festivals trivia",
+    "description": "10 questions on how India and the world celebrate.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which Indian festival is known as the festival of lights?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Holi"
+        },
+        {
+          "id": "b",
+          "label": "Diwali",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Navratri"
+        },
+        {
+          "id": "d",
+          "label": "Lohri"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which festival is celebrated by throwing coloured powder and water?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Holi",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Pongal"
+        },
+        {
+          "id": "c",
+          "label": "Onam"
+        },
+        {
+          "id": "d",
+          "label": "Baisakhi"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Onam is mainly celebrated in which Indian state?",
+      "required": true,
+      "explanation": "It's famous for the floral pookalam and the Onam sadya feast.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Tamil Nadu"
+        },
+        {
+          "id": "b",
+          "label": "Karnataka"
+        },
+        {
+          "id": "c",
+          "label": "Kerala",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Goa"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Bihu is the main festival of which Indian state?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "West Bengal"
+        },
+        {
+          "id": "b",
+          "label": "Odisha"
+        },
+        {
+          "id": "c",
+          "label": "Manipur"
+        },
+        {
+          "id": "d",
+          "label": "Assam",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Pongal is a harvest festival mainly celebrated in which state?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Tamil Nadu",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Punjab"
+        },
+        {
+          "id": "c",
+          "label": "Gujarat"
+        },
+        {
+          "id": "d",
+          "label": "Bihar"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Eid al-Fitr marks the end of which month of fasting?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Muharram"
+        },
+        {
+          "id": "b",
+          "label": "Ramadan",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Shawwal"
+        },
+        {
+          "id": "d",
+          "label": "Rajab"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "For how many nights is Hanukkah celebrated?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "5"
+        },
+        {
+          "id": "b",
+          "label": "7"
+        },
+        {
+          "id": "c",
+          "label": "8",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "10"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "The Day of the Dead, or Día de los Muertos, is a famous celebration in which country?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Spain"
+        },
+        {
+          "id": "b",
+          "label": "Brazil"
+        },
+        {
+          "id": "c",
+          "label": "Peru"
+        },
+        {
+          "id": "d",
+          "label": "Mexico",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Songkran, known for its water fights, celebrates the new year in which country?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Vietnam"
+        },
+        {
+          "id": "b",
+          "label": "Thailand",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Japan"
+        },
+        {
+          "id": "d",
+          "label": "Indonesia"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Oktoberfest is held every year in which city?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Berlin"
+        },
+        {
+          "id": "b",
+          "label": "Vienna"
+        },
+        {
+          "id": "c",
+          "label": "Munich",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Zurich"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Read the answers and give it another go.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Nicely done. You know your stuff.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Outstanding. You're a trivia champion!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    }
+  ]
+}

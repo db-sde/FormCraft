@@ -1,0 +1,186 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "alumni-survey-form",
+  "title": "Alumni survey",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Alumni",
+  "description": "Reconnect with former students, update your alumni records and find mentors, speakers and internship hosts.",
+  "tags": [
+    "alumni",
+    "survey",
+    "graduates",
+    "alumni network",
+    "reunion"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "address",
+    "recall"
+  ],
+  "seo": {
+    "title": "Alumni survey template | Haikuform",
+    "meta_description": "Keep your alumni records up to date. Find out what graduates are doing now, where they live and how they'd like to stay involved with your institution.",
+    "h1": "Alumni survey template",
+    "intro": "Send this survey to former students to refresh your alumni database. It asks what they do now and how well their studies prepared them, and invites them to mentor, speak or host interns."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Stay connected with [School name]",
+    "description": "Tell us what you've been up to. It takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "description": "Include your name at the time you studied with us, if it has changed.",
+      "required": true,
+      "placeholder": "Full name"
+    },
+    {
+      "id": "q2",
+      "type": "number",
+      "title": "Which year did you graduate or leave?",
+      "required": true,
+      "min": 1950,
+      "max": 2100
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Which course, stream or house were you in?",
+      "required": true,
+      "placeholder": "e.g. Science stream, B.Com"
+    },
+    {
+      "id": "q4",
+      "type": "email",
+      "title": "Great to hear from you, {{q1}}. What's the best email to reach you?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What are you doing now?",
+      "required": true,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Working full time"
+        },
+        {
+          "id": "b",
+          "label": "Running my own business"
+        },
+        {
+          "id": "c",
+          "label": "Higher studies"
+        },
+        {
+          "id": "d",
+          "label": "Freelancing"
+        },
+        {
+          "id": "e",
+          "label": "Looking for opportunities"
+        },
+        {
+          "id": "f",
+          "label": "Taking a break"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "What's your current role and organisation?",
+      "required": false,
+      "placeholder": "e.g. Product designer at [Company]"
+    },
+    {
+      "id": "q7",
+      "type": "address",
+      "title": "Where are you based?",
+      "required": true,
+      "fields": [
+        "city",
+        "country"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "How well did [School name] prepare you for what you do now?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Very well"
+      }
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "How would you like to stay involved?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Mentor current students"
+        },
+        {
+          "id": "b",
+          "label": "Speak at a career event"
+        },
+        {
+          "id": "c",
+          "label": "Offer internships"
+        },
+        {
+          "id": "d",
+          "label": "Attend reunions"
+        },
+        {
+          "id": "e",
+          "label": "Receive the alumni newsletter"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Any news or a favourite memory you'd like to share?",
+      "required": false,
+      "max_length": 1000
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Alumni directory",
+      "required": false,
+      "text": "Include my name, graduation year and city in the [School name] alumni directory.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you, {{q1}}",
+      "description": "Your details are updated. Watch your inbox for alumni news and reunion invites.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

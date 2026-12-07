@@ -1,0 +1,278 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "packers-and-movers-quote-form",
+  "title": "Moving quote form",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Quote requests",
+  "description": "Get the details movers need to quote a house or office shift: addresses, home size, moving date, items and extras.",
+  "tags": [
+    "moving",
+    "packers and movers",
+    "relocation",
+    "shifting",
+    "quote",
+    "logistics"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "file_upload",
+    "address",
+    "logic"
+  ],
+  "seo": {
+    "title": "Moving quote form template | Haikuform",
+    "meta_description": "Quote house and office moves with confidence. Collect pickup and drop addresses, home size, moving date, floor and lift details, large items and extras.",
+    "h1": "Moving quote form template",
+    "intro": "Use this template to take enquiries for local or intercity house shifting and office moves. Customers who don't need storage skip the storage questions, so the form stays short."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Get a moving quote",
+    "description": "Tell us what's moving and where. Takes about 3 minutes.",
+    "button": "Get my quote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Mobile number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What are you moving?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "1 BHK home"
+        },
+        {
+          "id": "b",
+          "label": "2 BHK home"
+        },
+        {
+          "id": "c",
+          "label": "3 BHK home"
+        },
+        {
+          "id": "d",
+          "label": "4 BHK or larger home"
+        },
+        {
+          "id": "e",
+          "label": "Office"
+        },
+        {
+          "id": "f",
+          "label": "A few items only"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "address",
+      "title": "Moving from",
+      "required": true,
+      "fields": [
+        "line1",
+        "city",
+        "state",
+        "postcode"
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "address",
+      "title": "Moving to",
+      "required": true,
+      "fields": [
+        "line1",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "date",
+      "title": "Preferred moving date",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Is there a working lift at both places?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, at both"
+        },
+        {
+          "id": "b",
+          "label": "Only at pickup"
+        },
+        {
+          "id": "c",
+          "label": "Only at drop"
+        },
+        {
+          "id": "d",
+          "label": "No lift at either"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Any large or delicate items?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fridge"
+        },
+        {
+          "id": "b",
+          "label": "Washing machine"
+        },
+        {
+          "id": "c",
+          "label": "Sofa set"
+        },
+        {
+          "id": "d",
+          "label": "Piano"
+        },
+        {
+          "id": "e",
+          "label": "Glass or antique items"
+        },
+        {
+          "id": "f",
+          "label": "Car or bike"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q10",
+      "type": "checkboxes",
+      "title": "Which extra services do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Packing and unpacking"
+        },
+        {
+          "id": "b",
+          "label": "Furniture dismantling and fitting"
+        },
+        {
+          "id": "c",
+          "label": "Transit insurance"
+        },
+        {
+          "id": "d",
+          "label": "Storage"
+        },
+        {
+          "id": "e",
+          "label": "None of these"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "How long do you need storage for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 1 month"
+        },
+        {
+          "id": "b",
+          "label": "1 to 3 months"
+        },
+        {
+          "id": "c",
+          "label": "3 to 6 months"
+        },
+        {
+          "id": "d",
+          "label": "Longer than 6 months"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "file_upload",
+      "title": "Photos of large items or your rooms",
+      "description": "Optional, but it helps us quote more accurately.",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 10,
+      "max_mb": 10
+    }
+  ],
+  "logic": [
+    {
+      "from": "q10",
+      "when": {
+        "op": "contains",
+        "value": "d"
+      },
+      "go_to": "q11"
+    },
+    {
+      "from": "q10",
+      "when": {
+        "op": "answered",
+        "value": true
+      },
+      "go_to": "q12"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Request received",
+      "description": "Our moving team will call you to confirm details and share a quote within [Number] hours.",
+      "button": {
+        "label": "Back to website",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "interview-slot-booking-form",
+  "title": "Interview slot booking form",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Interviews",
+  "description": "Let shortlisted candidates pick an interview slot from your calendar and choose video, phone or in-person.",
+  "tags": [
+    "interview scheduling",
+    "booking",
+    "candidate",
+    "hiring",
+    "calendar"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "bookings",
+    "recall"
+  ],
+  "seo": {
+    "title": "Interview slot booking form template | Haikuform",
+    "meta_description": "Stop the back-and-forth emails. Candidates pick an interview format and book a free slot from your calendar, with reminders and access needs noted.",
+    "h1": "Interview slot booking form template",
+    "intro": "Send this form to shortlisted candidates and let them choose a time that works. It connects to your workspace calendar, records the interview format and gives candidates a place to mention anything you should arrange."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Book your interview",
+    "description": "Pick a time that suits you. Takes 2 minutes.",
+    "button": "Choose a slot"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "description": "We'll send the invite and joining details here.",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Which role are you interviewing for?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How would you like to meet?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Video call"
+        },
+        {
+          "id": "b",
+          "label": "Phone call"
+        },
+        {
+          "id": "c",
+          "label": "In person at our office"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "booking",
+      "title": "Pick a time for your interview",
+      "required": true,
+      "duration_minutes": 45,
+      "buffer_minutes": 15,
+      "availability": "workspace_calendar"
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Is there anything we should arrange to make the interview easier for you?",
+      "required": false,
+      "placeholder": "e.g. step-free access, extra time, a quiet room",
+      "max_length": 500
+    },
+    {
+      "id": "q8",
+      "type": "consent",
+      "title": "Reminders",
+      "required": false,
+      "text": "Send me a reminder by SMS the day before my interview."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're booked, {{q1}}",
+      "description": "Your interview invite is on its way to {{q2}}. We look forward to meeting you.",
+      "button": {
+        "label": "Add to calendar",
+        "url": null
+      }
+    }
+  ]
+}

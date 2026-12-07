@@ -1,0 +1,193 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "vet-pet-patient-intake-form",
+  "title": "Vet new patient form",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Veterinary",
+  "description": "Register new pets at a veterinary clinic with owner details, species, breed, age, vaccinations and the reason for the visit.",
+  "tags": [
+    "veterinary",
+    "vet",
+    "pet",
+    "animal clinic",
+    "new patient",
+    "intake"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Vet new patient form template | Haikuform",
+    "meta_description": "Register new pets before their first vet visit. Collect owner details, species, breed, age, vaccination records and the reason for the visit online.",
+    "h1": "Vet new patient form template",
+    "intro": "Pet owners fill this in before their first visit to your veterinary clinic. It records the owner's details, the pet's species, breed, age and vaccinations, plus the reason for the visit. Owners can upload the vaccination card so your team has it on file."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Welcome to [Your vet clinic]",
+    "description": "Tell us about your pet. About 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Owner's full name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Owner's phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "What's your pet's name?",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What kind of animal is {{q3}}?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Dog"
+        },
+        {
+          "id": "b",
+          "label": "Cat"
+        },
+        {
+          "id": "c",
+          "label": "Bird"
+        },
+        {
+          "id": "d",
+          "label": "Rabbit"
+        },
+        {
+          "id": "e",
+          "label": "Fish"
+        },
+        {
+          "id": "f",
+          "label": "Turtle"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Breed",
+      "required": false,
+      "placeholder": "For example, Indie, Labrador or mixed"
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "How old is {{q3}}?",
+      "description": "Your best guess is fine.",
+      "required": true,
+      "min": 0,
+      "max": 30,
+      "unit": "years"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Is {{q3}} spayed or neutered?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "No"
+        },
+        {
+          "id": "c",
+          "label": "Not sure"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Are vaccinations up to date?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "Some are due"
+        },
+        {
+          "id": "c",
+          "label": "No"
+        },
+        {
+          "id": "d",
+          "label": "Not sure"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Upload the vaccination card or earlier vet records",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What's the reason for today's visit?",
+      "required": true,
+      "placeholder": "For example, annual check-up, not eating well, skin itching"
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Your information",
+      "required": true,
+      "text": "I agree that [Your vet clinic] may store these details for my pet's care.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q1}}",
+      "description": "We look forward to meeting {{q3}}. Bring a leash or carrier for the visit.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

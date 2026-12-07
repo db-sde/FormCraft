@@ -1,0 +1,183 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "team-club-merchandise-order-form",
+  "title": "Merchandise order form",
+  "kind": "form",
+  "category": "orders-payments",
+  "subcategory": "Merchandise",
+  "description": "Take orders for team, club, school or event merchandise with sizes, optional name printing and payment.",
+  "tags": [
+    "merchandise",
+    "merch",
+    "club merch",
+    "team kit",
+    "event merch",
+    "hoodies"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "payments",
+    "logic"
+  ],
+  "seo": {
+    "title": "Merchandise order form template | Haikuform",
+    "meta_description": "Sell team, club or event merch without a shop. Members pick items and sizes, add name printing if they want it, choose pickup or delivery and pay online.",
+    "h1": "Merchandise order form template",
+    "intro": "Great for sports clubs, college societies, run clubs and community groups ordering merch in one batch. It collects every size and personalisation upfront so your supplier order is right the first time."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Get your [Club name] merch",
+    "description": "Orders close on [Closing date]. Everything ships together.",
+    "button": "Order now"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "What would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "T-shirt"
+        },
+        {
+          "id": "b",
+          "label": "Hoodie"
+        },
+        {
+          "id": "c",
+          "label": "Cap"
+        },
+        {
+          "id": "d",
+          "label": "Water bottle"
+        },
+        {
+          "id": "e",
+          "label": "Tote bag"
+        },
+        {
+          "id": "f",
+          "label": "Jersey"
+        }
+      ],
+      "min_selected": 1
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Clothing size",
+      "required": false,
+      "description": "Skip if you're only ordering accessories.",
+      "options": [
+        {
+          "id": "a",
+          "label": "XS"
+        },
+        {
+          "id": "b",
+          "label": "S"
+        },
+        {
+          "id": "c",
+          "label": "M"
+        },
+        {
+          "id": "d",
+          "label": "L"
+        },
+        {
+          "id": "e",
+          "label": "XL"
+        },
+        {
+          "id": "f",
+          "label": "XXL"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Would you like a name or number printed?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "What should we print?",
+      "required": true,
+      "placeholder": "e.g. RIYA 10",
+      "max_length": 15
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How will you collect it?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Pick up at [Club venue]"
+        },
+        {
+          "id": "b",
+          "label": "Deliver to my address"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "payment",
+      "title": "Pay for your merch",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "[Club name] merchandise order",
+      "allow_custom_amount": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your merch is ordered",
+      "description": "We'll email you when the batch is ready to collect or ship.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

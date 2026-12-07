@@ -1,0 +1,337 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "world-history-trivia-quiz",
+  "title": "World history quiz",
+  "kind": "quiz",
+  "category": "trivia-quizzes",
+  "subcategory": "History",
+  "description": "Ten questions on landmark events from ancient civilisations to the end of the Cold War.",
+  "tags": [
+    "history quiz",
+    "world history",
+    "trivia",
+    "events",
+    "quiz night"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "World history quiz template | Haikuform",
+    "meta_description": "A ready-made world history quiz on landmark events from ancient times to the twentieth century, with instant scoring and short historical notes.",
+    "h1": "World history quiz template",
+    "intro": "Use this quiz for a history club, classroom or quiz night. It spans ancient civilisations, voyages, revolutions and the twentieth century, with a short note after each answer."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "World history quiz",
+    "description": "10 questions across the centuries.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "In which year did the Second World War end?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "1918"
+        },
+        {
+          "id": "b",
+          "label": "1939"
+        },
+        {
+          "id": "c",
+          "label": "1945",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "1950"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "In which year did the Berlin Wall fall?",
+      "required": true,
+      "explanation": "The wall was built in 1961 and fell in November 1989.",
+      "options": [
+        {
+          "id": "a",
+          "label": "1989",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "1979"
+        },
+        {
+          "id": "c",
+          "label": "1991"
+        },
+        {
+          "id": "d",
+          "label": "1961"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "In which year did the Titanic sink?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "1905"
+        },
+        {
+          "id": "b",
+          "label": "1912",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "1918"
+        },
+        {
+          "id": "d",
+          "label": "1923"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which civilisation built Machu Picchu?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Aztec"
+        },
+        {
+          "id": "b",
+          "label": "Maya"
+        },
+        {
+          "id": "c",
+          "label": "Olmec"
+        },
+        {
+          "id": "d",
+          "label": "Inca",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Who was the first President of the United States?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Thomas Jefferson"
+        },
+        {
+          "id": "b",
+          "label": "Abraham Lincoln"
+        },
+        {
+          "id": "c",
+          "label": "George Washington",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "John Adams"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "In which year did the French Revolution begin?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "1689"
+        },
+        {
+          "id": "b",
+          "label": "1789",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "1815"
+        },
+        {
+          "id": "d",
+          "label": "1848"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "In which year did Christopher Columbus first reach the Americas?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "1492",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "1453"
+        },
+        {
+          "id": "c",
+          "label": "1519"
+        },
+        {
+          "id": "d",
+          "label": "1607"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "In which country is the Great Wall?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Japan"
+        },
+        {
+          "id": "b",
+          "label": "Mongolia"
+        },
+        {
+          "id": "c",
+          "label": "Korea"
+        },
+        {
+          "id": "d",
+          "label": "China",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Which Roman city was buried by the eruption of Mount Vesuvius in AD 79?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Rome"
+        },
+        {
+          "id": "b",
+          "label": "Pompeii",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Carthage"
+        },
+        {
+          "id": "d",
+          "label": "Athens"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "In which country did the Renaissance begin?",
+      "required": true,
+      "explanation": "It began in Italian city-states such as Florence in the 14th century.",
+      "options": [
+        {
+          "id": "a",
+          "label": "France"
+        },
+        {
+          "id": "b",
+          "label": "England"
+        },
+        {
+          "id": "c",
+          "label": "Italy",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Spain"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Read the answers and give it another go.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Nicely done. You know your stuff.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Outstanding. You're a trivia champion!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    }
+  ]
+}

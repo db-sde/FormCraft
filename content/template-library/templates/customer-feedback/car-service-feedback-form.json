@@ -1,0 +1,210 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "car-service-feedback-form",
+  "title": "Car service feedback form",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Automotive",
+  "description": "Get feedback from customers after a car or bike service: timing, billing, the service advisor and quality of work.",
+  "tags": [
+    "car service",
+    "workshop",
+    "garage",
+    "vehicle service",
+    "automotive"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "logic",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Car service feedback form template | Haikuform",
+    "meta_description": "Ask customers about their car or bike service: delivery time, billing against estimate, the advisor and work quality. Flags any problem since service.",
+    "h1": "Car service feedback form template",
+    "intro": "Send this form a day or two after a vehicle is delivered back. It checks whether the car was ready on time and the bill matched the estimate, and asks about anything noticed since, so problems are caught early."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "job_card_number"
+  ],
+  "welcome": {
+    "title": "How was your service?",
+    "description": "Tell us about your recent visit to [Your company]. About 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Vehicle make and model",
+      "required": true,
+      "placeholder": "[Make] [Model]"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What did we do for you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Periodic service"
+        },
+        {
+          "id": "b",
+          "label": "Repair work"
+        },
+        {
+          "id": "c",
+          "label": "Dent and paint"
+        },
+        {
+          "id": "d",
+          "label": "Tyres and wheel alignment"
+        },
+        {
+          "id": "e",
+          "label": "AC service"
+        },
+        {
+          "id": "f",
+          "label": "Insurance claim repair"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Was your vehicle ready at the promised time?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, on time"
+        },
+        {
+          "id": "b",
+          "label": "It was ready early"
+        },
+        {
+          "id": "c",
+          "label": "Up to 2 hours late"
+        },
+        {
+          "id": "d",
+          "label": "A day or more late"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "The final bill matched the estimate we gave you",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "rating",
+      "title": "How helpful was your service advisor?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q7",
+      "type": "rating",
+      "title": "How would you rate the quality of the work?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Was your vehicle returned clean?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Have you noticed any problem since the service?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No, all good"
+        },
+        {
+          "id": "b",
+          "label": "Yes"
+        },
+        {
+          "id": "c",
+          "label": "I haven't driven it much yet"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What have you noticed?",
+      "description": "Our workshop team will call you about it.",
+      "required": true,
+      "max_length": 1000
+    },
+    {
+      "id": "q11",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend us to a friend?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not at all likely",
+        "max": "Extremely likely"
+      },
+      "nps": true
+    }
+  ],
+  "logic": [
+    {
+      "from": "q9",
+      "when": {
+        "op": "is_not",
+        "value": "b"
+      },
+      "go_to": "q11"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for choosing us",
+      "description": "We look forward to your next service. Drive safe.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

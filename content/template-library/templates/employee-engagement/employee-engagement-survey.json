@@ -1,0 +1,221 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "employee-engagement-survey",
+  "title": "Employee engagement survey",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Surveys",
+  "description": "A complete engagement survey on purpose, growth, recognition, managers and wellbeing, with an eNPS question.",
+  "tags": [
+    "engagement survey",
+    "employee survey",
+    "culture",
+    "eNPS",
+    "hr survey",
+    "workplace"
+  ],
+  "estimated_minutes": 7,
+  "featured": true,
+  "seo": {
+    "title": "Employee engagement survey template | Haikuform",
+    "meta_description": "Measure how engaged your team feels. Ask about purpose, growth, recognition, manager support, workload and eNPS in one anonymous survey.",
+    "h1": "Employee engagement survey template",
+    "intro": "Run this survey once or twice a year to understand what keeps people motivated. Every statement uses the same agree scale, so you can compare teams and track change over time."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "How's work, really?",
+    "description": "This survey is anonymous and takes about 7 minutes. Please be honest.",
+    "button": "Start survey"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "dropdown",
+      "title": "Which team are you in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sales"
+        },
+        {
+          "id": "b",
+          "label": "Marketing"
+        },
+        {
+          "id": "c",
+          "label": "Operations"
+        },
+        {
+          "id": "d",
+          "label": "Engineering"
+        },
+        {
+          "id": "e",
+          "label": "Product"
+        },
+        {
+          "id": "f",
+          "label": "Finance"
+        },
+        {
+          "id": "g",
+          "label": "HR and admin"
+        },
+        {
+          "id": "h",
+          "label": "Customer support"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How long have you worked here?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than 6 months"
+        },
+        {
+          "id": "b",
+          "label": "6 months to 1 year"
+        },
+        {
+          "id": "c",
+          "label": "1 to 3 years"
+        },
+        {
+          "id": "d",
+          "label": "3 to 5 years"
+        },
+        {
+          "id": "e",
+          "label": "More than 5 years"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "I understand how my work contributes to [Your company]'s goals.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "I have the tools and resources to do my job well.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "I receive recognition when I do good work.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "My manager supports my growth.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "I see a clear path to grow my career here.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "My workload is manageable most weeks.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q9",
+      "type": "opinion_scale",
+      "title": "I feel comfortable sharing my opinions at work.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q10",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend [Your company] as a place to work?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not at all likely",
+        "max": "Extremely likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "What's the one thing that would most improve your experience here?",
+      "required": false,
+      "max_length": 1000
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for sharing",
+      "description": "Your answers are anonymous and grouped with others. Leadership will share what we learn and what we'll do next.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

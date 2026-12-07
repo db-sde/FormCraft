@@ -1,0 +1,314 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "b2b-buyer-persona-survey",
+  "title": "B2B buyer persona survey",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Personas",
+  "description": "Build accurate buyer personas from real answers about roles, challenges, research habits and buying timelines.",
+  "tags": [
+    "buyer persona",
+    "b2b",
+    "persona research",
+    "ideal customer profile",
+    "market research"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "B2B buyer persona survey template | Haikuform",
+    "meta_description": "Create B2B buyer personas from real data. Ask about job role, company size, industry, buying role, challenges, research channels and decision timelines.",
+    "h1": "B2B buyer persona survey template",
+    "intro": "Use this survey to replace guesswork with real buyer personas. It asks about role, team, company size and industry, then digs into challenges, where people research solutions and how long purchases take."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Help us understand people like you",
+    "description": "Questions about your role and how your team buys. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your job title?",
+      "required": true,
+      "placeholder": "e.g. Operations manager"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which team are you part of?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Leadership or founder"
+        },
+        {
+          "id": "b",
+          "label": "Sales"
+        },
+        {
+          "id": "c",
+          "label": "Marketing"
+        },
+        {
+          "id": "d",
+          "label": "Operations"
+        },
+        {
+          "id": "e",
+          "label": "Finance"
+        },
+        {
+          "id": "f",
+          "label": "IT"
+        },
+        {
+          "id": "g",
+          "label": "HR"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How many people work at your company?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just me"
+        },
+        {
+          "id": "b",
+          "label": "2-10"
+        },
+        {
+          "id": "c",
+          "label": "11-50"
+        },
+        {
+          "id": "d",
+          "label": "51-200"
+        },
+        {
+          "id": "e",
+          "label": "201-1,000"
+        },
+        {
+          "id": "f",
+          "label": "More than 1,000"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "dropdown",
+      "title": "Which industry are you in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Retail and ecommerce"
+        },
+        {
+          "id": "b",
+          "label": "Education"
+        },
+        {
+          "id": "c",
+          "label": "Healthcare"
+        },
+        {
+          "id": "d",
+          "label": "Financial services"
+        },
+        {
+          "id": "e",
+          "label": "Manufacturing"
+        },
+        {
+          "id": "f",
+          "label": "Technology and software"
+        },
+        {
+          "id": "g",
+          "label": "Real estate"
+        },
+        {
+          "id": "h",
+          "label": "Hospitality and travel"
+        },
+        {
+          "id": "i",
+          "label": "Professional services"
+        },
+        {
+          "id": "j",
+          "label": "Other"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What's your role when your team buys a tool like [Product]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I make the final decision"
+        },
+        {
+          "id": "b",
+          "label": "I recommend options"
+        },
+        {
+          "id": "c",
+          "label": "I research options"
+        },
+        {
+          "id": "d",
+          "label": "I mainly use the tool"
+        },
+        {
+          "id": "e",
+          "label": "I'm not involved"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What are your biggest challenges at work right now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Finding new customers"
+        },
+        {
+          "id": "b",
+          "label": "Keeping costs down"
+        },
+        {
+          "id": "c",
+          "label": "Hiring and keeping staff"
+        },
+        {
+          "id": "d",
+          "label": "Keeping up with technology"
+        },
+        {
+          "id": "e",
+          "label": "Too much manual work"
+        },
+        {
+          "id": "f",
+          "label": "Keeping customers coming back"
+        }
+      ],
+      "allow_other": true,
+      "max_selected": 3,
+      "description": "Pick up to 3."
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Where do you look when researching new solutions?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Search engines"
+        },
+        {
+          "id": "b",
+          "label": "Peer recommendations"
+        },
+        {
+          "id": "c",
+          "label": "Industry events"
+        },
+        {
+          "id": "d",
+          "label": "Review sites"
+        },
+        {
+          "id": "e",
+          "label": "Professional networks"
+        },
+        {
+          "id": "f",
+          "label": "Industry newsletters"
+        },
+        {
+          "id": "g",
+          "label": "Vendor sales calls"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How long does a typical purchase like this take your team?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than a week"
+        },
+        {
+          "id": "b",
+          "label": "1-4 weeks"
+        },
+        {
+          "id": "c",
+          "label": "1-3 months"
+        },
+        {
+          "id": "d",
+          "label": "3-6 months"
+        },
+        {
+          "id": "e",
+          "label": "More than 6 months"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What's the hardest part of being a {{q1}} today?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "Can we follow up? Leave your email.",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, that's a big help",
+      "description": "Your answers help [Your company] understand teams like yours.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

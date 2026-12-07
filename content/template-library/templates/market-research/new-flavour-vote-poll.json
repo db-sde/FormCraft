@@ -1,0 +1,102 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "new-flavour-vote-poll",
+  "title": "New flavour vote poll",
+  "kind": "poll",
+  "category": "market-research",
+  "subcategory": "Product ideas",
+  "description": "Ask customers which flavour or variant you should launch next and whether they'd try a sample first.",
+  "tags": [
+    "flavour",
+    "new product",
+    "product launch",
+    "food and drink",
+    "poll"
+  ],
+  "estimated_minutes": 1,
+  "seo": {
+    "title": "New flavour vote poll template | Haikuform",
+    "meta_description": "Let customers decide your next flavour or variant. A quick two-question poll with one vote per person and live results, ideal for food and drink brands.",
+    "h1": "New flavour vote poll template",
+    "intro": "Food, drink and snack brands can use this poll to choose the next flavour to launch. Customers vote for a favourite, say whether they'd try a sample pack and see live results. Swap the flavours for colours, scents or sizes."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "What should we make next?",
+    "description": "Vote for the flavour you want to see.",
+    "button": "Vote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which flavour should we launch next?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Mango chilli"
+        },
+        {
+          "id": "b",
+          "label": "Masala chai"
+        },
+        {
+          "id": "c",
+          "label": "Salted caramel"
+        },
+        {
+          "id": "d",
+          "label": "Coconut jaggery"
+        },
+        {
+          "id": "e",
+          "label": "Dark chocolate orange"
+        }
+      ],
+      "allow_other": true,
+      "randomize": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Would you try it in a sample pack first?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "Maybe"
+        },
+        {
+          "id": "c",
+          "label": "No"
+        }
+      ],
+      "display": "buttons"
+    }
+  ],
+  "poll": {
+    "show_results": "after_vote",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for voting",
+      "description": "Here's the flavour leaderboard so far.",
+      "button": {
+        "label": "See results",
+        "url": null
+      }
+    }
+  ]
+}

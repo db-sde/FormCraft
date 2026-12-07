@@ -1,0 +1,207 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "custom-gift-hamper-order-form",
+  "title": "Gift hamper order form",
+  "kind": "form",
+  "category": "orders-payments",
+  "subcategory": "Custom orders",
+  "description": "Take orders for festive, corporate and celebration gift hampers with budget, contents, card message and delivery.",
+  "tags": [
+    "gift hamper",
+    "gift box",
+    "diwali gifts",
+    "corporate gifting",
+    "festive hamper",
+    "custom gifts"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "payments",
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Gift hamper order form template | Haikuform",
+    "meta_description": "Take gift hamper orders for festivals, weddings and corporate gifting. Collect quantity, budget, contents, card message and delivery, then take an advance.",
+    "h1": "Gift hamper order form template",
+    "intro": "Built for gifting studios and home businesses that make hampers to order. It handles one-off gifts and bulk corporate orders, collects a recipient list file when needed and takes an advance to confirm."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Order gift hampers from [Your company]",
+    "description": "Tell us who you're gifting and we'll put together something lovely.",
+    "button": "Start my order"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "description": "We'll send hamper previews here by message.",
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What's the occasion?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Diwali or festive gifting"
+        },
+        {
+          "id": "b",
+          "label": "Wedding favours"
+        },
+        {
+          "id": "c",
+          "label": "Corporate gifting"
+        },
+        {
+          "id": "d",
+          "label": "Birthday or anniversary"
+        },
+        {
+          "id": "e",
+          "label": "New baby"
+        },
+        {
+          "id": "f",
+          "label": "Thank you gift"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "How many hampers do you need?",
+      "required": true,
+      "min": 1,
+      "max": 1000,
+      "unit": "hampers"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Budget per hamper",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under [500]"
+        },
+        {
+          "id": "b",
+          "label": "[500] to [1,500]"
+        },
+        {
+          "id": "c",
+          "label": "[1,500] to [3,000]"
+        },
+        {
+          "id": "d",
+          "label": "Over [3,000]"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What should go inside?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Dry fruits and nuts"
+        },
+        {
+          "id": "b",
+          "label": "Sweets and chocolates"
+        },
+        {
+          "id": "c",
+          "label": "Candles and diyas"
+        },
+        {
+          "id": "d",
+          "label": "Snacks and savouries"
+        },
+        {
+          "id": "e",
+          "label": "Tea or coffee"
+        },
+        {
+          "id": "f",
+          "label": "Personalised keepsake"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Card message",
+      "required": false,
+      "description": "We'll print this on a card inside each hamper.",
+      "max_length": 150
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Upload a recipient list or logo",
+      "required": false,
+      "description": "Optional. Useful for bulk orders with different addresses or branded packaging.",
+      "accept": [
+        "text/csv",
+        "application/pdf",
+        "image/*",
+        ".xlsx"
+      ],
+      "max_files": 2,
+      "max_mb": 10
+    },
+    {
+      "id": "q9",
+      "type": "date",
+      "title": "When do the hampers need to be delivered?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q10",
+      "type": "payment",
+      "title": "Pay the advance",
+      "required": true,
+      "description": "Advance for gift hamper order",
+      "amount": null,
+      "currency": "workspace_default",
+      "allow_custom_amount": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q1}}. Your hampers are in the works",
+      "description": "We'll message you a preview and the final price within a day.",
+      "button": {
+        "label": "Back to [Your company]",
+        "url": null
+      }
+    }
+  ]
+}

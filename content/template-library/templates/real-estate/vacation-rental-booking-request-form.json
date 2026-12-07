@@ -1,0 +1,200 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "vacation-rental-booking-request-form",
+  "title": "Vacation rental booking request form",
+  "kind": "form",
+  "category": "real-estate",
+  "subcategory": "Short stays",
+  "description": "Take booking requests for a holiday home or homestay with dates, guests, purpose of stay, add-ons and an advance payment.",
+  "tags": [
+    "vacation rental",
+    "homestay",
+    "holiday home",
+    "booking request",
+    "villa",
+    "short stay"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "payments",
+    "recall"
+  ],
+  "seo": {
+    "title": "Vacation rental booking request form | Haikuform",
+    "meta_description": "Take direct bookings for your homestay or holiday villa. Guests choose dates, guest count and add-ons, share arrival time and pay an advance online.",
+    "h1": "Vacation rental booking request form template",
+    "intro": "Homestay and villa owners can use this form to take direct booking requests. Guests choose their dates, how many people are coming, any add-ons and their arrival time. They pay an advance to hold the dates, which you confirm once you've checked the calendar."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Book your stay at [Property name]",
+    "description": "Request your dates. We'll confirm within [12 hours].",
+    "button": "Request dates"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Guest's full name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "date_range",
+      "title": "Check-in and check-out dates",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "Number of adults",
+      "required": true,
+      "min": 1,
+      "max": 20,
+      "unit": "adults"
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "Number of children",
+      "required": false,
+      "min": 0,
+      "max": 10,
+      "unit": "children"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What's the occasion?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Family holiday"
+        },
+        {
+          "id": "b",
+          "label": "Friends' trip"
+        },
+        {
+          "id": "c",
+          "label": "Couple getaway"
+        },
+        {
+          "id": "d",
+          "label": "Work retreat"
+        },
+        {
+          "id": "e",
+          "label": "Celebration"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Any add-ons?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Breakfast"
+        },
+        {
+          "id": "b",
+          "label": "All meals"
+        },
+        {
+          "id": "c",
+          "label": "Airport or station pick-up"
+        },
+        {
+          "id": "d",
+          "label": "Bonfire"
+        },
+        {
+          "id": "e",
+          "label": "Extra mattress"
+        },
+        {
+          "id": "f",
+          "label": "Pet stay"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Expected arrival time",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Before noon"
+        },
+        {
+          "id": "b",
+          "label": "12 to 4 pm"
+        },
+        {
+          "id": "c",
+          "label": "4 to 8 pm"
+        },
+        {
+          "id": "d",
+          "label": "After 8 pm"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "payment",
+      "title": "Pay an advance to hold your dates",
+      "required": true,
+      "currency": "workspace_default",
+      "description": "[Property name] booking advance, refundable if we can't confirm your dates",
+      "allow_custom_amount": false,
+      "amount": null
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "House rules",
+      "required": true,
+      "text": "I've read and agree to the house rules and cancellation policy.",
+      "link_label": "House rules"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Request received, {{q1}}",
+      "description": "We'll confirm your dates within [12 hours] and send directions to {{q3}}.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

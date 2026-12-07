@@ -1,0 +1,118 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "invoice-payment-form",
+  "title": "Invoice payment form",
+  "kind": "form",
+  "category": "orders-payments",
+  "subcategory": "Payment collection",
+  "description": "Let clients pay an invoice online by entering the invoice number and amount due.",
+  "tags": [
+    "invoice",
+    "payment",
+    "pay invoice",
+    "billing",
+    "freelancer",
+    "collect payment"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "payments",
+    "recall"
+  ],
+  "seo": {
+    "title": "Invoice payment form template | Haikuform",
+    "meta_description": "Get paid faster with a simple invoice payment form. Clients enter the invoice number and amount, pay online and get a receipt, no login needed.",
+    "h1": "Invoice payment form template",
+    "intro": "Share this link at the bottom of every invoice you send. Clients enter the invoice number and amount due, pay online and you get a tidy record of who paid what."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Pay your invoice",
+    "description": "Have your invoice number handy. It takes about a minute.",
+    "button": "Pay now"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Company name",
+      "required": false
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Email for your receipt",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Invoice number",
+      "required": true,
+      "placeholder": "e.g. INV-0042",
+      "max_length": 30
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Is this a full or part payment?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Full payment"
+        },
+        {
+          "id": "b",
+          "label": "Part payment"
+        },
+        {
+          "id": "c",
+          "label": "Advance for upcoming work"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "payment",
+      "title": "Enter the amount and pay",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "Invoice payment to [Your company]",
+      "allow_custom_amount": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Anything we should note with this payment?",
+      "required": false,
+      "max_length": 500
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Payment received",
+      "description": "Thanks. A receipt is on its way to {{q3}}. We'll mark the invoice paid on our side too.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,206 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "restaurant-table-reservation-form",
+  "title": "Restaurant table reservation form",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Reservations",
+  "description": "Let guests book a table, pick a time and share seating, occasion and dietary needs before they arrive.",
+  "tags": [
+    "restaurant",
+    "reservation",
+    "table booking",
+    "dining",
+    "hospitality"
+  ],
+  "estimated_minutes": 2,
+  "featured": true,
+  "requires": [
+    "bookings",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Restaurant table reservation form template | Haikuform",
+    "meta_description": "Take table bookings online. Guests choose a date and time, party size, seating and dietary needs, and you get every detail before they walk in.",
+    "h1": "Restaurant table reservation form template",
+    "intro": "Put this form on your website or social profiles so guests can reserve a table any time. It books a slot from your calendar, asks about seating and dietary needs, and only asks about the occasion when there is one."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Book a table at [Your restaurant]",
+    "description": "Takes about 2 minutes. We'll confirm your table straight away.",
+    "button": "Book a table"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What name should we put the booking under?",
+      "required": true,
+      "placeholder": "Your name"
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Thanks, {{q1}}. What's the best number to reach you?",
+      "required": true,
+      "description": "We'll only call if something changes with your booking.",
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Your email for the confirmation",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "How many guests, including you?",
+      "required": true,
+      "min": 1,
+      "max": 20,
+      "unit": "people"
+    },
+    {
+      "id": "q5",
+      "type": "booking",
+      "title": "Pick a date and time for your table",
+      "required": true,
+      "duration_minutes": 90,
+      "buffer_minutes": 15,
+      "availability": "workspace_calendar"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Where would you like to sit?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Indoors"
+        },
+        {
+          "id": "b",
+          "label": "Outdoor terrace"
+        },
+        {
+          "id": "c",
+          "label": "By the window"
+        },
+        {
+          "id": "d",
+          "label": "Private dining room"
+        },
+        {
+          "id": "e",
+          "label": "No preference"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Are you celebrating anything special?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "What's the occasion?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Birthday"
+        },
+        {
+          "id": "b",
+          "label": "Anniversary"
+        },
+        {
+          "id": "c",
+          "label": "Date night"
+        },
+        {
+          "id": "d",
+          "label": "Business dinner"
+        },
+        {
+          "id": "e",
+          "label": "Family get-together"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Any dietary needs we should know about?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Vegetarian"
+        },
+        {
+          "id": "b",
+          "label": "Vegan"
+        },
+        {
+          "id": "c",
+          "label": "Jain"
+        },
+        {
+          "id": "d",
+          "label": "Gluten free"
+        },
+        {
+          "id": "e",
+          "label": "Nut allergy"
+        },
+        {
+          "id": "f",
+          "label": "Dairy free"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Anything else we can do to make your visit special?",
+      "required": false,
+      "placeholder": "High chair, wheelchair access, a cake from home..."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your table is booked, {{q1}}",
+      "description": "We've reserved a table for {{q4}}. Your confirmation is on its way, and if plans change just give us a call.",
+      "button": {
+        "label": "Add to calendar",
+        "url": null
+      }
+    }
+  ]
+}

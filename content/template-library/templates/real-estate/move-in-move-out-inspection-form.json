@@ -1,0 +1,154 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "move-in-move-out-inspection-form",
+  "title": "Move-in and move-out inspection form",
+  "kind": "form",
+  "category": "real-estate",
+  "subcategory": "Property management",
+  "description": "Record the condition of each room, meter readings, keys handed over and photos at move-in or move-out.",
+  "tags": [
+    "inspection",
+    "move in",
+    "move out",
+    "checklist",
+    "tenant",
+    "landlord"
+  ],
+  "estimated_minutes": 8,
+  "requires": [
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Move-in and move-out inspection form | Haikuform",
+    "meta_description": "Document property condition at move-in or move-out. Rate each room, note damage, log meter readings and keys and attach dated photos for both parties.",
+    "h1": "Move-in and move-out inspection form template",
+    "intro": "Use this form with tenants at the start and end of every lease. It rates the condition of each area, records notes on damage and logs meter readings and keys. Dated photos give landlords and tenants a clear shared record."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Property inspection",
+    "description": "Walk through the home room by room. About 8 minutes.",
+    "button": "Start inspection"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Is this a move-in or move-out inspection?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Move-in"
+        },
+        {
+          "id": "b",
+          "label": "Move-out"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Property address or unit number",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Tenant's name",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "date",
+      "title": "Inspection date",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "Living room condition",
+      "description": "1 means poor, 5 means excellent.",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "rating",
+      "title": "Kitchen condition",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q7",
+      "type": "rating",
+      "title": "Bedrooms condition",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q8",
+      "type": "rating",
+      "title": "Bathrooms condition",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Note any damage, stains or missing items",
+      "required": false,
+      "placeholder": "Room and what you see"
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Electricity and water meter readings",
+      "required": true,
+      "placeholder": "For example, electricity 04512, water 1230"
+    },
+    {
+      "id": "q11",
+      "type": "number",
+      "title": "Number of keys handed over",
+      "required": true,
+      "min": 0,
+      "max": 20,
+      "unit": "keys"
+    },
+    {
+      "id": "q12",
+      "type": "file_upload",
+      "title": "Upload photos of each room",
+      "required": true,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 20,
+      "max_mb": 10
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Inspection saved",
+      "description": "A copy will be shared with the landlord and tenant for their records.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

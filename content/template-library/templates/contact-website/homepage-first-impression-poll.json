@@ -1,0 +1,126 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "homepage-first-impression-poll",
+  "title": "Homepage first impression poll",
+  "kind": "poll",
+  "category": "contact-website",
+  "subcategory": "Homepage polls",
+  "description": "Ask new visitors how clear your homepage is, which word fits your site and whether they'd explore further.",
+  "tags": [
+    "poll",
+    "homepage",
+    "first impression",
+    "messaging",
+    "website",
+    "ux"
+  ],
+  "estimated_minutes": 1,
+  "seo": {
+    "title": "Homepage first impression poll template | Haikuform",
+    "meta_description": "Test your homepage messaging with real visitors. Ask how clear your offer is, which word fits your site and whether they would explore further.",
+    "h1": "Homepage first impression poll template",
+    "intro": "Show this three-question poll to first-time visitors after a few seconds on your homepage. You quickly learn whether your headline lands and how your brand comes across."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "First impressions",
+    "description": "Three quick taps. No sign-up needed.",
+    "button": "Answer"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How clear is it what we offer?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Crystal clear"
+        },
+        {
+          "id": "b",
+          "label": "Mostly clear"
+        },
+        {
+          "id": "c",
+          "label": "A bit confusing"
+        },
+        {
+          "id": "d",
+          "label": "No idea yet"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which word best describes our website?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Professional"
+        },
+        {
+          "id": "b",
+          "label": "Friendly"
+        },
+        {
+          "id": "c",
+          "label": "Modern"
+        },
+        {
+          "id": "d",
+          "label": "Trustworthy"
+        },
+        {
+          "id": "e",
+          "label": "Cluttered"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Would you explore the site further?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "Maybe"
+        },
+        {
+          "id": "c",
+          "label": "No"
+        }
+      ],
+      "display": "buttons"
+    }
+  ],
+  "poll": {
+    "show_results": "after_vote",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your honest take",
+      "description": "Here's how other visitors see us so far.",
+      "button": {
+        "label": "See results",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "home-visit-service-booking-form",
+  "title": "Home service visit booking form",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Home services",
+  "description": "Let customers book a technician home visit for plumbing, electrical, appliance or cleaning jobs.",
+  "tags": [
+    "home service",
+    "technician",
+    "plumber",
+    "electrician",
+    "home visit",
+    "repair booking"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "bookings",
+    "file_upload",
+    "address"
+  ],
+  "seo": {
+    "title": "Home service visit booking form template | Haikuform",
+    "meta_description": "Book home visits for repairs and services. Customers describe the job, add photos and their address, then pick a visit slot that suits them.",
+    "h1": "Home service visit booking form template",
+    "intro": "Ideal for plumbers, electricians, appliance repair, pest control and cleaning services. Photos and job details let you send the right technician with the right parts the first time."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Book a home visit",
+    "description": "Tell us what needs fixing and when we can come over.",
+    "button": "Book a visit"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What do you need help with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Plumbing"
+        },
+        {
+          "id": "b",
+          "label": "Electrical"
+        },
+        {
+          "id": "c",
+          "label": "Appliance repair"
+        },
+        {
+          "id": "d",
+          "label": "Carpentry"
+        },
+        {
+          "id": "e",
+          "label": "Pest control"
+        },
+        {
+          "id": "f",
+          "label": "Deep cleaning"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Describe the job",
+      "required": true,
+      "placeholder": "e.g. Kitchen tap leaking, AC not cooling",
+      "max_length": 600
+    },
+    {
+      "id": "q5",
+      "type": "file_upload",
+      "title": "Add photos of the problem",
+      "required": false,
+      "description": "Optional, but it helps us bring the right tools.",
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 4,
+      "max_mb": 10
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How urgent is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Today if possible"
+        },
+        {
+          "id": "b",
+          "label": "In the next 2 to 3 days"
+        },
+        {
+          "id": "c",
+          "label": "This week"
+        },
+        {
+          "id": "d",
+          "label": "Flexible"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "address",
+      "title": "Visit address",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "postcode"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "booking",
+      "title": "Pick a visit slot",
+      "required": true,
+      "duration_minutes": 60,
+      "buffer_minutes": 30,
+      "availability": "workspace_calendar"
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Access instructions",
+      "required": false,
+      "placeholder": "Gate, floor, parking or pets to know about",
+      "max_length": 300
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Visit booked",
+      "description": "Our technician will call you before arriving. Inspection charges, if any, are confirmed on site.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

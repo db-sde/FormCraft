@@ -1,0 +1,170 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "freelance-writer-pitch-submission-form",
+  "title": "Writer pitch submission form",
+  "kind": "form",
+  "category": "applications",
+  "subcategory": "Creative submissions",
+  "description": "Let freelance writers pitch story ideas with a headline, summary, word count, clips and a draft date.",
+  "tags": [
+    "writer",
+    "pitch",
+    "freelance",
+    "submission",
+    "editorial",
+    "magazine"
+  ],
+  "estimated_minutes": 6,
+  "seo": {
+    "title": "Writer pitch submission form template | Haikuform",
+    "meta_description": "Collect story pitches from freelance writers. Get the section, working headline, summary, word count, published clips and a filing date in one form.",
+    "h1": "Writer pitch submission form template",
+    "intro": "Use this template on your magazine, blog or newsletter's contributor page. Every pitch arrives in the same format, so editors can compare ideas quickly and reply faster."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Pitch a story to [Your publication]",
+    "description": "Takes about 6 minutes. We read every pitch.",
+    "button": "Start your pitch"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which section is your pitch for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Features"
+        },
+        {
+          "id": "b",
+          "label": "Personal essays"
+        },
+        {
+          "id": "c",
+          "label": "How-to and guides"
+        },
+        {
+          "id": "d",
+          "label": "Reviews"
+        },
+        {
+          "id": "e",
+          "label": "Interviews and profiles"
+        },
+        {
+          "id": "f",
+          "label": "News and analysis"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Your working headline",
+      "required": true,
+      "max_length": 120
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "Your pitch",
+      "description": "150 words or less: the angle, who you'll speak to and why it matters now.",
+      "required": true,
+      "max_length": 1100
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Why are you the right person to write it?",
+      "required": true,
+      "max_length": 600
+    },
+    {
+      "id": "q7",
+      "type": "number",
+      "title": "Roughly how long will the piece be?",
+      "required": true,
+      "min": 300,
+      "max": 5000,
+      "unit": "words"
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Links to two or three of your published pieces",
+      "required": true,
+      "placeholder": "Paste one link per line"
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Has this idea been pitched or published anywhere else?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No, it's exclusive to you"
+        },
+        {
+          "id": "b",
+          "label": "Pitched elsewhere, no reply yet"
+        },
+        {
+          "id": "c",
+          "label": "It builds on a post on my own blog"
+        },
+        {
+          "id": "d",
+          "label": "Published before in another form"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "date",
+      "title": "When could you file a first draft?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Keeping your pitch on file",
+      "required": true,
+      "text": "[Your publication] may keep my pitch on file and contact me about it.",
+      "link_label": "Contributor guidelines"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your pitch",
+      "description": "Our editors reply within [Number] weeks if the idea is a fit. If you haven't heard by then, feel free to pitch it elsewhere.",
+      "button": {
+        "label": "Read contributor guidelines",
+        "url": null
+      }
+    }
+  ]
+}

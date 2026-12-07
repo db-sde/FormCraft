@@ -1,0 +1,99 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "breakout-session-choice-poll",
+  "title": "Breakout session choice poll",
+  "kind": "poll",
+  "category": "events",
+  "subcategory": "Session polls",
+  "description": "Let attendees vote for the breakout session they'll join so you can plan rooms and seats.",
+  "tags": [
+    "poll",
+    "breakout session",
+    "conference",
+    "agenda",
+    "vote"
+  ],
+  "estimated_minutes": 1,
+  "seo": {
+    "title": "Breakout session choice poll template | Haikuform",
+    "meta_description": "Plan breakout rooms with a quick session choice poll. Attendees vote for the session they'll join and the format they prefer, with live results.",
+    "h1": "Breakout session choice poll template",
+    "intro": "Send this poll before the event or show it on screen at lunch. Votes tell you which sessions need the bigger rooms, and attendees see how everyone else voted."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Choose your breakout session",
+    "description": "Two quick picks to help us plan rooms.",
+    "button": "Vote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which breakout session will you join?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Session A: topic]"
+        },
+        {
+          "id": "b",
+          "label": "[Session B: topic]"
+        },
+        {
+          "id": "c",
+          "label": "[Session C: topic]"
+        },
+        {
+          "id": "d",
+          "label": "[Session D: topic]"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How would you like the session run?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Hands-on exercise"
+        },
+        {
+          "id": "b",
+          "label": "Short talk with Q&A"
+        },
+        {
+          "id": "c",
+          "label": "Open group discussion"
+        },
+        {
+          "id": "d",
+          "label": "Case study walk-through"
+        }
+      ]
+    }
+  ],
+  "poll": {
+    "show_results": "after_vote",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for voting",
+      "description": "Here's how attendees voted so far. Room details will be on the agenda.",
+      "button": {
+        "label": "See results",
+        "url": null
+      }
+    }
+  ]
+}

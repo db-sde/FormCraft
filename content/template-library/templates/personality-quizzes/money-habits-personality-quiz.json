@@ -1,0 +1,301 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "money-habits-personality-quiz",
+  "title": "Money habits personality quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Personal finance",
+  "description": "A light quiz that shows people their money personality, from saver to free spirit, with one friendly habit to try.",
+  "tags": [
+    "quiz",
+    "money habits",
+    "personal finance",
+    "budgeting",
+    "financial wellness",
+    "fun"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Money habits personality quiz template | Haikuform",
+    "meta_description": "Discover your money personality: saver, planner, free spirit or goal-getter. A light seven-question quiz for financial coaches and educators.",
+    "h1": "Money habits personality quiz template",
+    "intro": "Financial coaches, educators and workplace wellness teams can use this quiz to start friendly conversations about money. Seven everyday situations reveal a money personality and one simple habit to try."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "What's your money personality?",
+    "description": "Seven everyday situations. Just for fun, not financial advice.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "You get an unexpected bonus. You...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Put it straight into savings",
+          "outcome": "saver"
+        },
+        {
+          "id": "b",
+          "label": "Split it according to my budget",
+          "outcome": "planner"
+        },
+        {
+          "id": "c",
+          "label": "Treat myself to something nice",
+          "outcome": "spirit"
+        },
+        {
+          "id": "d",
+          "label": "Put it towards a big goal",
+          "outcome": "goal"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How do you track spending?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I track progress towards targets",
+          "outcome": "goal"
+        },
+        {
+          "id": "b",
+          "label": "I check my balance often",
+          "outcome": "saver"
+        },
+        {
+          "id": "c",
+          "label": "I don't, really",
+          "outcome": "spirit"
+        },
+        {
+          "id": "d",
+          "label": "A detailed budget sheet",
+          "outcome": "planner"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "A friend suggests a pricey weekend trip. You...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Check if it fits this month's budget",
+          "outcome": "planner"
+        },
+        {
+          "id": "b",
+          "label": "Say yes, memories matter",
+          "outcome": "spirit"
+        },
+        {
+          "id": "c",
+          "label": "Look for a cheaper option",
+          "outcome": "saver"
+        },
+        {
+          "id": "d",
+          "label": "Go if it doesn't delay my goals",
+          "outcome": "goal"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What does money mean to you?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Freedom to enjoy life",
+          "outcome": "spirit"
+        },
+        {
+          "id": "b",
+          "label": "A way to build my future",
+          "outcome": "goal"
+        },
+        {
+          "id": "c",
+          "label": "Security",
+          "outcome": "saver"
+        },
+        {
+          "id": "d",
+          "label": "Control",
+          "outcome": "planner"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Your shopping style",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Make a list and stick to it",
+          "outcome": "planner"
+        },
+        {
+          "id": "b",
+          "label": "Wait for sales",
+          "outcome": "saver"
+        },
+        {
+          "id": "c",
+          "label": "Spend on what moves me forward",
+          "outcome": "goal"
+        },
+        {
+          "id": "d",
+          "label": "Buy what makes me happy",
+          "outcome": "spirit"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How do you feel on payday?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Relieved",
+          "outcome": "saver"
+        },
+        {
+          "id": "b",
+          "label": "Excited",
+          "outcome": "spirit"
+        },
+        {
+          "id": "c",
+          "label": "Motivated",
+          "outcome": "goal"
+        },
+        {
+          "id": "d",
+          "label": "Organised",
+          "outcome": "planner"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Pick a money motto",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Dream big, plan bigger",
+          "outcome": "goal"
+        },
+        {
+          "id": "b",
+          "label": "Every bit of money has a job",
+          "outcome": "planner"
+        },
+        {
+          "id": "c",
+          "label": "Save first, spend later",
+          "outcome": "saver"
+        },
+        {
+          "id": "d",
+          "label": "Enjoy today",
+          "outcome": "spirit"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "saver",
+        "name": "The saver"
+      },
+      {
+        "id": "planner",
+        "name": "The planner"
+      },
+      {
+        "id": "spirit",
+        "name": "The free spirit"
+      },
+      {
+        "id": "goal",
+        "name": "The goal-getter"
+      }
+    ]
+  },
+  "endings": [
+    {
+      "id": "end_saver",
+      "outcome": "saver",
+      "title": "You're a saver",
+      "description": "You value security and rarely overspend. Habit to try: set aside a small amount each month just for enjoyment, guilt-free.",
+      "button": {
+        "label": "Book a session with [Your company]",
+        "url": null
+      }
+    },
+    {
+      "id": "end_planner",
+      "outcome": "planner",
+      "title": "You're a planner",
+      "description": "Every bit of money has a job, and you like it that way. Habit to try: review your budget once a quarter and adjust it to your goals.",
+      "button": {
+        "label": "Book a session with [Your company]",
+        "url": null
+      }
+    },
+    {
+      "id": "end_spirit",
+      "outcome": "spirit",
+      "title": "You're a free spirit",
+      "description": "You enjoy life and spend on what makes you happy. Habit to try: move a small amount into savings automatically on payday.",
+      "button": {
+        "label": "Book a session with [Your company]",
+        "url": null
+      }
+    },
+    {
+      "id": "end_goal",
+      "outcome": "goal",
+      "title": "You're a goal-getter",
+      "description": "You spend with purpose and focus on the future. Habit to try: write down your top goals and give each one a timeline.",
+      "button": {
+        "label": "Book a session with [Your company]",
+        "url": null
+      }
+    }
+  ]
+}

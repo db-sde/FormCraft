@@ -1,0 +1,199 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "exhibitor-booth-booking-form",
+  "title": "Exhibitor booth booking form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Sponsors and exhibitors",
+  "description": "Let vendors book a stall at your fair or expo, pick a booth size and extras, upload photos and pay.",
+  "tags": [
+    "exhibitor",
+    "booth",
+    "stall booking",
+    "expo",
+    "trade fair",
+    "vendor"
+  ],
+  "estimated_minutes": 5,
+  "requires": [
+    "payments",
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Exhibitor booth booking form template | Haikuform",
+    "meta_description": "Book exhibitors and vendors online. Collect business details, booth size, extras and product photos, then take the booth fee in the same form.",
+    "h1": "Exhibitor booth booking form template",
+    "intro": "Use this form for flea markets, trade fairs and expos. Vendors choose a booth size and extras, show what they'll sell and pay the booth fee, so your floor plan fills itself."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Exhibit at [Event name]",
+    "description": "Booths are limited and allotted in order of payment.",
+    "button": "Book a booth"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Business or brand name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Contact person",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What will you show or sell?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Food and drinks"
+        },
+        {
+          "id": "b",
+          "label": "Fashion and accessories"
+        },
+        {
+          "id": "c",
+          "label": "Home and decor"
+        },
+        {
+          "id": "d",
+          "label": "Handmade and crafts"
+        },
+        {
+          "id": "e",
+          "label": "Tech and gadgets"
+        },
+        {
+          "id": "f",
+          "label": "Services"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which booth would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Standard booth (3 m x 3 m)"
+        },
+        {
+          "id": "b",
+          "label": "Large booth (3 m x 6 m)"
+        },
+        {
+          "id": "c",
+          "label": "Corner booth"
+        },
+        {
+          "id": "d",
+          "label": "Table only"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Any extras?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Extra power point"
+        },
+        {
+          "id": "b",
+          "label": "Extra table"
+        },
+        {
+          "id": "c",
+          "label": "Extra chairs"
+        },
+        {
+          "id": "d",
+          "label": "Shelving"
+        },
+        {
+          "id": "e",
+          "label": "Spotlights"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Describe your products or display",
+      "required": true,
+      "max_length": 600
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Upload photos of your products or past stalls",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q10",
+      "type": "payment",
+      "title": "Pay your booth fee",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "Booth fee for [Event name]",
+      "allow_custom_amount": false
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Exhibitor guidelines",
+      "required": true,
+      "text": "I agree to follow the exhibitor guidelines for [Event name].",
+      "link_label": "Exhibitor guidelines"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your booth is booked",
+      "description": "We'll email your booth number, setup timings and passes a week before [Event name].",
+      "button": {
+        "label": "View exhibitor guide",
+        "url": null
+      }
+    }
+  ]
+}

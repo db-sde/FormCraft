@@ -1,0 +1,158 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "product-waitlist-signup-form",
+  "title": "Waitlist sign-up form",
+  "kind": "form",
+  "category": "lead-generation",
+  "subcategory": "Waitlists",
+  "description": "Build excitement before launch. Collect waitlist sign-ups with interest level, use case and referral source.",
+  "tags": [
+    "waitlist",
+    "launch",
+    "early access",
+    "pre-launch",
+    "sign up",
+    "product launch"
+  ],
+  "estimated_minutes": 1,
+  "featured": true,
+  "requires": [
+    "recall",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Waitlist sign-up form template | Haikuform",
+    "meta_description": "Launch to a ready audience. Collect waitlist sign-ups, learn what people want from your product and find out where they heard about you.",
+    "h1": "Waitlist sign-up form template",
+    "intro": "Use this template to gather early interest before a product, app or store opens. It greets people by name, asks how they plan to use the product and gives them their place in line on the final screen."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "ref"
+  ],
+  "welcome": {
+    "title": "Be first in line for [Product]",
+    "description": "Join the waitlist and get early access before anyone else.",
+    "button": "Join the waitlist"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What should we call you?",
+      "required": true,
+      "placeholder": "Your first name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Thanks, {{q1}}. Where should we send your invite?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which best describes you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Individual or personal use"
+        },
+        {
+          "id": "b",
+          "label": "Freelancer"
+        },
+        {
+          "id": "c",
+          "label": "Small business owner"
+        },
+        {
+          "id": "d",
+          "label": "Part of a larger team"
+        },
+        {
+          "id": "e",
+          "label": "Student"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What would you most like [Product] to help you with?",
+      "required": false,
+      "max_length": 500,
+      "placeholder": "A sentence or two is perfect"
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How excited are you about [Product]?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Just curious",
+        "max": "Can't wait"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Where did you hear about us?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Social media"
+        },
+        {
+          "id": "b",
+          "label": "A friend or colleague"
+        },
+        {
+          "id": "c",
+          "label": "Search engine"
+        },
+        {
+          "id": "d",
+          "label": "Newsletter or blog"
+        },
+        {
+          "id": "e",
+          "label": "Online community"
+        },
+        {
+          "id": "f",
+          "label": "Podcast or video"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Would you like to join a short call to share feedback before launch?",
+      "required": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're on the list, {{q1}}",
+      "description": "We'll email {{q2}} as soon as your early access is ready. Share the waitlist with friends to move up the line.",
+      "button": {
+        "label": "Share with a friend",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,301 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "skincare-routine-quiz",
+  "title": "Skincare routine quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Beauty and skincare",
+  "description": "Match customers with a simple skincare routine based on how their skin feels, their climate and the textures they like.",
+  "tags": [
+    "quiz",
+    "skincare",
+    "beauty",
+    "routine",
+    "salon",
+    "product recommendation"
+  ],
+  "estimated_minutes": 2,
+  "featured": true,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Skincare routine quiz template | Haikuform",
+    "meta_description": "Suggest a simple skincare routine with a friendly seven-question quiz. Great for beauty brands, salons and stores that want to guide shoppers.",
+    "h1": "Skincare routine quiz template",
+    "intro": "Guide shoppers to a routine that suits them without overwhelming them. The quiz asks how their skin feels, the climate they live in and the textures they enjoy, then suggests one of four routines from your range."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Find your skincare routine",
+    "description": "Seven light questions about how your skin feels day to day. These are general suggestions, not medical advice.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How does your skin feel by midday?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Tight or a little dry",
+          "outcome": "hydrate"
+        },
+        {
+          "id": "b",
+          "label": "Shiny, especially on the forehead and nose",
+          "outcome": "balance"
+        },
+        {
+          "id": "c",
+          "label": "Easily irritated",
+          "outcome": "gentle"
+        },
+        {
+          "id": "d",
+          "label": "Fine, but it looks a bit dull",
+          "outcome": "glow"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What would you most like to change?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A more even, fresh look",
+          "outcome": "glow"
+        },
+        {
+          "id": "b",
+          "label": "More softness and bounce",
+          "outcome": "hydrate"
+        },
+        {
+          "id": "c",
+          "label": "Fewer reactions to products",
+          "outcome": "gentle"
+        },
+        {
+          "id": "d",
+          "label": "Less shine",
+          "outcome": "balance"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which texture do you enjoy most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Light gels",
+          "outcome": "balance"
+        },
+        {
+          "id": "b",
+          "label": "Rich creams",
+          "outcome": "hydrate"
+        },
+        {
+          "id": "c",
+          "label": "Silky serums",
+          "outcome": "glow"
+        },
+        {
+          "id": "d",
+          "label": "Simple fragrance-free lotions",
+          "outcome": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How does your skin usually react to a new product?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "It drinks it right up",
+          "outcome": "hydrate"
+        },
+        {
+          "id": "b",
+          "label": "It can feel heavy or greasy",
+          "outcome": "balance"
+        },
+        {
+          "id": "c",
+          "label": "It sometimes stings or turns red",
+          "outcome": "gentle"
+        },
+        {
+          "id": "d",
+          "label": "It's fine, I just want to see results",
+          "outcome": "glow"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What's your weather like most of the year?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Hot and humid",
+          "outcome": "balance"
+        },
+        {
+          "id": "b",
+          "label": "Dry, or I'm in air conditioning all day",
+          "outcome": "hydrate"
+        },
+        {
+          "id": "c",
+          "label": "Sunny and bright",
+          "outcome": "glow"
+        },
+        {
+          "id": "d",
+          "label": "It changes a lot with the seasons",
+          "outcome": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Pick a morning mood",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Cosy and slow",
+          "outcome": "hydrate"
+        },
+        {
+          "id": "b",
+          "label": "Fresh and quick",
+          "outcome": "balance"
+        },
+        {
+          "id": "c",
+          "label": "Calm and simple",
+          "outcome": "gentle"
+        },
+        {
+          "id": "d",
+          "label": "Bright and ready to go",
+          "outcome": "glow"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What's in your bag right now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Blotting papers",
+          "outcome": "balance"
+        },
+        {
+          "id": "b",
+          "label": "A tinted sunscreen",
+          "outcome": "glow"
+        },
+        {
+          "id": "c",
+          "label": "Lip balm and hand cream",
+          "outcome": "hydrate"
+        },
+        {
+          "id": "d",
+          "label": "Unscented wipes",
+          "outcome": "gentle"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "hydrate",
+        "name": "Hydration routine"
+      },
+      {
+        "id": "balance",
+        "name": "Oil-balance routine"
+      },
+      {
+        "id": "gentle",
+        "name": "Gentle and calm routine"
+      },
+      {
+        "id": "glow",
+        "name": "Glow routine"
+      }
+    ]
+  },
+  "endings": [
+    {
+      "id": "end_hydrate",
+      "outcome": "hydrate",
+      "title": "A hydration routine suits you",
+      "description": "Look for a gentle cream cleanser, a hydrating serum and a richer moisturiser, plus sunscreen every morning. Explore our [Hydration range] to build your set.",
+      "button": {
+        "label": "Shop the hydration range",
+        "url": null
+      }
+    },
+    {
+      "id": "end_balance",
+      "outcome": "balance",
+      "title": "An oil-balance routine suits you",
+      "description": "Try a gel cleanser, a lightweight oil-free moisturiser and a matte sunscreen. Our [Oil-balance range] keeps shine in check without drying your skin.",
+      "button": {
+        "label": "Shop the oil-balance range",
+        "url": null
+      }
+    },
+    {
+      "id": "end_gentle",
+      "outcome": "gentle",
+      "title": "A gentle, calm routine suits you",
+      "description": "Keep it short: a mild fragrance-free cleanser, a simple moisturiser and a mineral sunscreen. Patch test anything new, and ask a dermatologist about any ongoing concern.",
+      "button": {
+        "label": "Shop the gentle range",
+        "url": null
+      }
+    },
+    {
+      "id": "end_glow",
+      "outcome": "glow",
+      "title": "A glow routine suits you",
+      "description": "Add a brightening serum and a weekly gentle exfoliant to a simple cleanse, moisturise and sunscreen routine. Our [Glow range] has everything you need.",
+      "button": {
+        "label": "Shop the glow range",
+        "url": null
+      }
+    }
+  ]
+}

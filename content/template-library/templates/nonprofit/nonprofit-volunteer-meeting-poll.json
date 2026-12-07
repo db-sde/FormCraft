@@ -1,0 +1,103 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "nonprofit-volunteer-meeting-poll",
+  "title": "Volunteer meeting time poll",
+  "kind": "poll",
+  "category": "nonprofit",
+  "subcategory": "Community polls",
+  "description": "Find the best time and format for regular volunteer or committee meetings.",
+  "tags": [
+    "poll",
+    "volunteer meeting",
+    "scheduling",
+    "committee",
+    "ngo"
+  ],
+  "estimated_minutes": 1,
+  "seo": {
+    "title": "Volunteer meeting time poll template | Haikuform",
+    "meta_description": "Pick a meeting time that suits your volunteers. They vote on a regular slot and an in-person or online format, and you see the favourite straight away.",
+    "h1": "Volunteer meeting time poll template",
+    "intro": "Share this with your volunteers or committee before setting a regular meeting. The most popular slot and format show up in live results, so more people can join."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "When should we meet?",
+    "description": "Help us find a monthly slot that works for most people.",
+    "button": "Vote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "When should we hold our monthly meeting?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday evening"
+        },
+        {
+          "id": "b",
+          "label": "Saturday morning"
+        },
+        {
+          "id": "c",
+          "label": "Saturday afternoon"
+        },
+        {
+          "id": "d",
+          "label": "Sunday morning"
+        },
+        {
+          "id": "e",
+          "label": "Sunday evening"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How would you like to meet?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In person"
+        },
+        {
+          "id": "b",
+          "label": "Online"
+        },
+        {
+          "id": "c",
+          "label": "A mix of both"
+        },
+        {
+          "id": "d",
+          "label": "Either works"
+        }
+      ]
+    }
+  ],
+  "poll": {
+    "show_results": "after_vote",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for voting",
+      "description": "Here's how the team voted so far.",
+      "button": {
+        "label": "See results",
+        "url": null
+      }
+    }
+  ]
+}

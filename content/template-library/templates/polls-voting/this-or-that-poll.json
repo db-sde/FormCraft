@@ -1,0 +1,103 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "this-or-that-poll",
+  "title": "This or that poll",
+  "kind": "poll",
+  "category": "polls-voting",
+  "subcategory": "Fun and engagement",
+  "description": "Quick this-or-that choices that help brands learn customer preferences while keeping things fun.",
+  "tags": [
+    "poll",
+    "this or that",
+    "customer preferences",
+    "social media",
+    "engagement",
+    "fun"
+  ],
+  "estimated_minutes": 1,
+  "seo": {
+    "title": "This or that poll template | Haikuform",
+    "meta_description": "Learn what your customers prefer with a playful this or that poll. Three quick picks for social posts, newsletters and in-store screens.",
+    "h1": "This or that poll template",
+    "intro": "Fun for your audience and useful for you. Ask three quick this-or-that questions, see live results and use the answers to shape your next menu, product or promotion."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "This or that?",
+    "description": "Three quick picks. No overthinking.",
+    "button": "Play"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Tea or coffee?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Tea"
+        },
+        {
+          "id": "b",
+          "label": "Coffee"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Sweet or savoury snacks?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sweet"
+        },
+        {
+          "id": "b",
+          "label": "Savoury"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Shop online or in store?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Online"
+        },
+        {
+          "id": "b",
+          "label": "In store"
+        }
+      ],
+      "display": "buttons"
+    }
+  ],
+  "poll": {
+    "show_results": "after_vote",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for playing",
+      "description": "Here's how everyone else picked.",
+      "button": {
+        "label": "See results",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "business-card-flyer-print-order-form",
+  "title": "Print order form",
+  "kind": "form",
+  "category": "orders-payments",
+  "subcategory": "Custom orders",
+  "description": "Take orders for business cards, flyers, posters and stickers with print files, paper choice and payment.",
+  "tags": [
+    "print order",
+    "printing",
+    "business cards",
+    "flyers",
+    "print shop",
+    "stickers"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "payments",
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Print order form template | Haikuform",
+    "meta_description": "Take print orders online. Customers choose the item, paper and quantity, upload print-ready files and pay, so every job arrives complete.",
+    "h1": "Print order form template",
+    "intro": "Made for print shops and design studios, this form captures every detail of a print job. It asks whether files are print-ready, sends design requests down a separate path and collects payment at the end."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Place a print order",
+    "description": "Business cards, flyers, posters and more. Upload your files and we'll get printing.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What would you like printed?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Business cards"
+        },
+        {
+          "id": "b",
+          "label": "Flyers"
+        },
+        {
+          "id": "c",
+          "label": "Posters"
+        },
+        {
+          "id": "d",
+          "label": "Stickers"
+        },
+        {
+          "id": "e",
+          "label": "Brochures"
+        },
+        {
+          "id": "f",
+          "label": "Letterheads"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Paper or finish",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Standard matte"
+        },
+        {
+          "id": "b",
+          "label": "Gloss"
+        },
+        {
+          "id": "c",
+          "label": "Premium textured"
+        },
+        {
+          "id": "d",
+          "label": "Recycled"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Quantity",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "100"
+        },
+        {
+          "id": "b",
+          "label": "250"
+        },
+        {
+          "id": "c",
+          "label": "500"
+        },
+        {
+          "id": "d",
+          "label": "1,000"
+        },
+        {
+          "id": "e",
+          "label": "2,500 or more"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Are your files print-ready?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, I'll upload them"
+        },
+        {
+          "id": "b",
+          "label": "No, I need design help"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Upload your print files",
+      "required": true,
+      "description": "PDF with bleed works best.",
+      "accept": [
+        "application/pdf",
+        "image/*"
+      ],
+      "max_files": 5,
+      "max_mb": 25
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What should the design include?",
+      "required": true,
+      "placeholder": "Text, logo, colours, any references",
+      "max_length": 1000
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Pickup or delivery?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Pickup from our shop"
+        },
+        {
+          "id": "b",
+          "label": "Delivery"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "payment",
+      "title": "Pay for your order",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "Print order at [Your company]",
+      "allow_custom_amount": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q9"
+    },
+    {
+      "from": "q8",
+      "when": {
+        "op": "answered",
+        "value": true
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, your print job is in",
+      "description": "We'll email a proof before anything goes to print.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "equipment-rental-booking-form",
+  "title": "Equipment rental booking form",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Rentals",
+  "description": "Take bookings for camera, sound, party, sports or tool rentals with dates, delivery and a security deposit.",
+  "tags": [
+    "equipment rental",
+    "camera rental",
+    "rent",
+    "party rental",
+    "hire",
+    "security deposit"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "payments",
+    "bookings",
+    "address",
+    "logic"
+  ],
+  "seo": {
+    "title": "Equipment rental booking form template | Haikuform",
+    "meta_description": "Rent out cameras, sound gear, party supplies or tools with ease. Customers pick items and rental dates, choose pickup or delivery and pay a deposit.",
+    "h1": "Equipment rental booking form template",
+    "intro": "Made for rental shops and studios. Customers choose the gear and dates, book a pickup slot or share a delivery address, and pay a refundable security deposit upfront."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Rent from [Your company]",
+    "description": "Pick your gear and dates. We'll have it ready.",
+    "button": "Start rental"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Your email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What would you like to rent?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Item 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Item 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Item 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Item 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Item 5]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "date_range",
+      "title": "Rental dates",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Pickup or delivery?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "I'll pick it up"
+        },
+        {
+          "id": "b",
+          "label": "Please deliver it"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "booking",
+      "title": "Choose a pickup time",
+      "required": true,
+      "duration_minutes": 30,
+      "buffer_minutes": 10,
+      "availability": "workspace_calendar"
+    },
+    {
+      "id": "q8",
+      "type": "address",
+      "title": "Delivery address",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "postcode"
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What will you use it for?",
+      "required": false,
+      "placeholder": "Helps us suggest accessories you might need",
+      "max_length": 300
+    },
+    {
+      "id": "q10",
+      "type": "payment",
+      "title": "Pay the security deposit",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "Refundable security deposit for equipment rental",
+      "allow_custom_amount": false
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Rental terms",
+      "required": true,
+      "text": "I'll return the items on time and in the same condition, and I'm responsible for loss or damage during the rental.",
+      "link_label": "Rental terms"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q8"
+    },
+    {
+      "from": "q7",
+      "when": {
+        "op": "answered",
+        "value": true
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your rental is booked",
+      "description": "We'll confirm availability and send the rental agreement by email.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

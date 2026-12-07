@@ -1,0 +1,135 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "open-house-sign-in-form",
+  "title": "Open house sign-in form",
+  "kind": "form",
+  "category": "real-estate",
+  "subcategory": "Buyers",
+  "description": "A quick sign-in sheet for open houses and site visits that captures visitor details, agent status and first impressions.",
+  "tags": [
+    "open house",
+    "sign in",
+    "site visit",
+    "visitor log",
+    "real estate"
+  ],
+  "estimated_minutes": 1,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Open house sign-in form template | Haikuform",
+    "meta_description": "Replace paper sign-in sheets at open houses. Capture visitor names, contact details, agent status, buying timeline and first impressions on a tablet.",
+    "h1": "Open house sign-in form template",
+    "intro": "Keep this form open on a tablet at the door of your open house or sample flat. Visitors sign in in under a minute, and you learn whether they already have an agent and how soon they're buying. Follow up the same day with every serious lead."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Welcome to [Property name]",
+    "description": "Please sign in. It takes less than a minute.",
+    "button": "Sign in"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Email address",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Are you working with an agent?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No"
+        },
+        {
+          "id": "b",
+          "label": "Yes"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Agent's name",
+      "required": false
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "When are you hoping to buy?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Within 3 months"
+        },
+        {
+          "id": "b",
+          "label": "3 to 6 months"
+        },
+        {
+          "id": "c",
+          "label": "6 to 12 months"
+        },
+        {
+          "id": "d",
+          "label": "Just looking"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "rating",
+      "title": "What's your first impression of this home?",
+      "required": false,
+      "scale": 5,
+      "shape": "star"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for visiting",
+      "description": "Enjoy the tour. Ask us anything while you look around.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

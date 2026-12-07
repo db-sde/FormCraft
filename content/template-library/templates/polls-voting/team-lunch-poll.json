@@ -1,0 +1,105 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "team-lunch-poll",
+  "title": "Team lunch poll",
+  "kind": "poll",
+  "category": "polls-voting",
+  "subcategory": "Team decisions",
+  "description": "Let the team vote on what to eat and which day to go, with live results after voting.",
+  "tags": [
+    "poll",
+    "team",
+    "lunch",
+    "vote",
+    "office"
+  ],
+  "estimated_minutes": 1,
+  "seo": {
+    "title": "Team lunch poll template | Haikuform",
+    "meta_description": "Settle where the team eats with a two-question lunch poll. One vote per person and live results after voting, ready to share in your team chat.",
+    "h1": "Team lunch poll template",
+    "intro": "Share this poll in your team chat. Everyone picks a cuisine and a day, and the results update live once they vote."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Team lunch: you decide",
+    "description": "Two quick picks.",
+    "button": "Vote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What should we eat?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "South Indian"
+        },
+        {
+          "id": "b",
+          "label": "North Indian thali"
+        },
+        {
+          "id": "c",
+          "label": "Pizza"
+        },
+        {
+          "id": "d",
+          "label": "Biryani"
+        },
+        {
+          "id": "e",
+          "label": "Chinese"
+        },
+        {
+          "id": "f",
+          "label": "Salads and bowls"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which day works best?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Wednesday"
+        },
+        {
+          "id": "b",
+          "label": "Thursday"
+        },
+        {
+          "id": "c",
+          "label": "Friday"
+        }
+      ],
+      "display": "buttons"
+    }
+  ],
+  "poll": {
+    "show_results": "after_vote",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for voting",
+      "description": "Here's how the team voted so far.",
+      "button": {
+        "label": "See results",
+        "url": null
+      }
+    }
+  ]
+}

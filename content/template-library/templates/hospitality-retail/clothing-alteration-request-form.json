@@ -1,0 +1,180 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "clothing-alteration-request-form",
+  "title": "Clothing alteration request form",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Retail services",
+  "description": "Take tailoring and alteration requests with garment type, changes needed, photos, fit notes and a ready-by date.",
+  "tags": [
+    "alterations",
+    "tailoring",
+    "clothing store",
+    "boutique",
+    "retail",
+    "service request"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Clothing alteration request form template | Haikuform",
+    "meta_description": "Take alteration requests without the paperwork. Customers pick the garment and changes, add photos and fit notes and choose when they need it back.",
+    "h1": "Clothing alteration request form template",
+    "intro": "Boutiques, clothing stores and tailors can use this form at the counter or online. It captures exactly what needs changing and when it's due, so nothing gets lost between the shop floor and the workroom."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Request an alteration",
+    "description": "Tell us what needs changing and when you need it.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Your name"
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Your phone or WhatsApp number",
+      "required": true,
+      "description": "We'll message you when it's ready.",
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What kind of garment is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Trousers or jeans"
+        },
+        {
+          "id": "b",
+          "label": "Shirt or top"
+        },
+        {
+          "id": "c",
+          "label": "Dress"
+        },
+        {
+          "id": "d",
+          "label": "Suit or blazer"
+        },
+        {
+          "id": "e",
+          "label": "Saree blouse"
+        },
+        {
+          "id": "f",
+          "label": "Kurta or salwar"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What needs changing?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Shorten or lengthen"
+        },
+        {
+          "id": "b",
+          "label": "Take in or let out"
+        },
+        {
+          "id": "c",
+          "label": "Adjust sleeves"
+        },
+        {
+          "id": "d",
+          "label": "Fix a zip or button"
+        },
+        {
+          "id": "e",
+          "label": "Repair a seam or hem"
+        },
+        {
+          "id": "f",
+          "label": "Full fitting"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "If you bought it from us, your bill number",
+      "required": false
+    },
+    {
+      "id": "q6",
+      "type": "file_upload",
+      "title": "Add a photo showing what needs changing",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 4,
+      "max_mb": 10
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Describe the fit you'd like",
+      "required": true,
+      "placeholder": "e.g. take in 1 inch at the waist, hem to ankle length"
+    },
+    {
+      "id": "q8",
+      "type": "date",
+      "title": "When do you need it by?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Would you like a trial fitting before we finish?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, please"
+        },
+        {
+          "id": "b",
+          "label": "No, just finish it"
+        }
+      ],
+      "display": "buttons"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your alteration request is in",
+      "description": "We'll confirm the cost and ready date by message once our tailor has seen the garment.",
+      "button": {
+        "label": "Back to the store",
+        "url": null
+      }
+    }
+  ]
+}

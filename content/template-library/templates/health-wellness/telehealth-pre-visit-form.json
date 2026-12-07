@@ -1,0 +1,172 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "telehealth-pre-visit-form",
+  "title": "Telehealth pre-visit form",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Appointments",
+  "description": "Collect the reason for a video consultation, current medicines, past prescriptions and tech setup before an online doctor visit.",
+  "tags": [
+    "telehealth",
+    "teleconsultation",
+    "video consultation",
+    "online doctor",
+    "pre-visit"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Telehealth pre-visit form template | Haikuform",
+    "meta_description": "Prepare for online doctor visits. Patients share the reason for the call, medicines, earlier prescriptions and their device so the consult starts on time.",
+    "h1": "Telehealth pre-visit form template",
+    "intro": "Send this form after a patient books a video consultation. It collects the reason for the visit, how long it has been going on, current medicines and any earlier prescriptions or reports. It also checks their device and where they'll be during the call."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Before your video consultation",
+    "description": "This helps your doctor get the most out of your call.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Patient's full name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "date",
+      "title": "Date of birth",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Phone number",
+      "description": "In case the video call drops.",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What would you like to discuss with the doctor?",
+      "required": true,
+      "placeholder": "Describe it in your own words"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How long has this been going on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than 3 days"
+        },
+        {
+          "id": "b",
+          "label": "Up to a week"
+        },
+        {
+          "id": "c",
+          "label": "1 to 4 weeks"
+        },
+        {
+          "id": "d",
+          "label": "More than a month"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Is this a follow-up on an earlier visit?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "file_upload",
+      "title": "Upload your earlier prescription or reports",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "image/*"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Which medicines are you taking right now?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Which device will you use for the call?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Smartphone"
+        },
+        {
+          "id": "b",
+          "label": "Laptop or computer"
+        },
+        {
+          "id": "c",
+          "label": "Tablet"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "short_text",
+      "title": "Which city will you be in during the call?",
+      "description": "Some doctors need to know your location for an online consultation.",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Online consultation",
+      "required": true,
+      "text": "I understand this is an online consultation and the doctor may ask me to visit in person if needed.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're ready for your call",
+      "description": "We'll send the video link before your appointment. Find a quiet spot with good network.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,208 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "employee-expense-claim-form",
+  "title": "Expense claim form",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Expenses",
+  "description": "Let employees claim work expenses with category, date, amount, purpose and receipts, ready for finance to approve.",
+  "tags": [
+    "expense claim",
+    "reimbursement",
+    "receipts",
+    "travel expenses",
+    "finance"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Expense claim form template | Haikuform",
+    "meta_description": "Collect expense claims with receipts attached. Employees add category, date, amount, project and purpose so finance can approve reimbursements quickly.",
+    "h1": "Expense claim form template",
+    "intro": "Use this form to collect reimbursement claims for travel, meals, supplies and more. Every claim arrives with a receipt, a clear purpose and the project to charge it to, which makes approvals quick and audits painless."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Submit an expense claim",
+    "description": "Keep your receipts ready. About 3 minutes.",
+    "button": "Start claim"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your full name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your work email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "dropdown",
+      "title": "Your department",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sales"
+        },
+        {
+          "id": "b",
+          "label": "Marketing"
+        },
+        {
+          "id": "c",
+          "label": "Operations"
+        },
+        {
+          "id": "d",
+          "label": "Engineering"
+        },
+        {
+          "id": "e",
+          "label": "Product"
+        },
+        {
+          "id": "f",
+          "label": "Finance"
+        },
+        {
+          "id": "g",
+          "label": "HR and admin"
+        },
+        {
+          "id": "h",
+          "label": "Customer support"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What kind of expense is this?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Travel"
+        },
+        {
+          "id": "b",
+          "label": "Fuel or local conveyance"
+        },
+        {
+          "id": "c",
+          "label": "Meals"
+        },
+        {
+          "id": "d",
+          "label": "Accommodation"
+        },
+        {
+          "id": "e",
+          "label": "Client entertainment"
+        },
+        {
+          "id": "f",
+          "label": "Office supplies"
+        },
+        {
+          "id": "g",
+          "label": "Software or subscriptions"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "date",
+      "title": "Date of the expense",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "Amount spent",
+      "description": "Enter the total including taxes.",
+      "required": true,
+      "min": 0,
+      "unit": "amount"
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Client or project to charge it to",
+      "required": false
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What was the expense for?",
+      "required": true,
+      "max_length": 500
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How did you pay?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Personal card or UPI"
+        },
+        {
+          "id": "b",
+          "label": "Cash"
+        },
+        {
+          "id": "c",
+          "label": "Company card"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Upload your receipts",
+      "required": true,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Confirmation",
+      "required": true,
+      "text": "I confirm this expense was spent on work for [Your company] and hasn't been claimed before."
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Claim submitted",
+      "description": "Finance will review your claim and let you know once it's approved for reimbursement.",
+      "button": {
+        "label": "Submit another claim",
+        "url": null
+      }
+    }
+  ]
+}

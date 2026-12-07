@@ -1,0 +1,189 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "system-usability-scale-survey",
+  "title": "System Usability Scale (SUS) survey",
+  "kind": "form",
+  "category": "product-saas",
+  "subcategory": "Usability",
+  "description": "The standard 10-statement System Usability Scale, ready to send after a test session or to active users.",
+  "tags": [
+    "sus",
+    "usability",
+    "ux research",
+    "saas",
+    "usability testing",
+    "benchmark"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "System Usability Scale (SUS) survey | Haikuform",
+    "meta_description": "Benchmark your product's usability with the standard 10-item System Usability Scale. Five-point agreement scale, ready for test sessions or in-app use.",
+    "h1": "System Usability Scale (SUS) survey template",
+    "intro": "The System Usability Scale is a quick, widely used way to benchmark how usable a product feels. Send it after a usability test or to active users, then score the ten answers in your export to track usability from release to release."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "user_id",
+    "session_id"
+  ],
+  "welcome": {
+    "title": "How easy is [Product] to use?",
+    "description": "Ten short statements. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "Rate each statement",
+      "required": false,
+      "button": "Continue",
+      "description": "Tell us how much you agree with each one, based on your experience with [Product]. Go with your first reaction."
+    },
+    {
+      "id": "q2",
+      "type": "opinion_scale",
+      "title": "I think that I would like to use [Product] frequently.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "I found [Product] unnecessarily complex.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "I thought [Product] was easy to use.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "I think that I would need the support of a technical person to be able to use [Product].",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "I found the various functions in [Product] were well integrated.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "I thought there was too much inconsistency in [Product].",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q8",
+      "type": "opinion_scale",
+      "title": "I would imagine that most people would learn to use [Product] very quickly.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q9",
+      "type": "opinion_scale",
+      "title": "I found [Product] very cumbersome to use.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q10",
+      "type": "opinion_scale",
+      "title": "I felt very confident using [Product].",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q11",
+      "type": "opinion_scale",
+      "title": "I needed to learn a lot of things before I could get going with [Product].",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q12",
+      "type": "long_text",
+      "title": "Anything else about using [Product] you'd like to share?",
+      "required": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your feedback",
+      "description": "Your answers help us measure and improve how easy [Product] is to use.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

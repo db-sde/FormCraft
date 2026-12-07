@@ -1,0 +1,287 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "training-course-finder-quiz",
+  "title": "Which course is right for you quiz",
+  "kind": "quiz",
+  "category": "lead-generation",
+  "subcategory": "Product finders",
+  "description": "A course-finder quiz for training institutes and online academies that recommends the right programme and captures the lead.",
+  "tags": [
+    "course finder",
+    "training institute",
+    "online course",
+    "education marketing",
+    "recommendation",
+    "quiz"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "scoring",
+    "recall"
+  ],
+  "seo": {
+    "title": "Which course is right for you quiz template | Haikuform",
+    "meta_description": "Help prospective learners find the right programme. This course-finder quiz matches goals, experience and schedule to your courses and captures the lead.",
+    "h1": "Which course is right for you quiz template",
+    "intro": "Use this quiz on a coaching centre, training institute or online academy website. Six questions about goals, experience and time point each learner to a programme, and your counsellors get a warm lead to call."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Find the right course for you",
+    "description": "6 quick questions. Get a personal course recommendation.",
+    "button": "Find my course"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What's your main goal right now?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Learn the basics of a new skill",
+          "outcome": "foundation"
+        },
+        {
+          "id": "b",
+          "label": "Switch to a new career",
+          "outcome": "career"
+        },
+        {
+          "id": "c",
+          "label": "Grow in my current role",
+          "outcome": "advanced"
+        },
+        {
+          "id": "d",
+          "label": "Pick up something useful quickly",
+          "outcome": "workshop"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How much do you already know about [Subject]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Nothing yet",
+          "outcome": "foundation"
+        },
+        {
+          "id": "b",
+          "label": "A little, from videos or reading",
+          "outcome": "career"
+        },
+        {
+          "id": "c",
+          "label": "I use it at work",
+          "outcome": "advanced"
+        },
+        {
+          "id": "d",
+          "label": "Enough to get by",
+          "outcome": "workshop"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How much time can you give each week?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "2 to 4 hours",
+          "outcome": "foundation"
+        },
+        {
+          "id": "b",
+          "label": "10 hours or more",
+          "outcome": "career"
+        },
+        {
+          "id": "c",
+          "label": "5 to 8 hours",
+          "outcome": "advanced"
+        },
+        {
+          "id": "d",
+          "label": "Only a weekend here and there",
+          "outcome": "workshop"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How do you like to learn?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Step by step with lots of practice",
+          "outcome": "foundation"
+        },
+        {
+          "id": "b",
+          "label": "Projects and mentor feedback",
+          "outcome": "career"
+        },
+        {
+          "id": "c",
+          "label": "Case studies and deep dives",
+          "outcome": "advanced"
+        },
+        {
+          "id": "d",
+          "label": "Short, hands-on sessions",
+          "outcome": "workshop"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What would you like at the end?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A certificate of completion",
+          "outcome": "foundation"
+        },
+        {
+          "id": "b",
+          "label": "Job support and a portfolio",
+          "outcome": "career"
+        },
+        {
+          "id": "c",
+          "label": "A specialist credential",
+          "outcome": "advanced"
+        },
+        {
+          "id": "d",
+          "label": "A practical skill I can use tomorrow",
+          "outcome": "workshop"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "When would you like to start?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Next month",
+          "outcome": "foundation"
+        },
+        {
+          "id": "b",
+          "label": "As soon as possible",
+          "outcome": "career"
+        },
+        {
+          "id": "c",
+          "label": "When the next batch opens",
+          "outcome": "advanced"
+        },
+        {
+          "id": "d",
+          "label": "This weekend",
+          "outcome": "workshop"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q8",
+      "type": "phone",
+      "title": "Your phone number, {{q7}}",
+      "description": "A course advisor will share fees and batch dates.",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "foundation",
+        "name": "[Foundation course]"
+      },
+      {
+        "id": "career",
+        "name": "[Career programme]"
+      },
+      {
+        "id": "advanced",
+        "name": "[Advanced specialisation]"
+      },
+      {
+        "id": "workshop",
+        "name": "[Weekend workshop]"
+      }
+    ]
+  },
+  "endings": [
+    {
+      "id": "end_foundation",
+      "outcome": "foundation",
+      "title": "We recommend: [Foundation course]",
+      "description": "A beginner-friendly course that builds your skills step by step, with plenty of practice. Our advisor will share batch dates and fees.",
+      "button": {
+        "label": "View course details",
+        "url": null
+      }
+    },
+    {
+      "id": "end_career",
+      "outcome": "career",
+      "title": "We recommend: [Career programme]",
+      "description": "An in-depth programme with projects, mentoring and job support for a career switch. Our advisor will call to talk you through it.",
+      "button": {
+        "label": "View programme details",
+        "url": null
+      }
+    },
+    {
+      "id": "end_advanced",
+      "outcome": "advanced",
+      "title": "We recommend: [Advanced specialisation]",
+      "description": "A focused programme for people who already work in the field and want to go deeper. Our advisor will share the curriculum.",
+      "button": {
+        "label": "View curriculum",
+        "url": null
+      }
+    },
+    {
+      "id": "end_workshop",
+      "outcome": "workshop",
+      "title": "We recommend: [Weekend workshop]",
+      "description": "A short, hands-on workshop that teaches one practical skill fast. See upcoming dates and save your seat.",
+      "button": {
+        "label": "See workshop dates",
+        "url": null
+      }
+    }
+  ]
+}

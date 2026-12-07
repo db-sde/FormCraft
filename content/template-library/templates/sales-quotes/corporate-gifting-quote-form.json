@@ -1,0 +1,237 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "corporate-gifting-quote-form",
+  "title": "Corporate gifting quote form",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Quote requests",
+  "description": "Quote corporate and festive gifting orders with occasion, quantity, budget per gift, branding needs and delivery details.",
+  "tags": [
+    "corporate gifting",
+    "festive gifts",
+    "employee gifts",
+    "client gifts",
+    "bulk gifting",
+    "quote"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Corporate gifting quote form template | Haikuform",
+    "meta_description": "Quote corporate gifting orders in one go. Collect occasion, number of gifts, budget per gift, gift types, branding needs, delivery dates and locations.",
+    "h1": "Corporate gifting quote form template",
+    "intro": "Use this template for a gifting company, hamper maker or merchandise supplier. Companies describe the occasion and budget, and buyers who don't need branding skip the logo upload."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Corporate gifts, sorted",
+    "description": "Tell us about your gifting plans and we'll send ideas and a quote.",
+    "button": "Get a quote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Company name",
+      "required": true,
+      "placeholder": "[Company name]"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Work email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "phone",
+      "title": "Phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What's the occasion?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Diwali or festive season"
+        },
+        {
+          "id": "b",
+          "label": "New year"
+        },
+        {
+          "id": "c",
+          "label": "Employee onboarding kits"
+        },
+        {
+          "id": "d",
+          "label": "Client appreciation"
+        },
+        {
+          "id": "e",
+          "label": "Work anniversaries and milestones"
+        },
+        {
+          "id": "f",
+          "label": "Conference or event giveaways"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "How many gifts do you need?",
+      "required": true,
+      "min": 10,
+      "unit": "gifts"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Budget per gift",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under [amount]"
+        },
+        {
+          "id": "b",
+          "label": "[amount] to [amount]"
+        },
+        {
+          "id": "c",
+          "label": "[amount] to [amount]"
+        },
+        {
+          "id": "d",
+          "label": "More than [amount]"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Which kinds of gifts interest you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sweets and dry fruit hampers"
+        },
+        {
+          "id": "b",
+          "label": "Eco-friendly products"
+        },
+        {
+          "id": "c",
+          "label": "Tech accessories"
+        },
+        {
+          "id": "d",
+          "label": "Drinkware and stationery"
+        },
+        {
+          "id": "e",
+          "label": "Wellness and self-care"
+        },
+        {
+          "id": "f",
+          "label": "Custom apparel"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Would you like your logo on the gifts or packaging?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Upload your logo",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 2,
+      "max_mb": 10
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "Where should the gifts go?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One office address"
+        },
+        {
+          "id": "b",
+          "label": "Several office locations"
+        },
+        {
+          "id": "c",
+          "label": "Directly to each recipient's home"
+        },
+        {
+          "id": "d",
+          "label": "Not decided yet"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "date",
+      "title": "When do the gifts need to arrive?",
+      "required": true,
+      "include_time": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q9",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q11"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your gifting enquiry",
+      "description": "Our team will send curated gift ideas and a quote within [Number] working days.",
+      "button": {
+        "label": "See our catalogue",
+        "url": null
+      }
+    }
+  ]
+}

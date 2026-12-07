@@ -1,0 +1,164 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "meeting-room-coworking-booking-form",
+  "title": "Meeting room booking form",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Spaces",
+  "description": "Let members and guests book meeting rooms or desks at your coworking space by size, time and extras.",
+  "tags": [
+    "meeting room",
+    "coworking",
+    "conference room",
+    "desk booking",
+    "workspace",
+    "room hire"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "payments",
+    "bookings"
+  ],
+  "seo": {
+    "title": "Meeting room booking form template | Haikuform",
+    "meta_description": "Let members and visitors book meeting rooms and day desks online. They choose a room size, extras and time, and you avoid double bookings.",
+    "h1": "Meeting room booking form template",
+    "intro": "Use this template at a coworking space, business centre or shared office. It captures who's booking, how many people are coming and what they need set up before they walk in."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Book a room at [Space name]",
+    "description": "Meeting rooms and day desks, bookable by the hour.",
+    "button": "Book a room"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Company name",
+      "required": false
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Your email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Are you a member?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, I'm a member"
+        },
+        {
+          "id": "b",
+          "label": "No, I'm a visitor"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Day desk"
+        },
+        {
+          "id": "b",
+          "label": "Small meeting room (up to 4)"
+        },
+        {
+          "id": "c",
+          "label": "Meeting room (up to 8)"
+        },
+        {
+          "id": "d",
+          "label": "Conference room (up to 16)"
+        },
+        {
+          "id": "e",
+          "label": "Training room"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Any extras?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Screen or projector"
+        },
+        {
+          "id": "b",
+          "label": "Video call setup"
+        },
+        {
+          "id": "c",
+          "label": "Whiteboard"
+        },
+        {
+          "id": "d",
+          "label": "Tea and coffee"
+        },
+        {
+          "id": "e",
+          "label": "Lunch"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "booking",
+      "title": "Pick your time",
+      "required": true,
+      "duration_minutes": 60,
+      "buffer_minutes": 15,
+      "availability": "workspace_calendar"
+    },
+    {
+      "id": "q8",
+      "type": "payment",
+      "title": "Pay for your booking",
+      "required": false,
+      "description": "Room booking at [Space name]",
+      "amount": null,
+      "currency": "workspace_default",
+      "allow_custom_amount": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your room is booked",
+      "description": "You'll get a confirmation with access details by email.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

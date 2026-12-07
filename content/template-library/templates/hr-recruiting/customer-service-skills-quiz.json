@@ -1,0 +1,339 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "customer-service-skills-quiz",
+  "title": "Customer service skills quiz",
+  "kind": "quiz",
+  "category": "hr-recruiting",
+  "subcategory": "Skills tests",
+  "description": "Ten scenario questions on handling complaints, active listening, follow-ups and service metrics for support hires.",
+  "tags": [
+    "customer service test",
+    "support hiring",
+    "skills assessment",
+    "call centre",
+    "quiz"
+  ],
+  "estimated_minutes": 5,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Customer service skills quiz template | Haikuform",
+    "meta_description": "Assess customer service candidates with ten scenario questions on angry customers, active listening, follow-ups, CSAT and NPS. Scored automatically.",
+    "h1": "Customer service skills quiz template",
+    "intro": "Use this quiz to screen candidates for support, front desk and call centre roles. Each question is a real situation, and the explanations show what good service looks like, so even the review is a mini training."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Customer service skills check",
+    "description": "10 everyday situations. Pick the best response.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "A customer is upset about a late delivery. What should you do first?",
+      "required": true,
+      "explanation": "People calm down faster once they feel heard.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Explain the delivery policy"
+        },
+        {
+          "id": "b",
+          "label": "Listen fully and acknowledge their frustration",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Transfer them to a manager"
+        },
+        {
+          "id": "d",
+          "label": "Offer a discount straight away"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What does first contact resolution mean?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Replying within one minute"
+        },
+        {
+          "id": "b",
+          "label": "Solving the issue in the first interaction",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "The first ticket of the day"
+        },
+        {
+          "id": "d",
+          "label": "Greeting the customer by name"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "A customer asks something you don't know. What's the best reply?",
+      "required": true,
+      "explanation": "Honesty plus a clear follow-up time builds trust.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Guess so they aren't kept waiting"
+        },
+        {
+          "id": "b",
+          "label": "Say it isn't your job"
+        },
+        {
+          "id": "c",
+          "label": "Say you'll find out and follow up by a set time",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Ask them to search online"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which phrase sounds most positive?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "That's not my department"
+        },
+        {
+          "id": "b",
+          "label": "Here's what I can do for you",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "You should have read the policy"
+        },
+        {
+          "id": "d",
+          "label": "There's nothing I can do"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What is active listening?",
+      "required": true,
+      "explanation": "Paraphrasing shows you understood and catches misunderstandings early.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Waiting for your turn to speak"
+        },
+        {
+          "id": "b",
+          "label": "Taking notes silently"
+        },
+        {
+          "id": "c",
+          "label": "Giving full attention and repeating back what you understood",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Answering as fast as possible"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "A customer wants a refund that falls outside your policy. What's the best approach?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Refuse and end the chat"
+        },
+        {
+          "id": "b",
+          "label": "Explain the policy politely and offer any alternatives you can",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Give the refund anyway"
+        },
+        {
+          "id": "d",
+          "label": "Ignore the request"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What does a CSAT score usually measure?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "How satisfied a customer was with an interaction",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "How many tickets an agent closed"
+        },
+        {
+          "id": "c",
+          "label": "Average call length"
+        },
+        {
+          "id": "d",
+          "label": "Website traffic"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "What does a Net Promoter Score question ask?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "How much the customer spent"
+        },
+        {
+          "id": "b",
+          "label": "How likely they are to recommend you, from 0 to 10",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "How long they waited"
+        },
+        {
+          "id": "d",
+          "label": "Which product they bought"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "You promised a callback by 4 pm but still don't have an answer. What should you do?",
+      "required": true,
+      "explanation": "Keeping the promise, even with partial news, protects trust.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Wait until you have the answer"
+        },
+        {
+          "id": "b",
+          "label": "Call at 4 pm with an update and a new time",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Send the case to another team"
+        },
+        {
+          "id": "d",
+          "label": "Skip the call"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "What's the best way to close a support conversation?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "End it as soon as you've replied"
+        },
+        {
+          "id": "b",
+          "label": "Confirm the issue is solved and ask if they need anything else",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Ask for a five-star rating"
+        },
+        {
+          "id": "d",
+          "label": "Share your personal number"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "You have the right instincts in places. Focus on listening first and setting clear follow-ups.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Good service sense. A little polish on tricky situations will make you excellent.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Outstanding. You handle customers with care and clarity.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

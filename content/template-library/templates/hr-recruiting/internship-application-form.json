@@ -1,0 +1,229 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "internship-application-form",
+  "title": "Internship application form",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Internships",
+  "description": "Collect internship applications with college, course, graduation year, dates, interests and a resume or portfolio.",
+  "tags": [
+    "internship",
+    "students",
+    "fresher",
+    "college",
+    "application",
+    "summer internship"
+  ],
+  "estimated_minutes": 4,
+  "featured": true,
+  "requires": [
+    "logic",
+    "recall",
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Internship application form template | Haikuform",
+    "meta_description": "Take internship applications online. Collect college, course, graduation year, available dates, areas of interest and a resume in one easy form.",
+    "h1": "Internship application form template",
+    "intro": "Students can apply for your summer or semester internship in a few minutes. The form asks about their course, the dates they're free and what they want to learn, and only asks for faculty details when the internship counts for academic credit."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Intern at [Your company]",
+    "description": "About 4 minutes. Tell us what you'd like to learn.",
+    "button": "Apply"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Nice to meet you, {{q1}}. What's your email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Which college or university do you attend?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What are you studying?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Engineering or technology"
+        },
+        {
+          "id": "b",
+          "label": "Commerce or finance"
+        },
+        {
+          "id": "c",
+          "label": "Business or management"
+        },
+        {
+          "id": "d",
+          "label": "Design"
+        },
+        {
+          "id": "e",
+          "label": "Arts or humanities"
+        },
+        {
+          "id": "f",
+          "label": "Science"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "When do you graduate?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "This year"
+        },
+        {
+          "id": "b",
+          "label": "Next year"
+        },
+        {
+          "id": "c",
+          "label": "In 2 years"
+        },
+        {
+          "id": "d",
+          "label": "In 3 or more years"
+        },
+        {
+          "id": "e",
+          "label": "Already graduated"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which areas interest you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Marketing"
+        },
+        {
+          "id": "b",
+          "label": "Sales"
+        },
+        {
+          "id": "c",
+          "label": "Operations"
+        },
+        {
+          "id": "d",
+          "label": "Product"
+        },
+        {
+          "id": "e",
+          "label": "Engineering"
+        },
+        {
+          "id": "f",
+          "label": "Design"
+        },
+        {
+          "id": "g",
+          "label": "Finance"
+        }
+      ],
+      "allow_other": true,
+      "max_selected": 3
+    },
+    {
+      "id": "q8",
+      "type": "date_range",
+      "title": "Which dates are you available?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Is this internship for academic credit?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "Email of your college internship coordinator",
+      "description": "We'll only use this to share your completion letter.",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Upload your resume or portfolio",
+      "required": true,
+      "accept": [
+        "application/pdf",
+        "image/*"
+      ],
+      "max_files": 2,
+      "max_mb": 10
+    },
+    {
+      "id": "q12",
+      "type": "long_text",
+      "title": "What do you hope to learn with us?",
+      "required": false,
+      "max_length": 1000
+    }
+  ],
+  "logic": [
+    {
+      "from": "q9",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q11"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Application received, {{q1}}",
+      "description": "Thanks for applying. We review internship applications every week and will write to you at {{q2}}.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

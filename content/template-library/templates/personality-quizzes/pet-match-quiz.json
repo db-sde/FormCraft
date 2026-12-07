@@ -1,0 +1,348 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "pet-match-quiz",
+  "title": "Pet match quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Pets",
+  "description": "Help families find the pet that fits their home, time and lifestyle before they visit your shelter or pet store.",
+  "tags": [
+    "quiz",
+    "pets",
+    "pet adoption",
+    "pet shop",
+    "animal shelter",
+    "recommendation"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Pet match quiz template | Haikuform",
+    "meta_description": "Help people choose the right pet for their home and routine. A seven-question match quiz for pet shops, shelters and adoption drives.",
+    "h1": "Pet match quiz template",
+    "intro": "Good matches mean happier pets and owners. The quiz asks about home space, daily time, noise and travel, then suggests a dog, cat, fish, bird or small pet and invites people to visit you."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Which pet fits your life?",
+    "description": "Seven questions about your home and routine.",
+    "button": "Find my pet"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What's your home like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A house with a garden",
+          "outcome": "dog"
+        },
+        {
+          "id": "b",
+          "label": "A flat with a sunny window",
+          "outcome": "cat"
+        },
+        {
+          "id": "c",
+          "label": "A small flat",
+          "outcome": "fish"
+        },
+        {
+          "id": "d",
+          "label": "A home with a balcony",
+          "outcome": "bird"
+        },
+        {
+          "id": "e",
+          "label": "A quiet home with a spare corner",
+          "outcome": "small"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How much time can you give a pet each day?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "About an hour",
+          "outcome": "cat"
+        },
+        {
+          "id": "b",
+          "label": "Two hours or more",
+          "outcome": "dog"
+        },
+        {
+          "id": "c",
+          "label": "Around 30 to 45 minutes",
+          "outcome": "small"
+        },
+        {
+          "id": "d",
+          "label": "About 15 minutes",
+          "outcome": "fish"
+        },
+        {
+          "id": "e",
+          "label": "An hour, spread through the day",
+          "outcome": "bird"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How active are you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I prefer calm, quiet hobbies",
+          "outcome": "fish"
+        },
+        {
+          "id": "b",
+          "label": "I walk or run every day",
+          "outcome": "dog"
+        },
+        {
+          "id": "c",
+          "label": "I'm an early riser",
+          "outcome": "bird"
+        },
+        {
+          "id": "d",
+          "label": "I like a lazy evening",
+          "outcome": "cat"
+        },
+        {
+          "id": "e",
+          "label": "Gently active, I like pottering around",
+          "outcome": "small"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How do you feel about noise?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A bark or two is fine",
+          "outcome": "dog"
+        },
+        {
+          "id": "b",
+          "label": "I like a quiet purr",
+          "outcome": "cat"
+        },
+        {
+          "id": "c",
+          "label": "I love a chirpy home",
+          "outcome": "bird"
+        },
+        {
+          "id": "d",
+          "label": "Small rustling sounds are fine",
+          "outcome": "small"
+        },
+        {
+          "id": "e",
+          "label": "Silence, please",
+          "outcome": "fish"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How often do you travel?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Often",
+          "outcome": "fish"
+        },
+        {
+          "id": "b",
+          "label": "Rarely",
+          "outcome": "dog"
+        },
+        {
+          "id": "c",
+          "label": "A few weekends a year",
+          "outcome": "cat"
+        },
+        {
+          "id": "d",
+          "label": "Sometimes, and I have a pet sitter",
+          "outcome": "small"
+        },
+        {
+          "id": "e",
+          "label": "Now and then, and someone is always home",
+          "outcome": "bird"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Who lives with you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Kids who want a playmate",
+          "outcome": "dog"
+        },
+        {
+          "id": "b",
+          "label": "Older kids who can help with care",
+          "outcome": "small"
+        },
+        {
+          "id": "c",
+          "label": "Just me or one other adult",
+          "outcome": "cat"
+        },
+        {
+          "id": "d",
+          "label": "Young children who like to watch",
+          "outcome": "fish"
+        },
+        {
+          "id": "e",
+          "label": "Family members at home all day",
+          "outcome": "bird"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What do you want from a pet?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A cheerful voice at home",
+          "outcome": "bird"
+        },
+        {
+          "id": "b",
+          "label": "A gentle friend to cuddle",
+          "outcome": "small"
+        },
+        {
+          "id": "c",
+          "label": "A loyal adventure buddy",
+          "outcome": "dog"
+        },
+        {
+          "id": "d",
+          "label": "A calming thing to watch",
+          "outcome": "fish"
+        },
+        {
+          "id": "e",
+          "label": "Independent company",
+          "outcome": "cat"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "dog",
+        "name": "Dog"
+      },
+      {
+        "id": "cat",
+        "name": "Cat"
+      },
+      {
+        "id": "fish",
+        "name": "Fish"
+      },
+      {
+        "id": "bird",
+        "name": "Bird"
+      },
+      {
+        "id": "small",
+        "name": "Small pet"
+      }
+    ]
+  },
+  "endings": [
+    {
+      "id": "end_dog",
+      "outcome": "dog",
+      "title": "A dog could be your match",
+      "description": "You have the time, space and energy for a loyal companion. Visit [Your company] to meet dogs looking for a home and ask about food, training and vet check-ups.",
+      "button": {
+        "label": "Meet our dogs",
+        "url": null
+      }
+    },
+    {
+      "id": "end_cat",
+      "outcome": "cat",
+      "title": "A cat could be your match",
+      "description": "Independent but affectionate, a cat fits a calm home and a flexible routine. Visit [Your company] to meet our cats and pick up the essentials.",
+      "button": {
+        "label": "Meet our cats",
+        "url": null
+      }
+    },
+    {
+      "id": "end_fish",
+      "outcome": "fish",
+      "title": "Fish could be your match",
+      "description": "A calm aquarium suits a busy or quiet home. We'll help you choose the right tank, fish and a simple care routine.",
+      "button": {
+        "label": "Explore aquariums",
+        "url": null
+      }
+    },
+    {
+      "id": "end_bird",
+      "outcome": "bird",
+      "title": "A bird could be your match",
+      "description": "A cheerful bird brings life to a home where someone is around. Ask us about suitable species, cages and daily care.",
+      "button": {
+        "label": "Explore birds",
+        "url": null
+      }
+    },
+    {
+      "id": "end_small",
+      "outcome": "small",
+      "title": "A small pet could be your match",
+      "description": "A rabbit or guinea pig is a gentle friend for a calm home. Ask us about housing, diet and handling tips.",
+      "button": {
+        "label": "Explore small pets",
+        "url": null
+      }
+    }
+  ]
+}

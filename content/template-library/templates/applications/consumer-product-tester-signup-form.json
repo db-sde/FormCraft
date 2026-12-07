@@ -1,0 +1,241 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "consumer-product-tester-signup-form",
+  "title": "Product tester sign-up form",
+  "kind": "form",
+  "category": "applications",
+  "subcategory": "Product testing",
+  "description": "Build a home-tester panel for physical products like skincare, snacks or home goods, with delivery address and preferences.",
+  "tags": [
+    "product tester",
+    "product testing",
+    "samples",
+    "tester panel",
+    "reviews",
+    "consumer"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "address"
+  ],
+  "seo": {
+    "title": "Product tester sign-up form template | Haikuform",
+    "meta_description": "Recruit home testers for skincare, food or household products. Collect delivery address, categories, allergies and feedback preferences in one form.",
+    "h1": "Product tester sign-up form template",
+    "intro": "Use this template to build a panel of people who try your physical products at home before launch. You'll know where to send samples, what each tester is keen on and anything to avoid."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Become a [Your brand] product tester",
+    "description": "Takes about 4 minutes. Testers must be 18 or over.",
+    "button": "Sign up to test"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "description": "Only used to coordinate deliveries.",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "address",
+      "title": "Where should we send test products?",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Your age range",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "18 to 24"
+        },
+        {
+          "id": "b",
+          "label": "25 to 34"
+        },
+        {
+          "id": "c",
+          "label": "35 to 44"
+        },
+        {
+          "id": "d",
+          "label": "45 to 54"
+        },
+        {
+          "id": "e",
+          "label": "55 or over"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Which products would you like to test?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Skincare and haircare"
+        },
+        {
+          "id": "b",
+          "label": "Packaged food and snacks"
+        },
+        {
+          "id": "c",
+          "label": "Drinks"
+        },
+        {
+          "id": "d",
+          "label": "Home and cleaning"
+        },
+        {
+          "id": "e",
+          "label": "Baby and kids"
+        },
+        {
+          "id": "f",
+          "label": "Pet products"
+        },
+        {
+          "id": "g",
+          "label": "Kitchenware"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Any allergies or sensitivities we should know about?",
+      "description": "We'll use this to avoid sending you anything unsuitable.",
+      "required": true,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Nuts"
+        },
+        {
+          "id": "b",
+          "label": "Gluten"
+        },
+        {
+          "id": "c",
+          "label": "Dairy"
+        },
+        {
+          "id": "d",
+          "label": "Fragrance"
+        },
+        {
+          "id": "e",
+          "label": "Sensitive skin"
+        },
+        {
+          "id": "f",
+          "label": "None"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "How are you happy to share feedback?",
+      "required": true,
+      "min_selected": 1,
+      "options": [
+        {
+          "id": "a",
+          "label": "Short online surveys"
+        },
+        {
+          "id": "b",
+          "label": "Photo or video reviews"
+        },
+        {
+          "id": "c",
+          "label": "Phone interviews"
+        },
+        {
+          "id": "d",
+          "label": "In-person tasting or trial sessions"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How often do you write product reviews?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Often"
+        },
+        {
+          "id": "b",
+          "label": "Sometimes"
+        },
+        {
+          "id": "c",
+          "label": "Rarely"
+        },
+        {
+          "id": "d",
+          "label": "Never, but I'd like to start"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Tester terms",
+      "required": true,
+      "text": "I'll use test products only as instructed, share honest feedback and keep unreleased products private.",
+      "link_label": "Tester terms"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Welcome to the tester panel",
+      "description": "We'll email you when a product test matches your interests. Keep an eye out for your first box.",
+      "button": {
+        "label": "Read the tester FAQ",
+        "url": null
+      }
+    }
+  ]
+}

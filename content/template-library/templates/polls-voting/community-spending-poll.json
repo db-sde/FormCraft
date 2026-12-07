@@ -1,0 +1,91 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "community-spending-poll",
+  "title": "Community spending poll",
+  "kind": "poll",
+  "category": "polls-voting",
+  "subcategory": "Community decisions",
+  "description": "Let residents or members vote on how to use a shared fund and say whether they'd volunteer.",
+  "tags": [
+    "poll",
+    "community",
+    "housing society",
+    "residents",
+    "budget",
+    "decision"
+  ],
+  "estimated_minutes": 1,
+  "seo": {
+    "title": "Community spending poll template | Haikuform",
+    "meta_description": "Let residents vote on how to spend a shared community fund. One vote per household, live results and a quick question about volunteering.",
+    "h1": "Community spending poll template",
+    "intro": "Ideal for housing societies, resident groups and clubs deciding on a shared budget. Members vote for one project, say whether they'd help out, and everyone sees the results as votes come in."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "How should we use [Community fund]?",
+    "description": "One vote per household, please.",
+    "button": "Vote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which project should we fund this year?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Upgrade the children's play area"
+        },
+        {
+          "id": "b",
+          "label": "More lighting in common areas"
+        },
+        {
+          "id": "c",
+          "label": "Plant trees and improve the garden"
+        },
+        {
+          "id": "d",
+          "label": "Repair the community hall"
+        },
+        {
+          "id": "e",
+          "label": "Install solar panels"
+        },
+        {
+          "id": "f",
+          "label": "Save it for next year"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "yes_no",
+      "title": "Would you volunteer to help with the chosen project?",
+      "required": false
+    }
+  ],
+  "poll": {
+    "show_results": "after_vote",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for voting",
+      "description": "Here's how residents have voted so far.",
+      "button": {
+        "label": "See results",
+        "url": null
+      }
+    }
+  ]
+}

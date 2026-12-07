@@ -1,0 +1,197 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "reseller-distributor-application-form",
+  "title": "Reseller application form",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Partners and resellers",
+  "description": "Vet resellers, distributors and dealers by region, business type, existing brands, storage and sales reach.",
+  "tags": [
+    "reseller",
+    "distributor",
+    "dealership",
+    "dealer application",
+    "channel partner",
+    "b2b"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "address"
+  ],
+  "seo": {
+    "title": "Reseller application form template | Haikuform",
+    "meta_description": "Find dependable resellers and distributors. Collect business details, territory, current brands, storage, sales team size and expected order volumes.",
+    "h1": "Reseller application form template",
+    "intro": "Use this template when you're appointing dealers, distributors or resellers. It gathers the business background you'd check before a meeting, including territory, warehousing and expected order volume."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Become an authorised [Your company] reseller",
+    "description": "Tell us about your business and territory.",
+    "button": "Apply now"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Contact person's name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Business name",
+      "required": true,
+      "placeholder": "[Business name]"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "phone",
+      "title": "Phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q5",
+      "type": "address",
+      "title": "Business address",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How do you sell today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Retail store"
+        },
+        {
+          "id": "b",
+          "label": "Wholesale or distribution"
+        },
+        {
+          "id": "c",
+          "label": "Online marketplace"
+        },
+        {
+          "id": "d",
+          "label": "Own online store"
+        },
+        {
+          "id": "e",
+          "label": "Direct sales team"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Which territory or cities would you cover?",
+      "required": true,
+      "placeholder": "Cities, districts or regions"
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Which brands or products do you currently sell?",
+      "required": false,
+      "max_length": 600
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Years in business",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than 1 year"
+        },
+        {
+          "id": "b",
+          "label": "1 to 3 years"
+        },
+        {
+          "id": "c",
+          "label": "3 to 10 years"
+        },
+        {
+          "id": "d",
+          "label": "More than 10 years"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "yes_no",
+      "title": "Do you have warehouse or storage space?",
+      "required": true
+    },
+    {
+      "id": "q11",
+      "type": "yes_no",
+      "title": "Is your business GST registered?",
+      "description": "We'll ask for documents later if we move forward.",
+      "required": true
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "title": "Expected monthly order value",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under [amount]"
+        },
+        {
+          "id": "b",
+          "label": "[amount] to [amount]"
+        },
+        {
+          "id": "c",
+          "label": "[amount] to [amount]"
+        },
+        {
+          "id": "d",
+          "label": "More than [amount]"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for applying",
+      "description": "Our channel team will review your application and contact you within [Number] working days.",
+      "button": {
+        "label": "Download product catalogue",
+        "url": null
+      }
+    }
+  ]
+}

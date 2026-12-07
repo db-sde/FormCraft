@@ -1,0 +1,161 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "free-email-course-signup-form",
+  "title": "Free email course sign-up form",
+  "kind": "form",
+  "category": "lead-generation",
+  "subcategory": "Email courses",
+  "description": "Sign people up for a free multi-day email course, ask about their level and goals, and grow a warm email list.",
+  "tags": [
+    "email course",
+    "free course",
+    "lead magnet",
+    "email list",
+    "drip",
+    "education marketing"
+  ],
+  "estimated_minutes": 1,
+  "requires": [
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Free email course sign-up form template | Haikuform",
+    "meta_description": "Grow a warm email list with a free email course. Collect name, email, experience level and goals so every lesson lands with the right reader.",
+    "h1": "Free email course sign-up form template",
+    "intro": "Use this template to launch a free email course, such as a 5-day challenge or a beginner's guide. It asks about each learner's level and goals, and confirms when the first lesson is on its way."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "utm_source"
+  ],
+  "welcome": {
+    "title": "Join the free [Number]-day email course",
+    "description": "One short lesson a day on [Topic]. Free, and you can unsubscribe any time.",
+    "button": "Sign me up"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your first name?",
+      "required": true,
+      "placeholder": "First name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Where should we send your lessons?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How much do you already know about [Topic]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Complete beginner"
+        },
+        {
+          "id": "b",
+          "label": "I know the basics"
+        },
+        {
+          "id": "c",
+          "label": "Intermediate"
+        },
+        {
+          "id": "d",
+          "label": "Advanced, looking for new ideas"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "What do you want to get out of the course?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Learn a new skill"
+        },
+        {
+          "id": "b",
+          "label": "Grow my business"
+        },
+        {
+          "id": "c",
+          "label": "Advance my career"
+        },
+        {
+          "id": "d",
+          "label": "Save time"
+        },
+        {
+          "id": "e",
+          "label": "Start a side project"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What time of day do you like to read emails?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Early morning"
+        },
+        {
+          "id": "b",
+          "label": "During lunch"
+        },
+        {
+          "id": "c",
+          "label": "Evening"
+        },
+        {
+          "id": "d",
+          "label": "Any time"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What's one question you'd love the course to answer?",
+      "required": false,
+      "max_length": 500
+    },
+    {
+      "id": "q7",
+      "type": "consent",
+      "title": "Your consent",
+      "required": true,
+      "text": "I agree to receive the course and occasional emails from [Your company]. I can unsubscribe at any time.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're in",
+      "description": "Lesson one is on its way to your inbox. Add us to your contacts so the lessons don't land in spam.",
+      "button": {
+        "label": "Back to website",
+        "url": null
+      }
+    }
+  ]
+}

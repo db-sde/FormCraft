@@ -1,0 +1,233 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "partner-program-application-form",
+  "title": "Partner program application form",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Partners and resellers",
+  "description": "Screen agencies, consultants and referral partners who want to join your partner program, with their client base and focus.",
+  "tags": [
+    "partner program",
+    "partnership",
+    "agency partner",
+    "referral partner",
+    "affiliate",
+    "b2b"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Partner program application form template | Haikuform",
+    "meta_description": "Grow through the right partners. Screen agencies, consultants and referral partners by type, client base, services and how they'd sell your product.",
+    "h1": "Partner program application form template",
+    "intro": "Use this template to accept applications to your partner or referral program. Referral-only partners skip the client and service questions, so the form stays short for them."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Become a [Your company] partner",
+    "description": "Tell us about your business. Takes about 3 minutes.",
+    "button": "Apply now"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your full name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Work email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Company name",
+      "required": true,
+      "placeholder": "[Company name]"
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Company website",
+      "required": false,
+      "placeholder": "yourcompany.com"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What kind of partner would you like to be?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Referral partner"
+        },
+        {
+          "id": "b",
+          "label": "Agency or implementation partner"
+        },
+        {
+          "id": "c",
+          "label": "Technology or integration partner"
+        },
+        {
+          "id": "d",
+          "label": "Consultant"
+        },
+        {
+          "id": "e",
+          "label": "Training partner"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How many clients do you work with?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fewer than 10"
+        },
+        {
+          "id": "b",
+          "label": "10 to 50"
+        },
+        {
+          "id": "c",
+          "label": "51 to 200"
+        },
+        {
+          "id": "d",
+          "label": "More than 200"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which services do you offer clients?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Setup and implementation"
+        },
+        {
+          "id": "b",
+          "label": "Custom development"
+        },
+        {
+          "id": "c",
+          "label": "Training"
+        },
+        {
+          "id": "d",
+          "label": "Ongoing support"
+        },
+        {
+          "id": "e",
+          "label": "Strategy and consulting"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "dropdown",
+      "title": "Which industries do you mostly serve?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Retail and ecommerce"
+        },
+        {
+          "id": "b",
+          "label": "Education"
+        },
+        {
+          "id": "c",
+          "label": "Healthcare"
+        },
+        {
+          "id": "d",
+          "label": "Finance"
+        },
+        {
+          "id": "e",
+          "label": "Real estate"
+        },
+        {
+          "id": "f",
+          "label": "Technology"
+        },
+        {
+          "id": "g",
+          "label": "Manufacturing"
+        },
+        {
+          "id": "h",
+          "label": "Hospitality"
+        },
+        {
+          "id": "i",
+          "label": "Non-profit"
+        },
+        {
+          "id": "j",
+          "label": "Mixed"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "How would you introduce [Product] to your clients?",
+      "required": true,
+      "max_length": 800
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Program terms",
+      "required": true,
+      "text": "I have read and agree to the [Your company] partner program terms.",
+      "link_label": "Partner terms"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Application received",
+      "description": "Thanks for applying. Our partnerships team will review your application and reply within [Number] working days.",
+      "button": {
+        "label": "Back to website",
+        "url": null
+      }
+    }
+  ]
+}

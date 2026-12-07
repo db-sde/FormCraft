@@ -1,0 +1,161 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "parent-teacher-meeting-booking-form",
+  "title": "Parent-teacher meeting booking form",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Meetings",
+  "description": "Let parents book a parent-teacher meeting slot, choose in person or online, and share what they'd like to discuss.",
+  "tags": [
+    "parent teacher meeting",
+    "ptm",
+    "booking",
+    "school",
+    "parents"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "bookings"
+  ],
+  "seo": {
+    "title": "Parent-teacher meeting booking form template | Haikuform",
+    "meta_description": "Let parents book parent-teacher meeting slots online. They choose a teacher, a format and a time, and share the topics they'd like to discuss.",
+    "h1": "Parent-teacher meeting booking form template",
+    "intro": "Use this template for parent-teacher meetings or one-off check-ins. Parents pick a slot from the teacher's calendar and list their topics, so every meeting starts prepared."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Book a parent-teacher meeting",
+    "description": "Pick a time that suits you. Each meeting is 15 minutes.",
+    "button": "Book a slot"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Parent or guardian's name",
+      "required": true,
+      "placeholder": "Full name"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Student's name",
+      "required": true,
+      "placeholder": "Full name"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Class and section",
+      "required": true,
+      "placeholder": "e.g. 5C"
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Which teacher would you like to meet?",
+      "required": true,
+      "placeholder": "[Teacher name]"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How would you like to meet?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In person at school"
+        },
+        {
+          "id": "b",
+          "label": "Video call"
+        },
+        {
+          "id": "c",
+          "label": "Phone call"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What would you like to talk about?",
+      "required": true,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Academic progress"
+        },
+        {
+          "id": "b",
+          "label": "Homework and study habits"
+        },
+        {
+          "id": "c",
+          "label": "Behaviour in class"
+        },
+        {
+          "id": "d",
+          "label": "Friendships and settling in"
+        },
+        {
+          "id": "e",
+          "label": "Upcoming exams"
+        },
+        {
+          "id": "f",
+          "label": "Subject choices"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "booking",
+      "title": "Choose your meeting time",
+      "required": true,
+      "duration_minutes": 15,
+      "buffer_minutes": 5,
+      "availability": "workspace_calendar"
+    },
+    {
+      "id": "q8",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q9",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Anything the teacher should look at before you meet?",
+      "required": false,
+      "max_length": 600
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your meeting is booked",
+      "description": "You'll get a confirmation with the time and joining details. Thanks for staying involved.",
+      "button": {
+        "label": "Add to calendar",
+        "url": null
+      }
+    }
+  ]
+}

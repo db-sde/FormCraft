@@ -1,0 +1,196 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "laundry-dry-cleaning-pickup-order-form",
+  "title": "Laundry pickup order form",
+  "kind": "form",
+  "category": "orders-payments",
+  "subcategory": "Service orders",
+  "description": "Take laundry, ironing and dry cleaning orders with pickup address, items, care notes and payment.",
+  "tags": [
+    "laundry",
+    "dry cleaning",
+    "ironing",
+    "pickup",
+    "home service",
+    "order form"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "payments",
+    "address",
+    "logic"
+  ],
+  "seo": {
+    "title": "Laundry pickup order form template | Haikuform",
+    "meta_description": "Take laundry and dry cleaning orders online. Customers choose services, estimate their load, flag stains or delicates, pick a pickup date and pay.",
+    "h1": "Laundry pickup order form template",
+    "intro": "Made for laundromats, dry cleaners and ironing services that collect from homes. It asks for care notes only when there are stains or delicate items and collects the pickup address in one go."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Schedule a laundry pickup",
+    "description": "We collect, clean and deliver back to your door.",
+    "button": "Schedule pickup"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "description": "Our pickup partner will call before arriving.",
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which services do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Wash and fold"
+        },
+        {
+          "id": "b",
+          "label": "Wash and iron"
+        },
+        {
+          "id": "c",
+          "label": "Ironing only"
+        },
+        {
+          "id": "d",
+          "label": "Dry cleaning"
+        },
+        {
+          "id": "e",
+          "label": "Shoe cleaning"
+        },
+        {
+          "id": "f",
+          "label": "Curtains and blankets"
+        }
+      ],
+      "min_selected": 1
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Roughly how much laundry?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 5 kg"
+        },
+        {
+          "id": "b",
+          "label": "5 to 10 kg"
+        },
+        {
+          "id": "c",
+          "label": "10 to 20 kg"
+        },
+        {
+          "id": "d",
+          "label": "More than 20 kg"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Any stains or delicate items we should know about?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Tell us about them",
+      "required": false,
+      "placeholder": "e.g. Silk saree, wine stain on white shirt",
+      "max_length": 400
+    },
+    {
+      "id": "q7",
+      "type": "address",
+      "title": "Pickup address",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "postcode"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "date",
+      "title": "Pickup date",
+      "required": true,
+      "description": "We'll confirm the time slot by message.",
+      "include_time": false
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Delivery speed",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Standard (48 hours)"
+        },
+        {
+          "id": "b",
+          "label": "Express (24 hours)"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "payment",
+      "title": "Pay for your order",
+      "required": true,
+      "description": "Laundry order at [Your company]",
+      "amount": null,
+      "currency": "workspace_default",
+      "allow_custom_amount": true
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Pickup scheduled",
+      "description": "We'll call before we arrive. Your clothes come back fresh in 24 to 48 hours.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

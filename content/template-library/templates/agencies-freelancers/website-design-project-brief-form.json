@@ -1,0 +1,233 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "website-design-project-brief-form",
+  "title": "Website design project brief",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Project briefs",
+  "description": "Scope a new website or redesign: goals, pages and features, inspiration, page count, budget band and launch date.",
+  "tags": [
+    "website brief",
+    "web design",
+    "redesign",
+    "project brief",
+    "agency",
+    "freelancer"
+  ],
+  "estimated_minutes": 7,
+  "featured": true,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Website design brief template | Haikuform",
+    "meta_description": "Scope website projects properly. Collect goals, current site problems, pages and features, inspiration, budget band and launch date in one brief.",
+    "h1": "Website design project brief template",
+    "intro": "Use this template before you quote a website project. It skips redesign questions for brand-new sites, and you get goals, features and budget in one place to price accurately."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Let's plan your website",
+    "description": "Takes about 7 minutes. The more you share, the more accurate our proposal.",
+    "button": "Start the brief"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Company or brand name",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Is this a new website or a redesign?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "A brand-new website"
+        },
+        {
+          "id": "b",
+          "label": "A redesign of my current site"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "What's your current website address?",
+      "required": true,
+      "placeholder": "Paste the address"
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What isn't working on your current site?",
+      "required": true,
+      "max_length": 1000
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What's the main goal of the website?",
+      "required": true,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Generate leads"
+        },
+        {
+          "id": "b",
+          "label": "Sell products online"
+        },
+        {
+          "id": "c",
+          "label": "Take bookings"
+        },
+        {
+          "id": "d",
+          "label": "Share information"
+        },
+        {
+          "id": "e",
+          "label": "Build credibility"
+        },
+        {
+          "id": "f",
+          "label": "Hire people"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Which pages or features do you need?",
+      "required": true,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Service or product pages"
+        },
+        {
+          "id": "b",
+          "label": "Blog"
+        },
+        {
+          "id": "c",
+          "label": "Online store"
+        },
+        {
+          "id": "d",
+          "label": "Booking or appointments"
+        },
+        {
+          "id": "e",
+          "label": "Enquiry forms"
+        },
+        {
+          "id": "f",
+          "label": "Customer login area"
+        },
+        {
+          "id": "g",
+          "label": "Multiple languages"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "number",
+      "title": "Roughly how many pages?",
+      "required": true,
+      "min": 1,
+      "max": 500,
+      "unit": "pages"
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Share two or three websites you like, and what you like about them",
+      "required": false,
+      "max_length": 1000
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "What's your budget range?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "date",
+      "title": "When would you like to launch?",
+      "required": true,
+      "include_time": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, we've got your brief",
+      "description": "We'll review it and send a proposal with timelines within [Number] working days.",
+      "button": {
+        "label": "See our work",
+        "url": null
+      }
+    }
+  ]
+}

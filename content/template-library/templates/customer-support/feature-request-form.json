@@ -1,0 +1,165 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "feature-request-form",
+  "title": "Feature request form",
+  "kind": "form",
+  "category": "customer-support",
+  "subcategory": "Product ideas",
+  "description": "Collect feature ideas from customers with the problem behind them, how important they are and who wants to test early.",
+  "tags": [
+    "feature request",
+    "product feedback",
+    "roadmap",
+    "ideas",
+    "saas"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Feature request form template | Haikuform",
+    "meta_description": "Gather feature requests with the problem behind each idea, how customers manage today and how important it is. Find early testers too.",
+    "h1": "Feature request form template",
+    "intro": "Add this form to your help centre or product menu. Instead of a bare wish list, it captures the problem each idea solves and how much it matters, so you can prioritise your roadmap with confidence."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Suggest a feature",
+    "description": "Tell us what would make [Your company] more useful to you.",
+    "button": "Share an idea"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "email",
+      "title": "Your email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Give your idea a short title",
+      "required": true,
+      "placeholder": "e.g. Export reports to spreadsheet"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which part of the product is it about?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Dashboard"
+        },
+        {
+          "id": "b",
+          "label": "Reports and exports"
+        },
+        {
+          "id": "c",
+          "label": "Integrations"
+        },
+        {
+          "id": "d",
+          "label": "Mobile app"
+        },
+        {
+          "id": "e",
+          "label": "Billing and plans"
+        },
+        {
+          "id": "f",
+          "label": "Notifications"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What problem would this solve for you?",
+      "required": true,
+      "max_length": 1000
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "How do you handle this today?",
+      "required": false,
+      "max_length": 1000
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How important is this to you?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Nice to have",
+        "max": "Can't work without it"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How often would you use it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Every day"
+        },
+        {
+          "id": "b",
+          "label": "Every week"
+        },
+        {
+          "id": "c",
+          "label": "Every month"
+        },
+        {
+          "id": "d",
+          "label": "Now and then"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Add a sketch or mock-up (optional)",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Would you like to try it early when it's ready?",
+      "required": true
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for the idea",
+      "description": "Our product team reviews every request. We'll let you know if it makes the roadmap.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

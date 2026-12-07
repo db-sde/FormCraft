@@ -1,0 +1,245 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "cleaning-service-quote-form",
+  "title": "Cleaning service quote form",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Quote requests",
+  "description": "Collect everything you need to price a home or office clean: property size, rooms, cleaning type, frequency and address.",
+  "tags": [
+    "cleaning",
+    "quote",
+    "estimate",
+    "home cleaning",
+    "office cleaning",
+    "deep cleaning",
+    "service business"
+  ],
+  "estimated_minutes": 2,
+  "featured": true,
+  "requires": [
+    "address",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Cleaning service quote form template | Haikuform",
+    "meta_description": "Price cleaning jobs accurately the first time. Collect property type, size, rooms, cleaning type, frequency, preferred date and address in one quote form.",
+    "h1": "Cleaning service quote form template",
+    "intro": "Use this template to take quote requests for home, office or deep cleaning. Office customers skip the bedroom and bathroom questions, and every request arrives with an address and preferred date."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Get a free cleaning quote",
+    "description": "Tell us about your space. We'll send a price within [Number] hours.",
+    "button": "Get my quote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Hi {{q1}}, what's the best number to reach you?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Your email address",
+      "description": "We'll send the quote here.",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What type of property is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Apartment or flat"
+        },
+        {
+          "id": "b",
+          "label": "Independent house or villa"
+        },
+        {
+          "id": "c",
+          "label": "Office"
+        },
+        {
+          "id": "d",
+          "label": "Shop or showroom"
+        },
+        {
+          "id": "e",
+          "label": "Clinic or salon"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "How many bedrooms?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "unit": "bedrooms"
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "How many bathrooms?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "unit": "bathrooms"
+    },
+    {
+      "id": "q7",
+      "type": "number",
+      "title": "Approximate area",
+      "description": "A rough estimate is fine.",
+      "required": false,
+      "min": 100,
+      "unit": "sq ft"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "What kind of cleaning do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Regular cleaning"
+        },
+        {
+          "id": "b",
+          "label": "Deep cleaning"
+        },
+        {
+          "id": "c",
+          "label": "Move-in or move-out cleaning"
+        },
+        {
+          "id": "d",
+          "label": "After renovation cleaning"
+        },
+        {
+          "id": "e",
+          "label": "Sofa and carpet cleaning"
+        },
+        {
+          "id": "f",
+          "label": "Kitchen and bathroom only"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How often would you like us to come?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "One time"
+        },
+        {
+          "id": "b",
+          "label": "Weekly"
+        },
+        {
+          "id": "c",
+          "label": "Every two weeks"
+        },
+        {
+          "id": "d",
+          "label": "Monthly"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q10",
+      "type": "date",
+      "title": "Preferred date for the first clean",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q11",
+      "type": "address",
+      "title": "Where is the property?",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "long_text",
+      "title": "Anything else we should know?",
+      "required": false,
+      "max_length": 600,
+      "placeholder": "Pets, parking, access instructions or problem areas"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "q7"
+    },
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q7"
+    },
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "e"
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q1}}. Your quote is on its way",
+      "description": "We'll send your price to {{q3}} within [Number] hours. Questions in the meantime? Just reply to that email.",
+      "button": {
+        "label": "Back to website",
+        "url": null
+      }
+    }
+  ]
+}

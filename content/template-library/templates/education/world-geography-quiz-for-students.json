@@ -1,0 +1,342 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "world-geography-quiz-for-students",
+  "title": "World geography quiz for students",
+  "kind": "quiz",
+  "category": "education",
+  "subcategory": "Geography",
+  "description": "Ten questions on oceans, continents, mountains, deserts and the lines on a map.",
+  "tags": [
+    "geography quiz",
+    "world",
+    "maps",
+    "students",
+    "oceans"
+  ],
+  "estimated_minutes": 5,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "World geography quiz for students template | Haikuform",
+    "meta_description": "A ready-made world geography quiz for students on oceans, continents, deserts, mountains and map lines, with instant marking and short explanations.",
+    "h1": "World geography quiz for students template",
+    "intro": "Use this quiz to revise physical geography in class or at home. Students answer ten map and landform questions, see a short fact after each one and get a score at the end."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Around the world",
+    "description": "10 questions on our planet's oceans, lands and maps.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which is the largest ocean on Earth?",
+      "required": true,
+      "explanation": "The Pacific covers more area than all the land on Earth put together.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Atlantic"
+        },
+        {
+          "id": "b",
+          "label": "Indian"
+        },
+        {
+          "id": "c",
+          "label": "Pacific",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Arctic"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which is the highest mountain above sea level?",
+      "required": true,
+      "explanation": "Mount Everest stands on the border of Nepal and China.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Mount Everest",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "K2"
+        },
+        {
+          "id": "c",
+          "label": "Kangchenjunga"
+        },
+        {
+          "id": "d",
+          "label": "Kilimanjaro"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which is the largest hot desert in the world?",
+      "required": true,
+      "explanation": "Antarctica is the largest desert overall, but the Sahara is the largest hot desert.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Gobi"
+        },
+        {
+          "id": "b",
+          "label": "Thar"
+        },
+        {
+          "id": "c",
+          "label": "Kalahari"
+        },
+        {
+          "id": "d",
+          "label": "Sahara",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which is the largest continent by area?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Africa"
+        },
+        {
+          "id": "b",
+          "label": "Asia",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "North America"
+        },
+        {
+          "id": "d",
+          "label": "Europe"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which imaginary line divides Earth into the Northern and Southern Hemispheres?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Prime Meridian"
+        },
+        {
+          "id": "b",
+          "label": "Tropic of Cancer"
+        },
+        {
+          "id": "c",
+          "label": "Equator",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "International Date Line"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which is the largest country in the world by area?",
+      "required": true,
+      "explanation": "Russia spans both Europe and Asia.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Canada"
+        },
+        {
+          "id": "b",
+          "label": "China"
+        },
+        {
+          "id": "c",
+          "label": "United States"
+        },
+        {
+          "id": "d",
+          "label": "Russia",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which is the smallest country in the world by area?",
+      "required": true,
+      "explanation": "Vatican City lies entirely inside the city of Rome.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Monaco"
+        },
+        {
+          "id": "b",
+          "label": "Vatican City",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "San Marino"
+        },
+        {
+          "id": "d",
+          "label": "Malta"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Which ocean is named after a country?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Atlantic"
+        },
+        {
+          "id": "b",
+          "label": "Indian",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Pacific"
+        },
+        {
+          "id": "d",
+          "label": "Arctic"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Which imaginary line passes through Greenwich in London?",
+      "required": true,
+      "explanation": "The Prime Meridian is longitude 0°.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Equator"
+        },
+        {
+          "id": "b",
+          "label": "Prime Meridian",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Tropic of Capricorn"
+        },
+        {
+          "id": "d",
+          "label": "Arctic Circle"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "In which ocean is the Mariana Trench?",
+      "required": true,
+      "explanation": "It contains the deepest known point in Earth's oceans.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Atlantic"
+        },
+        {
+          "id": "b",
+          "label": "Indian"
+        },
+        {
+          "id": "c",
+          "label": "Arctic"
+        },
+        {
+          "id": "d",
+          "label": "Pacific",
+          "correct": true
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Review the explanations and try again.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Nicely done. A little more practice and you'll have it.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Excellent work. You really know this topic!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,236 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "product-return-request-form",
+  "title": "Product return request form",
+  "kind": "form",
+  "category": "customer-support",
+  "subcategory": "Returns",
+  "description": "Handle returns and exchanges with order details, reason, photos where needed and a pick-up address.",
+  "tags": [
+    "returns",
+    "exchange",
+    "rma",
+    "ecommerce",
+    "return request"
+  ],
+  "estimated_minutes": 3,
+  "featured": true,
+  "requires": [
+    "file_upload",
+    "address",
+    "logic"
+  ],
+  "seo": {
+    "title": "Product return request form template | Haikuform",
+    "meta_description": "Take return and exchange requests online. Collect the order, reason, photos for damaged items, preferred resolution and pick-up address.",
+    "h1": "Product return request form template",
+    "intro": "Link this form from your returns policy page or order emails. Photos are only asked for damaged or wrong items, the size question only shows for exchanges, and customers confirm your returns policy before submitting."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Start a return",
+    "description": "Have your order number ready. Takes about 3 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Email used for the order",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Order number",
+      "required": true,
+      "placeholder": "e.g. #10234"
+    },
+    {
+      "id": "q4",
+      "type": "date",
+      "title": "When did you receive it?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Which item or items do you want to return?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Why are you returning it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Wrong size or fit"
+        },
+        {
+          "id": "b",
+          "label": "Damaged or defective"
+        },
+        {
+          "id": "c",
+          "label": "Wrong item sent"
+        },
+        {
+          "id": "d",
+          "label": "Not as described"
+        },
+        {
+          "id": "e",
+          "label": "Changed my mind"
+        },
+        {
+          "id": "f",
+          "label": "Arrived too late"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "file_upload",
+      "title": "Add photos of the item and packaging",
+      "required": true,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 4,
+      "max_mb": 10
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "What would you like instead?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A refund to my original payment method"
+        },
+        {
+          "id": "b",
+          "label": "An exchange for another size or colour"
+        },
+        {
+          "id": "c",
+          "label": "Store credit"
+        },
+        {
+          "id": "d",
+          "label": "A replacement of the same item"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Which size or colour would you like?",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "What condition is the item in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Unused with tags and packaging"
+        },
+        {
+          "id": "b",
+          "label": "Tried on or used once"
+        },
+        {
+          "id": "c",
+          "label": "Packaging missing"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "address",
+      "title": "Pick-up address",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Returns policy",
+      "required": true,
+      "text": "I've read the [Your company] returns policy and confirm the details above are correct.",
+      "link_label": "Returns policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q8"
+    },
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": "e"
+      },
+      "go_to": "q8"
+    },
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": "f"
+      },
+      "go_to": "q8"
+    },
+    {
+      "from": "q8",
+      "when": {
+        "op": "is_not",
+        "value": "b"
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your return request is in",
+      "description": "We'll email you pick-up details within [number] working days.",
+      "button": {
+        "label": "Back to shop",
+        "url": null
+      }
+    }
+  ]
+}

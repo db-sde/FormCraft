@@ -1,0 +1,336 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "christmas-trivia-quiz",
+  "title": "Christmas trivia quiz",
+  "kind": "quiz",
+  "category": "trivia-quizzes",
+  "subcategory": "Holiday and seasonal",
+  "description": "Ten festive questions on Christmas traditions, stories, songs and music.",
+  "tags": [
+    "christmas quiz",
+    "holiday",
+    "festive",
+    "seasonal",
+    "office party"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Christmas trivia quiz template | Haikuform",
+    "meta_description": "A ready-made Christmas trivia quiz on festive traditions, carols, stories and music. Perfect for office parties, classrooms and holiday newsletters.",
+    "h1": "Christmas trivia quiz template",
+    "intro": "Use this quiz at an office party, in a classroom or in your holiday newsletter. It covers favourite Christmas traditions, stories and music, with a short note after several answers."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Christmas trivia",
+    "description": "10 festive questions. Grab a hot drink and begin.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "On which date is Christmas Day celebrated in most countries?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "24 December"
+        },
+        {
+          "id": "b",
+          "label": "25 December",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "26 December"
+        },
+        {
+          "id": "d",
+          "label": "1 January"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which of Santa's reindeer has a red nose?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Dasher"
+        },
+        {
+          "id": "b",
+          "label": "Comet"
+        },
+        {
+          "id": "c",
+          "label": "Rudolph",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Blitzen"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "In the song 'The Twelve Days of Christmas', what is given on the first day?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A partridge in a pear tree",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Two turtle doves"
+        },
+        {
+          "id": "c",
+          "label": "Five gold rings"
+        },
+        {
+          "id": "d",
+          "label": "Three French hens"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Who wrote 'A Christmas Carol'?",
+      "required": true,
+      "explanation": "It was first published in 1843.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Lewis Carroll"
+        },
+        {
+          "id": "b",
+          "label": "Oscar Wilde"
+        },
+        {
+          "id": "c",
+          "label": "Mark Twain"
+        },
+        {
+          "id": "d",
+          "label": "Charles Dickens",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What is the name of the grumpy main character in 'A Christmas Carol'?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Jacob Marley"
+        },
+        {
+          "id": "b",
+          "label": "Ebenezer Scrooge",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Bob Cratchit"
+        },
+        {
+          "id": "d",
+          "label": "Tiny Tim"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which composer wrote the music for the ballet 'The Nutcracker'?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Mozart"
+        },
+        {
+          "id": "b",
+          "label": "Beethoven"
+        },
+        {
+          "id": "c",
+          "label": "Tchaikovsky",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Bach"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Santa Claus is based on which saint?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Saint Nicholas",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Saint Patrick"
+        },
+        {
+          "id": "c",
+          "label": "Saint George"
+        },
+        {
+          "id": "d",
+          "label": "Saint Valentine"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "The poinsettia, a popular Christmas plant, is native to which country?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Italy"
+        },
+        {
+          "id": "b",
+          "label": "India"
+        },
+        {
+          "id": "c",
+          "label": "Brazil"
+        },
+        {
+          "id": "d",
+          "label": "Mexico",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "On which date is Boxing Day?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "24 December"
+        },
+        {
+          "id": "b",
+          "label": "26 December",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "31 December"
+        },
+        {
+          "id": "d",
+          "label": "6 January"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "The tradition of decorating Christmas trees is most closely linked to which country?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "France"
+        },
+        {
+          "id": "b",
+          "label": "Spain"
+        },
+        {
+          "id": "c",
+          "label": "Germany",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Greece"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Read the answers and give it another go.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Nicely done. You know your stuff.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Outstanding. You're a trivia champion!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,338 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "movies-and-cinema-trivia-quiz",
+  "title": "Movies and cinema quiz",
+  "kind": "quiz",
+  "category": "trivia-quizzes",
+  "subcategory": "Entertainment",
+  "description": "Ten questions on film history, famous festivals and the craft of moviemaking, from early Indian cinema to the talkies.",
+  "tags": [
+    "movie quiz",
+    "cinema",
+    "film trivia",
+    "bollywood",
+    "entertainment"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Movies and cinema quiz template | Haikuform",
+    "meta_description": "A ready-made movies and cinema quiz on film history, festivals and filmmaking terms. Instant scoring and short facts make it a great quiz night round.",
+    "h1": "Movies and cinema quiz template",
+    "intro": "Use this quiz for a film club, quiz night or social post. It covers early Indian cinema, the big film festivals and a few behind-the-camera terms, with a fact after each answer."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Lights, camera, quiz",
+    "description": "10 questions for film lovers.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Released in 1913, which was India's first full-length feature film?",
+      "required": true,
+      "explanation": "It was made by Dadasaheb Phalke.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Alam Ara"
+        },
+        {
+          "id": "b",
+          "label": "Raja Harishchandra",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Mother India"
+        },
+        {
+          "id": "d",
+          "label": "Kisan Kanya"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which 1931 film was India's first sound film?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Alam Ara",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Raja Harishchandra"
+        },
+        {
+          "id": "c",
+          "label": "Devdas"
+        },
+        {
+          "id": "d",
+          "label": "Sholay"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "India's highest award in cinema is named after whom?",
+      "required": true,
+      "explanation": "The Dadasaheb Phalke Award honours lifetime contribution to Indian cinema.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Satyajit Ray"
+        },
+        {
+          "id": "b",
+          "label": "Raj Kapoor"
+        },
+        {
+          "id": "c",
+          "label": "Dadasaheb Phalke",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "V. Shantaram"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which film festival awards the Palme d'Or?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Venice"
+        },
+        {
+          "id": "b",
+          "label": "Berlin"
+        },
+        {
+          "id": "c",
+          "label": "Toronto"
+        },
+        {
+          "id": "d",
+          "label": "Cannes",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "The Golden Bear is the top prize at which film festival?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Berlin",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Cannes"
+        },
+        {
+          "id": "c",
+          "label": "Venice"
+        },
+        {
+          "id": "d",
+          "label": "Locarno"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What nickname is often used for the Hindi film industry based in Mumbai?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Tollywood"
+        },
+        {
+          "id": "b",
+          "label": "Kollywood"
+        },
+        {
+          "id": "c",
+          "label": "Bollywood",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Mollywood"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What is the standard frame rate for traditional cinema film?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "12 frames per second"
+        },
+        {
+          "id": "b",
+          "label": "24 frames per second",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "30 frames per second"
+        },
+        {
+          "id": "d",
+          "label": "60 frames per second"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Which 1927 film is widely known as the first feature-length 'talkie'?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Metropolis"
+        },
+        {
+          "id": "b",
+          "label": "Casablanca"
+        },
+        {
+          "id": "c",
+          "label": "The Jazz Singer",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Gone with the Wind"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "In filmmaking, what is a storyboard?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The film's budget sheet"
+        },
+        {
+          "id": "b",
+          "label": "A series of drawings that plan each shot",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "The list of actors"
+        },
+        {
+          "id": "d",
+          "label": "The sound mixing desk"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "What does a cinematographer mainly do?",
+      "required": true,
+      "explanation": "They're also called the director of photography.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Writes the script"
+        },
+        {
+          "id": "b",
+          "label": "Composes the music"
+        },
+        {
+          "id": "c",
+          "label": "Edits the footage"
+        },
+        {
+          "id": "d",
+          "label": "Leads the camera and lighting work",
+          "correct": true
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Read the answers and give it another go.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Nicely done. You know your stuff.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Outstanding. You're a trivia champion!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    }
+  ]
+}

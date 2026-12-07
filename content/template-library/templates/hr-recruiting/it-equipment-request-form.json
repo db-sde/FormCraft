@@ -1,0 +1,256 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "it-equipment-request-form",
+  "title": "IT equipment request form",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "IT and admin",
+  "description": "Let employees request laptops, monitors and accessories, with reason, urgency and delivery details for remote staff.",
+  "tags": [
+    "it request",
+    "equipment",
+    "laptop request",
+    "asset management",
+    "admin"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "logic",
+    "address"
+  ],
+  "seo": {
+    "title": "IT equipment request form template | Haikuform",
+    "meta_description": "Manage IT equipment requests in one place. Employees choose items, reason and urgency, and remote staff add a delivery address. Ready for your IT team.",
+    "h1": "IT equipment request form template",
+    "intro": "Give your team one form for laptops, monitors, headsets and other gear. New joiners skip the asset tag question, and only people working from home are asked where to ship the equipment."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Request IT equipment",
+    "description": "Tell us what you need. About 3 minutes.",
+    "button": "Start request"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your full name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your work email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "dropdown",
+      "title": "Your department",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sales"
+        },
+        {
+          "id": "b",
+          "label": "Marketing"
+        },
+        {
+          "id": "c",
+          "label": "Operations"
+        },
+        {
+          "id": "d",
+          "label": "Engineering"
+        },
+        {
+          "id": "e",
+          "label": "Product"
+        },
+        {
+          "id": "f",
+          "label": "Finance"
+        },
+        {
+          "id": "g",
+          "label": "HR and admin"
+        },
+        {
+          "id": "h",
+          "label": "Customer support"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Why do you need equipment?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I'm a new joiner"
+        },
+        {
+          "id": "b",
+          "label": "My device is damaged or faulty"
+        },
+        {
+          "id": "c",
+          "label": "I need an upgrade"
+        },
+        {
+          "id": "d",
+          "label": "Extra equipment for a project"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Asset tag of your current device",
+      "required": false,
+      "placeholder": "Usually on a sticker under the device"
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Laptop"
+        },
+        {
+          "id": "b",
+          "label": "Monitor"
+        },
+        {
+          "id": "c",
+          "label": "Keyboard and mouse"
+        },
+        {
+          "id": "d",
+          "label": "Headset"
+        },
+        {
+          "id": "e",
+          "label": "Webcam"
+        },
+        {
+          "id": "f",
+          "label": "Docking station"
+        },
+        {
+          "id": "g",
+          "label": "Mobile phone"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How urgent is this?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Urgent, I can't work without it"
+        },
+        {
+          "id": "b",
+          "label": "Within a week"
+        },
+        {
+          "id": "c",
+          "label": "Within a month"
+        },
+        {
+          "id": "d",
+          "label": "No rush"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Where do you work from?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Office"
+        },
+        {
+          "id": "b",
+          "label": "Home"
+        },
+        {
+          "id": "c",
+          "label": "Hybrid"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q9",
+      "type": "address",
+      "title": "Where should we ship it?",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Anything else IT should know?",
+      "required": false,
+      "max_length": 500
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q6"
+    },
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Request received",
+      "description": "The IT team will confirm availability and expected delivery by email.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

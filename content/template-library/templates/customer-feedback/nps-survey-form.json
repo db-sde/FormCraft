@@ -1,0 +1,156 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "nps-survey-form",
+  "title": "Net Promoter Score (NPS) survey",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "NPS",
+  "description": "Ask customers how likely they are to recommend you, find out why, and follow up with the people who want to talk.",
+  "tags": [
+    "nps",
+    "net promoter score",
+    "customer loyalty",
+    "survey",
+    "recommend"
+  ],
+  "estimated_minutes": 2,
+  "featured": true,
+  "requires": [
+    "logic",
+    "recall",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "NPS survey template | Haikuform",
+    "meta_description": "Measure customer loyalty with a short Net Promoter Score survey. Ask the 0-10 question, capture the reason and spot who is happy to be contacted.",
+    "h1": "Net Promoter Score (NPS) survey template",
+    "intro": "Send this survey after a purchase or every quarter to track how likely customers are to recommend you. Promoters skip the improvement question, and everyone can choose whether you follow up with them."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "customer_id"
+  ],
+  "welcome": {
+    "title": "A quick question from [Your company]",
+    "description": "Takes under a minute. Your honest answer helps us improve.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend [Your company] to a friend or colleague?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not at all likely",
+        "max": "Extremely likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q2",
+      "type": "long_text",
+      "title": "What's the main reason for your score?",
+      "required": false,
+      "placeholder": "Type your answer",
+      "max_length": 1000
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "What do you value most about us?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Product quality"
+        },
+        {
+          "id": "b",
+          "label": "Price and value"
+        },
+        {
+          "id": "c",
+          "label": "Customer service"
+        },
+        {
+          "id": "d",
+          "label": "Speed of delivery"
+        },
+        {
+          "id": "e",
+          "label": "Ease of use"
+        },
+        {
+          "id": "f",
+          "label": "Trust and reliability"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What's one thing we could do to earn a higher score?",
+      "required": false,
+      "placeholder": "Be as specific as you like",
+      "max_length": 1000
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Would you be happy for us to follow up about your feedback?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Great. What's your name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q7",
+      "type": "email",
+      "title": "Where can we reach you, {{q6}}?",
+      "required": true,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "gte",
+        "value": 9
+      },
+      "go_to": "q5"
+    },
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for your feedback",
+      "description": "Every answer is read by our team and helps us decide what to improve next.",
+      "button": {
+        "label": "Back to website",
+        "url": null
+      }
+    }
+  ]
+}

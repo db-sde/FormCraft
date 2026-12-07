@@ -1,0 +1,148 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "service-deposit-payment-form",
+  "title": "Deposit payment form",
+  "kind": "form",
+  "category": "orders-payments",
+  "subcategory": "Payment collection",
+  "description": "Collect a booking deposit for a service or event and confirm the date, package and balance terms.",
+  "tags": [
+    "deposit",
+    "advance payment",
+    "booking deposit",
+    "service",
+    "event vendor",
+    "secure date"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "payments",
+    "recall"
+  ],
+  "seo": {
+    "title": "Deposit payment form template | Haikuform",
+    "meta_description": "Secure dates with a deposit. Clients confirm the service, package and event date, accept your balance and cancellation terms, and pay the advance online.",
+    "h1": "Deposit payment form template",
+    "intro": "Ideal for decorators, DJs, caterers, photographers and other service businesses that block dates in advance. Clients confirm what they've booked and pay a deposit, so you never hold a date on a promise."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Confirm your booking with a deposit",
+    "description": "Your date is held once the deposit is paid.",
+    "button": "Confirm"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your full name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Thanks, {{q1}}. Your email for the receipt",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which service are you booking?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Service 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Service 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Service 3]"
+        },
+        {
+          "id": "d",
+          "label": "Custom package"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "date",
+      "title": "Event or service date",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Venue or location",
+      "required": false
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which deposit are you paying?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[25]% of the quoted total"
+        },
+        {
+          "id": "b",
+          "label": "Fixed booking amount"
+        },
+        {
+          "id": "c",
+          "label": "Full amount upfront"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "payment",
+      "title": "Pay your deposit",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "Deposit for [Service] on your chosen date",
+      "allow_custom_amount": true
+    },
+    {
+      "id": "q9",
+      "type": "consent",
+      "title": "Balance and cancellation terms",
+      "required": true,
+      "text": "I agree the balance is due [7] days before the date and that the deposit is non-refundable if I cancel within [30] days.",
+      "link_label": "Booking terms"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your date is confirmed, {{q1}}",
+      "description": "We've received your deposit. Expect a confirmation and next steps at {{q2}} shortly.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

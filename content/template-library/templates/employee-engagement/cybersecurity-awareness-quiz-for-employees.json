@@ -1,0 +1,342 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "cybersecurity-awareness-quiz-for-employees",
+  "title": "Cybersecurity awareness quiz for employees",
+  "kind": "quiz",
+  "category": "employee-engagement",
+  "subcategory": "Compliance training",
+  "description": "Ten everyday scenarios on phishing, passwords, public Wi-Fi and lost devices to build safe habits at work.",
+  "tags": [
+    "security awareness",
+    "phishing",
+    "cybersecurity",
+    "compliance training",
+    "quiz"
+  ],
+  "estimated_minutes": 5,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Cybersecurity awareness quiz for employees | Haikuform",
+    "meta_description": "Train your team to spot phishing, use strong passwords and work safely. Ten scenario questions with instant explanations and automatic scoring.",
+    "h1": "Cybersecurity awareness quiz for employees",
+    "intro": "Use this quiz in onboarding or annual security training. Each question is an everyday situation, and the explanations teach the safe habit, so people learn even when they get it wrong."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Security awareness check",
+    "description": "10 quick scenarios. Choose what you'd do.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which is a common sign of a phishing email?",
+      "required": true,
+      "explanation": "Urgency plus a request for credentials is a classic phishing pattern.",
+      "options": [
+        {
+          "id": "a",
+          "label": "It comes from a colleague you work with daily"
+        },
+        {
+          "id": "b",
+          "label": "It urgently asks you to click a link or share login details",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "It has your company's logo"
+        },
+        {
+          "id": "d",
+          "label": "It was sent during office hours"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which of these is the strongest password?",
+      "required": true,
+      "explanation": "Length and randomness make passwords much harder to guess.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Password123"
+        },
+        {
+          "id": "b",
+          "label": "[Your company]2024"
+        },
+        {
+          "id": "c",
+          "label": "Your date of birth"
+        },
+        {
+          "id": "d",
+          "label": "A long passphrase of random words with numbers and symbols",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What is multi-factor authentication?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Using two or more ways to prove who you are, such as a password and a code",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Changing your password every day"
+        },
+        {
+          "id": "c",
+          "label": "Sharing a login with a teammate"
+        },
+        {
+          "id": "d",
+          "label": "Logging in from two devices"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "You find a USB drive in the office car park. What should you do?",
+      "required": true,
+      "explanation": "Unknown drives can carry malware that runs when plugged in.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Plug it in to find the owner"
+        },
+        {
+          "id": "b",
+          "label": "Hand it to IT without plugging it in",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Keep it for yourself"
+        },
+        {
+          "id": "d",
+          "label": "Throw it in a bin"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Someone you don't recognise follows you through a secure door. What should you do?",
+      "required": true,
+      "explanation": "This is called tailgating, a common way to get into secure areas.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Hold the door to be polite"
+        },
+        {
+          "id": "b",
+          "label": "Ignore it"
+        },
+        {
+          "id": "c",
+          "label": "Politely ask them to use their own pass or check in at reception",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Follow them to see where they go"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What does the padlock icon in a browser's address bar tell you?",
+      "required": true,
+      "explanation": "Encryption protects data in transit, but scam sites can have a padlock too.",
+      "options": [
+        {
+          "id": "a",
+          "label": "The website is safe and trustworthy"
+        },
+        {
+          "id": "b",
+          "label": "The connection to the site is encrypted",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "The site belongs to the government"
+        },
+        {
+          "id": "d",
+          "label": "The site has no viruses"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Your manager emails asking you to urgently buy gift cards and send the codes. What should you do?",
+      "required": true,
+      "explanation": "Gift card requests are a common impersonation scam.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Buy them quickly"
+        },
+        {
+          "id": "b",
+          "label": "Reply asking how many"
+        },
+        {
+          "id": "c",
+          "label": "Check with your manager through a separate channel, like a phone call",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Forward it to the team"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "You need to work from a café on public Wi-Fi. What's the safest option?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Connect and work as usual"
+        },
+        {
+          "id": "b",
+          "label": "Use the company VPN or your phone's hotspot",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Turn off your antivirus to speed things up"
+        },
+        {
+          "id": "d",
+          "label": "Share the Wi-Fi password with colleagues"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "You're stepping away from your desk for a few minutes. What should you do?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Leave the screen on"
+        },
+        {
+          "id": "b",
+          "label": "Lock your screen",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Ask a colleague to watch it"
+        },
+        {
+          "id": "d",
+          "label": "Turn the monitor away"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "You clicked a link in a suspicious email. What should you do next?",
+      "required": true,
+      "explanation": "Reporting quickly lets IT limit any damage.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Delete the email and forget it"
+        },
+        {
+          "id": "b",
+          "label": "Report it to IT straight away",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Wait to see if anything happens"
+        },
+        {
+          "id": "d",
+          "label": "Restart your computer and say nothing"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Some risky habits to fix. Review the answers and keep these tips handy.",
+      "button": {
+        "label": "Review answers",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Good awareness. A few more safe habits and you'll be hard to fool.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Excellent. You're a strong first line of defence.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

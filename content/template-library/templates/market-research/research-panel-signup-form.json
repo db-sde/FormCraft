@@ -1,0 +1,195 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "research-panel-signup-form",
+  "title": "Customer research panel sign-up form",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Research recruiting",
+  "description": "Build your own panel of customers who are happy to join surveys, interviews and product tests.",
+  "tags": [
+    "research panel",
+    "customer panel",
+    "user research",
+    "sign up",
+    "recruiting"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "address",
+    "recall"
+  ],
+  "seo": {
+    "title": "Customer research panel sign-up form | Haikuform",
+    "meta_description": "Grow a panel of customers who want to help shape your products. Collect contact details, profile basics, research preferences and consent to contact.",
+    "h1": "Customer research panel sign-up form template",
+    "intro": "Invite customers to join your research panel with this sign-up form. It collects contact details and a few profile basics, asks which kinds of research people enjoy and how often they're happy to hear from you, and records their consent."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Join the [Your company] research panel",
+    "description": "Share your views on new ideas before anyone else. Takes about 2 minutes.",
+    "button": "Join"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Nice to meet you, {{q1}}. What's your email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Phone number",
+      "required": false,
+      "default_country": "IN",
+      "description": "Optional. Only used to schedule calls."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which age group are you in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "18-24"
+        },
+        {
+          "id": "b",
+          "label": "25-34"
+        },
+        {
+          "id": "c",
+          "label": "35-44"
+        },
+        {
+          "id": "d",
+          "label": "45-54"
+        },
+        {
+          "id": "e",
+          "label": "55 and above"
+        },
+        {
+          "id": "f",
+          "label": "Prefer not to say"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "address",
+      "title": "Where are you based?",
+      "required": true,
+      "fields": [
+        "city",
+        "state",
+        "country"
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How do you know [Your company]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I'm a current customer"
+        },
+        {
+          "id": "b",
+          "label": "I used to be a customer"
+        },
+        {
+          "id": "c",
+          "label": "I haven't bought yet"
+        },
+        {
+          "id": "d",
+          "label": "I use it at work"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which kinds of research would you like to join?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Short online surveys"
+        },
+        {
+          "id": "b",
+          "label": "Video interviews"
+        },
+        {
+          "id": "c",
+          "label": "In-person sessions"
+        },
+        {
+          "id": "d",
+          "label": "Testing products at home"
+        },
+        {
+          "id": "e",
+          "label": "Week-long diary studies"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How often are you happy to hear from us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "About once a month"
+        },
+        {
+          "id": "b",
+          "label": "A few times a year"
+        },
+        {
+          "id": "c",
+          "label": "Only when there's a great fit"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "consent",
+      "title": "Consent",
+      "required": true,
+      "text": "I agree to [Your company] contacting me about research studies. I can leave the panel at any time.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Welcome to the panel, {{q1}}",
+      "description": "We'll email you when a study fits your profile.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

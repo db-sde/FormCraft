@@ -1,0 +1,149 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "billing-invoice-query-form",
+  "title": "Billing and invoice query form",
+  "kind": "form",
+  "category": "customer-support",
+  "subcategory": "Billing",
+  "description": "Help customers raise questions about charges, invoices, tax details or payments that aren't showing.",
+  "tags": [
+    "billing",
+    "invoice",
+    "payment query",
+    "accounts",
+    "charges"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "file_upload",
+    "recall"
+  ],
+  "seo": {
+    "title": "Billing and invoice query form template | Haikuform",
+    "meta_description": "Sort billing questions quickly. Customers flag unknown charges, wrong amounts, invoice corrections or missing payments and attach proof.",
+    "h1": "Billing and invoice query form template",
+    "intro": "Use this form for any billing question, from an unfamiliar charge to a copy of last month's invoice. Each query arrives with the invoice number and supporting documents, so your accounts team can reply in one go."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Billing question?",
+    "description": "We'll look into it. About 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Company name, if the account is for a business",
+      "required": false
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Invoice or account number",
+      "required": false
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What's your question about?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A charge I don't recognise"
+        },
+        {
+          "id": "b",
+          "label": "The wrong amount was charged"
+        },
+        {
+          "id": "c",
+          "label": "Details on my invoice are wrong"
+        },
+        {
+          "id": "d",
+          "label": "I need a copy of an invoice"
+        },
+        {
+          "id": "e",
+          "label": "Updating my billing address or company details"
+        },
+        {
+          "id": "f",
+          "label": "A payment that isn't showing"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Tell us more",
+      "required": true,
+      "max_length": 1000
+    },
+    {
+      "id": "q7",
+      "type": "file_upload",
+      "title": "Attach the invoice or payment confirmation (optional)",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How soon do you need this sorted?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Before my next payment is due"
+        },
+        {
+          "id": "b",
+          "label": "Within a week"
+        },
+        {
+          "id": "c",
+          "label": "No rush"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, we've got your query",
+      "description": "Our accounts team will reply to {{q2}} within [number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

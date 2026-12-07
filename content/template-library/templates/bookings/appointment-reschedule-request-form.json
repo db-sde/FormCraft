@@ -1,0 +1,125 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "appointment-reschedule-request-form",
+  "title": "Reschedule appointment form",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Changes",
+  "description": "Let clients move an existing appointment to a new slot and tell you why, without a phone call.",
+  "tags": [
+    "reschedule",
+    "change appointment",
+    "move booking",
+    "appointment",
+    "calendar",
+    "rebook"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "bookings",
+    "recall"
+  ],
+  "seo": {
+    "title": "Reschedule appointment form template | Haikuform",
+    "meta_description": "Let clients move appointments themselves. They confirm the current booking, share a reason and pick a new free slot, with no phone calls.",
+    "h1": "Reschedule appointment form template",
+    "intro": "Link this form from your confirmation and reminder messages. Clients confirm which booking they're moving and pick a new time in one go, which cuts no-shows and admin."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Reschedule your appointment",
+    "description": "Need a different time? No problem.",
+    "button": "Pick a new time"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Email used for the booking",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "date",
+      "title": "When is your current appointment?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Booking reference, if you have it",
+      "required": false,
+      "max_length": 30
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Why are you rescheduling?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Clash with work"
+        },
+        {
+          "id": "b",
+          "label": "Feeling unwell"
+        },
+        {
+          "id": "c",
+          "label": "Travel"
+        },
+        {
+          "id": "d",
+          "label": "Family commitment"
+        },
+        {
+          "id": "e",
+          "label": "Prefer a different time"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "booking",
+      "title": "Pick your new time, {{q1}}",
+      "required": true,
+      "duration_minutes": 45,
+      "buffer_minutes": 15,
+      "availability": "workspace_calendar"
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Anything we should know?",
+      "required": false,
+      "max_length": 300
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're rescheduled, {{q1}}",
+      "description": "Your new time is confirmed and your old slot has been released.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

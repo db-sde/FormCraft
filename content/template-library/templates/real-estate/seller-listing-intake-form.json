@@ -1,0 +1,192 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "seller-listing-intake-form",
+  "title": "Property listing intake form",
+  "kind": "form",
+  "category": "real-estate",
+  "subcategory": "Sellers",
+  "description": "Collect everything you need to list a property for sale or rent: details, expected price, availability, photos and owner consent.",
+  "tags": [
+    "property listing",
+    "seller",
+    "owner",
+    "list property",
+    "real estate agent"
+  ],
+  "estimated_minutes": 6,
+  "requires": [
+    "file_upload",
+    "address"
+  ],
+  "seo": {
+    "title": "Property listing intake form template | Haikuform",
+    "meta_description": "Gather property details from owners for a new listing: type, size, furnishing, expected price, availability and photos, with consent to market it.",
+    "h1": "Property listing intake form template",
+    "intro": "Agents and listing sites can send this form to owners who want to sell or rent out a property. It collects the details buyers ask about first, the expected price or rent and photos. Owners also confirm they're happy for you to market the property."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "List your property with [Your company]",
+    "description": "About 6 minutes. Keep a few photos ready.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Owner's full name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Do you want to sell or rent out the property?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sell"
+        },
+        {
+          "id": "b",
+          "label": "Rent out"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "address",
+      "title": "Property address",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode"
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Property type",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Apartment"
+        },
+        {
+          "id": "b",
+          "label": "Independent house"
+        },
+        {
+          "id": "c",
+          "label": "Villa"
+        },
+        {
+          "id": "d",
+          "label": "Plot"
+        },
+        {
+          "id": "e",
+          "label": "Shop or office"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "number",
+      "title": "Built-up area",
+      "required": true,
+      "min": 100,
+      "max": 100000,
+      "unit": "sq ft"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Furnishing",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Unfurnished"
+        },
+        {
+          "id": "b",
+          "label": "Semi-furnished"
+        },
+        {
+          "id": "c",
+          "label": "Fully furnished"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Expected price or monthly rent",
+      "required": true,
+      "placeholder": "Your expected figure"
+    },
+    {
+      "id": "q10",
+      "type": "date",
+      "title": "When is it available from?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Upload photos of the property",
+      "required": true,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 15,
+      "max_mb": 10
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Listing consent",
+      "required": true,
+      "text": "I'm the owner or authorised to list this property, and I agree that [Your company] may market it.",
+      "link_label": "Listing terms"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for listing with us",
+      "description": "Our team will review your details and share a draft listing with you within [2 working days].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

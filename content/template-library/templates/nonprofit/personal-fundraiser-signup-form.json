@@ -1,0 +1,153 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "personal-fundraiser-signup-form",
+  "title": "Personal fundraiser sign-up form",
+  "kind": "form",
+  "category": "nonprofit",
+  "subcategory": "Fundraising",
+  "description": "Let supporters start their own fundraiser for your cause for a birthday, run or special occasion.",
+  "tags": [
+    "fundraiser",
+    "peer to peer",
+    "birthday fundraiser",
+    "campaign",
+    "charity challenge"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Personal fundraiser sign-up form template | Haikuform",
+    "meta_description": "Let supporters raise money for you. They pick an occasion, set a goal and end date, tell their story and add a photo for their personal fundraising page.",
+    "h1": "Personal fundraiser sign-up form template",
+    "intro": "Peer-to-peer fundraising turns supporters into champions. This form collects everything you need to set up a personal fundraising page, from the occasion and goal to the story and a photo."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Start your own fundraiser",
+    "description": "Raise money for [Organisation name] with friends and family.",
+    "button": "Get started"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What's the occasion?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Birthday"
+        },
+        {
+          "id": "b",
+          "label": "Marathon or sports challenge"
+        },
+        {
+          "id": "c",
+          "label": "Wedding or anniversary"
+        },
+        {
+          "id": "d",
+          "label": "In memory of a loved one"
+        },
+        {
+          "id": "e",
+          "label": "Festival giving"
+        },
+        {
+          "id": "f",
+          "label": "Just because"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Give your fundraiser a title",
+      "required": true,
+      "placeholder": "e.g. Running 10 km for clean water",
+      "max_length": 80
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "What's your fundraising goal?",
+      "description": "In your local currency. You can change it later.",
+      "required": true,
+      "min": 1
+    },
+    {
+      "id": "q6",
+      "type": "date",
+      "title": "When does your fundraiser end?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Why does this cause matter to you?",
+      "description": "This appears on your fundraising page.",
+      "required": true,
+      "max_length": 1000
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Add a photo for your page",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 1,
+      "max_mb": 10
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Team name",
+      "required": false,
+      "placeholder": "Leave blank if fundraising on your own"
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Fundraising guidelines",
+      "required": true,
+      "text": "I'll follow the [Organisation name] fundraising guidelines and let donations go directly to [Organisation name].",
+      "link_label": "Fundraising guidelines"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your fundraiser is on its way",
+      "description": "We'll email your page link within one working day, with tips to reach your goal.",
+      "button": {
+        "label": "Fundraising tips",
+        "url": null
+      }
+    }
+  ]
+}

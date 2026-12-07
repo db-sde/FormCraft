@@ -1,0 +1,202 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "contact-sales-form",
+  "title": "Contact sales form",
+  "kind": "form",
+  "category": "contact-website",
+  "subcategory": "Sales",
+  "description": "Qualify sales leads by company size, interest and timeline, and let ready buyers book a demo on the spot.",
+  "tags": [
+    "contact sales",
+    "lead capture",
+    "demo request",
+    "b2b",
+    "sales inquiry"
+  ],
+  "estimated_minutes": 3,
+  "featured": true,
+  "requires": [
+    "bookings",
+    "logic",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Contact sales form template | Haikuform",
+    "meta_description": "Capture and qualify sales leads with company size, product interest, timeline and goals, then let ready buyers book a demo call straight away.",
+    "h1": "Contact sales form template",
+    "intro": "Put this form behind your Talk to sales button. It qualifies each lead with a few quick questions, offers a demo slot from your calendar and records the campaign that brought them in."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "utm_source",
+    "utm_campaign"
+  ],
+  "welcome": {
+    "title": "Talk to our sales team",
+    "description": "Tell us what you need and we'll tailor the conversation.",
+    "button": "Get started"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Work email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Company name",
+      "required": true,
+      "placeholder": "[Company name]"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How big is your team?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just me"
+        },
+        {
+          "id": "b",
+          "label": "2 to 10"
+        },
+        {
+          "id": "c",
+          "label": "11 to 50"
+        },
+        {
+          "id": "d",
+          "label": "51 to 200"
+        },
+        {
+          "id": "e",
+          "label": "201 to 1,000"
+        },
+        {
+          "id": "f",
+          "label": "Over 1,000"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What are you interested in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Product or plan 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Product or plan 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Product or plan 3]"
+        },
+        {
+          "id": "d",
+          "label": "A custom solution"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "When are you looking to get started?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Right away"
+        },
+        {
+          "id": "b",
+          "label": "Within a month"
+        },
+        {
+          "id": "c",
+          "label": "In 1 to 3 months"
+        },
+        {
+          "id": "d",
+          "label": "Just researching"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What are you hoping to solve?",
+      "required": false,
+      "placeholder": "A sentence or two is plenty"
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Would you like to book a demo call now?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "booking",
+      "title": "Pick a time for your demo",
+      "required": true,
+      "duration_minutes": 30,
+      "buffer_minutes": 15,
+      "availability": "workspace_calendar"
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "Phone number",
+      "required": false,
+      "description": "In case we need to reach you before the call.",
+      "default_country": "IN"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, we'll be in touch",
+      "description": "A member of our sales team will reach out within one working day. If you booked a demo, the invite is in your inbox.",
+      "button": {
+        "label": "Explore our product",
+        "url": null
+      }
+    }
+  ]
+}

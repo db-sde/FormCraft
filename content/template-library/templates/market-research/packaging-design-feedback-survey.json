@@ -1,0 +1,241 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "packaging-design-feedback-survey",
+  "title": "Packaging design feedback survey",
+  "kind": "form",
+  "category": "market-research",
+  "subcategory": "Design research",
+  "description": "Compare two packaging designs and learn which one stands out on the shelf, looks premium and tells people what's inside.",
+  "tags": [
+    "packaging",
+    "design test",
+    "a/b test",
+    "consumer research",
+    "market research"
+  ],
+  "estimated_minutes": 3,
+  "seo": {
+    "title": "Packaging design feedback survey template | Haikuform",
+    "meta_description": "Compare packaging designs with real shoppers. See which pack catches the eye, looks premium and gets picked up, and what information buyers look for.",
+    "h1": "Packaging design feedback survey template",
+    "intro": "Show two packaging options and let shoppers choose. The survey asks which design stands out, looks more premium and is more likely to be picked up, then explores what people like and the details they look for on a pack."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Which pack would you pick?",
+    "description": "Look at two designs and answer 8 quick questions.",
+    "button": "Show the designs"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "statement",
+      "title": "Take a look at both designs",
+      "required": false,
+      "button": "Continue",
+      "description": "[Add images of design A and design B here.]"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which design catches your eye first?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Design A"
+        },
+        {
+          "id": "b",
+          "label": "Design B"
+        },
+        {
+          "id": "c",
+          "label": "Both equally"
+        },
+        {
+          "id": "d",
+          "label": "Neither"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which design looks more premium?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Design A"
+        },
+        {
+          "id": "b",
+          "label": "Design B"
+        },
+        {
+          "id": "c",
+          "label": "No difference"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which would you be more likely to pick up in a shop?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Design A"
+        },
+        {
+          "id": "b",
+          "label": "Design B"
+        },
+        {
+          "id": "c",
+          "label": "Neither"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What do you like about your preferred design?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Colours"
+        },
+        {
+          "id": "b",
+          "label": "Product photo"
+        },
+        {
+          "id": "c",
+          "label": "Brand name and logo"
+        },
+        {
+          "id": "d",
+          "label": "Shape of the pack"
+        },
+        {
+          "id": "e",
+          "label": "Claims and text"
+        },
+        {
+          "id": "f",
+          "label": "Overall feel"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How easy is it to tell what the product is from the pack?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very hard",
+        "max": "Very easy"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "What do you look for on packaging?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Ingredients or materials"
+        },
+        {
+          "id": "b",
+          "label": "Price"
+        },
+        {
+          "id": "c",
+          "label": "Expiry date"
+        },
+        {
+          "id": "d",
+          "label": "How to use it"
+        },
+        {
+          "id": "e",
+          "label": "Certifications"
+        },
+        {
+          "id": "f",
+          "label": "Recycling information"
+        },
+        {
+          "id": "g",
+          "label": "Brand story"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Anything you would change on either design?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Which age group are you in?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "18-24"
+        },
+        {
+          "id": "b",
+          "label": "25-34"
+        },
+        {
+          "id": "c",
+          "label": "35-44"
+        },
+        {
+          "id": "d",
+          "label": "45-54"
+        },
+        {
+          "id": "e",
+          "label": "55 and above"
+        },
+        {
+          "id": "f",
+          "label": "Prefer not to say"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your eye for design",
+      "description": "Your feedback helps us choose the pack you'll see on shelves.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

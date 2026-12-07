@@ -1,0 +1,231 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "job-requisition-form",
+  "title": "Job requisition form",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Hiring requests",
+  "description": "Let managers request a new hire or replacement with role details, headcount, budget, location and start date.",
+  "tags": [
+    "job requisition",
+    "headcount",
+    "hiring request",
+    "workforce planning",
+    "recruitment"
+  ],
+  "estimated_minutes": 4,
+  "seo": {
+    "title": "Job requisition form template | Haikuform",
+    "meta_description": "Standardise hiring requests. Managers share the role, reason, headcount, employment type, budget, location and target start date for HR approval.",
+    "h1": "Job requisition form template",
+    "intro": "Use this form so every new position starts with the same information. HR and finance can see why the role is needed, what it will cost and when the person should start, before a job post goes live."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Request a new hire",
+    "description": "Tell HR about the role you need. About 4 minutes.",
+    "button": "Start request"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your work email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "dropdown",
+      "title": "Department",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sales"
+        },
+        {
+          "id": "b",
+          "label": "Marketing"
+        },
+        {
+          "id": "c",
+          "label": "Operations"
+        },
+        {
+          "id": "d",
+          "label": "Engineering"
+        },
+        {
+          "id": "e",
+          "label": "Product"
+        },
+        {
+          "id": "f",
+          "label": "Finance"
+        },
+        {
+          "id": "g",
+          "label": "HR and admin"
+        },
+        {
+          "id": "h",
+          "label": "Customer support"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Job title for the role",
+      "required": true,
+      "placeholder": "e.g. Inside sales executive"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Why is this role needed?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "New position"
+        },
+        {
+          "id": "b",
+          "label": "Replacement for someone leaving"
+        },
+        {
+          "id": "c",
+          "label": "Temporary or seasonal cover"
+        },
+        {
+          "id": "d",
+          "label": "Backfill for long leave"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "How many people do you need?",
+      "required": true,
+      "min": 1,
+      "max": 50,
+      "unit": "people"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Employment type",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Full time"
+        },
+        {
+          "id": "b",
+          "label": "Part time"
+        },
+        {
+          "id": "c",
+          "label": "Contract"
+        },
+        {
+          "id": "d",
+          "label": "Internship"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Where will they work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Office"
+        },
+        {
+          "id": "b",
+          "label": "Remote"
+        },
+        {
+          "id": "c",
+          "label": "Hybrid"
+        },
+        {
+          "id": "d",
+          "label": "Field or on-site with clients"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "number",
+      "title": "Budgeted annual salary per person",
+      "required": false,
+      "min": 0,
+      "unit": "per year"
+    },
+    {
+      "id": "q10",
+      "type": "date",
+      "title": "Target start date",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "Key responsibilities and must-have skills",
+      "required": true,
+      "max_length": 1000
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "title": "How urgent is this hire?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Critical, within a month"
+        },
+        {
+          "id": "b",
+          "label": "High, within 2 months"
+        },
+        {
+          "id": "c",
+          "label": "Normal, within a quarter"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Requisition submitted",
+      "description": "HR will review the request with finance and get back to you on approval and next steps.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

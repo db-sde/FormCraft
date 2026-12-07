@@ -1,0 +1,299 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "work-style-quiz",
+  "title": "Work style quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Workplace and teams",
+  "description": "A team-building quiz that shows how each person likes to plan, communicate and focus at work.",
+  "tags": [
+    "quiz",
+    "work style",
+    "team building",
+    "hr",
+    "onboarding",
+    "workplace"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Work style quiz template | Haikuform",
+    "meta_description": "Discover how your team likes to work with a seven-question work style quiz. Ideal for onboarding, team offsites and better collaboration.",
+    "h1": "Work style quiz template",
+    "intro": "Use this quiz at onboarding or a team offsite to start useful conversations. Seven everyday work scenarios reveal whether someone is a planner, a collaborator, a deep focuser or an improviser, with a tip for working well together."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "What's your work style?",
+    "description": "Seven everyday work situations. Pick the answer that feels most like you.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "It's Monday morning. You...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Write a to-do list for the week",
+          "outcome": "planner"
+        },
+        {
+          "id": "b",
+          "label": "Check in with the team",
+          "outcome": "collaborator"
+        },
+        {
+          "id": "c",
+          "label": "Block time for the biggest task",
+          "outcome": "focuser"
+        },
+        {
+          "id": "d",
+          "label": "Dive into whatever is most urgent",
+          "outcome": "improviser"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Your ideal workspace",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A quiet room with headphones",
+          "outcome": "focuser"
+        },
+        {
+          "id": "b",
+          "label": "Anywhere with good Wi-Fi",
+          "outcome": "improviser"
+        },
+        {
+          "id": "c",
+          "label": "A tidy desk and a clear calendar",
+          "outcome": "planner"
+        },
+        {
+          "id": "d",
+          "label": "An open space near colleagues",
+          "outcome": "collaborator"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "A deadline moves two days earlier. You...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Call a quick huddle",
+          "outcome": "collaborator"
+        },
+        {
+          "id": "b",
+          "label": "Rework the plan step by step",
+          "outcome": "planner"
+        },
+        {
+          "id": "c",
+          "label": "Adapt on the fly",
+          "outcome": "improviser"
+        },
+        {
+          "id": "d",
+          "label": "Go heads-down until it's done",
+          "outcome": "focuser"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which compliment would you like most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Your work is so thorough",
+          "outcome": "focuser"
+        },
+        {
+          "id": "b",
+          "label": "You're so organised",
+          "outcome": "planner"
+        },
+        {
+          "id": "c",
+          "label": "You make the team better",
+          "outcome": "collaborator"
+        },
+        {
+          "id": "d",
+          "label": "You're great under pressure",
+          "outcome": "improviser"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How do you prefer to communicate?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Clear written updates",
+          "outcome": "planner"
+        },
+        {
+          "id": "b",
+          "label": "Quick chats as things come up",
+          "outcome": "improviser"
+        },
+        {
+          "id": "c",
+          "label": "Meetings and calls",
+          "outcome": "collaborator"
+        },
+        {
+          "id": "d",
+          "label": "Messages I can answer later",
+          "outcome": "focuser"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What drains your energy?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Repetitive routine tasks",
+          "outcome": "improviser"
+        },
+        {
+          "id": "b",
+          "label": "Constant interruptions",
+          "outcome": "focuser"
+        },
+        {
+          "id": "c",
+          "label": "Last-minute changes",
+          "outcome": "planner"
+        },
+        {
+          "id": "d",
+          "label": "Working alone for days",
+          "outcome": "collaborator"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which tool can't you live without?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Team chat",
+          "outcome": "collaborator"
+        },
+        {
+          "id": "b",
+          "label": "My calendar",
+          "outcome": "planner"
+        },
+        {
+          "id": "c",
+          "label": "A notebook for quick ideas",
+          "outcome": "improviser"
+        },
+        {
+          "id": "d",
+          "label": "Noise-cancelling headphones",
+          "outcome": "focuser"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "planner",
+        "name": "The planner"
+      },
+      {
+        "id": "collaborator",
+        "name": "The collaborator"
+      },
+      {
+        "id": "focuser",
+        "name": "The deep focuser"
+      },
+      {
+        "id": "improviser",
+        "name": "The improviser"
+      }
+    ]
+  },
+  "endings": [
+    {
+      "id": "end_planner",
+      "outcome": "planner",
+      "title": "You're a planner",
+      "description": "You bring order, clear plans and reliable follow-through. Tip: share your plan early so others can work with it, and leave a little room for surprises.",
+      "button": {
+        "label": "Share with your team",
+        "url": null
+      }
+    },
+    {
+      "id": "end_collaborator",
+      "outcome": "collaborator",
+      "title": "You're a collaborator",
+      "description": "You energise the team and make sure everyone is heard. Tip: protect some solo time for tasks that need deep thinking.",
+      "button": {
+        "label": "Share with your team",
+        "url": null
+      }
+    },
+    {
+      "id": "end_focuser",
+      "outcome": "focuser",
+      "title": "You're a deep focuser",
+      "description": "You do your best work in long, uninterrupted stretches, and it shows in the quality. Tip: let your team know your focus hours so they know when to reach you.",
+      "button": {
+        "label": "Share with your team",
+        "url": null
+      }
+    },
+    {
+      "id": "end_improviser",
+      "outcome": "improviser",
+      "title": "You're an improviser",
+      "description": "You stay calm when things change and you find quick solutions. Tip: a short weekly plan helps your energy go to what matters most.",
+      "button": {
+        "label": "Share with your team",
+        "url": null
+      }
+    }
+  ]
+}

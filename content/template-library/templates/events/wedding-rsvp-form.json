@@ -1,0 +1,199 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "wedding-rsvp-form",
+  "title": "Wedding RSVP form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "RSVP",
+  "description": "Let guests accept or decline, choose which celebrations they'll attend, pick meals and share travel plans.",
+  "tags": [
+    "wedding",
+    "rsvp",
+    "guests",
+    "invitation",
+    "celebration",
+    "shaadi"
+  ],
+  "estimated_minutes": 2,
+  "featured": true,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Wedding RSVP form template | Haikuform",
+    "meta_description": "Collect wedding RSVPs online. Guests confirm attendance, number of guests, which functions they'll join, meal choices and arrival plans.",
+    "h1": "Wedding RSVP form template",
+    "intro": "Send this RSVP link with your invitation and watch replies come in. Guests who can't make it skip straight to a note for the couple, and everyone else tells you about meals, functions and travel."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "You're invited to [Couple's names] wedding",
+    "description": "Please reply by [RSVP date]. It takes about 2 minutes.",
+    "button": "RSVP now"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name(s)",
+      "description": "Please include everyone named on your invitation.",
+      "required": true,
+      "placeholder": "e.g. Priya and Arjun"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Where should we send wedding updates?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Will you be joining us, {{q1}}?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Joyfully accepts"
+        },
+        {
+          "id": "b",
+          "label": "Regretfully declines"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q4",
+      "type": "number",
+      "title": "How many guests, including you?",
+      "required": true,
+      "min": 1,
+      "max": 10,
+      "unit": "guests"
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which celebrations will you attend?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Mehendi"
+        },
+        {
+          "id": "b",
+          "label": "Sangeet"
+        },
+        {
+          "id": "c",
+          "label": "Wedding ceremony"
+        },
+        {
+          "id": "d",
+          "label": "Reception"
+        },
+        {
+          "id": "e",
+          "label": "After-party"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Meal preferences in your group",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Vegetarian"
+        },
+        {
+          "id": "b",
+          "label": "Non-vegetarian"
+        },
+        {
+          "id": "c",
+          "label": "Vegan"
+        },
+        {
+          "id": "d",
+          "label": "Jain"
+        },
+        {
+          "id": "e",
+          "label": "Gluten free"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Which song will get you on the dance floor?",
+      "required": false,
+      "placeholder": "Song and artist"
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Would you like help with a place to stay?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "date",
+      "title": "When will you arrive?",
+      "description": "Helps us plan pickups and rooms.",
+      "required": false,
+      "include_time": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Leave a note for the couple",
+      "required": false,
+      "placeholder": "Wishes, memories or advice",
+      "max_length": 600
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q10"
+    },
+    {
+      "from": "q8",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q10"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you, {{q1}}",
+      "description": "Your RSVP is in. We'll send any updates to {{q2}}.",
+      "button": {
+        "label": "View wedding details",
+        "url": null
+      }
+    }
+  ]
+}

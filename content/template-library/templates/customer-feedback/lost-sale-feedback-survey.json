@@ -1,0 +1,180 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "lost-sale-feedback-survey",
+  "title": "Lost sale feedback survey",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Sales",
+  "description": "Ask prospects who didn't go ahead after a quote or proposal what they decided and what would have changed their mind.",
+  "tags": [
+    "lost deal",
+    "sales feedback",
+    "quote follow-up",
+    "proposal",
+    "win loss"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Lost sale feedback survey template | Haikuform",
+    "meta_description": "Learn why prospects didn't buy after a quote or proposal. Capture what swayed them, rate your response time and ask if you can check back later.",
+    "h1": "Lost sale feedback survey template",
+    "intro": "Send this survey when a quote or proposal doesn't turn into a sale. It asks what the prospect decided and why, in a friendly way, so you can sharpen pricing, proposals and follow-up."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "quote_id"
+  ],
+  "welcome": {
+    "title": "Could you help us improve?",
+    "description": "A few short questions about our recent quote. About 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What did you decide in the end?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Went with another provider"
+        },
+        {
+          "id": "b",
+          "label": "Postponed the decision"
+        },
+        {
+          "id": "c",
+          "label": "Decided not to go ahead"
+        },
+        {
+          "id": "d",
+          "label": "Handled it in-house"
+        },
+        {
+          "id": "e",
+          "label": "Still deciding"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "checkboxes",
+      "title": "What influenced your decision most?",
+      "description": "Pick up to 3.",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Price"
+        },
+        {
+          "id": "b",
+          "label": "Features or scope"
+        },
+        {
+          "id": "c",
+          "label": "Timeline"
+        },
+        {
+          "id": "d",
+          "label": "Reviews and trust"
+        },
+        {
+          "id": "e",
+          "label": "How quickly we responded"
+        },
+        {
+          "id": "f",
+          "label": "Payment terms"
+        }
+      ],
+      "allow_other": true,
+      "max_selected": 3
+    },
+    {
+      "id": "q3",
+      "type": "rating",
+      "title": "How would you rate our quote or proposal?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How responsive was our team during the process?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very slow",
+        "max": "Very responsive"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What could we have done differently to win your business?",
+      "required": false,
+      "max_length": 1000
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Would you consider us for future work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "Maybe"
+        },
+        {
+          "id": "c",
+          "label": "Probably not"
+        },
+        {
+          "id": "d",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Can we check back with you in a few months?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "email",
+      "title": "Best email for that",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for your honesty",
+      "description": "Your answers help us serve future customers better.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

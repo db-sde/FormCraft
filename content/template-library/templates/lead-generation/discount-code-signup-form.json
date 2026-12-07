@@ -1,0 +1,200 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "discount-code-signup-form",
+  "title": "Discount code sign-up form",
+  "kind": "form",
+  "category": "lead-generation",
+  "subcategory": "Offers",
+  "description": "Offer a first-order discount in exchange for an email, and learn what shoppers are browsing for.",
+  "tags": [
+    "discount",
+    "coupon",
+    "welcome offer",
+    "ecommerce",
+    "email list",
+    "first order"
+  ],
+  "estimated_minutes": 1,
+  "requires": [
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Discount code sign-up form template | Haikuform",
+    "meta_description": "Turn browsers into subscribers with a welcome discount. Collect email, shopping interests and birthday month, then reveal the code on the last screen.",
+    "h1": "Discount code sign-up form template",
+    "intro": "Use this template as a pop-up or landing page offer for your online store. Shoppers share their email and interests and get their code right away."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "utm_source"
+  ],
+  "welcome": {
+    "title": "Get [Discount] off your first order",
+    "description": "Join our list and unlock your code in seconds.",
+    "button": "Unlock my code"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your first name?",
+      "required": true,
+      "placeholder": "First name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Where should we send your code?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "What are you shopping for today?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Category 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Category 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Category 3]"
+        },
+        {
+          "id": "d",
+          "label": "Gifts"
+        },
+        {
+          "id": "e",
+          "label": "Just browsing"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Who do you usually shop for?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Myself"
+        },
+        {
+          "id": "b",
+          "label": "Partner"
+        },
+        {
+          "id": "c",
+          "label": "Kids"
+        },
+        {
+          "id": "d",
+          "label": "Parents"
+        },
+        {
+          "id": "e",
+          "label": "Friends"
+        },
+        {
+          "id": "f",
+          "label": "Everyone"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "dropdown",
+      "title": "Your birthday month",
+      "description": "Optional. We'll send a birthday treat.",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "January"
+        },
+        {
+          "id": "b",
+          "label": "February"
+        },
+        {
+          "id": "c",
+          "label": "March"
+        },
+        {
+          "id": "d",
+          "label": "April"
+        },
+        {
+          "id": "e",
+          "label": "May"
+        },
+        {
+          "id": "f",
+          "label": "June"
+        },
+        {
+          "id": "g",
+          "label": "July"
+        },
+        {
+          "id": "h",
+          "label": "August"
+        },
+        {
+          "id": "i",
+          "label": "September"
+        },
+        {
+          "id": "j",
+          "label": "October"
+        },
+        {
+          "id": "k",
+          "label": "November"
+        },
+        {
+          "id": "l",
+          "label": "December"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "phone",
+      "title": "WhatsApp number for order updates and offers",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q7",
+      "type": "consent",
+      "title": "Marketing emails",
+      "required": true,
+      "text": "I'd like to receive offers and news from [Your company]. I can unsubscribe at any time.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Here's your code",
+      "description": "Use [DISCOUNTCODE] at checkout for [Discount] off your first order. We've emailed it to you too.",
+      "button": {
+        "label": "Start shopping",
+        "url": null
+      }
+    }
+  ]
+}

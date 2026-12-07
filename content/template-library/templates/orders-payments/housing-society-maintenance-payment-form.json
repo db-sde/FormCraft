@@ -1,0 +1,192 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "housing-society-maintenance-payment-form",
+  "title": "Society maintenance payment form",
+  "kind": "form",
+  "category": "orders-payments",
+  "subcategory": "Payment collection",
+  "description": "Collect monthly or quarterly maintenance charges from residents of a housing society or apartment complex.",
+  "tags": [
+    "society maintenance",
+    "apartment",
+    "housing society",
+    "rwa",
+    "residents",
+    "maintenance charges"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "payments"
+  ],
+  "seo": {
+    "title": "Society maintenance payment form template | Haikuform",
+    "meta_description": "Collect housing society maintenance online. Residents enter their wing and flat, pick the period and pay, and the committee gets a clean record.",
+    "h1": "Society maintenance payment form template",
+    "intro": "Use this form for apartment complexes, residents' welfare associations and gated communities. It records flat, period and any extra charges so the treasurer can match every payment quickly."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Pay your maintenance",
+    "description": "For residents of [Society name]. Takes about a minute.",
+    "button": "Pay now"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Resident's name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Are you the owner or a tenant?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Owner"
+        },
+        {
+          "id": "b",
+          "label": "Tenant"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Wing or tower",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A"
+        },
+        {
+          "id": "b",
+          "label": "B"
+        },
+        {
+          "id": "c",
+          "label": "C"
+        },
+        {
+          "id": "d",
+          "label": "D"
+        },
+        {
+          "id": "e",
+          "label": "E"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Flat number",
+      "required": true,
+      "placeholder": "e.g. 304",
+      "max_length": 10
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which period are you paying for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "This month"
+        },
+        {
+          "id": "b",
+          "label": "This quarter"
+        },
+        {
+          "id": "c",
+          "label": "Half year"
+        },
+        {
+          "id": "d",
+          "label": "Full year"
+        },
+        {
+          "id": "e",
+          "label": "Past dues"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Anything else included in this payment?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Parking charges"
+        },
+        {
+          "id": "b",
+          "label": "Clubhouse booking"
+        },
+        {
+          "id": "c",
+          "label": "Event contribution"
+        },
+        {
+          "id": "d",
+          "label": "Late fee"
+        },
+        {
+          "id": "e",
+          "label": "Nothing extra"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "payment",
+      "title": "Pay the amount due",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "Maintenance for [Society name]",
+      "allow_custom_amount": true
+    },
+    {
+      "id": "q8",
+      "type": "email",
+      "title": "Email for your receipt",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Note for the committee",
+      "required": false,
+      "max_length": 300
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Payment received",
+      "description": "Thank you. The treasurer will update your account and email your receipt.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

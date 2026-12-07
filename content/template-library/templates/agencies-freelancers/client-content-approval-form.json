@@ -1,0 +1,165 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "client-content-approval-form",
+  "title": "Content approval form",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Approvals",
+  "description": "Get a clear approve or change decision from clients on drafts, designs and videos, with marked-up files and urgency.",
+  "tags": [
+    "content approval",
+    "client sign-off",
+    "review",
+    "feedback",
+    "revisions",
+    "agency"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Content approval form template | Haikuform",
+    "meta_description": "Get clear client sign-off on drafts, designs and videos. Collect an approve or change decision, specific edits, marked-up files and urgency.",
+    "h1": "Content approval form template",
+    "intro": "Send this template with every draft you share for review. Clients who approve skip straight to the end, and change requests arrive with the detail and files your team needs."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Review and approve",
+    "description": "Takes about 3 minutes. Have the draft open in another tab.",
+    "button": "Start review"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Which piece are you reviewing?",
+      "required": true,
+      "placeholder": "e.g. [Project name] homepage copy, version 2"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What's your decision?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Approved as is"
+        },
+        {
+          "id": "b",
+          "label": "Approved with small tweaks"
+        },
+        {
+          "id": "c",
+          "label": "Needs changes"
+        },
+        {
+          "id": "d",
+          "label": "Not approved, let's talk"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "What should we change?",
+      "description": "Be as specific as you can: the section, line or timestamp.",
+      "required": true,
+      "max_length": 2000
+    },
+    {
+      "id": "q6",
+      "type": "file_upload",
+      "title": "Upload marked-up files or screenshots",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 5,
+      "max_mb": 20
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How soon do you need the changes?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Today"
+        },
+        {
+          "id": "b",
+          "label": "Within 2 working days"
+        },
+        {
+          "id": "c",
+          "label": "This week"
+        },
+        {
+          "id": "d",
+          "label": "No rush"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "rating",
+      "title": "How happy are you with this piece overall?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Anything else for the team?",
+      "required": false,
+      "max_length": 600
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your review",
+      "description": "We've logged your decision. If you asked for changes, we'll share the next version within the time you picked.",
+      "button": {
+        "label": "Back to the project board",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "favourite-menu-item-poll",
+  "title": "Favourite menu item poll",
+  "kind": "poll",
+  "category": "customer-feedback",
+  "subcategory": "Quick polls",
+  "description": "Ask diners to vote for their favourite dish and whether a seasonal special should come back.",
+  "tags": [
+    "menu poll",
+    "restaurant",
+    "cafe",
+    "favourite dish",
+    "food vote"
+  ],
+  "estimated_minutes": 1,
+  "seo": {
+    "title": "Favourite menu item poll template | Haikuform",
+    "meta_description": "Find your customers' favourite dishes with a quick menu poll. Ask whether a seasonal special should return, and show live results after voting.",
+    "h1": "Favourite menu item poll template",
+    "intro": "Use this poll on a table QR code or in your social posts to see which dishes customers love most. It also asks whether a seasonal special should come back, so you can plan your next menu."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Vote for your favourite",
+    "description": "Two quick questions about our menu.",
+    "button": "Vote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which dish is your favourite?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Dish 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Dish 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Dish 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Dish 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Dish 5]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Should we bring back [Seasonal dish]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, please"
+        },
+        {
+          "id": "b",
+          "label": "Maybe"
+        },
+        {
+          "id": "c",
+          "label": "No, try something new"
+        }
+      ],
+      "display": "buttons"
+    }
+  ],
+  "poll": {
+    "show_results": "after_vote",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for voting",
+      "description": "Here's what everyone else picked.",
+      "button": {
+        "label": "See results",
+        "url": null
+      }
+    }
+  ]
+}

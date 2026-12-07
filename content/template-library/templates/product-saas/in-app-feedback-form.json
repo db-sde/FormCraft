@@ -1,0 +1,150 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "in-app-feedback-form",
+  "title": "In-app feedback form",
+  "kind": "form",
+  "category": "product-saas",
+  "subcategory": "Product feedback",
+  "description": "A short feedback widget for inside your app. Users pick a topic, rate their experience and add details or a screenshot.",
+  "tags": [
+    "in-app feedback",
+    "feedback widget",
+    "saas",
+    "product feedback",
+    "user experience"
+  ],
+  "estimated_minutes": 1,
+  "requires": [
+    "file_upload",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "In-app feedback form template | Haikuform",
+    "meta_description": "Add a quick feedback widget to your app. Users choose a topic, rate today's experience, explain in their own words and attach a screenshot if they like.",
+    "h1": "In-app feedback form template",
+    "intro": "Embed this short form behind a feedback button in your product. It works for ideas, questions, praise and problems, takes under a minute and passes the user, page and app version through hidden fields so you have context for every reply."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "hidden_fields": [
+    "user_id",
+    "page",
+    "app_version"
+  ],
+  "welcome": {
+    "title": "Share your feedback",
+    "description": "Takes less than a minute.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What's your feedback about?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Something isn't working"
+        },
+        {
+          "id": "b",
+          "label": "An idea or suggestion"
+        },
+        {
+          "id": "c",
+          "label": "A question"
+        },
+        {
+          "id": "d",
+          "label": "Something I love"
+        },
+        {
+          "id": "e",
+          "label": "Something else"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which part of [Product] is it about?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Dashboard"
+        },
+        {
+          "id": "b",
+          "label": "Editor"
+        },
+        {
+          "id": "c",
+          "label": "Reports"
+        },
+        {
+          "id": "d",
+          "label": "Settings"
+        },
+        {
+          "id": "e",
+          "label": "Integrations"
+        },
+        {
+          "id": "f",
+          "label": "Mobile app"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "rating",
+      "title": "How's your experience with [Product] today?",
+      "required": true,
+      "scale": 5,
+      "shape": "heart"
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Tell us more",
+      "required": true,
+      "placeholder": "The more detail, the better"
+    },
+    {
+      "id": "q5",
+      "type": "file_upload",
+      "title": "Add a screenshot",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 1,
+      "max_mb": 10
+    },
+    {
+      "id": "q6",
+      "type": "email",
+      "title": "Want a reply? Leave your email.",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for the feedback",
+      "description": "Every message is read by our product team.",
+      "button": {
+        "label": "Back to [Product]",
+        "url": null
+      }
+    }
+  ]
+}

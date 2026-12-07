@@ -1,0 +1,211 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "summer-camp-registration-form",
+  "title": "Summer camp registration form",
+  "kind": "form",
+  "category": "education",
+  "subcategory": "Camps and programmes",
+  "description": "Register children for summer camp weeks, collect activity choices, medical needs and pickup details, and take payment.",
+  "tags": [
+    "summer camp",
+    "kids",
+    "registration",
+    "holiday camp",
+    "activities"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "payments",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Summer camp registration form template | Haikuform",
+    "meta_description": "Register children for summer camp online. Choose weeks and activities, share allergies and pickup plans, and pay the camp fee in a single form.",
+    "h1": "Summer camp registration form template",
+    "intro": "Use this template for a summer or holiday camp. Parents choose weeks and activities, share any allergies or medical needs, set pickup arrangements and pay the fee before the camp fills up."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "[Camp name] registration",
+    "description": "Spots are limited. It takes about 4 minutes.",
+    "button": "Register"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Parent or guardian's full name"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "What's your child's name?",
+      "required": true,
+      "placeholder": "Child's full name"
+    },
+    {
+      "id": "q3",
+      "type": "number",
+      "title": "How old is {{q2}}?",
+      "required": true,
+      "min": 3,
+      "max": 17,
+      "unit": "years"
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Which weeks would you like to book for {{q2}}?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Week 1 dates]"
+        },
+        {
+          "id": "b",
+          "label": "[Week 2 dates]"
+        },
+        {
+          "id": "c",
+          "label": "[Week 3 dates]"
+        },
+        {
+          "id": "d",
+          "label": "[Week 4 dates]"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which activities is {{q2}} most excited about?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Arts and crafts"
+        },
+        {
+          "id": "b",
+          "label": "Sports and games"
+        },
+        {
+          "id": "c",
+          "label": "Dance"
+        },
+        {
+          "id": "d",
+          "label": "Science experiments"
+        },
+        {
+          "id": "e",
+          "label": "Coding"
+        },
+        {
+          "id": "f",
+          "label": "Drama"
+        },
+        {
+          "id": "g",
+          "label": "Swimming"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Does {{q2}} have any allergies or medical needs we should plan for?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Please share the details",
+      "description": "Include medicines, dietary needs and what our team should do if needed.",
+      "required": true,
+      "max_length": 800
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How will {{q2}} get home each day?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I'll drop off and pick up"
+        },
+        {
+          "id": "b",
+          "label": "Camp transport"
+        },
+        {
+          "id": "c",
+          "label": "Someone else will pick up"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "phone",
+      "title": "Emergency contact number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q10",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q11",
+      "type": "payment",
+      "title": "Pay the camp fee",
+      "description": "Fee for the weeks you selected.",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "allow_custom_amount": false,
+      "suggested_amounts": []
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Photos",
+      "required": false,
+      "text": "I'm happy for [Your company] to share camp photos that may include my child."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "{{q2}} is all set, {{q1}}",
+      "description": "We've emailed your confirmation and a packing list to {{q10}}. See you at camp.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

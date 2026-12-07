@@ -1,0 +1,222 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "mentorship-program-mentor-signup-form",
+  "title": "Mentor sign-up form",
+  "kind": "form",
+  "category": "nonprofit",
+  "subcategory": "Volunteers",
+  "description": "Recruit mentors for a youth, student or founder mentorship programme with expertise, time and format.",
+  "tags": [
+    "mentor",
+    "mentorship",
+    "volunteer",
+    "youth",
+    "career guidance",
+    "programme"
+  ],
+  "estimated_minutes": 4,
+  "seo": {
+    "title": "Mentor sign-up form template | Haikuform",
+    "meta_description": "Recruit mentors for your programme. Collect experience, topics they can mentor on, who they'd like to support, time available and preferred format.",
+    "h1": "Mentor sign-up form template",
+    "intro": "Use this to build a mentor pool for students, young people or first-time founders. You get each mentor's expertise and availability, plus their agreement to your code of conduct, ready for matching."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Become a mentor",
+    "description": "Share your experience with someone starting out.",
+    "button": "Sign up"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Current role and organisation",
+      "required": true,
+      "placeholder": "e.g. Finance manager at [Company]"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Years of work experience",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "2 to 5"
+        },
+        {
+          "id": "b",
+          "label": "6 to 10"
+        },
+        {
+          "id": "c",
+          "label": "11 to 20"
+        },
+        {
+          "id": "d",
+          "label": "More than 20"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What can you mentor on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Career planning"
+        },
+        {
+          "id": "b",
+          "label": "Interview preparation"
+        },
+        {
+          "id": "c",
+          "label": "Starting a business"
+        },
+        {
+          "id": "d",
+          "label": "Tech skills"
+        },
+        {
+          "id": "e",
+          "label": "Personal finance basics"
+        },
+        {
+          "id": "f",
+          "label": "Communication skills"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Who would you like to mentor?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "School students"
+        },
+        {
+          "id": "b",
+          "label": "College students"
+        },
+        {
+          "id": "c",
+          "label": "Early-career professionals"
+        },
+        {
+          "id": "d",
+          "label": "First-time founders"
+        },
+        {
+          "id": "e",
+          "label": "No preference"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How much time can you give?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "1 hour a month"
+        },
+        {
+          "id": "b",
+          "label": "2 hours a month"
+        },
+        {
+          "id": "c",
+          "label": "1 hour a week"
+        },
+        {
+          "id": "d",
+          "label": "Flexible"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Preferred format",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Online"
+        },
+        {
+          "id": "b",
+          "label": "In person"
+        },
+        {
+          "id": "c",
+          "label": "Either works"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Why would you like to mentor?",
+      "required": false,
+      "max_length": 500
+    },
+    {
+      "id": "q11",
+      "type": "consent",
+      "title": "Mentor code of conduct",
+      "required": true,
+      "text": "I agree to follow the [Programme name] mentor code of conduct and safeguarding policy.",
+      "link_label": "Code of conduct"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for signing up",
+      "description": "We'll invite you to a short mentor orientation and share your first match soon.",
+      "button": {
+        "label": "About the programme",
+        "url": null
+      }
+    }
+  ]
+}

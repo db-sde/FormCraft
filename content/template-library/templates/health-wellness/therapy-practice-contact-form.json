@@ -1,0 +1,177 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "therapy-practice-contact-form",
+  "title": "Therapy practice contact form",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Enquiries",
+  "description": "A gentle first-contact form for counsellors and therapists to learn what kind of support someone is looking for and how to reach them.",
+  "tags": [
+    "therapy",
+    "counselling",
+    "therapist",
+    "enquiry",
+    "contact"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Therapy practice contact form template | Haikuform",
+    "meta_description": "A gentle enquiry form for counsellors and therapy practices. Learn what support someone wants, session format, availability and how to contact them.",
+    "h1": "Therapy practice contact form template",
+    "intro": "Use this form on your practice website so people can reach out at their own pace. It asks what kind of support they're looking for, whether they prefer in-person or online sessions and the best way to contact them. It doesn't screen or score anyone; it just starts the conversation."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Reach out to [Your practice]",
+    "description": "Share only what you're comfortable with. We'll get back to you within [2 working days].",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What name would you like us to use?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Phone number",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How would you prefer we contact you, {{q1}}?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Email"
+        },
+        {
+          "id": "b",
+          "label": "Phone call"
+        },
+        {
+          "id": "c",
+          "label": "Text message"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Who is the support for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Myself"
+        },
+        {
+          "id": "b",
+          "label": "Me and my partner"
+        },
+        {
+          "id": "c",
+          "label": "My family"
+        },
+        {
+          "id": "d",
+          "label": "My child or teenager"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How would you like to meet?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In person"
+        },
+        {
+          "id": "b",
+          "label": "Online"
+        },
+        {
+          "id": "c",
+          "label": "Either is fine"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Is there anything you'd like to share about what brings you here?",
+      "description": "This form isn't monitored around the clock. If you need urgent help, please contact your local emergency services.",
+      "required": false,
+      "placeholder": "A sentence or two is plenty"
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "When are you usually available?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Weekday mornings"
+        },
+        {
+          "id": "b",
+          "label": "Weekday afternoons"
+        },
+        {
+          "id": "c",
+          "label": "Weekday evenings"
+        },
+        {
+          "id": "d",
+          "label": "Weekends"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "consent",
+      "title": "Your privacy",
+      "required": true,
+      "text": "I agree that [Your practice] may store these details to respond to my enquiry.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for reaching out, {{q1}}",
+      "description": "We'll be in touch within [2 working days] using the contact method you chose.",
+      "button": {
+        "label": "Close",
+        "url": null
+      }
+    }
+  ]
+}

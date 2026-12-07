@@ -1,0 +1,216 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "commercial-lease-inquiry-form",
+  "title": "Commercial lease inquiry form",
+  "kind": "form",
+  "category": "real-estate",
+  "subcategory": "Commercial",
+  "description": "Qualify businesses looking for office, retail or warehouse space by size, location, budget, fit-out and lease term.",
+  "tags": [
+    "commercial lease",
+    "office space",
+    "retail space",
+    "warehouse",
+    "commercial real estate"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Commercial lease inquiry form template | Haikuform",
+    "meta_description": "Qualify commercial leasing leads. Capture space type, size, location, budget, fit-out needs, lease term and move-in date for offices, shops and warehouses.",
+    "h1": "Commercial lease inquiry form template",
+    "intro": "Commercial brokers and building owners can use this form to qualify businesses looking for space. It captures the type of space, size, preferred location, budget and fit-out needs. Warehouse enquiries get one extra question about loading and ceiling height."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Find space for your business",
+    "description": "Tell us what you need. About 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Company name",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Work email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "phone",
+      "title": "Phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What kind of space do you need?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Office"
+        },
+        {
+          "id": "b",
+          "label": "Retail shop or showroom"
+        },
+        {
+          "id": "c",
+          "label": "Warehouse or industrial"
+        },
+        {
+          "id": "d",
+          "label": "Co-working seats"
+        },
+        {
+          "id": "e",
+          "label": "Restaurant or cafe space"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Any special needs for the warehouse?",
+      "required": false,
+      "placeholder": "For example, loading dock, ceiling height, truck access"
+    },
+    {
+      "id": "q7",
+      "type": "number",
+      "title": "How much carpet area do you need?",
+      "required": true,
+      "min": 100,
+      "max": 500000,
+      "unit": "sq ft"
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Preferred location or micro-market",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Monthly rent budget",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Budget band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Budget band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Budget band 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Budget band 4]"
+        },
+        {
+          "id": "e",
+          "label": "Open to options"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Fit-out preference",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Bare shell"
+        },
+        {
+          "id": "b",
+          "label": "Warm shell"
+        },
+        {
+          "id": "c",
+          "label": "Fully furnished, plug and play"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "Preferred lease term",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under 3 years"
+        },
+        {
+          "id": "b",
+          "label": "3 to 5 years"
+        },
+        {
+          "id": "c",
+          "label": "5 to 9 years"
+        },
+        {
+          "id": "d",
+          "label": "9 years or more"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "date",
+      "title": "Target move-in date",
+      "required": true,
+      "include_time": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is_not",
+        "value": "c"
+      },
+      "go_to": "q7"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, we're on it",
+      "description": "Our commercial team will share options that fit your brief within [3 working days].",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,201 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "learning-and-development-needs-survey",
+  "title": "Learning and development needs survey",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Learning and development",
+  "description": "Find out which skills your team wants to build, how they like to learn and how much time they can give.",
+  "tags": [
+    "training needs",
+    "learning and development",
+    "skills gap",
+    "l&d survey",
+    "upskilling"
+  ],
+  "estimated_minutes": 4,
+  "seo": {
+    "title": "Learning and development needs survey template | Haikuform",
+    "meta_description": "Plan your training calendar with real input. Ask which skills people want, preferred learning formats, time available and certifications of interest.",
+    "h1": "Learning and development needs survey template",
+    "intro": "Run this survey before you plan training for the year. It shows which skills matter most to each team and how people prefer to learn, so your budget goes where it helps."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Help us plan your learning",
+    "description": "About 4 minutes. Tell us what you'd like to grow in.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "dropdown",
+      "title": "Which team are you in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sales"
+        },
+        {
+          "id": "b",
+          "label": "Marketing"
+        },
+        {
+          "id": "c",
+          "label": "Operations"
+        },
+        {
+          "id": "d",
+          "label": "Engineering"
+        },
+        {
+          "id": "e",
+          "label": "Product"
+        },
+        {
+          "id": "f",
+          "label": "Finance"
+        },
+        {
+          "id": "g",
+          "label": "HR and admin"
+        },
+        {
+          "id": "h",
+          "label": "Customer support"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What's your role level?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Individual contributor"
+        },
+        {
+          "id": "b",
+          "label": "Team lead"
+        },
+        {
+          "id": "c",
+          "label": "Manager"
+        },
+        {
+          "id": "d",
+          "label": "Senior leader"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "checkboxes",
+      "title": "Which skills would you most like to build?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Communication and presentation"
+        },
+        {
+          "id": "b",
+          "label": "Data and spreadsheets"
+        },
+        {
+          "id": "c",
+          "label": "People management"
+        },
+        {
+          "id": "d",
+          "label": "Sales and negotiation"
+        },
+        {
+          "id": "e",
+          "label": "Project management"
+        },
+        {
+          "id": "f",
+          "label": "Writing"
+        },
+        {
+          "id": "g",
+          "label": "Digital marketing"
+        }
+      ],
+      "allow_other": true,
+      "max_selected": 3
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How do you prefer to learn?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Live workshops"
+        },
+        {
+          "id": "b",
+          "label": "Self-paced online courses"
+        },
+        {
+          "id": "c",
+          "label": "Mentoring"
+        },
+        {
+          "id": "d",
+          "label": "Learning on the job"
+        },
+        {
+          "id": "e",
+          "label": "Books and reading"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "number",
+      "title": "How many hours a month could you give to learning?",
+      "required": true,
+      "min": 0,
+      "max": 40,
+      "unit": "hours"
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Is there a certification you'd like to work towards?",
+      "required": false,
+      "placeholder": "Leave blank if none"
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Where would you like your career to be in two years?",
+      "required": false,
+      "max_length": 800
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your input",
+      "description": "We'll use it to plan this year's learning calendar and share it with everyone.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

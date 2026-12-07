@@ -1,0 +1,233 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "physiotherapy-patient-intake-form",
+  "title": "Physiotherapy intake form",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Patient intake",
+  "description": "Learn where it hurts, how it started and what the patient wants to get back to before their first physio session.",
+  "tags": [
+    "physiotherapy",
+    "physio",
+    "intake",
+    "rehab",
+    "injury",
+    "new patient"
+  ],
+  "estimated_minutes": 5,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "Physiotherapy intake form template | Haikuform",
+    "meta_description": "Prepare for first physio sessions with an online intake form covering the problem area, how it started, daily activities, goals and any reports.",
+    "h1": "Physiotherapy intake form template",
+    "intro": "Send this to new patients before their first physiotherapy session. It records the area of concern, how and when it started, which activities are affected and what the patient hopes to get back to. Patients can also upload earlier reports or scans for your physiotherapist to read."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Before your first session",
+    "description": "Tell us a little about what's going on. About 5 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Email address",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Which area would you like us to look at?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Neck"
+        },
+        {
+          "id": "b",
+          "label": "Shoulder"
+        },
+        {
+          "id": "c",
+          "label": "Upper or lower back"
+        },
+        {
+          "id": "d",
+          "label": "Hip"
+        },
+        {
+          "id": "e",
+          "label": "Knee"
+        },
+        {
+          "id": "f",
+          "label": "Ankle or foot"
+        },
+        {
+          "id": "g",
+          "label": "Wrist or hand"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How did it start?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sports or exercise"
+        },
+        {
+          "id": "b",
+          "label": "A fall or accident"
+        },
+        {
+          "id": "c",
+          "label": "After surgery"
+        },
+        {
+          "id": "d",
+          "label": "Gradually, no clear cause"
+        },
+        {
+          "id": "e",
+          "label": "Work or posture related"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q6",
+      "type": "date",
+      "title": "Roughly when did it start?",
+      "required": false,
+      "include_time": false
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Have you had surgery on this area?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "What surgery was it, and when?",
+      "required": true,
+      "placeholder": "For example, ACL repair, March 2025"
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Which everyday activities are harder right now?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Walking"
+        },
+        {
+          "id": "b",
+          "label": "Climbing stairs"
+        },
+        {
+          "id": "c",
+          "label": "Sitting for long"
+        },
+        {
+          "id": "d",
+          "label": "Sleeping"
+        },
+        {
+          "id": "e",
+          "label": "Lifting or carrying"
+        },
+        {
+          "id": "f",
+          "label": "Sports or gym"
+        },
+        {
+          "id": "g",
+          "label": "Work tasks"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "What would you like to get back to doing?",
+      "required": false,
+      "placeholder": "For example, playing badminton on weekends"
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Upload any reports, scans or referral letters",
+      "description": "Optional. Images or PDFs up to 10 MB each.",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q12",
+      "type": "consent",
+      "title": "Your information",
+      "required": true,
+      "text": "I agree that [Your clinic] may store these details for my treatment.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for sharing this",
+      "description": "Your physiotherapist will review this before your session. Wear comfortable clothes on the day.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

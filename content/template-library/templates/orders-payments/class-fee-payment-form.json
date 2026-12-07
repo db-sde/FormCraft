@@ -1,0 +1,180 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "class-fee-payment-form",
+  "title": "Class fee payment form",
+  "kind": "form",
+  "category": "orders-payments",
+  "subcategory": "Payment collection",
+  "description": "Collect monthly or term fees for classes, coaching or activities, with student and batch details.",
+  "tags": [
+    "class fees",
+    "tuition fees",
+    "coaching",
+    "fee payment",
+    "dance class",
+    "activity fees"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "payments",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Class fee payment form template | Haikuform",
+    "meta_description": "Collect class and coaching fees online. Students or parents pick the batch and fee period, pay securely and get a receipt, all in one form.",
+    "h1": "Class fee payment form template",
+    "intro": "Built for tuition centres, music and dance classes, sports coaching and hobby studios. Returning students pay in a few taps, while new students add contact and emergency details first."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Pay your class fees",
+    "description": "For [Your academy]. Keep the student's name and batch handy.",
+    "button": "Pay fees"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Student's full name",
+      "required": true,
+      "placeholder": "Type the student's name"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which class or batch?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Class 1] - weekday mornings"
+        },
+        {
+          "id": "b",
+          "label": "[Class 2] - weekday evenings"
+        },
+        {
+          "id": "c",
+          "label": "[Class 3] - weekends"
+        },
+        {
+          "id": "d",
+          "label": "[Class 4] - online"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which period are you paying for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "This month"
+        },
+        {
+          "id": "b",
+          "label": "Next 3 months"
+        },
+        {
+          "id": "c",
+          "label": "Full term"
+        },
+        {
+          "id": "d",
+          "label": "Registration fee only"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Is {{q1}} new to [Your academy]?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, joining now"
+        },
+        {
+          "id": "b",
+          "label": "No, already enrolled"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Parent or guardian name",
+      "required": false,
+      "description": "Leave blank if the student is an adult."
+    },
+    {
+      "id": "q6",
+      "type": "phone",
+      "title": "Contact phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q7",
+      "type": "phone",
+      "title": "Emergency contact number",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q8",
+      "type": "email",
+      "title": "Email for the fee receipt",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q9",
+      "type": "payment",
+      "title": "Pay the fee",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "Class fees at [Your academy]",
+      "allow_custom_amount": true
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Any note for the teacher?",
+      "required": false,
+      "max_length": 300
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Fees received for {{q1}}",
+      "description": "Thank you. Your receipt is on its way, and we'll see you in class.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

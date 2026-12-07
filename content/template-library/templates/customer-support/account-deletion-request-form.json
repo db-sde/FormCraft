@@ -1,0 +1,192 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "account-deletion-request-form",
+  "title": "Account deletion request form",
+  "kind": "form",
+  "category": "customer-support",
+  "subcategory": "Privacy requests",
+  "description": "Let customers ask to close their account and delete their data, or choose a lighter option like unsubscribing or pausing.",
+  "tags": [
+    "account deletion",
+    "delete my data",
+    "privacy request",
+    "close account",
+    "data request"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Account deletion request form template | Haikuform",
+    "meta_description": "Take account deletion and data removal requests in one clear form. Offer unsubscribe or pause options and get confirmation that deletion is final.",
+    "h1": "Account deletion request form template",
+    "intro": "Link this form from your privacy policy or account settings. Customers can ask to delete their account and data, or choose to unsubscribe or pause instead, and they confirm they understand deletion is permanent."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Account and data request",
+    "description": "We're sorry to see you go. This takes about 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "email",
+      "title": "Email address on your account",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Name on the account",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What would you like us to do?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Close my account and delete my data"
+        },
+        {
+          "id": "b",
+          "label": "Only stop marketing emails"
+        },
+        {
+          "id": "c",
+          "label": "Pause my account for now"
+        },
+        {
+          "id": "d",
+          "label": "Send me a copy of my data"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Can you tell us why?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "I don't use it any more"
+        },
+        {
+          "id": "b",
+          "label": "Privacy concerns"
+        },
+        {
+          "id": "c",
+          "label": "Too many emails"
+        },
+        {
+          "id": "d",
+          "label": "I'm moving to another service"
+        },
+        {
+          "id": "e",
+          "label": "I have a duplicate account"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Would you like a copy of your data before we delete it?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "statement",
+      "title": "What happens next",
+      "description": "We'll email you to confirm the request came from you. Some records, such as invoices, may need to be kept for legal reasons.",
+      "required": true,
+      "button": "Continue"
+    },
+    {
+      "id": "q7",
+      "type": "consent",
+      "title": "Please confirm",
+      "required": true,
+      "text": "I understand that deleting my account is permanent and can't be undone.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "end_unsub"
+    },
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "end_pause"
+    },
+    {
+      "from": "q3",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "end_copy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Request received",
+      "description": "We'll email {{q1}} to confirm the request, then complete it within [number] days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_unsub",
+      "title": "You're unsubscribed",
+      "description": "We'll stop marketing emails to {{q1}} within a few days. Your account stays open.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_pause",
+      "title": "We'll pause your account",
+      "description": "We'll email {{q1}} to confirm the pause and how to restart when you're ready.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_copy",
+      "title": "Your data copy is on its way",
+      "description": "We'll email {{q1}} to confirm the request, then send your data within [number] days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

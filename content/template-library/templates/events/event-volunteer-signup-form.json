@@ -1,0 +1,194 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "event-volunteer-signup-form",
+  "title": "Event volunteer sign-up form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Volunteers",
+  "description": "Recruit event-day volunteers, collect shift and role choices, T-shirt sizes and emergency contacts.",
+  "tags": [
+    "volunteer",
+    "sign up",
+    "event staff",
+    "shifts",
+    "crew"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "recall"
+  ],
+  "seo": {
+    "title": "Event volunteer sign-up form template | Haikuform",
+    "meta_description": "Staff your event with volunteers. Collect shifts, preferred roles, T-shirt sizes, skills and emergency contacts in one friendly sign-up form.",
+    "h1": "Event volunteer sign-up form template",
+    "intro": "Share this form to build your event crew. Volunteers pick the shifts and roles that suit them, and you get sizes and emergency contacts ready for the volunteer briefing."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Volunteer at [Event name]",
+    "description": "Help make the day happen. Takes about 3 minutes.",
+    "button": "Sign up"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Great to meet you, {{q1}}. What's your email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Which shifts can you take?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Setup day"
+        },
+        {
+          "id": "b",
+          "label": "Day 1 morning"
+        },
+        {
+          "id": "c",
+          "label": "Day 1 afternoon"
+        },
+        {
+          "id": "d",
+          "label": "Day 2 morning"
+        },
+        {
+          "id": "e",
+          "label": "Day 2 afternoon"
+        },
+        {
+          "id": "f",
+          "label": "Pack-down"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which roles would you enjoy?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Registration desk"
+        },
+        {
+          "id": "b",
+          "label": "Guest help and directions"
+        },
+        {
+          "id": "c",
+          "label": "Stage and AV support"
+        },
+        {
+          "id": "d",
+          "label": "Food and hospitality"
+        },
+        {
+          "id": "e",
+          "label": "Photos and social media"
+        },
+        {
+          "id": "f",
+          "label": "Setup and pack-down"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "T-shirt size",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "XS"
+        },
+        {
+          "id": "b",
+          "label": "S"
+        },
+        {
+          "id": "c",
+          "label": "M"
+        },
+        {
+          "id": "d",
+          "label": "L"
+        },
+        {
+          "id": "e",
+          "label": "XL"
+        },
+        {
+          "id": "f",
+          "label": "XXL"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Have you volunteered with us before?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Any skills or languages we should know about?",
+      "required": false,
+      "max_length": 400
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Emergency contact name",
+      "required": true
+    },
+    {
+      "id": "q10",
+      "type": "phone",
+      "title": "Emergency contact number",
+      "required": true,
+      "default_country": "IN"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for signing up, {{q1}}",
+      "description": "We'll confirm your shifts and share the volunteer briefing by email.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

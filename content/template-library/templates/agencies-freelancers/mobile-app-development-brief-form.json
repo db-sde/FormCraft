@@ -1,0 +1,247 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "mobile-app-development-brief-form",
+  "title": "App development project brief",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Project briefs",
+  "description": "Scope a mobile or web app: who it's for, platforms, designs, key features, problem statement, budget and timeline.",
+  "tags": [
+    "app brief",
+    "app development",
+    "mobile app",
+    "web app",
+    "software project",
+    "mvp"
+  ],
+  "estimated_minutes": 7,
+  "requires": [
+    "file_upload",
+    "logic"
+  ],
+  "seo": {
+    "title": "App development brief template | Haikuform",
+    "meta_description": "Scope mobile and web app projects clearly. Collect app type, platforms, existing designs, key features, the problem it solves, budget and timeline.",
+    "h1": "App development project brief template",
+    "intro": "Use this template before estimating an app build. Clients pick the features they need and upload any designs, so your team can size the work and spot unknowns early."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Tell us about your app idea",
+    "description": "Takes about 7 minutes. Upload designs or wireframes if you have them.",
+    "button": "Start the brief"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Company or project name",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What do you need built?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A mobile app for customers"
+        },
+        {
+          "id": "b",
+          "label": "An internal app for staff"
+        },
+        {
+          "id": "c",
+          "label": "A web app"
+        },
+        {
+          "id": "d",
+          "label": "Both a mobile and a web app"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which mobile platforms should it run on?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Both major mobile platforms"
+        },
+        {
+          "id": "b",
+          "label": "One platform to start"
+        },
+        {
+          "id": "c",
+          "label": "Not sure, advise me"
+        },
+        {
+          "id": "d",
+          "label": "No mobile app needed"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Do you already have designs or wireframes?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "file_upload",
+      "title": "Upload your designs or wireframes",
+      "required": true,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 5,
+      "max_mb": 50
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Which features will it need?",
+      "required": true,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sign-up and login"
+        },
+        {
+          "id": "b",
+          "label": "Payments"
+        },
+        {
+          "id": "c",
+          "label": "Push notifications"
+        },
+        {
+          "id": "d",
+          "label": "Chat or messaging"
+        },
+        {
+          "id": "e",
+          "label": "Maps and location"
+        },
+        {
+          "id": "f",
+          "label": "Admin dashboard"
+        },
+        {
+          "id": "g",
+          "label": "Connections to tools you already use"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What problem does the app solve, and who will use it?",
+      "required": true,
+      "max_length": 1500
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "What's your budget range?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Up to [Band 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Band 1] to [Band 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Band 2] to [Band 3]"
+        },
+        {
+          "id": "d",
+          "label": "Above [Band 3]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "When do you need the first version live?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Within 2 months"
+        },
+        {
+          "id": "b",
+          "label": "2 to 4 months"
+        },
+        {
+          "id": "c",
+          "label": "4 to 6 months"
+        },
+        {
+          "id": "d",
+          "label": "More than 6 months"
+        },
+        {
+          "id": "e",
+          "label": "Flexible"
+        }
+      ]
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for sharing your idea",
+      "description": "Our team will review your brief and invite you to a scoping call within [Number] working days.",
+      "button": {
+        "label": "See our case studies",
+        "url": null
+      }
+    }
+  ]
+}

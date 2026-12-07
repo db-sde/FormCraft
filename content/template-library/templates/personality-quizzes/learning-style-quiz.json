@@ -1,0 +1,300 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "learning-style-quiz",
+  "title": "Learning style quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Education and training",
+  "description": "Find out how each learner prefers to pick up new skills, and suggest the course format that fits them.",
+  "tags": [
+    "quiz",
+    "learning style",
+    "education",
+    "training",
+    "courses",
+    "students"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Learning style quiz template | Haikuform",
+    "meta_description": "Find out how your students like to learn: hands-on, reading, watching or discussing. Recommend the right course format with this quick quiz.",
+    "h1": "Learning style quiz template",
+    "intro": "Coaching centres, trainers and course creators can use this quiz to suggest the right format for each learner. Seven everyday situations reveal a preference for hands-on practice, reading, watching or discussion."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How do you like to learn?",
+    "description": "Seven everyday situations. Most people use a mix, so pick what feels most natural.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "You get a new gadget. You...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Start pressing buttons to see what happens",
+          "outcome": "hands"
+        },
+        {
+          "id": "b",
+          "label": "Read the manual first",
+          "outcome": "reader"
+        },
+        {
+          "id": "c",
+          "label": "Look up a video walkthrough",
+          "outcome": "watcher"
+        },
+        {
+          "id": "d",
+          "label": "Ask a friend who has one",
+          "outcome": "talker"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "In a training session, you enjoy...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Group discussions",
+          "outcome": "talker"
+        },
+        {
+          "id": "b",
+          "label": "Exercises and role-plays",
+          "outcome": "hands"
+        },
+        {
+          "id": "c",
+          "label": "Handouts and notes",
+          "outcome": "reader"
+        },
+        {
+          "id": "d",
+          "label": "Slides, diagrams and demos",
+          "outcome": "watcher"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How do you remember a new recipe?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "By watching someone make it",
+          "outcome": "watcher"
+        },
+        {
+          "id": "b",
+          "label": "By cooking it once",
+          "outcome": "hands"
+        },
+        {
+          "id": "c",
+          "label": "By talking it through as I cook",
+          "outcome": "talker"
+        },
+        {
+          "id": "d",
+          "label": "By writing it down",
+          "outcome": "reader"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Preparing for an exam, you...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Make summary notes",
+          "outcome": "reader"
+        },
+        {
+          "id": "b",
+          "label": "Study with a group",
+          "outcome": "talker"
+        },
+        {
+          "id": "c",
+          "label": "Do practice tests",
+          "outcome": "hands"
+        },
+        {
+          "id": "d",
+          "label": "Draw mind maps and charts",
+          "outcome": "watcher"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which course format appeals most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A video course",
+          "outcome": "watcher"
+        },
+        {
+          "id": "b",
+          "label": "A live class with discussions",
+          "outcome": "talker"
+        },
+        {
+          "id": "c",
+          "label": "A written guide",
+          "outcome": "reader"
+        },
+        {
+          "id": "d",
+          "label": "A hands-on workshop",
+          "outcome": "hands"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "When you get stuck, you...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Try a different approach",
+          "outcome": "hands"
+        },
+        {
+          "id": "b",
+          "label": "Ask someone",
+          "outcome": "talker"
+        },
+        {
+          "id": "c",
+          "label": "Find a diagram or video",
+          "outcome": "watcher"
+        },
+        {
+          "id": "d",
+          "label": "Search for an article",
+          "outcome": "reader"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Pick a weekend class",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Public speaking",
+          "outcome": "talker"
+        },
+        {
+          "id": "b",
+          "label": "Photography",
+          "outcome": "watcher"
+        },
+        {
+          "id": "c",
+          "label": "Pottery",
+          "outcome": "hands"
+        },
+        {
+          "id": "d",
+          "label": "Creative writing",
+          "outcome": "reader"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "hands",
+        "name": "Hands-on learner"
+      },
+      {
+        "id": "reader",
+        "name": "Reader"
+      },
+      {
+        "id": "watcher",
+        "name": "Watcher"
+      },
+      {
+        "id": "talker",
+        "name": "Discussion learner"
+      }
+    ]
+  },
+  "endings": [
+    {
+      "id": "end_hands",
+      "outcome": "hands",
+      "title": "You learn by doing",
+      "description": "Workshops, practice tasks and real projects suit you best. Most people learn well with a mix, so add a short summary after each session. Try our [Workshop courses].",
+      "button": {
+        "label": "See workshop courses",
+        "url": null
+      }
+    },
+    {
+      "id": "end_reader",
+      "outcome": "reader",
+      "title": "You learn by reading",
+      "description": "Guides, notes and written lessons suit you best. Pair them with a few practice exercises to make ideas stick. Try our [Self-paced courses].",
+      "button": {
+        "label": "See self-paced courses",
+        "url": null
+      }
+    },
+    {
+      "id": "end_watcher",
+      "outcome": "watcher",
+      "title": "You learn by watching",
+      "description": "Videos, demos and diagrams suit you best. Pause and try things yourself as you go. Try our [Video courses].",
+      "button": {
+        "label": "See video courses",
+        "url": null
+      }
+    },
+    {
+      "id": "end_talker",
+      "outcome": "talker",
+      "title": "You learn by talking it through",
+      "description": "Live classes, study groups and Q&A sessions suit you best. Take quick notes after each discussion. Try our [Live cohort courses].",
+      "button": {
+        "label": "See live courses",
+        "url": null
+      }
+    }
+  ]
+}

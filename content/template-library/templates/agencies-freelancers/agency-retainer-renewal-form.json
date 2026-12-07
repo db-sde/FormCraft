@@ -1,0 +1,222 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "agency-retainer-renewal-form",
+  "title": "Retainer renewal form",
+  "kind": "form",
+  "category": "agencies-freelancers",
+  "subcategory": "Retainers",
+  "description": "Ask retainer clients whether to renew, change, pause or end, with the reasons, satisfaction score and effective date.",
+  "tags": [
+    "retainer",
+    "renewal",
+    "contract renewal",
+    "agency",
+    "client retention",
+    "account management"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Retainer renewal form template | Haikuform",
+    "meta_description": "Make retainer renewals easy. Let clients renew, change, pause or end their retainer, share what to adjust and why, and rate the work so far.",
+    "h1": "Retainer renewal form template",
+    "intro": "Send this template a month before a retainer ends. Clients who renew skip straight ahead, those who want changes list them, and anyone leaving can tell you why."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Your retainer with [Your agency]",
+    "description": "Takes about 3 minutes. Your current term ends on [Date].",
+    "button": "Continue"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Company name",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How would you like to continue?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Renew as is"
+        },
+        {
+          "id": "b",
+          "label": "Renew with changes"
+        },
+        {
+          "id": "c",
+          "label": "Pause for a while"
+        },
+        {
+          "id": "d",
+          "label": "End the retainer"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "What would you like to change?",
+      "required": true,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Add services"
+        },
+        {
+          "id": "b",
+          "label": "Reduce services"
+        },
+        {
+          "id": "c",
+          "label": "Change monthly hours"
+        },
+        {
+          "id": "d",
+          "label": "Change how often we report"
+        },
+        {
+          "id": "e",
+          "label": "Change the point of contact"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Tell us a bit more about those changes",
+      "required": true,
+      "max_length": 1000
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What's the main reason?",
+      "required": true,
+      "allow_other": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Budget changes"
+        },
+        {
+          "id": "b",
+          "label": "Bringing work in-house"
+        },
+        {
+          "id": "c",
+          "label": "Goals achieved"
+        },
+        {
+          "id": "d",
+          "label": "Not happy with results"
+        },
+        {
+          "id": "e",
+          "label": "Switching provider"
+        },
+        {
+          "id": "f",
+          "label": "The business is pausing"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What could we have done better?",
+      "required": false,
+      "max_length": 1000
+    },
+    {
+      "id": "q9",
+      "type": "opinion_scale",
+      "title": "How satisfied are you with the retainer so far?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not satisfied",
+        "max": "Very satisfied"
+      }
+    },
+    {
+      "id": "q10",
+      "type": "date",
+      "title": "From which date should this take effect?",
+      "required": true,
+      "include_time": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q9"
+    },
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "q7"
+    },
+    {
+      "from": "q4",
+      "when": {
+        "op": "is",
+        "value": "d"
+      },
+      "go_to": "q7"
+    },
+    {
+      "from": "q6",
+      "when": {
+        "op": "answered"
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, we've got your decision",
+      "description": "Your account manager will confirm the next steps and any updated agreement by email within [Number] working days.",
+      "button": {
+        "label": "Back to [Your agency]",
+        "url": null
+      }
+    }
+  ]
+}

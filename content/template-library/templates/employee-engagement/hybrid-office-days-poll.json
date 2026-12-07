@@ -1,0 +1,110 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "hybrid-office-days-poll",
+  "title": "Hybrid office days poll",
+  "kind": "poll",
+  "category": "employee-engagement",
+  "subcategory": "Team polls",
+  "description": "Find out which days your team prefers to come into the office and pick one day everyone is in together.",
+  "tags": [
+    "poll",
+    "hybrid work",
+    "office days",
+    "anchor day",
+    "return to office"
+  ],
+  "estimated_minutes": 1,
+  "seo": {
+    "title": "Hybrid office days poll template | Haikuform",
+    "meta_description": "Plan hybrid office days with your team. Everyone picks the days they'd like in the office and votes on one anchor day for the whole team.",
+    "h1": "Hybrid office days poll template",
+    "intro": "Use this poll to set a hybrid schedule that works for most people. You'll see which days are most popular and which day to keep for everyone to be together."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Plan our office days",
+    "description": "Two quick questions.",
+    "button": "Vote"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "checkboxes",
+      "title": "Which days would you like to work from the office?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Monday"
+        },
+        {
+          "id": "b",
+          "label": "Tuesday"
+        },
+        {
+          "id": "c",
+          "label": "Wednesday"
+        },
+        {
+          "id": "d",
+          "label": "Thursday"
+        },
+        {
+          "id": "e",
+          "label": "Friday"
+        }
+      ],
+      "min_selected": 1,
+      "max_selected": 3
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which day should the whole team be in together?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Monday"
+        },
+        {
+          "id": "b",
+          "label": "Tuesday"
+        },
+        {
+          "id": "c",
+          "label": "Wednesday"
+        },
+        {
+          "id": "d",
+          "label": "Thursday"
+        },
+        {
+          "id": "e",
+          "label": "Friday"
+        }
+      ],
+      "display": "buttons"
+    }
+  ],
+  "poll": {
+    "show_results": "after_vote",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for voting",
+      "description": "Here's what the team prefers so far.",
+      "button": {
+        "label": "See results",
+        "url": null
+      }
+    }
+  ]
+}

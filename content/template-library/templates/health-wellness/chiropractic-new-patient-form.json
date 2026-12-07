@@ -1,0 +1,178 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "chiropractic-new-patient-form",
+  "title": "Chiropractic new patient form",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Patient intake",
+  "description": "A first-visit form for chiropractors covering the main complaint, how it affects daily life, past care and work posture.",
+  "tags": [
+    "chiropractic",
+    "chiropractor",
+    "new patient",
+    "intake",
+    "back pain"
+  ],
+  "estimated_minutes": 4,
+  "seo": {
+    "title": "Chiropractic new patient form template | Haikuform",
+    "meta_description": "Collect new chiropractic patients' main complaint, how it affects daily life, past treatment and work posture with a short online form before visit one.",
+    "h1": "Chiropractic new patient form template",
+    "intro": "This template gathers the background a chiropractor needs before a first adjustment. Patients describe the main complaint, how often they notice it, earlier treatment and their typical work setup. You get a tidy summary before they walk in."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Welcome to [Your practice]",
+    "description": "A few questions before your first visit.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your full name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "date",
+      "title": "Date of birth",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "What's the main reason for your visit?",
+      "required": true,
+      "placeholder": "Describe it in your own words"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How often do you notice it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Constantly"
+        },
+        {
+          "id": "b",
+          "label": "Every day"
+        },
+        {
+          "id": "c",
+          "label": "A few times a week"
+        },
+        {
+          "id": "d",
+          "label": "Now and then"
+        },
+        {
+          "id": "e",
+          "label": "Only during certain activities"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "Have you tried any of these for it?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Physiotherapy"
+        },
+        {
+          "id": "b",
+          "label": "Massage"
+        },
+        {
+          "id": "c",
+          "label": "Previous chiropractic care"
+        },
+        {
+          "id": "d",
+          "label": "Medicines"
+        },
+        {
+          "id": "e",
+          "label": "Exercise or yoga"
+        },
+        {
+          "id": "f",
+          "label": "Nothing yet"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What does a typical workday look like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Desk or laptop most of the day"
+        },
+        {
+          "id": "b",
+          "label": "On my feet most of the day"
+        },
+        {
+          "id": "c",
+          "label": "Driving"
+        },
+        {
+          "id": "d",
+          "label": "Heavy lifting"
+        },
+        {
+          "id": "e",
+          "label": "A mix"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Anything else we should know, like past injuries or surgeries?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "consent",
+      "title": "Your information",
+      "required": true,
+      "text": "I agree that [Your practice] may store these details for my care.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're all set",
+      "description": "Thanks for sharing this. We'll go through it together at your first visit.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

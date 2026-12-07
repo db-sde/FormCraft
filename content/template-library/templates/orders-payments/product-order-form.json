@@ -1,0 +1,184 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "product-order-form",
+  "title": "Product order form",
+  "kind": "form",
+  "category": "orders-payments",
+  "subcategory": "Product orders",
+  "description": "Take product orders with quantities, delivery or pickup and payment in one simple form.",
+  "tags": [
+    "order form",
+    "product order",
+    "online order",
+    "shop",
+    "checkout",
+    "small business"
+  ],
+  "estimated_minutes": 3,
+  "featured": true,
+  "requires": [
+    "payments",
+    "address",
+    "logic",
+    "recall",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Product order form template | Haikuform",
+    "meta_description": "Take orders without a full online shop. Collect products, quantities, delivery or pickup details and payment in one quick, friendly order form.",
+    "h1": "Product order form template",
+    "intro": "Use this template to take orders from chat, social media or email without setting up a full online shop. It skips the address questions for pickup orders and collects payment at the end."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "utm_source"
+  ],
+  "welcome": {
+    "title": "Place your order with [Your company]",
+    "description": "Pick your products, choose delivery or pickup and pay securely. Takes about 3 minutes.",
+    "button": "Start order"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Thanks, {{q1}}. Where should we send your order confirmation?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "description": "We'll only call if there's a question about your order.",
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Which products would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Product 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Product 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Product 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Product 4]"
+        },
+        {
+          "id": "e",
+          "label": "[Product 5]"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "long_text",
+      "title": "How many of each?",
+      "required": true,
+      "placeholder": "e.g. 2 x [Product 1], 1 x [Product 3]",
+      "max_length": 500
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Delivery or pickup?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Home delivery"
+        },
+        {
+          "id": "b",
+          "label": "Pickup from our store"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "address",
+      "title": "Where should we deliver?",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "date",
+      "title": "Preferred delivery date",
+      "required": false,
+      "description": "We'll confirm the exact slot by email.",
+      "include_time": false
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Anything else we should know?",
+      "required": false,
+      "placeholder": "Gift wrap, landmark, delivery instructions",
+      "max_length": 1000
+    },
+    {
+      "id": "q10",
+      "type": "payment",
+      "title": "Complete your payment",
+      "required": true,
+      "amount": null,
+      "currency": "workspace_default",
+      "description": "Order total for [Your company]",
+      "allow_custom_amount": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": "b"
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Order received, {{q1}}",
+      "description": "Thanks for ordering from [Your company]. Your confirmation is on its way to {{q2}}.",
+      "button": {
+        "label": "Continue shopping",
+        "url": null
+      }
+    }
+  ]
+}

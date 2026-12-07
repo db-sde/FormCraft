@@ -1,0 +1,193 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "new-hire-onboarding-form",
+  "title": "New hire onboarding form",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Onboarding",
+  "description": "Collect a new joiner's contact details, emergency contact, start date, equipment preferences and a photo for their ID card.",
+  "tags": [
+    "onboarding",
+    "new hire",
+    "new joiner",
+    "employee details",
+    "hr forms"
+  ],
+  "estimated_minutes": 5,
+  "requires": [
+    "recall",
+    "address",
+    "file_upload"
+  ],
+  "seo": {
+    "title": "New hire onboarding form template | Haikuform",
+    "meta_description": "Get new joiners ready before day one. Collect contact details, address, emergency contact, ID card photo, laptop choice and T-shirt size in one form.",
+    "h1": "New hire onboarding form template",
+    "intro": "Send this form once an offer is accepted so day one is about people, not paperwork. It gathers the basics HR and IT need, and asks a fun question your team can use in the welcome post."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Welcome to [Your company]",
+    "description": "Let's get you set up before your first day. About 5 minutes.",
+    "button": "Let's go"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your full name, as you'd like it on your ID card",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "What should we call you, {{q1}}?",
+      "required": false,
+      "placeholder": "Preferred name or nickname"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Your personal email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q5",
+      "type": "date",
+      "title": "Your joining date",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q6",
+      "type": "address",
+      "title": "Your current address",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Emergency contact's name and relationship",
+      "required": true,
+      "placeholder": "e.g. Priya, sister"
+    },
+    {
+      "id": "q8",
+      "type": "phone",
+      "title": "Emergency contact's phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Which laptop do you prefer?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Windows"
+        },
+        {
+          "id": "b",
+          "label": "Mac"
+        },
+        {
+          "id": "c",
+          "label": "Linux"
+        },
+        {
+          "id": "d",
+          "label": "No preference"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Your T-shirt size",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "XS"
+        },
+        {
+          "id": "b",
+          "label": "S"
+        },
+        {
+          "id": "c",
+          "label": "M"
+        },
+        {
+          "id": "d",
+          "label": "L"
+        },
+        {
+          "id": "e",
+          "label": "XL"
+        },
+        {
+          "id": "f",
+          "label": "XXL"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Upload a photo for your ID card",
+      "description": "A clear, front-facing photo on a plain background.",
+      "required": true,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 1,
+      "max_mb": 5
+    },
+    {
+      "id": "q12",
+      "type": "long_text",
+      "title": "Share a fun fact for your welcome post",
+      "required": false,
+      "placeholder": "A hobby, a favourite food, a place you love",
+      "max_length": 300
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're all set, {{q1}}",
+      "description": "HR will send your first-day schedule soon. We can't wait to have you on the team.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

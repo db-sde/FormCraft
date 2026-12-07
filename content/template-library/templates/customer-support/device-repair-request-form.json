@@ -1,0 +1,238 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "device-repair-request-form",
+  "title": "Device repair request form",
+  "kind": "form",
+  "category": "customer-support",
+  "subcategory": "Repairs",
+  "description": "Book phone, laptop, TV or appliance repairs with device details, the fault, photos and a drop-off or pick-up slot.",
+  "tags": [
+    "repair request",
+    "device repair",
+    "service centre",
+    "appliance repair",
+    "phone repair"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "bookings",
+    "file_upload",
+    "address",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Device repair request form template | Haikuform",
+    "meta_description": "Take repair requests for phones, laptops and appliances. Collect the device, fault, photos and warranty status, then book a drop-off or pick-up slot.",
+    "h1": "Device repair request form template",
+    "intro": "Use this form for repair shops and service centres. Customers describe the device and fault, add photos and choose to drop it off or have it collected, with the address asked only for pick-ups."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Book a repair",
+    "description": "Tell us about your device. Takes about 4 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Your email",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What needs repairing?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Smartphone"
+        },
+        {
+          "id": "b",
+          "label": "Laptop"
+        },
+        {
+          "id": "c",
+          "label": "Tablet"
+        },
+        {
+          "id": "d",
+          "label": "Desktop computer"
+        },
+        {
+          "id": "e",
+          "label": "Television"
+        },
+        {
+          "id": "f",
+          "label": "Home appliance"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Brand and model",
+      "required": true,
+      "placeholder": "e.g. [Brand] [Model]"
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What's the problem?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Won't turn on"
+        },
+        {
+          "id": "b",
+          "label": "Cracked or broken screen"
+        },
+        {
+          "id": "c",
+          "label": "Battery drains fast"
+        },
+        {
+          "id": "d",
+          "label": "Water damage"
+        },
+        {
+          "id": "e",
+          "label": "Charging problem"
+        },
+        {
+          "id": "f",
+          "label": "Slow or freezing"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "Describe the problem, {{q1}}",
+      "required": false,
+      "placeholder": "When did it start? Anything that makes it better or worse?",
+      "max_length": 1000
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Is it still under warranty?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "No"
+        },
+        {
+          "id": "c",
+          "label": "Not sure"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q9",
+      "type": "file_upload",
+      "title": "Add photos of the device (optional)",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 4,
+      "max_mb": 10
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "How would you like to get it to us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I'll drop it off"
+        },
+        {
+          "id": "b",
+          "label": "Please pick it up from me"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q11",
+      "type": "address",
+      "title": "Pick-up address",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "booking",
+      "title": "Choose your drop-off or pick-up slot",
+      "required": true,
+      "duration_minutes": 30,
+      "buffer_minutes": 15,
+      "availability": "workspace_calendar"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q10",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q12"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your repair is booked, {{q1}}",
+      "description": "We'll send a confirmation with your slot details and an estimate once we've seen the device.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

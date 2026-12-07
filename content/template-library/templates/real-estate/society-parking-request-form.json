@@ -1,0 +1,171 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "society-parking-request-form",
+  "title": "Parking slot request form",
+  "kind": "form",
+  "category": "real-estate",
+  "subcategory": "Society and HOA",
+  "description": "Collect parking slot requests from residents with vehicle type, registration number, slot preference and documents.",
+  "tags": [
+    "parking",
+    "parking slot",
+    "housing society",
+    "vehicle",
+    "residents",
+    "hoa"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Parking slot request form template | Haikuform",
+    "meta_description": "Manage parking requests in your society or building. Residents share vehicle type, registration number, slot preference and upload their vehicle papers.",
+    "h1": "Parking slot request form template",
+    "intro": "Use this form to allot parking fairly in a housing society, office building or campus. Residents tell you their vehicle details, whether they need a covered or open slot and can upload their vehicle registration papers. You get a clean list to allot from."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Request a parking slot",
+    "description": "Takes about 2 minutes. Keep your vehicle papers handy.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Wing and flat or unit number",
+      "required": true
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Vehicle type",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Car"
+        },
+        {
+          "id": "b",
+          "label": "Two-wheeler"
+        },
+        {
+          "id": "c",
+          "label": "Electric car"
+        },
+        {
+          "id": "d",
+          "label": "Electric two-wheeler"
+        },
+        {
+          "id": "e",
+          "label": "Bicycle"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Vehicle registration number",
+      "required": true,
+      "placeholder": "As on your number plate"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Is this a new request or a change to your current slot?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "New request"
+        },
+        {
+          "id": "b",
+          "label": "Change my slot"
+        },
+        {
+          "id": "c",
+          "label": "Additional vehicle"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Slot preference",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Covered"
+        },
+        {
+          "id": "b",
+          "label": "Open"
+        },
+        {
+          "id": "c",
+          "label": "Near EV charging point"
+        },
+        {
+          "id": "d",
+          "label": "No preference"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Upload your vehicle registration papers",
+      "description": "Optional. Helps the committee verify the vehicle.",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 2,
+      "max_mb": 10
+    },
+    {
+      "id": "q9",
+      "type": "consent",
+      "title": "Parking rules",
+      "required": true,
+      "text": "I agree to follow the society's parking rules and to park only in my allotted slot.",
+      "link_label": "Parking rules"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Request received",
+      "description": "The committee allots slots every [month]. We'll let you know once yours is confirmed.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

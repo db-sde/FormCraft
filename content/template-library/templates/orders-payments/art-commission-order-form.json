@@ -1,0 +1,228 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "art-commission-order-form",
+  "title": "Art commission order form",
+  "kind": "form",
+  "category": "orders-payments",
+  "subcategory": "Custom orders",
+  "description": "Take custom art and portrait commissions with style, size, reference photos, deadline and a deposit.",
+  "tags": [
+    "art commission",
+    "custom portrait",
+    "illustration",
+    "artist",
+    "commission",
+    "deposit"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "payments",
+    "file_upload",
+    "address",
+    "logic"
+  ],
+  "seo": {
+    "title": "Art commission order form template | Haikuform",
+    "meta_description": "Take art and portrait commissions without endless messages. Clients choose the style, size and format, upload references, set a deadline and pay a deposit.",
+    "h1": "Art commission order form template",
+    "intro": "Made for illustrators, painters and digital artists who work to order. It skips shipping questions for digital pieces and takes a deposit so you can start sketching with confidence."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Commission a piece from [Artist name]",
+    "description": "Tell me what you'd like made. I'll reply with a quote and timeline.",
+    "button": "Start commission"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Pet portrait"
+        },
+        {
+          "id": "b",
+          "label": "Person or couple portrait"
+        },
+        {
+          "id": "c",
+          "label": "Family portrait"
+        },
+        {
+          "id": "d",
+          "label": "Home or building illustration"
+        },
+        {
+          "id": "e",
+          "label": "Custom illustration"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which style?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Pencil sketch"
+        },
+        {
+          "id": "b",
+          "label": "Watercolour"
+        },
+        {
+          "id": "c",
+          "label": "Acrylic or oil painting"
+        },
+        {
+          "id": "d",
+          "label": "Digital illustration"
+        },
+        {
+          "id": "e",
+          "label": "Line art"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Digital file or physical artwork?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Digital file only"
+        },
+        {
+          "id": "b",
+          "label": "Physical artwork, shipped to me"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Size",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A5"
+        },
+        {
+          "id": "b",
+          "label": "A4"
+        },
+        {
+          "id": "c",
+          "label": "A3"
+        },
+        {
+          "id": "d",
+          "label": "A2 or larger"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "address",
+      "title": "Shipping address",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Upload reference photos",
+      "required": true,
+      "description": "Clear, well-lit photos work best.",
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 6,
+      "max_mb": 20
+    },
+    {
+      "id": "q9",
+      "type": "date",
+      "title": "When do you need it by?",
+      "required": false,
+      "description": "Leave blank if there's no rush.",
+      "include_time": false
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Anything else I should know?",
+      "required": false,
+      "placeholder": "Colours, background, mood, a story behind the piece",
+      "max_length": 600
+    },
+    {
+      "id": "q11",
+      "type": "payment",
+      "title": "Pay the deposit",
+      "required": true,
+      "description": "Deposit for art commission",
+      "amount": null,
+      "currency": "workspace_default",
+      "allow_custom_amount": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Commission request received",
+      "description": "I'll email a quote, timeline and first sketch plan within [3] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

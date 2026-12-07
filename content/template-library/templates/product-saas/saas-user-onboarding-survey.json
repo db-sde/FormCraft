@@ -1,0 +1,254 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "saas-user-onboarding-survey",
+  "title": "SaaS user onboarding survey",
+  "kind": "form",
+  "category": "product-saas",
+  "subcategory": "Onboarding",
+  "description": "Welcome new sign-ups and learn their role, team size, goals and experience so you can tailor their first steps.",
+  "tags": [
+    "onboarding",
+    "saas",
+    "welcome survey",
+    "user research",
+    "signup",
+    "personalisation"
+  ],
+  "estimated_minutes": 2,
+  "featured": true,
+  "requires": [
+    "recall",
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "SaaS user onboarding survey template | Haikuform",
+    "meta_description": "Personalise onboarding from the first minute. Ask new users about their role, team, main goal, current tools and the help they want to get started.",
+    "h1": "SaaS user onboarding survey template",
+    "intro": "Show this survey right after sign-up to learn who your new users are and what they want to achieve. Use the answers to tailor the product tour, suggest templates and route larger teams to a live onboarding call. User ID and plan are captured from the link."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "hidden_fields": [
+    "user_id",
+    "plan"
+  ],
+  "welcome": {
+    "title": "Welcome to [Product]",
+    "description": "Tell us a little about you so we can set things up your way. Takes about 2 minutes.",
+    "button": "Let's go"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your first name?",
+      "required": true,
+      "placeholder": "Your first name"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Hi {{q1}}. What best describes your role?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Founder or owner"
+        },
+        {
+          "id": "b",
+          "label": "Manager or team lead"
+        },
+        {
+          "id": "c",
+          "label": "Team member"
+        },
+        {
+          "id": "d",
+          "label": "Freelancer or consultant"
+        },
+        {
+          "id": "e",
+          "label": "Student or educator"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How big is your team?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just me"
+        },
+        {
+          "id": "b",
+          "label": "2-10"
+        },
+        {
+          "id": "c",
+          "label": "11-50"
+        },
+        {
+          "id": "d",
+          "label": "51-200"
+        },
+        {
+          "id": "e",
+          "label": "More than 200"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What's the main thing you want to do with [Product]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Use case 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Use case 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Use case 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Use case 4]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What were you using before [Product]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Spreadsheets"
+        },
+        {
+          "id": "b",
+          "label": "Pen and paper"
+        },
+        {
+          "id": "c",
+          "label": "Email and chat"
+        },
+        {
+          "id": "d",
+          "label": "Nothing yet"
+        }
+      ],
+      "allow_other": true,
+      "description": "If you used another tool, choose Other and tell us which."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How did you hear about us?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Search engine"
+        },
+        {
+          "id": "b",
+          "label": "Social media"
+        },
+        {
+          "id": "c",
+          "label": "A friend or colleague"
+        },
+        {
+          "id": "d",
+          "label": "Review site"
+        },
+        {
+          "id": "e",
+          "label": "Blog or newsletter"
+        },
+        {
+          "id": "f",
+          "label": "Event or webinar"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How comfortable are you with tools like this?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I'm new to them"
+        },
+        {
+          "id": "b",
+          "label": "I know the basics"
+        },
+        {
+          "id": "c",
+          "label": "I'm a power user"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "What would help you get started?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A quick product tour"
+        },
+        {
+          "id": "b",
+          "label": "Ready-made templates"
+        },
+        {
+          "id": "c",
+          "label": "A live onboarding call"
+        },
+        {
+          "id": "d",
+          "label": "Help articles"
+        },
+        {
+          "id": "e",
+          "label": "Short video tutorials"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "You're all set, {{q1}}",
+      "description": "We've tailored your workspace based on your answers. Let's build something great.",
+      "button": {
+        "label": "Go to my workspace",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,299 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "leadership-style-quiz",
+  "title": "Leadership style quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Workplace and teams",
+  "description": "Help managers reflect on how they lead, with a strength and a growth tip for each leadership style.",
+  "tags": [
+    "quiz",
+    "leadership",
+    "management",
+    "training",
+    "coaching",
+    "hr"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Leadership style quiz template | Haikuform",
+    "meta_description": "Help managers discover their leadership style with a seven-question quiz. Each result shares a key strength and a practical growth tip.",
+    "h1": "Leadership style quiz template",
+    "intro": "Use this quiz in management training, coaching sessions or leadership workshops. Seven situations every manager faces show whether someone leads as a coach, a visionary, a steady hand or a consensus builder, with one strength and one growth tip."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "What's your leadership style?",
+    "description": "Seven situations every manager faces. Answer as you usually act, not as you think you should.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "A new team member joins. Your first move?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Set up regular one-to-ones",
+          "outcome": "coach"
+        },
+        {
+          "id": "b",
+          "label": "Share where the team is heading and why",
+          "outcome": "visionary"
+        },
+        {
+          "id": "c",
+          "label": "Walk them through processes and expectations",
+          "outcome": "steady"
+        },
+        {
+          "id": "d",
+          "label": "Introduce them around and ask for their ideas",
+          "outcome": "consensus"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "A project is going off track. You...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Review the plan and fix the process",
+          "outcome": "steady"
+        },
+        {
+          "id": "b",
+          "label": "Ask the owner what support they need",
+          "outcome": "coach"
+        },
+        {
+          "id": "c",
+          "label": "Bring the team together to decide the next step",
+          "outcome": "consensus"
+        },
+        {
+          "id": "d",
+          "label": "Remind everyone of the bigger goal",
+          "outcome": "visionary"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What do you enjoy most about leading?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Turning ideas into reality",
+          "outcome": "visionary"
+        },
+        {
+          "id": "b",
+          "label": "Building shared ownership",
+          "outcome": "consensus"
+        },
+        {
+          "id": "c",
+          "label": "Watching people grow",
+          "outcome": "coach"
+        },
+        {
+          "id": "d",
+          "label": "Running a smooth, reliable team",
+          "outcome": "steady"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How do you make big decisions?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "With data and a clear checklist",
+          "outcome": "steady"
+        },
+        {
+          "id": "b",
+          "label": "By talking it through with the team",
+          "outcome": "consensus"
+        },
+        {
+          "id": "c",
+          "label": "Quickly, guided by the long-term picture",
+          "outcome": "visionary"
+        },
+        {
+          "id": "d",
+          "label": "After thinking about how it affects each person",
+          "outcome": "coach"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What feedback do you hear most often?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "You bring out the best in people",
+          "outcome": "coach"
+        },
+        {
+          "id": "b",
+          "label": "You make everyone feel heard",
+          "outcome": "consensus"
+        },
+        {
+          "id": "c",
+          "label": "You're dependable",
+          "outcome": "steady"
+        },
+        {
+          "id": "d",
+          "label": "You're inspiring",
+          "outcome": "visionary"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Your calendar is mostly...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Strategy sessions and pitches",
+          "outcome": "visionary"
+        },
+        {
+          "id": "b",
+          "label": "One-to-ones and mentoring",
+          "outcome": "coach"
+        },
+        {
+          "id": "c",
+          "label": "Workshops and team meetings",
+          "outcome": "consensus"
+        },
+        {
+          "id": "d",
+          "label": "Reviews and planning",
+          "outcome": "steady"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What's your biggest leadership challenge?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Making the call when opinions split",
+          "outcome": "consensus"
+        },
+        {
+          "id": "b",
+          "label": "Keeping track of the details",
+          "outcome": "visionary"
+        },
+        {
+          "id": "c",
+          "label": "Embracing sudden change",
+          "outcome": "steady"
+        },
+        {
+          "id": "d",
+          "label": "Letting people learn from their own mistakes",
+          "outcome": "coach"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "coach",
+        "name": "The coach"
+      },
+      {
+        "id": "visionary",
+        "name": "The visionary"
+      },
+      {
+        "id": "steady",
+        "name": "The steady hand"
+      },
+      {
+        "id": "consensus",
+        "name": "The consensus builder"
+      }
+    ]
+  },
+  "endings": [
+    {
+      "id": "end_coach",
+      "outcome": "coach",
+      "title": "You lead as a coach",
+      "description": "You invest in people and help them grow. Strength: trust and loyalty. Growth tip: when time is short, it's fine to give a clear direction instead of a question.",
+      "button": {
+        "label": "Explore our leadership programme",
+        "url": null
+      }
+    },
+    {
+      "id": "end_visionary",
+      "outcome": "visionary",
+      "title": "You lead as a visionary",
+      "description": "You paint a clear picture of the future and inspire others to get there. Strength: energy and direction. Growth tip: pair up with someone who loves the details.",
+      "button": {
+        "label": "Explore our leadership programme",
+        "url": null
+      }
+    },
+    {
+      "id": "end_steady",
+      "outcome": "steady",
+      "title": "You lead as a steady hand",
+      "description": "You build reliable systems and your team knows what to expect. Strength: consistency. Growth tip: try small experiments so change feels less disruptive.",
+      "button": {
+        "label": "Explore our leadership programme",
+        "url": null
+      }
+    },
+    {
+      "id": "end_consensus",
+      "outcome": "consensus",
+      "title": "You lead as a consensus builder",
+      "description": "You make people feel heard and build shared ownership. Strength: buy-in. Growth tip: set a deadline for decisions so discussion leads to action.",
+      "button": {
+        "label": "Explore our leadership programme",
+        "url": null
+      }
+    }
+  ]
+}

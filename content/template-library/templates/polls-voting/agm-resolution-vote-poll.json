@@ -1,0 +1,115 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "agm-resolution-vote-poll",
+  "title": "AGM resolution vote poll",
+  "kind": "poll",
+  "category": "polls-voting",
+  "subcategory": "Formal votes",
+  "description": "Let members vote for, against or abstain on each AGM resolution, with results shared after voting closes.",
+  "tags": [
+    "poll",
+    "agm",
+    "resolution",
+    "members",
+    "society",
+    "association"
+  ],
+  "estimated_minutes": 2,
+  "seo": {
+    "title": "AGM resolution vote poll template | Haikuform",
+    "meta_description": "Collect member votes on AGM resolutions with For, Against and Abstain options. Ideal for housing societies, clubs and member associations.",
+    "h1": "AGM resolution vote poll template",
+    "intro": "Replace the show of hands with a clear record. List up to three resolutions, let each member vote for, against or abstain, and share the totals once voting closes."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "[Organisation name] AGM vote",
+    "description": "Please vote on each resolution below. You can vote once.",
+    "button": "Start voting"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Resolution 1: [Approve the annual accounts]",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "For"
+        },
+        {
+          "id": "b",
+          "label": "Against"
+        },
+        {
+          "id": "c",
+          "label": "Abstain"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Resolution 2: [Appoint the auditor for next year]",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "For"
+        },
+        {
+          "id": "b",
+          "label": "Against"
+        },
+        {
+          "id": "c",
+          "label": "Abstain"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Resolution 3: [Increase the maintenance fund]",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "For"
+        },
+        {
+          "id": "b",
+          "label": "Against"
+        },
+        {
+          "id": "c",
+          "label": "Abstain"
+        }
+      ],
+      "display": "buttons"
+    }
+  ],
+  "poll": {
+    "show_results": "after_close",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for voting",
+      "description": "Your votes are recorded. Results will be shared with members after voting closes on [Date].",
+      "button": {
+        "label": "Back to [Organisation name]",
+        "url": null
+      }
+    }
+  ]
+}

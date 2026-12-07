@@ -1,0 +1,195 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "conference-call-for-speakers-form",
+  "title": "Call for speakers form",
+  "kind": "form",
+  "category": "events",
+  "subcategory": "Speakers",
+  "description": "Collect talk proposals with title, format, abstract, audience level, speaker bio and headshot.",
+  "tags": [
+    "call for speakers",
+    "cfp",
+    "speaker application",
+    "conference",
+    "talk proposal"
+  ],
+  "estimated_minutes": 8,
+  "requires": [
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Call for speakers form template | Haikuform",
+    "meta_description": "Run your call for speakers online. Collect talk titles, formats, abstracts, tracks, speaker bios and headshots in one tidy speaker application form.",
+    "h1": "Call for speakers form template",
+    "intro": "Open your call for papers with this speaker application form. It gathers everything your programme committee needs to review a talk, from the abstract and format to the speaker's bio and photo."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Speak at [Event name]",
+    "description": "Share your idea. Proposals close on [Deadline].",
+    "button": "Submit a talk"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Job title and organisation",
+      "required": true,
+      "placeholder": "e.g. Product lead at [Company]"
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "What's the title of your talk?",
+      "required": true,
+      "max_length": 100
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which format fits your talk best?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Keynote (30 min)"
+        },
+        {
+          "id": "b",
+          "label": "Talk (20 min)"
+        },
+        {
+          "id": "c",
+          "label": "Lightning talk (5 min)"
+        },
+        {
+          "id": "d",
+          "label": "Workshop (90 min)"
+        },
+        {
+          "id": "e",
+          "label": "Panel discussion"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Your abstract",
+      "description": "What will people learn, and why does it matter now?",
+      "required": true,
+      "max_length": 1500
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Who is the talk for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Beginners"
+        },
+        {
+          "id": "b",
+          "label": "Intermediate"
+        },
+        {
+          "id": "c",
+          "label": "Advanced"
+        },
+        {
+          "id": "d",
+          "label": "All levels"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Which track fits best?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Product and design"
+        },
+        {
+          "id": "b",
+          "label": "Engineering"
+        },
+        {
+          "id": "c",
+          "label": "Marketing and growth"
+        },
+        {
+          "id": "d",
+          "label": "Leadership"
+        },
+        {
+          "id": "e",
+          "label": "Community"
+        }
+      ],
+      "allow_other": true,
+      "max_selected": 2
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Short speaker bio",
+      "description": "Written in the third person, as it would appear on our website.",
+      "required": true,
+      "max_length": 500
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Talks you've given before",
+      "description": "Event names and years are enough. First-time speakers are very welcome.",
+      "required": false,
+      "max_length": 500
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Upload a headshot",
+      "required": false,
+      "accept": [
+        "image/*"
+      ],
+      "max_files": 1,
+      "max_mb": 5
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Proposal received",
+      "description": "Thanks for submitting. Our programme committee will reply by [Decision date].",
+      "button": {
+        "label": "Back to event page",
+        "url": null
+      }
+    }
+  ]
+}

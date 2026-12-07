@@ -1,0 +1,178 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "patient-satisfaction-survey",
+  "title": "Patient satisfaction survey",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Feedback",
+  "description": "Ask patients how their visit went, from booking and waiting time to the doctor's explanation and cleanliness.",
+  "tags": [
+    "patient feedback",
+    "satisfaction",
+    "clinic",
+    "hospital",
+    "nps",
+    "survey"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Patient satisfaction survey template | Haikuform",
+    "meta_description": "Measure patient experience after every visit. Rate booking, wait time, staff, doctor communication and cleanliness, with an NPS question and comments.",
+    "h1": "Patient satisfaction survey template",
+    "intro": "Send this survey after an appointment to learn how patients felt about your clinic. It covers booking, waiting time, staff, how clearly things were explained and cleanliness. Happy patients skip the improvement question so the survey stays short."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "How was your visit?",
+    "description": "Two minutes of your time helps us care for you better.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "date",
+      "title": "When did you visit?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which department did you visit?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "General medicine"
+        },
+        {
+          "id": "b",
+          "label": "Dental"
+        },
+        {
+          "id": "c",
+          "label": "Physiotherapy"
+        },
+        {
+          "id": "d",
+          "label": "Diagnostics or lab"
+        },
+        {
+          "id": "e",
+          "label": "Paediatrics"
+        },
+        {
+          "id": "f",
+          "label": "Pharmacy"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "rating",
+      "title": "How easy was it to book your appointment?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How long did you wait after your appointment time?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than 10 minutes"
+        },
+        {
+          "id": "b",
+          "label": "10 to 20 minutes"
+        },
+        {
+          "id": "c",
+          "label": "20 to 40 minutes"
+        },
+        {
+          "id": "d",
+          "label": "More than 40 minutes"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How clearly did the doctor explain things to you?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not clearly",
+        "max": "Very clearly"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "rating",
+      "title": "How would you rate the cleanliness of the clinic?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q7",
+      "type": "opinion_scale",
+      "title": "How likely are you to recommend [Your clinic] to friends or family?",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "labels": {
+        "min": "Not likely",
+        "max": "Very likely"
+      },
+      "nps": true
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What could we do better?",
+      "required": false
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "What did you like most about your visit?",
+      "required": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q7",
+      "when": {
+        "op": "gte",
+        "value": 9
+      },
+      "go_to": "q9"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for your feedback",
+      "description": "We read every response and use it to improve how we care for you.",
+      "button": {
+        "label": "Close",
+        "url": null
+      }
+    }
+  ]
+}

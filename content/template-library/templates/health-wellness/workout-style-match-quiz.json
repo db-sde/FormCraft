@@ -1,0 +1,299 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "workout-style-match-quiz",
+  "title": "Which workout style suits you quiz",
+  "kind": "quiz",
+  "category": "health-wellness",
+  "subcategory": "Wellness quizzes",
+  "description": "A quick, light quiz for gyms and studios that suggests a workout style people might enjoy based on their preferences.",
+  "tags": [
+    "quiz",
+    "workout",
+    "fitness",
+    "gym",
+    "exercise style",
+    "personality quiz"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Which workout style suits you quiz | Haikuform",
+    "meta_description": "Help visitors find a workout style they'll enjoy. Seven light questions suggest strength, cardio, mind-body or group sports, with a class to try next.",
+    "h1": "Which workout style suits you quiz template",
+    "intro": "Add this quiz to your gym or studio website to help new visitors pick a class. Seven light questions about what people enjoy point to one of four workout styles. Each result suggests a class to try, so you can link it to your timetable."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Find a workout you'll enjoy",
+    "description": "Seven quick questions about what you like. No right answers.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What sounds like the best part of a workout?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Lifting more than last time",
+          "outcome": "strength"
+        },
+        {
+          "id": "b",
+          "label": "Getting my heart rate up",
+          "outcome": "cardio"
+        },
+        {
+          "id": "c",
+          "label": "Feeling calm and loose afterwards",
+          "outcome": "mindbody"
+        },
+        {
+          "id": "d",
+          "label": "Laughing with friends while I move",
+          "outcome": "social"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Pick a playlist for your session.",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Heavy beats",
+          "outcome": "strength"
+        },
+        {
+          "id": "b",
+          "label": "Fast, upbeat tracks",
+          "outcome": "cardio"
+        },
+        {
+          "id": "c",
+          "label": "Soft instrumental music",
+          "outcome": "mindbody"
+        },
+        {
+          "id": "d",
+          "label": "Whatever the group is playing",
+          "outcome": "social"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Where would you rather work out?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The weights floor",
+          "outcome": "strength"
+        },
+        {
+          "id": "b",
+          "label": "Outdoors on a run or ride",
+          "outcome": "cardio"
+        },
+        {
+          "id": "c",
+          "label": "A quiet studio",
+          "outcome": "mindbody"
+        },
+        {
+          "id": "d",
+          "label": "A court, field or dance floor",
+          "outcome": "social"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How do you like to track progress?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Numbers on the bar",
+          "outcome": "strength"
+        },
+        {
+          "id": "b",
+          "label": "Distance and time",
+          "outcome": "cardio"
+        },
+        {
+          "id": "c",
+          "label": "How my body feels",
+          "outcome": "mindbody"
+        },
+        {
+          "id": "d",
+          "label": "Games won and fun had",
+          "outcome": "social"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How much time do you usually have?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "About 45 minutes",
+          "outcome": "strength"
+        },
+        {
+          "id": "b",
+          "label": "30 minutes, fast and done",
+          "outcome": "cardio"
+        },
+        {
+          "id": "c",
+          "label": "An hour to slow down",
+          "outcome": "mindbody"
+        },
+        {
+          "id": "d",
+          "label": "As long as the game lasts",
+          "outcome": "social"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which word describes you on a good day?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Determined",
+          "outcome": "strength"
+        },
+        {
+          "id": "b",
+          "label": "Energetic",
+          "outcome": "cardio"
+        },
+        {
+          "id": "c",
+          "label": "Balanced",
+          "outcome": "mindbody"
+        },
+        {
+          "id": "d",
+          "label": "Outgoing",
+          "outcome": "social"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What would keep you coming back?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Seeing myself get stronger",
+          "outcome": "strength"
+        },
+        {
+          "id": "b",
+          "label": "Beating my own best time",
+          "outcome": "cardio"
+        },
+        {
+          "id": "c",
+          "label": "A peaceful hour for myself",
+          "outcome": "mindbody"
+        },
+        {
+          "id": "d",
+          "label": "People who expect me to show up",
+          "outcome": "social"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "strength",
+        "name": "Strength builder"
+      },
+      {
+        "id": "cardio",
+        "name": "Cardio lover"
+      },
+      {
+        "id": "mindbody",
+        "name": "Mind-body mover"
+      },
+      {
+        "id": "social",
+        "name": "Social sport fan"
+      }
+    ]
+  },
+  "endings": [
+    {
+      "id": "strength",
+      "title": "You're a strength builder",
+      "description": "You enjoy steady, visible progress. Try a beginner strength class or a session with a trainer to learn good form.",
+      "outcome": "strength",
+      "button": {
+        "label": "See class timetable",
+        "url": null
+      }
+    },
+    {
+      "id": "cardio",
+      "title": "You're a cardio lover",
+      "description": "You like energy and pace. Try a spin, HIIT or running club session and see which one you look forward to most.",
+      "outcome": "cardio",
+      "button": {
+        "label": "See class timetable",
+        "url": null
+      }
+    },
+    {
+      "id": "mindbody",
+      "title": "You're a mind-body mover",
+      "description": "You enjoy moving with focus and calm. Try a yoga, pilates or stretching class to start.",
+      "outcome": "mindbody",
+      "button": {
+        "label": "See class timetable",
+        "url": null
+      }
+    },
+    {
+      "id": "social",
+      "title": "You're a social sport fan",
+      "description": "You're happiest moving with others. Try a dance fitness class, a team sport or a group bootcamp.",
+      "outcome": "social",
+      "button": {
+        "label": "See class timetable",
+        "url": null
+      }
+    }
+  ]
+}

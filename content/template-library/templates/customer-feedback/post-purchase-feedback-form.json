@@ -1,0 +1,192 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "post-purchase-feedback-form",
+  "title": "Post-purchase feedback form",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Post-purchase",
+  "description": "Ask online shoppers about browsing, checkout, delivery and packaging a few days after their order arrives.",
+  "tags": [
+    "post-purchase",
+    "ecommerce",
+    "order feedback",
+    "online store",
+    "shopping experience"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Post-purchase feedback form template | Haikuform",
+    "meta_description": "Learn what shoppers think of your store after they buy. Rate browsing, checkout, delivery and packaging, and see who plans to order again.",
+    "h1": "Post-purchase feedback form template",
+    "intro": "Send this form a few days after delivery to see the whole buying journey through your customer's eyes. The order ID is captured from the link, so answers match the right order without asking."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "order_id"
+  ],
+  "welcome": {
+    "title": "How was your order?",
+    "description": "A few quick questions about shopping with [Your company].",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "rating",
+      "title": "How happy are you with your order overall?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Where did you place your order?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Our website"
+        },
+        {
+          "id": "b",
+          "label": "Our mobile app"
+        },
+        {
+          "id": "c",
+          "label": "In store"
+        },
+        {
+          "id": "d",
+          "label": "WhatsApp or phone"
+        },
+        {
+          "id": "e",
+          "label": "An online marketplace"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "opinion_scale",
+      "title": "How easy was it to find what you wanted?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very hard",
+        "max": "Very easy"
+      }
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "How smooth was checkout and payment?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Very frustrating",
+        "max": "Very smooth"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Did your order arrive when we said it would?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Earlier than expected"
+        },
+        {
+          "id": "b",
+          "label": "On time"
+        },
+        {
+          "id": "c",
+          "label": "A little late"
+        },
+        {
+          "id": "d",
+          "label": "Very late"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How was the packaging?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Excellent"
+        },
+        {
+          "id": "b",
+          "label": "Good"
+        },
+        {
+          "id": "c",
+          "label": "Could be better"
+        },
+        {
+          "id": "d",
+          "label": "Something arrived damaged"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How likely are you to shop with us again?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Definitely"
+        },
+        {
+          "id": "b",
+          "label": "Probably"
+        },
+        {
+          "id": "c",
+          "label": "Not sure"
+        },
+        {
+          "id": "d",
+          "label": "Probably not"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "Anything else you'd like to tell us?",
+      "required": false,
+      "max_length": 1000
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for shopping with us",
+      "description": "Your answers help us make the next order even better.",
+      "button": {
+        "label": "Shop again",
+        "url": null
+      }
+    }
+  ]
+}

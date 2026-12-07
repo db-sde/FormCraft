@@ -1,0 +1,267 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "printing-quote-form",
+  "title": "Printing quote form",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Quote requests",
+  "description": "Get print job specs in one go: product, size, quantity, paper, finish, artwork files and deadline.",
+  "tags": [
+    "printing",
+    "print shop",
+    "quote",
+    "business cards",
+    "brochures",
+    "flyers",
+    "signage"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Printing quote form template | Haikuform",
+    "meta_description": "Quote print jobs without the back-and-forth. Collect product, size, quantity, paper, colour, finishing, artwork files and delivery deadline in one form.",
+    "h1": "Printing quote form template",
+    "intro": "Use this template for a print shop or printing service. Customers choose the product and specs, upload their artwork and tell you when they need it, so you can price the job right away."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Get a printing quote",
+    "description": "Share your job details and artwork. We'll reply with a price.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Phone number",
+      "required": false,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "dropdown",
+      "title": "What would you like printed?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Business cards"
+        },
+        {
+          "id": "b",
+          "label": "Flyers or leaflets"
+        },
+        {
+          "id": "c",
+          "label": "Brochures or booklets"
+        },
+        {
+          "id": "d",
+          "label": "Posters"
+        },
+        {
+          "id": "e",
+          "label": "Banners and flex"
+        },
+        {
+          "id": "f",
+          "label": "Stickers and labels"
+        },
+        {
+          "id": "g",
+          "label": "Letterheads and envelopes"
+        },
+        {
+          "id": "h",
+          "label": "Packaging boxes"
+        },
+        {
+          "id": "i",
+          "label": "Invitation cards"
+        },
+        {
+          "id": "j",
+          "label": "T-shirts or merchandise"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Size",
+      "required": true,
+      "placeholder": "e.g. A4, A5, 3 x 2 ft"
+    },
+    {
+      "id": "q6",
+      "type": "number",
+      "title": "Quantity",
+      "required": true,
+      "min": 1,
+      "unit": "pieces"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Paper or material",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Standard paper"
+        },
+        {
+          "id": "b",
+          "label": "Premium thick card"
+        },
+        {
+          "id": "c",
+          "label": "Glossy"
+        },
+        {
+          "id": "d",
+          "label": "Matte"
+        },
+        {
+          "id": "e",
+          "label": "Recycled"
+        },
+        {
+          "id": "f",
+          "label": "Vinyl or flex"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Printing",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Full colour, one side"
+        },
+        {
+          "id": "b",
+          "label": "Full colour, both sides"
+        },
+        {
+          "id": "c",
+          "label": "Black and white"
+        },
+        {
+          "id": "d",
+          "label": "Not sure, please advise"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Any finishing?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Lamination"
+        },
+        {
+          "id": "b",
+          "label": "Spot UV"
+        },
+        {
+          "id": "c",
+          "label": "Embossing"
+        },
+        {
+          "id": "d",
+          "label": "Folding"
+        },
+        {
+          "id": "e",
+          "label": "Binding"
+        },
+        {
+          "id": "f",
+          "label": "Die cutting"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Upload your artwork",
+      "description": "PDF, AI, PSD or high-resolution images. No file yet? You can skip this.",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "image/*",
+        "application/postscript"
+      ],
+      "max_files": 5,
+      "max_mb": 50
+    },
+    {
+      "id": "q11",
+      "type": "date",
+      "title": "When do you need it by?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "title": "Delivery or pickup?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Delivery"
+        },
+        {
+          "id": "b",
+          "label": "I'll pick it up"
+        },
+        {
+          "id": "c",
+          "label": "Not sure yet"
+        }
+      ],
+      "display": "buttons"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your print request",
+      "description": "We'll check your specs and artwork and send a quote within [Number] working hours.",
+      "button": {
+        "label": "Back to website",
+        "url": null
+      }
+    }
+  ]
+}

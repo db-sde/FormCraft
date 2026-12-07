@@ -1,0 +1,186 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "warranty-claim-form",
+  "title": "Warranty claim form",
+  "kind": "form",
+  "category": "customer-support",
+  "subcategory": "Warranty",
+  "description": "Process warranty claims with product details, proof of purchase, photos of the fault and a pick-up address.",
+  "tags": [
+    "warranty claim",
+    "product warranty",
+    "repair",
+    "defective product",
+    "after-sales"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "file_upload",
+    "address",
+    "recall"
+  ],
+  "seo": {
+    "title": "Warranty claim form template | Haikuform",
+    "meta_description": "Handle warranty claims smoothly. Collect product and serial number, purchase date, invoice, photos of the fault and a pick-up address in one form.",
+    "h1": "Warranty claim form template",
+    "intro": "Use this form for electronics, appliances, furniture or any product sold with a warranty. Customers upload their invoice and photos of the fault, so your team can approve or follow up without chasing documents."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Make a warranty claim",
+    "description": "Keep your invoice handy. Takes about 4 minutes.",
+    "button": "Start claim"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Which product is it?",
+      "required": true,
+      "placeholder": "[Product] and model"
+    },
+    {
+      "id": "q5",
+      "type": "short_text",
+      "title": "Serial number",
+      "description": "Usually on a sticker on the back or underside of the product.",
+      "required": false
+    },
+    {
+      "id": "q6",
+      "type": "date",
+      "title": "When did you buy it?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Where did you buy it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Our website"
+        },
+        {
+          "id": "b",
+          "label": "Our store"
+        },
+        {
+          "id": "c",
+          "label": "An authorised dealer"
+        },
+        {
+          "id": "d",
+          "label": "An online marketplace"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q8",
+      "type": "file_upload",
+      "title": "Upload your invoice or receipt",
+      "required": true,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    },
+    {
+      "id": "q9",
+      "type": "long_text",
+      "title": "Thanks, {{q1}}. What's wrong with the product?",
+      "required": true,
+      "placeholder": "When did it start and what happens?",
+      "max_length": 1000
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Add photos or a short video of the fault",
+      "required": false,
+      "accept": [
+        "image/*",
+        "video/*"
+      ],
+      "max_files": 4,
+      "max_mb": 50
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "title": "Has anyone else repaired or opened the product?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "No"
+        },
+        {
+          "id": "b",
+          "label": "Yes"
+        },
+        {
+          "id": "c",
+          "label": "Not sure"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q12",
+      "type": "address",
+      "title": "Pick-up or service address",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your claim is in, {{q1}}",
+      "description": "We'll review your claim and email you at {{q2}} within [number] working days.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

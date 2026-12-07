@@ -1,0 +1,342 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "middle-school-science-quiz",
+  "title": "Science quiz for middle school",
+  "kind": "quiz",
+  "category": "education",
+  "subcategory": "Science",
+  "description": "Ten core science questions on plants, matter, forces, energy and sound for students aged 11 to 14.",
+  "tags": [
+    "science quiz",
+    "middle school",
+    "students",
+    "physics",
+    "biology"
+  ],
+  "estimated_minutes": 5,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Science quiz for middle school template | Haikuform",
+    "meta_description": "A ready-made middle school science quiz covering plants, states of matter, forces, energy and sound, with instant marking and short explanations.",
+    "h1": "Science quiz for middle school template",
+    "intro": "Use this quiz to revise key ideas from middle school science. It mixes biology, chemistry and physics questions, explains each answer and gives students a score-based ending."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Science check-up",
+    "description": "10 questions on plants, matter, forces and energy.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Which gas do plants take in from the air to make their food?",
+      "required": true,
+      "explanation": "Plants use carbon dioxide, water and sunlight to make food, and release oxygen.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Oxygen"
+        },
+        {
+          "id": "b",
+          "label": "Carbon dioxide",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Nitrogen"
+        },
+        {
+          "id": "d",
+          "label": "Hydrogen"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "At sea level, at what temperature does pure water boil?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "90 °C"
+        },
+        {
+          "id": "b",
+          "label": "100 °C",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "110 °C"
+        },
+        {
+          "id": "d",
+          "label": "120 °C"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What is the chemical formula of water?",
+      "required": true,
+      "explanation": "Each water molecule has two hydrogen atoms and one oxygen atom.",
+      "options": [
+        {
+          "id": "a",
+          "label": "CO2"
+        },
+        {
+          "id": "b",
+          "label": "O2"
+        },
+        {
+          "id": "c",
+          "label": "H2O",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "NaCl"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What is the SI unit of force?",
+      "required": true,
+      "explanation": "The newton is named after Isaac Newton.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Joule"
+        },
+        {
+          "id": "b",
+          "label": "Watt"
+        },
+        {
+          "id": "c",
+          "label": "Newton",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Pascal"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which part of a plant takes in water from the soil?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Roots",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Leaves"
+        },
+        {
+          "id": "c",
+          "label": "Flowers"
+        },
+        {
+          "id": "d",
+          "label": "Seeds"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Which of these is a non-renewable energy source?",
+      "required": true,
+      "explanation": "Coal takes millions of years to form, so it can't be replaced as we use it.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Solar"
+        },
+        {
+          "id": "b",
+          "label": "Wind"
+        },
+        {
+          "id": "c",
+          "label": "Tidal"
+        },
+        {
+          "id": "d",
+          "label": "Coal",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What is it called when a liquid changes into a gas?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Condensation"
+        },
+        {
+          "id": "b",
+          "label": "Evaporation",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Freezing"
+        },
+        {
+          "id": "d",
+          "label": "Melting"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Which star is closest to Earth?",
+      "required": true,
+      "explanation": "The Sun is a star, and it is much closer to us than any other.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Sirius"
+        },
+        {
+          "id": "b",
+          "label": "Polaris"
+        },
+        {
+          "id": "c",
+          "label": "Alpha Centauri"
+        },
+        {
+          "id": "d",
+          "label": "The Sun",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "A magnet will attract which of these?",
+      "required": true,
+      "explanation": "Iron is a magnetic material. Plastic, wood and glass are not.",
+      "options": [
+        {
+          "id": "a",
+          "label": "An iron nail",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "A plastic spoon"
+        },
+        {
+          "id": "c",
+          "label": "A wooden pencil"
+        },
+        {
+          "id": "d",
+          "label": "A glass marble"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Sound cannot travel through which of these?",
+      "required": true,
+      "explanation": "Sound needs particles to travel through, and a vacuum has none.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Water"
+        },
+        {
+          "id": "b",
+          "label": "Air"
+        },
+        {
+          "id": "c",
+          "label": "Steel"
+        },
+        {
+          "id": "d",
+          "label": "A vacuum",
+          "correct": true
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Review the explanations and try again.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Nicely done. A little more practice and you'll have it.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Excellent work. You really know this topic!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    }
+  ]
+}

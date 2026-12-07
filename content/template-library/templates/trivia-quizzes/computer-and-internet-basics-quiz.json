@@ -1,0 +1,336 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "computer-and-internet-basics-quiz",
+  "title": "Computer and internet basics quiz",
+  "kind": "quiz",
+  "category": "trivia-quizzes",
+  "subcategory": "Technology",
+  "description": "Ten questions on everyday tech terms and acronyms, from CPU and RAM to URL and GPS.",
+  "tags": [
+    "tech quiz",
+    "computers",
+    "internet",
+    "acronyms",
+    "digital literacy"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Computer and internet basics quiz template | Haikuform",
+    "meta_description": "A ready-made tech trivia quiz on computer and internet basics. Test everyday acronyms like CPU, RAM, URL and GPS with instant scoring.",
+    "h1": "Computer and internet basics quiz template",
+    "intro": "Use this quiz for a computer class, digital skills workshop or tech team break. It checks the everyday terms and acronyms people see on screens every day."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Computer and internet basics",
+    "description": "10 questions on everyday tech terms.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What does CPU stand for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Central Processing Unit",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Computer Power Unit"
+        },
+        {
+          "id": "c",
+          "label": "Central Program Utility"
+        },
+        {
+          "id": "d",
+          "label": "Core Processing Usage"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How many bits are there in one byte?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "4"
+        },
+        {
+          "id": "b",
+          "label": "16"
+        },
+        {
+          "id": "c",
+          "label": "8",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "10"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What does HTML stand for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "High Text Machine Language"
+        },
+        {
+          "id": "b",
+          "label": "HyperText Markup Language",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Home Tool Markup Language"
+        },
+        {
+          "id": "d",
+          "label": "Hyperlink Text Mode Language"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What does RAM stand for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Read Access Memory"
+        },
+        {
+          "id": "b",
+          "label": "Rapid Action Memory"
+        },
+        {
+          "id": "c",
+          "label": "Remote Access Module"
+        },
+        {
+          "id": "d",
+          "label": "Random Access Memory",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which of these is an input device?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Monitor"
+        },
+        {
+          "id": "b",
+          "label": "Printer"
+        },
+        {
+          "id": "c",
+          "label": "Keyboard",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Speaker"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What does URL stand for?",
+      "required": true,
+      "explanation": "A URL is the address of a page or file on the web.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Uniform Resource Locator",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Universal Report Link"
+        },
+        {
+          "id": "c",
+          "label": "User Request Line"
+        },
+        {
+          "id": "d",
+          "label": "Unified Remote Login"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which digits does the binary number system use?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "1 and 2"
+        },
+        {
+          "id": "b",
+          "label": "0 and 1",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "0 to 9"
+        },
+        {
+          "id": "d",
+          "label": "0 and 2"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "What does PDF stand for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Printed Data File"
+        },
+        {
+          "id": "b",
+          "label": "Public Document Folder"
+        },
+        {
+          "id": "c",
+          "label": "Personal Data Format"
+        },
+        {
+          "id": "d",
+          "label": "Portable Document Format",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What does AI stand for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Automatic Input"
+        },
+        {
+          "id": "b",
+          "label": "Artificial Intelligence",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Advanced Internet"
+        },
+        {
+          "id": "d",
+          "label": "Applied Information"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "What does GPS stand for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "General Phone Service"
+        },
+        {
+          "id": "b",
+          "label": "Global Packet Switch"
+        },
+        {
+          "id": "c",
+          "label": "Global Positioning System",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Ground Position Signal"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Read the answers and give it another go.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Nicely done. You know your stuff.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Outstanding. You're a trivia champion!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    }
+  ]
+}

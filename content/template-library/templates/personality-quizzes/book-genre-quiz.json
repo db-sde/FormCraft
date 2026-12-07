@@ -1,0 +1,348 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "book-genre-quiz",
+  "title": "Book genre quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Books and reading",
+  "description": "A fun quiz for bookshops, libraries and book clubs that matches readers with their next favourite genre.",
+  "tags": [
+    "quiz",
+    "books",
+    "reading",
+    "bookshop",
+    "library",
+    "book club"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Book genre quiz template | Haikuform",
+    "meta_description": "Match readers with their next favourite genre with this fun seven-question quiz. Perfect for bookshops, libraries and book clubs.",
+    "h1": "Book genre quiz template",
+    "intro": "Help readers discover something new on your shelves. Seven playful questions about evenings, settings and characters point each reader to mystery, fantasy, romance, literary fiction or non-fiction."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Which book genre is your match?",
+    "description": "Seven quick questions for curious readers.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Pick a perfect evening",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Solving a puzzle game",
+          "outcome": "mystery"
+        },
+        {
+          "id": "b",
+          "label": "Watching a film with dragons",
+          "outcome": "fantasy"
+        },
+        {
+          "id": "c",
+          "label": "A candlelit dinner",
+          "outcome": "romance"
+        },
+        {
+          "id": "d",
+          "label": "A quiet walk and deep thoughts",
+          "outcome": "literary"
+        },
+        {
+          "id": "e",
+          "label": "A documentary",
+          "outcome": "nonfiction"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What keeps you turning pages?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Learning something new",
+          "outcome": "nonfiction"
+        },
+        {
+          "id": "b",
+          "label": "A twist I didn't see coming",
+          "outcome": "mystery"
+        },
+        {
+          "id": "c",
+          "label": "Beautiful writing",
+          "outcome": "literary"
+        },
+        {
+          "id": "d",
+          "label": "A world unlike ours",
+          "outcome": "fantasy"
+        },
+        {
+          "id": "e",
+          "label": "Will they, won't they",
+          "outcome": "romance"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Pick a setting",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A seaside café",
+          "outcome": "romance"
+        },
+        {
+          "id": "b",
+          "label": "A foggy old town",
+          "outcome": "mystery"
+        },
+        {
+          "id": "c",
+          "label": "The real world, as it is",
+          "outcome": "nonfiction"
+        },
+        {
+          "id": "d",
+          "label": "A hidden kingdom",
+          "outcome": "fantasy"
+        },
+        {
+          "id": "e",
+          "label": "A family home across generations",
+          "outcome": "literary"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How do you like your books?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Long, epic series",
+          "outcome": "fantasy"
+        },
+        {
+          "id": "b",
+          "label": "Thoughtful, any length",
+          "outcome": "literary"
+        },
+        {
+          "id": "c",
+          "label": "Quick page-turners",
+          "outcome": "mystery"
+        },
+        {
+          "id": "d",
+          "label": "Short chapters to dip into",
+          "outcome": "nonfiction"
+        },
+        {
+          "id": "e",
+          "label": "Feel-good and light",
+          "outcome": "romance"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which character would you be?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The detective",
+          "outcome": "mystery"
+        },
+        {
+          "id": "b",
+          "label": "The hopeful romantic",
+          "outcome": "romance"
+        },
+        {
+          "id": "c",
+          "label": "The reluctant hero",
+          "outcome": "fantasy"
+        },
+        {
+          "id": "d",
+          "label": "The expert everyone asks",
+          "outcome": "nonfiction"
+        },
+        {
+          "id": "e",
+          "label": "The quiet observer",
+          "outcome": "literary"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How do you want to feel at the end?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Smarter",
+          "outcome": "nonfiction"
+        },
+        {
+          "id": "b",
+          "label": "Moved",
+          "outcome": "literary"
+        },
+        {
+          "id": "c",
+          "label": "Amazed",
+          "outcome": "fantasy"
+        },
+        {
+          "id": "d",
+          "label": "Clever for guessing it",
+          "outcome": "mystery"
+        },
+        {
+          "id": "e",
+          "label": "Warm and happy",
+          "outcome": "romance"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Where do you read most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "In bed late at night",
+          "outcome": "fantasy"
+        },
+        {
+          "id": "b",
+          "label": "On holiday",
+          "outcome": "romance"
+        },
+        {
+          "id": "c",
+          "label": "On my commute",
+          "outcome": "mystery"
+        },
+        {
+          "id": "d",
+          "label": "At my desk with a highlighter",
+          "outcome": "nonfiction"
+        },
+        {
+          "id": "e",
+          "label": "In a quiet corner on Sunday",
+          "outcome": "literary"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "mystery",
+        "name": "Mystery"
+      },
+      {
+        "id": "fantasy",
+        "name": "Fantasy"
+      },
+      {
+        "id": "romance",
+        "name": "Romance"
+      },
+      {
+        "id": "literary",
+        "name": "Literary fiction"
+      },
+      {
+        "id": "nonfiction",
+        "name": "Non-fiction"
+      }
+    ]
+  },
+  "endings": [
+    {
+      "id": "end_mystery",
+      "outcome": "mystery",
+      "title": "You're a mystery reader",
+      "description": "You love clues, twists and a satisfying reveal. Browse our [Mystery shelf] for your next page-turner.",
+      "button": {
+        "label": "Browse mysteries",
+        "url": null
+      }
+    },
+    {
+      "id": "end_fantasy",
+      "outcome": "fantasy",
+      "title": "You're a fantasy reader",
+      "description": "You want new worlds, big quests and a little magic. Browse our [Fantasy shelf] for your next epic.",
+      "button": {
+        "label": "Browse fantasy",
+        "url": null
+      }
+    },
+    {
+      "id": "end_romance",
+      "outcome": "romance",
+      "title": "You're a romance reader",
+      "description": "You love warmth, chemistry and a happy ending. Browse our [Romance shelf] for a feel-good read.",
+      "button": {
+        "label": "Browse romance",
+        "url": null
+      }
+    },
+    {
+      "id": "end_literary",
+      "outcome": "literary",
+      "title": "You're a literary fiction reader",
+      "description": "You enjoy beautiful writing and stories that stay with you. Browse our [Literary fiction shelf] and staff picks.",
+      "button": {
+        "label": "Browse literary fiction",
+        "url": null
+      }
+    },
+    {
+      "id": "end_nonfiction",
+      "outcome": "nonfiction",
+      "title": "You're a non-fiction reader",
+      "description": "You read to learn, from history to ideas to real lives. Browse our [Non-fiction shelf] for your next big idea.",
+      "button": {
+        "label": "Browse non-fiction",
+        "url": null
+      }
+    }
+  ]
+}

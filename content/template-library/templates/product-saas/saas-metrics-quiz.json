@@ -1,0 +1,346 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "saas-metrics-quiz",
+  "title": "SaaS metrics quiz",
+  "kind": "quiz",
+  "category": "product-saas",
+  "subcategory": "Product knowledge",
+  "description": "Ten questions on core SaaS metrics like MRR, ARR, churn, CAC, LTV and NPS. Great for training new product and sales hires.",
+  "tags": [
+    "saas metrics",
+    "quiz",
+    "training",
+    "mrr",
+    "churn",
+    "product knowledge"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "SaaS metrics quiz template | Haikuform",
+    "meta_description": "Test your team's grasp of SaaS metrics: MRR, ARR, churn, CAC, LTV, net revenue retention, stickiness and NPS. Ten questions with instant explanations.",
+    "h1": "SaaS metrics quiz template",
+    "intro": "Use this quiz to onboard product, sales and success hires or to run a fun team check-in. It covers the core SaaS metrics, explains each answer and shows a different ending for each score band."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "How well do you know SaaS metrics?",
+    "description": "10 questions. No time limit.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What does MRR stand for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Monthly retained revenue"
+        },
+        {
+          "id": "b",
+          "label": "Monthly recurring revenue",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Marginal revenue rate"
+        },
+        {
+          "id": "d",
+          "label": "Median revenue per user"
+        }
+      ],
+      "explanation": "MRR is the predictable revenue a subscription business earns each month."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "If MRR stays at 50,000 every month, what is the ARR?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "50,000"
+        },
+        {
+          "id": "b",
+          "label": "150,000"
+        },
+        {
+          "id": "c",
+          "label": "600,000",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "5,000,000"
+        }
+      ],
+      "explanation": "ARR is annual recurring revenue: MRR multiplied by 12."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "What does churn rate measure?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Growth in new sign-ups"
+        },
+        {
+          "id": "b",
+          "label": "The share of customers or revenue lost over a period",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "The cost of winning a customer"
+        },
+        {
+          "id": "d",
+          "label": "The share of users active each day"
+        }
+      ],
+      "explanation": "Churn is the share of customers (or revenue) that leaves in a given period."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What does CAC stand for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Customer acquisition cost",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Customer account churn"
+        },
+        {
+          "id": "c",
+          "label": "Contract annual commitment"
+        },
+        {
+          "id": "d",
+          "label": "Cost after cancellation"
+        }
+      ],
+      "explanation": "CAC is the average sales and marketing spend needed to win one new customer."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What does customer lifetime value (LTV) estimate?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Revenue from a customer in their first month"
+        },
+        {
+          "id": "b",
+          "label": "The total revenue you expect from a customer over the whole relationship",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "How long a free trial lasts"
+        },
+        {
+          "id": "d",
+          "label": "The value of the largest deal you've closed"
+        }
+      ],
+      "explanation": "LTV is often compared with CAC to check that customers are worth what it costs to win them."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Net revenue retention above 100% means what?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "You signed more new customers than last year"
+        },
+        {
+          "id": "b",
+          "label": "Revenue from existing customers grew, even after churn and downgrades",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "No customers cancelled"
+        },
+        {
+          "id": "d",
+          "label": "Prices went up for new customers"
+        }
+      ],
+      "explanation": "Expansion from upgrades and add-ons outweighed revenue lost to churn and downgrades."
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What is the DAU/MAU ratio commonly used to measure?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Ad spend efficiency"
+        },
+        {
+          "id": "b",
+          "label": "Stickiness, or how often users come back",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Server uptime"
+        },
+        {
+          "id": "d",
+          "label": "Average deal size"
+        }
+      ],
+      "explanation": "Daily active users divided by monthly active users shows how habitually people use a product."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "In a Net Promoter Score survey, which answers count as promoters?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "6-10"
+        },
+        {
+          "id": "b",
+          "label": "7-8"
+        },
+        {
+          "id": "c",
+          "label": "8-10"
+        },
+        {
+          "id": "d",
+          "label": "9-10",
+          "correct": true
+        }
+      ],
+      "explanation": "On the 0-10 scale, 9-10 are promoters, 7-8 are passives and 0-6 are detractors."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What range can a Net Promoter Score fall in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "0 to 10"
+        },
+        {
+          "id": "b",
+          "label": "0 to 100"
+        },
+        {
+          "id": "c",
+          "label": "-100 to 100",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "1 to 5"
+        }
+      ],
+      "explanation": "NPS is the percentage of promoters minus the percentage of detractors."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "What is a freemium model?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A free trial that ends after a set time"
+        },
+        {
+          "id": "b",
+          "label": "A free plan with paid upgrades for more features or usage",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Paying only for what you use"
+        },
+        {
+          "id": "d",
+          "label": "A discount for paying yearly"
+        }
+      ],
+      "explanation": "Freemium keeps a free plan available indefinitely, unlike a time-limited trial."
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Review the explanations and try again.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      },
+      "score_range": [
+        0,
+        4
+      ]
+    },
+    {
+      "id": "end_mid",
+      "title": "You scored {{score}} out of 10",
+      "description": "Solid work. You know the essentials of SaaS metrics.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      },
+      "score_range": [
+        5,
+        7
+      ]
+    },
+    {
+      "id": "end_high",
+      "title": "You scored {{score}} out of 10",
+      "description": "Excellent. You could run the metrics review yourself!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      },
+      "score_range": [
+        8,
+        10
+      ]
+    }
+  ]
+}

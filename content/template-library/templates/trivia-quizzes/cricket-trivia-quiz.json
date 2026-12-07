@@ -1,0 +1,338 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "cricket-trivia-quiz",
+  "title": "Cricket trivia quiz",
+  "kind": "quiz",
+  "category": "trivia-quizzes",
+  "subcategory": "Sports",
+  "description": "Ten questions on cricket rules, terms and World Cup history for fans of the game.",
+  "tags": [
+    "cricket quiz",
+    "cricket",
+    "sports trivia",
+    "world cup",
+    "india"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Cricket trivia quiz template | Haikuform",
+    "meta_description": "A ready-made cricket trivia quiz on rules, terms and World Cup history. Ten questions with instant scoring, perfect for match days and fan clubs.",
+    "h1": "Cricket trivia quiz template",
+    "intro": "Use this quiz on match day, in a fan group or at a sports club. It covers the laws of the game, cricket slang and early World Cup history, with a fact after each answer."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "How well do you know cricket?",
+    "description": "10 questions on rules, terms and history.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How many legal balls are there in a standard over?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "5"
+        },
+        {
+          "id": "b",
+          "label": "6",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "8"
+        },
+        {
+          "id": "d",
+          "label": "10"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "How long is a cricket pitch from stumps to stumps?",
+      "required": true,
+      "explanation": "22 yards is about 20.12 metres.",
+      "options": [
+        {
+          "id": "a",
+          "label": "20 yards"
+        },
+        {
+          "id": "b",
+          "label": "24 yards"
+        },
+        {
+          "id": "c",
+          "label": "22 yards",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "25 yards"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How many bails sit on top of a set of stumps?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "2",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "1"
+        },
+        {
+          "id": "c",
+          "label": "3"
+        },
+        {
+          "id": "d",
+          "label": "4"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What is it called when a batter is out without scoring a run?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A maiden"
+        },
+        {
+          "id": "b",
+          "label": "A bye"
+        },
+        {
+          "id": "c",
+          "label": "A no-ball"
+        },
+        {
+          "id": "d",
+          "label": "A duck",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What is the maximum number of overs per side in a T20 match?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "10"
+        },
+        {
+          "id": "b",
+          "label": "20",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "25"
+        },
+        {
+          "id": "d",
+          "label": "50"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What does LBW stand for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Leg before wicket",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Long ball wide"
+        },
+        {
+          "id": "c",
+          "label": "Left bat wicket"
+        },
+        {
+          "id": "d",
+          "label": "Line beyond wicket"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Which country hosted the first men's Cricket World Cup in 1975?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Australia"
+        },
+        {
+          "id": "b",
+          "label": "India"
+        },
+        {
+          "id": "c",
+          "label": "England",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "West Indies"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Which team won the first men's Cricket World Cup in 1975?",
+      "required": true,
+      "explanation": "They beat Australia in the final at Lord's.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Australia"
+        },
+        {
+          "id": "b",
+          "label": "England"
+        },
+        {
+          "id": "c",
+          "label": "Pakistan"
+        },
+        {
+          "id": "d",
+          "label": "West Indies",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "In which year did India first win the men's Cricket World Cup?",
+      "required": true,
+      "explanation": "India beat the West Indies in the final at Lord's.",
+      "options": [
+        {
+          "id": "a",
+          "label": "1975"
+        },
+        {
+          "id": "b",
+          "label": "1983",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "1987"
+        },
+        {
+          "id": "d",
+          "label": "1992"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "How many runs is a hit worth that clears the boundary without bouncing?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "4"
+        },
+        {
+          "id": "b",
+          "label": "5"
+        },
+        {
+          "id": "c",
+          "label": "6",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "8"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Read the answers and give it another go.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Nicely done. You know your stuff.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Outstanding. You're a trivia champion!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    }
+  ]
+}

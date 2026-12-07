@@ -1,0 +1,298 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "networking-style-icebreaker-quiz",
+  "title": "Networking style icebreaker quiz",
+  "kind": "quiz",
+  "category": "events",
+  "subcategory": "Icebreakers",
+  "description": "A fun personality quiz for conferences and meetups that reveals each guest's networking style and how to make the most of the event.",
+  "tags": [
+    "icebreaker",
+    "networking",
+    "personality quiz",
+    "conference",
+    "meetup"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Networking style icebreaker quiz template | Haikuform",
+    "meta_description": "Help guests break the ice with a seven-question networking personality quiz. Each style comes with a practical tip for meeting people at your event.",
+    "h1": "Networking style icebreaker quiz template",
+    "intro": "Share this quiz before doors open or at registration. Guests discover whether they're a connector, listener, spark or planner, get a tip that suits their style and have an easy conversation starter."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "What kind of networker are you?",
+    "description": "7 quick questions. No wrong answers.",
+    "button": "Find out"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "You walk into a room full of strangers. What do you do first?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Find someone I know and get introduced around",
+          "outcome": "connector"
+        },
+        {
+          "id": "b",
+          "label": "Get a drink and join a small group quietly",
+          "outcome": "listener"
+        },
+        {
+          "id": "c",
+          "label": "Walk up to the liveliest group and say hello",
+          "outcome": "spark"
+        },
+        {
+          "id": "d",
+          "label": "Check the agenda and pick who I want to meet",
+          "outcome": "planner"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What's your favourite part of an event?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Introducing people who should know each other",
+          "outcome": "connector"
+        },
+        {
+          "id": "b",
+          "label": "A long, deep one-to-one chat",
+          "outcome": "listener"
+        },
+        {
+          "id": "c",
+          "label": "The buzz and energy of the breaks",
+          "outcome": "spark"
+        },
+        {
+          "id": "d",
+          "label": "Sessions that give me useful takeaways",
+          "outcome": "planner"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How do you usually start a conversation?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Who else do you know here?",
+          "outcome": "connector"
+        },
+        {
+          "id": "b",
+          "label": "What brought you here today?",
+          "outcome": "listener"
+        },
+        {
+          "id": "c",
+          "label": "A joke or a comment about the venue",
+          "outcome": "spark"
+        },
+        {
+          "id": "d",
+          "label": "So, what are you working on right now?",
+          "outcome": "planner"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "How many people do you hope to talk to properly?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "As many as possible, I love a wide circle",
+          "outcome": "connector"
+        },
+        {
+          "id": "b",
+          "label": "Two or three good conversations",
+          "outcome": "listener"
+        },
+        {
+          "id": "c",
+          "label": "Whoever I bump into, the more the merrier",
+          "outcome": "spark"
+        },
+        {
+          "id": "d",
+          "label": "The five people on my list",
+          "outcome": "planner"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "After the event, you're most likely to...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Send intros between people I met",
+          "outcome": "connector"
+        },
+        {
+          "id": "b",
+          "label": "Follow up with the one person I really clicked with",
+          "outcome": "listener"
+        },
+        {
+          "id": "c",
+          "label": "Post photos and tag everyone",
+          "outcome": "spark"
+        },
+        {
+          "id": "d",
+          "label": "Add notes to my contacts and book follow-up calls",
+          "outcome": "planner"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Your ideal event snack break looks like...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Moving between groups with a coffee",
+          "outcome": "connector"
+        },
+        {
+          "id": "b",
+          "label": "A quiet corner and a good chat",
+          "outcome": "listener"
+        },
+        {
+          "id": "c",
+          "label": "Leading the queue for dessert",
+          "outcome": "spark"
+        },
+        {
+          "id": "d",
+          "label": "A quick bite, then back for the next session",
+          "outcome": "planner"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Friends would describe you at events as...",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The one who knows everyone",
+          "outcome": "connector"
+        },
+        {
+          "id": "b",
+          "label": "The great listener",
+          "outcome": "listener"
+        },
+        {
+          "id": "c",
+          "label": "The life of the party",
+          "outcome": "spark"
+        },
+        {
+          "id": "d",
+          "label": "The one with a plan",
+          "outcome": "planner"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "connector",
+        "name": "The connector"
+      },
+      {
+        "id": "listener",
+        "name": "The listener"
+      },
+      {
+        "id": "spark",
+        "name": "The spark"
+      },
+      {
+        "id": "planner",
+        "name": "The planner"
+      }
+    ]
+  },
+  "endings": [
+    {
+      "id": "end_connector",
+      "title": "You're the connector",
+      "description": "You build bridges between people. Tip: today, aim for two introductions that could really help someone.",
+      "button": {
+        "label": "Share my style",
+        "url": null
+      },
+      "outcome": "connector"
+    },
+    {
+      "id": "end_listener",
+      "title": "You're the listener",
+      "description": "People open up to you. Tip: pick two sessions and chat with the person sitting next to you after each one.",
+      "button": {
+        "label": "Share my style",
+        "url": null
+      },
+      "outcome": "listener"
+    },
+    {
+      "id": "end_spark",
+      "title": "You're the spark",
+      "description": "You bring the energy. Tip: when a chat goes well, swap contacts before the next group pulls you in.",
+      "button": {
+        "label": "Share my style",
+        "url": null
+      },
+      "outcome": "spark"
+    },
+    {
+      "id": "end_planner",
+      "title": "You're the planner",
+      "description": "You network with purpose. Tip: leave one break unplanned, the best chats are often unexpected.",
+      "button": {
+        "label": "Share my style",
+        "url": null
+      },
+      "outcome": "planner"
+    }
+  ]
+}

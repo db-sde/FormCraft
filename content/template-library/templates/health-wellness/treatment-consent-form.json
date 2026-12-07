@@ -1,0 +1,140 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "treatment-consent-form",
+  "title": "Consent for treatment form",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Consent",
+  "description": "Record a patient's informed consent for a procedure, with an explanation screen, questions and a typed name and date.",
+  "tags": [
+    "consent",
+    "treatment",
+    "procedure",
+    "patient",
+    "clinic"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Consent for treatment form template | Haikuform",
+    "meta_description": "Record patient consent online. Explain the procedure, invite questions and record consent with the patient's typed full name and today's date.",
+    "h1": "Consent for treatment form template",
+    "intro": "This template walks patients through what a procedure involves and records their consent. They confirm they've had the chance to ask questions, agree to the treatment and type their full name and the date. Edit the explanation screen for each procedure your clinic offers."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Consent for [Procedure name]",
+    "description": "Please read each screen carefully. You can ask us anything before you agree.",
+    "button": "Begin"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Patient's full name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "date",
+      "title": "Date of birth",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Procedure or treatment",
+      "description": "Filled in by your clinic if you received a pre-filled link.",
+      "required": true,
+      "placeholder": "For example, [Procedure name]"
+    },
+    {
+      "id": "q4",
+      "type": "statement",
+      "title": "About your treatment",
+      "description": "[Explain the procedure, what to expect, possible side effects, aftercare and alternatives in plain words. Your clinician will also talk this through with you.]",
+      "required": false,
+      "button": "I've read this"
+    },
+    {
+      "id": "q5",
+      "type": "yes_no",
+      "title": "Have you had the chance to ask questions and get answers you understand?",
+      "required": true
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What would you like to ask before going ahead?",
+      "required": true,
+      "placeholder": "Our team will call you before your appointment"
+    },
+    {
+      "id": "q7",
+      "type": "consent",
+      "title": "Consent",
+      "required": true,
+      "text": "I understand the treatment explained to me, including its possible risks and alternatives, and I agree to go ahead. I know I can change my mind at any time before it starts."
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "title": "Type your full name to confirm",
+      "required": true,
+      "placeholder": "Full name"
+    },
+    {
+      "id": "q9",
+      "type": "date",
+      "title": "Today's date",
+      "required": true,
+      "include_time": false
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": true
+      },
+      "go_to": "q7"
+    },
+    {
+      "from": "q6",
+      "when": {
+        "op": "answered",
+        "value": true
+      },
+      "go_to": "questions"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you",
+      "description": "Your consent is recorded. Bring any questions to your appointment.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "questions",
+      "title": "We'll be in touch",
+      "description": "Thanks for telling us. Someone from [Your clinic] will call you to answer your questions before your treatment.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "website-accessibility-feedback-form",
+  "title": "Website accessibility feedback form",
+  "kind": "form",
+  "category": "contact-website",
+  "subcategory": "Website support",
+  "description": "Let visitors report accessibility barriers on your website, such as screen reader issues, contrast or keyboard navigation.",
+  "tags": [
+    "accessibility",
+    "a11y",
+    "website feedback",
+    "inclusive design",
+    "barrier report",
+    "website"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Website accessibility feedback form template | Haikuform",
+    "meta_description": "Make your site easier for everyone to use. Visitors report barriers like low contrast, keyboard traps or screen reader issues, plus the page and setup.",
+    "h1": "Website accessibility feedback form template",
+    "intro": "Link this form from your accessibility statement or footer. It records the barrier, the page, the assistive technology in use and how much it got in the way, so your team can fix the most serious problems first."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "page_url"
+  ],
+  "welcome": {
+    "title": "Tell us about an accessibility barrier",
+    "description": "We want our website to work for everyone.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What kind of barrier did you run into?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Text is hard to read"
+        },
+        {
+          "id": "b",
+          "label": "Can't use the site with a keyboard"
+        },
+        {
+          "id": "c",
+          "label": "Screen reader problem"
+        },
+        {
+          "id": "d",
+          "label": "Images or videos lack descriptions or captions"
+        },
+        {
+          "id": "e",
+          "label": "Colours or contrast"
+        },
+        {
+          "id": "f",
+          "label": "A form was hard to complete"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "Which page was it on?",
+      "required": false,
+      "placeholder": "Paste the page address or describe it"
+    },
+    {
+      "id": "q3",
+      "type": "long_text",
+      "title": "What happened?",
+      "required": true,
+      "placeholder": "What you were trying to do and what got in the way"
+    },
+    {
+      "id": "q4",
+      "type": "checkboxes",
+      "title": "Do you use any assistive technology?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Screen reader"
+        },
+        {
+          "id": "b",
+          "label": "Screen magnifier"
+        },
+        {
+          "id": "c",
+          "label": "Voice control"
+        },
+        {
+          "id": "d",
+          "label": "Keyboard only"
+        },
+        {
+          "id": "e",
+          "label": "Captions"
+        },
+        {
+          "id": "f",
+          "label": "None"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What device were you using?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Desktop or laptop"
+        },
+        {
+          "id": "b",
+          "label": "Mobile phone"
+        },
+        {
+          "id": "c",
+          "label": "Tablet"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q6",
+      "type": "opinion_scale",
+      "title": "How much did this get in your way?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Slightly",
+        "max": "I couldn't continue"
+      }
+    },
+    {
+      "id": "q7",
+      "type": "email",
+      "title": "Leave your email if you'd like us to follow up",
+      "required": false,
+      "placeholder": "name@example.com"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for telling us",
+      "description": "Our team reviews every report and prioritises barriers that stop people from using the site.",
+      "button": {
+        "label": "Read our accessibility statement",
+        "url": null
+      }
+    }
+  ]
+}

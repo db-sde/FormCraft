@@ -1,0 +1,167 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "employee-training-feedback-form",
+  "title": "Training feedback form",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Learning and development",
+  "description": "Get feedback on a workshop or training session: trainer, relevance, pace and topics people want next.",
+  "tags": [
+    "training feedback",
+    "workshop evaluation",
+    "learning",
+    "trainer feedback",
+    "l&d"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "hidden_fields"
+  ],
+  "seo": {
+    "title": "Training feedback form template | Haikuform",
+    "meta_description": "Evaluate any workshop or training session. Rate the trainer, content relevance and pace, find what helped most, and collect topics for future sessions.",
+    "h1": "Training feedback form template",
+    "intro": "Share this form at the end of a workshop, webinar or onboarding session. You'll learn what worked, what to change and what your team wants to learn next."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "hidden_fields": [
+    "session_id"
+  ],
+  "welcome": {
+    "title": "How was the training?",
+    "description": "3 minutes to help us improve future sessions.",
+    "button": "Give feedback"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Which training did you attend?",
+      "required": true,
+      "placeholder": "[Training name]"
+    },
+    {
+      "id": "q2",
+      "type": "date",
+      "title": "Date of the session",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q3",
+      "type": "rating",
+      "title": "Overall, how would you rate the session?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q4",
+      "type": "opinion_scale",
+      "title": "The trainer knew the subject well.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "The content was relevant to my work.",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Strongly disagree",
+        "max": "Strongly agree"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How was the pace?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Too slow"
+        },
+        {
+          "id": "b",
+          "label": "Just right"
+        },
+        {
+          "id": "c",
+          "label": "Too fast"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What was the most useful thing you learned?",
+      "required": false,
+      "max_length": 500
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What could make this training better?",
+      "required": false,
+      "max_length": 500
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "Which topics would you like next?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Communication skills"
+        },
+        {
+          "id": "b",
+          "label": "Excel and data"
+        },
+        {
+          "id": "c",
+          "label": "Leadership"
+        },
+        {
+          "id": "d",
+          "label": "Customer handling"
+        },
+        {
+          "id": "e",
+          "label": "Time management"
+        },
+        {
+          "id": "f",
+          "label": "Product knowledge"
+        }
+      ],
+      "allow_other": true
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for your feedback",
+      "description": "We'll use it to make the next session even more useful.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

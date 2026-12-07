@@ -1,0 +1,300 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "coffee-personality-quiz",
+  "title": "Coffee personality quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Food and drink",
+  "description": "A fun quiz for cafés and roasters that matches each customer with their coffee personality and a drink to try.",
+  "tags": [
+    "quiz",
+    "coffee",
+    "cafe",
+    "personality",
+    "food and drink",
+    "fun"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Coffee personality quiz template | Haikuform",
+    "meta_description": "Find out which coffee matches your customers' personality. A fun seven-question quiz for cafés and roasters, with a drink to try at the end.",
+    "h1": "Coffee personality quiz template",
+    "intro": "Give customers a playful reason to try something new on your menu. Seven light questions about mornings, flavours and weekends reveal whether they're an espresso, cappuccino, cold brew or filter coffee person."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "What's your coffee personality?",
+    "description": "Seven quick questions. No wrong answers.",
+    "button": "Pour me a result"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How do you start your mornings?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Straight into work",
+          "outcome": "espresso"
+        },
+        {
+          "id": "b",
+          "label": "Slowly, with something comforting",
+          "outcome": "cappuccino"
+        },
+        {
+          "id": "c",
+          "label": "Late, I'm not a morning person",
+          "outcome": "coldbrew"
+        },
+        {
+          "id": "d",
+          "label": "With family and the news",
+          "outcome": "filter"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Pick a flavour you love",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Caramel and cream",
+          "outcome": "cappuccino"
+        },
+        {
+          "id": "b",
+          "label": "Dark chocolate",
+          "outcome": "espresso"
+        },
+        {
+          "id": "c",
+          "label": "Roasted and a little sweet",
+          "outcome": "filter"
+        },
+        {
+          "id": "d",
+          "label": "Something fruity and chilled",
+          "outcome": "coldbrew"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How sweet do you like your drinks?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Not at all",
+          "outcome": "espresso"
+        },
+        {
+          "id": "b",
+          "label": "A little",
+          "outcome": "coldbrew"
+        },
+        {
+          "id": "c",
+          "label": "Depends on the day",
+          "outcome": "cappuccino"
+        },
+        {
+          "id": "d",
+          "label": "Nicely sweet",
+          "outcome": "filter"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Where are you happiest working?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "At home",
+          "outcome": "filter"
+        },
+        {
+          "id": "b",
+          "label": "A cosy corner with a book",
+          "outcome": "cappuccino"
+        },
+        {
+          "id": "c",
+          "label": "Outdoors in the sun",
+          "outcome": "coldbrew"
+        },
+        {
+          "id": "d",
+          "label": "A busy café counter",
+          "outcome": "espresso"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Your ideal weekend plan",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Brunch with friends",
+          "outcome": "cappuccino"
+        },
+        {
+          "id": "b",
+          "label": "Something new every hour",
+          "outcome": "espresso"
+        },
+        {
+          "id": "c",
+          "label": "A long lunch with family",
+          "outcome": "filter"
+        },
+        {
+          "id": "d",
+          "label": "A lazy day by the water",
+          "outcome": "coldbrew"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How do you handle a busy day?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fast and focused",
+          "outcome": "espresso"
+        },
+        {
+          "id": "b",
+          "label": "Steady, one thing at a time",
+          "outcome": "filter"
+        },
+        {
+          "id": "c",
+          "label": "With plenty of breaks",
+          "outcome": "cappuccino"
+        },
+        {
+          "id": "d",
+          "label": "Stay cool and take it as it comes",
+          "outcome": "coldbrew"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Pick a cup",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A tall glass with ice",
+          "outcome": "coldbrew"
+        },
+        {
+          "id": "b",
+          "label": "A small, strong shot",
+          "outcome": "espresso"
+        },
+        {
+          "id": "c",
+          "label": "A steel tumbler and saucer",
+          "outcome": "filter"
+        },
+        {
+          "id": "d",
+          "label": "A wide mug with foam art",
+          "outcome": "cappuccino"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "espresso",
+        "name": "Espresso"
+      },
+      {
+        "id": "cappuccino",
+        "name": "Cappuccino"
+      },
+      {
+        "id": "coldbrew",
+        "name": "Cold brew"
+      },
+      {
+        "id": "filter",
+        "name": "Filter coffee"
+      }
+    ]
+  },
+  "endings": [
+    {
+      "id": "end_espresso",
+      "outcome": "espresso",
+      "title": "You're an espresso",
+      "description": "Bold, quick and focused. You like things strong and to the point. Try our [Espresso blend] next time you visit.",
+      "button": {
+        "label": "See the espresso menu",
+        "url": null
+      }
+    },
+    {
+      "id": "end_cappuccino",
+      "outcome": "cappuccino",
+      "title": "You're a cappuccino",
+      "description": "Warm, sociable and a little indulgent. You love a cosy moment with good company. Ask for our cappuccino with your favourite milk.",
+      "button": {
+        "label": "See the café menu",
+        "url": null
+      }
+    },
+    {
+      "id": "end_coldbrew",
+      "outcome": "coldbrew",
+      "title": "You're a cold brew",
+      "description": "Relaxed, easy-going and cool under pressure. You take life at your own pace. Try our [Cold brew] on your next visit.",
+      "button": {
+        "label": "See cold drinks",
+        "url": null
+      }
+    },
+    {
+      "id": "end_filter",
+      "outcome": "filter",
+      "title": "You're a filter coffee",
+      "description": "Steady, comforting and full of tradition. You value family time and the simple things. Our [Filter coffee] is brewed fresh every morning.",
+      "button": {
+        "label": "See the filter menu",
+        "url": null
+      }
+    }
+  ]
+}

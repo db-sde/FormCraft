@@ -4320,3 +4320,62 @@ search yet.
   restored from the database), then the 3 QA workspace templates
   deleted (they have no soft delete). Not written to the audit log: it
   was an operator cleanup run directly in the database, recorded here.
+
+## 2026-12-08 — Template library, stage 1: the 420 templates (migration 106)
+
+The owner handed over a launch library of 420 templates (296 forms, 66
+quizzes, 58 polls in 22 categories) in a neutral format
+(haikuform.template/v1). It replaces the 30 starter templates. Built in
+three stages: this one (library and import), then the gallery and public
+`/templates/<slug>` pages, then live poll results and the quiz answer
+review. The owner chose to build those two and not pay-what-you-want.
+
+- **Where it lives**: `content/template-library/` holds the handoff's
+  files exactly as delivered (templates, categories, catalog, format and
+  the handoff README); Prettier skips the folder. Edit a template there
+  and re-run the importer.
+- **Converted, not interpreted**: `src/domains/templates/library.ts`
+  turns each template into an ordinary form schema that a creator could
+  have built by hand, and the importer refuses one that fails the
+  draft's validation. Nothing reads the neutral format at run time.
+- **Mapping**: multiple choice → single select, checkboxes → multi
+  select, a date with time → date-time, audio → audio recording, the
+  welcome block → the welcome screen. One-per-page → conversational,
+  all-on-one → classic. Recall `{{q3}}` → `{{answer:q3}}`, and `{{score}}`
+  is a `score` variable. Jump rules become rules on "question answered".
+  Logic and option ids are kept as they are, since ids only need to be
+  unique within a form and a template's copy is a new form.
+- **Quizzes**: graded quizzes add a point per right answer to `score`,
+  and a rule per band sends people to that band's ending. Outcome
+  quizzes keep a count per outcome and go to the highest one's ending,
+  with ties going to the first outcome listed (the engine's
+  `go_to_highest`). Unit tests walk every quiz through the logic engine.
+- **What the app can't do (yet), and the fallback**:
+  - Payment amounts are owner-set. The payment block becomes the order
+    block in rupees, with one fixed price per suggested amount, or one
+    ₹500 placeholder price. Pay-what-you-want was not built (owner's
+    call).
+  - Booking duration and buffer belong to the booking type the owner
+    links on the Bookings page. Until then the 42 booking templates save
+    as drafts but can't be published.
+  - A number's unit is said under the question; rating shapes,
+    question numbers and several files per upload aren't supported and
+    are dropped; consent gets an "[Add a link to your …]" placeholder
+    for its link.
+  - Polls import as short forms, and explanations aren't shown yet
+    (stage 3).
+- **Storage (106)**: `templates` gains slug, kind, subcategory, tags,
+  featured, requires, estimated minutes, SEO text, a stored card preview
+  and question count (so a 420-card gallery never sends 420 schemas)
+  and `published`. Members read published templates only (RLS);
+  `public_templates()` returns cards without schemas, and a new
+  `public_template_by_slug()` serves the public pages.
+- **Import**: `npm run templates:import` converts and checks all 420,
+  writes SQL in batches of 40 to `.template-sql/` (ignored by git) and
+  applies it to local Supabase. Rows are matched by slug, so it is safe
+  to re-run. A last file hides every template not in the library: the
+  old 30 stay in the table, unpublished, and forms made from them are
+  untouched. For production, the same files are applied with
+  `supabase db query --linked`, only after the owner's OK.
+  `db:seed-templates` now runs the same importer, and the old seed
+  script is gone (its logic templates stay as unit-test fixtures).

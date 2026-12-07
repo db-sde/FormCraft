@@ -1,0 +1,342 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "product-management-basics-quiz",
+  "title": "Product management basics quiz",
+  "kind": "quiz",
+  "category": "product-saas",
+  "subcategory": "Product knowledge",
+  "description": "Ten questions on everyday product terms like MVP, user stories, MoSCoW, OKRs, RICE and feature flags.",
+  "tags": [
+    "product management",
+    "quiz",
+    "training",
+    "saas",
+    "product knowledge"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Product management basics quiz template | Haikuform",
+    "meta_description": "Check your team's product vocabulary with ten questions on MVPs, A/B tests, user stories, MoSCoW, OKRs, RICE, technical debt and feature flags.",
+    "h1": "Product management basics quiz template",
+    "intro": "Use this quiz to onboard new product, design and engineering hires or as a light team warm-up. It covers common product terms, explains each answer and shows a different ending for each score band."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Test your product know-how",
+    "description": "10 questions. No time limit.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What does MVP stand for in product development?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Most valuable player"
+        },
+        {
+          "id": "b",
+          "label": "Minimum viable product",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Maximum value proposition"
+        },
+        {
+          "id": "d",
+          "label": "Main version prototype"
+        }
+      ],
+      "explanation": "An MVP is the smallest version of a product that lets you learn from real users."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What does an A/B test compare?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Two versions shown to different groups of users",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Two teams working on the same feature"
+        },
+        {
+          "id": "c",
+          "label": "Costs before and after launch"
+        },
+        {
+          "id": "d",
+          "label": "Two releases on the same day"
+        }
+      ],
+      "explanation": "Users are split into groups, and each group sees a different version so results can be compared."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which is the common format for a user story?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Given, when, then"
+        },
+        {
+          "id": "b",
+          "label": "As a [user], I want [goal] so that [benefit]",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Problem, solution, result"
+        },
+        {
+          "id": "d",
+          "label": "Who, what, where, when"
+        }
+      ],
+      "explanation": "Given, when, then is a format for acceptance criteria, not the story itself."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "In MoSCoW prioritisation, what does the M stand for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Most important"
+        },
+        {
+          "id": "b",
+          "label": "Must have",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Maybe"
+        },
+        {
+          "id": "d",
+          "label": "Minimum"
+        }
+      ],
+      "explanation": "MoSCoW stands for must have, should have, could have and won't have this time."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What does OKR stand for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Objectives and key results",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Outcomes and key risks"
+        },
+        {
+          "id": "c",
+          "label": "Operations and key reports"
+        },
+        {
+          "id": "d",
+          "label": "Objectives and known requirements"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "In RICE scoring, what does the E stand for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Engagement"
+        },
+        {
+          "id": "b",
+          "label": "Effort",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Expansion"
+        },
+        {
+          "id": "d",
+          "label": "Estimate"
+        }
+      ],
+      "explanation": "RICE stands for reach, impact, confidence and effort."
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What is a beta release usually?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The final version for all users"
+        },
+        {
+          "id": "b",
+          "label": "An early version shared with a limited group for testing",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "A version with features removed"
+        },
+        {
+          "id": "d",
+          "label": "A paid add-on"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "What is technical debt?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Money owed to software vendors"
+        },
+        {
+          "id": "b",
+          "label": "Extra future work caused by choosing a quick fix now",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "The cost of a team's tools"
+        },
+        {
+          "id": "d",
+          "label": "Bugs reported by customers"
+        }
+      ],
+      "explanation": "Shortcuts taken today often need reworking later, like interest on a loan."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "What is a product roadmap?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A list of every bug"
+        },
+        {
+          "id": "b",
+          "label": "A plan showing a product's direction and priorities over time",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "A map of the office"
+        },
+        {
+          "id": "d",
+          "label": "A pricing table"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "What does a feature flag let a team do?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Mark a feature as finished"
+        },
+        {
+          "id": "b",
+          "label": "Turn a feature on or off for some users without a new release",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Report a bug in a feature"
+        },
+        {
+          "id": "d",
+          "label": "Rename a feature"
+        }
+      ],
+      "explanation": "Feature flags make gradual rollouts and quick rollbacks possible."
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Read the explanations and give it another go.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      },
+      "score_range": [
+        0,
+        4
+      ]
+    },
+    {
+      "id": "end_mid",
+      "title": "You scored {{score}} out of 10",
+      "description": "Nicely done. You know your way around a product team.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      },
+      "score_range": [
+        5,
+        7
+      ]
+    },
+    {
+      "id": "end_high",
+      "title": "You scored {{score}} out of 10",
+      "description": "Excellent. You speak fluent product!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      },
+      "score_range": [
+        8,
+        10
+      ]
+    }
+  ]
+}

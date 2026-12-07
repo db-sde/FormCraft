@@ -1,0 +1,152 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "retail-mystery-shopper-report-form",
+  "title": "Mystery shopper report form",
+  "kind": "form",
+  "category": "hospitality-retail",
+  "subcategory": "Store operations",
+  "description": "Give mystery shoppers a structured report for store visits: greeting, product knowledge, cleanliness, checkout wait and receipts.",
+  "tags": [
+    "mystery shopper",
+    "store audit",
+    "retail",
+    "customer experience",
+    "store visit"
+  ],
+  "estimated_minutes": 6,
+  "requires": [
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Mystery shopper report form template | Haikuform",
+    "meta_description": "Standardise mystery shopping visits. Shoppers score greeting, product knowledge, displays and checkout wait, then upload receipts and photos for review.",
+    "h1": "Mystery shopper report form template",
+    "intro": "Send this form to your mystery shoppers or area managers. Every visit is scored the same way, so you can compare stores fairly and see exactly where service slips."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Mystery shopper visit report",
+    "description": "Fill this in straight after your visit while details are fresh.",
+    "button": "Start report"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name or shopper code",
+      "required": true,
+      "placeholder": "e.g. MS-014"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which store did you visit?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Store location 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Store location 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Store location 3]"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "date",
+      "title": "When did you visit?",
+      "required": true,
+      "include_time": true
+    },
+    {
+      "id": "q4",
+      "type": "yes_no",
+      "title": "Were you greeted within a minute of walking in?",
+      "required": true
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "How well did staff know the products?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "rating",
+      "title": "How clean and well-arranged were the displays?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q7",
+      "type": "number",
+      "title": "How many minutes did you wait at checkout?",
+      "required": true,
+      "min": 0,
+      "max": 60,
+      "unit": "minutes"
+    },
+    {
+      "id": "q8",
+      "type": "yes_no",
+      "title": "Did staff suggest a related item or offer?",
+      "required": true
+    },
+    {
+      "id": "q9",
+      "type": "opinion_scale",
+      "title": "Based on this visit, how likely would you be to shop here again?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not likely",
+        "max": "Very likely"
+      }
+    },
+    {
+      "id": "q10",
+      "type": "file_upload",
+      "title": "Upload your receipt and any photos",
+      "required": true,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 5,
+      "max_mb": 10
+    },
+    {
+      "id": "q11",
+      "type": "long_text",
+      "title": "Anything else the store manager should know?",
+      "required": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Report submitted",
+      "description": "Thanks for the detailed visit report. Our team will review it and confirm your visit within a week.",
+      "button": {
+        "label": "Submit another visit",
+        "url": null
+      }
+    }
+  ]
+}

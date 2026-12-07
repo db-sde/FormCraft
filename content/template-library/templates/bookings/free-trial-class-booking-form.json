@@ -1,0 +1,170 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "free-trial-class-booking-form",
+  "title": "Trial class booking form",
+  "kind": "form",
+  "category": "bookings",
+  "subcategory": "Classes and studios",
+  "description": "Let new students book a free trial class at your yoga, dance, fitness or martial arts studio.",
+  "tags": [
+    "trial class",
+    "free class",
+    "yoga",
+    "dance class",
+    "fitness studio",
+    "booking"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "bookings"
+  ],
+  "seo": {
+    "title": "Trial class booking form template | Haikuform",
+    "meta_description": "Turn curious visitors into members with a free trial class. New students pick a class style, share their experience level and book a spot that suits them.",
+    "h1": "Trial class booking form template",
+    "intro": "Use this template for yoga, dance, pilates, martial arts and fitness studios. It asks a few warm-up questions about experience and goals so the instructor can welcome each new student properly."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Try a class on us",
+    "description": "Your first class at [Studio name] is free.",
+    "button": "Book my trial"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Your email",
+      "required": false,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which class would you like to try?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Class style 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Class style 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Class style 3]"
+        },
+        {
+          "id": "d",
+          "label": "[Class style 4]"
+        },
+        {
+          "id": "e",
+          "label": "Not sure, help me choose"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Your experience level",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Complete beginner"
+        },
+        {
+          "id": "b",
+          "label": "Done a few classes"
+        },
+        {
+          "id": "c",
+          "label": "Practise regularly"
+        },
+        {
+          "id": "d",
+          "label": "Advanced"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What are you hoping to get out of it?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Fitness and strength"
+        },
+        {
+          "id": "b",
+          "label": "Flexibility"
+        },
+        {
+          "id": "c",
+          "label": "Stress relief"
+        },
+        {
+          "id": "d",
+          "label": "Learning a new skill"
+        },
+        {
+          "id": "e",
+          "label": "Meeting people"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "booking",
+      "title": "Pick your trial class",
+      "required": true,
+      "duration_minutes": 60,
+      "buffer_minutes": 0,
+      "availability": "workspace_calendar"
+    },
+    {
+      "id": "q8",
+      "type": "consent",
+      "title": "Joining a class",
+      "required": true,
+      "text": "I'm taking part at my own pace and will tell the instructor about any injuries before class.",
+      "link_label": "Studio policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "See you in class",
+      "description": "Wear comfortable clothes and arrive 10 minutes early. We'll handle the rest.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,302 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "saas-plan-fit-quiz",
+  "title": "Which plan fits you quiz",
+  "kind": "quiz",
+  "category": "personality-quizzes",
+  "subcategory": "Software and SaaS",
+  "description": "Guide visitors on your pricing page to the right plan based on team size, needs and support expectations.",
+  "tags": [
+    "quiz",
+    "saas",
+    "pricing",
+    "plan finder",
+    "software",
+    "lead qualification"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Which plan fits you quiz template | Haikuform",
+    "meta_description": "Help visitors choose the right pricing plan with a seven-question quiz. Ideal for SaaS pricing pages to cut confusion and qualify leads.",
+    "h1": "Which plan fits you quiz template",
+    "intro": "Pricing pages with many tiers can slow buyers down. This quiz asks about team size, use case, must-have features, support and security needs, then recommends one of four plans with a clear next step."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Which [Product] plan fits you?",
+    "description": "Seven quick questions, about a minute.",
+    "button": "Find my plan"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How many people will use [Product]?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "Just me",
+          "outcome": "free"
+        },
+        {
+          "id": "b",
+          "label": "2 to 5",
+          "outcome": "starter"
+        },
+        {
+          "id": "c",
+          "label": "6 to 25",
+          "outcome": "growth"
+        },
+        {
+          "id": "d",
+          "label": "More than 25",
+          "outcome": "business"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What are you using it for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Running a growing team",
+          "outcome": "growth"
+        },
+        {
+          "id": "b",
+          "label": "Trying it out",
+          "outcome": "free"
+        },
+        {
+          "id": "c",
+          "label": "Company-wide work across departments",
+          "outcome": "business"
+        },
+        {
+          "id": "d",
+          "label": "A side project or freelance work",
+          "outcome": "starter"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which feature matters most?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Admin controls and single sign-on",
+          "outcome": "business"
+        },
+        {
+          "id": "b",
+          "label": "Higher usage limits",
+          "outcome": "starter"
+        },
+        {
+          "id": "c",
+          "label": "The core basics",
+          "outcome": "free"
+        },
+        {
+          "id": "d",
+          "label": "Integrations and automation",
+          "outcome": "growth"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What support do you expect?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Email support",
+          "outcome": "starter"
+        },
+        {
+          "id": "b",
+          "label": "Help articles are enough",
+          "outcome": "free"
+        },
+        {
+          "id": "c",
+          "label": "A dedicated account manager",
+          "outcome": "business"
+        },
+        {
+          "id": "d",
+          "label": "Fast chat support",
+          "outcome": "growth"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How would you like to pay?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "I'd rather not pay yet",
+          "outcome": "free"
+        },
+        {
+          "id": "b",
+          "label": "Monthly",
+          "outcome": "starter"
+        },
+        {
+          "id": "c",
+          "label": "Annually, to save",
+          "outcome": "growth"
+        },
+        {
+          "id": "d",
+          "label": "By invoice",
+          "outcome": "business"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How much data will you store?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A lot, and it's growing",
+          "outcome": "growth"
+        },
+        {
+          "id": "b",
+          "label": "A moderate amount",
+          "outcome": "starter"
+        },
+        {
+          "id": "c",
+          "label": "Large volumes with retention rules",
+          "outcome": "business"
+        },
+        {
+          "id": "d",
+          "label": "Just a little",
+          "outcome": "free"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Do you need security reviews or custom contracts?",
+      "required": true,
+      "display": "buttons",
+      "options": [
+        {
+          "id": "a",
+          "label": "No",
+          "outcome": "free"
+        },
+        {
+          "id": "b",
+          "label": "Not really",
+          "outcome": "starter"
+        },
+        {
+          "id": "c",
+          "label": "Maybe later",
+          "outcome": "growth"
+        },
+        {
+          "id": "d",
+          "label": "Yes",
+          "outcome": "business"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "free",
+        "name": "[Free plan]"
+      },
+      {
+        "id": "starter",
+        "name": "[Starter plan]"
+      },
+      {
+        "id": "growth",
+        "name": "[Growth plan]"
+      },
+      {
+        "id": "business",
+        "name": "[Business plan]"
+      }
+    ]
+  },
+  "endings": [
+    {
+      "id": "end_free",
+      "outcome": "free",
+      "title": "[Free plan] is a great start",
+      "description": "Everything you need to try [Product] on your own. Upgrade whenever you need more.",
+      "button": {
+        "label": "Start for free",
+        "url": null
+      }
+    },
+    {
+      "id": "end_starter",
+      "outcome": "starter",
+      "title": "[Starter plan] fits you best",
+      "description": "Higher limits and email support for small teams and freelancers.",
+      "button": {
+        "label": "Start with [Starter plan]",
+        "url": null
+      }
+    },
+    {
+      "id": "end_growth",
+      "outcome": "growth",
+      "title": "[Growth plan] fits you best",
+      "description": "Integrations, automation and fast chat support for growing teams. Annual billing gives you the best value.",
+      "button": {
+        "label": "Start with [Growth plan]",
+        "url": null
+      }
+    },
+    {
+      "id": "end_business",
+      "outcome": "business",
+      "title": "[Business plan] fits you best",
+      "description": "Admin controls, single sign-on, security reviews and a dedicated account manager. Talk to our team for a tailored quote.",
+      "button": {
+        "label": "Talk to sales",
+        "url": null
+      }
+    }
+  ]
+}

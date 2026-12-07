@@ -1,0 +1,219 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "animal-shelter-adoption-form",
+  "title": "Pet adoption application form",
+  "kind": "form",
+  "category": "nonprofit",
+  "subcategory": "Animal welfare",
+  "description": "For shelters and rescues: screen adopters with home, household and lifestyle questions and book a meet-and-greet.",
+  "tags": [
+    "pet adoption",
+    "animal shelter",
+    "rescue",
+    "dog adoption",
+    "cat adoption",
+    "application"
+  ],
+  "estimated_minutes": 5,
+  "requires": [
+    "bookings",
+    "address",
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Pet adoption application form template | Haikuform",
+    "meta_description": "Find the right home for every animal. Ask about the adopter's home, household and routine, then let them book a meet-and-greet with the pet they love.",
+    "h1": "Pet adoption application form template",
+    "intro": "Built for animal shelters and rescue groups. Adopters tell you about their home, who they live with and how much time the pet would spend alone, and renters confirm pets are allowed before booking a visit."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Adopt from [Shelter name]",
+    "description": "Thank you for choosing to adopt. This takes about 5 minutes.",
+    "button": "Start application"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Thanks, {{q1}}. What's your email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Which pet would you like to adopt?",
+      "description": "Their name or listing number from our website.",
+      "required": true,
+      "placeholder": "e.g. Bruno"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "What type of home do you live in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Apartment"
+        },
+        {
+          "id": "b",
+          "label": "Independent house"
+        },
+        {
+          "id": "c",
+          "label": "House with a garden"
+        },
+        {
+          "id": "d",
+          "label": "Shared accommodation"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "yes_no",
+      "title": "Do you rent your home?",
+      "required": true
+    },
+    {
+      "id": "q7",
+      "type": "yes_no",
+      "title": "Does your landlord allow pets?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "Who else lives with you?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Adults"
+        },
+        {
+          "id": "b",
+          "label": "Children under 10"
+        },
+        {
+          "id": "c",
+          "label": "Children over 10"
+        },
+        {
+          "id": "d",
+          "label": "Dogs"
+        },
+        {
+          "id": "e",
+          "label": "Cats"
+        },
+        {
+          "id": "f",
+          "label": "Other pets"
+        },
+        {
+          "id": "g",
+          "label": "I live alone"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "How many hours a day would the pet be alone?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than 2"
+        },
+        {
+          "id": "b",
+          "label": "2 to 4"
+        },
+        {
+          "id": "c",
+          "label": "4 to 8"
+        },
+        {
+          "id": "d",
+          "label": "More than 8"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "long_text",
+      "title": "Tell us about your experience with pets, {{q1}}",
+      "required": true,
+      "max_length": 800
+    },
+    {
+      "id": "q11",
+      "type": "address",
+      "title": "Your address",
+      "description": "We may arrange a home visit before adoption.",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode"
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "booking",
+      "title": "Book a meet-and-greet",
+      "required": false,
+      "duration_minutes": 45,
+      "buffer_minutes": 15,
+      "availability": "workspace_calendar"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q6",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Application received, {{q1}}",
+      "description": "Our adoption team will review it and call you within three days. Thank you for giving a pet a home.",
+      "button": {
+        "label": "Meet our other animals",
+        "url": null
+      }
+    }
+  ]
+}

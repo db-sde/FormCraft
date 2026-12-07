@@ -1,0 +1,148 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "restaurant-feedback-form",
+  "title": "Restaurant feedback form",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Hospitality",
+  "description": "Hear from diners about food, service, ambience and value, whether they ate in, took away or ordered delivery.",
+  "tags": [
+    "restaurant",
+    "dining",
+    "food feedback",
+    "cafe",
+    "hospitality"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Restaurant feedback form template | Haikuform",
+    "meta_description": "Collect diner feedback on food, service, ambience and value. Delivery customers skip dine-in questions. Ideal as a QR code on the bill or table.",
+    "h1": "Restaurant feedback form template",
+    "intro": "Put this form on a QR code at the table, on the bill or in your delivery bag. Guests rate the food, service and ambience, and delivery orders skip the questions about your dining room."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "How was your meal?",
+    "description": "Tell us about your visit to [Your company]. It takes 2 minutes.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "How did you enjoy our food today?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Dine-in"
+        },
+        {
+          "id": "b",
+          "label": "Takeaway"
+        },
+        {
+          "id": "c",
+          "label": "Home delivery"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "date",
+      "title": "When was your visit or order?",
+      "required": false,
+      "include_time": false
+    },
+    {
+      "id": "q3",
+      "type": "rating",
+      "title": "How was the food?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q4",
+      "type": "rating",
+      "title": "How was the service from our team?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "How were the ambience and cleanliness?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "rating",
+      "title": "How was the value for money?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Which dish did you enjoy most?",
+      "required": false,
+      "placeholder": "e.g. Paneer tikka"
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What could we do better next time?",
+      "required": false,
+      "max_length": 1000
+    },
+    {
+      "id": "q9",
+      "type": "short_text",
+      "title": "Your name",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Offers and updates",
+      "required": false,
+      "text": "Send me occasional offers and menu updates from [Your company].",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": "c"
+      },
+      "go_to": "q6"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thank you for dining with us",
+      "description": "We hope to see you again soon.",
+      "button": {
+        "label": "View menu",
+        "url": null
+      }
+    }
+  ]
+}

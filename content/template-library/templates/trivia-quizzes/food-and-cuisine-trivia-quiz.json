@@ -1,0 +1,337 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "food-and-cuisine-trivia-quiz",
+  "title": "Food and cuisine quiz",
+  "kind": "quiz",
+  "category": "trivia-quizzes",
+  "subcategory": "Food",
+  "description": "Ten tasty questions on ingredients, spices and dishes from kitchens around the world.",
+  "tags": [
+    "food quiz",
+    "cuisine",
+    "cooking",
+    "trivia",
+    "restaurant"
+  ],
+  "estimated_minutes": 4,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Food and cuisine quiz template | Haikuform",
+    "meta_description": "A ready-made food trivia quiz on ingredients, spices and dishes from around the world. Great for restaurants, cafes, cooking classes and food lovers.",
+    "h1": "Food and cuisine quiz template",
+    "intro": "Use this quiz to engage diners, cooking class students or your food community. It covers ingredients, spices and famous dishes from India and around the world."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Food and cuisine quiz",
+    "description": "10 questions for food lovers.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "What is the main ingredient in guacamole?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Avocado",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Peas"
+        },
+        {
+          "id": "c",
+          "label": "Spinach"
+        },
+        {
+          "id": "d",
+          "label": "Cucumber"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Paneer is made from what?",
+      "required": true,
+      "explanation": "Milk is curdled with an acid like lemon juice, then pressed.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Soybeans"
+        },
+        {
+          "id": "b",
+          "label": "Coconut"
+        },
+        {
+          "id": "c",
+          "label": "Milk",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Rice"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Sushi comes from which country?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "China"
+        },
+        {
+          "id": "b",
+          "label": "Japan",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Thailand"
+        },
+        {
+          "id": "d",
+          "label": "Korea"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Saffron comes from which part of the crocus flower?",
+      "required": true,
+      "explanation": "Each flower has only three stigmas, which is why saffron is so costly.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Petal"
+        },
+        {
+          "id": "b",
+          "label": "Leaf"
+        },
+        {
+          "id": "c",
+          "label": "Root"
+        },
+        {
+          "id": "d",
+          "label": "Stigma",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Marzipan is mainly made from which nut?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Almond",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Cashew"
+        },
+        {
+          "id": "c",
+          "label": "Walnut"
+        },
+        {
+          "id": "d",
+          "label": "Pistachio"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Tofu is made from which bean?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Kidney bean"
+        },
+        {
+          "id": "b",
+          "label": "Soybean",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Chickpea"
+        },
+        {
+          "id": "d",
+          "label": "Black bean"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Kimchi is a traditional dish from which country?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Japan"
+        },
+        {
+          "id": "b",
+          "label": "Vietnam"
+        },
+        {
+          "id": "c",
+          "label": "Korea",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Thailand"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Raisins are dried versions of which fruit?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Plums"
+        },
+        {
+          "id": "b",
+          "label": "Dates"
+        },
+        {
+          "id": "c",
+          "label": "Figs"
+        },
+        {
+          "id": "d",
+          "label": "Grapes",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "Paella is a rice dish from which country?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Italy"
+        },
+        {
+          "id": "b",
+          "label": "Spain",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Mexico"
+        },
+        {
+          "id": "d",
+          "label": "Portugal"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Traditional idli batter is made from rice and which lentil?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Chickpeas"
+        },
+        {
+          "id": "b",
+          "label": "Moong dal"
+        },
+        {
+          "id": "c",
+          "label": "Urad dal",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Masoor dal"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Read the answers and give it another go.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Nicely done. You know your stuff.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Outstanding. You're a trivia champion!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    }
+  ]
+}

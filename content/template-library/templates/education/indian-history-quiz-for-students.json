@@ -1,0 +1,341 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "indian-history-quiz-for-students",
+  "title": "Indian history quiz for students",
+  "kind": "quiz",
+  "category": "education",
+  "subcategory": "History",
+  "description": "Ten questions on ancient India, the Mauryas and Mughals, and the freedom struggle, with short explanations.",
+  "tags": [
+    "history quiz",
+    "indian history",
+    "students",
+    "freedom struggle",
+    "social studies"
+  ],
+  "estimated_minutes": 5,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Indian history quiz for students template | Haikuform",
+    "meta_description": "A ready-made Indian history quiz for students covering the Indus Valley, Mauryas, Mughals and the freedom struggle, with instant marking.",
+    "h1": "Indian history quiz for students template",
+    "intro": "Use this quiz to revise key moments in Indian history, from the Indus Valley to the Republic. Each answer comes with a short fact, and students get a score-based ending."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Journey through Indian history",
+    "description": "10 questions from ancient times to the Republic.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Harappa and Mohenjo-daro were cities of which ancient civilisation?",
+      "required": true,
+      "explanation": "The Indus Valley Civilisation is one of the world's oldest urban cultures.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Vedic"
+        },
+        {
+          "id": "b",
+          "label": "Indus Valley",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Mauryan"
+        },
+        {
+          "id": "d",
+          "label": "Gupta"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Which Mauryan emperor embraced Buddhism after the Kalinga war?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Chandragupta Maurya"
+        },
+        {
+          "id": "b",
+          "label": "Bindusara"
+        },
+        {
+          "id": "c",
+          "label": "Ashoka",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Samudragupta"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Who founded the Maurya Empire?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Ashoka"
+        },
+        {
+          "id": "b",
+          "label": "Harsha"
+        },
+        {
+          "id": "c",
+          "label": "Kanishka"
+        },
+        {
+          "id": "d",
+          "label": "Chandragupta Maurya",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Who built the Taj Mahal?",
+      "required": true,
+      "explanation": "Shah Jahan built it in memory of his wife Mumtaz Mahal.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Akbar"
+        },
+        {
+          "id": "b",
+          "label": "Shah Jahan",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Babur"
+        },
+        {
+          "id": "d",
+          "label": "Aurangzeb"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "The First Battle of Panipat in 1526 led to the founding of which empire?",
+      "required": true,
+      "explanation": "Babur defeated Ibrahim Lodi and founded the Mughal Empire.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Mughal",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Maratha"
+        },
+        {
+          "id": "c",
+          "label": "Vijayanagara"
+        },
+        {
+          "id": "d",
+          "label": "Chola"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "The Salt March of 1930 went from Sabarmati Ashram to which coastal village?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Dandi",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Porbandar"
+        },
+        {
+          "id": "c",
+          "label": "Surat"
+        },
+        {
+          "id": "d",
+          "label": "Champaran"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "In which city is Jallianwala Bagh?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Lahore"
+        },
+        {
+          "id": "b",
+          "label": "Amritsar",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Delhi"
+        },
+        {
+          "id": "d",
+          "label": "Lucknow"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "In which year did India gain independence?",
+      "required": true,
+      "explanation": "India became independent on 15 August 1947.",
+      "options": [
+        {
+          "id": "a",
+          "label": "1857"
+        },
+        {
+          "id": "b",
+          "label": "1942"
+        },
+        {
+          "id": "c",
+          "label": "1950"
+        },
+        {
+          "id": "d",
+          "label": "1947",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "title": "On which date did the Constitution of India come into force?",
+      "required": true,
+      "explanation": "It was adopted on 26 November 1949 and came into force on 26 January 1950, now Republic Day.",
+      "options": [
+        {
+          "id": "a",
+          "label": "15 August 1947"
+        },
+        {
+          "id": "b",
+          "label": "26 January 1950",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "2 October 1949"
+        },
+        {
+          "id": "d",
+          "label": "26 November 1949"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "title": "Who was the first Prime Minister of India?",
+      "required": true,
+      "explanation": "Rajendra Prasad was the first President.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Sardar Vallabhbhai Patel"
+        },
+        {
+          "id": "b",
+          "label": "Rajendra Prasad"
+        },
+        {
+          "id": "c",
+          "label": "Jawaharlal Nehru",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Lal Bahadur Shastri"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "graded",
+    "points_per_correct": 1,
+    "show_correct_answers": true
+  },
+  "endings": [
+    {
+      "id": "end_low",
+      "score_range": [
+        0,
+        4
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "A good start. Review the explanations and try again.",
+      "button": {
+        "label": "Try again",
+        "url": null
+      }
+    },
+    {
+      "id": "end_mid",
+      "score_range": [
+        5,
+        7
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Nicely done. A little more practice and you'll have it.",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    },
+    {
+      "id": "end_high",
+      "score_range": [
+        8,
+        10
+      ],
+      "title": "You scored {{score}} out of 10",
+      "description": "Excellent work. You really know this topic!",
+      "button": {
+        "label": "Share your score",
+        "url": null
+      }
+    }
+  ]
+}

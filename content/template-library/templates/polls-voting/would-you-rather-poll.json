@@ -1,0 +1,103 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "would-you-rather-poll",
+  "title": "Would you rather poll",
+  "kind": "poll",
+  "category": "polls-voting",
+  "subcategory": "Fun and engagement",
+  "description": "Three light would-you-rather questions to spark conversation in team chats, newsletters or social posts.",
+  "tags": [
+    "poll",
+    "would you rather",
+    "fun",
+    "engagement",
+    "icebreaker",
+    "team"
+  ],
+  "estimated_minutes": 1,
+  "seo": {
+    "title": "Would you rather poll template | Haikuform",
+    "meta_description": "Break the ice with a three-question would you rather poll. Great for team chats, newsletters and social media, with live results after each vote.",
+    "h1": "Would you rather poll template",
+    "intro": "A quick, playful poll that gets people talking. Use it as a team icebreaker, a newsletter teaser or a social post, and swap in your own questions any time."
+  },
+  "settings": {
+    "layout": "all_on_one",
+    "progress_bar": false,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Would you rather...",
+    "description": "Three quick choices. Go with your gut.",
+    "button": "Play"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Would you rather work four longer days or five shorter days?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Four longer days"
+        },
+        {
+          "id": "b",
+          "label": "Five shorter days"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "Would you rather have a quiet office or a lively one?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Quiet office"
+        },
+        {
+          "id": "b",
+          "label": "Lively office"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Would you rather get a better chair or a bigger desk?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Better chair"
+        },
+        {
+          "id": "b",
+          "label": "Bigger desk"
+        }
+      ],
+      "display": "buttons"
+    }
+  ],
+  "poll": {
+    "show_results": "after_vote",
+    "one_vote_per_person": true
+  },
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks for playing",
+      "description": "See how your answers compare with everyone else.",
+      "button": {
+        "label": "See results",
+        "url": null
+      }
+    }
+  ]
+}

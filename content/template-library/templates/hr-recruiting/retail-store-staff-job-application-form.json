@@ -1,0 +1,230 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "retail-store-staff-job-application-form",
+  "title": "Retail store staff job application form",
+  "kind": "form",
+  "category": "hr-recruiting",
+  "subcategory": "Job applications",
+  "description": "Hire cashiers, sales associates and store helpers with a quick mobile form covering shifts, store location and availability.",
+  "tags": [
+    "retail jobs",
+    "store staff",
+    "part time",
+    "shift work",
+    "job application",
+    "walk-in"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "logic"
+  ],
+  "seo": {
+    "title": "Retail store staff job application form template | Haikuform",
+    "meta_description": "Hire store staff in minutes. Collect role, preferred store, shift availability, start date and experience with a short mobile-friendly application form.",
+    "h1": "Retail store staff job application form template",
+    "intro": "Put this form on a QR code at the counter or share it on chat apps. Applicants pick a role, store and shifts, and anyone under 18 is shown a polite message before they go further."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Work with us at [Your company]",
+    "description": "Takes 3 minutes on your phone.",
+    "button": "Apply"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "yes_no",
+      "title": "Are you 18 years or older?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Your phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which role are you interested in?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sales associate"
+        },
+        {
+          "id": "b",
+          "label": "Cashier"
+        },
+        {
+          "id": "c",
+          "label": "Stockroom helper"
+        },
+        {
+          "id": "d",
+          "label": "Store supervisor"
+        },
+        {
+          "id": "e",
+          "label": "Visual merchandiser"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which store would you prefer?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Store 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Store 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Store 3]"
+        },
+        {
+          "id": "d",
+          "label": "Any store"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "What type of work are you looking for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Full time"
+        },
+        {
+          "id": "b",
+          "label": "Part time"
+        },
+        {
+          "id": "c",
+          "label": "Weekends only"
+        },
+        {
+          "id": "d",
+          "label": "Festive season only"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which shifts can you work?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Morning (9 am to 3 pm)"
+        },
+        {
+          "id": "b",
+          "label": "Afternoon (1 pm to 7 pm)"
+        },
+        {
+          "id": "c",
+          "label": "Evening (4 pm to 10 pm)"
+        },
+        {
+          "id": "d",
+          "label": "Weekends"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "How much retail experience do you have?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "None, I'm happy to learn"
+        },
+        {
+          "id": "b",
+          "label": "Less than 1 year"
+        },
+        {
+          "id": "c",
+          "label": "1 to 3 years"
+        },
+        {
+          "id": "d",
+          "label": "More than 3 years"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "date",
+      "title": "When can you start?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Your data",
+      "required": true,
+      "text": "I agree that [Your company] may contact me about this application."
+    }
+  ],
+  "logic": [
+    {
+      "from": "q1",
+      "when": {
+        "op": "is",
+        "value": false
+      },
+      "go_to": "end_underage"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Application received",
+      "description": "We'll call you if a role at your preferred store is open. Feel free to drop by the store too.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_underage",
+      "title": "Thanks for your interest",
+      "description": "These roles are open to people aged 18 and above. We'd love to hear from you when you're eligible.",
+      "button": {
+        "label": "Close",
+        "url": null
+      }
+    }
+  ]
+}

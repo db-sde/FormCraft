@@ -1,0 +1,299 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "morning-routine-style-quiz",
+  "title": "Morning routine style quiz",
+  "kind": "quiz",
+  "category": "health-wellness",
+  "subcategory": "Wellness quizzes",
+  "description": "A light, fun quiz that matches people with a morning routine style and a simple idea to make mornings smoother.",
+  "tags": [
+    "quiz",
+    "morning routine",
+    "habits",
+    "wellness",
+    "lifestyle",
+    "personality quiz"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "scoring"
+  ],
+  "seo": {
+    "title": "Morning routine style quiz template | Haikuform",
+    "meta_description": "A light outcome quiz for wellness brands and studios. Seven quick questions match people with a morning routine style and one easy tip to try.",
+    "h1": "Morning routine style quiz template",
+    "intro": "Use this playful quiz on your wellness blog, studio page or newsletter. Seven everyday questions about alarms, breakfast and the first hour of the day point people to one of four morning styles. Each result offers one simple, friendly idea to try."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": true,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "What's your morning routine style?",
+    "description": "Seven quick questions about your mornings. Just for fun.",
+    "button": "Start quiz"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "title": "Your alarm goes off. What happens next?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "I'm up before it even rings",
+          "outcome": "early"
+        },
+        {
+          "id": "b",
+          "label": "I get up on the first ring",
+          "outcome": "steady"
+        },
+        {
+          "id": "c",
+          "label": "One snooze, maybe two",
+          "outcome": "slow"
+        },
+        {
+          "id": "d",
+          "label": "Snooze until I absolutely have to move",
+          "outcome": "dash"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What does breakfast usually look like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A proper sit-down breakfast",
+          "outcome": "early"
+        },
+        {
+          "id": "b",
+          "label": "The same simple thing most days",
+          "outcome": "steady"
+        },
+        {
+          "id": "c",
+          "label": "Tea or coffee first, food much later",
+          "outcome": "slow"
+        },
+        {
+          "id": "d",
+          "label": "Something I grab on the way out",
+          "outcome": "dash"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "How do you spend the first 15 minutes awake?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Stretching, a walk or some movement",
+          "outcome": "early"
+        },
+        {
+          "id": "b",
+          "label": "Making the bed and getting ready",
+          "outcome": "steady"
+        },
+        {
+          "id": "c",
+          "label": "Quietly waking up with a warm drink",
+          "outcome": "slow"
+        },
+        {
+          "id": "d",
+          "label": "Looking for my keys and phone charger",
+          "outcome": "dash"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "When do you pick your clothes for the day?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "The night before, always",
+          "outcome": "early"
+        },
+        {
+          "id": "b",
+          "label": "In the morning, but it's quick",
+          "outcome": "steady"
+        },
+        {
+          "id": "c",
+          "label": "Whenever I feel ready",
+          "outcome": "slow"
+        },
+        {
+          "id": "d",
+          "label": "Right before I walk out the door",
+          "outcome": "dash"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Which sounds most like your weekend mornings?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Same early start as weekdays",
+          "outcome": "early"
+        },
+        {
+          "id": "b",
+          "label": "A little later, same rhythm",
+          "outcome": "steady"
+        },
+        {
+          "id": "c",
+          "label": "Long, lazy and unhurried",
+          "outcome": "slow"
+        },
+        {
+          "id": "d",
+          "label": "Sleeping in as long as possible",
+          "outcome": "dash"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "Pick a morning soundtrack.",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Birds and a quiet street",
+          "outcome": "early"
+        },
+        {
+          "id": "b",
+          "label": "A favourite playlist",
+          "outcome": "steady"
+        },
+        {
+          "id": "c",
+          "label": "Soft music or nothing at all",
+          "outcome": "slow"
+        },
+        {
+          "id": "d",
+          "label": "Whatever's playing while I rush",
+          "outcome": "dash"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "What would make your mornings better?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Nothing much, I love them already",
+          "outcome": "early"
+        },
+        {
+          "id": "b",
+          "label": "A little more variety",
+          "outcome": "steady"
+        },
+        {
+          "id": "c",
+          "label": "More time to ease in",
+          "outcome": "slow"
+        },
+        {
+          "id": "d",
+          "label": "Being less rushed",
+          "outcome": "dash"
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mode": "outcome",
+    "outcomes": [
+      {
+        "id": "early",
+        "name": "The early bird"
+      },
+      {
+        "id": "steady",
+        "name": "The steady starter"
+      },
+      {
+        "id": "slow",
+        "name": "The slow sipper"
+      },
+      {
+        "id": "dash",
+        "name": "The last-minute dasher"
+      }
+    ]
+  },
+  "endings": [
+    {
+      "id": "early",
+      "title": "You're the early bird",
+      "description": "You love a head start. Keep it fresh by adding one small treat to your routine, like a new walking route or a few minutes with a book.",
+      "outcome": "early",
+      "button": {
+        "label": "Share my result",
+        "url": null
+      }
+    },
+    {
+      "id": "steady",
+      "title": "You're the steady starter",
+      "description": "You like a simple, reliable rhythm. Try changing one tiny thing each week, like a new breakfast, to keep mornings interesting.",
+      "outcome": "steady",
+      "button": {
+        "label": "Share my result",
+        "url": null
+      }
+    },
+    {
+      "id": "slow",
+      "title": "You're the slow sipper",
+      "description": "You need time to ease into the day. Setting your alarm 10 minutes earlier can protect that calm, unhurried start you enjoy.",
+      "outcome": "slow",
+      "button": {
+        "label": "Share my result",
+        "url": null
+      }
+    },
+    {
+      "id": "dash",
+      "title": "You're the last-minute dasher",
+      "description": "Mornings feel like a race. Laying out your clothes, keys and bag the night before can buy back a few relaxed minutes.",
+      "outcome": "dash",
+      "button": {
+        "label": "Share my result",
+        "url": null
+      }
+    }
+  ]
+}

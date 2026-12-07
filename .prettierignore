@@ -9,3 +9,6 @@ tests/fixtures/import/
 
 # Local Claude Code sessions (their worktrees are copies of this repo).
 .claude/
+
+# The template library, kept exactly as the handoff delivered it
+content/template-library/

@@ -1,0 +1,166 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "customer-advisory-board-application-form",
+  "title": "Customer advisory board application form",
+  "kind": "form",
+  "category": "product-saas",
+  "subcategory": "Customer programs",
+  "description": "Invite engaged customers to apply for your advisory board and learn how they'd like to take part.",
+  "tags": [
+    "customer advisory board",
+    "cab",
+    "saas",
+    "customer research",
+    "b2b",
+    "community"
+  ],
+  "estimated_minutes": 3,
+  "seo": {
+    "title": "Customer advisory board application | Haikuform",
+    "meta_description": "Recruit customers for your advisory board. Collect role, company, tenure, the challenge they want solved next and how they would like to take part.",
+    "h1": "Customer advisory board application form template",
+    "intro": "Use this form to recruit a customer advisory board. It gathers role, company and how long they've been a customer, asks what challenge they'd most like solved and how they'd like to contribute, and records agreement to keep roadmap details confidential."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Apply to the [Product] advisory board",
+    "description": "Help shape our roadmap with a small group of customers. Takes about 3 minutes.",
+    "button": "Apply"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "What's your work email?",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "Company name",
+      "required": true
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "title": "Job title",
+      "required": true,
+      "placeholder": "e.g. Head of operations"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "How long have you used [Product]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Less than 6 months"
+        },
+        {
+          "id": "b",
+          "label": "6-12 months"
+        },
+        {
+          "id": "c",
+          "label": "1-2 years"
+        },
+        {
+          "id": "d",
+          "label": "More than 2 years"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "title": "How many people at your company use [Product]?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Just me"
+        },
+        {
+          "id": "b",
+          "label": "2-10"
+        },
+        {
+          "id": "c",
+          "label": "11-50"
+        },
+        {
+          "id": "d",
+          "label": "More than 50"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "long_text",
+      "title": "What's the biggest challenge you'd like [Product] to solve next?",
+      "required": true
+    },
+    {
+      "id": "q8",
+      "type": "checkboxes",
+      "title": "How would you like to take part?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Quarterly video calls"
+        },
+        {
+          "id": "b",
+          "label": "Early previews of new features"
+        },
+        {
+          "id": "c",
+          "label": "One-to-one interviews"
+        },
+        {
+          "id": "d",
+          "label": "Feedback in a private group"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "yes_no",
+      "title": "Would you be open to sharing your story in a case study?",
+      "required": false
+    },
+    {
+      "id": "q10",
+      "type": "consent",
+      "title": "Confidentiality",
+      "required": true,
+      "text": "I agree to keep roadmap details shared with the advisory board confidential.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Application received",
+      "description": "Thanks for wanting to help shape [Product]. We'll be in touch within two weeks.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "home-renovation-quote-form",
+  "title": "Home renovation quote form",
+  "kind": "form",
+  "category": "sales-quotes",
+  "subcategory": "Quote requests",
+  "description": "Gather renovation scope, rooms, budget, timeline and photos so you can quote or plan a site visit.",
+  "tags": [
+    "renovation",
+    "construction",
+    "contractor",
+    "remodelling",
+    "quote",
+    "home improvement"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "file_upload",
+    "address",
+    "recall"
+  ],
+  "seo": {
+    "title": "Home renovation quote form template | Haikuform",
+    "meta_description": "Quote renovation and construction jobs with fewer site visits. Collect the type of work, rooms, scope, budget, start date, site address and photos.",
+    "h1": "Home renovation quote form template",
+    "intro": "Use this template for a contractor, builder or renovation company. Homeowners describe the work, share photos and choose a budget range, and the final screen thanks them by name."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Planning a renovation?",
+    "description": "Tell us about your project and we'll get back with an estimate.",
+    "button": "Get an estimate"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Thanks, {{q1}}. What's your mobile number?",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "What kind of project is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Full home renovation"
+        },
+        {
+          "id": "b",
+          "label": "Kitchen"
+        },
+        {
+          "id": "c",
+          "label": "Bathroom"
+        },
+        {
+          "id": "d",
+          "label": "Flooring or tiling"
+        },
+        {
+          "id": "e",
+          "label": "Painting and waterproofing"
+        },
+        {
+          "id": "f",
+          "label": "New construction or extension"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q5",
+      "type": "checkboxes",
+      "title": "Which areas are included?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Living room"
+        },
+        {
+          "id": "b",
+          "label": "Bedrooms"
+        },
+        {
+          "id": "c",
+          "label": "Kitchen"
+        },
+        {
+          "id": "d",
+          "label": "Bathrooms"
+        },
+        {
+          "id": "e",
+          "label": "Balcony or terrace"
+        },
+        {
+          "id": "f",
+          "label": "Exterior"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "Describe the work you have in mind",
+      "required": true,
+      "max_length": 1000,
+      "placeholder": "What you'd like changed, materials you like, any problems"
+    },
+    {
+      "id": "q7",
+      "type": "number",
+      "title": "Approximate area",
+      "required": false,
+      "min": 0,
+      "unit": "sq ft"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "title": "Your budget",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under [amount]"
+        },
+        {
+          "id": "b",
+          "label": "[amount] to [amount]"
+        },
+        {
+          "id": "c",
+          "label": "[amount] to [amount]"
+        },
+        {
+          "id": "d",
+          "label": "More than [amount]"
+        },
+        {
+          "id": "e",
+          "label": "I need guidance"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "date",
+      "title": "When would you like work to start?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q10",
+      "type": "address",
+      "title": "Site address",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "postcode"
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Photos or drawings of the space",
+      "required": false,
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "max_files": 10,
+      "max_mb": 20
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Thanks, {{q1}}",
+      "description": "We'll review your project and call you within [Number] working days to discuss the estimate or a site visit.",
+      "button": {
+        "label": "See our projects",
+        "url": null
+      }
+    }
+  ]
+}

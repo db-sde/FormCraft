@@ -1,0 +1,184 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "free-sample-request-form",
+  "title": "Free sample request form",
+  "kind": "form",
+  "category": "lead-generation",
+  "subcategory": "Samples",
+  "description": "Let people request a free product sample, choose a variant and give a delivery address, with a business-buyer path.",
+  "tags": [
+    "free sample",
+    "sample request",
+    "product trial",
+    "lead generation",
+    "delivery",
+    "b2b"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "address",
+    "logic"
+  ],
+  "seo": {
+    "title": "Free sample request form template | Haikuform",
+    "meta_description": "Hand out free samples to the right people. Collect variant choice, delivery address and buyer type, and ask business buyers about likely order volumes.",
+    "h1": "Free sample request form template",
+    "intro": "Use this template to send free samples of a food, beauty, home or B2B product. Personal buyers skip the business questions, and every request comes with a full delivery address."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Try [Product] for free",
+    "description": "Request your free sample. Limited to one per household.",
+    "button": "Request my sample"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your full name",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "email",
+      "title": "Your email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q3",
+      "type": "phone",
+      "title": "Mobile number for delivery updates",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which sample would you like?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "[Variant 1]"
+        },
+        {
+          "id": "b",
+          "label": "[Variant 2]"
+        },
+        {
+          "id": "c",
+          "label": "[Variant 3]"
+        },
+        {
+          "id": "d",
+          "label": "Surprise me"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "title": "Are you requesting for personal use or for a business?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Personal use"
+        },
+        {
+          "id": "b",
+          "label": "For my shop or store"
+        },
+        {
+          "id": "c",
+          "label": "For a restaurant or cafe"
+        },
+        {
+          "id": "d",
+          "label": "For an office or company"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "short_text",
+      "title": "Business name",
+      "required": true,
+      "placeholder": "[Business name]"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "How much would you expect to order each month?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Under [quantity] units"
+        },
+        {
+          "id": "b",
+          "label": "[quantity] to [quantity] units"
+        },
+        {
+          "id": "c",
+          "label": "More than [quantity] units"
+        },
+        {
+          "id": "d",
+          "label": "Not sure yet"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "address",
+      "title": "Where should we deliver your sample?",
+      "required": true,
+      "fields": [
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postcode",
+        "country"
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "consent",
+      "title": "Feedback",
+      "required": false,
+      "text": "I'm happy for [Your company] to contact me for feedback on the sample and future offers.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q5",
+      "when": {
+        "op": "is",
+        "value": "a"
+      },
+      "go_to": "q8"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Your sample is on its way",
+      "description": "We'll send tracking details by email once it ships. We'd love to hear what you think.",
+      "button": {
+        "label": "Back to website",
+        "url": null
+      }
+    }
+  ]
+}

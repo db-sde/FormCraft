@@ -1,0 +1,205 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "customer-exit-survey",
+  "title": "Customer exit survey",
+  "kind": "form",
+  "category": "customer-feedback",
+  "subcategory": "Churn",
+  "description": "Find out why customers cancel a subscription, membership or service, and what might bring them back.",
+  "tags": [
+    "exit survey",
+    "churn",
+    "cancellation",
+    "subscription",
+    "customer retention"
+  ],
+  "estimated_minutes": 2,
+  "requires": [
+    "logic",
+    "recall"
+  ],
+  "seo": {
+    "title": "Customer exit survey template | Haikuform",
+    "meta_description": "Learn why customers cancel and what could win them back. Ask the main reason, where they're going and how likely they are to return.",
+    "h1": "Customer exit survey template",
+    "intro": "Show this survey when someone cancels a subscription, membership or ongoing service. It asks for the main reason, offers a pause to people who only need a break and tells you what might bring them back."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Before you go",
+    "description": "Two minutes of honest feedback helps us do better.",
+    "button": "Start"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your first name?",
+      "required": true,
+      "placeholder": "Type your name"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "title": "What's the main reason you're leaving, {{q1}}?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "It's too expensive"
+        },
+        {
+          "id": "b",
+          "label": "I'm not using it enough"
+        },
+        {
+          "id": "c",
+          "label": "It's missing features I need"
+        },
+        {
+          "id": "d",
+          "label": "I'm switching to another provider"
+        },
+        {
+          "id": "e",
+          "label": "Service or support let me down"
+        },
+        {
+          "id": "f",
+          "label": "I only need a short break"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "title": "What kind of provider or tool are you switching to?",
+      "required": false,
+      "placeholder": "e.g. a cheaper plan, an in-house team"
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Is there anything we could have done to keep you?",
+      "required": false,
+      "max_length": 1000
+    },
+    {
+      "id": "q5",
+      "type": "rating",
+      "title": "How would you rate your overall time with us?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What did you like about [Your company]?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Product quality"
+        },
+        {
+          "id": "b",
+          "label": "Ease of use"
+        },
+        {
+          "id": "c",
+          "label": "Customer support"
+        },
+        {
+          "id": "d",
+          "label": "Price"
+        },
+        {
+          "id": "e",
+          "label": "Reliability"
+        },
+        {
+          "id": "f",
+          "label": "The people"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "title": "Would you consider coming back in future?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "b",
+          "label": "Maybe, if things change"
+        },
+        {
+          "id": "c",
+          "label": "Probably not"
+        },
+        {
+          "id": "d",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "consent",
+      "title": "Keep in touch",
+      "required": false,
+      "text": "Let [Your company] email me occasionally about big updates or offers.",
+      "link_label": "Privacy policy"
+    }
+  ],
+  "logic": [
+    {
+      "from": "q2",
+      "when": {
+        "op": "is",
+        "value": "f"
+      },
+      "go_to": "end_pause"
+    },
+    {
+      "from": "q2",
+      "when": {
+        "op": "is_not",
+        "value": "d"
+      },
+      "go_to": "q4"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "We're sorry to see you go, {{q1}}",
+      "description": "Thanks for being a customer. Your feedback goes straight to our team.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    },
+    {
+      "id": "end_pause",
+      "title": "You can pause instead",
+      "description": "If you only need a break, we can pause your plan rather than cancel it. Reply to your last email from us and we'll set it up.",
+      "button": {
+        "label": "Contact us",
+        "url": null
+      }
+    }
+  ]
+}

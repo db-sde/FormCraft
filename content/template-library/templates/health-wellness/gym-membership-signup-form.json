@@ -1,0 +1,165 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "gym-membership-signup-form",
+  "title": "Gym membership sign-up form",
+  "kind": "form",
+  "category": "health-wellness",
+  "subcategory": "Fitness",
+  "description": "Sign up new gym members online with plan choice, start date, fitness goals, emergency contact and payment.",
+  "tags": [
+    "gym",
+    "membership",
+    "fitness",
+    "sign up",
+    "payment"
+  ],
+  "estimated_minutes": 3,
+  "requires": [
+    "payments",
+    "recall"
+  ],
+  "seo": {
+    "title": "Gym membership sign-up form template | Haikuform",
+    "meta_description": "Sign up gym members online. Collect contact details, plan, start date, goals and an emergency contact, then take the first payment in the same form.",
+    "h1": "Gym membership sign-up form template",
+    "intro": "Use this template to turn walk-ins and website visitors into members. They choose a plan and start date, share their goals and an emergency contact, and pay in the same flow. Your trainers see each member's goals before their first session."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": false
+  },
+  "welcome": {
+    "title": "Join [Your gym]",
+    "description": "Become a member in about 3 minutes.",
+    "button": "Join now"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "What's your full name?",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "phone",
+      "title": "Phone number",
+      "required": true,
+      "default_country": "IN"
+    },
+    {
+      "id": "q3",
+      "type": "email",
+      "title": "Email address",
+      "required": true,
+      "placeholder": "name@example.com"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "title": "Which membership would you like, {{q1}}?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Monthly"
+        },
+        {
+          "id": "b",
+          "label": "Quarterly"
+        },
+        {
+          "id": "c",
+          "label": "Half-yearly"
+        },
+        {
+          "id": "d",
+          "label": "Annual"
+        },
+        {
+          "id": "e",
+          "label": "Off-peak hours only"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "date",
+      "title": "When would you like to start?",
+      "required": true,
+      "include_time": false
+    },
+    {
+      "id": "q6",
+      "type": "checkboxes",
+      "title": "What are your main goals?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Lose weight"
+        },
+        {
+          "id": "b",
+          "label": "Build strength"
+        },
+        {
+          "id": "c",
+          "label": "Improve stamina"
+        },
+        {
+          "id": "d",
+          "label": "Get more flexible"
+        },
+        {
+          "id": "e",
+          "label": "Train for a sport"
+        },
+        {
+          "id": "f",
+          "label": "Stay active"
+        }
+      ],
+      "allow_other": true,
+      "max_selected": 3
+    },
+    {
+      "id": "q7",
+      "type": "short_text",
+      "title": "Emergency contact name and phone",
+      "required": true,
+      "placeholder": "Name and phone number"
+    },
+    {
+      "id": "q8",
+      "type": "payment",
+      "title": "Pay for your membership",
+      "required": true,
+      "currency": "workspace_default",
+      "description": "[Your gym] membership fee",
+      "allow_custom_amount": false,
+      "amount": null
+    },
+    {
+      "id": "q9",
+      "type": "consent",
+      "title": "Gym rules",
+      "required": true,
+      "text": "I've read and agree to follow the [Your gym] house rules and membership terms.",
+      "link_label": "Membership terms"
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Welcome to the gym, {{q1}}",
+      "description": "Your membership is confirmed. Bring a towel and water bottle on your first day.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,243 @@
+{
+  "schema": "haikuform.template/v1",
+  "slug": "self-assessment-performance-review-form",
+  "title": "Self-assessment performance review form",
+  "kind": "form",
+  "category": "employee-engagement",
+  "subcategory": "Performance",
+  "description": "Help employees reflect on achievements, goals, challenges and support needed before their review conversation.",
+  "tags": [
+    "self review",
+    "self assessment",
+    "performance review",
+    "appraisal",
+    "goals"
+  ],
+  "estimated_minutes": 10,
+  "requires": [
+    "recall",
+    "file_upload"
+  ],
+  "seo": {
+    "title": "Self-assessment performance review form template | Haikuform",
+    "meta_description": "Prepare for appraisals with a guided self-review. Employees list achievements, rate goal progress, note challenges and set goals for the next period.",
+    "h1": "Self-assessment performance review form template",
+    "intro": "Send this form a week before review conversations so employees can reflect at their own pace. Managers get a clear summary of wins, challenges and goals to discuss, and the meeting becomes a real conversation."
+  },
+  "settings": {
+    "layout": "one_per_page",
+    "progress_bar": true,
+    "question_numbers": false,
+    "auto_advance": true
+  },
+  "welcome": {
+    "title": "Your self-review",
+    "description": "Take your time. You can attach anything that shows your work.",
+    "button": "Begin"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_text",
+      "title": "Your full name",
+      "required": true
+    },
+    {
+      "id": "q2",
+      "type": "dropdown",
+      "title": "Your team",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Sales"
+        },
+        {
+          "id": "b",
+          "label": "Marketing"
+        },
+        {
+          "id": "c",
+          "label": "Operations"
+        },
+        {
+          "id": "d",
+          "label": "Engineering"
+        },
+        {
+          "id": "e",
+          "label": "Product"
+        },
+        {
+          "id": "f",
+          "label": "Finance"
+        },
+        {
+          "id": "g",
+          "label": "HR and admin"
+        },
+        {
+          "id": "h",
+          "label": "Customer support"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "title": "Which review period is this for?",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "Quarterly"
+        },
+        {
+          "id": "b",
+          "label": "Half-yearly"
+        },
+        {
+          "id": "c",
+          "label": "Annual"
+        },
+        {
+          "id": "d",
+          "label": "End of probation"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "long_text",
+      "title": "Thanks, {{q1}}. What are your top achievements this period?",
+      "required": true,
+      "placeholder": "Results, projects, numbers you moved",
+      "max_length": 2000
+    },
+    {
+      "id": "q5",
+      "type": "opinion_scale",
+      "title": "How well did you meet the goals set for this period?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "labels": {
+        "min": "Not at all",
+        "max": "Fully exceeded"
+      }
+    },
+    {
+      "id": "q6",
+      "type": "long_text",
+      "title": "What challenges did you face, and how did you handle them?",
+      "required": false,
+      "max_length": 1500
+    },
+    {
+      "id": "q7",
+      "type": "checkboxes",
+      "title": "Which skills did you grow most?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Communication"
+        },
+        {
+          "id": "b",
+          "label": "Technical skills"
+        },
+        {
+          "id": "c",
+          "label": "Leadership"
+        },
+        {
+          "id": "d",
+          "label": "Problem solving"
+        },
+        {
+          "id": "e",
+          "label": "Time management"
+        },
+        {
+          "id": "f",
+          "label": "Customer handling"
+        }
+      ],
+      "allow_other": true,
+      "max_selected": 3
+    },
+    {
+      "id": "q8",
+      "type": "long_text",
+      "title": "What are your goals for the next period?",
+      "required": true,
+      "max_length": 1500
+    },
+    {
+      "id": "q9",
+      "type": "checkboxes",
+      "title": "What support would help you most?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "Training or courses"
+        },
+        {
+          "id": "b",
+          "label": "Mentoring"
+        },
+        {
+          "id": "c",
+          "label": "Clearer priorities"
+        },
+        {
+          "id": "d",
+          "label": "More responsibility"
+        },
+        {
+          "id": "e",
+          "label": "Better tools"
+        },
+        {
+          "id": "f",
+          "label": "More regular feedback"
+        }
+      ],
+      "allow_other": true
+    },
+    {
+      "id": "q10",
+      "type": "rating",
+      "title": "How would you rate your overall performance this period?",
+      "required": true,
+      "scale": 5,
+      "shape": "star"
+    },
+    {
+      "id": "q11",
+      "type": "file_upload",
+      "title": "Attach supporting documents",
+      "description": "Optional: reports, client notes or certificates.",
+      "required": false,
+      "accept": [
+        "application/pdf",
+        "image/*"
+      ],
+      "max_files": 3,
+      "max_mb": 10
+    }
+  ],
+  "endings": [
+    {
+      "id": "end",
+      "title": "Self-review submitted",
+      "description": "Thanks, {{q1}}. Your manager will review this before your conversation.",
+      "button": {
+        "label": "Done",
+        "url": null
+      }
+    }
+  ]
+}
