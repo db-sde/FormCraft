@@ -96,6 +96,11 @@ import { ImportReportNotice } from "./import-report";
 import { AiEditDialog } from "./ai-edit-dialog";
 import type { ImportReport } from "@/domains/forms/import/report";
 import {
+  SETUP_NEED_COPY,
+  setupNeeds,
+  type WorkspaceSetup,
+} from "@/domains/templates/setup";
+import {
   blockStatusAction,
   getBlockVersionAction,
   listBlocksAction,
@@ -277,7 +282,11 @@ export function FormBuilder({
   onProposeEdit,
   responseCount = 0,
   initialPane,
+  workspaceSetup,
 }: {
+  /** What the workspace has set up: a form with a Products or Booking
+   * question asks to connect what's missing (library README §5). */
+  workspaceSetup?: WorkspaceSetup;
   /** Completed responses, for the phone tab bar (phone fixes P1-3). */
   responseCount?: number;
   /** `?pane=design`, from the phone tab bar: opens Design. */
@@ -448,6 +457,8 @@ export function FormBuilder({
     () => false,
   );
   const [previewOpen, setPreviewOpen] = useState(openPreviewOnLoad);
+  // Setup banners the creator closed (they come back on the next visit).
+  const [closedNeeds, setClosedNeeds] = useState<string[]>([]);
   const [pendingTypeChange, setPendingTypeChange] = useState<{
     question: QuestionV1;
     to: QuestionType;
@@ -1873,6 +1884,38 @@ export function FormBuilder({
             </Link>
           </div>
         )}
+
+        {workspaceSetup &&
+          setupNeeds(
+            schema.questions.map((q) => q.type),
+            workspaceSetup,
+          )
+            .filter((need) => !closedNeeds.includes(need))
+            .map((need) => (
+              <div
+                key={need}
+                role="status"
+                className="border-ink bg-accent text-foreground flex shrink-0 items-center gap-2 border-b py-1 pr-1 pl-4 text-[13px]"
+              >
+                <span className="min-w-0 flex-1 py-1">
+                  {SETUP_NEED_COPY[need].text}{" "}
+                  <Link
+                    href={SETUP_NEED_COPY[need].href}
+                    className="font-semibold underline"
+                  >
+                    {SETUP_NEED_COPY[need].link}
+                  </Link>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setClosedNeeds((c) => [...c, need])}
+                  aria-label="Close this notice"
+                  className="fc-focus hover:bg-background/60 grid size-9 shrink-0 place-items-center rounded-sm"
+                >
+                  <X aria-hidden className="size-4" />
+                </button>
+              </div>
+            ))}
 
         {aiEnabled && onProposeEdit && (
           <AiEditDialog

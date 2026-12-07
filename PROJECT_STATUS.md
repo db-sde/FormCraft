@@ -11,13 +11,20 @@ live poll results and the quiz answer review, and not pay-what-you-want.
 
 - **Stage 1, the library** (migration 106): converter, metadata
   columns, `npm run templates:import`, unit tests over all 420. See
-  DECISIONS.md (2026-12-08, Template library, stage 1). **To deploy:**
-  `npx supabase db push --linked` (106) before the code. Importing into
-  production (`.template-sql/*.sql` with `supabase db query --linked`)
-  needs the owner's OK.
-- **Next:** stage 2, the gallery (categories, kind filter, search,
-  Popular) and public `/templates/<slug>` pages with the sitemap; stage
-  3, live poll results and the quiz answer review.
+  DECISIONS.md (2026-12-08, Template library, stage 1). **Done and
+  deployed** (3e8c6ad); the 420 imported into production with the
+  owner's OK, the old 30 unpublished.
+- **Stage 2, the gallery and template pages** (no migration): search,
+  Forms/Quizzes/Polls, the 22 categories and a Popular row on
+  `/templates` (public and in the app); `/templates/<slug>` open to
+  everyone with the SEO title, heading, intro, the questions as text, a
+  try-it preview and "Use this template" through sign-up or log-in;
+  `/gallery/<id>` redirects there; all 420 in the sitemap and
+  `/templates` no longer disallowed in robots.txt; banners on the
+  template page and in the builder when a form needs payments or
+  bookings the workspace hasn't set up. See DECISIONS.md (2026-12-08,
+  Template library, stage 2).
+- **Next:** stage 3, live poll results and the quiz answer review.
 
 ## Previous milestone
 

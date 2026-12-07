@@ -404,12 +404,13 @@ export function NewFormDialog({ onClose }: { onClose: () => void }) {
                       {t.title}
                     </button>
                   ))}
-                  <a
+                  <Link
                     href="/templates"
+                    onClick={onClose}
                     className="fc-focus text-primary flex h-8 items-center rounded-xs px-1 text-[13px] font-semibold hover:underline"
                   >
                     See all templates
-                  </a>
+                  </Link>
                 </div>
               )}
             </div>

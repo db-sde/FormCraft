@@ -4379,3 +4379,55 @@ review. The owner chose to build those two and not pay-what-you-want.
   `supabase db query --linked`, only after the owner's OK.
   `db:seed-templates` now runs the same importer, and the old seed
   script is gone (its logic templates stay as unit-test fixtures).
+
+## 2026-12-08 — Template library, stage 2: the gallery and template pages
+
+- **One gallery, two places.** `TemplateBrowser`
+  (`src/components/templates`) draws the search, the kind filter
+  (All, Forms, Quizzes, Polls), the categories (a list beside the
+  cards on wide screens, a row of chips on phones) and the cards, for
+  both the public gallery (signed out, `/templates` rewritten to
+  `/gallery`) and the app's Templates page. Each place draws its own
+  card: the public one opens the template's page; the app's has "Use
+  this template" and a Preview link.
+- **Filters live in the address** (`?q=`, `?kind=`, `?category=`), read
+  by `readTemplateFilters`, which ignores anything unknown. Links and a
+  GET form, no client code: a filtered gallery can be shared and works
+  before JavaScript loads. Search (`filterTemplates`) needs every word
+  somewhere in the title, description, tags, subcategory or category,
+  ignoring case and accents; title matches come first, then gallery
+  order.
+- **The front page** (no search, no category) is the Popular row (the
+  44 featured, in one scrolling row) and then each category's first 4
+  with "See all N". A search or a category shows every match. Kind
+  narrows all of it. Categories not in the library (older or test
+  templates) come last, by name.
+- **`/templates/<slug>`** is public (the proxy keeps `/templates`
+  itself the app's for the signed in). It uses `seo.title` (already
+  ending "| Haikuform", so not run through the title template),
+  `seo.meta_description`, `seo.h1` and `seo.intro`, with a canonical
+  link. The read-only preview is the questions and endings as text
+  (`TemplateQuestions`: correct quiz answers aren't marked; recalled
+  answers read "…"), beside the existing try-it preview, where nothing
+  is saved. Up to 4 more from the same category link onward.
+- **"Use this template"** signed out goes to sign-up, or log-in, with
+  `next` back to the template's page, where the signed-in button makes
+  the form. One click after signing up, rather than making a form from
+  a GET link: a link that creates something could be triggered from
+  another site.
+- **Ids are kept.** The handoff suggests fresh question and option ids
+  on use; ids only need to be unique within a form, and every form is
+  its own copy, so the template's ids (and its rules and recall) carry
+  over unchanged.
+- **Payments and bookings not set up** (README §5): the form is still
+  made. The template's page says what it will need, and the builder
+  shows a banner while the form has a Products question and the
+  workspace has no working Razorpay or Stripe connection, or a Booking
+  question and no booking type (`workspaceSetup`, `setupNeeds`). The
+  banner can be closed; it returns on the next visit while still true.
+- **Old addresses**: `/gallery/<id>` redirects permanently to
+  `/templates/<slug>`; templates without a slug (the old 30, now
+  unpublished) are gone.
+- **Search engines**: the sitemap lists `/templates` and every
+  published template's page; robots.txt no longer disallows
+  `/templates`.

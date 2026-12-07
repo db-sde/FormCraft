@@ -8,6 +8,7 @@ export const revalidate = 3600;
 const PAGES = [
   "/",
   "/pricing",
+  "/templates",
   "/developers",
   "/security",
   "/legal/subprocessors",
@@ -18,7 +19,7 @@ const PAGES = [
 ];
 
 /**
- * sitemap.xml (QA FC4-30): the public pages, and the forms whose creators
+ * sitemap.xml (QA FC4-30): the public pages, every template's page, and the forms whose creators
  * let search engines list them (developer spec item 1; Starter and up).
  * A form on a custom domain has its canonical address there, so it isn't
  * listed under this host.
@@ -29,6 +30,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: `${base}${path === "/" ? "" : path}` || "/",
     changeFrequency: "monthly",
   }));
+  try {
+    // Every published template's page (library README §9).
+    const { data } = await createAdminClient()
+      .from("templates")
+      .select("slug, updated_at")
+      .eq("published", true)
+      .not("slug", "is", null)
+      .order("sort_order");
+    for (const t of data ?? []) {
+      pages.push({
+        url: `${base}/templates/${t.slug}`,
+        lastModified: t.updated_at,
+        changeFrequency: "monthly",
+      });
+    }
+  } catch {
+    // As below: the pages above are enough.
+  }
   try {
     const { data } = await createAdminClient().rpc("sitemap_forms");
     for (const f of data ?? []) {

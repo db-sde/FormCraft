@@ -22,6 +22,7 @@ import { getWorkspacePlan } from "@/domains/billing";
 import { draftPlanWarning } from "@/domains/billing/schema-features";
 import { OrdersChargedProvider } from "@/components/order-payment";
 import { chargesOrders } from "@/domains/payments/config";
+import { workspaceSetup } from "@/domains/templates/setup";
 
 // The title and the page both need the draft: load it once per request.
 const loadDraft = cache(async (formId: string) => {
@@ -67,6 +68,7 @@ export default async function FormBuilderPage({
     { entitlements },
     { data: imported },
     { count: responseCount },
+    setup,
   ] = await Promise.all([
     loadDraft(id),
     getPublishInfo(supabase, id),
@@ -83,6 +85,7 @@ export default async function FormBuilderPage({
       .select("id", { count: "exact", head: true })
       .eq("form_id", id)
       .eq("status", "completed"),
+    workspaceSetup(supabase, workspace.id),
   ]);
   if (!draft) notFound();
   const importReport = ImportReport.safeParse(imported?.import_report);
@@ -129,6 +132,7 @@ export default async function FormBuilderPage({
         onProposeEdit={proposeFormEditAction}
         responseCount={responseCount ?? 0}
         initialPane={pane}
+        workspaceSetup={setup}
       />
     </OrdersChargedProvider>
   );

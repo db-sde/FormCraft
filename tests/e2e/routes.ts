@@ -59,6 +59,7 @@ export const PAGE_ROUTES = [
   "/templates",
   "/gallery",
   "/gallery/[id]",
+  "/templates/[slug]",
   "/blocks",
   "/blocks/[id]",
   "/bookings",

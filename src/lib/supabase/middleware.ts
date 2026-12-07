@@ -65,7 +65,10 @@ export async function updateSession(
 
   const path = request.nextUrl.pathname;
 
-  const isProtected = PROTECTED_PREFIXES.some((p) => path.startsWith(p));
+  // A template's own page, /templates/<slug>, is public (library stage
+  // 2); /templates itself is the app's for the signed in (see below).
+  const isProtected =
+    PROTECTED_PREFIXES.some((p) => path.startsWith(p)) && !path.startsWith("/templates/");
   const isAuthPage = AUTH_PAGES.includes(path);
 
   // Everywhere but the sign-in pages, the session token is checked here

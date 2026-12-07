@@ -41,9 +41,11 @@ for (const width of [360, 390, 430]) {
     test("header, gallery, FAQ and footer", async ({ page }, testInfo) => {
       const shot = (name: string) =>
         page.screenshot({ path: testInfo.outputPath(`${width}-${name}.png`) });
+      const slug = `gallery-sign-up-${width}-${Date.now()}`;
       const { data: template } = await adminClient()
         .from("templates")
         .insert({
+          slug,
           title: `Gallery sign-up ${width}`,
           category: "Phone test",
           description: "A one-question sign-up.",
@@ -74,17 +76,34 @@ for (const width of [360, 390, 430]) {
         ).toHaveAttribute("href", "/#feature-logic-and-branching");
         await page.keyboard.press("Escape");
 
-        // Templates without signing in, and a preview to try.
+        // Templates without signing in: search, then a template's page
+        // with its questions and a preview to try.
         await page.goto("/templates");
         await expect(page).toHaveURL(/\/templates$/);
         await expect(page.getByRole("heading", { name: "Form templates" })).toBeVisible();
+        await noSidewaysScroll(page);
+        const search = page.getByRole("searchbox", { name: "Search templates" });
+        await search.fill(`Gallery sign-up ${width}`);
+        await search.press("Enter");
+        await expect(page).toHaveURL(/\/templates\?q=/);
+        await expect(
+          page.getByRole("heading", {
+            name: `1 template for “Gallery sign-up ${width}”`,
+          }),
+        ).toBeVisible();
         await page.getByRole("link", { name: `Gallery sign-up ${width}` }).click();
-        await expect(page).toHaveURL(new RegExp(`/gallery/${template!.id}$`));
+        await expect(page).toHaveURL(new RegExp(`/templates/${slug}$`));
+        await expect(
+          page.getByRole("region", { name: "What's in this template" }),
+        ).toContainText("What should we call you?");
         const preview = page.getByRole("region", { name: "Try the template" });
         await expect(preview.getByText("What should we call you?")).toBeVisible();
         await expect(
           page.getByRole("link", { name: "Use this template, free" }),
-        ).toHaveAttribute("href", "/signup?next=%2Ftemplates");
+        ).toHaveAttribute(
+          "href",
+          `/signup?next=${encodeURIComponent(`/templates/${slug}`)}`,
+        );
         await noSidewaysScroll(page);
         await shot("2-template");
       } finally {

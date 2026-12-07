@@ -151,7 +151,7 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
   "src/app/fonts/css/route.ts":
     "public font catalogue lookup (font_families) and the feature switch; no workspace data",
   "src/app/sitemap.ts":
-    "public list of forms whose creators turned indexing on (sitemap_forms)",
+    "public list of forms whose creators turned indexing on (sitemap_forms), and the published templates' pages",
   "src/domains/audit/record.ts": "narrow helper that holds the key itself",
   "src/lib/analytics/track.ts": "analytics events (written by the server only)",
 };

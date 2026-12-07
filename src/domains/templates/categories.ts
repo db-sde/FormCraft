@@ -17,6 +17,17 @@ export function categoryName(category: string): string {
   return NAMES.get(category) ?? category;
 }
 
+/** Every category the gallery shows: the library's, in order, then any
+ * other a template uses (older or test templates), by name. */
+export function galleryCategories(
+  templates: readonly { category: string }[],
+): TemplateCategory[] {
+  const extra = [...new Set(templates.map((t) => t.category))]
+    .filter((id) => !NAMES.has(id))
+    .sort((a, b) => a.localeCompare(b));
+  return [...TEMPLATE_CATEGORIES, ...extra.map((id) => ({ id, name: id }))];
+}
+
 /** Where a category sits in the list (unknown ones last). */
 export function categoryRank(category: string): number {
   const i = TEMPLATE_CATEGORIES.findIndex((c) => c.id === category);

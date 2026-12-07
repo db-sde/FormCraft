@@ -271,10 +271,13 @@ test.describe("smoke: every page renders cleanly", () => {
       await expect(page.getByRole("heading", { name: "Smoke call" })).toBeVisible();
       visited.add("/booking/[token]");
 
-      // A template's public preview (phone fixes P2-12).
+      // A template's public page (library stage 2); its old address
+      // (phone fixes P2-12) leads there.
+      const slug = `smoke-template-${Date.now()}`;
       const { data: template } = await adminClient()
         .from("templates")
         .insert({
+          slug,
           title: "Smoke template",
           category: "Smoke",
           schema: schema as unknown as Json,
@@ -282,12 +285,15 @@ test.describe("smoke: every page renders cleanly", () => {
         .select("id")
         .single();
       try {
-        await expectHealthy(page, `/gallery/${template!.id}`, problems);
+        await expectHealthy(page, `/templates/${slug}`, problems);
         await expect(page.getByRole("heading", { name: "Smoke template" })).toBeVisible();
+        await expectHealthy(page, `/gallery/${template!.id}`, problems);
+        await expect(page).toHaveURL(new RegExp(`/templates/${slug}$`));
       } finally {
         await adminClient().from("templates").delete().eq("id", template!.id);
       }
       visited.add("/gallery/[id]");
+      visited.add("/templates/[slug]");
 
       // Every registered page was actually visited above.
       expect([...visited].sort()).toEqual([...PAGE_ROUTES].sort());
