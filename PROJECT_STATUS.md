@@ -31,11 +31,13 @@ live poll results and the quiz answer review, and not pay-what-you-want.
   (service role, no previews or spam); explanations kept off the page
   until submit; Design → After submitting in the builder; the converter
   maps the library's poll and quiz settings. See DECISIONS.md
-  (2026-12-08, Template library, stage 3). **To deploy:** `db push`
-  (107) before the code, then re-import the templates into production
-  (`npm run templates:import -- --out .template-sql`, then each file
-  with `supabase db query --linked -f`) with the owner's OK, so the 58
-  polls and 40 graded quizzes get the new settings.
+  (2026-12-08, Template library, stage 3). **Done and deployed**
+  (02294cc); 107 pushed to production first, then the templates
+  re-imported with the owner's OK, so the 58 polls and 40 graded
+  quizzes have the new settings.
+
+The template library is complete. Not run for it: the admin e2e specs
+(admin code untouched).
 
 ## Previous milestone
 
