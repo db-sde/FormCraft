@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cn } from "cn";
 import { notFound } from "next/navigation";
 import { getFormSettings } from "@/domains/forms";
 import { FormSectionHeader } from "@/components/forms/form-top-bar";
@@ -6,6 +7,11 @@ import { FormPageActions } from "@/components/forms/form-page-actions";
 import { FormSettingsPanel } from "@/components/forms/form-settings-panel";
 import { OpenClosingEditor } from "@/components/forms/open-closing-editor";
 import {
+  PhoneSectionBack,
+  PhoneSectionList,
+} from "@/components/forms/phone-section-list";
+import {
+  SETTINGS_SECTIONS,
   SettingsNav,
   isSettingsSection,
   type SettingsSectionKey,
@@ -120,8 +126,55 @@ export default async function FormSettingsPage({
   const openTest = variantTests.find((t) => t.status !== "ended") ?? null;
   const openResults = openTest ? await variantResults(supabase, openTest) : null;
 
+  const meta: Partial<Record<SettingsSectionKey, string>> = {
+    open: access?.archived_at
+      ? "Archived"
+      : hasPassed(access?.closes_at ?? null)
+        ? "Closed"
+        : undefined,
+    password: passwordHash !== null ? "On" : undefined,
+    spam: access?.captcha_required ? "On" : undefined,
+    unfinished: settings.savePartialResponses ? "On" : "Off",
+    ab: tests.some((t) => t.status === "running") || openTest ? "Running" : undefined,
+  };
+  // A phone opens on the list of sections (P1-9); a section is ?section=.
+  const phoneList = !isSettingsSection(sectionParam);
+  const sectionHref = (key: string) => `/forms/${formId}/settings?section=${key}`;
+
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 max-md:gap-5">
+      {phoneList ? (
+        <PhoneSectionList
+          label="Form settings"
+          groups={[
+            ...(["Access", "Responses", "Sharing", "Experiments", "Form"] as const).map(
+              (group) => ({
+                label: group,
+                rows: SETTINGS_SECTIONS.filter((s) => s.group === group).map((s) => ({
+                  href: sectionHref(s.key),
+                  label: s.label,
+                  meta: meta[s.key],
+                })),
+              }),
+            ),
+            {
+              label: "Integrations",
+              rows: [
+                {
+                  href: `/forms/${formId}/integrations`,
+                  label: "Notifications and connected apps",
+                },
+              ],
+            },
+          ]}
+        />
+      ) : (
+        <PhoneSectionBack
+          href={`/forms/${formId}/settings`}
+          back="Back to settings"
+          title={SETTINGS_SECTIONS.find((s) => s.key === section)?.label ?? "Settings"}
+        />
+      )}
       <FormSectionHeader
         formId={formId}
         title={form.title}
@@ -136,25 +189,13 @@ export default async function FormSettingsPage({
           />
         }
       />
-      <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
-        <SettingsNav
-          formId={formId}
-          current={section}
-          meta={{
-            open: access?.archived_at
-              ? "Archived"
-              : hasPassed(access?.closes_at ?? null)
-                ? "Closed"
-                : undefined,
-            password: passwordHash !== null ? "On" : undefined,
-            spam: access?.captcha_required ? "On" : undefined,
-            unfinished: settings.savePartialResponses ? "On" : "Off",
-            ab:
-              tests.some((t) => t.status === "running") || openTest
-                ? "Running"
-                : undefined,
-          }}
-        />
+      <div
+        className={cn(
+          "grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8",
+          phoneList && "max-md:hidden",
+        )}
+      >
+        <SettingsNav formId={formId} current={section} meta={meta} />
         <div className="min-w-0">
           {(section === "open" || section === "link") && access && (
             <OpenClosingEditor

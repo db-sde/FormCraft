@@ -32,6 +32,8 @@ import { minimumPlan } from "@/domains/billing/entitlements";
 import {
   EmailHealthPanel,
   IntegrationsNav,
+  IntegrationsPhoneList,
+  integrationSectionLabel,
   IntegrationsOverview,
   hostOf,
   isSectionKey,
@@ -42,6 +44,7 @@ import { WebhooksPanel } from "@/components/integrations/webhooks-panel";
 import { SheetsPanel } from "@/components/integrations/sheets-panel";
 import { NotificationsPanel } from "@/components/integrations/notifications-panel";
 import { FormSectionHeader } from "@/components/forms/form-top-bar";
+import { PhoneSectionBack } from "@/components/forms/phone-section-list";
 import { FormPageActions } from "@/components/forms/form-page-actions";
 import { cn } from "cn";
 import {
@@ -853,8 +856,39 @@ export default async function IntegrationsPage({
     }
   };
 
+  // A phone opens on the list of sections (P1-9) instead of the overview.
+  const phoneList = section === "overview";
+
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 max-md:gap-5">
+      {phoneList ? (
+        <>
+          <PhoneSectionBack
+            href={`/forms/${formId}/settings`}
+            back="Back to settings"
+            title="Integrations"
+          />
+          <IntegrationsPhoneList statuses={statuses} hrefFor={sectionHref} />
+        </>
+      ) : (
+        <PhoneSectionBack
+          href={
+            section === "webhooks" && openEndpoint
+              ? sectionHref("webhooks")
+              : `/forms/${formId}/integrations`
+          }
+          back={
+            section === "webhooks" && openEndpoint
+              ? "Back to webhooks"
+              : "Back to integrations"
+          }
+          title={
+            section === "webhooks" && openEndpoint
+              ? openEndpoint.name || hostOf(openEndpoint.url)
+              : integrationSectionLabel(section)
+          }
+        />
+      )}
       <FormSectionHeader
         formId={formId}
         title={form.title}
@@ -878,7 +912,12 @@ export default async function IntegrationsPage({
         </p>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
+      <div
+        className={cn(
+          "grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8",
+          phoneList && "max-md:hidden",
+        )}
+      >
         <IntegrationsNav current={section} statuses={statuses} hrefFor={sectionHref} />
         <div className="min-w-0">
           {section === "overview" ? (

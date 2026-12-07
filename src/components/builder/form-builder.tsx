@@ -105,6 +105,7 @@ import { SettingsPanel } from "./settings-panel";
 import { EndingSettingsPanel } from "./ending-editor";
 import { CHOICE_TYPES, syncCarriedOptions } from "@/domains/forms/options";
 import { themeForPlan } from "@/domains/themes/fonts";
+import { PhoneDesign } from "./phone-design";
 import { ThemeSettingsPanel } from "./theme-settings-panel";
 import type { CopilotSuggestion } from "@/domains/ai/response-analysis";
 import { LogicEditor } from "./logic-editor";
@@ -466,6 +467,15 @@ export function FormBuilder({
     "questions" | "edit" | "settings" | "design"
   >(initialPane === "design" ? "design" : "questions");
   const narrow = useMediaQuery("(max-width: 1023px)");
+  // Design on a phone (P1-5) is a live preview with the common settings;
+  // "Logo, background and custom CSS" opens the full panel over it.
+  const [designMore, setDesignMore] = useState(false);
+  if (designMore && mobilePane !== "design") setDesignMore(false);
+  // The question the phone Design preview shows: the last one opened.
+  const [previewQuestionId, setPreviewQuestionId] = useState<string | null>(null);
+  if (selection.kind === "question" && selection.id !== previewQuestionId) {
+    setPreviewQuestionId(selection.id);
+  }
   // The phone list opens with every card closed, unless a question was
   // asked for (`?question=`, a lead capture just added).
   const [phoneCardOpen, setPhoneCardOpen] = useState(
@@ -1375,6 +1385,10 @@ export function FormBuilder({
       numbers.set(q.id, numbers.size + 1);
   }
   const stepCount = numbers.size;
+  const previewQuestion =
+    schema.questions.find((q) => q.id === previewQuestionId && numbers.has(q.id)) ??
+    schema.questions.find((q) => numbers.has(q.id)) ??
+    null;
   const ruleCount = schema.logic.length + (schema.rules?.length ?? 0);
   // A brand-new form (builder fixes §9): the first-question card and the
   // setup checklist, until a question is added or the welcome screen is
@@ -2294,6 +2308,27 @@ export function FormBuilder({
                   mobilePane !== "settings" && mobilePane !== "design" && "max-lg:hidden",
                 )}
               >
+                {narrow && mobilePane === "design" && !designMore && (
+                  <PhoneDesign
+                    theme={schema.theme}
+                    question={previewQuestion}
+                    number={previewQuestion ? (numbers.get(previewQuestion.id) ?? 1) : 1}
+                    total={stepCount}
+                    onChange={updateTheme}
+                    onBack={() => setMobilePane("questions")}
+                    onUndo={() => travel("undo")}
+                    canUndo={undoCount > 0}
+                    onMore={() => setDesignMore(true)}
+                  />
+                )}
+                {narrow && mobilePane === "design" && designMore && (
+                  <PhoneBackBar
+                    label="Back to design"
+                    onBack={() => setDesignMore(false)}
+                  >
+                    Logo, background and custom CSS
+                  </PhoneBackBar>
+                )}
                 {narrow && mobilePane === "settings" && (
                   <PhoneBackBar onBack={() => setMobilePane("questions")}>
                     {selectedEnding
@@ -2303,7 +2338,12 @@ export function FormBuilder({
                         : "Settings"}
                   </PhoneBackBar>
                 )}
-                <div className="flex flex-col gap-[18px] px-[18px] pt-[18px] pb-10">
+                <div
+                  className={cn(
+                    "flex flex-col gap-[18px] px-[18px] pt-[18px] pb-10",
+                    narrow && mobilePane === "design" && !designMore && "hidden",
+                  )}
+                >
                   {starter && (
                     <ReadyChecklist
                       formName={currentTitle}
@@ -2722,16 +2762,18 @@ function ArchivedNotice({ formId }: { formId: string }) {
 function PhoneBackBar({
   onBack,
   children,
+  label = "Back to questions",
 }: {
   onBack: () => void;
   children: React.ReactNode;
+  label?: string;
 }) {
   return (
     <div className="border-border bg-card sticky top-0 z-10 flex h-[52px] items-center gap-1 border-b pr-4 pl-1 lg:hidden">
       <button
         type="button"
         onClick={onBack}
-        aria-label="Back to questions"
+        aria-label={label}
         className="fc-focus hover:bg-hover-wash grid size-11 place-items-center rounded-full"
       >
         <ChevronLeft className="size-[22px]" />

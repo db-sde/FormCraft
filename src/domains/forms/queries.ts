@@ -57,6 +57,8 @@ export type FormListItem = {
   responseCount: number;
   /** Respondents who answered something but never submitted. */
   incompleteCount: number;
+  /** Submitted, and nobody on the team has opened them yet (P1-7). */
+  newCount: number;
   createdAt: string;
   /** Who made it (for "Created by me"). */
   createdBy: string | null;
@@ -241,7 +243,7 @@ export async function listFormsForWorkspace(
   let query = supabase
     .from("forms")
     .select(
-      "id, title, slug, updated_at, created_at, created_by, folder_id, closes_at, response_cap, archived_at, staff_paused_at, form_versions(status), draft:form_versions(schema), completed:responses(count), incomplete:responses(count), accepted:responses(count)",
+      "id, title, slug, updated_at, created_at, created_by, folder_id, closes_at, response_cap, archived_at, staff_paused_at, form_versions(status), draft:form_versions(schema), completed:responses(count), incomplete:responses(count), accepted:responses(count), unseen:responses(count)",
     )
     .eq("workspace_id", workspaceId)
     .is("deleted_at", null);
@@ -256,6 +258,8 @@ export async function listFormsForWorkspace(
     // What a response cap counts: completed, not suspected spam.
     .eq("accepted.status", "completed")
     .eq("accepted.spam_suspected", false)
+    .eq("unseen.status", "completed")
+    .is("unseen.seen_at", null)
     .order("updated_at", { ascending: false });
 
   if (error) throw error;
@@ -284,6 +288,7 @@ export async function listFormsForWorkspace(
       publishState: publishStateFrom((form.form_versions ?? []).map((v) => v.status)),
       responseCount: form.completed?.[0]?.count ?? 0,
       incompleteCount: form.incomplete?.[0]?.count ?? 0,
+      newCount: form.unseen?.[0]?.count ?? 0,
       createdAt: form.created_at,
       createdBy: form.created_by,
       folderId: form.folder_id,

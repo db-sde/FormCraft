@@ -15,9 +15,7 @@ import {
   Library,
   CalendarCheck,
   LogOut,
-  Menu,
   Moon,
-  Search,
   Settings,
   UserRound,
   UsersRound,
@@ -37,7 +35,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Brand } from "./brand";
+import { Brand, LogoMark } from "./brand";
+import { AppPhoneTabs, phoneTitleFor } from "./app-phone-tabs";
 
 type NavItem = {
   href: string;
@@ -391,8 +390,12 @@ export function AppShell({
   userEmail,
   phoneHeader,
   phoneFooter,
+  plan,
   children,
 }: {
+  /** The workspace's plan, for the phone header's chip and the new-form
+   * sheet's "Paid plans" badge (P1-1, P1-2). */
+  plan?: { name: string; free: boolean; aiLocked: boolean };
   /** A form's own header on a phone, in place of the app's (P1-3). */
   phoneHeader?: React.ReactNode;
   /** A form's bottom tab bar on a phone (P1-3). */
@@ -413,6 +416,7 @@ export function AppShell({
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const isActive = useIsActive();
   const pathname = usePathname();
+  const phoneTitle = phoneTitleFor(pathname);
 
   const nav: NavItem[] = [
     {
@@ -499,7 +503,7 @@ export function AppShell({
               </Dialog.Close>
             </div>
             {/* Starting a form from a phone (F-52). */}
-            {canEdit && <NewFormButton className="mb-1.5" />}
+            {canEdit && <NewFormButton className="mb-1.5" aiLocked={plan?.aiLocked} />}
             {nav.map((item) => {
               const active = isActive(item.match);
               const Icon = item.icon;
@@ -538,33 +542,58 @@ export function AppShell({
         {phoneHeader && <div className="sticky top-0 z-30 md:hidden">{phoneHeader}</div>}
         <header
           className={cn(
-            "border-ink bg-card sticky top-0 z-30 flex items-center gap-2.5 border-b px-4 py-2.5 md:hidden",
+            "border-border bg-card sticky top-0 z-30 flex h-[60px] items-center gap-2.5 border-b pr-2 pl-4 md:hidden",
             phoneHeader && "hidden",
           )}
         >
-          <Brand href="/dashboard" size="sm" />
+          {phoneTitle ? (
+            <>
+              <Link
+                href="/dashboard"
+                aria-label="Haikuform home"
+                className="fc-focus shrink-0 rounded-xs"
+              >
+                <LogoMark size={26} />
+              </Link>
+              <span className="min-w-0 truncate text-[20px] leading-tight font-bold">
+                {phoneTitle}
+              </span>
+            </>
+          ) : (
+            <Brand href="/dashboard" size="sm" />
+          )}
           <div className="flex-1" />
-          <Link
-            href="/dashboard?focus=search"
-            aria-label="Search forms"
-            className="fc-focus hover:bg-hover-wash grid size-11 place-items-center rounded-sm"
-          >
-            <Search className="size-5" />
-          </Link>
+          {plan && (
+            <Link
+              href="/settings?tab=plan"
+              className="fc-focus border-input flex h-8 shrink-0 items-center rounded-full border px-3 text-[13px] font-medium"
+            >
+              {plan.free ? (
+                <>
+                  Free ·<span className="text-primary ml-1 font-bold">Upgrade</span>
+                </>
+              ) : (
+                plan.name
+              )}
+            </Link>
+          )}
           <button
             ref={menuButtonRef}
             type="button"
             aria-label="Open menu"
             onClick={() => setMobileOpen(true)}
-            className="fc-focus border-ink grid size-11 place-items-center rounded-sm border"
+            className="fc-focus grid size-11 shrink-0 place-items-center rounded-full"
           >
-            <Menu className="size-5" />
+            <span className="bg-indigo grid size-9 place-items-center rounded-full text-[13px] font-bold text-white">
+              {initials(userName || userEmail)}
+            </span>
           </button>
         </header>
         <main
           className={cn(
             "flex-1",
-            phoneFooter && "max-md:pb-[calc(60px+env(safe-area-inset-bottom))]",
+            // Room for whichever tab bar the phone shows.
+            "max-md:pb-[calc(60px+env(safe-area-inset-bottom))]",
           )}
         >
           <div
@@ -580,7 +609,7 @@ export function AppShell({
             {children}
           </div>
         </main>
-        {phoneFooter && <div className="md:hidden">{phoneFooter}</div>}
+        {phoneFooter ? <div className="md:hidden">{phoneFooter}</div> : <AppPhoneTabs />}
       </div>
     </div>
   );

@@ -3,6 +3,51 @@
 Record of choices made where the Phase 1 spec was ambiguous or left an
 implementation detail open. Newest first.
 
+## 2026-12-07 — Phone fixes P1 rest: forms home, new-form sheet, Design, settings lists
+
+- **The app has a four-tab bar on a phone: Forms, Templates, Inbox,
+  Account (P1-1).** A form's own pages keep their own bar. The header shows
+  the tab's name, a plan chip ("Free · Upgrade" or the plan's name, opening
+  Plan and billing) and the avatar, which opens the existing menu (Leads,
+  Blocks, Bookings, theme, log out). The search icon is gone: search sits at
+  the top of Forms.
+- **Inbox is a new page, `/inbox`:** the forms with responses nobody has
+  opened yet (most first, each opening that form's New list), then every
+  other form with responses. It reads the same `seen_at` mark as the
+  per-form inbox, so there's no new data.
+- **Forms home on a phone:** cards with the form's state, responses, an
+  "N new" pill and when it was edited; All / Live / Drafts / Closed chips
+  ("Live" leaves out forms past their closing date, which "Closed" counts);
+  folders, sort and "Only forms I created" in one sheet; the month's usage
+  as a neutral meter; a round "New form" button above the tab bar. Picking
+  several forms at once is a desktop feature; it isn't offered on a phone.
+- **New form on a phone is a sheet (P1-2):** name a blank form and create
+  it, or go to a template, "Describe it" (marked "Paid plans" when AI isn't
+  on the plan) or "Import from a link". The templates page on a phone
+  shows categories as chips and two cards a row, and leaves out its own
+  "Start from scratch" card because the sheet has it.
+- **Design on a phone (P1-5) is a live preview over a short sheet.** The
+  preview is the question last opened (else the first), drawn in the
+  form's theme, and changes as settings do. The sheet has Theme (the
+  presets as cards), Colours and a searchable list of the built-in fonts;
+  button colour swatches and the font are one row each. The font library,
+  uploads, logo, background, custom CSS, link themes and layout are under
+  "Logo, background and custom CSS", which opens the full design panel.
+  Undo and Done are in its header; it covers the tab bar while open.
+- **Settings are a list on a phone (P1-9).** `/settings` opens on the
+  profile row, the Plan and billing card (responses and members as indigo
+  meters), Workspace (name and logo, members, domains, connected apps), an
+  Advanced group for owners and admins (API keys, security, audit log),
+  Help and contact (the legal contact address) and Sign out. Each row opens
+  `?tab=…` with a back arrow; desktop keeps its tabs and `/settings` still
+  opens Account there. A form's Settings and Integrations work the same
+  way: the list of sections, each section on its own page; the form
+  Settings list ends with "Notifications and connected apps", which opens
+  the Integrations list. On those pages the form's big header and tab strip
+  are hidden on a phone, as on Responses.
+- **Usage meters are indigo, not the brand red,** on the plan page too;
+  only a limit actually passed is red.
+
 ## 2026-12-07 — Phone fixes P1 core: builder, add sheet, sharing, inbox (migration 104)
 
 - **The builder's phone layout starts below 1024px, not 768px (P1-3).**

@@ -206,13 +206,16 @@ for (const width of [360, 390, 430]) {
         page.getByRole("region", { name: "Editing question 3" }),
       ).toBeVisible();
 
-      // Design is a tab of its own.
+      // Design is a tab of its own: a live preview over the settings (P1-5).
       await tabs.getByRole("button", { name: "Design" }).click();
-      await expect(tabs.getByRole("button", { name: "Design" })).toHaveAttribute(
+      await expect(page.getByLabel("Live preview")).toBeVisible();
+      await expect(page.getByRole("region", { name: "Design settings" })).toBeVisible();
+      await shot("4-design");
+      await page.getByRole("button", { name: "Back to questions" }).click();
+      await expect(tabs.getByRole("button", { name: "Questions" })).toHaveAttribute(
         "aria-current",
         "page",
       );
-      await shot("4-design");
 
       // The page never scrolls sideways.
       const overflow = await page.evaluate(

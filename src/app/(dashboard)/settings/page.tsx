@@ -44,6 +44,10 @@ import {
 } from "@/domains/billing/catalog";
 import { EmailBrandingSettings } from "@/components/dashboard/email-branding-settings";
 import { readEmailBranding } from "@/domains/notifications/branding";
+import {
+  SettingsPhoneBack,
+  SettingsPhoneList,
+} from "@/components/dashboard/settings-phone";
 
 const TITLES = {
   account: "Account settings",
@@ -79,6 +83,19 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
+/** What a section is called on its own page on a phone (P1-9). */
+const PHONE_TITLES: Record<Tab, string> = {
+  account: "Account",
+  workspace: "Workspace name and logo",
+  members: "Members",
+  domains: "Custom domains",
+  connections: "Connected apps",
+  api: "API keys",
+  plan: "Plan and billing",
+  security: "Security and sign-in",
+  audit: "Audit log",
+};
+
 export default async function SettingsPage({
   searchParams,
 }: {
@@ -112,6 +129,15 @@ export default async function SettingsPage({
   const tab: Tab = TABS.some(([key]) => key === rawTab) ? (rawTab as Tab) : "account";
   const { supabase, user, workspace } = await getCurrentWorkspace();
   const name = (user.user_metadata?.full_name as string | undefined) ?? "";
+  // A phone opens on the list of sections (P1-9); a section is ?tab=.
+  const phoneList = TABS.some(([key]) => key === rawTab)
+    ? null
+    : await Promise.all([
+        getWorkspacePlan(supabase, workspace.id),
+        getUsage(supabase, workspace.id),
+        listDomains(supabase, workspace.id),
+        supabase.rpc("integration_status", { p_workspace_id: workspace.id }),
+      ]);
 
   const team =
     tab === "members"
@@ -269,13 +295,13 @@ export default async function SettingsPage({
       : null;
 
   return (
-    <div className="flex flex-col gap-[26px]">
-      <h1 className="font-heading text-[38px] leading-none font-bold tracking-[-0.015em] sm:text-[56px] sm:tracking-[-0.015em]">
+    <div className="flex flex-col gap-[26px] max-md:gap-5">
+      <h1 className="font-heading text-[38px] leading-none font-bold tracking-[-0.015em] max-md:sr-only sm:text-[56px] sm:tracking-[-0.015em]">
         Settings
       </h1>
       <nav
         aria-label="Settings sections"
-        className="bg-silk flex max-w-full gap-0.5 self-start overflow-x-auto rounded-full p-1 text-[14.5px] whitespace-nowrap dark:bg-white/10"
+        className="bg-silk flex max-w-full gap-0.5 self-start overflow-x-auto rounded-full p-1 text-[14.5px] whitespace-nowrap max-md:hidden dark:bg-white/10"
       >
         {TABS.map(([key, label]) => (
           <Link
@@ -304,195 +330,221 @@ export default async function SettingsPage({
             : "That app couldn't be connected. Please try again."}
         </p>
       )}
-      {tab === "account" && notice === "two_factor_reset" && (
-        <p
-          role="status"
-          className="border-ink rounded-lg border bg-[var(--chip-draft-bg)] p-3 text-sm text-[var(--chip-draft-fg)]"
-        >
-          You used a recovery code, so two-factor authentication is now off. Set it up
-          again below to keep your account protected.
-        </p>
-      )}
-      {tab === "account" && (
-        <AccountSettings name={name} email={user.email ?? ""} twoFactor={twoFactor} />
-      )}
-
-      {tab === "workspace" && (
-        <WorkspaceSettings
-          workspaceId={workspace.id}
-          name={workspace.name}
-          isOwner={workspace.role === "owner"}
-        />
-      )}
-      {tab === "workspace" && workspaceEntitlements && (
-        <EmailBrandingSettings
-          workspaceId={workspace.id}
-          initial={readEmailBranding(workspaceRow?.email_branding)}
-          allowed={workspaceEntitlements.email_templates}
-          isAdmin={canAdmin(workspace.role)}
-        />
-      )}
-      {tab === "workspace" && (
-        <RetentionSettings
-          days={retentionDays}
-          isAdmin={canAdmin(workspace.role)}
-          lockedReason={
-            workspaceEntitlements && !workspaceEntitlements.auto_deletion
-              ? notOnPlanMessage("auto_deletion")
-              : null
+      {phoneList ? (
+        <SettingsPhoneList
+          name={name}
+          email={user.email ?? ""}
+          plan={{
+            name: phoneList[0].planName,
+            free: phoneList[0].planId === "free",
+            responses: phoneList[1].completedResponses,
+            responseLimit: phoneList[0].entitlements.responses_per_month,
+            members: phoneList[1].members,
+            memberLimit: phoneList[0].entitlements.members,
+          }}
+          members={phoneList[1].members}
+          domains={phoneList[2].length}
+          connections={
+            (phoneList[3].data ?? []).filter((c) => c.status !== "invalid").length
           }
+          showAdvanced={canAdmin(workspace.role)}
         />
+      ) : (
+        <SettingsPhoneBack title={PHONE_TITLES[tab]} />
       )}
-      {tab === "security" &&
-        (securityData ? (
-          <SecuritySettings
-            sso={securityData[0]}
-            ssoAllowed={securityData[2].entitlements.sso}
-            scim={
-              securityData[1].data?.[0]
-                ? {
-                    prefix: securityData[1].data[0].prefix,
-                    createdAt: securityData[1].data[0].created_at,
-                    lastUsedAt: securityData[1].data[0].last_used_at,
-                  }
+      <div className={cn("contents", phoneList && "max-md:hidden")}>
+        {tab === "account" && notice === "two_factor_reset" && (
+          <p
+            role="status"
+            className="border-ink rounded-lg border bg-[var(--chip-draft-bg)] p-3 text-sm text-[var(--chip-draft-fg)]"
+          >
+            You used a recovery code, so two-factor authentication is now off. Set it up
+            again below to keep your account protected.
+          </p>
+        )}
+        {tab === "account" && (
+          <AccountSettings name={name} email={user.email ?? ""} twoFactor={twoFactor} />
+        )}
+
+        {tab === "workspace" && (
+          <WorkspaceSettings
+            workspaceId={workspace.id}
+            name={workspace.name}
+            isOwner={workspace.role === "owner"}
+          />
+        )}
+        {tab === "workspace" && workspaceEntitlements && (
+          <EmailBrandingSettings
+            workspaceId={workspace.id}
+            initial={readEmailBranding(workspaceRow?.email_branding)}
+            allowed={workspaceEntitlements.email_templates}
+            isAdmin={canAdmin(workspace.role)}
+          />
+        )}
+        {tab === "workspace" && (
+          <RetentionSettings
+            days={retentionDays}
+            isAdmin={canAdmin(workspace.role)}
+            lockedReason={
+              workspaceEntitlements && !workspaceEntitlements.auto_deletion
+                ? notOnPlanMessage("auto_deletion")
                 : null
             }
-            scimAllowed={securityData[2].entitlements.scim}
+          />
+        )}
+        {tab === "security" &&
+          (securityData ? (
+            <SecuritySettings
+              sso={securityData[0]}
+              ssoAllowed={securityData[2].entitlements.sso}
+              scim={
+                securityData[1].data?.[0]
+                  ? {
+                      prefix: securityData[1].data[0].prefix,
+                      createdAt: securityData[1].data[0].created_at,
+                      lastUsedAt: securityData[1].data[0].last_used_at,
+                    }
+                  : null
+              }
+              scimAllowed={securityData[2].entitlements.scim}
+              appUrl={process.env.NEXT_PUBLIC_APP_URL ?? ""}
+              supabaseUrl={process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""}
+            />
+          ) : (
+            <p className="text-muted-foreground text-sm">
+              Only the owner and admins can see security settings.
+            </p>
+          ))}
+        {tab === "audit" && auditRecords && !fullAudit && (
+          <p className="text-muted-foreground text-sm">
+            {notOnPlanMessage("audit_log")} Changes made by Haikuform support are always
+            shown here.
+          </p>
+        )}
+        {tab === "audit" &&
+          (auditRecords ? (
+            <AuditLog
+              records={auditRecords}
+              supportOnly={!fullAudit}
+              olderHref={
+                auditRecords.length === 50
+                  ? `/settings?tab=audit&before=${auditRecords[auditRecords.length - 1].id}`
+                  : null
+              }
+            />
+          ) : (
+            <p className="text-muted-foreground text-sm">
+              Only owners and admins can see the audit log.
+            </p>
+          ))}
+
+        {planData && (
+          <PlanUsage
+            plan={planData[0]}
+            usage={planData[1]}
+            aiAvailable={aiConfigured()}
+            checkout={checkout}
+            upgradeCurrency={currency}
+            initialPlan={wantedPlan}
+            initialInterval={wantedInterval as "month" | "year"}
+            justPaid={checkoutReturn === "stripe" && planData[0].planId !== "free"}
+            upgradeOptions={
+              canAdmin(workspace.role) &&
+              PUBLIC_PLAN_IDS.includes(planData[0].planId as never)
+                ? PUBLIC_PLAN_IDS.slice(
+                    PUBLIC_PLAN_IDS.indexOf(planData[0].planId as never) + 1,
+                  )
+                    .filter((id) => id !== "free")
+                    .map((id) => {
+                      // The same numbers as Pricing (P0-2): the plans table first.
+                      const row = (planData[3].data ?? []).find((p) => p.id === id);
+                      return {
+                        id,
+                        name: row?.name ?? PLAN_NAMES[id],
+                        monthly: row ? Number(row.monthly_usd) : PLAN_PRICES[id].monthly,
+                        annual: row ? Number(row.annual_usd) : PLAN_PRICES[id].annual,
+                        monthlyInr: row
+                          ? Number(row.monthly_inr)
+                          : PLAN_PRICES_INR[id].monthly,
+                        annualInr: row
+                          ? Number(row.annual_inr)
+                          : PLAN_PRICES_INR[id].annual,
+                      };
+                    })
+                : []
+            }
+          />
+        )}
+
+        {connectionData && (
+          <ConnectionSettings
+            stripe={connectionData[0].data?.find((c) => c.provider === "stripe") ?? null}
+            hubspot={
+              connectionData[0].data?.find((c) => c.provider === "hubspot") ?? null
+            }
+            razorpay={
+              connectionData[0].data?.find((c) => c.provider === "razorpay") ?? null
+            }
+            payments={connectionData[1].entitlements.payments}
+            crm={connectionData[1].entitlements.business_apps}
+            isAdmin={canAdmin(workspace.role)}
+            stripeAccount={connectionData[3]}
+            usage={connectionData[2]}
+            stripeConnect={stripeConnectConfig() !== null}
+            connectResult={stripeConnectResult ?? null}
+            stripeWebhookUrl={`${process.env.NEXT_PUBLIC_APP_URL ?? ""}/api/payments/stripe/${workspace.id}`}
+            razorpayWebhookUrl={`${process.env.NEXT_PUBLIC_APP_URL ?? ""}/api/payments/razorpay/${workspace.id}`}
+          />
+        )}
+
+        {tab === "api" && (
+          <ApiKeySettings
+            keys={apiData?.[0] ?? []}
+            allowed={apiData?.[1].entitlements.api_access ?? false}
+            isAdmin={canAdmin(workspace.role)}
             appUrl={process.env.NEXT_PUBLIC_APP_URL ?? ""}
-            supabaseUrl={process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""}
           />
-        ) : (
-          <p className="text-muted-foreground text-sm">
-            Only the owner and admins can see security settings.
-          </p>
-        ))}
-      {tab === "audit" && auditRecords && !fullAudit && (
-        <p className="text-muted-foreground text-sm">
-          {notOnPlanMessage("audit_log")} Changes made by Haikuform support are always
-          shown here.
-        </p>
-      )}
-      {tab === "audit" &&
-        (auditRecords ? (
-          <AuditLog
-            records={auditRecords}
-            supportOnly={!fullAudit}
-            olderHref={
-              auditRecords.length === 50
-                ? `/settings?tab=audit&before=${auditRecords[auditRecords.length - 1].id}`
+        )}
+        {tab === "api" && apiData && (
+          <ApiUsage
+            entitlements={apiData[1].entitlements}
+            usage={
+              (apiData[2].data as { ok?: boolean } | null)?.ok
+                ? (apiData[2].data as unknown as ApiUsageSummary)
                 : null
             }
           />
-        ) : (
-          <p className="text-muted-foreground text-sm">
-            Only owners and admins can see the audit log.
-          </p>
-        ))}
+        )}
 
-      {planData && (
-        <PlanUsage
-          plan={planData[0]}
-          usage={planData[1]}
-          aiAvailable={aiConfigured()}
-          checkout={checkout}
-          upgradeCurrency={currency}
-          initialPlan={wantedPlan}
-          initialInterval={wantedInterval as "month" | "year"}
-          justPaid={checkoutReturn === "stripe" && planData[0].planId !== "free"}
-          upgradeOptions={
-            canAdmin(workspace.role) &&
-            PUBLIC_PLAN_IDS.includes(planData[0].planId as never)
-              ? PUBLIC_PLAN_IDS.slice(
-                  PUBLIC_PLAN_IDS.indexOf(planData[0].planId as never) + 1,
-                )
-                  .filter((id) => id !== "free")
-                  .map((id) => {
-                    // The same numbers as Pricing (P0-2): the plans table first.
-                    const row = (planData[3].data ?? []).find((p) => p.id === id);
-                    return {
-                      id,
-                      name: row?.name ?? PLAN_NAMES[id],
-                      monthly: row ? Number(row.monthly_usd) : PLAN_PRICES[id].monthly,
-                      annual: row ? Number(row.annual_usd) : PLAN_PRICES[id].annual,
-                      monthlyInr: row
-                        ? Number(row.monthly_inr)
-                        : PLAN_PRICES_INR[id].monthly,
-                      annualInr: row
-                        ? Number(row.annual_inr)
-                        : PLAN_PRICES_INR[id].annual,
-                    };
-                  })
-              : []
-          }
-        />
-      )}
+        {domainData && (
+          <DomainSettings
+            domains={domainData[0].map((d) => ({
+              id: d.id,
+              hostname: d.hostname,
+              status: d.status,
+              defaultFormId: d.defaultFormId,
+              lastError: d.lastError,
+              dns: dnsInstructions(d),
+            }))}
+            forms={domainData[1].map((f) => ({ id: f.id, title: f.title }))}
+            isAdmin={canAdmin(workspace.role)}
+            limit={domainData[2].entitlements.custom_domains}
+            autoConnect={Boolean(
+              process.env.VERCEL_API_TOKEN && process.env.VERCEL_PROJECT_ID,
+            )}
+          />
+        )}
 
-      {connectionData && (
-        <ConnectionSettings
-          stripe={connectionData[0].data?.find((c) => c.provider === "stripe") ?? null}
-          hubspot={connectionData[0].data?.find((c) => c.provider === "hubspot") ?? null}
-          razorpay={
-            connectionData[0].data?.find((c) => c.provider === "razorpay") ?? null
-          }
-          payments={connectionData[1].entitlements.payments}
-          crm={connectionData[1].entitlements.business_apps}
-          isAdmin={canAdmin(workspace.role)}
-          stripeAccount={connectionData[3]}
-          usage={connectionData[2]}
-          stripeConnect={stripeConnectConfig() !== null}
-          connectResult={stripeConnectResult ?? null}
-          stripeWebhookUrl={`${process.env.NEXT_PUBLIC_APP_URL ?? ""}/api/payments/stripe/${workspace.id}`}
-          razorpayWebhookUrl={`${process.env.NEXT_PUBLIC_APP_URL ?? ""}/api/payments/razorpay/${workspace.id}`}
-        />
-      )}
-
-      {tab === "api" && (
-        <ApiKeySettings
-          keys={apiData?.[0] ?? []}
-          allowed={apiData?.[1].entitlements.api_access ?? false}
-          isAdmin={canAdmin(workspace.role)}
-          appUrl={process.env.NEXT_PUBLIC_APP_URL ?? ""}
-        />
-      )}
-      {tab === "api" && apiData && (
-        <ApiUsage
-          entitlements={apiData[1].entitlements}
-          usage={
-            (apiData[2].data as { ok?: boolean } | null)?.ok
-              ? (apiData[2].data as unknown as ApiUsageSummary)
-              : null
-          }
-        />
-      )}
-
-      {domainData && (
-        <DomainSettings
-          domains={domainData[0].map((d) => ({
-            id: d.id,
-            hostname: d.hostname,
-            status: d.status,
-            defaultFormId: d.defaultFormId,
-            lastError: d.lastError,
-            dns: dnsInstructions(d),
-          }))}
-          forms={domainData[1].map((f) => ({ id: f.id, title: f.title }))}
-          isAdmin={canAdmin(workspace.role)}
-          limit={domainData[2].entitlements.custom_domains}
-          autoConnect={Boolean(
-            process.env.VERCEL_API_TOKEN && process.env.VERCEL_PROJECT_ID,
-          )}
-        />
-      )}
-
-      {team && (
-        <TeamSettings
-          members={team[0].members}
-          invitations={team[0].invitations}
-          currentUserId={user.id}
-          myRole={workspace.role}
-          seatLimit={team[1].entitlements.members}
-        />
-      )}
+        {team && (
+          <TeamSettings
+            members={team[0].members}
+            invitations={team[0].invitations}
+            currentUserId={user.id}
+            myRole={workspace.role}
+            seatLimit={team[1].entitlements.members}
+          />
+        )}
+      </div>
     </div>
   );
 }

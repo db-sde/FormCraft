@@ -12,13 +12,24 @@ import {
 import { useStoredValue } from "@/lib/hooks/use-stored-value";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Check, ChevronDown, LayoutGrid, List, Plus, Search, X } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  LayoutGrid,
+  List,
+  Search,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
+import { useMediaQuery } from "@/lib/use-media-query";
+import { BottomSheet } from "@/components/ui/bottom-sheet";
+import { Switch } from "@/components/ui/switch";
+import { NewFormButton } from "./new-form-dialog";
 import type { FormListItem, PublishState } from "@/domains/forms";
-import { archiveFormsAction, createBlankFormAction } from "@/app/(dashboard)/actions";
+import { archiveFormsAction } from "@/app/(dashboard)/actions";
 import { toast } from "@/lib/toast";
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
-import { SubmitButton } from "@/components/submit-button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -212,37 +223,100 @@ function FormListRow({ form }: { form: FormListItem }) {
   );
 }
 
+/** A form on a phone (phone fixes P1-1): its name and state, then how
+ * many responses (with the new ones), and when it was last edited. */
 function PhoneCard({ form }: { form: FormListItem }) {
   const status = statusOf(form);
   return (
-    <div className="border-ink bg-card shadow-raised relative flex items-center gap-3 rounded-lg border p-2.5">
-      <SelectBox form={form} />
-      <FormPreviewArt
-        preview={form.preview}
-        compact
-        className="border-ink h-14 w-16 shrink-0 rounded-sm border"
-      />
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
+    <div className="border-border bg-card relative flex flex-col gap-1.5 rounded-[14px] border py-3 pr-1.5 pl-4">
+      <div className="flex items-center gap-2">
+        <SelectBox form={form} />
         <Link
           href={`/forms/${form.id}`}
-          className="font-heading truncate text-[15px] font-bold outline-none after:absolute after:inset-0 after:content-['']"
+          className="fc-focus min-w-0 flex-1 truncate text-[16px] font-bold outline-none after:absolute after:inset-0 after:rounded-[14px] after:content-['']"
         >
           {form.title}
         </Link>
-        <span className="text-muted-foreground flex items-center gap-1.5 truncate text-[12.5px]">
-          <span
-            aria-hidden
-            className="size-[7px] shrink-0 rounded-full"
-            style={{
-              background: `var(--chip-${status.tone === "pending" ? "pending" : status.tone}-dot)`,
-            }}
-          />
-          {status.label} · {form.responseCount.toLocaleString()} ·{" "}
-          <LocalTime iso={form.updatedAt} variant="relative" />
+        <StatusChip tone={status.tone} size="sm" className="shrink-0">
+          {status.label}
+        </StatusChip>
+        <FormActionsMenu form={form} vertical />
+      </div>
+      <div className="text-muted-foreground flex flex-wrap items-center gap-x-2.5 gap-y-1 pr-2.5 text-[13px]">
+        {form.responseCount > 0 ? (
+          <Link
+            href={`/forms/${form.id}/responses`}
+            className="fc-focus text-foreground relative z-10 rounded-xs font-medium"
+          >
+            {form.responseCount.toLocaleString()} response
+            {form.responseCount === 1 ? "" : "s"}
+          </Link>
+        ) : form.publishState === "live" ? (
+          <span>No responses yet</span>
+        ) : (
+          <span>Not published yet</span>
+        )}
+        {form.newCount > 0 && (
+          <Link
+            href={`/forms/${form.id}/responses?show=new`}
+            className="fc-focus relative z-10 rounded-full bg-[var(--chip-changes-bg)] px-2 py-0.5 text-[12px] font-bold text-[var(--chip-changes-fg)]"
+          >
+            {form.newCount.toLocaleString()} new
+          </Link>
+        )}
+        <span>
+          Edited <LocalTime iso={form.updatedAt} variant="relative" />
+        </span>
+      </div>
+      <EmailWarning form={form} />
+    </div>
+  );
+}
+
+type PhoneFilter = "all" | "live" | "draft" | "closed";
+
+function phoneMatches(form: FormListItem, filter: PhoneFilter): boolean {
+  if (filter === "all") return true;
+  if (filter === "closed") return form.publishState === "live" && !!form.closed;
+  if (filter === "live") return form.publishState === "live" && !form.closed;
+  return form.publishState !== "live";
+}
+
+/** This month's responses against the plan (P1-1); a neutral bar. */
+function UsageCard({
+  usage,
+}: {
+  usage: { planName: string; used: number; limit: number | null };
+}) {
+  const percent = usage.limit
+    ? Math.min(100, Math.round((usage.used / usage.limit) * 100))
+    : 0;
+  return (
+    <Link
+      href="/settings?tab=plan"
+      className="fc-focus border-border bg-card flex flex-col gap-2 rounded-[14px] border px-4 py-3.5"
+    >
+      <span className="flex items-baseline justify-between gap-3 text-[14px]">
+        <span className="font-bold">{usage.planName} plan this month</span>
+        <span className="text-muted-foreground tabular-nums">
+          {usage.limit === null
+            ? `${usage.used.toLocaleString()} responses`
+            : `${usage.used.toLocaleString()} of ${usage.limit.toLocaleString()} responses`}
         </span>
       </span>
-      <FormActionsMenu form={form} vertical />
-    </div>
+      {usage.limit !== null && (
+        <span
+          role="meter"
+          aria-label="Responses this month"
+          aria-valuemin={0}
+          aria-valuemax={usage.limit}
+          aria-valuenow={usage.used}
+          className="bg-muted h-2 overflow-hidden rounded-full"
+        >
+          <span className="bg-indigo block h-full" style={{ width: `${percent}%` }} />
+        </span>
+      )}
+    </Link>
   );
 }
 
@@ -264,7 +338,13 @@ export function FormsBrowser({
   currentUserId,
   archivedView = false,
   folderLock = null,
+  usage,
+  aiLocked = false,
 }: {
+  /** This month's responses against the plan, for the phone (P1-1). */
+  usage?: { planName: string; used: number; limit: number | null };
+  /** AI drafting isn't on the plan (the new-form sheet says so). */
+  aiLocked?: boolean;
   /** Folders aren't on the plan: why, shown instead of "New folder". */
   folderLock?: string | null;
   /** The Archived view: bulk actions restore instead of archive. */
@@ -311,6 +391,10 @@ export function FormsBrowser({
     copyId?: string;
   } | null>(null);
   const [folder, setFolder] = useState<FolderFilter>("all");
+  const narrow = useMediaQuery("(max-width: 767px)");
+  const phoneSearchRef = useRef<HTMLInputElement>(null);
+  const [phoneFilter, setPhoneFilter] = useState<PhoneFilter>("all");
+  const [phoneSheet, setPhoneSheet] = useState(false);
   const [mine, setMine] = useState(false);
   const router = useRouter();
   const [selecting, setSelecting] = useState(false);
@@ -350,7 +434,8 @@ export function FormsBrowser({
 
   // ⌘K / Ctrl+K focuses search; the phone top bar links here with ?focus=search.
   useEffect(() => {
-    if (params.get("focus") === "search") searchRef.current?.focus();
+    if (params.get("focus") === "search")
+      (narrow ? phoneSearchRef : searchRef).current?.focus();
     function onKey(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -359,7 +444,7 @@ export function FormsBrowser({
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [params]);
+  }, [params, narrow]);
 
   function changeView(next: View) {
     storeView(next);
@@ -413,6 +498,23 @@ export function FormsBrowser({
     };
     return [...filtered].sort(by[sort]);
   }, [searched, filter, sort]);
+  // The phone's chips (P1-1): closed forms have a chip of their own.
+  const phoneCounts: Record<PhoneFilter, number> = {
+    all: searched.length,
+    live: searched.filter((f) => phoneMatches(f, "live")).length,
+    draft: searched.filter((f) => phoneMatches(f, "draft")).length,
+    closed: searched.filter((f) => phoneMatches(f, "closed")).length,
+  };
+  const phoneVisible = useMemo(() => {
+    const by: Record<Sort, (a: FormListItem, b: FormListItem) => number> = {
+      edited: (a, b) => b.updatedAt.localeCompare(a.updatedAt),
+      created: (a, b) => b.createdAt.localeCompare(a.createdAt),
+      name: (a, b) => a.title.localeCompare(b.title),
+      responses: (a, b) => b.responseCount - a.responseCount,
+    };
+    return searched.filter((f) => phoneMatches(f, phoneFilter)).sort(by[sort]);
+  }, [searched, phoneFilter, sort]);
+  const newTotal = forms.reduce((sum, f) => sum + f.newCount, 0);
 
   // Not in the Archived list: a copy is a new draft, listed on Forms (the
   // toast says so), so a stand-in here would wait for it in vain (QA
@@ -427,7 +529,148 @@ export function FormsBrowser({
       <CanEditContext.Provider value={canEdit}>
         <SelectionContext.Provider value={{ selecting, selected, toggle }}>
           <FoldersContext.Provider value={folders}>
-            <div className="mb-[22px] flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
+            {/* Phone (P1-1): search, then one row of chips, then the forms. */}
+            <div className="mb-3 flex flex-col gap-3 md:hidden">
+              <label className="border-input bg-card focus-within:border-ink flex h-12 items-center gap-2.5 rounded-[12px] border px-3.5">
+                <Search className="text-muted-foreground size-5 shrink-0" />
+                <input
+                  ref={phoneSearchRef}
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search forms"
+                  aria-label="Search forms"
+                  className="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-base outline-none [&::-webkit-search-cancel-button]:hidden"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    aria-label="Clear search"
+                    onClick={() => setQuery("")}
+                    className="fc-focus text-muted-foreground -mr-2 grid size-11 place-items-center rounded-full"
+                  >
+                    <X className="size-4" />
+                  </button>
+                )}
+              </label>
+              <div className="-mx-4 flex [scrollbar-width:none] items-center gap-2 overflow-x-auto px-4">
+                <div role="tablist" aria-label="Show forms" className="flex gap-2">
+                  {(
+                    [
+                      ["all", "All"],
+                      ["live", "Live"],
+                      ["draft", "Drafts"],
+                      ["closed", "Closed"],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      role="tab"
+                      aria-selected={phoneFilter === key}
+                      onClick={() => setPhoneFilter(key)}
+                      className={cn(
+                        "fc-focus flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[14px]",
+                        phoneFilter === key
+                          ? "bg-secondary text-secondary-foreground font-medium"
+                          : "border-input bg-card border",
+                      )}
+                    >
+                      {label}
+                      <span className="tabular-nums">{phoneCounts[key]}</span>
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  aria-label="Folders and sort"
+                  onClick={() => setPhoneSheet(true)}
+                  className={cn(
+                    "fc-focus border-input bg-card grid size-11 shrink-0 place-items-center rounded-full border",
+                    (folder !== "all" || mine || sort !== "edited") &&
+                      "border-ink shadow-[inset_0_0_0_1px_var(--ink)]",
+                  )}
+                >
+                  <SlidersHorizontal className="size-5" />
+                </button>
+              </div>
+            </div>
+            <BottomSheet
+              open={phoneSheet}
+              onOpenChange={setPhoneSheet}
+              title="Folders and sort"
+              footer={
+                <button
+                  type="button"
+                  onClick={() => setPhoneSheet(false)}
+                  className="fc-focus bg-secondary text-secondary-foreground flex h-12 w-full items-center justify-center rounded-full text-[15px] font-bold"
+                >
+                  Show {phoneVisible.length} form{phoneVisible.length === 1 ? "" : "s"}
+                </button>
+              }
+            >
+              <fieldset className="flex flex-col gap-1">
+                <legend className="text-muted-foreground mb-1 text-[13px] font-bold">
+                  Sort by
+                </legend>
+                {SORTS.map(([key, label]) => (
+                  <label
+                    key={key}
+                    className="flex min-h-11 items-center justify-between gap-3 text-[15px]"
+                  >
+                    {label}
+                    <input
+                      type="radio"
+                      name="phone-sort"
+                      checked={sort === key}
+                      onChange={() => setSort(key)}
+                      className="accent-primary size-5"
+                    />
+                  </label>
+                ))}
+              </fieldset>
+              {folders.length > 0 && (
+                <fieldset className="border-border flex flex-col gap-1 border-t pt-3">
+                  <legend className="text-muted-foreground mb-1 text-[13px] font-bold">
+                    Folder
+                  </legend>
+                  {(
+                    [
+                      ["all", "All folders"],
+                      ["none", "Not in a folder"],
+                      ...folders.map((f) => [f.id, f.name] as const),
+                    ] as const
+                  ).map(([key, label]) => (
+                    <label
+                      key={key}
+                      className="flex min-h-11 items-center justify-between gap-3 text-[15px]"
+                    >
+                      <span className="min-w-0 truncate">
+                        {label}{" "}
+                        <span className="text-muted-foreground tabular-nums">
+                          {folderCounts[key] ?? 0}
+                        </span>
+                      </span>
+                      <input
+                        type="radio"
+                        name="phone-folder"
+                        checked={folder === key}
+                        onChange={() => setFolder(key)}
+                        className="accent-primary size-5"
+                      />
+                    </label>
+                  ))}
+                </fieldset>
+              )}
+              {currentUserId && (
+                <label className="border-border flex min-h-11 items-center justify-between gap-3 border-t pt-3 text-[15px]">
+                  Only forms I created
+                  <Switch checked={mine} onCheckedChange={setMine} />
+                </label>
+              )}
+            </BottomSheet>
+
+            <div className="mb-[22px] flex flex-col gap-4 max-md:hidden lg:flex-row lg:items-end lg:justify-between lg:gap-6">
               <div>
                 <div className="text-muted-foreground text-[13px] sm:text-[15px]">
                   {/* What's listed, under the filters and search (QA FC17-B03). */}
@@ -480,15 +723,17 @@ export function FormsBrowser({
               </div>
             </div>
 
-            <FolderBar
-              folders={folders}
-              counts={folderCounts}
-              value={folder}
-              onChange={setFolder}
-              canEdit={canEdit}
-              lockedReason={folderLock}
-            />
-            <div className="mb-[22px] flex flex-wrap items-center gap-3">
+            <div className="max-md:hidden">
+              <FolderBar
+                folders={folders}
+                counts={folderCounts}
+                value={folder}
+                onChange={setFolder}
+                canEdit={canEdit}
+                lockedReason={folderLock}
+              />
+            </div>
+            <div className="mb-[22px] flex flex-wrap items-center gap-3 max-md:hidden">
               <div
                 role="tablist"
                 aria-label="Filter forms"
@@ -614,8 +859,51 @@ export function FormsBrowser({
               </div>
             </div>
 
+            {/* Phones: the forms as cards, then this month's usage. The page
+                leaves room under it for the New form button. */}
+            <div className="flex flex-col gap-2.5 pb-4 md:hidden">
+              {!archivedView && (
+                <div className="flex items-baseline justify-between gap-3 text-[13px]">
+                  <p className="text-muted-foreground font-bold">
+                    {SORTS.find(([k]) => k === sort)?.[1] === "Last edited"
+                      ? "Recently edited"
+                      : SORTS.find(([k]) => k === sort)?.[1]}
+                  </p>
+                  {newTotal > 0 && (
+                    <Link
+                      href="/inbox"
+                      className="fc-focus rounded-xs font-bold text-[var(--chip-changes-fg)]"
+                    >
+                      {newTotal.toLocaleString()} new response{newTotal === 1 ? "" : "s"}
+                    </Link>
+                  )}
+                </div>
+              )}
+              {phoneVisible.length === 0 ? (
+                <div className="border-input text-muted-foreground flex flex-col items-start gap-1.5 rounded-[14px] border border-dashed p-4 text-[15px]">
+                  {q ? (
+                    <>
+                      <span>No forms match ‘{query.trim()}’.</span>
+                      <button
+                        type="button"
+                        onClick={() => setQuery("")}
+                        className="fc-focus text-foreground min-h-11 font-bold underline"
+                      >
+                        Clear search
+                      </button>
+                    </>
+                  ) : (
+                    <span>No forms here yet.</span>
+                  )}
+                </div>
+              ) : (
+                phoneVisible.map((form) => <PhoneCard key={form.id} form={form} />)
+              )}
+              {usage && !archivedView && <UsageCard usage={usage} />}
+            </div>
+
             {visible.length === 0 ? (
-              <div className="border-input text-muted-foreground flex flex-col items-start gap-1.5 rounded-lg border border-dashed p-4 text-sm">
+              <div className="border-input text-muted-foreground flex flex-col items-start gap-1.5 rounded-lg border border-dashed p-4 text-sm max-md:hidden">
                 {q ? (
                   <>
                     <span>No forms match ‘{query.trim()}’.</span>
@@ -633,13 +921,7 @@ export function FormsBrowser({
               </div>
             ) : (
               <>
-                {/* Phones: compact cards. */}
-                <div className="flex flex-col gap-3.5 sm:hidden">
-                  {visible.map((form) => (
-                    <PhoneCard key={form.id} form={form} />
-                  ))}
-                </div>
-                <div className="hidden sm:block">
+                <div className="hidden md:block">
                   {view === "grid" ? (
                     <div className="wide:grid-cols-4 grid grid-cols-2 gap-[22px] lg:grid-cols-3">
                       {visible.map((form) => (
@@ -680,20 +962,11 @@ export function FormsBrowser({
               </>
             )}
 
-            {/* Phones: the New form button floats bottom right. */}
-            {canEdit && (
-              <form
-                action={createBlankFormAction}
-                className="fixed right-4 bottom-6 z-20 sm:hidden"
-              >
-                <SubmitButton
-                  className="shadow-card h-[52px] rounded-full px-5 text-[15px]"
-                  icon={<Plus className="size-[18px]" />}
-                  pendingLabel="Creating…"
-                >
-                  New form
-                </SubmitButton>
-              </form>
+            {/* Phones: New form floats above the tab bar (P1-1). */}
+            {canEdit && !archivedView && (
+              <div className="fixed right-4 bottom-[calc(76px+env(safe-area-inset-bottom))] z-20 md:hidden">
+                <NewFormButton floating aiLocked={aiLocked} />
+              </div>
             )}
           </FoldersContext.Provider>
         </SelectionContext.Provider>

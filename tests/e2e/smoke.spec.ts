@@ -156,6 +156,7 @@ test.describe("smoke: every page renders cleanly", () => {
         "/pricing": "/pricing",
         "/switch-account": "/switch-account",
         "/leads": "/leads",
+        "/inbox": "/inbox",
         "/templates": "/templates",
         "/settings": "/settings",
         "/forms/[id]": `/forms/${formId}`,

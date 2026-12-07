@@ -125,6 +125,7 @@ test.describe("accessibility", () => {
         "/dashboard",
         "/templates",
         "/leads",
+        "/inbox",
         "/settings",
         `/forms/${formId}`,
         `/forms/${formId}/share`,

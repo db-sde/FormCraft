@@ -4,6 +4,7 @@ import type { EmailHealth } from "@/domains/notifications/health";
 import { Button } from "@/components/ui/button";
 import { LocalTime } from "@/components/local-time";
 import { PlanBadge } from "@/components/shared/plan-badge";
+import { PhoneSectionList } from "@/components/forms/phone-section-list";
 import { cn } from "cn";
 
 export { EmailHealthPanel } from "./email-health-panel";
@@ -185,7 +186,7 @@ export function IntegrationsNav({
     );
   };
   return (
-    <nav aria-label="Integrations" className="min-w-0">
+    <nav aria-label="Integrations" className="min-w-0 max-md:hidden">
       <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:flex-col lg:overflow-visible">
         <span className="text-muted-foreground hidden px-2.5 pt-1 pb-1.5 text-[11px] font-bold tracking-[0.09em] uppercase lg:block">
           This form
@@ -197,6 +198,44 @@ export function IntegrationsNav({
         {SECTIONS.filter((s) => s.group === "more").map((s) => link(s.key, s.label))}
       </div>
     </nav>
+  );
+}
+
+/** What a section is called on its own page. */
+export function integrationSectionLabel(key: SectionKey): string {
+  return SECTIONS.find((s) => s.key === key)?.label ?? "Integrations";
+}
+
+/** The sections as a list on a phone (phone fixes P1-9). */
+export function IntegrationsPhoneList({
+  statuses,
+  hrefFor,
+}: {
+  statuses: Record<Exclude<SectionKey, "overview">, SectionStatus>;
+  hrefFor: (key: SectionKey) => string;
+}) {
+  const rows = (group: "form" | "more") =>
+    SECTIONS.filter((s) => s.group === group && s.key !== "overview").map((s) => {
+      const status = statuses[s.key as Exclude<SectionKey, "overview">];
+      return {
+        href: hrefFor(s.key),
+        label: s.label,
+        meta: status.lockedPlan
+          ? status.lockedPlan
+          : status.active
+            ? status.text
+            : (status.text ?? null),
+        dot: status.active ? DOT[status.tone] : undefined,
+      };
+    });
+  return (
+    <PhoneSectionList
+      label="Integrations"
+      groups={[
+        { label: "This form", rows: rows("form") },
+        { label: "More", rows: rows("more") },
+      ]}
+    />
   );
 }
 

@@ -54,6 +54,7 @@ export const PAGE_ROUTES = [
   "/switch-account",
   "/dashboard",
   "/leads",
+  "/inbox",
   "/templates",
   "/blocks",
   "/blocks/[id]",

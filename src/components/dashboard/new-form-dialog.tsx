@@ -1,7 +1,17 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { FilePlus, LayoutTemplate, Plus, Sparkles } from "lucide-react";
+import Link from "next/link";
+import {
+  ChevronRight,
+  FilePlus,
+  Link2,
+  LayoutTemplate,
+  Plus,
+  Sparkles,
+} from "lucide-react";
+import { BottomSheet } from "@/components/ui/bottom-sheet";
+import { useMediaQuery } from "@/lib/use-media-query";
 import {
   createBlankFormAction,
   listStarterTemplatesAction,
@@ -65,24 +75,154 @@ function skipping(): boolean {
  * by default. Number keys 1–3 pick, Enter creates. "Skip this next time"
  * makes the button go straight to a blank form.
  */
-export function NewFormButton({ className }: { className?: string }) {
+export function NewFormButton({
+  className,
+  aiLocked = false,
+  floating = false,
+}: {
+  className?: string;
+  /** AI drafting isn't on the plan: the phone sheet says "Paid plans". */
+  aiLocked?: boolean;
+  /** The phone dashboard's round button above the tab bar (P1-1). */
+  floating?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
+  const phone = useMediaQuery("(max-width: 767px)");
   return (
     <>
       <Button
-        className={cn("shadow-card h-11 w-full", className)}
+        className={cn(
+          floating
+            ? "shadow-card h-[52px] rounded-full px-5 text-[15px]"
+            : "shadow-card h-11 w-full",
+          className,
+        )}
         disabled={pending}
         onClick={() => {
           if (skipping()) startTransition(() => createBlankFormAction());
           else setOpen(true);
         }}
       >
-        {pending ? <ButtonSpinner /> : <Plus />}
+        {pending ? (
+          <ButtonSpinner />
+        ) : (
+          <Plus className={floating ? "size-[18px]" : undefined} />
+        )}
         {pending ? "Creating…" : "New form"}
       </Button>
-      {open && <NewFormDialog onClose={() => setOpen(false)} />}
+      {open &&
+        (phone ? (
+          <NewFormSheet aiLocked={aiLocked} onClose={() => setOpen(false)} />
+        ) : (
+          <NewFormDialog onClose={() => setOpen(false)} />
+        ))}
     </>
+  );
+}
+
+/**
+ * "Start a new form" on a phone (phone fixes P1-2): a name, then blank
+ * (the default, created from the button below) or one row each to a
+ * template, an AI draft or an import, which live on Templates.
+ */
+function NewFormSheet({ aiLocked, onClose }: { aiLocked: boolean; onClose: () => void }) {
+  const [state, action, pending] = useActionState(startNewFormAction, null);
+  const row =
+    "fc-focus border-border bg-card flex min-h-16 items-center gap-3.5 rounded-[14px] border px-3.5 py-2.5 text-left";
+  const icon =
+    "grid size-10 shrink-0 place-items-center rounded-[10px] bg-[var(--alert-info-bg)] text-[var(--alert-info-fg)]";
+  const go = (
+    href: string,
+    Icon: typeof FilePlus,
+    title: React.ReactNode,
+    body: string,
+  ) => (
+    <Link href={href} onClick={onClose} className={row}>
+      <span className={icon}>
+        <Icon className="size-5" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-[15px] font-bold">{title}</span>
+        <span className="text-muted-foreground text-[13px]">{body}</span>
+      </span>
+      <ChevronRight className="text-muted-foreground size-5 shrink-0" />
+    </Link>
+  );
+  return (
+    <BottomSheet
+      open
+      onOpenChange={(next) => !next && !pending && onClose()}
+      title="Start a new form"
+      footer={
+        <Button
+          type="submit"
+          form="new-form-sheet"
+          disabled={pending}
+          className="h-12 w-full rounded-full text-[15px]"
+        >
+          {pending && <ButtonSpinner />}
+          {pending ? "Creating your form…" : "Create blank form"}
+        </Button>
+      }
+    >
+      <form id="new-form-sheet" action={action} className="flex flex-col gap-3">
+        <input type="hidden" name="how" value="blank" />
+        <label className="flex flex-col gap-1.5">
+          <span className="text-[14px] font-semibold">Form name</span>
+          <Input
+            name="name"
+            defaultValue="Untitled form"
+            maxLength={200}
+            className="h-12 text-base"
+          />
+        </label>
+        <div
+          aria-current="true"
+          className={cn(row, "border-primary shadow-[inset_0_0_0_1px_var(--primary)]")}
+        >
+          <span className={icon}>
+            <FilePlus className="size-5" />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-[15px] font-bold">Blank form</span>
+            <span className="text-muted-foreground text-[13px]">
+              Add your own questions
+            </span>
+          </span>
+        </div>
+        {go(
+          "/templates",
+          LayoutTemplate,
+          "From a template",
+          "RSVP, feedback, job application and more",
+        )}
+        {go(
+          "/templates#describe",
+          Sparkles,
+          <>
+            Describe it{" "}
+            {aiLocked && (
+              <span className="ml-1 rounded-full bg-[var(--chip-changes-bg)] px-2 py-0.5 align-middle text-[11px] font-bold text-[var(--chip-changes-fg)]">
+                Paid plans
+              </span>
+            )}
+          </>,
+          "Type what you need, we draft the questions",
+        )}
+        {go(
+          "/templates#import",
+          Link2,
+          "Import from a link",
+          "Paste a link to a form you already have",
+        )}
+        {state?.message && (
+          <p role="alert" className="text-destructive text-[13px]">
+            {state.message}
+          </p>
+        )}
+      </form>
+    </BottomSheet>
   );
 }
 

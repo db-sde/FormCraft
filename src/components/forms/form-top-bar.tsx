@@ -43,9 +43,10 @@ export async function FormSectionHeader({
     <div
       className={cn(
         "flex flex-col gap-4 sm:gap-5",
-        // Responses on a phone: the form's header and tab bar hold all of
-        // this, Share included (phone fixes P1-7).
-        active === "responses" && "max-md:hidden",
+        // Responses, Settings and Integrations on a phone: the form's
+        // header and tab bar hold all of this (phone fixes P1-7, P1-9).
+        (active === "responses" || active === "settings" || active === "integrations") &&
+          "max-md:hidden",
       )}
     >
       {/* On a phone the form's own header names it (phone fixes P1-3). */}

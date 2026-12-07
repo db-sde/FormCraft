@@ -44,7 +44,7 @@ function Meter({
           className="bg-muted h-2.5 overflow-hidden rounded-full"
         >
           <div
-            className={cn("h-full", over ? "bg-destructive" : "bg-primary")}
+            className={cn("h-full", over ? "bg-destructive" : "bg-indigo")}
             style={{ width: `${percent}%` }}
           />
         </div>

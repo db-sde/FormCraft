@@ -154,8 +154,14 @@ export default async function DashboardPage({
         folders={folders}
         currentUserId={user.id}
         folderLock={plan.entitlements.folders ? null : notOnPlanMessage("folders")}
+        usage={{
+          planName: plan.planName,
+          used: usage.completedResponses,
+          limit: plan.entitlements.responses_per_month,
+        }}
+        aiLocked={!plan.entitlements.ai_form_tools}
       />
-      <p className="mt-6 text-sm">
+      <p className="mt-6 text-sm max-md:mt-0 max-md:mb-20">
         <Link href="/dashboard?archived=1" className="text-muted-foreground underline">
           Archived forms
         </Link>
