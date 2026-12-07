@@ -3,6 +3,57 @@
 Record of choices made where the Phase 1 spec was ambiguous or left an
 implementation detail open. Newest first.
 
+## 2026-12-07 — Phone fixes P1 core: builder, add sheet, sharing, inbox (migration 104)
+
+- **The builder's phone layout starts below 1024px, not 768px (P1-3).**
+  The handoff's rule is "phone layout below 768px", but the builder's
+  three columns (questions, canvas, settings) don't fit between 768 and
+  1023px either, and the old builder already switched at `lg`. So the
+  builder uses the phone layout below 1024px; every other screen keeps
+  768px. On those widths the builder shows one header (back, name, state,
+  Preview, Publish), the question cards that open in place, and the
+  four-tab bar.
+- **Builder tabs: Questions, Design, Settings, Responses.** Logic,
+  Languages, Integrations and Share live under Settings or the header's
+  "More" menu on a phone. Inside the builder, Questions and Design switch
+  panes in place; the others are links.
+- **Question cards open in place; "More settings" opens full screen.**
+  The card has the text, options, Required and a menu (move up/down,
+  duplicate, delete). Reordering is a long press (420ms) anywhere on the
+  card or an immediate drag on the grip; the menu's Move up/down is the
+  way without dragging.
+- **Add question is a bottom sheet** with the most-used types first and
+  "See all question types" for the rest. The search box is never focused
+  on open, so the keyboard doesn't cover the sheet. Page break says that
+  it switches the form to the classic page-by-page layout.
+- **Publishing on a phone opens "Your form is live"** (WhatsApp first,
+  then the system share sheet where the browser has one, QR, email) instead
+  of a toast. The embed code is one row away (`/share?embed=1`), never
+  shown on a phone unless asked for.
+- **Responses inbox: New and Starred are team marks, stored on the
+  response (migration 104).** `seen_at` is set the first time anyone who
+  may read the form's responses opens a finished response; "New" is a
+  completed response with no `seen_at`. `starred_at` is set by editors
+  and up, on every plan. Both are per workspace, not per person: the
+  inbox is the team's. Existing responses are backfilled as seen, so
+  nobody's inbox lights up as all new on the day this ships. Seen is
+  marked from the page once it shows (a server action), not during the
+  server render, so a prefetched link never marks a response.
+- **The respondent's name** comes from a contact block, else the first
+  short-text question whose label asks for a name (not "Company name",
+  "Pet name" and the like), else the first email. "No name given"
+  otherwise.
+- **Delete with Undo (P1-7).** A delete removes uploaded files for good,
+  so on a phone nothing is sent until the 5-second Undo has passed; the
+  response is hidden from the list meanwhile. If the page is put away or
+  closed first, the delete is sent right then (it may not reach the
+  server if the browser is killed outright; the response then simply
+  stays). The desktop keeps its confirmation dialog.
+- **Unfinished on the Free plan:** the Unfinished chip shows only where
+  the plan includes unfinished responses; on Free, one small tip under
+  the list says how many left early and links to plans. It can be closed
+  for good (stored in the browser).
+
 ## 2026-12-07 — Phone fixes P0-1 to P0-7
 
 - **One currency per visitor (P0-2).** Rupees for India, US dollars

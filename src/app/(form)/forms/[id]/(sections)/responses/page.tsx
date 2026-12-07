@@ -28,6 +28,7 @@ import {
   responseActivity,
   RESPONSE_PERIODS,
   filtersFromParams,
+  isInboxFilter,
   type AnswerFilter,
   type DropoffStep,
   type ResponseFilters,
@@ -43,6 +44,11 @@ import { getNotificationsEnabled } from "@/domains/notifications";
 import { questionTypeLabel } from "@/components/builder/question-meta";
 import { LockedCard, LockedPreview } from "@/components/shared/locked-preview";
 import { ActivityChip } from "@/components/responses/activity-chip";
+import {
+  InboxTip,
+  PhoneInboxList,
+  type InboxRow,
+} from "@/components/responses/phone-inbox";
 import { FilterChip, type FilterGroup } from "@/components/responses/filter-chip";
 import { ReviewChip } from "@/components/responses/review-chip";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -95,6 +101,8 @@ type Params = {
   source?: string;
   x?: string;
   y?: string;
+  /** The phone inbox's chips (P1-7): "new" or "starred". */
+  show?: string;
 };
 
 export async function generateMetadata({
@@ -403,6 +411,9 @@ export default async function ResponsesPage({
     : sp.assignee === "none"
       ? "none"
       : members.find((m) => m.id === sp.assignee)?.id;
+  // The phone inbox's New and Starred chips (P1-7), on the people list.
+  const inbox =
+    completed && tab === "table" && isInboxFilter(sp.show) ? sp.show : undefined;
   const filters: ResponseFilters = {
     since: fromUrl.since,
     endingId: ending?.id,
@@ -420,6 +431,7 @@ export default async function ResponsesPage({
             ...filters,
             reviewStatus,
             assigneeId: assignee,
+            inbox,
           })
         : null,
       getResponseCounts(supabase, formId),
@@ -468,6 +480,7 @@ export default async function ResponsesPage({
     source: filters.source,
     x: tab === "crosstab" ? crossRow : undefined,
     y: tab === "crosstab" ? crossColumn : undefined,
+    show: inbox,
   };
   const href = (
     patch: Partial<Record<keyof typeof current | "page", string | undefined>>,
@@ -485,7 +498,8 @@ export default async function ResponsesPage({
     filters.search ||
     reviewStatus ||
     assignee ||
-    filters.source
+    filters.source ||
+    inbox
   );
   const memberName = new Map(members.map((m) => [m.id, m.name]));
 
@@ -611,7 +625,94 @@ export default async function ResponsesPage({
         )
       ) : (
         <>
-          <div className="flex flex-wrap items-end justify-between gap-5">
+          {/* Phone (P1-7): the inbox's own header, People or Summary, and
+              four chips; the desktop's metrics and filters stay off it. */}
+          <div className="flex flex-col gap-3 md:hidden">
+            <div className="flex items-center gap-2">
+              <div className="flex min-w-0 flex-1 flex-col">
+                <h2 className="text-[20px] leading-tight font-bold">Responses</h2>
+                <span className="text-muted-foreground text-[13px]">
+                  {counts.completed.toLocaleString()} in total
+                  {counts.unseen > 0 && `, ${counts.unseen.toLocaleString()} new`}
+                </span>
+              </div>
+              {totalCount > 0 && (
+                <ExportMenu
+                  href={`/api/forms/${formId}/export.csv${completed ? "" : "?view=incomplete"}`}
+                  iconOnly
+                />
+              )}
+            </div>
+            <div
+              role="tablist"
+              aria-label="Show"
+              className="bg-accent grid grid-cols-2 gap-1 rounded-[12px] p-1"
+            >
+              {(
+                [
+                  ["table", "People", base],
+                  ["summary", "Summary", `${base}?tab=summary`],
+                ] as const
+              ).map(([id, label, to]) => (
+                <Link
+                  key={id}
+                  role="tab"
+                  aria-selected={tab === id}
+                  href={to}
+                  scroll={false}
+                  className={cn(
+                    "fc-focus grid h-11 place-items-center rounded-[9px] text-[14px]",
+                    tab === id
+                      ? "bg-card font-bold shadow-[0_1px_2px_rgba(23,24,28,.1)]"
+                      : "text-muted-foreground",
+                  )}
+                >
+                  {label}
+                </Link>
+              ))}
+            </div>
+            {tab === "table" && (
+              <nav aria-label="Which responses" className="flex flex-wrap gap-2">
+                {(
+                  [
+                    ["All", base, completed && !inbox, null],
+                    ["New", `${base}?show=new`, inbox === "new", counts.unseen],
+                    ["Starred", `${base}?show=starred`, inbox === "starred", null],
+                    ...(entitlements.partial_responses && counts.partial > 0
+                      ? ([
+                          [
+                            "Unfinished",
+                            `${base}?view=incomplete`,
+                            !completed,
+                            counts.partial,
+                          ],
+                        ] as const)
+                      : []),
+                  ] as const
+                ).map(([label, to, on, count]) => (
+                  <Link
+                    key={label}
+                    href={to}
+                    scroll={false}
+                    aria-current={on ? "page" : undefined}
+                    className={cn(
+                      "fc-focus flex h-11 items-center gap-1.5 rounded-full px-3.5 text-[14px]",
+                      on
+                        ? "bg-secondary text-secondary-foreground font-medium"
+                        : "border-input bg-card border",
+                    )}
+                  >
+                    {label}
+                    {count ? (
+                      <span className="tabular-nums">{count.toLocaleString()}</span>
+                    ) : null}
+                  </Link>
+                ))}
+              </nav>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-end justify-between gap-5 max-md:hidden">
             <div>
               <div className="font-heading text-[26px] leading-none font-bold">
                 {completed
@@ -639,7 +740,11 @@ export default async function ResponsesPage({
           {completed && (
             <section
               aria-label="Form performance"
-              className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
+              className={cn(
+                "grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4",
+                // On a phone the numbers live under Summary (P1-7).
+                tab !== "summary" && "max-md:hidden",
+              )}
             >
               <StatCard
                 label="Views"
@@ -703,7 +808,7 @@ export default async function ResponsesPage({
             </section>
           )}
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5 max-md:hidden">
             {completed && (
               <div
                 role="tablist"
@@ -870,9 +975,6 @@ export default async function ResponsesPage({
                 <ExportMenu href={exportHref} size="sm" />
               </div>
             )}
-            {tab === "table" && totalCount > 0 && (
-              <ExportMenu href={exportHref} size="sm" className="ml-auto md:hidden" />
-            )}
           </div>
 
           {!completed && dropoff && <DropoffCard {...dropoff} />}
@@ -954,20 +1056,28 @@ export default async function ResponsesPage({
               <EmptyState
                 icon={Inbox}
                 title={
-                  filters.search
-                    ? `No responses mention “${filters.search}”`
-                    : filtered
-                      ? "No responses match these filters"
-                      : completed
-                        ? "No completed responses yet"
-                        : "No unfinished sessions"
+                  inbox === "new"
+                    ? "No new responses"
+                    : inbox === "starred"
+                      ? "Nothing starred yet"
+                      : filters.search
+                        ? `No responses mention “${filters.search}”`
+                        : filtered
+                          ? "No responses match these filters"
+                          : completed
+                            ? "No completed responses yet"
+                            : "No unfinished sessions"
                 }
                 description={
-                  filtered
-                    ? "Try a wider date range or clear a filter."
-                    : completed
-                      ? "Responses show up here as soon as someone finishes the form."
-                      : "Everyone who started this form either finished it or hasn't answered anything yet."
+                  inbox === "new"
+                    ? "You've opened every response that came in."
+                    : inbox === "starred"
+                      ? "Star a response to find it here again."
+                      : filtered
+                        ? "Try a wider date range or clear a filter."
+                        : completed
+                          ? "Responses show up here as soon as someone finishes the form."
+                          : "Everyone who started this form either finished it or hasn't answered anything yet."
                 }
                 actions={
                   filtered ? (
@@ -979,10 +1089,11 @@ export default async function ResponsesPage({
                           q: undefined,
                           a: undefined,
                           search: undefined,
+                          show: undefined,
                           page: undefined,
                         })}
                       >
-                        Clear filters
+                        {inbox ? "Show everyone" : "Clear filters"}
                       </Link>
                     </Button>
                   ) : null
@@ -990,54 +1101,25 @@ export default async function ResponsesPage({
               />
             ) : (
               <>
-                {/* Phone: one card per response. */}
-                <ul className="flex flex-col gap-2.5 md:hidden">
-                  {responses.items.map((item) => {
-                    const first = responses.previewColumns[0];
-                    return (
-                      <li
-                        key={item.id}
-                        className="border-ink bg-card relative flex flex-col gap-1.5 rounded-lg border p-3.5"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <Link
-                            href={`${base}/${item.id}`}
-                            className="min-w-0 truncate font-semibold after:absolute after:inset-0"
-                          >
-                            {(first && item.preview[first.questionId]) || "Anonymous"}
-                          </Link>
-                          {completed ? (
-                            <ReviewChip status={item.reviewStatus} />
-                          ) : (
-                            <ActivityChip
-                              activity={responseActivity({
-                                status: item.status,
-                                lastActiveAt: item.lastActiveAt,
-                              })}
-                            />
-                          )}
-                        </div>
-                        <span className="text-muted-foreground text-[13px]">
-                          <LocalTime
-                            variant="day"
-                            iso={
-                              completed
-                                ? (item.completedAt ?? item.lastActiveAt)
-                                : item.lastActiveAt
-                            }
-                          />
-                          {completed
-                            ? item.endingTitle && ` · ${item.endingTitle}`
-                            : ` · ${item.progress.answered} of ${item.progress.total} answered${
-                                item.lastQuestionLabel
-                                  ? ` · stopped at ${item.lastQuestionLabel}`
-                                  : ""
-                              }`}
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
+                {/* Phone: the inbox, one row per person (P1-7). */}
+                <div className="md:hidden">
+                  <PhoneInboxList
+                    base={base}
+                    rows={responses.items.map((item): InboxRow => ({
+                      id: item.id,
+                      name: item.respondent?.name ?? null,
+                      initials: item.respondent?.initials ?? null,
+                      at: completed
+                        ? (item.completedAt ?? item.lastActiveAt)
+                        : item.lastActiveAt,
+                      preview: item.previewLine,
+                      isNew: item.isNew,
+                      starred: item.starred,
+                      stoppedAt: item.stoppedAt,
+                      unfinished: !completed,
+                    }))}
+                  />
+                </div>
 
                 {table && (
                   <div className="hidden md:block">
@@ -1068,8 +1150,15 @@ export default async function ResponsesPage({
               </>
             ))}
 
+          {tab === "table" && !entitlements.partial_responses && counts.partial > 0 && (
+            <InboxTip
+              text={`${counts.partial.toLocaleString()} ${counts.partial === 1 ? "person" : "people"} left before the end. Paid plans show what they answered.`}
+              href="/settings?tab=plan"
+              linkLabel="See plans"
+            />
+          )}
           {tab === "table" && completed && counts.partial > 0 && (
-            <div className="border-muted-foreground bg-background flex flex-wrap items-center gap-x-2.5 gap-y-2 rounded-lg border border-dashed px-3.5 py-2.5 text-[13px]">
+            <div className="border-muted-foreground bg-background flex flex-wrap items-center gap-x-2.5 gap-y-2 rounded-lg border border-dashed px-3.5 py-2.5 text-[13px] max-md:hidden">
               <Clock className="text-muted-foreground size-4 shrink-0" aria-hidden />
               <div className="min-w-0 flex-1">
                 <b>

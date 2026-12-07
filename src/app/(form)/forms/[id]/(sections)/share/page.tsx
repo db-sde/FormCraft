@@ -19,6 +19,8 @@ import { SettingsSection } from "@/components/dashboard/account-settings";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
 import { loadFormForPage } from "../../load-form";
+import { CopyLinkRow, ShareNow } from "@/components/forms/share-now";
+import { PhoneReveal } from "@/components/shared/phone-reveal";
 
 export async function generateMetadata({
   params,
@@ -30,8 +32,15 @@ export async function generateMetadata({
   return { title: `${form.title} · Share` };
 }
 
-export default async function SharePage({ params }: { params: Promise<{ id: string }> }) {
+export default async function SharePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ embed?: string }>;
+}) {
   const { id: formId } = await params;
+  const { embed } = await searchParams;
   const { supabase, workspace, form, isLive, hasUnpublishedChanges, publishState } =
     await loadFormForPage(formId);
   const [draft, published, settings, { entitlements }] = await Promise.all([
@@ -100,7 +109,12 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
             description="Send it anywhere: email, chat, social posts or your bio. Anyone with the link can respond, no account needed."
             wide
           >
-            <div className="flex flex-col gap-3">
+            {/* Phones: the link and the ways to send it (phone fixes P1-6). */}
+            <div className="flex flex-col gap-3 md:hidden">
+              <CopyLinkRow slug={form.slug} />
+              <ShareNow slug={form.slug} title={form.title} />
+            </div>
+            <div className="flex flex-col gap-3 max-md:hidden">
               <CopyLinkField slug={form.slug} />
               <div className="flex flex-wrap gap-2">
                 <Button asChild variant="outline" size="sm">
@@ -146,59 +160,72 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
             </div>
           </SettingsSection>
 
-          <SettingsSection
-            title="QR code"
-            description="For posters, slides or a table tent. It opens the live form."
-            wide
-          >
-            <ShareQr slug={form.slug} />
-          </SettingsSection>
+          {/* On a phone the QR code is one of the ways to send it, above. */}
+          <div className="max-md:hidden">
+            <SettingsSection
+              title="QR code"
+              description="For posters, slides or a table tent. It opens the live form."
+              wide
+            >
+              <ShareQr slug={form.slug} />
+            </SettingsSection>
+          </div>
 
-          <SettingsSection
-            title="Embed on your website"
-            description="Paste this where you want the form to appear. The standard embed resizes to fit each question, and embedded visits are counted separately."
-            wide
+          <PhoneReveal
+            label="Put it on your website"
+            hint="Embed code, popup or button"
+            defaultOpen={embed === "1"}
           >
-            <div className="flex flex-col gap-3.5">
-              <div className="text-muted-foreground flex flex-wrap items-baseline gap-x-5 gap-y-1 text-[13px]">
-                <dl className="contents">
-                  {(
-                    [
-                      ["Embed impressions", embedStats.impressions],
-                      ["Opened", embedStats.opens],
-                      ["Completed in an embed", embedStats.completed],
-                    ] as const
-                  ).map(([label, value]) => (
-                    <div key={label} className="flex gap-1.5">
-                      <dt>{label}</dt>
-                      <dd className="text-foreground font-semibold">
-                        {value.toLocaleString()}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-                <span>Last 30 days</span>
+            <SettingsSection
+              title="Embed on your website"
+              description="Paste this where you want the form to appear. The standard embed resizes to fit each question, and embedded visits are counted separately."
+              wide
+            >
+              <div className="flex flex-col gap-3.5">
+                <div className="text-muted-foreground flex flex-wrap items-baseline gap-x-5 gap-y-1 text-[13px]">
+                  <dl className="contents">
+                    {(
+                      [
+                        ["Embed impressions", embedStats.impressions],
+                        ["Opened", embedStats.opens],
+                        ["Completed in an embed", embedStats.completed],
+                      ] as const
+                    ).map(([label, value]) => (
+                      <div key={label} className="flex gap-1.5">
+                        <dt>{label}</dt>
+                        <dd className="text-foreground font-semibold">
+                          {value.toLocaleString()}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <span>Last 30 days</span>
+                </div>
+                <ShareEmbed
+                  slug={form.slug}
+                  formId={form.id}
+                  title={form.title}
+                  popupEmbeds={entitlements.popup_embeds}
+                  color={
+                    published?.theme.primaryColor ?? draft?.schema.theme.primaryColor
+                  }
+                  themes={(published?.themeVariants ?? []).map(({ id, name }) => ({
+                    id,
+                    name,
+                  }))}
+                />
+                <EmbedOriginsForm
+                  formId={form.id}
+                  initial={embedAllowed?.embed_origins ?? null}
+                  lockedReason={
+                    entitlements.embed_controls
+                      ? null
+                      : notOnPlanMessage("embed_controls")
+                  }
+                />
               </div>
-              <ShareEmbed
-                slug={form.slug}
-                formId={form.id}
-                title={form.title}
-                popupEmbeds={entitlements.popup_embeds}
-                color={published?.theme.primaryColor ?? draft?.schema.theme.primaryColor}
-                themes={(published?.themeVariants ?? []).map(({ id, name }) => ({
-                  id,
-                  name,
-                }))}
-              />
-              <EmbedOriginsForm
-                formId={form.id}
-                initial={embedAllowed?.embed_origins ?? null}
-                lockedReason={
-                  entitlements.embed_controls ? null : notOnPlanMessage("embed_controls")
-                }
-              />
-            </div>
-          </SettingsSection>
+            </SettingsSection>
+          </PhoneReveal>
         </div>
       )}
 

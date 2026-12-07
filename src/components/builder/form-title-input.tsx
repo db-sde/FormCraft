@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "@/lib/toast";
+import { cn } from "cn";
 
 /**
  * The form's name, editable in place. Commits on blur or Enter; Escape
@@ -13,7 +14,9 @@ export function FormTitleInput({
   title,
   onRename,
   onTitleChange,
+  className,
 }: {
+  className?: string;
   title: string;
   onRename: (
     title: string,
@@ -61,7 +64,10 @@ export function FormTitleInput({
           requestAnimationFrame(() => input.blur());
         }
       }}
-      className="font-heading hover:bg-hover-wash focus:border-ink focus:bg-card focus:shadow-focus h-[34px] w-[300px] min-w-0 shrink truncate rounded-sm border border-transparent bg-transparent px-2 text-[17px] font-bold outline-none max-xl:w-[200px]"
+      className={cn(
+        "font-heading hover:bg-hover-wash focus:border-ink focus:bg-card focus:shadow-focus h-[34px] w-[300px] min-w-0 shrink truncate rounded-sm border border-transparent bg-transparent px-2 text-[17px] font-bold outline-none max-xl:w-[200px]",
+        className,
+      )}
     />
   );
 }

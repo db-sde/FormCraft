@@ -35,9 +35,8 @@ import {
   Sparkles,
   Undo2,
   Redo2,
-  ListOrdered,
-  PencilLine,
-  SlidersHorizontal,
+  ChevronLeft,
+  Share2,
   LayoutTemplate,
 } from "lucide-react";
 import {
@@ -164,6 +163,16 @@ import {
 } from "@/components/ui/alert-dialog";
 import { cn } from "cn";
 import { createEditHistory } from "./edit-history";
+import { useMediaQuery } from "@/lib/use-media-query";
+import { PhoneQuestionList } from "./phone-question-list";
+import { PhoneQuestionEditor } from "./phone-question-editor";
+import { PublishedSheet } from "@/components/forms/share-now";
+import {
+  FormPhoneHeader,
+  FormPhoneStatusLine,
+  FormPhoneTabs,
+  type FormPhoneStatus,
+} from "@/components/forms/form-phone-nav";
 
 type Selection =
   | { kind: "question"; id: string }
@@ -265,7 +274,13 @@ export function FormBuilder({
   importReport = null,
   onDismissImportReport,
   onProposeEdit,
+  responseCount = 0,
+  initialPane,
 }: {
+  /** Completed responses, for the phone tab bar (phone fixes P1-3). */
+  responseCount?: number;
+  /** `?pane=design`, from the phone tab bar: opens Design. */
+  initialPane?: string;
   /** "Edit with AI" (F-23): a reviewable change set for this draft. */
   onProposeEdit?: (
     formId: string,
@@ -438,24 +453,38 @@ export function FormBuilder({
     lossy: boolean;
     brokenRuleIds: string[];
   } | null>(null);
-  const [selection, setSelection] = useState<Selection>({
-    kind: "question",
-    id: opening.selectedId,
-  });
-  // On a phone (below 1024px) the three columns are three tabs (F-52):
-  // the list, the item being edited, and its settings. Choosing anything
-  // opens it for editing.
-  const [savingTemplate, setSavingTemplate] = useState(false);
-  const [mobilePane, setMobilePane] = useState<"questions" | "edit" | "settings">(
-    "questions",
+  const [selection, setSelection] = useState<Selection>(
+    initialPane === "design"
+      ? { kind: "theme" }
+      : { kind: "question", id: opening.selectedId },
   );
-  const firstSelectionRef = useRef(true);
+  // On a phone (below 1024px, phone fixes P1-3) the builder is one list:
+  // a question opens in place there. "More settings", an ending, Logic
+  // and Languages open full screen over it, and Design is its own tab.
+  const [savingTemplate, setSavingTemplate] = useState(false);
+  const [mobilePane, setMobilePane] = useState<
+    "questions" | "edit" | "settings" | "design"
+  >(initialPane === "design" ? "design" : "questions");
+  const narrow = useMediaQuery("(max-width: 1023px)");
+  // The phone list opens with every card closed, unless a question was
+  // asked for (`?question=`, a lead capture just added).
+  const [phoneCardOpen, setPhoneCardOpen] = useState(
+    () => Boolean(selectQuestionOnOpen) || opening.added,
+  );
+  // Compared with the last selection rather than a "first run" flag, so
+  // the effect running twice in development changes nothing.
+  const lastSelectionRef = useRef(selection);
   useEffect(() => {
-    if (firstSelectionRef.current) {
-      firstSelectionRef.current = false;
-      return;
-    }
-    setMobilePane("edit");
+    if (lastSelectionRef.current === selection) return;
+    lastSelectionRef.current = selection;
+    setPhoneCardOpen(true);
+    setMobilePane(
+      selection.kind === "question"
+        ? "questions"
+        : selection.kind === "theme"
+          ? "design"
+          : "edit",
+    );
   }, [selection]);
   // The question whose text takes focus (selected) when it reaches the
   // stage: one just added or duplicated, so typing names it right away.
@@ -1173,6 +1202,8 @@ export function FormBuilder({
     return !staleRef.current && latestSchemaRef.current === savedSchemaRef.current;
   }
 
+  const [sharingSheet, setSharingSheet] = useState<{ republished: boolean } | null>(null);
+
   async function handlePublish() {
     setPublishing(true);
     await renameInFlightRef.current;
@@ -1223,6 +1254,12 @@ export function FormBuilder({
             },
           },
         );
+      }
+      // A phone gets the "Your form is live" sheet with the ways to send
+      // it, rather than a toast (phone fixes P1-6).
+      if (narrow) {
+        setSharingSheet({ republished: publishInfo.isPublished });
+        return;
       }
       // The link is what's needed next. The first publish puts it on the
       // clipboard; later ones offer it (never overwriting the clipboard
@@ -1399,6 +1436,68 @@ export function FormBuilder({
     </span>
   );
 
+  // The line under the name in the phone header: the form's state and
+  // whether everything is saved (phone fixes P1-3).
+  const stateWord = archived ? "Archived" : isLive ? "Live" : "Draft";
+  const phoneStatus: FormPhoneStatus =
+    saveState === "saving"
+      ? { text: `${stateWord} · Saving…`, tone: "muted" }
+      : saveState === "slow"
+        ? { text: "Still saving… keep this page open", tone: "warn" }
+        : saveState === "error"
+          ? { text: "Not saved yet · trying again", tone: "bad" }
+          : saveState === "stale"
+            ? { text: "Changed somewhere else · tap to reload", tone: "bad" }
+            : saveState === "invalid"
+              ? { text: "Not saved · tap to see why", tone: "bad" }
+              : isLive && hasChanges
+                ? { text: "Live · Changes not published yet", tone: "warn" }
+                : {
+                    text: `${stateWord} · All changes saved`,
+                    tone: isLive && !archived ? "good" : "muted",
+                  };
+
+  // One name field: in the phone header or the desktop one, never both.
+  const titleInput = (
+    <FormTitleInput
+      className={narrow ? "-ml-2 h-7 w-full px-2 max-xl:w-full" : undefined}
+      // Remounts when the name changes from outside the field (it
+      // follows the welcome screen's title until renamed here).
+      key={formName}
+      title={formName}
+      onRename={async (title) => {
+        if (renameTimerRef.current) clearTimeout(renameTimerRef.current);
+        // Publish waits for this, so a form isn't published under its
+        // old name while a slow rename is on its way (QA FC18-03).
+        const pending = onRename(formId, title);
+        renameInFlightRef.current = pending.catch(() => undefined);
+        const result = await pending;
+        if (result.ok) {
+          if (result.slug) setLiveSlug(result.slug);
+          const welcome = schema.questions.find((q) => q.type === "welcome_screen");
+          // Only a welcome title still showing the placeholder, or the
+          // name of the form this was copied from, takes the new name;
+          // otherwise it's its own text.
+          const welcomeFollows =
+            !!welcome && welcomeTakesNewName(welcome.label, formName);
+          if (welcome && welcomeFollows) {
+            setSchema((s) => ({
+              ...s,
+              questions: s.questions.map((q) =>
+                q.id === welcome.id ? { ...q, label: result.title } : q,
+              ),
+            }));
+          }
+          // Named in the top bar: the welcome title no longer names it.
+          nameLinkedRef.current = false;
+          setFormName(result.title);
+        }
+        return result;
+      }}
+      onTitleChange={(title) => setSchema((s) => ({ ...s, meta: { ...s.meta, title } }))}
+    />
+  );
+
   const selectedIndex = selectedQuestion
     ? schema.questions.findIndex((q) => q.id === selectedQuestion.id)
     : -1;
@@ -1409,7 +1508,159 @@ export function FormBuilder({
           a zoomed-in window) it made the page taller than the screen, so the
           pinned tab bar sat over the Add question button (QA FC11-06). */}
       <div className="bg-background flex h-dvh flex-col lg:min-h-[600px]">
-        <header className="shadow-pill relative z-20 mx-3 mt-2.5 grid h-14 shrink-0 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4 rounded-full border border-[rgba(23,24,28,.08)] bg-white/[.86] pr-2 pl-1.5 backdrop-blur-[18px] backdrop-saturate-150 max-xl:gap-2.5 max-lg:mx-2 max-lg:h-auto max-lg:grid-cols-1 max-lg:gap-y-2 max-lg:rounded-[22px] max-lg:px-2 max-lg:py-2 dark:border-white/10 dark:bg-[rgba(27,29,34,.86)]">
+        <FormPhoneHeader
+          className="lg:hidden"
+          title={
+            narrow ? (
+              titleInput
+            ) : (
+              <h1 className="truncate text-[17px] leading-tight font-bold">
+                {currentTitle}
+              </h1>
+            )
+          }
+          status={
+            saveState === "invalid" || saveState === "stale" ? (
+              <button
+                type="button"
+                role="status"
+                data-save-state={narrow ? saveState : undefined}
+                onClick={() =>
+                  saveState === "stale" ? window.location.reload() : showProblem()
+                }
+                className="fc-focus self-start rounded-xs text-left"
+              >
+                <FormPhoneStatusLine status={phoneStatus} className="underline" />
+              </button>
+            ) : (
+              <FormPhoneStatusLine
+                role="status"
+                data-save-state={narrow ? saveState : undefined}
+                status={phoneStatus}
+              />
+            )
+          }
+          actions={
+            <>
+              <button
+                type="button"
+                aria-label="Preview"
+                onClick={() => {
+                  setPreviewOpen(true);
+                  track("form_previewed");
+                }}
+                className="fc-focus hover:bg-hover-wash grid size-11 shrink-0 place-items-center rounded-full"
+              >
+                <Eye className="size-[22px]" />
+              </button>
+              <Button
+                data-loading={publishing || undefined}
+                variant={upToDate ? "outline" : "default"}
+                aria-label={upToDate ? "Published" : undefined}
+                title={
+                  upToDate ? "Published: respondents see the latest version" : undefined
+                }
+                className={cn(
+                  "h-11 shrink-0 rounded-full px-4 text-[15px] font-bold",
+                  // Up to date: just a tick, so the name keeps its room (the
+                  // line under it already says "Live").
+                  upToDate && "border-input w-11 px-0 shadow-none",
+                )}
+                disabled={!ready || publishing || upToDate || archived || stepCount === 0}
+                onClick={() =>
+                  logicIssues.length > 0 ? setConfirmIssues(true) : void handlePublish()
+                }
+              >
+                {publishing && <ButtonSpinner />}
+                {upToDate ? (
+                  <Check className="size-5" />
+                ) : archived ? (
+                  "Archived"
+                ) : publishing ? (
+                  "Publishing…"
+                ) : (
+                  "Publish"
+                )}
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label="More for this form"
+                    className="fc-focus hover:bg-hover-wash data-[state=open]:bg-hover-wash relative grid size-11 shrink-0 place-items-center rounded-full"
+                  >
+                    <Ellipsis className="size-5" />
+                    {logicIssues.length > 0 && (
+                      <span className="bg-destructive absolute top-2 right-2 size-2 rounded-full" />
+                    )}
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-[240px]">
+                  <DropdownMenuItem
+                    className="min-h-11"
+                    disabled={undoCount === 0}
+                    onSelect={() => travel("undo")}
+                  >
+                    <Undo2 /> Undo
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    className="min-h-11"
+                    disabled={redoCount === 0}
+                    onSelect={() => travel("redo")}
+                  >
+                    <Redo2 /> Redo
+                  </DropdownMenuItem>
+                  {isLive && (
+                    <DropdownMenuItem asChild className="min-h-11">
+                      <Link href={`/forms/${formId}/share`}>
+                        <Share2 /> Share
+                      </Link>
+                    </DropdownMenuItem>
+                  )}
+                  {onProposeEdit && (
+                    <DropdownMenuItem
+                      className="min-h-11"
+                      onSelect={() =>
+                        aiEnabled
+                          ? setAiEditOpen(true)
+                          : toast.info(notSetUpMessage("Editing with AI"))
+                      }
+                    >
+                      <Sparkles /> Edit with AI
+                    </DropdownMenuItem>
+                  )}
+                  {logicIssues.length > 0 && (
+                    <DropdownMenuItem
+                      variant="destructive"
+                      className="min-h-11"
+                      onSelect={goToLogicIssue}
+                    >
+                      <AlertTriangle /> {logicIssues.length} logic issue
+                      {logicIssues.length === 1 ? "" : "s"} to fix
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem
+                    className="min-h-11"
+                    onSelect={() => setSavingTemplate(true)}
+                  >
+                    <LayoutTemplate /> Save as template
+                  </DropdownMenuItem>
+                  {isLive && (
+                    <DropdownMenuItem
+                      variant="destructive"
+                      className="min-h-11"
+                      disabled={publishing}
+                      onSelect={() => setConfirmUnpublish(true)}
+                    >
+                      <EyeOff /> Unpublish
+                    </DropdownMenuItem>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </>
+          }
+        />
+        <header className="shadow-pill relative z-20 mx-3 mt-2.5 grid h-14 shrink-0 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4 rounded-full border border-[rgba(23,24,28,.08)] bg-white/[.86] pr-2 pl-1.5 backdrop-blur-[18px] backdrop-saturate-150 max-xl:gap-2.5 max-lg:mx-2 max-lg:hidden max-lg:h-auto max-lg:grid-cols-1 max-lg:gap-y-2 max-lg:rounded-[22px] max-lg:px-2 max-lg:py-2 dark:border-white/10 dark:bg-[rgba(27,29,34,.86)]">
           <div className="flex min-w-0 items-center gap-2.5">
             <Tooltip>
               <TooltipTrigger asChild>
@@ -1423,46 +1674,7 @@ export function FormBuilder({
               </TooltipTrigger>
               <TooltipContent>Back to forms</TooltipContent>
             </Tooltip>
-            <FormTitleInput
-              // Remounts when the name changes from outside the field (it
-              // follows the welcome screen's title until renamed here).
-              key={formName}
-              title={formName}
-              onRename={async (title) => {
-                if (renameTimerRef.current) clearTimeout(renameTimerRef.current);
-                // Publish waits for this, so a form isn't published under its
-                // old name while a slow rename is on its way (QA FC18-03).
-                const pending = onRename(formId, title);
-                renameInFlightRef.current = pending.catch(() => undefined);
-                const result = await pending;
-                if (result.ok) {
-                  if (result.slug) setLiveSlug(result.slug);
-                  const welcome = schema.questions.find(
-                    (q) => q.type === "welcome_screen",
-                  );
-                  // Only a welcome title still showing the placeholder, or the
-                  // name of the form this was copied from, takes the new name;
-                  // otherwise it's its own text.
-                  const welcomeFollows =
-                    !!welcome && welcomeTakesNewName(welcome.label, formName);
-                  if (welcome && welcomeFollows) {
-                    setSchema((s) => ({
-                      ...s,
-                      questions: s.questions.map((q) =>
-                        q.id === welcome.id ? { ...q, label: result.title } : q,
-                      ),
-                    }));
-                  }
-                  // Named in the top bar: the welcome title no longer names it.
-                  nameLinkedRef.current = false;
-                  setFormName(result.title);
-                }
-                return result;
-              }}
-              onTitleChange={(title) =>
-                setSchema((s) => ({ ...s, meta: { ...s.meta, title } }))
-              }
-            />
+            {!narrow && titleInput}
             <span className="flex shrink-0 items-center">
               <Button
                 size="icon"
@@ -1487,11 +1699,13 @@ export function FormBuilder({
                 <Redo2 className="size-4" />
               </Button>
             </span>
-            <SaveStatus
-              state={saveState}
-              problem={saveProblem?.message}
-              onProblemClick={showProblem}
-            />
+            {!narrow && (
+              <SaveStatus
+                state={saveState}
+                problem={saveProblem?.message}
+                onProblemClick={showProblem}
+              />
+            )}
             {saveState === "stale" && (
               <Button
                 size="sm"
@@ -1676,7 +1890,7 @@ export function FormBuilder({
 
         <div
           className={cn(
-            "grid min-h-0 flex-1 max-lg:flex max-lg:flex-col max-lg:pb-[calc(56px+env(safe-area-inset-bottom))]",
+            "grid min-h-0 flex-1 max-lg:flex max-lg:flex-col max-lg:pb-[calc(60px+env(safe-area-inset-bottom))]",
             selection.kind === "logic" || selection.kind === "languages"
               ? "grid-cols-[280px_minmax(0,1fr)] max-xl:grid-cols-[248px_minmax(0,1fr)]"
               : "grid-cols-[280px_minmax(0,1fr)_300px] max-xl:grid-cols-[248px_minmax(0,1fr)_300px]",
@@ -1684,13 +1898,13 @@ export function FormBuilder({
         >
           <aside
             className={cn(
-              "border-ink bg-card flex min-h-0 flex-col border-r max-lg:flex-1 max-lg:border-r-0",
+              "border-ink bg-card max-lg:bg-background flex min-h-0 flex-col border-r max-lg:flex-1 max-lg:border-r-0",
               mobilePane !== "questions" && "max-lg:hidden",
             )}
           >
-            <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-2.5 pt-3.5 pb-2.5">
+            <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-2.5 pt-3.5 pb-2.5 max-lg:px-4">
               <div className="flex flex-col gap-0.5">
-                <div className="flex items-center justify-between px-2 pb-1.5">
+                <div className="flex items-center justify-between px-2 pb-1.5 max-lg:hidden">
                   <span className="text-muted-foreground text-[11.5px] font-bold tracking-[0.1em] uppercase">
                     Questions · {stepCount}
                   </span>
@@ -1698,31 +1912,79 @@ export function FormBuilder({
                     Drag to reorder
                   </span>
                 </div>
-                <QuestionList
-                  questions={schema.questions}
-                  selectedId={
-                    selection.kind === "question" && !starter ? selection.id : null
-                  }
-                  invalidId={saveState === "invalid" ? saveProblem?.questionId : null}
-                  onSelect={(id) => {
-                    setSelection({ kind: "question", id });
-                    setWelcomeOpened(true);
-                  }}
-                  onMove={handleMove}
-                  onReorder={handleReorder}
-                  onDuplicate={handleDuplicate}
-                  onDelete={requestDeleteQuestion}
-                  logic={logicMarks}
-                />
+                {narrow ? (
+                  <PhoneQuestionList
+                    questions={schema.questions}
+                    selectedId={
+                      phoneCardOpen &&
+                      selection.kind === "question" &&
+                      !starter &&
+                      mobilePane === "questions"
+                        ? selection.id
+                        : null
+                    }
+                    invalidId={saveState === "invalid" ? saveProblem?.questionId : null}
+                    onSelect={(id) => {
+                      setSelection({ kind: "question", id });
+                      setWelcomeOpened(true);
+                    }}
+                    onReorder={handleReorder}
+                    logic={logicMarks}
+                    renderEditor={(question, number) => {
+                      const index = schema.questions.findIndex(
+                        (q) => q.id === question.id,
+                      );
+                      const firstMovable =
+                        schema.questions[0]?.type === "welcome_screen" ? 1 : 0;
+                      return (
+                        <PhoneQuestionEditor
+                          question={question}
+                          number={number}
+                          problem={selectedProblem}
+                          onChange={updateQuestion}
+                          onChangeType={(to) => requestTypeChange(question, to)}
+                          onMove={(direction) => handleMove(question.id, direction)}
+                          canMoveUp={index > firstMovable}
+                          canMoveDown={index < schema.questions.length - 1}
+                          onDuplicate={() => handleDuplicate(question.id)}
+                          onDelete={() => requestDeleteQuestion(question.id)}
+                          canDelete={schema.questions.length > 1}
+                          onOpenSettings={() => setMobilePane("settings")}
+                          onOpenStage={() => setMobilePane("edit")}
+                          onClose={() => setPhoneCardOpen(false)}
+                          focusLabel={focusLabelId === question.id}
+                          onLabelFocused={clearFocusLabel}
+                        />
+                      );
+                    }}
+                  />
+                ) : (
+                  <QuestionList
+                    questions={schema.questions}
+                    selectedId={
+                      selection.kind === "question" && !starter ? selection.id : null
+                    }
+                    invalidId={saveState === "invalid" ? saveProblem?.questionId : null}
+                    onSelect={(id) => {
+                      setSelection({ kind: "question", id });
+                      setWelcomeOpened(true);
+                    }}
+                    onMove={handleMove}
+                    onReorder={handleReorder}
+                    onDuplicate={handleDuplicate}
+                    onDelete={requestDeleteQuestion}
+                    logic={logicMarks}
+                  />
+                )}
                 {stepCount === 0 && (
                   <p className="text-muted-foreground px-2 py-2 text-[12.5px] leading-snug">
-                    No questions yet. They show up here as you add them, and you can drag
-                    to reorder.
+                    No questions yet. They show up here as you add them
+                    {narrow ? "." : ", and you can drag to reorder."}
                   </p>
                 )}
                 {/* On a phone it stays in sight at the bottom of the list,
                     however long the list is (QA FC11-06, run 12). */}
-                <div className="max-lg:bg-card max-lg:sticky max-lg:bottom-0 max-lg:z-10 max-lg:pb-1">
+                <div className="max-lg:bg-background max-lg:sticky max-lg:bottom-0 max-lg:z-10 max-lg:pt-1 max-lg:pb-2">
                   <AddQuestionMenu
                     onAdd={handleAdd}
                     library={{
@@ -1886,7 +2148,8 @@ export function FormBuilder({
                       aria-current={on || undefined}
                       onClick={() => setSelection({ kind: row.kind })}
                       className={cn(
-                        "fc-focus flex h-[42px] items-center gap-2.5 rounded-sm px-2.5 text-left text-sm font-semibold",
+                        "fc-focus flex h-[42px] items-center gap-2.5 rounded-sm px-2.5 text-left text-sm font-semibold max-lg:h-[52px] max-lg:text-[15px]",
+                        row.kind === "theme" && "max-lg:hidden",
                         on
                           ? "bg-secondary text-secondary-foreground"
                           : "hover:bg-hover-wash",
@@ -1929,13 +2192,24 @@ export function FormBuilder({
               mobilePane !== "edit" && "max-lg:hidden",
             )}
           >
+            {narrow && mobilePane === "edit" && (
+              <PhoneBackBar onBack={() => setMobilePane("questions")}>
+                {selection.kind === "logic"
+                  ? "Logic"
+                  : selection.kind === "languages"
+                    ? "Languages"
+                    : selectedEnding
+                      ? "Ending"
+                      : "As respondents see it"}
+              </PhoneBackBar>
+            )}
             {importReport && onDismissImportReport && (
               <ImportReportNotice
                 report={importReport}
                 onDismiss={() => onDismissImportReport(formId)}
               />
             )}
-            {selection.kind === "languages" ? (
+            {narrow && mobilePane !== "edit" ? null : selection.kind === "languages" ? (
               <TranslationsEditor
                 schema={schema}
                 onChange={updateLogic}
@@ -2011,228 +2285,228 @@ export function FormBuilder({
             )}
           </main>
 
-          {selection.kind !== "logic" && selection.kind !== "languages" && (
-            <aside
-              className={cn(
-                "border-ink bg-card min-h-0 overflow-y-auto border-l max-lg:flex-1 max-lg:border-l-0",
-                mobilePane !== "settings" && "max-lg:hidden",
-              )}
-            >
-              <div className="flex flex-col gap-[18px] px-[18px] pt-[18px] pb-10">
-                {starter && (
-                  <ReadyChecklist
-                    formName={currentTitle}
-                    hasQuestion={stepCount > 0}
-                    endingTitle={
-                      (schema.endings.find((e) => e.isDefault) ?? schema.endings[0])
-                        ?.title ?? ""
-                    }
-                    published={isLive}
-                  />
-                )}
-                {panelQuestion && (
-                  <PanelHeader
-                    tile={<TypeTile type={panelQuestion.type} size={34} />}
-                    title={questionTypeLabel(panelQuestion)}
-                    subtitle={
-                      panelQuestion.type === "welcome_screen"
-                        ? "Always shown first"
-                        : panelQuestion.type === "page_break"
-                          ? // Not numbered (QA FC17-P02): say where it falls.
-                            pageBreakPlace(schema.questions, panelQuestion.id, numbers)
-                          : `Question ${numbers.get(panelQuestion.id)} of ${stepCount}`
-                    }
-                  />
-                )}
-                {selectedEnding && (
-                  <PanelHeader
-                    tile={panelTile(<Flag className="size-[17px]" />, "screens")}
-                    title={selectedEnding.isDefault ? "Default ending" : "Ending"}
-                    subtitle={
-                      selectedEnding.isDefault
-                        ? "Shown when no rule picks another ending"
-                        : "Reached through logic rules"
-                    }
-                  />
-                )}
-                {selection.kind === "theme" && (
-                  <PanelHeader
-                    tile={panelTile(<Palette className="size-[17px]" />, "scale")}
-                    title="Design"
-                    subtitle="Applies to the whole form"
-                  />
-                )}
-                {selectedProblem && <NotSavedAlert>{selectedProblem}</NotSavedAlert>}
-                {panelQuestion?.block && (
-                  <BlockNotice
-                    question={panelQuestion}
-                    status={blockStatus.get(panelQuestion.block.id)}
-                    schema={schema}
-                    onSchema={setSchema}
-                  />
-                )}
-                {panelQuestion && (
-                  <fieldset
-                    disabled={!!panelQuestion.block}
-                    className="contents"
-                    aria-label={panelQuestion.block ? "Locked by its block" : undefined}
-                  >
-                    <SettingsPanel
-                      workspaceId={workspaceId}
-                      uploadMaxMb={Math.min(entitlements?.upload_mb ?? 100, 100)}
-                      formId={formId}
-                      layout={schema.meta.layout ?? "conversational"}
-                      formAutoAdvance={schema.meta.autoAdvance}
-                      allQuestions={numberedQuestions(schema).map(
-                        ({ question: q, number }) => ({
-                          id: q.id,
-                          type: q.type,
-                          label: `${number} · ${q.label.trim() || "Untitled"}`,
-                        }),
-                      )}
-                      question={panelQuestion}
-                      invalid={!!selectedProblem}
-                      aiAvailable={aiEnabled}
-                      onChange={updateQuestion}
-                      onChangeType={(to) => requestTypeChange(panelQuestion, to)}
-                      earlierChoices={numberedQuestions(schema)
-                        .filter(
-                          ({ question: q }) =>
-                            CHOICE_TYPES.has(q.type) && q.order < panelQuestion.order,
-                        )
-                        .map(({ question: q, number }) => ({
-                          id: q.id,
-                          number,
-                          label: q.label.trim() || "Untitled",
-                        }))}
-                    />
-                  </fieldset>
-                )}
-                {panelQuestion &&
-                  !panelQuestion.block &&
-                  panelQuestion.type !== "welcome_screen" && (
-                    <button
-                      type="button"
-                      onClick={() => setSavingBlockFrom(panelQuestion.id)}
-                      className="fc-focus text-muted-foreground hover:text-foreground flex items-center gap-1.5 self-start text-[13px] font-semibold underline underline-offset-2"
-                    >
-                      Save to block library
-                    </button>
-                  )}
-                {savingBlockFrom && (
-                  <SaveBlockDialog
-                    schema={schema}
-                    initialIds={[savingBlockFrom]}
-                    onClose={() => setSavingBlockFrom(null)}
-                    onSaved={(next) => {
-                      setSchema(next);
-                      setSavingBlockFrom(null);
-                    }}
-                  />
-                )}
-                {panelQuestion && (
-                  <QuestionLogicPanel
-                    schema={schema}
-                    question={panelQuestion}
-                    onChange={updateQuestion}
-                    onSchemaChange={updateLogic}
-                  />
-                )}
-                {selectedEnding && (
-                  <EndingSettingsPanel
-                    key={selectedEnding.id}
-                    ending={selectedEnding}
-                    onChange={updateEnding}
-                    meta={schema.meta}
-                    onMetaChange={(meta) => setSchema((s) => ({ ...s, meta }))}
-                    brandingRemovable={brandingRemovable}
-                  />
-                )}
-                {selection.kind === "theme" && (
-                  <ThemeSettingsPanel
-                    theme={schema.theme}
-                    workspaceId={workspaceId}
-                    formId={formId}
-                    onChange={updateTheme}
-                    linkThemes={{
-                      variants: schema.themeVariants ?? [],
-                      formUrl: publicFormUrl(liveSlug),
-                      onChange: (themeVariants) =>
-                        setSchema((s) => ({
-                          ...s,
-                          themeVariants: themeVariants.length ? themeVariants : undefined,
-                        })),
-                    }}
-                    customFonts={customFonts}
-                    formTitle={schema.meta.title}
-                    languages={[
-                      schema.languages?.default ?? "en",
-                      ...(schema.languages?.others ?? []),
-                    ]}
-                    layout={schema.meta.layout ?? "conversational"}
-                    onLayoutChange={(layout) =>
-                      setSchema((s) => ({
-                        ...s,
-                        meta: {
-                          ...s.meta,
-                          layout: layout === "conversational" ? undefined : layout,
-                        },
-                      }))
-                    }
-                    reviewStep={schema.meta.reviewStep}
-                    onReviewStepChange={(on) =>
-                      setSchema((s) => ({
-                        ...s,
-                        meta: { ...s.meta, reviewStep: on || undefined },
-                      }))
-                    }
-                    autoAdvance={schema.meta.autoAdvance}
-                    onAutoAdvanceChange={(on) =>
-                      setSchema((s) => ({
-                        ...s,
-                        meta: { ...s.meta, autoAdvance: on ? undefined : false },
-                      }))
-                    }
-                  />
-                )}
-              </div>
-            </aside>
-          )}
-        </div>
-
-        {/* Phones: the columns as tabs (F-52). */}
-        <nav
-          aria-label="Builder"
-          className="border-ink bg-card fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t pb-[env(safe-area-inset-bottom)] lg:hidden"
-        >
-          {(
-            [
-              ["questions", "Questions", ListOrdered],
-              ["edit", "Edit", PencilLine],
-              ["settings", "Settings", SlidersHorizontal],
-            ] as const
-          ).map(([pane, label, Icon]) => {
-            const unavailable =
-              pane === "settings" &&
-              (selection.kind === "logic" || selection.kind === "languages");
-            return (
-              <button
-                key={pane}
-                type="button"
-                aria-current={mobilePane === pane ? "page" : undefined}
-                disabled={unavailable}
-                onClick={() => setMobilePane(pane)}
+          {selection.kind !== "logic" &&
+            selection.kind !== "languages" &&
+            (!narrow || mobilePane === "settings" || mobilePane === "design") && (
+              <aside
                 className={cn(
-                  "fc-focus flex h-14 flex-col items-center justify-center gap-0.5 text-[12px] font-semibold disabled:opacity-40",
-                  mobilePane === pane ? "text-foreground" : "text-muted-foreground",
+                  "border-ink bg-card min-h-0 overflow-y-auto border-l max-lg:flex-1 max-lg:border-l-0",
+                  mobilePane !== "settings" && mobilePane !== "design" && "max-lg:hidden",
                 )}
               >
-                <Icon className="size-5" />
-                {label}
-              </button>
-            );
-          })}
-        </nav>
+                {narrow && mobilePane === "settings" && (
+                  <PhoneBackBar onBack={() => setMobilePane("questions")}>
+                    {selectedEnding
+                      ? "Ending settings"
+                      : panelQuestion && numbers.get(panelQuestion.id)
+                        ? `Question ${numbers.get(panelQuestion.id)} settings`
+                        : "Settings"}
+                  </PhoneBackBar>
+                )}
+                <div className="flex flex-col gap-[18px] px-[18px] pt-[18px] pb-10">
+                  {starter && (
+                    <ReadyChecklist
+                      formName={currentTitle}
+                      hasQuestion={stepCount > 0}
+                      endingTitle={
+                        (schema.endings.find((e) => e.isDefault) ?? schema.endings[0])
+                          ?.title ?? ""
+                      }
+                      published={isLive}
+                    />
+                  )}
+                  {panelQuestion && (
+                    <PanelHeader
+                      tile={<TypeTile type={panelQuestion.type} size={34} />}
+                      title={questionTypeLabel(panelQuestion)}
+                      subtitle={
+                        panelQuestion.type === "welcome_screen"
+                          ? "Always shown first"
+                          : panelQuestion.type === "page_break"
+                            ? // Not numbered (QA FC17-P02): say where it falls.
+                              pageBreakPlace(schema.questions, panelQuestion.id, numbers)
+                            : `Question ${numbers.get(panelQuestion.id)} of ${stepCount}`
+                      }
+                    />
+                  )}
+                  {selectedEnding && (
+                    <PanelHeader
+                      tile={panelTile(<Flag className="size-[17px]" />, "screens")}
+                      title={selectedEnding.isDefault ? "Default ending" : "Ending"}
+                      subtitle={
+                        selectedEnding.isDefault
+                          ? "Shown when no rule picks another ending"
+                          : "Reached through logic rules"
+                      }
+                    />
+                  )}
+                  {selection.kind === "theme" && (
+                    <PanelHeader
+                      tile={panelTile(<Palette className="size-[17px]" />, "scale")}
+                      title="Design"
+                      subtitle="Applies to the whole form"
+                    />
+                  )}
+                  {selectedProblem && <NotSavedAlert>{selectedProblem}</NotSavedAlert>}
+                  {panelQuestion?.block && (
+                    <BlockNotice
+                      question={panelQuestion}
+                      status={blockStatus.get(panelQuestion.block.id)}
+                      schema={schema}
+                      onSchema={setSchema}
+                    />
+                  )}
+                  {panelQuestion && (
+                    <fieldset
+                      disabled={!!panelQuestion.block}
+                      className="contents"
+                      aria-label={panelQuestion.block ? "Locked by its block" : undefined}
+                    >
+                      <SettingsPanel
+                        workspaceId={workspaceId}
+                        uploadMaxMb={Math.min(entitlements?.upload_mb ?? 100, 100)}
+                        formId={formId}
+                        layout={schema.meta.layout ?? "conversational"}
+                        formAutoAdvance={schema.meta.autoAdvance}
+                        allQuestions={numberedQuestions(schema).map(
+                          ({ question: q, number }) => ({
+                            id: q.id,
+                            type: q.type,
+                            label: `${number} · ${q.label.trim() || "Untitled"}`,
+                          }),
+                        )}
+                        question={panelQuestion}
+                        invalid={!!selectedProblem}
+                        aiAvailable={aiEnabled}
+                        onChange={updateQuestion}
+                        onChangeType={(to) => requestTypeChange(panelQuestion, to)}
+                        earlierChoices={numberedQuestions(schema)
+                          .filter(
+                            ({ question: q }) =>
+                              CHOICE_TYPES.has(q.type) && q.order < panelQuestion.order,
+                          )
+                          .map(({ question: q, number }) => ({
+                            id: q.id,
+                            number,
+                            label: q.label.trim() || "Untitled",
+                          }))}
+                      />
+                    </fieldset>
+                  )}
+                  {panelQuestion &&
+                    !panelQuestion.block &&
+                    panelQuestion.type !== "welcome_screen" && (
+                      <button
+                        type="button"
+                        onClick={() => setSavingBlockFrom(panelQuestion.id)}
+                        className="fc-focus text-muted-foreground hover:text-foreground flex items-center gap-1.5 self-start text-[13px] font-semibold underline underline-offset-2"
+                      >
+                        Save to block library
+                      </button>
+                    )}
+                  {savingBlockFrom && (
+                    <SaveBlockDialog
+                      schema={schema}
+                      initialIds={[savingBlockFrom]}
+                      onClose={() => setSavingBlockFrom(null)}
+                      onSaved={(next) => {
+                        setSchema(next);
+                        setSavingBlockFrom(null);
+                      }}
+                    />
+                  )}
+                  {panelQuestion && (
+                    <QuestionLogicPanel
+                      schema={schema}
+                      question={panelQuestion}
+                      onChange={updateQuestion}
+                      onSchemaChange={updateLogic}
+                    />
+                  )}
+                  {selectedEnding && (
+                    <EndingSettingsPanel
+                      key={selectedEnding.id}
+                      ending={selectedEnding}
+                      onChange={updateEnding}
+                      meta={schema.meta}
+                      onMetaChange={(meta) => setSchema((s) => ({ ...s, meta }))}
+                      brandingRemovable={brandingRemovable}
+                    />
+                  )}
+                  {selection.kind === "theme" && (
+                    <ThemeSettingsPanel
+                      theme={schema.theme}
+                      workspaceId={workspaceId}
+                      formId={formId}
+                      onChange={updateTheme}
+                      linkThemes={{
+                        variants: schema.themeVariants ?? [],
+                        formUrl: publicFormUrl(liveSlug),
+                        onChange: (themeVariants) =>
+                          setSchema((s) => ({
+                            ...s,
+                            themeVariants: themeVariants.length
+                              ? themeVariants
+                              : undefined,
+                          })),
+                      }}
+                      customFonts={customFonts}
+                      formTitle={schema.meta.title}
+                      languages={[
+                        schema.languages?.default ?? "en",
+                        ...(schema.languages?.others ?? []),
+                      ]}
+                      layout={schema.meta.layout ?? "conversational"}
+                      onLayoutChange={(layout) =>
+                        setSchema((s) => ({
+                          ...s,
+                          meta: {
+                            ...s.meta,
+                            layout: layout === "conversational" ? undefined : layout,
+                          },
+                        }))
+                      }
+                      reviewStep={schema.meta.reviewStep}
+                      onReviewStepChange={(on) =>
+                        setSchema((s) => ({
+                          ...s,
+                          meta: { ...s.meta, reviewStep: on || undefined },
+                        }))
+                      }
+                      autoAdvance={schema.meta.autoAdvance}
+                      onAutoAdvanceChange={(on) =>
+                        setSchema((s) => ({
+                          ...s,
+                          meta: { ...s.meta, autoAdvance: on ? undefined : false },
+                        }))
+                      }
+                    />
+                  )}
+                </div>
+              </aside>
+            )}
+        </div>
+
+        {/* Phones: one tab bar for the whole form (phone fixes P1-3). */}
+        <FormPhoneTabs
+          className="lg:hidden"
+          formId={formId}
+          active={mobilePane === "design" ? "design" : "questions"}
+          responseCount={responseCount}
+          onPick={(tab) => {
+            if (tab === "design") setSelection({ kind: "theme" });
+            else setMobilePane("questions");
+          }}
+        />
+
+        <PublishedSheet
+          open={sharingSheet !== null}
+          onOpenChange={(open) => !open && setSharingSheet(null)}
+          formId={formId}
+          slug={liveSlug}
+          title={currentTitle}
+          republished={sharingSheet?.republished ?? false}
+        />
 
         <SaveTemplateDialog
           formId={formId}
@@ -2440,6 +2714,29 @@ function ArchivedNotice({ formId }: { formId: string }) {
       >
         Restore
       </Button>
+    </div>
+  );
+}
+
+/** The top of a full-screen pane on a phone: back to the questions. */
+function PhoneBackBar({
+  onBack,
+  children,
+}: {
+  onBack: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="border-border bg-card sticky top-0 z-10 flex h-[52px] items-center gap-1 border-b pr-4 pl-1 lg:hidden">
+      <button
+        type="button"
+        onClick={onBack}
+        aria-label="Back to questions"
+        className="fc-focus hover:bg-hover-wash grid size-11 place-items-center rounded-full"
+      >
+        <ChevronLeft className="size-[22px]" />
+      </button>
+      <h2 className="truncate text-[16px] font-bold">{children}</h2>
     </div>
   );
 }

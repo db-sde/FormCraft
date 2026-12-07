@@ -2799,7 +2799,9 @@ export type Database = {
           random_seed: string | null;
           referrer: string | null;
           review_status: string;
+          seen_at: string | null;
           spam_suspected: boolean;
+          starred_at: string | null;
           started_at: string;
           status: Database["public"]["Enums"]["response_status"];
           utm_campaign: string | null;
@@ -2835,7 +2837,9 @@ export type Database = {
           random_seed?: string | null;
           referrer?: string | null;
           review_status?: string;
+          seen_at?: string | null;
           spam_suspected?: boolean;
+          starred_at?: string | null;
           started_at?: string;
           status?: Database["public"]["Enums"]["response_status"];
           utm_campaign?: string | null;
@@ -2870,7 +2874,9 @@ export type Database = {
           random_seed?: string | null;
           referrer?: string | null;
           review_status?: string;
+          seen_at?: string | null;
           spam_suspected?: boolean;
+          starred_at?: string | null;
           started_at?: string;
           status?: Database["public"]["Enums"]["response_status"];
           utm_campaign?: string | null;

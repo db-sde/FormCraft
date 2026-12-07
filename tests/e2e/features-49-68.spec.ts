@@ -400,9 +400,10 @@ test.describe("F-52: the builder on a phone", () => {
     await page.getByLabel("Question text").fill("What's its name?");
     await shot("2-edit");
 
-    // Settings: made required (new questions start optional, QA FC17-08),
-    // then optional again, and shown only when the first answer is yes.
-    await tabs.getByRole("button", { name: "Settings" }).click();
+    // More settings (phone fixes P1-3): made required (new questions start
+    // optional, QA FC17-08), then optional again, and shown only when the
+    // first answer is yes.
+    await page.getByRole("button", { name: "More settings" }).click();
     const required = page.getByRole("switch", { name: /Required/ });
     await expect(required).not.toBeChecked();
     await required.click();
@@ -413,15 +414,14 @@ test.describe("F-52: the builder on a phone", () => {
     await shot("3-settings");
     await waitForSaved(page);
 
-    // Reorder without dragging: move it up, then back down.
-    await tabs.getByRole("button", { name: "Questions" }).click();
-    const list = page.getByRole("list", { name: "Questions" });
-    await expect(
-      list.getByRole("button", { name: `Move "What's its name?" up` }),
-    ).toBeVisible();
-    await list.getByRole("button", { name: `Move "What's its name?" up` }).click();
+    // Reorder without dragging, from the open card's menu: up, then down.
+    await page.getByRole("button", { name: "Back to questions" }).click();
+    const card = page.getByRole("region", { name: /^Editing question/ });
+    await card.getByRole("button", { name: "More for this question" }).click();
+    await page.getByRole("menuitem", { name: "Move up" }).click();
     await waitForSaved(page);
-    await list.getByRole("button", { name: `Move "What's its name?" down` }).click();
+    await card.getByRole("button", { name: "More for this question" }).click();
+    await page.getByRole("menuitem", { name: "Move down" }).click();
     await waitForSaved(page);
 
     await expect
@@ -444,8 +444,12 @@ test.describe("F-52: the builder on a phone", () => {
       });
 
     // Publish the changes from the phone.
-    await page.getByRole("button", { name: "Publish changes" }).click();
-    await expect(page.getByText("Republished.", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Publish", exact: true }).click();
+    // On a phone, publishing opens the share sheet (P1-6).
+    const shared = page.getByRole("dialog", { name: "Your changes are live" });
+    await expect(shared).toBeVisible();
+    await expect(shared.getByRole("link", { name: /Send on WhatsApp/ })).toBeVisible();
+    await shared.getByRole("button", { name: "Done" }).click();
     const { data: live } = await adminClient()
       .from("form_versions")
       .select("schema")
@@ -782,8 +786,9 @@ test.describe("F-52 / F-56 / F-60 on a phone, continued", () => {
     };
     await expect.poll(labels).toContain("Second, edited offline");
 
-    // Drag "Second, edited offline" above "First" with a finger.
-    await tabs.getByRole("button", { name: "Questions" }).click();
+    // Drag "Second, edited offline" above "First" with a finger, by its
+    // grip once its card is folded away.
+    await page.getByRole("button", { name: "Done" }).click();
     const list = page.getByRole("list", { name: "Questions" });
     const rows = list.getByRole("listitem");
     const from = rows.filter({ hasText: "Second, edited offline" });

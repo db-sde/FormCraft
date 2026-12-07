@@ -5,7 +5,7 @@ import { VIEWER_COOKIE, viewerCookieValue, type Viewer } from "@/lib/time/viewer
 
 const subscribe = () => () => {};
 
-type Variant = "datetime" | "date" | "relative" | "day";
+type Variant = "datetime" | "date" | "relative" | "day" | "inbox";
 
 /**
  * The time zone and locale the viewer's browser last reported (a cookie
@@ -152,6 +152,7 @@ function format(date: Date, variant: Variant, viewer?: Viewer): string {
   const timeZone = viewer?.timeZone;
   if (variant === "relative") return formatRelative(date, locale, timeZone);
   if (variant === "day") return formatDay(date, locale, timeZone);
+  if (variant === "inbox") return formatInbox(date, locale, timeZone);
   return variant === "date"
     ? date.toLocaleDateString(locale, { dateStyle: "medium", timeZone })
     : date.toLocaleString(locale, { dateStyle: "medium", timeStyle: "short", timeZone });
@@ -205,6 +206,28 @@ function formatDay(date: Date, locale?: string, timeZone?: string): string {
     ...(sameYear ? {} : { year: "numeric" }),
   });
   return `${shown}, ${time}`;
+}
+
+/** The responses inbox (phone fixes P1-7): "12 min ago" · "3 hr ago" ·
+ * "Today, 9:40 AM" · "Yesterday" · "3 Dec" (the year only when it isn't
+ * this one). */
+function formatInbox(date: Date, locale?: string, timeZone?: string): string {
+  const minutes = Math.floor((Date.now() - date.getTime()) / 60_000);
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return `${minutes} min ago`;
+  if (minutes < 6 * 60) return `${Math.floor(minutes / 60)} hr ago`;
+  const now = new Date();
+  const day = dayKey(date, timeZone);
+  if (day === dayKey(now, timeZone))
+    return `Today, ${date.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit", timeZone })}`;
+  if (day === dayKey(new Date(now.getTime() - 86_400_000), timeZone)) return "Yesterday";
+  const sameYear = day.slice(0, 4) === dayKey(now, timeZone).slice(0, 4);
+  return date.toLocaleDateString(locale, {
+    month: "short",
+    day: "numeric",
+    timeZone,
+    ...(sameYear ? {} : { year: "numeric" }),
+  });
 }
 
 function formatRelative(date: Date, locale?: string, timeZone?: string): string {

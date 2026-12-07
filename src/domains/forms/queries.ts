@@ -965,3 +965,36 @@ export async function updateFormSlug(
     throw error;
   }
 }
+
+/** What a form's phone header and tab bar show (phone fixes P1-3): its
+ * name, whether it's live, and how many responses it has. */
+export type FormPhoneSummary = {
+  title: string;
+  slug: string;
+  state: PublishState;
+  responseCount: number;
+};
+
+export async function getFormPhoneSummary(
+  supabase: Client,
+  formId: string,
+  workspaceId: string,
+): Promise<FormPhoneSummary | null> {
+  const { data, error } = await supabase
+    .from("forms")
+    .select("title, slug, archived_at, form_versions(status), completed:responses(count)")
+    .eq("id", formId)
+    .eq("workspace_id", workspaceId)
+    .eq("completed.status", "completed")
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  return {
+    title: data.title,
+    slug: data.slug,
+    state: data.archived_at
+      ? "archived"
+      : publishStateFrom((data.form_versions ?? []).map((v) => v.status)),
+    responseCount: data.completed?.[0]?.count ?? 0,
+  };
+}

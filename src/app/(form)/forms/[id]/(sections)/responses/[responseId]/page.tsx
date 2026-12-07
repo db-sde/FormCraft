@@ -17,6 +17,11 @@ import {
 import { getUploadSignedUrl } from "@/domains/uploads";
 import { formatValue } from "@/domains/logic/recall";
 import { DeleteResponseButton } from "@/components/responses/delete-response-button";
+import {
+  MarkSeen,
+  ResponsePhoneMenu,
+  StarButton,
+} from "@/components/responses/response-actions";
 import { ResponseInsightCard } from "@/components/responses/ai-insights-panel";
 import { insightsFor } from "@/domains/responses/ai-insights";
 import { aiConfigured } from "@/domains/ai/config";
@@ -68,7 +73,7 @@ function contactRecord(value: unknown): Record<string, string> {
 }
 
 const NAV =
-  "fc-focus inline-flex h-9 items-center gap-1.5 rounded-sm border px-3 text-[13.5px] font-semibold";
+  "fc-focus inline-flex h-9 max-md:h-11 max-md:px-3.5 items-center gap-1.5 rounded-sm border px-3 text-[13.5px] font-semibold";
 
 function NavLink({
   href,
@@ -147,7 +152,7 @@ export default async function ResponseDetailPage({
   ] = await Promise.all([
     supabase
       .from("responses")
-      .select("review_status, assignee_id")
+      .select("review_status, assignee_id, starred_at")
       .eq("id", responseId)
       .single(),
     listComments(supabase, responseId),
@@ -347,7 +352,9 @@ export default async function ResponseDetailPage({
 
   return (
     <div className="mx-auto flex w-full max-w-[880px] flex-col gap-5">
-      <div className="flex items-center gap-2.5">
+      {completed && <MarkSeen formId={formId} responseId={responseId} />}
+      {/* On a phone the answers come first, after who and when (P1-7). */}
+      <div className="flex items-center gap-2.5 max-md:-order-3 max-md:gap-1.5">
         <Link
           href={listHref}
           className="text-muted-foreground hover:text-foreground flex min-w-0 items-center gap-1.5 text-sm font-semibold"
@@ -356,6 +363,14 @@ export default async function ResponseDetailPage({
           <span className="truncate">{form.title}</span>
         </Link>
         <span className="flex-1" />
+        {!viewOnly && (
+          <StarButton
+            formId={formId}
+            responseId={responseId}
+            starred={Boolean(record?.starred_at)}
+            className="md:size-9 md:rounded-sm"
+          />
+        )}
         <NavLink
           href={detailHref(adjacent.newerId)}
           label="Newer response"
@@ -371,17 +386,28 @@ export default async function ResponseDetailPage({
           Older
         </NavLink>
         {!viewOnly && (
-          <DeleteResponseButton
-            formId={formId}
-            responseId={responseId}
-            redirectTo={listHref}
-            who={who}
-            variant="outline"
-          />
+          <>
+            <span className="max-md:hidden">
+              <DeleteResponseButton
+                formId={formId}
+                responseId={responseId}
+                redirectTo={listHref}
+                who={who}
+                variant="outline"
+              />
+            </span>
+            <span className="md:hidden">
+              <ResponsePhoneMenu
+                formId={formId}
+                responseId={responseId}
+                listHref={listHref}
+              />
+            </span>
+          </>
         )}
       </div>
 
-      <div className="border-ink flex flex-col gap-2.5 border-b pb-[18px]">
+      <div className="border-ink flex flex-col gap-2.5 border-b pb-[18px] max-md:-order-2">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="font-heading text-[30px] leading-[1.05] font-bold tracking-[-0.015em] sm:text-[40px] sm:leading-none">
             {completed ? <LocalTime iso={endedAt} /> : "Not submitted yet"}
@@ -565,7 +591,7 @@ export default async function ResponseDetailPage({
         </section>
       )}
 
-      <div className="grid gap-3.5 md:grid-cols-2">
+      <div className="grid gap-3.5 max-md:-order-1 md:grid-cols-2">
         {detail.answers.map((answer, index) => {
           const upload = uploads.get(answer.questionId);
           const signature = signatures.get(answer.questionId);

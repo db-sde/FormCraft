@@ -46,6 +46,9 @@ export function FormTabs({
             aria-current={isActive ? "page" : undefined}
             className={cn(
               "fc-focus shrink-0 rounded-full px-3.5 py-1.5 whitespace-nowrap max-xl:px-2.5",
+              // On a phone the form's tab bar has these (phone fixes P1-3).
+              (tab.id === "build" || tab.id === "responses") && "max-md:hidden",
+              "max-md:flex max-md:h-11 max-md:items-center max-md:px-4",
               isActive
                 ? "bg-sumi font-bold text-white dark:text-[#17181c]"
                 : "text-ink-2 hover:bg-card hover:text-foreground",

@@ -1,6 +1,9 @@
 import { WorkspaceShell } from "@/components/app-shell/workspace-shell";
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
 import { pausedNotice } from "@/domains/forms/staff-pause";
+import { getFormPhoneSummary } from "@/domains/forms/queries";
+import { canEdit } from "@/domains/workspaces";
+import { FormPhoneBottom, FormPhoneTop } from "@/components/forms/form-phone-chrome";
 
 /** A form's Responses, Integrations, Settings and Share pages sit inside
  * the app frame (Part 5); only the builder is full-screen. A form that
@@ -14,15 +17,33 @@ export default async function FormSectionsLayout({
 }) {
   const { id } = await params;
   const { supabase, workspace } = await getCurrentWorkspace();
-  const { data: form } = await supabase
-    .from("forms")
-    .select("staff_paused_at, staff_pause_message")
-    .eq("id", id)
-    .eq("workspace_id", workspace.id)
-    .maybeSingle();
+  const [{ data: form }, summary] = await Promise.all([
+    supabase
+      .from("forms")
+      .select("staff_paused_at, staff_pause_message")
+      .eq("id", id)
+      .eq("workspace_id", workspace.id)
+      .maybeSingle(),
+    getFormPhoneSummary(supabase, id, workspace.id),
+  ]);
   const notice = form?.staff_paused_at ? pausedNotice(form.staff_pause_message) : null;
   return (
-    <WorkspaceShell>
+    <WorkspaceShell
+      phoneHeader={
+        summary && (
+          <FormPhoneTop formId={id} title={summary.title} state={summary.state} />
+        )
+      }
+      phoneFooter={
+        summary && (
+          <FormPhoneBottom
+            formId={id}
+            responseCount={summary.responseCount}
+            viewOnly={!canEdit(workspace.role)}
+          />
+        )
+      }
+    >
       {notice && (
         <div
           role="status"

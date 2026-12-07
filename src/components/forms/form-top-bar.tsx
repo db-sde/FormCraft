@@ -5,6 +5,7 @@ import { FormStatusBadge } from "./form-status-badge";
 import { FormTabs, type FormTab } from "./form-tabs";
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
 import { canEdit } from "@/domains/workspaces";
+import { cn } from "cn";
 
 /**
  * The top of a form's Responses / Integrations / Settings / Share pages
@@ -39,8 +40,19 @@ export async function FormSectionHeader({
     .eq("workspace_id", workspace.id)
     .maybeSingle();
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
-      <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-sm">
+    <div
+      className={cn(
+        "flex flex-col gap-4 sm:gap-5",
+        // Responses on a phone: the form's header and tab bar hold all of
+        // this, Share included (phone fixes P1-7).
+        active === "responses" && "max-md:hidden",
+      )}
+    >
+      {/* On a phone the form's own header names it (phone fixes P1-3). */}
+      <nav
+        aria-label="Breadcrumb"
+        className="flex min-w-0 items-center gap-2 text-sm max-md:hidden"
+      >
         <Link
           href="/dashboard"
           className="text-muted-foreground hover:text-foreground shrink-0"
@@ -71,8 +83,8 @@ export async function FormSectionHeader({
           );
         })}
       </nav>
-      <div className="border-ink flex flex-col gap-4 border-b pb-3.5 lg:flex-row lg:items-end lg:justify-between lg:gap-5">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+      <div className="border-ink flex flex-col gap-4 border-b pb-3.5 max-md:gap-3 max-md:border-b-0 max-md:pb-0 lg:flex-row lg:items-end lg:justify-between lg:gap-5">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 max-md:hidden">
           <h1 className="font-heading min-w-0 text-[28px] leading-[1.1] font-bold tracking-[-0.02em] break-words sm:text-[36px] sm:leading-[1.05]">
             {title}
           </h1>
@@ -94,7 +106,11 @@ export async function FormSectionHeader({
             formId={formId}
             active={active}
             viewOnly={viewOnly}
-            className="max-w-full overflow-x-auto"
+            className={cn(
+              "max-w-full overflow-x-auto",
+              // The tab bar has Responses on a phone.
+              active === "responses" && "max-md:hidden",
+            )}
           />
         </div>
       </div>

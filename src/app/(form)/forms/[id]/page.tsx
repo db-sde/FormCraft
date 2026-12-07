@@ -50,13 +50,24 @@ export default async function FormBuilderPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ leadCapture?: string; preview?: string; question?: string }>;
+  searchParams: Promise<{
+    leadCapture?: string;
+    preview?: string;
+    question?: string;
+    pane?: string;
+  }>;
 }) {
   const { id } = await params;
-  const { leadCapture, preview, question } = await searchParams;
+  const { leadCapture, preview, question, pane } = await searchParams;
   const { supabase, workspace } = await getCurrentWorkspace();
 
-  const [draft, publishInfo, { entitlements }, { data: imported }] = await Promise.all([
+  const [
+    draft,
+    publishInfo,
+    { entitlements },
+    { data: imported },
+    { count: responseCount },
+  ] = await Promise.all([
     loadDraft(id),
     getPublishInfo(supabase, id),
     getWorkspacePlan(supabase, workspace.id),
@@ -66,6 +77,12 @@ export default async function FormBuilderPage({
       .eq("id", id)
       .eq("workspace_id", workspace.id)
       .maybeSingle(),
+    // For the phone tab bar (phone fixes P1-3).
+    supabase
+      .from("responses")
+      .select("id", { count: "exact", head: true })
+      .eq("form_id", id)
+      .eq("status", "completed"),
   ]);
   if (!draft) notFound();
   const importReport = ImportReport.safeParse(imported?.import_report);
@@ -110,6 +127,8 @@ export default async function FormBuilderPage({
         importReport={importReport.success ? importReport.data : null}
         onDismissImportReport={dismissImportReportAction}
         onProposeEdit={proposeFormEditAction}
+        responseCount={responseCount ?? 0}
+        initialPane={pane}
       />
     </OrdersChargedProvider>
   );

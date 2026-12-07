@@ -8,11 +8,13 @@ import { hasPermission } from "@/domains/workspaces/permissions";
 import {
   addComment,
   isReviewStatus,
+  markSeen,
   MAX_COMMENT_LENGTH,
   replayAttempt,
   responseInForm,
   setAssignee,
   setReviewStatus,
+  setStarred,
   type ResponseComment,
 } from "@/domains/responses/records";
 import { dispatchDueDeliveries } from "@/domains/webhooks";
@@ -63,6 +65,45 @@ export async function setReviewStatusAction(
   });
   if (!ok) return { ok: false, message: "Couldn't change the status. Please try again." };
   refresh(formId, responseId);
+  return { ok: true };
+}
+
+/** Stars or unstars a response (the phone inbox, P1-7): editors and up,
+ * on every plan. */
+export async function setStarredAction(
+  formId: string,
+  responseId: string,
+  starred: boolean,
+): Promise<Result> {
+  const auth = await authorize(formId, responseId);
+  if (!auth) return { ok: false, message: NOT_ALLOWED };
+  const ok = await setStarred(createAdminClient(), {
+    responseId,
+    starred: starred === true,
+  });
+  if (!ok) return { ok: false, message: "Couldn't change the star. Please try again." };
+  refresh(formId, responseId);
+  return { ok: true };
+}
+
+/**
+ * The response was opened, so it's no longer new (P1-7). Anyone who may
+ * read the form's responses counts, viewers too: "new" means nobody on
+ * the team has looked yet. Sent from the page once it shows, so a link
+ * prefetch never marks anything.
+ */
+export async function markSeenAction(
+  formId: string,
+  responseId: string,
+): Promise<Result> {
+  const { supabase, workspace } = await getCurrentWorkspace();
+  if (!(await hasPermission(supabase, workspace.id, "view_responses")))
+    return { ok: false, message: NOT_ALLOWED };
+  if (!(await responseInForm(supabase, workspace.id, formId, responseId)))
+    return { ok: false, message: NOT_ALLOWED };
+  if (!(await markSeen(createAdminClient(), responseId)))
+    return { ok: false, message: "Couldn't update it." };
+  revalidatePath(`/forms/${formId}/responses`);
   return { ok: true };
 }
 

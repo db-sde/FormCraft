@@ -89,6 +89,10 @@ test.describe("QA run 11: the builder in a narrow, short window", () => {
     for (const [i, type] of ["Email", "Number", "Email"].entries()) {
       await tabs.getByRole("button", { name: "Questions" }).click();
       await add.click();
+      // The phone sheet shows common types first (P1-4); the rest are in
+      // "See all question types".
+      const all = page.getByRole("button", { name: "See all question types" });
+      if (await all.isVisible()) await all.click();
       const tile = page.locator(`button[data-type]`, { hasText: type }).first();
       await tile.scrollIntoViewIfNeeded();
       await tile.click();
@@ -107,18 +111,30 @@ test.describe("QA run 11: the builder in a narrow, short window", () => {
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await waitForSaved(page);
     await expect.poll(count).toBe(12);
+    // ...and the second tap doesn't fall through to the tab bar below.
+    await expect(tabs.getByRole("button", { name: "Questions" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
 
     // Publish, then a setting turned on and back off: nothing to publish.
-    await page.getByRole("button", { name: /^Publish changes$/ }).click();
-    await expect(page.getByRole("button", { name: /^Publish changes$/ })).toHaveCount(0);
-    await tabs.getByRole("button", { name: "Settings" }).click();
-    const required = page.getByRole("switch", { name: /Required/ });
+    const publish = page.getByRole("button", { name: "Publish", exact: true });
+    await publish.click();
+    // A narrow window gets the share sheet after publishing (P1-6).
+    await page
+      .getByRole("dialog", { name: "Your changes are live" })
+      .getByRole("button", { name: "Done" })
+      .click();
+    await expect(page.getByRole("button", { name: "Published" })).toBeVisible();
+    const required = page
+      .getByRole("region", { name: /^Editing question/ })
+      .getByRole("switch", { name: "Required" });
     await required.click();
     await waitForSaved(page);
-    await expect(page.getByRole("button", { name: /^Publish changes$/ })).toBeVisible();
+    await expect(publish).toBeVisible();
     await required.click();
     await waitForSaved(page);
-    await expect(page.getByRole("button", { name: /^Publish changes$/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Published" })).toBeVisible();
   });
 });
 

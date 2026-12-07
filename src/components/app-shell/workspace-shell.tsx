@@ -7,7 +7,16 @@ import { AppShell } from "./app-shell";
 /** The signed-in app frame (sidebar + content) with the current
  * workspace's data — shared by the dashboard pages and a form's
  * Responses / Integrations / Settings / Share pages. */
-export async function WorkspaceShell({ children }: { children: React.ReactNode }) {
+export async function WorkspaceShell({
+  children,
+  phoneHeader,
+  phoneFooter,
+}: {
+  children: React.ReactNode;
+  /** A form's own phone header and tab bar (phone fixes P1-3). */
+  phoneHeader?: React.ReactNode;
+  phoneFooter?: React.ReactNode;
+}) {
   const { supabase, workspace, workspaces, user } = await getCurrentWorkspace();
   const overview = await getWorkspaceOverview(supabase, workspace.id, {
     sheetsAvailable: isGoogleOAuthConfigured(),
@@ -25,6 +34,8 @@ export async function WorkspaceShell({ children }: { children: React.ReactNode }
       steps={overview.steps}
       userName={(user.user_metadata?.full_name as string | undefined) ?? ""}
       userEmail={user.email ?? ""}
+      phoneHeader={phoneHeader}
+      phoneFooter={phoneFooter}
     >
       {statusNotice(workspace) && (
         <div

@@ -184,7 +184,7 @@ export function OptionsEditor<T extends { id: string; label: string }>({
               setOverIndex(null);
             }}
             aria-hidden
-            className="text-subtle-foreground cursor-grab"
+            className="text-subtle-foreground cursor-grab max-lg:hidden"
           >
             <GripVertical className="size-3.5" />
           </span>
@@ -223,14 +223,14 @@ export function OptionsEditor<T extends { id: string; label: string }>({
             }}
             onPaste={(e) => handlePaste(index, e)}
             aria-label={`${noun} ${index + 1}`}
-            className="h-9 min-w-0 flex-1 px-2.5 text-sm"
+            className="h-9 min-w-0 flex-1 px-2.5 text-sm max-lg:h-11 max-lg:text-base"
           />
           <button
             type="button"
             disabled={options.length <= minCount}
             aria-label={`Remove ${lower} ${index + 1}`}
             onClick={() => remove(option.id)}
-            className="fc-focus text-muted-foreground hover:bg-hover-wash grid size-7 shrink-0 place-items-center rounded-sm disabled:opacity-30"
+            className="fc-focus text-muted-foreground hover:bg-hover-wash grid size-7 shrink-0 place-items-center rounded-sm disabled:opacity-30 max-lg:size-11"
           >
             <X className="size-3.5" />
           </button>
@@ -239,11 +239,12 @@ export function OptionsEditor<T extends { id: string; label: string }>({
       <button
         type="button"
         onClick={() => add()}
-        className="fc-focus border-ink hover:bg-hover-wash flex h-8 items-center gap-1.5 self-start rounded-sm border border-dashed px-2.5 text-[13px] font-semibold"
+        className="fc-focus border-ink hover:bg-hover-wash flex h-8 items-center gap-1.5 self-start rounded-sm border border-dashed px-2.5 text-[13px] font-semibold max-lg:h-11 max-lg:w-full max-lg:rounded-[12px] max-lg:px-3 max-lg:text-[15px]"
       >
         <Plus className="size-[13px]" /> Add {lower}
       </button>
-      <p className="text-muted-foreground text-[12px]">
+      {/* Keyboard wording, so not on a phone (phone fixes P1-3). */}
+      <p className="text-muted-foreground text-[12px] max-lg:hidden">
         Press Enter for the next {lower}, or paste a list.
       </p>
     </div>

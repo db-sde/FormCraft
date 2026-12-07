@@ -389,8 +389,14 @@ export function AppShell({
   steps,
   userName,
   userEmail,
+  phoneHeader,
+  phoneFooter,
   children,
 }: {
+  /** A form's own header on a phone, in place of the app's (P1-3). */
+  phoneHeader?: React.ReactNode;
+  /** A form's bottom tab bar on a phone (P1-3). */
+  phoneFooter?: React.ReactNode;
   workspaceName: string;
   workspaceId: string;
   workspaces: WorkspaceChoice[];
@@ -529,7 +535,13 @@ export function AppShell({
       </Dialog.Root>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="border-ink bg-card sticky top-0 z-30 flex items-center gap-2.5 border-b px-4 py-2.5 md:hidden">
+        {phoneHeader && <div className="sticky top-0 z-30 md:hidden">{phoneHeader}</div>}
+        <header
+          className={cn(
+            "border-ink bg-card sticky top-0 z-30 flex items-center gap-2.5 border-b px-4 py-2.5 md:hidden",
+            phoneHeader && "hidden",
+          )}
+        >
           <Brand href="/dashboard" size="sm" />
           <div className="flex-1" />
           <Link
@@ -549,7 +561,12 @@ export function AppShell({
             <Menu className="size-5" />
           </button>
         </header>
-        <main className="flex-1">
+        <main
+          className={cn(
+            "flex-1",
+            phoneFooter && "max-md:pb-[calc(60px+env(safe-area-inset-bottom))]",
+          )}
+        >
           <div
             className={cn(
               "mx-auto w-full px-4 py-5 sm:px-10 sm:py-8",
@@ -563,6 +580,7 @@ export function AppShell({
             {children}
           </div>
         </main>
+        {phoneFooter && <div className="md:hidden">{phoneFooter}</div>}
       </div>
     </div>
   );

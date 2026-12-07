@@ -64,6 +64,33 @@ export async function setReviewStatus(
   return true;
 }
 
+/** Stars or unstars a response (the phone inbox, P1-7). Keeps the first
+ * star's time when starred again. */
+export async function setStarred(
+  admin: Client,
+  input: { responseId: string; starred: boolean },
+): Promise<boolean> {
+  let query = admin
+    .from("responses")
+    .update({ starred_at: input.starred ? new Date().toISOString() : null })
+    .eq("id", input.responseId);
+  if (input.starred) query = query.is("starred_at", null);
+  const { error } = await query;
+  return !error;
+}
+
+/** Marks a finished response as opened by the team, so it's no longer
+ * "new" (P1-7). Only the first opening counts. */
+export async function markSeen(admin: Client, responseId: string): Promise<boolean> {
+  const { error } = await admin
+    .from("responses")
+    .update({ seen_at: new Date().toISOString() })
+    .eq("id", responseId)
+    .eq("status", "completed")
+    .is("seen_at", null);
+  return !error;
+}
+
 /** People a response can be assigned to: workspace members who can see
  * responses. */
 export async function assignableMembers(

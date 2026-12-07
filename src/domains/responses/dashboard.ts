@@ -16,6 +16,7 @@ import {
 import { hasAnswer } from "@/domains/logic/validate-answer";
 import { questionNumbers } from "@/domains/forms/question-numbers";
 import { isReviewStatus } from "./review";
+import { respondentOf } from "./respondent";
 import { ABANDONED_AFTER_MINUTES, describeSource } from "./activity";
 import {
   computeResponseResults,
@@ -126,7 +127,16 @@ export type ResponseFilters = {
   source?: string;
   /** Only these responses (the rows someone ticked). */
   ids?: string[];
+  /** The phone inbox's chips (phone fixes P1-7): finished responses
+   * nobody on the team has opened yet, or starred ones. */
+  inbox?: InboxFilter;
 };
+
+export const INBOX_FILTERS = ["new", "starred"] as const;
+export type InboxFilter = (typeof INBOX_FILTERS)[number];
+export function isInboxFilter(value: unknown): value is InboxFilter {
+  return (INBOX_FILTERS as readonly unknown[]).includes(value);
+}
 
 /** Narrows a responses query to one source (see ResponseFilters.source). */
 export function withSource<
@@ -208,6 +218,16 @@ export type ResponseListItem = {
   source: string;
   reviewStatus: string;
   assigneeId: string | null;
+  /** The phone inbox (P1-7): finished and not opened by the team yet. */
+  isNew: boolean;
+  starred: boolean;
+  /** Who answered (a name or an email), if they said. */
+  respondent: { name: string; initials: string | null } | null;
+  /** A few answers in one line, the name left out. */
+  previewLine: string;
+  /** Where an unfinished respondent stopped: the question's place among
+   * the ones they could answer. */
+  stoppedAt: { number: number; total: number } | null;
 };
 
 export type ResponseListPage = {
@@ -303,6 +323,8 @@ function filteredResponses<Row = ResponseRow>(
   if (filters.reviewStatus) query = query.eq("review_status", filters.reviewStatus);
   if (filters.assigneeId === "none") query = query.is("assignee_id", null);
   else if (filters.assigneeId) query = query.eq("assignee_id", filters.assigneeId);
+  if (filters.inbox === "new") query = query.is("seen_at", null);
+  else if (filters.inbox === "starred") query = query.not("starred_at", "is", null);
   return query.returns<Row[]>();
 }
 
@@ -321,6 +343,8 @@ type ResponseRow = {
   random_seed: string | null;
   review_status: string;
   assignee_id: string | null;
+  seen_at: string | null;
+  starred_at: string | null;
 };
 
 /**
@@ -349,7 +373,7 @@ export async function listResponses(
     formId,
     view,
     options,
-    "id, status, started_at, completed_at, last_active_at, last_question_id, ending_id, form_version_id, referrer, utm_source, hidden_fields, random_seed, review_status, assignee_id",
+    "id, status, started_at, completed_at, last_active_at, last_question_id, ending_id, form_version_id, referrer, utm_source, hidden_fields, random_seed, review_status, assignee_id, seen_at, starred_at",
   );
   query =
     view === "completed"
@@ -466,6 +490,16 @@ export async function listResponses(
     const ownAnswerable = (schema?.questions ?? []).filter(isAnswerable);
     const answered = ownAnswerable.filter((q) => hasAnswer(q, answers?.get(q.id))).length;
     const lastQuestion = schema?.questions.find((q) => q.id === row.last_question_id);
+    const respondent = respondentOf(schema?.questions ?? [], answers);
+    const stoppedIndex = lastQuestion
+      ? ownAnswerable.findIndex((q) => q.id === lastQuestion.id)
+      : -1;
+    const previewLine = previewQuestions
+      .filter((q) => q.id !== respondent?.questionId && q.type !== "email")
+      .map((q) => preview[q.id])
+      .filter((v) => typeof v === "string" && v.trim() !== "")
+      .slice(0, 3)
+      .join(" · ");
 
     items.push({
       id: row.id,
@@ -483,6 +517,16 @@ export async function listResponses(
       source: describeSource({ utmSource: row.utm_source, referrer: row.referrer }),
       reviewStatus: row.review_status,
       assigneeId: row.assignee_id,
+      isNew: row.status === "completed" && row.seen_at === null,
+      starred: row.starred_at !== null,
+      respondent: respondent
+        ? { name: respondent.name, initials: respondent.initials }
+        : null,
+      previewLine,
+      stoppedAt:
+        stoppedIndex >= 0
+          ? { number: stoppedIndex + 1, total: ownAnswerable.length }
+          : null,
     });
   }
 
@@ -800,13 +844,19 @@ async function removeFromBucketSafely(admin: Client, paths: string[]) {
   }
 }
 
-export type ResponseCounts = { completed: number; partial: number; inProgress: number };
+export type ResponseCounts = {
+  completed: number;
+  partial: number;
+  inProgress: number;
+  /** Finished, and nobody on the team has opened them yet (P1-7). */
+  unseen: number;
+};
 
 export async function getResponseCounts(
   supabase: Client,
   formId: string,
 ): Promise<ResponseCounts> {
-  const [completed, partial, inProgress] = await Promise.all([
+  const [completed, partial, inProgress, unseen] = await Promise.all([
     supabase
       .from("responses")
       .select("id", { count: "exact", head: true })
@@ -822,9 +872,16 @@ export async function getResponseCounts(
       .select("id", { count: "exact", head: true })
       .eq("form_id", formId)
       .eq("status", "in_progress"),
+    supabase
+      .from("responses")
+      .select("id", { count: "exact", head: true })
+      .eq("form_id", formId)
+      .eq("status", "completed")
+      .is("seen_at", null),
   ]);
 
   if (completed.error) throw completed.error;
+  if (unseen.error) throw unseen.error;
   if (partial.error) throw partial.error;
   if (inProgress.error) throw inProgress.error;
 
@@ -832,6 +889,7 @@ export async function getResponseCounts(
     completed: completed.count ?? 0,
     partial: partial.count ?? 0,
     inProgress: inProgress.count ?? 0,
+    unseen: unseen.count ?? 0,
   };
 }
 

@@ -16,21 +16,39 @@ export function ExportMenu({
   className,
   label = "Export",
   size,
+  iconOnly = false,
 }: {
   href: string;
   className?: string;
   label?: string;
   size?: "sm";
+  /** A 44px icon button, for a phone header (phone fixes P1-7). */
+  iconOnly?: boolean;
 }) {
   const excelHref = `${href}${href.includes("?") ? "&" : "?"}format=xlsx`;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size={size} className={cn("font-semibold", className)}>
-          <Download />
-          {label}
-          <ChevronDown className="size-3.5 opacity-70" />
-        </Button>
+        {iconOnly ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Download or export"
+            className={cn("size-11 rounded-full", className)}
+          >
+            <Download className="size-5" />
+          </Button>
+        ) : (
+          <Button
+            variant="outline"
+            size={size}
+            className={cn("font-semibold", className)}
+          >
+            <Download />
+            {label}
+            <ChevronDown className="size-3.5 opacity-70" />
+          </Button>
+        )}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-[200px]">
         <DropdownMenuItem asChild>
