@@ -6,12 +6,15 @@ Last updated: 2026-12-08
 
 **QA run 24** (`~/Downloads/Haikuform-QA-handover-2026-12-08.pdf`, 7-8
 Dec 2026; 57 open: 1 Major, 34 Minor, 22 Cosmetic). Fixed in one pass,
-**not yet committed**; see DECISIONS.md (2026-12-08, QA run 24).
+**done and deployed** (b19588c, with the phone typing pack and the
+import fix); see DECISIONS.md (2026-12-08, QA run 24).
 
 - **Migration 111** (`audit_search_words`): audit search also looks in
   reasons, the action's words and a notice's subject; notice rows carry
-  their subject and audience. Applied locally only. **Production needs
-  the owner's OK before the push.**
+  their subject and audience. **Applied to production** 8 Dec 2026,
+  with the owner's OK. The production database has a network allow
+  list: a push from a network not on it is refused
+  (`EADDRNOTALLOWED`) until its address is added in Supabase.
 - Lists that didn't change after a save on production (bookings,
   duplicates, corrections, admin switches) now update from what was
   saved and refresh again; deletes waiting out Undo go out on leaving
@@ -26,14 +29,14 @@ Dec 2026; 57 open: 1 Major, 34 Minor, 22 Cosmetic). Fixed in one pass,
   56 affected e2e tests on desktop and phone, the new `qa-run24.spec.ts`
   and the admin specs against the admin build.
 - **Phone builder typing and drag** (`haikuform-phone-typing-and-drag-fix.zip`,
-  same pass, also uncommitted): the open card stays in sight while
+  same pass, deployed): the open card stays in sight while
   typing (tab bar hides, Add question stops being sticky, the field
   scrolls into view, the builder fits above the keyboard); the dragged
   question gets a full brand border in a dashed slot where it will
   land. See DECISIONS.md (2026-12-08, Phone builder: typing overlap and
   drag highlight). Needs a check on a real iPhone and Android phone.
 - **Import bug** (`Haikuform-import-bug-handover-2026-12-08.pdf`, same
-  pass, uncommitted): every Typeform import was failing. Today's
+  pass, deployed): every Typeform import was failing. Today's
   typeform page sets its data as a JavaScript object, not JSON, and the
   backup address (`single-embed`) answers 404; the form is now read out
   of that object, with `api.typeform.com/forms/{id}` as the backup.
