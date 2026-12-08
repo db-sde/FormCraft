@@ -47,6 +47,7 @@ const schema: FormSchemaV1 = {
 test("a respondent who leaves before the last question is still a lead", async ({
   page,
   browser,
+  isMobile,
 }) => {
   const user = await createConfirmedUser("e2e-leads");
   try {
@@ -91,14 +92,26 @@ test("a respondent who leaves before the last question is still a lead", async (
     await expect(row).toContainText("In progress");
 
     await page.goto(`/forms/${formId}/responses?view=incomplete`);
-    await expect(page.getByText("1 unfinished session", { exact: true })).toBeVisible();
-    // Where they stopped: a table column on desktop, the card on phones.
-    await expect(
-      page
-        .getByText(/What do you need\?/)
-        .filter({ visible: true })
-        .first(),
-    ).toBeVisible();
+    // The count and where they stopped: a heading and a table column on
+    // desktop; the selected "Unfinished" chip and the card on phones (the
+    // heading is hidden there).
+    if (isMobile) {
+      await expect(page.getByRole("link", { name: /^Unfinished\s*1$/ })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+      await expect(
+        page.getByRole("link", { name: /Grace Hopper/ }).filter({ visible: true }),
+      ).toContainText("Stopped at question 2 of 2");
+    } else {
+      await expect(page.getByText("1 unfinished session", { exact: true })).toBeVisible();
+      await expect(
+        page
+          .getByText(/What do you need\?/)
+          .filter({ visible: true })
+          .first(),
+      ).toBeVisible();
+    }
   } finally {
     await deleteUser(user.userId);
   }

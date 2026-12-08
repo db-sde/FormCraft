@@ -236,6 +236,5 @@ truncating silently. (Recorded here and in `DECISIONS.md` once picked
 
 The `integration-and-e2e` job's individual pieces (the CLI's env
 export/override-name mapping, `npm run test:integration`, the full E2E
-suite) were each verified locally; the job has not yet been observed
-running inside an actual GitHub Actions runner, since this environment
-has no way to trigger one — worth confirming on the first real PR.
+suite) were each verified locally, and the job now runs on every push
+to main.

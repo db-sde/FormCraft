@@ -1031,14 +1031,9 @@ complete` endpoints, and confirmed all three `analytics_events`
   needs — the public respondent runtime, and the dashboard/responses/
   integrations/templates pages a creator might check on a phone — is
   fully responsive and verified.
-- **Webhook SSRF DNS-rebinding protection** — `isDisallowedWebhookHost`
-  checks the literal hostname/IP in the URL at both creation and
-  dispatch time, but doesn't resolve the hostname and check the actual
-  IP immediately before each connection, so a hostname that resolves
-  to a private address only at request time (DNS rebinding) isn't
-  caught. Noted during this pass; not fixed here since it needs a real
-  DNS-resolution step in the dispatch path, a more involved change
-  than the rest of this pass's fixes — worth its own focused pass.
+- **Webhook SSRF DNS-rebinding protection** — fixed since this was
+  written: `safeFetch` checks the connected address inside the
+  connection (a1cdba0, 2026-10-27).
 
 - **Remaining 8 of 14 documented E2E journeys** — question validation/
   logic/multiple-endings configuration, theming + preview, a dedicated
@@ -1048,12 +1043,10 @@ complete` endpoints, and confirmed all three `analytics_events`
   approach the webhooks milestone verified with manually), analytics
   numbers. Explicitly tracked in `docs/testing.md`'s per-journey
   status table, not silently dropped.
-- **CI's new `integration-and-e2e` job hasn't run inside an actual
-  GitHub Actions runner** — every individual piece (the Supabase CLI
-  commands, the env-var override-name mapping, `npm run
-test:integration`, the full E2E suite) was verified locally against
-  the real local Supabase stack; this environment has no way to
-  trigger an actual Actions run. Worth confirming on the first real PR.
+- **CI's `integration-and-e2e` job** now runs on every push to main.
+  It failed from 2026-12-07 on one stale phone check in
+  `lead-capture.spec.ts` (the count heading is hidden on phones since
+  the phone fixes; the test now checks the "Unfinished" chip there).
 
 ## In progress / next actions (in order)
 
@@ -1061,16 +1054,16 @@ test:integration`, the full E2E suite) was verified locally against
    blocking, since the highest-risk flows (auth, builder CRUD,
    publish→respond, partial-response resume, duplicate-submit,
    templates) already have coverage.
-2. Confirm the new CI job actually passes on a real GitHub Actions run
-   the first time this branch/PR goes through it.
+2. Keep an eye on the E2E tests that sometimes fail once in CI and pass
+   on retry (calculations, keyboard-journeys, phase4,
+   views-and-exit-save).
 
 ## Known bugs
 
 None currently open. The 2026-09-30 audit's fixes are summarized under
 "Current milestone" above (details in each commit message).
 Not bugs, but known limits: WebKit/mobile-safari E2E needs
-`npx playwright install webkit` locally; webhook DNS-rebinding
-protection is deferred (see DECISIONS.md). Several were caught and fixed before/while
+`npx playwright install webkit` locally. Several were caught and fixed before/while
 shipping this session (the webhook-secret-reload bug, the
 signed-in-visitor-gets-404 RLS bug, the dashboard/builder mobile
 header overflow bugs, the forged-question-id storage-abuse gap, the
