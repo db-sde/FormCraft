@@ -67,7 +67,16 @@ answers: Record<questionId, value> }`
 `POST /api/responses/:id/complete`
 
 - body: `{ clientRevision, lastQuestionId, answers, idempotencyKey (uuid),
-trap?, captchaToken? }`
+trap?, captchaToken?, meta? }`
+- `meta` (Formflow features, stage 3, only from a form sending to Meta's
+  Conversions API): `{ consent?, fbp?, fbc?, pixelFired?, url? }`. The
+  consent line's tick; Meta's browser and click ids (dropped unless
+  they have Meta's `fb.1.…` shape); whether the pixel library loaded;
+  the page (kept without its query). After the reply the server records
+  the consent on the response and, when it's allowed, queues the Lead
+  (`lead_<responseId>`, the id the browser pixel used) and sends it.
+  Nothing is sent to Meta inside the request. A malformed `meta` is
+  ignored, never a `400`.
 - before anything else, for a response that isn't completed yet:
   `403 locked` if the form has a password and the unlock cookie is
   missing, expired or from an earlier password; and, on a form that
@@ -424,6 +433,11 @@ All guarded by `Authorization: Bearer $CRON_SECRET` (`401` without it,
   minutes: first create any job a failed post-submit callback missed
   (last 24 hours), then claim due jobs (`FOR UPDATE SKIP LOCKED` with a
   lease, so overlapping runs never send twice) and send them.
+- `/api/cron/webhooks/dispatch` also sends Meta Conversions API events
+  (stage 3): queued ones, retries whose wait is over (1, 5, 30 minutes,
+  2 and 12 hours) and, once a day, the owner's email while a form's
+  token is expired and events wait. Rows are claimed with a lease first
+  (a conditional update), so two runs never send one twice.
 - `/api/cron/retention` — daily: deletes unfinished responses past
   their form's retention, completed responses past their workspace's
   retention (P3.16, logged in the audit log), purges forms deleted over
@@ -571,6 +585,37 @@ Webhooks:
 
 Server actions: `saveCouponAction`, `deleteCouponAction` (Integrations),
 `connectRazorpayAction` (Settings → Connections).
+
+## Meta Conversions API (Formflow features, stage 3)
+
+Server actions on the Integrations page's Meta card
+(`integrations/meta-actions.ts`), each after `manage_integrations` and
+the `meta_capi` plan check: save settings (pixel id and the Setup and
+Privacy tabs), save or remove the token, send a test event, retry a
+failed event, copy another form's settings. No new routes.
+
+What goes to Meta, from the server:
+
+```
+POST {META_GRAPH_BASE}/{META_GRAPH_VERSION}/{pixel_id}/events
+{ "data": [ { "event_name": "Lead", "event_time": <submit, unix s>,
+    "event_id": "lead_<responseId>", "action_source": "website",
+    "event_source_url": "https://…/f/<slug>",
+    "user_data": { "em": [sha256], "ph": [sha256], "client_ip_address",
+      "client_user_agent", "fbp", "fbc" },
+    "custom_data": { "value", "currency" } } ],   // Purchase only
+  "test_event_code": "…",                           // test button only
+  "access_token": "<decrypted token>" }
+```
+
+Up to 100 events a request, per pixel. Meta's answer: 2xx → sent (its
+`fbtrace_id` kept); error 190 → the form's token is marked expired and
+every waiting event is held until a new one is saved (then those under
+7 days go, older ones fail "too old"); 429 or 5xx or no answer in 10
+seconds → tried again; any other 4xx → failed with Meta's message, not
+tried again. Purchase (`pay_<responseId>`) is queued when the payment
+provider confirms the payment (`confirmAttemptPaid`), never from the
+browser. The token is never logged, returned or stored in the log.
 
 ## Conventions
 

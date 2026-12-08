@@ -28,7 +28,17 @@ title was fixed first (4e52202).
   shown in Responses, the response page, CSV (`calc:name`), webhooks
   and the public API, and usable as the payment amount. See
   DECISIONS.md (2026-12-08, Formflow features, stage 2). **Done and deployed** (d530727); 109 applied to production first, with the owner's OK.
-- Stage 3, Meta Conversions API. Not started.
+- **Stage 3, Meta Conversions API** (migration 110, Pro): Lead (or
+  CompleteRegistration) on submit and Purchase when the payment
+  provider confirms, sent from the server as well as the browser pixel
+  with the same event id; hashed customer details; the consent line
+  (ask everyone, only the EU/UK/California, or don't ask); retries, an
+  expired token holding events until a new one, the owner emailed once
+  a day; the Meta card on Integrations (Setup, Event log, Privacy, the
+  phone layout); the consent on the response page; embeds pass Meta's
+  ids. See DECISIONS.md (2026-12-08, Formflow features, stage 3).
+  Built and tested locally; **not pushed**, and 110 not on production
+  yet (needs the owner's OK).
 - Stage 4, the visual flow map. Not started.
 
 ## Previous milestone

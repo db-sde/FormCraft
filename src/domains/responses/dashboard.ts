@@ -640,6 +640,10 @@ export type ResponseDetail = {
   utmCampaign: string | null;
   utmTerm: string | null;
   utmContent: string | null;
+  /** The Meta consent line (Formflow features, stage 3): null when it
+   * wasn't asked. */
+  metaConsent: boolean | null;
+  metaConsentAt: string | null;
   answers: {
     questionId: string;
     label: string;
@@ -662,7 +666,7 @@ export async function getResponseDetail(
   const { data: response, error } = await supabase
     .from("responses")
     .select(
-      "id, form_id, status, started_at, completed_at, last_active_at, last_question_id, ending_id, form_version_id, referrer, utm_source, utm_medium, utm_campaign, utm_term, utm_content, hidden_fields, random_seed",
+      "id, form_id, status, started_at, completed_at, last_active_at, last_question_id, ending_id, form_version_id, referrer, utm_source, utm_medium, utm_campaign, utm_term, utm_content, hidden_fields, random_seed, meta_consent, meta_consent_at",
     )
     .eq("id", responseId)
     .maybeSingle();
@@ -725,6 +729,8 @@ export async function getResponseDetail(
     utmCampaign: response.utm_campaign,
     utmTerm: response.utm_term,
     utmContent: response.utm_content,
+    metaConsent: response.meta_consent,
+    metaConsentAt: response.meta_consent_at,
     answers,
     // In publish order, as Version history numbers it (QA FC15-24).
     versionNumber:

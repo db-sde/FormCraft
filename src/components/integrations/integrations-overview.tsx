@@ -23,6 +23,7 @@ const SECTIONS = [
   { key: "lookups", label: "Data lookups", group: "more" },
   { key: "pdf", label: "PDF documents", group: "more" },
   { key: "analytics", label: "Analytics & pixels", group: "more" },
+  { key: "meta", label: "Meta Pixel & CAPI", group: "more" },
 ] as const;
 
 export type SectionKey = (typeof SECTIONS)[number]["key"];
@@ -44,6 +45,7 @@ const PITCH: Record<Exclude<SectionKey, "overview">, string> = {
   lookups: "Fill answers from a sheet or API.",
   pdf: "Make a PDF of each response.",
   analytics: "Google Analytics, Meta and GTM.",
+  meta: "Leads and payments to Meta from the server too.",
 };
 
 type Tone = "ok" | "warn" | "err" | "off";
@@ -72,6 +74,8 @@ export function sectionStatuses(input: {
   lookups: number;
   pdf: boolean;
   analytics: boolean;
+  /** Meta Conversions API (Formflow features, stage 3). */
+  meta: "on" | "needs_token" | "off";
   locks: Partial<Record<SectionKey, string | null>>;
 }): Record<Exclude<SectionKey, "overview">, SectionStatus> {
   const s = (
@@ -131,6 +135,12 @@ export function sectionStatuses(input: {
     analytics: input.analytics
       ? s("On", "ok", true, "analytics")
       : s("Not connected", "off", false, "analytics"),
+    meta:
+      input.meta === "on"
+        ? s("On", "ok", true, "meta")
+        : input.meta === "needs_token"
+          ? s("Needs a new token", "err", true, "meta")
+          : s(null, "off", false, "meta"),
   };
 }
 

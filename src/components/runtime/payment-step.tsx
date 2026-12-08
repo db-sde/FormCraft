@@ -83,7 +83,8 @@ export function PaymentStep({
   initialQuote: Quote;
   payLaterUrl: string | null;
   embedded?: boolean;
-  onPaid: () => void;
+  /** With what was charged, for the Meta pixel's Purchase. */
+  onPaid: (paid: { amount: number; currency: string }) => void;
   onRedirect: (url: string) => void;
   onLater: () => void;
 }) {
@@ -127,7 +128,8 @@ export function PaymentStep({
       );
       return;
     }
-    if (data.kind === "paid") return onPaid();
+    const paid = { amount: quote.total, currency: quote.currency };
+    if (data.kind === "paid") return onPaid(paid);
     if (data.kind === "redirect") return onRedirect(data.url);
     try {
       const Razorpay = await loadRazorpay(data.script);
@@ -155,7 +157,7 @@ export function PaymentStep({
             },
           );
           setBusy(null);
-          if (verified.data.status === "paid") return onPaid();
+          if (verified.data.status === "paid") return onPaid(paid);
           setNote(null);
           if (verified.data.status === "pending") {
             setNote(

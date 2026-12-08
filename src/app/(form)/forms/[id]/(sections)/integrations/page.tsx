@@ -3,7 +3,15 @@ import { CONNECTOR_PLAN_FEATURE } from "@/domains/connectors/plans";
 import { notOnPlanMessage } from "@/domains/billing/entitlements";
 import { UPLOAD_ANSWER_TYPES } from "@/domains/forms/schema/question-types";
 import type { Metadata } from "next";
-import { Bell, CircleAlert, CircleCheck, Sheet, ShieldX, Webhook } from "lucide-react";
+import {
+  Bell,
+  CircleAlert,
+  CircleCheck,
+  Megaphone,
+  Sheet,
+  ShieldX,
+  Webhook,
+} from "lucide-react";
 import {
   buildWebhookPayload,
   listDeliveries,
@@ -64,6 +72,8 @@ import { formCurrencies } from "@/domains/forms/products";
 import { SlackPanel } from "@/components/integrations/slack-panel";
 import { ConfirmationPanel } from "@/components/integrations/confirmation-panel";
 import { TrackingPanel } from "@/components/integrations/tracking-panel";
+import { MetaCapiPanel } from "@/components/integrations/meta-capi-panel";
+import { loadMetaPanel } from "@/domains/meta/panel";
 import { LookupsPanel } from "@/components/integrations/lookups-panel";
 import { listLookups } from "@/domains/integrations/lookups";
 import { getWorkspacePlan } from "@/domains/billing";
@@ -361,6 +371,17 @@ export default async function IntegrationsPage({
         return { query, log, headers, health };
       })()
     : null;
+  // Meta Conversions API (stage 3): server-only tables, read once the
+  // page has checked this person edits the form.
+  const { data: metaRow } = await createAdminClient()
+    .from("meta_capi_settings")
+    .select("enabled, status, token_hint")
+    .eq("form_id", formId)
+    .maybeSingle();
+  const metaPanel =
+    section === "meta"
+      ? await loadMetaPanel(createAdminClient(), formId, workspace)
+      : null;
   const statuses = sectionStatuses({
     emailHealth,
     endpoints: endpoints.map((e) => ({
@@ -387,6 +408,13 @@ export default async function IntegrationsPage({
       tracking?.linkedin_partner_id ||
       tracking?.tiktok_pixel_id
     ),
+    meta: !metaRow?.token_hint
+      ? "off"
+      : metaRow.status === "needs_token"
+        ? "needs_token"
+        : metaRow.enabled && metaRow.status === "ok"
+          ? "on"
+          : "off",
     locks: {
       slack: entitlements.slack ? null : minimumPlan("slack"),
       confirmation: entitlements.confirmation_emails
@@ -397,6 +425,7 @@ export default async function IntegrationsPage({
       lookups: entitlements.data_lookups ? null : minimumPlan("data_lookups"),
       pdf: entitlements.pdf_documents ? null : minimumPlan("pdf_documents"),
       analytics: entitlements.tracking_pixels ? null : minimumPlan("tracking_pixels"),
+      meta: entitlements.meta_capi ? null : minimumPlan("meta_capi"),
     },
   });
   const sectionHref = (key: SectionKey) =>
@@ -801,6 +830,24 @@ export default async function IntegrationsPage({
                 consent: tracking?.pixel_consent === "ask" ? "ask" : "none",
               }}
             />
+          </Section>
+        );
+      case "meta":
+        return (
+          <Section
+            icon={<Megaphone />}
+            tint="choice"
+            title="Meta Pixel and Conversions API"
+            description="Send leads and payments to Meta from the browser and from Haikuform's server, so ad reporting still works when browsers block the pixel."
+          >
+            {metaPanel && (
+              <MetaCapiPanel
+                formId={formId}
+                allowed={entitlements.meta_capi}
+                canManage={mayManage}
+                data={metaPanel}
+              />
+            )}
           </Section>
         );
       case "email":

@@ -5,6 +5,8 @@ import {
   recoverMissingWebhookDeliveries,
 } from "@/domains/webhooks";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { dispatchDueMetaEvents } from "@/domains/meta/capi";
+import { reportError } from "@/lib/observability/report";
 import { rejectUnlessCron } from "@/lib/http/cron-auth";
 
 // A batch of background work: bounded explicitly (seconds).
@@ -34,7 +36,13 @@ async function run(request: NextRequest) {
   // Unfinished responses gone quiet, for endpoints that asked (F-53).
   const { queued: abandoned } = await enqueueAbandonedEvents(admin);
   const result = await dispatchDueDeliveries(admin);
-  return NextResponse.json({ ...result, recovered, abandoned });
+  // Meta Conversions API events (Formflow features, stage 3): queued,
+  // retries, and the daily expired-token reminder.
+  const meta = await dispatchDueMetaEvents(admin).catch((error) => {
+    reportError(error, { operation: "cron.meta_capi" });
+    return { processed: 0, sent: 0 };
+  });
+  return NextResponse.json({ ...result, recovered, abandoned, meta: meta.processed });
 }
 
 // GET for Vercel Cron (vercel.json), POST for other schedulers.

@@ -17,6 +17,8 @@ import { TrackingScripts } from "./tracking-scripts";
 import { CUSTOM_DOMAIN_HEADER } from "@/lib/http/custom-domain";
 import { resolveResumeToken, RESUME_PARAM } from "@/domains/responses/resume";
 import { getWorkspacePlan } from "@/domains/billing/entitlements";
+import { metaRuntime, metaSetup } from "@/domains/meta/capi";
+import { visitorPlace } from "@/domains/meta/consent";
 import { themeForPlan } from "@/domains/themes/fonts";
 import { themeForLink } from "@/domains/themes/variants";
 import {
@@ -246,7 +248,7 @@ export default async function PublicFormPage({
   // tied to the device — no remembered answers, no resume link.
   const kiosk = query.kiosk === "1" ? publicForm.kiosk : null;
   const hasProducts = compiled.schema.questions.some((q) => q.type === "products");
-  const [known, lookup, resume, kioskPin, paymentRow] = await Promise.all([
+  const [known, lookup, resume, kioskPin, paymentRow, meta] = await Promise.all([
     !kiosk && VISITOR_ID_PATTERN.test(visitorId)
       ? knownAnswersFor(
           createAdminClient(),
@@ -267,6 +269,10 @@ export default async function PublicFormPage({
           .select("payment_config")
           .eq("id", publicForm.formId)
           .maybeSingle()
+      : null,
+    // Meta Conversions API (Formflow features, stage 3), on Pro.
+    entitlements.meta_capi && entitlements.tracking_pixels && publicForm.tracking.meta
+      ? metaSetup(createAdminClient(), publicForm.formId).catch(() => null)
       : null,
   ]);
 
@@ -330,6 +336,8 @@ export default async function PublicFormPage({
     captchaSiteKey: publicForm.captchaRequired
       ? (turnstileSiteKey() ?? undefined)
       : undefined,
+    // Who's asked is decided here, from where the visitor is.
+    meta: meta ? metaRuntime(meta, visitorPlace(requestHeaders)) : null,
   };
 
   return (
@@ -339,7 +347,10 @@ export default async function PublicFormPage({
           ids={
             // LinkedIn and TikTok are Pro and up; GA4, GTM and Meta Starter.
             entitlements.advanced_pixels
-              ? publicForm.tracking
+              ? {
+                  ...publicForm.tracking,
+                  metaViewContent: runtimeProps.meta?.viewContent ?? false,
+                }
               : {
                   ...publicForm.tracking,
                   linkedin: null,

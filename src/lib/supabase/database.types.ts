@@ -1982,6 +1982,151 @@ export type Database = {
           },
         ];
       };
+      meta_capi_deliveries: {
+        Row: {
+          attempts: number;
+          created_at: string;
+          error_code: number | null;
+          error_message: string | null;
+          event_id: string;
+          event_name: string;
+          event_time: string;
+          fbtrace_id: string | null;
+          form_id: string;
+          http_status: number | null;
+          id: string;
+          meta_response: Json | null;
+          next_attempt_at: string | null;
+          payload: Json;
+          pixel_fired: boolean | null;
+          response_id: string | null;
+          sent_at: string | null;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          created_at?: string;
+          error_code?: number | null;
+          error_message?: string | null;
+          event_id: string;
+          event_name: string;
+          event_time: string;
+          fbtrace_id?: string | null;
+          form_id: string;
+          http_status?: number | null;
+          id?: string;
+          meta_response?: Json | null;
+          next_attempt_at?: string | null;
+          payload: Json;
+          pixel_fired?: boolean | null;
+          response_id?: string | null;
+          sent_at?: string | null;
+          status?: string;
+        };
+        Update: {
+          attempts?: number;
+          created_at?: string;
+          error_code?: number | null;
+          error_message?: string | null;
+          event_id?: string;
+          event_name?: string;
+          event_time?: string;
+          fbtrace_id?: string | null;
+          form_id?: string;
+          http_status?: number | null;
+          id?: string;
+          meta_response?: Json | null;
+          next_attempt_at?: string | null;
+          payload?: Json;
+          pixel_fired?: boolean | null;
+          response_id?: string | null;
+          sent_at?: string | null;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "meta_capi_deliveries_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "meta_capi_deliveries_response_id_fkey";
+            columns: ["response_id"];
+            isOneToOne: false;
+            referencedRelation: "responses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      meta_capi_settings: {
+        Row: {
+          consent_mode: string;
+          consent_text: string;
+          default_country_code: string;
+          enabled: boolean;
+          events: Json;
+          form_id: string;
+          last_error: string | null;
+          last_event_at: string | null;
+          match_fields: Json;
+          privacy_url: string | null;
+          status: string;
+          test_event_code: string | null;
+          token: Json | null;
+          token_alerted_at: string | null;
+          token_hint: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          consent_mode?: string;
+          consent_text: string;
+          default_country_code?: string;
+          enabled?: boolean;
+          events?: Json;
+          form_id: string;
+          last_error?: string | null;
+          last_event_at?: string | null;
+          match_fields?: Json;
+          privacy_url?: string | null;
+          status?: string;
+          test_event_code?: string | null;
+          token?: Json | null;
+          token_alerted_at?: string | null;
+          token_hint?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          consent_mode?: string;
+          consent_text?: string;
+          default_country_code?: string;
+          enabled?: boolean;
+          events?: Json;
+          form_id?: string;
+          last_error?: string | null;
+          last_event_at?: string | null;
+          match_fields?: Json;
+          privacy_url?: string | null;
+          status?: string;
+          test_event_code?: string | null;
+          token?: Json | null;
+          token_alerted_at?: string | null;
+          token_hint?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "meta_capi_settings_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: true;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       mfa_recovery_codes: {
         Row: {
           code_hash: string;
@@ -2887,6 +3032,10 @@ export type Database = {
           last_active_at: string;
           last_question_id: string | null;
           lookup_calls: number;
+          meta_consent: boolean | null;
+          meta_consent_at: string | null;
+          meta_consent_text_hash: string | null;
+          meta_signals: Json | null;
           random_seed: string | null;
           referrer: string | null;
           review_status: string;
@@ -2926,6 +3075,10 @@ export type Database = {
           last_active_at?: string;
           last_question_id?: string | null;
           lookup_calls?: number;
+          meta_consent?: boolean | null;
+          meta_consent_at?: string | null;
+          meta_consent_text_hash?: string | null;
+          meta_signals?: Json | null;
           random_seed?: string | null;
           referrer?: string | null;
           review_status?: string;
@@ -2964,6 +3117,10 @@ export type Database = {
           last_active_at?: string;
           last_question_id?: string | null;
           lookup_calls?: number;
+          meta_consent?: boolean | null;
+          meta_consent_at?: string | null;
+          meta_consent_text_hash?: string | null;
+          meta_signals?: Json | null;
           random_seed?: string | null;
           referrer?: string | null;
           review_status?: string;

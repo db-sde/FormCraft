@@ -46,8 +46,10 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "invitations and acceptance across workspaces (Auth admin API)",
   "src/app/(form)/forms/[id]/(sections)/integrations/actions.ts":
     "data lookups' encrypted headers, webhook test deliveries, redeliveries, custom headers and the signing secret (server-only)",
+  "src/app/(form)/forms/[id]/(sections)/integrations/meta-actions.ts":
+    "Meta Conversions API settings, token and event log: server-only tables (no grants), after manage_integrations and the meta_capi plan check.",
   "src/app/(form)/forms/[id]/(sections)/integrations/page.tsx":
-    "a webhook's custom headers, shown masked (the column isn't readable by members)",
+    "a webhook's custom headers, shown masked (the column isn't readable by members); the Meta Conversions API settings and event log (server-only tables)",
   "src/app/(form)/forms/[id]/(sections)/integrations/connector-actions.ts":
     "app connections (encrypted tokens, no client access)",
   "src/app/(form)/forms/[id]/(sections)/responses/actions.ts":

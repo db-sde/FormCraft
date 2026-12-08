@@ -839,7 +839,7 @@ export default async function ResponseDetailPage({
         />
       </div>
 
-      {utm.length > 0 && (
+      {(utm.length > 0 || detail.metaConsent !== null) && (
         <dl className="text-muted-foreground grid gap-1 text-xs sm:grid-cols-2">
           {utm.map(([label, value]) => (
             <div key={label} className="truncate">
@@ -847,6 +847,20 @@ export default async function ResponseDetailPage({
               <dd className="inline">{value}</dd>
             </div>
           ))}
+          {detail.metaConsent !== null && (
+            <div className="truncate" data-testid="meta-consent">
+              <dt className="inline">Meta consent: </dt>
+              <dd className="inline">
+                {detail.metaConsent ? "Agreed" : "Not agreed"}
+                {detail.metaConsentAt && (
+                  <>
+                    {" "}
+                    · <LocalTime iso={detail.metaConsentAt} />
+                  </>
+                )}
+              </dd>
+            </div>
+          )}
         </dl>
       )}
     </div>

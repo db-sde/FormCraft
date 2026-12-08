@@ -11,7 +11,7 @@ import { UploadNamesContext } from "./upload-names";
 import { SummaryCard } from "./summary-card";
 import { calculationsOnPath } from "@/domains/logic/calculations";
 import { contactFromAnswers, schedulerEmbedUrl } from "@/domains/forms/scheduler";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { CompiledFormV1 } from "@/domains/forms/schema/compile";
 import type { EndingV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import {
@@ -243,6 +243,7 @@ export function FormRuntime({
   hidden,
   onFinishLater,
   notice,
+  submitNote,
   seed,
   brandingRemovable = true,
   schedulingAllowed = true,
@@ -291,6 +292,9 @@ export function FormRuntime({
   /** A note shown above the first question (e.g. a resume link that
    * no longer works). */
   notice?: string;
+  /** Public runtime only: shown above the button that submits (the Meta
+   * consent line, Formflow features stage 3). */
+  submitNote?: ReactNode;
   /** Values for the form's hidden fields (from the page URL). */
   hidden?: Record<string, string>;
   /** Sizes: "auto" (the public form) follows the screen; Preview forces
@@ -1166,6 +1170,7 @@ export function FormRuntime({
                 submitting={submitting}
                 error={error}
                 recall={recall}
+                submitNote={submitNote}
               />
             </div>
           ) : (
@@ -1224,6 +1229,7 @@ export function FormRuntime({
                     />
                   )}
                   {error && <StageError>{error}</StageError>}
+                  {isLastStep && !compiled.schema.meta.reviewStep && submitNote}
                   <div className="mt-2 flex items-center gap-3 in-data-[mode=phone]:w-full max-md:in-data-[mode=auto]:w-full">
                     {/* A summary: back to change an answer, and the
                         totals follow (Formflow features, stage 2). */}
@@ -1338,6 +1344,7 @@ export function FormRuntime({
                   )}
 
                   {error && <StageError>{error}</StageError>}
+                  {isLastStep && !compiled.schema.meta.reviewStep && submitNote}
 
                   <StageActions
                     backLabel={t.back}

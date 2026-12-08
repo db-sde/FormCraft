@@ -90,6 +90,7 @@ export function ClassicFormRuntime({
   hidden,
   onFinishLater,
   notice,
+  submitNote,
   seed,
   brandingRemovable = true,
   schedulingAllowed = true,
@@ -616,6 +617,7 @@ export function ClassicFormRuntime({
               submitting={submitting}
               error={formError}
               recall={(text) => text}
+              submitNote={submitNote}
             />
           ) : (
             <>
@@ -657,6 +659,10 @@ export function ClassicFormRuntime({
               })}
 
               {formError && <StageError>{formError}</StageError>}
+              {isLastPage &&
+                !editingFromReview &&
+                !compiled.schema.meta.reviewStep &&
+                submitNote}
               <div className="flex flex-wrap items-center gap-3">
                 {pageStack.length > 0 && (
                   <button

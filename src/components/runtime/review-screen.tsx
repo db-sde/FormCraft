@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef } from "react";
+import { forwardRef, type ReactNode } from "react";
 import type { CompiledFormV1 } from "@/domains/forms/schema/compile";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
 import { formatAnswerValue } from "@/domains/responses/format";
@@ -67,9 +67,22 @@ export const ReviewScreen = forwardRef<
     submitting: boolean;
     error: string | null;
     recall: (text: string | undefined) => string | undefined;
+    /** Above Submit: the Meta consent line (Formflow features, stage 3). */
+    submitNote?: ReactNode;
   }
 >(function ReviewScreen(
-  { compiled, path, answers, onEdit, onBack, onSubmit, submitting, error, recall },
+  {
+    compiled,
+    path,
+    answers,
+    onEdit,
+    onBack,
+    onSubmit,
+    submitting,
+    error,
+    recall,
+    submitNote,
+  },
   headingRef,
 ) {
   const t = useRuntimeStrings();
@@ -151,6 +164,7 @@ export const ReviewScreen = forwardRef<
         ))}
       </div>
       {error && <StageError>{error}</StageError>}
+      {submitNote}
       <StageActions
         backLabel={t.back}
         showBack

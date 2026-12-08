@@ -137,9 +137,27 @@ export const EMBED_SDK_SOURCE = String.raw`(function () {
     } catch (e) {}
   }
 
+  // Meta's browser and click ids on this page, for the form's server
+  // events (Formflow features, stage 3): the frame can't read this
+  // site's cookies. Used only when the form sends to Meta.
+  function metaIds() {
+    try {
+      var out = "", m, c = document.cookie;
+      m = c.match(/(?:^|; )_fbp=([^;]+)/);
+      if (m) out += "&fc_fbp=" + encodeURIComponent(decodeURIComponent(m[1]));
+      m = c.match(/(?:^|; )_fbc=([^;]+)/);
+      if (m) out += "&fc_fbc=" + encodeURIComponent(decodeURIComponent(m[1]));
+      m = location.search.match(/[?&]fbclid=([^&#]+)/);
+      if (m) out += "&fc_fbclid=" + encodeURIComponent(decodeURIComponent(m[1]));
+      return out;
+    } catch (e) {
+      return "";
+    }
+  }
+
   function frame(slug, title) {
     var f = document.createElement("iframe");
-    f.src = origin + "/f/" + slug + "?embed=1" + (themes[slug] ? "&theme=" + themes[slug] : "");
+    f.src = origin + "/f/" + slug + "?embed=1" + (themes[slug] ? "&theme=" + themes[slug] : "") + metaIds();
     f.title = title || "Form";
     // Video and audio answers (roadmap #21) record inside the frame.
     f.setAttribute("allow", "clipboard-write; microphone; camera");

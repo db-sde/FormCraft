@@ -36,6 +36,9 @@ import {
   type Held,
 } from "@/domains/bookings/submit";
 import { enqueueConnectorSyncs } from "@/domains/connectors/links";
+import { dispatchDueMetaEvents, recordMetaSubmit } from "@/domains/meta/capi";
+import { MetaSubmitSignals } from "@/domains/meta/config";
+import { visitorPlace } from "@/domains/meta/consent";
 import "@/domains/connectors/registry";
 
 // Background work (emails, PDFs, deliveries) runs after the reply;
@@ -54,6 +57,9 @@ const CompleteBody = z.object({
   trap: z.string().max(2000).optional(),
   /** Cloudflare Turnstile token, when the form requires the check. */
   captchaToken: z.string().max(4096).optional(),
+  /** Meta Conversions API (Formflow features, stage 3): the consent
+   * line, Meta's browser and click ids, and whether the pixel fired. */
+  meta: MetaSubmitSignals.optional().catch(undefined),
 });
 
 /** How long the server took, in the reply's Server-Timing header, so a
@@ -244,6 +250,13 @@ async function complete(
     // Suspected spam is kept but quiet: no email, webhook, Sheets row, or
     // funnel event.
     if (!result.alreadyCompleted && !parsed.data.trap) {
+      // Read now: what Meta needs to match the event (stage 3).
+      const metaInput = {
+        meta: parsed.data.meta,
+        place: visitorPlace(request.headers),
+        ip: ((ip) => (ip === "unknown" ? null : ip))(getClientIp(request)),
+        userAgent: request.headers.get("user-agent"),
+      };
       // Runs after the response has been sent to the respondent —
       // next/server's after() keeps the serverless function alive for
       // this, unlike a bare unawaited promise, which can be killed
@@ -320,6 +333,12 @@ async function complete(
           .eq("id", result.formId)
           .maybeSingle();
         if (formRow?.confidential) return;
+        // Meta Conversions API (stage 3): the consent, then the Lead,
+        // queued and sent now; the once-a-minute job retries.
+        await step("meta", async () => {
+          const queued = await recordMetaSubmit(admin, id, result.formId, metaInput);
+          if (queued) await dispatchDueMetaEvents(admin, { responseId: id });
+        });
         await step("webhooks", async () => {
           await enqueueWebhookDeliveries(admin, id);
           // Send right away rather than waiting for the next scheduled

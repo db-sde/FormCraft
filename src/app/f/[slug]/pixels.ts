@@ -13,6 +13,8 @@ export type TrackingIds = {
   linkedin?: string | null;
   linkedinConversion?: string | null;
   tiktok?: string | null;
+  /** Meta ViewContent on open, from the browser only (stage 3). */
+  metaViewContent?: boolean;
 };
 
 const GA = /^G-[A-Z0-9]{4,12}$/;
@@ -67,7 +69,7 @@ export function pixelSnippets(ids: TrackingIds): Snippet[] {
   if (meta) {
     out.push({
       key: "fc-meta",
-      code: `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${meta}');fbq('track','PageView');`,
+      code: `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${meta}');fbq('track','PageView');${ids.metaViewContent ? "fbq('track','ViewContent');" : ""}`,
     });
   }
   if (linkedin) {
@@ -86,17 +88,24 @@ export function pixelSnippets(ids: TrackingIds): Snippet[] {
 }
 
 /** Which vendor gets what, once per page load each. LinkedIn only has a
- * submit conversion, and only when its conversion id is set. */
+ * submit conversion, and only when its conversion id is set.
+ *
+ * Meta (Formflow features, stage 3): with the Conversions API on, the
+ * runtime passes the server's event id (`o.eventId`, and `o.metaEvent`:
+ * Lead or CompleteRegistration) so Meta counts each event once, or
+ * `o.meta === false` when the respondent didn't agree. "purchase" is
+ * Meta's alone, with the amount paid. */
 export function trackFunction(ids: TrackingIds): string {
   const conversion = safeAdIds(ids).linkedinConversion;
   return (
-    `window.haikuformTrack=function(e){try{` +
-    `if(e!=='start'&&e!=='submit')return;var done=window.__fcTracked=window.__fcTracked||{};if(done[e])return;done[e]=1;` +
+    `window.haikuformTrack=function(e,o){try{` +
+    `if(e!=='start'&&e!=='submit'&&e!=='purchase')return;var done=window.__fcTracked=window.__fcTracked||{};if(done[e])return;done[e]=1;o=o||{};` +
+    `if(e==='purchase'){if(window.fbq&&o.eventId)window.fbq('track','Purchase',{value:o.value,currency:o.currency},{eventID:o.eventId});return;}` +
     `if(/[?&]fc_pixel_debug=1/.test(location.search))console.info('[Haikuform pixels]',e,{ga:!!window.gtag,gtm:!!window.google_tag_manager||!!window.dataLayer,meta:!!window.fbq,linkedin:!!window.lintrk,tiktok:!!window.ttq});` +
     `if(window.gtag)window.gtag('event',e==='start'?'form_start':'form_submit');` +
     // The old event names too, for GTM triggers set up before the rename.
     `if(window.dataLayer){window.dataLayer.push({event:'haikuform_'+e});window.dataLayer.push({event:'formcraft_'+e});}` +
-    `if(window.fbq&&e==='submit')window.fbq('track','Lead');` +
+    `if(window.fbq&&e==='submit'&&o.meta!==false){if(o.eventId)window.fbq('track',o.metaEvent==='CompleteRegistration'?'CompleteRegistration':'Lead',{},{eventID:o.eventId});else window.fbq('track','Lead');}` +
     (conversion
       ? `if(window.lintrk&&e==='submit')window.lintrk('track',{conversion_id:${conversion}});`
       : "") +

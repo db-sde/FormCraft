@@ -4578,3 +4578,72 @@ every plan.
   as the spec says.
 - **Fixed on the way**: the formula language numbered page breaks, so
   `q5` could mean a different question from the builder's 5.
+
+## 2026-12-08 — Formflow features, stage 3: Meta Conversions API (migration 110)
+
+The pack (04-META-CONVERSIONS-API.md, screens capi-01…03, m1, m2) asks
+for Lead and Purchase sent to Meta from the server as well as the
+browser pixel, counted once. The owner chose: Pro only; the browser
+pixel stays on Starter.
+
+- **Event ids are deterministic**: `lead_<responseId>` and
+  `pay_<responseId>`, not a `crypto.randomUUID()` sent with the submit.
+  The browser already knows the response id, a retried submit or a
+  repeated payment webhook gives the same id, and a unique index (one
+  row per response and event) makes queuing idempotent.
+- **One pixel per form**: the pixel id stays in `forms.meta_pixel_id`
+  (Analytics and ad pixels edits the same value); the rest is in
+  `meta_capi_settings`.
+- **The token uses the app's existing encryption** (`encryptJson`,
+  key rotation, bound to `meta-capi:<formId>`), not a new
+  `META_TOKEN_KEY` env as the spec sketched: one key system to rotate.
+  Pixel ids must be 15 or 16 digits here (Meta's), as the spec says.
+- **"Pixel fired"** is whether Meta's library actually loaded
+  (`fbq.callMethod` exists) at submit. The stub `fbq` is always there,
+  so "fbq exists" would never catch a blocker.
+- **What Meta needs to match** (IP, browser, `fbp`, `fbc`, the page
+  without its query) is kept on the response (`meta_signals`) only when
+  the form sends and consent allows it, so Purchase, which comes later
+  from the payment provider, has it too, and a declined respondent's
+  are never kept. `fbc` is the cookie, or one made from `fbclid`.
+- **Customer details are picked, not mapped**: the first email and
+  phone questions (or a contact block's), the name from a contact
+  block, city and postcode from an address question. Never free text.
+  No mapping screen: the screens show none, and forms rarely have two
+  email questions. Names keep their script's vowel signs.
+- **Consent**: "Ask everyone" (default) adds an unticked line above
+  Submit in both layouts and the review screen; unticked, no server
+  event and no pixel Lead. Who's asked is decided on the server at page
+  render and again at submit (EU, EEA, UK, and California by
+  `x-vercel-ip-country-region`). The pixel's page view stays governed by
+  the existing cookie banner (`pixel_consent`). There's no privacy
+  policy setting on forms yet, so the link is part of the Meta settings.
+  The default wording names the workspace.
+- **Sending**: queued after the reply (in `after()`, skipping preview,
+  spam and confidential forms) and sent at once for that response;
+  everything else, and retries, from the once-a-minute webhooks job,
+  which claims rows with a lease. Meta rejects a whole batch for one
+  bad event, so batches fail together.
+- **CompleteRegistration replaces Lead** when on (same id), rather than
+  sending both: two events per submit would double count conversions.
+  ViewContent is the browser's only.
+- **Expired token (190)**: the form goes to `needs_token`, its waiting
+  events are held, new ones are queued as held, the owner gets one
+  email a day while any wait. Saving a new token sends the held ones
+  under 7 days at once; older ones fail "too old".
+- **Embeds**: the embed script and the popup pass the host page's
+  `_fbp`, `_fbc` and `fbclid` as `fc_*` query parameters on the iframe,
+  not by `postMessage`: they're there before the form loads, with no
+  handshake. A plain `<iframe>` embed can't; the frame's own cookies are
+  used.
+- **Test events** are sent at once (the owner is waiting) and kept in
+  the log as TEST, never counted in the totals.
+- **Copy from another form** copies the pixel, settings and token (re-
+  encrypted for this form), within the workspace.
+- **Not built**: a "paused" switch separate from on/off (the status
+  exists for it), per-event match quality (Meta doesn't return it).
+- **Fixed on the way** (stage 2, deployed): after a chip or key was put
+  into a formula, the cursor was placed on the next animation frame,
+  which on a busy machine could land after the next keystroke and
+  move it back ("100" typed as "001"). It's now placed as soon as the
+  text is on screen.

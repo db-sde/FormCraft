@@ -10,6 +10,8 @@ import type { OrderLine } from "@/domains/forms/products";
 import { loadCredential } from "@/domains/integrations/credentials";
 import { logResponseEvent } from "@/domains/responses/timeline";
 import { issueDocumentsForResponse } from "@/domains/documents/issue";
+import { dispatchDueMetaEvents, enqueueMetaPurchase } from "@/domains/meta/capi";
+import { reportError } from "@/lib/observability/report";
 import {
   amountToCharge,
   chargeable,
@@ -501,6 +503,20 @@ export async function confirmAttemptPaid(
         .single();
       if (!(form?.forms as { confidential: unknown } | undefined)?.confidential) {
         await issueDocumentsForResponse(admin, attempt.response_id);
+        // Meta Purchase (Formflow features, stage 3), from here and not
+        // the browser: the provider confirmed the money arrived. Never
+        // fails the payment.
+        try {
+          const queued = await enqueueMetaPurchase(admin, attempt.response_id, attempt);
+          if (queued) {
+            await dispatchDueMetaEvents(admin, { responseId: attempt.response_id });
+          }
+        } catch (error) {
+          reportError(error, {
+            operation: "payments.meta_purchase",
+            responseId: attempt.response_id,
+          });
+        }
       }
     }
     if (attempt && outcome === "duplicate") {

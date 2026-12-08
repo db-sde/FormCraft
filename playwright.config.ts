@@ -46,6 +46,11 @@ export const FAKE_RAZORPAY_PORT = 4603;
 process.env.RAZORPAY_API_BASE = `http://127.0.0.1:${FAKE_RAZORPAY_PORT}`;
 process.env.RAZORPAY_CHECKOUT_SCRIPT = `http://127.0.0.1:${FAKE_RAZORPAY_PORT}/checkout.js`;
 
+// Meta's Graph API (Formflow features, stage 3): a stand-in
+// meta-capi.spec.ts serves, so a test never sends an event to Meta.
+export const FAKE_META_PORT = 4606;
+process.env.META_GRAPH_BASE = `http://127.0.0.1:${FAKE_META_PORT}`;
+
 export default defineConfig({
   testDir: "./tests/e2e",
   globalSetup: "./tests/e2e/global-setup.ts",

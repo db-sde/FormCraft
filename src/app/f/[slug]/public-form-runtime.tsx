@@ -14,6 +14,8 @@ import { PaymentStep } from "@/components/runtime/payment-step";
 import { OrdersChargedProvider } from "@/components/order-payment";
 import type { Quote } from "@/domains/payments/flow";
 import { FormClosedScreen } from "@/components/runtime/form-closed";
+import { MetaConsentLine } from "@/components/runtime/meta-consent";
+import type { MetaRuntime } from "@/domains/meta/capi";
 import { Turnstile, type TurnstileHandle } from "./turnstile";
 import {
   type CompleteOutcome,
@@ -261,7 +263,11 @@ export function PublicFormRuntime({
   ordersCharged = true,
   kiosk = false,
   onCompleted,
+  meta = null,
 }: {
+  /** Meta Conversions API (Formflow features, stage 3): the consent line
+   * and the events the pixel shares ids with the server for. */
+  meta?: MetaRuntime | null;
   /** False when the form's Products orders aren't charged (FC4-08). */
   ordersCharged?: boolean;
   /** Kiosk mode (F-15): nothing is kept in this browser between people
@@ -362,6 +368,9 @@ export function PublicFormRuntime({
     resolve: (how: "paid" | "later" | { redirect: string }) => void;
   } | null>(null);
   const viewSentRef = useRef(false);
+  // The Meta consent line (stage 3): unticked until they tick it.
+  const [metaConsent, setMetaConsent] = useState(false);
+  const metaAllowed = !!meta && (!meta.askConsent || metaConsent);
   // Per-step analytics (Formflow features, stage 1): made on the first
   // step shown, so a closed or locked form never counts a session.
   const trackerRef = useRef<StepTracker | null>(null);
@@ -886,6 +895,14 @@ export function PublicFormRuntime({
           // Spam trap (see FormRuntime): real respondents never fill it.
           trap: honeypotValue(),
           captchaToken: turnstileRef.current?.token() ?? undefined,
+          ...(meta
+            ? {
+                meta: {
+                  ...metaSignals(),
+                  consent: meta.askConsent ? metaConsent : undefined,
+                },
+              }
+            : {}),
         }),
         // Never "Submitting…" for ever (QA FC15-58): give up and let them
         // press Submit again. The same idempotency key makes that safe.
@@ -904,7 +921,16 @@ export function PublicFormRuntime({
           resultsLater: data.resultsLater,
           review: data.review,
         };
-        pixel("submit");
+        pixel(
+          "submit",
+          // With the server's event id, so Meta counts the Lead once; not
+          // at all without consent (stage 3).
+          meta
+            ? metaAllowed && meta.submitEvent
+              ? { eventId: `lead_${current.responseId}`, metaEvent: meta.submitEvent }
+              : { meta: false }
+            : undefined,
+        );
         trackerRef.current?.end();
         // Submitted: nothing left for leaving the page to save.
         submittedRef.current = true;
@@ -1126,7 +1152,17 @@ export function PublicFormRuntime({
               responseId={paying.responseId}
               initialQuote={paying.quote}
               payLaterUrl={kiosk ? null : paying.payLater}
-              onPaid={() => paying.resolve("paid")}
+              onPaid={(paid) => {
+                if (meta?.purchase && metaAllowed) {
+                  pixel("purchase", {
+                    eventId: `pay_${paying.responseId}`,
+                    value:
+                      paid.amount / (paid.currency.toLowerCase() === "jpy" ? 1 : 100),
+                    currency: paid.currency.toUpperCase(),
+                  });
+                }
+                paying.resolve("paid");
+              }}
               onLater={() => paying.resolve("later")}
               onRedirect={(url) => paying.resolve({ redirect: url })}
             />
@@ -1169,6 +1205,16 @@ export function PublicFormRuntime({
                 resumeLinks && savesProgress && !kiosk ? finishLater : undefined
               }
               notice={resume && !resume.ok ? RESUME_NOTICE[resume.reason] : undefined}
+              submitNote={
+                meta?.askConsent ? (
+                  <MetaConsentLine
+                    text={meta.consentText}
+                    privacyUrl={meta.privacyUrl}
+                    checked={metaConsent}
+                    onChange={setMetaConsent}
+                  />
+                ) : undefined
+              }
               // Embedded: natural height, reported to the host page so its
               // iframe grows/shrinks to fit (full-viewport height would pin the
               // iframe at whatever size it started with).
@@ -1182,13 +1228,42 @@ export function PublicFormRuntime({
 }
 
 /** Tells the creator's analytics pixels (if the form has any, see
- * tracking-scripts.tsx) about a start or a submit — never answers. */
-function pixel(event: "start" | "submit") {
+ * tracking-scripts.tsx) about a start, a submit or a payment — never
+ * answers. Options carry Meta's shared event id (stage 3). */
+function pixel(event: "start" | "submit" | "purchase", options?: object) {
   try {
-    (window as { haikuformTrack?: (e: string) => void }).haikuformTrack?.(event);
+    (window as { haikuformTrack?: (e: string, o?: object) => void }).haikuformTrack?.(
+      event,
+      options,
+    );
   } catch {
     // Third-party scripts must never affect the form.
   }
+}
+
+/**
+ * What Meta needs to match a server event to the ad click (stage 3):
+ * its browser id (_fbp) and click id (_fbc, or one made from fbclid),
+ * the host page's when embedded (the embed script passes them), and
+ * whether the pixel library actually loaded (a blocker stops it).
+ */
+function metaSignals() {
+  const params = new URLSearchParams(window.location.search);
+  const cookie = (name: string) => {
+    const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]+)`));
+    return match ? decodeURIComponent(match[1]) : undefined;
+  };
+  const fbclid = params.get("fc_fbclid") ?? params.get("fbclid");
+  const fbq = (window as { fbq?: { callMethod?: unknown } }).fbq;
+  return {
+    fbp: params.get("fc_fbp") ?? cookie("_fbp"),
+    fbc:
+      params.get("fc_fbc") ??
+      cookie("_fbc") ??
+      (fbclid ? `fb.1.${Date.now()}.${fbclid}` : undefined),
+    pixelFired: typeof fbq?.callMethod === "function",
+    url: window.location.href,
+  };
 }
 
 /** Reads the hidden spam-trap field FormRuntime renders. */

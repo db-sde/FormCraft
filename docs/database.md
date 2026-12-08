@@ -468,6 +468,35 @@ ciphertext }`, bound to their row; older values have no `v`.
 - The formulas live in the form version's schema (`calculations`), so
   an old response keeps the meaning it was submitted with.
 
+## Meta Conversions API (migration 110)
+
+- `meta_capi_settings`, one row per form: on/off, the access token
+  (`token`, encrypted by the app with AES-256-GCM, bound to
+  `meta-capi:<formId>`) and its hint (first 4 and last 3 characters),
+  test event code, events (Lead, Purchase, ViewContent,
+  CompleteRegistration), customer details sent for matching, consent
+  mode and wording, privacy link, the phone country code, status (`ok`,
+  `needs_token`, `paused`), the last error, when the owner was last
+  told about an expired token, the last event sent. The browser pixel
+  id stays in `forms.meta_pixel_id`.
+- `meta_capi_deliveries`, one row per server event: form, response
+  (null for a test event), event name and id, event time, the payload
+  as sent (hashed customer details, never a raw email or phone, never
+  the token), status (`queued`, `sent`, `failed`, `retrying`, `held`,
+  `test`), attempts, next attempt, Meta's status, trace id, error and
+  answer, and whether the browser pixel fired. Unique per response and
+  event, so a retried submit or a repeated payment webhook adds
+  nothing. Deleted with the response (erasure requests included) or
+  the form.
+- Both tables have row-level security on and no grants for `anon` or
+  `authenticated`: only the server reads them, after its own checks.
+- `responses.meta_consent` (true, false, or null when not asked),
+  `meta_consent_at`, `meta_consent_text_hash` (SHA-256 of the wording
+  agreed to) and `meta_signals` (IP, browser, `fbp`, `fbc`, page,
+  whether the pixel fired; kept only when sending was allowed, and
+  reused for Purchase).
+- `meta_capi` entitlement: Pro and up.
+
 ## Identity & versioning rules encoded in schema
 
 - Question ids are `text` (short nanoid), generated client-side at

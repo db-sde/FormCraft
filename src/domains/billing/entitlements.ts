@@ -62,6 +62,9 @@ export const ENTITLEMENT_DEFAULTS = {
    * (Formflow features, stage 1). Drop-off per question is Starter's,
    * under advanced_analytics. */
   step_timing: false,
+  /** Meta Conversions API: Lead and Purchase from the server too
+   * (Formflow features, stage 3). The browser pixel stays on Starter. */
+  meta_capi: false,
   response_workflow: false,
   submission_editing: false,
   team_notifications: false,
@@ -191,6 +194,7 @@ const FEATURE_NAMES: Record<Feature, string> = {
   ai_insights: "AI response insights",
   advanced_reports: "Cross-tabs, leads and 360° reports",
   step_timing: "Time per question and drop-off by device",
+  meta_capi: "Meta Conversions API",
   response_workflow: "Response status, assignees and comments",
   submission_editing: "Editing submitted answers",
   team_notifications: "Teammate email rules and digests",
@@ -240,6 +244,7 @@ const SINGULAR_FEATURES = new Set<Feature>([
   "remove_branding",
   "calendar_sync",
   "ai_form_tools",
+  "meta_capi",
   "submission_editing",
   "block_library",
   "multiple_workspaces",
@@ -287,6 +292,7 @@ export const MINIMUM_PLAN_HINT: Record<Feature, string> = {
   ai_insights: "Available on Pro and up.",
   advanced_reports: "Available on Pro and up.",
   step_timing: "Available on Pro and up.",
+  meta_capi: "Available on Pro and up.",
   response_workflow: "Available on Pro and up.",
   submission_editing: "Available on Pro and up.",
   team_notifications: "Available on Pro and up.",

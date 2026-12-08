@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   Calculator,
   CircleAlert,
@@ -95,6 +95,18 @@ export function CalculationEditor({
   // applied, undo, a question renumbered): show it as stored. What's
   // typed stays as typed while it's what's stored.
   const shownFor = useRef({ calcId, printed });
+  // Where the cursor goes after a chip or key is put in: set as soon as
+  // the new text is on screen, before anything else is typed (a frame
+  // later could land after the next keystroke and move it back).
+  const cursorAfter = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const at = cursorAfter.current;
+    const el = box.current;
+    if (at === null || !el) return;
+    cursorAfter.current = null;
+    el.focus();
+    el.setSelectionRange(at, at);
+  });
   useEffect(() => {
     if (shownFor.current.calcId !== calcId || shownFor.current.printed !== printed) {
       setText(printed);
@@ -169,13 +181,8 @@ export function CalculationEditor({
     const start = el?.selectionStart ?? text.length;
     const end = el?.selectionEnd ?? text.length;
     const next = text.slice(0, start) + piece + text.slice(end);
+    cursorAfter.current = start + piece.length;
     commit(next);
-    requestAnimationFrame(() => {
-      if (!el) return;
-      el.focus();
-      const at = start + piece.length;
-      el.setSelectionRange(at, at);
-    });
   }
 
   function applyFix(issue: CalculationIssue) {

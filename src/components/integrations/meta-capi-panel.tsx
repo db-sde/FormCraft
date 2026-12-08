@@ -1,0 +1,776 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import Link from "next/link";
+import { ChevronDown, CircleAlert, Copy } from "lucide-react";
+import {
+  copyMetaSettingsAction,
+  removeMetaTokenAction,
+  retryMetaDeliveryAction,
+  saveMetaSettingsAction,
+  saveMetaTokenAction,
+  sendMetaTestEventAction,
+} from "@/app/(form)/forms/[id]/(sections)/integrations/meta-actions";
+import type { MetaLogRow, MetaPanelData, MetaPanelSettings } from "@/domains/meta/panel";
+import type { MetaEvent } from "@/domains/meta/config";
+import type { ConsentMode } from "@/domains/meta/consent";
+import { Button, ButtonSpinner } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { StatusChip, type ChipTone } from "@/components/ui/status-chip";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { LocalTime } from "@/components/local-time";
+import { toast } from "@/lib/toast";
+import { cn } from "cn";
+
+/**
+ * Meta Pixel and Conversions API (Formflow features, stage 3): Setup,
+ * Event log and Privacy. The token is pasted once and never shown again,
+ * only its first 4 and last 3 characters.
+ */
+
+const DEFAULTS = (consentText: string): MetaPanelSettings => ({
+  enabled: true,
+  events: { Lead: true, Purchase: true, ViewContent: false, CompleteRegistration: false },
+  matchFields: { em: true, ph: true, fn: false, ln: false, ct: false, zp: false },
+  testEventCode: "",
+  consentMode: "ask_everyone",
+  consentText,
+  privacyUrl: "",
+  defaultCountryCode: "91",
+  status: "needs_token",
+  lastError: null,
+  tokenHint: null,
+  lastEventAt: null,
+});
+
+const EVENT_ROWS: { key: MetaEvent; title: string; hint: string; note: string }[] = [
+  {
+    key: "Lead",
+    title: "Lead",
+    hint: "When someone submits the form",
+    note: "Value: none",
+  },
+  {
+    key: "Purchase",
+    title: "Purchase",
+    hint: "When a payment on this form succeeds",
+    note: "Value: the amount paid",
+  },
+  {
+    key: "ViewContent",
+    title: "ViewContent",
+    hint: "When someone opens the form",
+    note: "Browser pixel only",
+  },
+  {
+    key: "CompleteRegistration",
+    title: "CompleteRegistration",
+    hint: "Use instead of Lead for sign-up forms",
+    note: "",
+  },
+];
+
+const MATCH_ROWS: { keys: ("em" | "ph" | "fn" | "ln" | "ct" | "zp")[]; label: string }[] =
+  [
+    { keys: ["em"], label: "Email" },
+    { keys: ["ph"], label: "Phone" },
+    { keys: ["fn", "ln"], label: "First and last name" },
+    { keys: ["ct", "zp"], label: "City and postcode" },
+  ];
+
+const CONSENT_OPTIONS: { value: ConsentMode; title: string; hint: string }[] = [
+  {
+    value: "ask_everyone",
+    title: "Ask everyone",
+    hint: "Adds a consent line above Submit. Nothing goes to Meta unless it's ticked.",
+  },
+  {
+    value: "ask_regulated",
+    title: "Ask only visitors from the EU, UK and California",
+    hint: "Others see no line. Location comes from the visitor's IP.",
+  },
+  {
+    value: "dont_ask",
+    title: "Don't ask on this form",
+    hint: "Only if your own site already collects consent for Meta tracking.",
+  },
+];
+
+function masked(hint: string) {
+  const [start, end] = hint.split("…");
+  return `${start}${"•".repeat(24)}${end ?? ""}`;
+}
+
+function Step({
+  n,
+  title,
+  children,
+}: {
+  n: number;
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="flex flex-col gap-3 border-t pt-5 first:border-t-0 first:pt-0">
+      <h3 className="flex items-center gap-2.5 text-[15px] font-bold">
+        <span className="border-ink grid size-6 place-items-center rounded-full border text-xs">
+          {n}
+        </span>
+        {title}
+      </h3>
+      {children}
+    </section>
+  );
+}
+
+function SwitchLine({
+  id,
+  title,
+  hint,
+  note,
+  checked,
+  disabled,
+  onChange,
+}: {
+  id: string;
+  title: string;
+  hint: string;
+  note?: string;
+  checked: boolean;
+  disabled?: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <div className="flex min-h-11 items-center gap-3 py-1">
+      <Switch
+        id={id}
+        checked={checked}
+        disabled={disabled}
+        onCheckedChange={onChange}
+        aria-describedby={`${id}-hint`}
+      />
+      <Label htmlFor={id} className="flex min-w-0 flex-1 flex-col items-start gap-0">
+        <span className="font-semibold">{title}</span>
+        <span id={`${id}-hint`} className="text-muted-foreground text-[13px] font-normal">
+          {hint}
+        </span>
+      </Label>
+      {note && (
+        <span className="text-muted-foreground hidden text-xs sm:inline">{note}</span>
+      )}
+    </div>
+  );
+}
+
+const SEND_LABEL: Record<string, { text: string; tone: ChipTone }> = {
+  sent: { text: "Received", tone: "live" },
+  test: { text: "Test event", tone: "progress" },
+  queued: { text: "Queued", tone: "pending" },
+  retrying: { text: "Retrying", tone: "draft" },
+  held: { text: "Waiting for token", tone: "draft" },
+  failed: { text: "Failed", tone: "failed" },
+};
+
+function sendStatus(row: MetaLogRow) {
+  const label = SEND_LABEL[row.status] ?? SEND_LABEL.queued;
+  if (row.status === "failed" && row.errorMessage && row.responseId === null) {
+    return { ...label, text: "Test failed" };
+  }
+  return label;
+}
+
+function responseLabel(row: MetaLogRow) {
+  return row.responseId ? `#${row.responseId.slice(0, 6)}` : "TEST";
+}
+
+function pixelLabel(fired: boolean | null) {
+  return fired === null ? "—" : fired ? "Fired" : "Blocked";
+}
+
+export function MetaCapiPanel({
+  formId,
+  allowed,
+  data,
+  canManage,
+}: {
+  formId: string;
+  /** On the plan (Pro and up). */
+  allowed: boolean;
+  data: MetaPanelData;
+  canManage: boolean;
+}) {
+  const [values, setValues] = useState<MetaPanelSettings>(
+    data.settings ?? DEFAULTS(data.defaultConsentText),
+  );
+  const [pixelId, setPixelId] = useState(data.pixelId);
+  const [token, setToken] = useState("");
+  const [replacing, setReplacing] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
+  const [tab, setTab] = useState("setup");
+  const [pending, start] = useTransition();
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const saved = data.settings;
+  const expired = saved?.status === "needs_token" && !!saved.tokenHint;
+  const connected = !!saved?.tokenHint && saved.status === "ok" && saved.enabled;
+  const readOnly = !allowed || !canManage;
+
+  const run = (key: string, work: () => Promise<{ ok: boolean; message?: string }>) => {
+    setBusy(key);
+    start(async () => {
+      const result = await work();
+      setBusy(null);
+      if (result.ok) toast.success(result.message ?? "Saved.");
+      else toast.error(result.message ?? "Something went wrong.");
+    });
+  };
+
+  const saveSettings = () =>
+    run("settings", () => saveMetaSettingsAction(formId, { ...values, pixelId }));
+  const saveToken = () =>
+    run("token", async () => {
+      const result = await saveMetaTokenAction(formId, token);
+      if (result.ok) {
+        setToken("");
+        setReplacing(false);
+      }
+      return result;
+    });
+
+  const chip: { tone: ChipTone; text: string } = !saved
+    ? { tone: "default", text: "Not set up" }
+    : expired
+      ? { tone: "failed", text: "Needs a new token" }
+      : !saved.enabled
+        ? { tone: "default", text: "Off" }
+        : saved.tokenHint
+          ? { tone: "live", text: "Connected" }
+          : { tone: "pending", text: "Needs a token" };
+
+  const tokenField = (
+    <div className="flex flex-col gap-2 sm:flex-row">
+      <Input
+        type="password"
+        autoComplete="off"
+        spellCheck={false}
+        aria-label="Conversions API access token"
+        placeholder="Paste the access token"
+        value={token}
+        disabled={readOnly}
+        onChange={(e) => setToken(e.target.value)}
+        className="min-h-11 font-mono sm:min-h-9"
+      />
+      <Button
+        type="button"
+        disabled={readOnly || !token.trim() || pending}
+        onClick={saveToken}
+        className="min-h-11 sm:min-h-9"
+      >
+        {busy === "token" && <ButtonSpinner />}
+        Save token
+      </Button>
+    </div>
+  );
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-2.5 text-sm">
+        <StatusChip tone={chip.tone}>{chip.text}</StatusChip>
+        {connected && saved?.lastEventAt && (
+          <span className="text-muted-foreground">
+            last event <LocalTime iso={saved.lastEventAt} variant="relative" />
+          </span>
+        )}
+        {data.copyFrom.length > 0 && !readOnly && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm" className="ml-auto">
+                <Copy /> Copy from another form <ChevronDown />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {data.copyFrom.map((f) => (
+                <DropdownMenuItem
+                  key={f.id}
+                  onSelect={() => run("copy", () => copyMetaSettingsAction(formId, f.id))}
+                >
+                  {f.title}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+      </div>
+
+      {!allowed && (
+        <p className="bg-muted rounded-md px-3.5 py-2.5 text-sm">
+          The Conversions API is available on Pro and up. The browser pixel keeps working
+          under Analytics and ad pixels. See Settings → Plan.
+        </p>
+      )}
+
+      {expired && (
+        <div
+          role="alert"
+          className="border-destructive/40 bg-destructive/5 flex flex-col gap-3 rounded-lg border p-4"
+        >
+          <div className="flex items-start gap-2.5">
+            <CircleAlert className="text-destructive mt-0.5 size-5 shrink-0" />
+            <div className="flex flex-col gap-1">
+              <b>Your Meta token expired.</b>
+              <span className="text-sm">
+                {data.waiting === 0
+                  ? "New events will wait"
+                  : data.waiting === 1
+                    ? "1 event is waiting and will be sent"
+                    : `${data.waiting} events are waiting and will be sent`}{" "}
+                once you paste a new one. Events older than 7 days can&apos;t be sent.
+              </span>
+            </div>
+          </div>
+          {tokenField}
+        </div>
+      )}
+
+      <Tabs value={tab} onValueChange={setTab}>
+        <TabsList variant="line">
+          <TabsTrigger value="setup">Setup</TabsTrigger>
+          <TabsTrigger value="log">Event log</TabsTrigger>
+          <TabsTrigger value="privacy">Privacy</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="setup" className="flex flex-col gap-5 pt-4">
+          <Step n={1} title="Pixel">
+            <div className="grid max-w-sm gap-1.5">
+              <Label htmlFor="meta-pixel">Pixel ID</Label>
+              <Input
+                id="meta-pixel"
+                inputMode="numeric"
+                value={pixelId}
+                disabled={readOnly}
+                placeholder="710422881931554"
+                onChange={(e) => setPixelId(e.target.value)}
+                className="font-mono"
+              />
+              <p className="text-muted-foreground text-xs">
+                Found in Meta Events Manager → Data sources.
+              </p>
+            </div>
+          </Step>
+
+          <Step n={2} title="Conversions API access token">
+            {saved?.tokenHint && !replacing && !expired ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <code
+                  className="bg-muted rounded-md px-3 py-2 font-mono text-[13px]"
+                  data-testid="meta-token-hint"
+                >
+                  {masked(saved.tokenHint)}
+                </code>
+                <span className="text-muted-foreground text-xs">Stored encrypted</span>
+                {!readOnly && (
+                  <>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setReplacing(true)}
+                    >
+                      Replace
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={pending}
+                      onClick={() => run("remove", () => removeMetaTokenAction(formId))}
+                    >
+                      Remove
+                    </Button>
+                  </>
+                )}
+              </div>
+            ) : expired ? (
+              <p className="text-muted-foreground text-sm">Paste a new token above.</p>
+            ) : (
+              tokenField
+            )}
+            <p className="text-muted-foreground text-xs">
+              Generate it in Events Manager → Settings → Conversions API. Haikuform never
+              shows it again after you save it.
+            </p>
+          </Step>
+
+          <Step n={3} title="Events to send">
+            <div className="flex flex-col">
+              {EVENT_ROWS.map((row) => (
+                <SwitchLine
+                  key={row.key}
+                  id={`meta-event-${row.key}`}
+                  title={row.title}
+                  hint={
+                    row.key === "Lead" && values.events.CompleteRegistration
+                      ? "Replaced by CompleteRegistration"
+                      : row.hint
+                  }
+                  note={row.note}
+                  checked={values.events[row.key]}
+                  disabled={
+                    readOnly || (row.key === "Lead" && values.events.CompleteRegistration)
+                  }
+                  onChange={(on) =>
+                    setValues((v) => ({ ...v, events: { ...v.events, [row.key]: on } }))
+                  }
+                />
+              ))}
+            </div>
+            <p className="text-muted-foreground text-xs">
+              Each event goes from the browser and from the server with the same event ID,
+              so Meta counts it once.
+            </p>
+          </Step>
+
+          <Step n={4} title="Customer details to send for matching">
+            <div className="flex flex-col">
+              {MATCH_ROWS.map((row) => (
+                <SwitchLine
+                  key={row.label}
+                  id={`meta-match-${row.keys[0]}`}
+                  title={row.label}
+                  hint="Hashed"
+                  checked={row.keys.every((k) => values.matchFields[k])}
+                  disabled={readOnly}
+                  onChange={(on) =>
+                    setValues((v) => ({
+                      ...v,
+                      matchFields: {
+                        ...v.matchFields,
+                        ...Object.fromEntries(row.keys.map((k) => [k, on])),
+                      },
+                    }))
+                  }
+                />
+              ))}
+            </div>
+            <div className="grid max-w-[220px] gap-1.5">
+              <Label htmlFor="meta-country">Country code for phones</Label>
+              <Input
+                id="meta-country"
+                inputMode="numeric"
+                value={values.defaultCountryCode}
+                disabled={readOnly}
+                onChange={(e) =>
+                  setValues((v) => ({ ...v, defaultCountryCode: e.target.value }))
+                }
+              />
+            </div>
+            <p className="text-muted-foreground text-xs leading-normal">
+              Hashed with SHA-256 before they leave Haikuform. Details come from your
+              email, phone, contact and address questions, never from free-text answers.
+              The visitor&apos;s IP, browser and Meta click ID are always sent so Meta can
+              match the ad click.
+            </p>
+          </Step>
+
+          <Step n={5} title="Test it">
+            <p className="text-muted-foreground text-sm">
+              Paste the test code from Events Manager → Test events, save, then send one
+              fake lead.
+            </p>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Input
+                aria-label="Test event code"
+                placeholder="TEST42817"
+                value={values.testEventCode}
+                disabled={readOnly}
+                onChange={(e) =>
+                  setValues((v) => ({ ...v, testEventCode: e.target.value }))
+                }
+                className="max-w-[220px] font-mono"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                disabled={
+                  readOnly ||
+                  pending ||
+                  !saved?.tokenHint ||
+                  !saved.testEventCode ||
+                  saved.testEventCode !== values.testEventCode
+                }
+                onClick={() => run("test", () => sendMetaTestEventAction(formId))}
+              >
+                {busy === "test" && <ButtonSpinner />}
+                Send test event
+              </Button>
+            </div>
+          </Step>
+        </TabsContent>
+
+        <TabsContent value="log" className="flex flex-col gap-4 pt-4">
+          <EventLog
+            formId={formId}
+            data={data}
+            open={open}
+            setOpen={setOpen}
+            onRetry={(id) =>
+              run(`retry:${id}`, () => retryMetaDeliveryAction(formId, id))
+            }
+            busy={busy}
+            readOnly={readOnly}
+          />
+        </TabsContent>
+
+        <TabsContent value="privacy" className="flex flex-col gap-5 pt-4">
+          <section className="flex flex-col gap-3">
+            <h3 className="text-[15px] font-bold">
+              Ask for consent before sending data to Meta
+            </h3>
+            <RadioGroup
+              value={values.consentMode}
+              disabled={readOnly}
+              onValueChange={(consentMode) =>
+                setValues((v) => ({ ...v, consentMode: consentMode as ConsentMode }))
+              }
+              className="gap-1"
+            >
+              {CONSENT_OPTIONS.map((o) => (
+                <Label
+                  key={o.value}
+                  htmlFor={`meta-consent-${o.value}`}
+                  className={cn(
+                    "flex min-h-11 items-start gap-3 rounded-md border p-3 font-normal",
+                    values.consentMode === o.value && "border-ink",
+                  )}
+                >
+                  <RadioGroupItem
+                    id={`meta-consent-${o.value}`}
+                    value={o.value}
+                    className="mt-0.5"
+                  />
+                  <span className="flex flex-col">
+                    <span className="font-semibold">{o.title}</span>
+                    <span className="text-muted-foreground text-[13px]">{o.hint}</span>
+                  </span>
+                </Label>
+              ))}
+            </RadioGroup>
+            {values.consentMode === "dont_ask" && (
+              <p className="bg-muted rounded-md px-3.5 py-2.5 text-sm">
+                You are responsible for telling people how their data is used and getting
+                their consent.
+              </p>
+            )}
+          </section>
+          <div className="grid gap-1.5">
+            <Label htmlFor="meta-consent-text">Consent line</Label>
+            <Textarea
+              id="meta-consent-text"
+              rows={2}
+              maxLength={500}
+              value={values.consentText}
+              disabled={readOnly}
+              onChange={(e) => setValues((v) => ({ ...v, consentText: e.target.value }))}
+            />
+          </div>
+          <div className="grid max-w-md gap-1.5">
+            <Label htmlFor="meta-privacy">Privacy policy link</Label>
+            <Input
+              id="meta-privacy"
+              type="url"
+              placeholder="https://example.com/privacy"
+              value={values.privacyUrl}
+              disabled={readOnly}
+              onChange={(e) => setValues((v) => ({ ...v, privacyUrl: e.target.value }))}
+            />
+            <p className="text-muted-foreground text-xs">
+              Shown after the consent line as “Privacy policy”.
+            </p>
+          </div>
+          <p className="text-muted-foreground text-xs leading-normal">
+            Haikuform records who ticked the line, when, and which wording, with each
+            response. A respondent&apos;s data deletion request deletes their Meta event
+            log here too; events already sent to Meta are covered by Meta&apos;s own
+            deletion tools.
+          </p>
+        </TabsContent>
+      </Tabs>
+
+      {!readOnly && tab !== "log" && (
+        <div className="flex flex-wrap items-center gap-3 border-t pt-4">
+          <Button type="button" disabled={pending} onClick={saveSettings}>
+            {busy === "settings" && <ButtonSpinner />}
+            Save
+          </Button>
+          <label className="flex items-center gap-2 text-sm">
+            <Switch
+              checked={values.enabled}
+              onCheckedChange={(enabled) => setValues((v) => ({ ...v, enabled }))}
+              aria-label="Send events from the server"
+            />
+            Send events from the server
+          </label>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function EventLog({
+  formId,
+  data,
+  open,
+  setOpen,
+  onRetry,
+  busy,
+  readOnly,
+}: {
+  formId: string;
+  data: MetaPanelData;
+  open: string | null;
+  setOpen: (id: string | null) => void;
+  onRetry: (id: string) => void;
+  busy: string | null;
+  readOnly: boolean;
+}) {
+  const { stats, log } = data;
+  const share =
+    stats.leads > 0 ? Math.round((stats.pixelBlocked / stats.leads) * 1000) / 10 : 0;
+  const tiles = [
+    { label: "Sent from server", value: stats.sent, phone: false },
+    { label: "Received by Meta", value: stats.received, phone: true },
+    {
+      label: "Pixel blocked, server saved it",
+      value: stats.pixelBlocked,
+      hint: stats.leads > 0 ? `${share}% of leads` : undefined,
+      phone: true,
+    },
+    { label: "Failed", value: stats.failed, phone: false },
+  ];
+  const detail = log.find((r) => r.id === open);
+  return (
+    <>
+      <p className="text-muted-foreground text-xs font-semibold">Last 7 days</p>
+      <dl className="grid grid-cols-2 gap-2.5 lg:grid-cols-4" data-testid="meta-stats">
+        {tiles.map((t) => (
+          <div
+            key={t.label}
+            className={cn("rounded-lg border p-3", !t.phone && "max-sm:hidden")}
+          >
+            <dt className="text-muted-foreground text-xs">{t.label}</dt>
+            <dd className="font-heading text-2xl font-bold tabular-nums">{t.value}</dd>
+            {t.hint && <dd className="text-muted-foreground text-xs">{t.hint}</dd>}
+          </div>
+        ))}
+      </dl>
+      {stats.pixelBlocked > 0 && (
+        <p className="text-sm">
+          <b>
+            {stats.pixelBlocked} {stats.pixelBlocked === 1 ? "lead" : "leads"}
+          </b>{" "}
+          this week reached Meta only through the server because the visitor&apos;s
+          browser blocked the pixel.
+        </p>
+      )}
+      {log.length === 0 ? (
+        <p className="text-muted-foreground text-sm">
+          No events yet. They appear here after the next response.
+        </p>
+      ) : (
+        <ul className="divide-y rounded-lg border" aria-label="Meta events">
+          {log.map((row) => {
+            const status = sendStatus(row);
+            return (
+              <li key={row.id}>
+                <div className="flex min-h-11 items-center gap-3 px-3 py-2 text-sm">
+                  <button
+                    type="button"
+                    onClick={() => setOpen(open === row.id ? null : row.id)}
+                    aria-expanded={open === row.id}
+                    className="fc-focus grid min-w-0 flex-1 grid-cols-[1fr_auto] items-center gap-x-3 gap-y-0.5 text-left sm:grid-cols-[110px_120px_80px_1fr_70px]"
+                  >
+                    <span className="text-muted-foreground order-3 text-xs sm:order-none sm:text-sm">
+                      <LocalTime iso={row.createdAt} variant="inbox" />
+                    </span>
+                    <span className="font-semibold">{row.eventName}</span>
+                    <span className="order-4 font-mono text-xs sm:order-none">
+                      {responseLabel(row)}
+                    </span>
+                    <span className="text-muted-foreground hidden truncate sm:block">
+                      {row.sentWith.join(", ") || "—"}
+                    </span>
+                    <span className="text-muted-foreground hidden sm:block">
+                      {pixelLabel(row.pixelFired)}
+                    </span>
+                  </button>
+                  <StatusChip tone={status.tone} size="sm">
+                    {status.text}
+                  </StatusChip>
+                  {row.status === "failed" && row.responseId && !readOnly && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={busy !== null}
+                      onClick={() => onRetry(row.id)}
+                    >
+                      {busy === `retry:${row.id}` && <ButtonSpinner />}
+                      Retry now
+                    </Button>
+                  )}
+                </div>
+                {detail?.id === row.id && (
+                  <div className="bg-muted/40 flex flex-col gap-3 border-t px-3 py-3 text-xs">
+                    {row.errorMessage && row.status !== "test" && (
+                      <p className="text-destructive text-sm">{row.errorMessage}</p>
+                    )}
+                    {row.responseId && (
+                      <Link
+                        href={`/forms/${formId}/responses/${row.responseId}`}
+                        className="text-sm font-semibold underline underline-offset-2"
+                      >
+                        Open the response
+                      </Link>
+                    )}
+                    <div className="grid gap-3 md:grid-cols-2">
+                      <div className="min-w-0">
+                        <p className="mb-1 font-semibold">
+                          Sent (customer details hashed)
+                        </p>
+                        <pre className="bg-card max-h-72 overflow-auto rounded-md border p-2.5 font-mono text-[11.5px] leading-normal">
+                          {JSON.stringify(row.payload, null, 2)}
+                        </pre>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="mb-1 font-semibold">
+                          Meta&apos;s answer{row.httpStatus ? ` (${row.httpStatus})` : ""}
+                        </p>
+                        <pre className="bg-card max-h-72 overflow-auto rounded-md border p-2.5 font-mono text-[11.5px] leading-normal">
+                          {row.metaResponse === null
+                            ? "No answer yet."
+                            : JSON.stringify(row.metaResponse, null, 2)}
+                        </pre>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <p className="text-muted-foreground text-xs leading-normal">
+        Meta doesn&apos;t say per event how well it matched or whether it counted the
+        browser and server copies as one. See Events Manager for match quality and
+        deduplication.
+      </p>
+    </>
+  );
+}
