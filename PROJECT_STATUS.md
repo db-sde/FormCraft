@@ -51,7 +51,8 @@ title was fixed first (4e52202).
   panel with fixes and in the header count, never blocking publishing;
   on a phone, view only top to bottom with a sheet of each question's
   rules. See DECISIONS.md (2026-12-08, Formflow features, stage 4).
-  Built and tested locally; **not pushed**.
+  **Done and deployed** (08fe19a); no migration. All four Formflow
+  features are now live.
 
 ## Previous milestone
 
