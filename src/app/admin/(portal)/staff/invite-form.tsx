@@ -1,5 +1,7 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/confirm";
+
 import { useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -267,8 +269,15 @@ export function InviteList({ invites }: { invites: InviteRow[] }) {
                     variant="outline"
                     disabled={pending}
                     aria-label={`Revoke the invite for ${i.email}`}
-                    onClick={() => {
-                      if (!window.confirm(`Revoke the invite for ${i.email}?`)) return;
+                    onClick={async () => {
+                      if (
+                        !(await confirmDialog({
+                          title: `Revoke the invite for ${i.email}?`,
+                          confirmLabel: "Revoke",
+                          destructive: true,
+                        }))
+                      )
+                        return;
                       start(async () => {
                         const result = await revokeStaffInviteAction({ id: i.id });
                         if (result.ok) {

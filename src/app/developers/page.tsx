@@ -74,7 +74,7 @@ export default function DevelopersPage() {
                 className="grid gap-1 px-4 py-2.5 sm:grid-cols-[70px_1fr_1fr]"
               >
                 <b className="font-mono text-xs">{method}</b>
-                <code className="text-xs break-all">{path}</code>
+                <code className="text-xs wrap-anywhere">{path}</code>
                 <span className="text-muted-foreground">{what}</span>
               </li>
             ))}

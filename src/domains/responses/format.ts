@@ -1,5 +1,6 @@
 import { UPLOAD_ANSWER_TYPES } from "@/domains/forms/schema/question-types";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
+import { readableRecall } from "@/domains/logic/recall-pattern";
 import {
   ADDRESS_FIELD_LABELS,
   CONTACT_FIELD_LABELS,
@@ -223,9 +224,14 @@ export function formatAnswerValue(
 
 /** Label used for a question column in the dashboard/export — the
  * question's own label, falling back to its id so a blank/edited-out
- * label never produces an unlabeled column. */
-export function questionColumnLabel(question: QuestionV1): string {
-  return question.label.trim() || question.id;
+ * label never produces an unlabeled column. A recalled answer reads as
+ * the question it recalls (pass the form's questions) rather than its
+ * placeholder (QA FC24-17). */
+export function questionColumnLabel(
+  question: QuestionV1,
+  questions: readonly { id: string; label: string }[] = [],
+): string {
+  return readableRecall(question.label.trim(), questions) || question.id;
 }
 
 /** Export columns for a question (CSV, Google Sheets). Most questions

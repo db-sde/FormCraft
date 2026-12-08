@@ -28,6 +28,12 @@ const fixture = (name: string) =>
   readFileSync(path.join(__dirname, "../fixtures/import", name), "utf8");
 const googleHtml = fixture("google-form.html");
 const typeformJson = JSON.parse(fixture("typeform.json")) as Record<string, unknown>;
+// An outcome quiz in the shape of a real public typeform (import bug,
+// 8 Dec 2026): today's page sets `window.rendererData` as a JavaScript
+// object, not JSON; everything sits in a question group; the endings are
+// outcomes picked by counting answers.
+const outcomePage = fixture("typeform-outcome-page.html");
+const outcomeJson = fixture("typeform-outcome.json");
 
 function response(status: number, body = "", location?: string): Response {
   return new Response(status >= 300 && status < 400 ? null : body, {
@@ -62,9 +68,19 @@ describe("which links can be imported", () => {
       "https://docs.google.com/document/d/abc",
       "javascript:alert(1)",
       "https://evil.typeform.com.example.com/to/x",
+      "example.com/forms/d/e/x/viewform",
     ]) {
       expect(importTarget(bad)).toHaveProperty("error");
     }
+  });
+
+  it("adds https:// to a link pasted without it (IMP-03)", () => {
+    expect(importTarget("form.typeform.com/to/KfaE1Wg9")).toEqual({
+      kind: "typeform",
+      url: "https://form.typeform.com/to/KfaE1Wg9",
+      id: "KfaE1Wg9",
+    });
+    expect(importTarget("  forms.gle/AbC123 ")).toMatchObject({ kind: "google_short" });
   });
 });
 
@@ -240,11 +256,94 @@ describe("fetching", () => {
     expect(schema.meta.title).toBe("Feedback");
   });
 
-  it("says when a typeform can't be read", async () => {
-    await expect(
-      importFromUrl("https://acme.typeform.com/to/abc123", async () =>
-        response(200, "<html></html>"),
-      ),
-    ).rejects.toThrow(/couldn't be read/);
+  it("reads today's typeform page, whose data is a JavaScript object (IMP-01)", async () => {
+    const fetcher = vi.fn(async () => response(200, outcomePage));
+    const { schema, report } = await importFromUrl(
+      "https://form.typeform.com/to/Quiz123",
+      fetcher,
+    );
+    // The page alone was enough.
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(schema.meta.title).toBe("Which plan ?");
+    expect(schema.questions.map((q) => [q.type, q.required])).toEqual([
+      ["welcome_screen", false],
+      ["statement", false],
+      ["single_select", true],
+      ["single_select", true],
+      ["statement", false],
+      ["short_text", true],
+      ["phone", true],
+      ["email", true],
+    ]);
+    const budget = schema.questions[3] as {
+      label: string;
+      description?: string;
+      settings: { options: { label: string }[] };
+    };
+    expect(budget.settings.options.map((o) => o.label)).toEqual([
+      "Free",
+      "Under $20",
+      "Under $100",
+      "Any",
+    ]);
+    // Bold markers are cleaned, not shown raw.
+    expect(budget.description).toBe("If you go lower you get fewer features");
+    expect(schema.questions[1].label).toBe("Which plan is best for you ?");
+    expect(schema.endings.map((e) => e.title)).toEqual([
+      "Thanks for completing this typeform",
+      "You'd suit Starter 👍",
+      "You'd suit Team",
+    ]);
+    // The scoring is one plain note, not one per counter.
+    const notes = report.logic.notes;
+    expect(notes[0]).toMatch(/picks one of 2 outcome endings by counting answers/);
+    expect(notes.join(" ")).not.toMatch(/counter_|winning_outcome_id/);
+    expect(notes.join(" ")).not.toMatch(/something other than a question/);
+    expect(notes).toContain("3 “add” actions weren't imported (only jumps are).");
+    expect(notes.join(" ")).toMatch(/variables \(score\)/);
+  });
+
+  it("falls back to Typeform's public read address", async () => {
+    const fetcher = vi.fn(async (url: string) =>
+      url === "https://api.typeform.com/forms/Quiz123"
+        ? response(200, outcomeJson)
+        : response(200, "<html><script>window.rendererData = {};</script></html>"),
+    );
+    const { schema } = await importFromUrl(
+      "https://form.typeform.com/to/Quiz123",
+      fetcher,
+    );
+    expect(fetcher).toHaveBeenLastCalledWith("https://api.typeform.com/forms/Quiz123");
+    expect(schema.questions).toHaveLength(8);
+  });
+
+  it("says what went wrong, and logs why, when a typeform can't be read", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      // Public (both answer) but no questions in a known shape.
+      await expect(
+        importFromUrl("https://acme.typeform.com/to/abc123", async () =>
+          response(200, "<html></html>"),
+        ),
+      ).rejects.toThrow(/opened, but its questions couldn't be found/);
+      // Refused: then it's worth checking it's public.
+      await expect(
+        importFromUrl("https://acme.typeform.com/to/abc123", async (url) =>
+          url.startsWith("https://api.")
+            ? response(403, "")
+            : response(200, "<html></html>"),
+        ),
+      ).rejects.toThrow(/couldn't be opened. Check it's published/);
+      const logged = JSON.parse(String(log.mock.calls[0][0])) as Record<string, unknown>;
+      expect(logged).toMatchObject({
+        event: "import_failed",
+        step: "typeform_definition",
+        form: "abc123",
+        page: { status: 200, bytes: 13 },
+        api: { status: 200, bytes: 13 },
+      });
+    } finally {
+      log.mockRestore();
+    }
   });
 });

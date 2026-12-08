@@ -1,11 +1,13 @@
 "use client";
 
+import { readableRecall } from "@/domains/logic/recall-pattern";
 import { useState } from "react";
 import { questionNumbers } from "@/domains/forms/question-numbers";
 import { ChevronUp, ChevronDown, Copy, GripVertical, Trash2 } from "lucide-react";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
 import { QUESTION_TYPE_META, TypeTile } from "./question-meta";
 import { cn } from "cn";
+import { DRAGGED_CARD, DROP_SLOT, passesMiddle, previewOrder } from "./drag-order";
 
 const ROW_ACTION =
   "fc-focus grid size-6 place-items-center rounded-xs hover:bg-hover-wash-strong disabled:opacity-30 max-lg:size-8";
@@ -120,14 +122,39 @@ export function QuestionList({
 }) {
   const hasWelcome = questions[0]?.type === "welcome_screen";
   const firstMovable = hasWelcome ? 1 : 0;
+  // The dragged question's index, and the position it would drop at; the
+  // list is drawn in that would-be order (drag highlight, 8 Dec 2026).
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [overIndex, setOverIndex] = useState<number | null>(null);
+  // A mouse drag shows the browser's picture of the row under the pointer,
+  // so the row left in the list is the slot; a finger drag has no
+  // picture, so the row itself is the dragged card.
+  const [byMouse, setByMouse] = useState(false);
+  const order = previewOrder(questions.length, dragIndex, overIndex);
   // Respondent-facing numbers: the welcome screen and page breaks have none.
   const numbers = questionNumbers(questions);
+  const moveTo = (at: number, y: number, row: HTMLElement) => {
+    if (
+      dragIndex === null ||
+      overIndex === null ||
+      at < firstMovable ||
+      !passesMiddle(y, row.getBoundingClientRect(), overIndex, at)
+    )
+      return;
+    setOverIndex(at);
+  };
+  const finish = () => {
+    if (dragIndex !== null && overIndex !== null && overIndex !== dragIndex) {
+      onReorder(dragIndex, overIndex);
+    }
+    setDragIndex(null);
+    setOverIndex(null);
+  };
 
   return (
     <ol className="flex flex-col gap-0.5" aria-label="Questions">
-      {questions.map((question, index) => {
+      {order.map((index, position) => {
+        const question = questions[index];
         const meta = QUESTION_TYPE_META[question.type];
         const selected = question.id === selectedId;
         // The welcome screen is pinned first — see isWelcomeScreen.
@@ -138,43 +165,56 @@ export function QuestionList({
           ? question.label.trim()
             ? `Page · ${question.label.trim()}`
             : "Page break"
-          : question.label || meta.label;
+          : readableRecall(question.label, questions) || meta.label;
 
         return (
           <li
             key={question.id}
-            data-row-index={index}
+            data-row-index={position}
+            data-dragging={dragIndex === index || undefined}
             onDragOver={(e) => {
-              if (dragIndex === null || index < firstMovable) return;
+              if (dragIndex === null || position < firstMovable) return;
               e.preventDefault();
-              if (overIndex !== index) setOverIndex(index);
+              moveTo(position, e.clientY, e.currentTarget);
             }}
             onDrop={(e) => {
               e.preventDefault();
-              if (dragIndex !== null && index >= firstMovable)
-                onReorder(dragIndex, index);
-              setDragIndex(null);
-              setOverIndex(null);
+              finish();
             }}
             className={cn(
               "group relative flex h-10 items-center gap-2 rounded-sm pr-1.5 pl-1",
+              // The browser's picture of the row while it's dragged.
+              "data-[drag-picture=true]:text-foreground data-[drag-picture=true]:rounded-[10px] data-[drag-picture=true]:bg-[#FFFAF8] data-[drag-picture=true]:shadow-[inset_0_0_0_2px_var(--primary)]",
               pageBreak && "border-input mt-1 border-t border-dashed",
-              selected ? "bg-secondary text-secondary-foreground" : "hover:bg-hover-wash",
-              dragIndex === index && "opacity-50",
-              dragIndex !== null &&
-                overIndex === index &&
-                dragIndex !== index &&
-                (dragIndex < index
-                  ? "shadow-[inset_0_-3px_0_var(--primary)]"
-                  : "shadow-[inset_0_3px_0_var(--primary)]"),
+              dragIndex === index
+                ? byMouse
+                  ? `${DROP_SLOT} rounded-[10px] [&>*]:invisible`
+                  : `${DRAGGED_CARD} text-foreground rounded-[10px]`
+                : selected
+                  ? "bg-secondary text-secondary-foreground"
+                  : "hover:bg-hover-wash",
             )}
           >
             <span
               draggable={!pinned}
               onDragStart={(e) => {
-                setDragIndex(index);
+                // After the browser has started the drag: hiding the row in
+                // the same tick as dragstart makes Chrome cancel it.
+                setTimeout(() => {
+                  setDragIndex(index);
+                  setOverIndex(index);
+                  setByMouse(true);
+                }, 0);
                 e.dataTransfer.effectAllowed = "move";
                 e.dataTransfer.setData("text/plain", question.id);
+                // The picture under the pointer is the whole row with the
+                // dragged look, not just the grip.
+                const row = e.currentTarget.closest("li");
+                if (row) {
+                  row.dataset.dragPicture = "true";
+                  e.dataTransfer.setDragImage(row, 16, 20);
+                  requestAnimationFrame(() => delete row.dataset.dragPicture);
+                }
               }}
               onDragEnd={() => {
                 setDragIndex(null);
@@ -193,6 +233,7 @@ export function QuestionList({
                 }
                 setDragIndex(index);
                 setOverIndex(index);
+                setByMouse(false);
               }}
               onPointerMove={(e) => {
                 if (dragIndex === null || e.pointerType === "mouse") return;
@@ -200,17 +241,11 @@ export function QuestionList({
                   .elementFromPoint(e.clientX, e.clientY)
                   ?.closest<HTMLElement>("[data-row-index]");
                 const at = row ? Number(row.dataset.rowIndex) : NaN;
-                if (Number.isInteger(at) && at >= firstMovable && at !== overIndex) {
-                  setOverIndex(at);
-                }
+                if (row && Number.isInteger(at)) moveTo(at, e.clientY, row);
               }}
               onPointerUp={(e) => {
                 if (dragIndex === null || e.pointerType === "mouse") return;
-                if (overIndex !== null && overIndex !== dragIndex) {
-                  onReorder(dragIndex, overIndex);
-                }
-                setDragIndex(null);
-                setOverIndex(null);
+                finish();
               }}
               onPointerCancel={() => {
                 setDragIndex(null);

@@ -1,5 +1,7 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/confirm";
+
 import { useState, useTransition } from "react";
 import { Copy, Trash2, X } from "lucide-react";
 import {
@@ -221,8 +223,14 @@ export function TeamSettings({
                       size="icon"
                       aria-label={`Remove ${display}`}
                       disabled={pending}
-                      onClick={() => {
-                        if (window.confirm(`Remove ${display} from this workspace?`)) {
+                      onClick={async () => {
+                        if (
+                          await confirmDialog({
+                            title: `Remove ${display} from this workspace?`,
+                            confirmLabel: "Remove",
+                            destructive: true,
+                          })
+                        ) {
                           run(() => removeMemberAction(m.userId), "Removed.");
                         }
                       }}
@@ -289,11 +297,14 @@ export function TeamSettings({
           <Button
             variant="outline"
             disabled={pending}
-            onClick={() => {
+            onClick={async () => {
               if (
-                window.confirm(
-                  "Leave this workspace? You'll need a new invitation to come back.",
-                )
+                await confirmDialog({
+                  title:
+                    "Leave this workspace? You'll need a new invitation to come back.",
+                  confirmLabel: "Leave",
+                  destructive: true,
+                })
               ) {
                 run(() => leaveWorkspaceAction());
               }

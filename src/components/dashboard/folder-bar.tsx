@@ -1,5 +1,7 @@
 "use client";
 
+import { confirmDialog, promptDialog } from "@/components/ui/confirm";
+
 import { useState, useTransition } from "react";
 import { Folder, FolderPlus, MoreHorizontal } from "lucide-react";
 import {
@@ -85,8 +87,13 @@ export function FolderBar({
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start">
                 <DropdownMenuItem
-                  onSelect={() => {
-                    const next = window.prompt("Rename folder", folder.name);
+                  onSelect={async () => {
+                    const next = await promptDialog({
+                      title: "Rename folder",
+                      label: "Folder name",
+                      value: folder.name,
+                      maxLength: 80,
+                    });
                     if (!next || next === folder.name) return;
                     start(async () => {
                       const result = await renameFolderAction(folder.id, next);
@@ -98,13 +105,20 @@ export function FolderBar({
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   variant="destructive"
-                  onSelect={() => {
+                  onSelect={async () => {
                     const n = counts[folder.id] ?? 0;
                     const message =
                       n > 0
                         ? `Delete “${folder.name}”? Its ${n} form${n === 1 ? "" : "s"} won't be deleted; they'll move out of the folder.`
                         : `Delete “${folder.name}”?`;
-                    if (!window.confirm(message)) return;
+                    if (
+                      !(await confirmDialog({
+                        title: message,
+                        confirmLabel: "Delete folder",
+                        destructive: true,
+                      }))
+                    )
+                      return;
                     start(async () => {
                       const result = await deleteFolderAction(folder.id);
                       if (result.ok) {

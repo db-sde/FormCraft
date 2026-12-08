@@ -1,5 +1,6 @@
 "use client";
 
+import { readableRecall } from "@/domains/logic/recall-pattern";
 import type { RuleProposal } from "@/domains/ai/rule-draft";
 import {
   useCallback,
@@ -181,6 +182,7 @@ import { cn } from "cn";
 import { createEditHistory } from "./edit-history";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { PhoneQuestionList } from "./phone-question-list";
+import { revealFocusedField, usePhoneKeyboard } from "./use-phone-keyboard";
 import { PhoneQuestionEditor } from "./phone-question-editor";
 import { buildFlowGraph } from "./flow/graph";
 import type { MapSelection } from "./flow/flow-map";
@@ -505,6 +507,8 @@ export function FormBuilder({
     "questions" | "edit" | "settings" | "design"
   >(initialPane === "design" ? "design" : "questions");
   const narrow = useMediaQuery("(max-width: 1023px)");
+  // Phone typing fix (8 Dec 2026): the keyboard is up.
+  const keyboardOpen = usePhoneKeyboard(narrow);
   // List or Map on the Build tab (Formflow features, stage 4), remembered
   // per form in this browser.
   const [buildView, setBuildView] = useBuildView(formId);
@@ -1686,12 +1690,22 @@ export function FormBuilder({
     ? schema.questions.findIndex((q) => q.id === selectedQuestion.id)
     : -1;
 
+  // A question is open in place in the phone list.
+  const phoneCardShown =
+    narrow &&
+    phoneCardOpen &&
+    selection.kind === "question" &&
+    !starter &&
+    mobilePane === "questions";
+
   return (
     <BuilderCapabilitiesContext.Provider value={{ placesAvailable, emailCodesAvailable }}>
       {/* The 600px floor is for desktops only: on a short phone screen (or
           a zoomed-in window) it made the page taller than the screen, so the
           pinned tab bar sat over the Add question button (QA FC11-06). */}
-      <div className="bg-background flex h-dvh flex-col lg:min-h-[600px]">
+      {/* On a phone, the height left above the keyboard (--vvh): iOS keeps
+          100dvh at full height, so the bottom of the builder sat behind it. */}
+      <div className="bg-background flex h-dvh flex-col max-lg:h-[var(--vvh,100dvh)] lg:min-h-[600px]">
         <FormPhoneHeader
           className="lg:hidden"
           title={
@@ -2116,7 +2130,9 @@ export function FormBuilder({
 
         <div
           className={cn(
-            "grid min-h-0 flex-1 max-lg:flex max-lg:flex-col max-lg:pb-[calc(60px+env(safe-area-inset-bottom))]",
+            "grid min-h-0 flex-1 max-lg:flex max-lg:flex-col",
+            // Room for the tab bar, which hides while typing.
+            !keyboardOpen && "max-lg:pb-[calc(60px+env(safe-area-inset-bottom))]",
             mapMode
               ? mapIssuesOpen
                 ? mapPanelShown
@@ -2139,7 +2155,7 @@ export function FormBuilder({
               mapMode && !narrow && "hidden",
             )}
           >
-            {narrow && canvasShown && (
+            {narrow && canvasShown && !keyboardOpen && (
               <div className="flex shrink-0 px-4 pt-3">
                 <BuildViewSwitch view={buildView} onChange={setBuildView} />
               </div>
@@ -2168,7 +2184,12 @@ export function FormBuilder({
                 />
               </div>
             ) : (
-              <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-2.5 pt-3.5 pb-2.5 max-lg:px-4">
+              <div
+                // A field in the open card comes up into view, clear of
+                // the keyboard, once it has opened (phone typing fix).
+                onFocus={narrow ? (e) => revealFocusedField(e.target) : undefined}
+                className="flex flex-1 scroll-pt-3 scroll-pb-6 flex-col gap-4 overflow-y-auto px-2.5 pt-3.5 pb-2.5 max-lg:px-4"
+              >
                 <div className="flex flex-col gap-0.5">
                   <div className="flex items-center justify-between px-2 pb-1.5 max-lg:hidden">
                     <span className="text-muted-foreground text-[11.5px] font-bold tracking-[0.1em] uppercase">
@@ -2249,8 +2270,18 @@ export function FormBuilder({
                     </p>
                   )}
                   {/* On a phone it stays in sight at the bottom of the list,
-                    however long the list is (QA FC11-06, run 12). */}
-                  <div className="max-lg:bg-background max-lg:sticky max-lg:bottom-0 max-lg:z-10 max-lg:pt-1 max-lg:pb-2">
+                    however long the list is (QA FC11-06, run 12), but not
+                    while a question is open or the keyboard is up: then it
+                    sat over the card being edited (phone typing fix). */}
+                  <div
+                    data-add-question-bar
+                    className={cn(
+                      !phoneCardShown &&
+                        !keyboardOpen &&
+                        "max-lg:bg-background max-lg:sticky max-lg:bottom-0 max-lg:z-10 max-lg:pt-1 max-lg:pb-2",
+                      (phoneCardShown || keyboardOpen) && "max-lg:pb-2",
+                    )}
+                  >
                     <AddQuestionMenu
                       onAdd={handleAdd}
                       library={{
@@ -2313,7 +2344,9 @@ export function FormBuilder({
                     {schema.endings.map((ending) => {
                       const on =
                         selection.kind === "ending" && selection.id === ending.id;
-                      const label = ending.title || "Untitled ending";
+                      const label =
+                        readableRecall(ending.title, schema.questions) ||
+                        "Untitled ending";
                       return (
                         <li
                           key={ending.id}
@@ -3044,7 +3077,9 @@ export function FormBuilder({
 
         {/* Phones: one tab bar for the whole form (phone fixes P1-3). */}
         <FormPhoneTabs
-          className="lg:hidden"
+          // Hidden while typing: on iOS it rode up over the card (phone
+          // typing fix).
+          className={cn("lg:hidden", keyboardOpen && "hidden")}
           formId={formId}
           active={mobilePane === "design" ? "design" : "questions"}
           responseCount={responseCount}

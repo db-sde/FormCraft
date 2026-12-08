@@ -3,7 +3,7 @@
 import { rateLimit } from "@/domains/abuse/limit";
 import { trackAccountEvent } from "@/lib/analytics/account-events";
 
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import {
   SignupInput,
   LoginInput,
@@ -105,7 +105,7 @@ export async function signUpAction(
 
   // With email confirmation switched off, Supabase signs them in right
   // away: no inbox step, straight into the app.
-  if (data.session) redirect(safeNextPath(formData.get("next")));
+  if (data.session) redirect(safeNextPath(formData.get("next")), RedirectType.replace);
 
   redirect("/signup/check-email");
 }
@@ -148,11 +148,13 @@ export async function logInAction(
   // Back to the page that sent them to login (the middleware passes it
   // as ?next=), not always the dashboard — after the second factor, for
   // accounts that have one (P3.13).
+  // Replacing the login page in the history, so Back from the dashboard
+  // doesn't show the login form to someone signed in (QA FC24-09).
   const next = safeNextPath(formData.get("next"));
   if (await needsSecondFactor(supabase)) {
-    redirect(`/two-factor?next=${encodeURIComponent(next)}`);
+    redirect(`/two-factor?next=${encodeURIComponent(next)}`, RedirectType.replace);
   }
-  redirect(next);
+  redirect(next, RedirectType.replace);
 }
 
 export async function logOutAction(): Promise<void> {

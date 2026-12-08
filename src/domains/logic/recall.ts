@@ -3,6 +3,9 @@ import type { Value } from "@/domains/forms/schema/logic-model";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import { formatAnswerValue } from "@/domains/responses/format";
 import { evaluateCalculations, formatCalculation, type CalcValues } from "./calculations";
+import { hasRecall, RECALL_PATTERN } from "./recall-pattern";
+
+export { hasRecall, readableRecall, RECALL_PATTERN } from "./recall-pattern";
 
 /**
  * Recall / dynamic text: `{{score}}` (a variable, calculation or URL
@@ -12,8 +15,6 @@ import { evaluateCalculations, formatCalculation, type CalcValues } from "./calc
  * escapes it), never as HTML. Unknown names render as nothing rather
  * than showing braces to a respondent.
  */
-export const RECALL_PATTERN =
-  /\{\{\s*(answer:[A-Za-z0-9_-]+|calc:[a-z][a-z0-9_]*|[a-z][a-z0-9_]*)\s*\}\}/g;
 
 export type RecallSource = {
   schema: FormSchemaV1;
@@ -66,10 +67,6 @@ function lookup(token: string, source: RecallSource): string {
   const variable = (source.schema.variables ?? []).find((v) => v.name === token);
   if (variable) return formatValue(source.variables[variable.id]);
   return source.hidden[token] ?? "";
-}
-
-export function hasRecall(text: string | undefined): boolean {
-  return !!text && /\{\{/.test(text);
 }
 
 export function renderRecall(text: string, source: RecallSource): string;

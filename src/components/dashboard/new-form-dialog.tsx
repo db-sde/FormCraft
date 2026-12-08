@@ -172,7 +172,7 @@ function NewFormSheet({ aiLocked, onClose }: { aiLocked: boolean; onClose: () =>
           <span className="text-[14px] font-semibold">Form name</span>
           <Input
             name="name"
-            defaultValue="Untitled form"
+            placeholder="Untitled form"
             maxLength={200}
             className="h-12 text-base"
           />
@@ -279,7 +279,8 @@ export function NewFormDialog({ onClose }: { onClose: () => void }) {
         <DialogHeader>
           <DialogTitle>Start a new form</DialogTitle>
           <DialogDescription className="sr-only">
-            Name it and choose how to start: blank, from a template or described with AI.
+            Name it and choose how to start: blank, from a template or described with AI,
+            or import a form you already have.
           </DialogDescription>
         </DialogHeader>
         <form
@@ -303,7 +304,7 @@ export function NewFormDialog({ onClose }: { onClose: () => void }) {
             <Input
               ref={nameRef}
               name="name"
-              defaultValue="Untitled form"
+              placeholder="Untitled form"
               maxLength={200}
               className="h-10"
             />
@@ -366,6 +367,19 @@ export function NewFormDialog({ onClose }: { onClose: () => void }) {
                 );
               })}
             </div>
+            {/* Import lives on Templates, as on the phone sheet (import
+                bug IMP-02). */}
+            <p className="text-muted-foreground text-[13px]">
+              Already have it in Google Forms or Typeform?{" "}
+              <Link
+                href="/templates#import"
+                onClick={onClose}
+                className="fc-focus text-primary inline-flex items-center gap-1 rounded-xs font-semibold hover:underline"
+              >
+                <Link2 className="size-3.5" />
+                Import from a link
+              </Link>
+            </p>
           </div>
 
           {how === "template" && (

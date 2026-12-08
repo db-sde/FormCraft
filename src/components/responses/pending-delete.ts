@@ -12,7 +12,7 @@ import { deleteResponseAction } from "@/app/(form)/forms/[id]/(sections)/respons
  */
 const UNDO_MS = 5000;
 
-type Pending = { formId: string; commit: () => void };
+type Pending = { formId: string; commit: (leaving?: boolean) => void };
 const pending = new Map<string, Pending>();
 /** Deleted for good: kept hidden until the list's fresh copy arrives. */
 const deleted = new Set<string>();
@@ -42,7 +42,19 @@ export function usePendingDeletes(): ReadonlySet<string> {
 }
 
 function flushAll() {
-  for (const p of Array.from(pending.values())) p.commit();
+  for (const p of Array.from(pending.values())) p.commit(true);
+}
+
+/** The delete as a request that survives the page unloading: a server
+ * action's is dropped on reload or close (QA FC24-01). */
+async function sendDelete(formId: string, responseId: string): Promise<{ ok: boolean }> {
+  const res = await fetch(`/api/forms/${formId}/responses/delete`, {
+    method: "POST",
+    keepalive: true,
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ ids: [responseId] }),
+  });
+  return { ok: res.ok };
 }
 
 if (typeof window !== "undefined") {
@@ -70,11 +82,13 @@ export function deleteWithUndo({
   if (pending.has(responseId)) return;
   let settled = false;
   const shown: { toastId?: string | number } = {};
-  const commit = () => {
+  const commit = (leaving = false) => {
     if (settled) return;
     settled = true;
     if (shown.toastId !== undefined) toast.dismiss(shown.toastId);
-    void deleteResponseAction(formId, responseId)
+    void (
+      leaving ? sendDelete(formId, responseId) : deleteResponseAction(formId, responseId)
+    )
       .then((result) => {
         pending.delete(responseId);
         if (result.ok) deleted.add(responseId);
@@ -104,7 +118,7 @@ export function deleteWithUndo({
   shown.toastId = toast(`${noun} deleted.`, {
     duration: UNDO_MS,
     action: { label: "Undo", onClick: undo },
-    onAutoClose: commit,
-    onDismiss: commit,
+    onAutoClose: () => commit(),
+    onDismiss: () => commit(),
   });
 }

@@ -239,25 +239,28 @@ const SAMPLE_LEADS = [
 function SampleLeads() {
   return (
     <div className="border-border bg-card overflow-hidden rounded-md border text-[13px]">
-      <div className="text-muted-foreground border-border grid grid-cols-[1.1fr_1.3fr_1fr_0.9fr] gap-3 border-b px-3 py-2 text-[11.5px] font-semibold">
+      {/* On a phone: who (with their contact below) and status; the form
+          column joins from sm up, so nothing is cut to "Priya Ra..." (QA FC24-P07). */}
+      <div className="text-muted-foreground border-border grid grid-cols-[1fr_auto] gap-3 border-b px-3 py-2 text-[11.5px] font-semibold sm:grid-cols-[1.1fr_1.3fr_1fr_0.9fr]">
         <span>Name</span>
-        <span>Contact</span>
-        <span>Form</span>
+        <span className="hidden sm:block">Contact</span>
+        <span className="hidden sm:block">Form</span>
         <span>Status</span>
       </div>
       {SAMPLE_LEADS.map(([name, contact, form, status, when]) => (
         <div
           key={name}
-          className="border-border grid grid-cols-[1.1fr_1.3fr_1fr_0.9fr] gap-3 border-b px-3 py-2.5 last:border-b-0"
+          className="border-border grid grid-cols-[1fr_auto] gap-3 border-b px-3 py-2.5 last:border-b-0 sm:grid-cols-[1.1fr_1.3fr_1fr_0.9fr]"
         >
-          <span className="truncate font-semibold">
+          <span className="min-w-0 truncate font-semibold">
             {name}
-            <span className="text-muted-foreground block text-[11.5px] font-normal">
+            <span className="text-muted-foreground block truncate text-[11.5px] font-normal">
+              <span className="sm:hidden">{contact} · </span>
               {when}
             </span>
           </span>
-          <span className="truncate">{contact}</span>
-          <span className="text-muted-foreground truncate">{form}</span>
+          <span className="hidden truncate sm:block">{contact}</span>
+          <span className="text-muted-foreground hidden truncate sm:block">{form}</span>
           <span
             className={
               status === "Completed"

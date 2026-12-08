@@ -1,5 +1,7 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/confirm";
+
 import Link from "next/link";
 
 import { useTransition } from "react";
@@ -61,11 +63,13 @@ export function VersionHistory({
                   variant="outline"
                   size="sm"
                   disabled={pending}
-                  onClick={() => {
+                  onClick={async () => {
                     if (
-                      window.confirm(
-                        `Replace your draft with version ${number}? Unpublished changes in the draft will be lost.`,
-                      )
+                      await confirmDialog({
+                        title: `Replace your draft with version ${number}? Unpublished changes in the draft will be lost.`,
+                        confirmLabel: "Replace draft",
+                        destructive: true,
+                      })
                     ) {
                       start(async () => {
                         const result = await restoreVersionAction(formId, v.id);

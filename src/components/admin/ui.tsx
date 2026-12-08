@@ -51,7 +51,9 @@ export function buttonClass(
 ): string {
   return cn(
     "hk-focus inline-flex items-center justify-center gap-2 rounded-[12px] border font-medium whitespace-nowrap no-underline transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-    size === "sm" ? "min-h-9 px-3.5 text-[13px]" : "min-h-11 px-[18px] text-sm",
+    size === "sm"
+      ? "min-h-11 px-3.5 text-[13px] sm:min-h-9"
+      : "min-h-11 px-[18px] text-sm",
     variant === "secondary" &&
       "border-[#C9C6BF] bg-white text-[#17181C] hover:border-[#17181C] disabled:hover:border-[#C9C6BF]",
     variant === "primary" &&

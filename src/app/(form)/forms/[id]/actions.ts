@@ -144,6 +144,17 @@ export async function publishAction(formId: string): Promise<PublishResult> {
     if (error instanceof FormSchemaError) {
       return { ok: false, code: "invalid", message: schemaErrorMessage(error) };
     }
+    // Supabase errors are plain objects, not Errors: keep their message
+    // and code so the failure can be traced.
+    const failure = error as { message?: unknown; code?: unknown };
+    console.error(
+      JSON.stringify({
+        event: "publish_failed",
+        formId,
+        error: typeof failure?.message === "string" ? failure.message : String(error),
+        code: typeof failure?.code === "string" ? failure.code : undefined,
+      }),
+    );
     return {
       ok: false,
       code: "unknown",

@@ -12,6 +12,7 @@ import {
 import "./globals.css";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
+import { ConfirmHost } from "@/components/ui/confirm";
 import { headers } from "next/headers";
 import { ThemeProvider } from "@/components/theme-provider";
 
@@ -77,6 +78,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeProvider nonce={nonce}>
           <TooltipProvider>{children}</TooltipProvider>
           <Toaster />
+          <ConfirmHost />
         </ThemeProvider>
       </body>
     </html>

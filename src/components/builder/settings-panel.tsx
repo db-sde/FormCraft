@@ -14,7 +14,12 @@ import { ConsentSettingsPanel, DateRangeSettingsPanel } from "./range-consent-se
 import { DateSettingsPanel } from "./date-settings";
 import { RepeatGroupSettingsPanel } from "./repeat-group-settings";
 import { ImageUploadField } from "./image-upload-field";
-import { ADDABLE_QUESTION_TYPES, QUESTION_TYPE_META, TypeTile } from "./question-meta";
+import {
+  ADDABLE_QUESTION_TYPES,
+  QUESTION_TYPE_META,
+  questionTypeLabel,
+  TypeTile,
+} from "./question-meta";
 import {
   ChipToggles,
   PANEL_INPUT,
@@ -133,7 +138,12 @@ export function SettingsPanel({
             onValueChange={(value) => onChangeType(value as QuestionType)}
           >
             <SelectTrigger className="h-[38px] w-full" aria-label="Question type">
-              <SelectValue />
+              {/* The name the panel's title uses: "Picture choice", not
+                  its stored type "Multiple choice" (QA FC24-23). */}
+              <SelectValue>
+                <TypeTile type={question.type} size={22} />
+                {questionTypeLabel(question)}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               {ADDABLE_QUESTION_TYPES.map((type) => (

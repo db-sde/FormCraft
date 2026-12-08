@@ -1,5 +1,7 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/confirm";
+
 import { useState, useTransition } from "react";
 import { Send, Trash2 } from "lucide-react";
 import {
@@ -43,6 +45,8 @@ function QuestionPicker({
             <button
               key={q.id}
               type="button"
+              title={q.label}
+              aria-label={`${q.number} · ${q.label}`}
               aria-pressed={on}
               disabled={!on && value.length >= 10}
               onClick={() =>
@@ -55,7 +59,9 @@ function QuestionPicker({
                   : "border-input hover:bg-hover-wash disabled:opacity-40",
               )}
             >
-              {q.number} · {q.label.slice(0, 28)}
+              {/* Cut with an ellipsis, the whole title on hover (QA FC24-25). */}
+              {q.number} ·{" "}
+              {q.label.length > 28 ? `${q.label.slice(0, 27).trimEnd()}…` : q.label}
             </button>
           );
         })}
@@ -126,8 +132,14 @@ export function SlackPanel({
               size="icon"
               aria-label="Disconnect Slack"
               disabled={pending}
-              onClick={() => {
-                if (window.confirm("Stop sending responses to this Slack channel?")) {
+              onClick={async () => {
+                if (
+                  await confirmDialog({
+                    title: "Stop sending responses to this Slack channel?",
+                    confirmLabel: "Disconnect",
+                    destructive: true,
+                  })
+                ) {
                   start(() => deleteWebhookEndpointAction(formId, endpoint.id));
                 }
               }}

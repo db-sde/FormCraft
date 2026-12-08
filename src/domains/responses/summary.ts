@@ -216,7 +216,7 @@ export function summarizeAnswers(
     const base: Base = {
       questionId: question.id,
       number,
-      label: questionColumnLabel(question),
+      label: questionColumnLabel(question, schema.questions),
       answered: values.length,
     };
     const summary = summarizeQuestion(question, values, base, answered);

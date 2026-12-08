@@ -1,5 +1,7 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/confirm";
+
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/lib/toast";
@@ -174,11 +176,15 @@ export function PlanCheckout({
                   size="sm"
                   variant="ghost"
                   disabled={pending}
-                  onClick={() => {
+                  onClick={async () => {
                     if (
-                      window.confirm(
-                        "Cancel at the end of the paid period? The workspace then moves to Free; nothing is deleted.",
-                      )
+                      await confirmDialog({
+                        title:
+                          "Cancel at the end of the paid period? The workspace then moves to Free; nothing is deleted.",
+                        confirmLabel: "Cancel at period end",
+                        destructive: true,
+                        cancelLabel: "Keep my plan",
+                      })
                     )
                       go(
                         () => setCancelAction(true),

@@ -1,5 +1,7 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/confirm";
+
 import { useState, useTransition } from "react";
 import {
   createScimTokenAction,
@@ -19,7 +21,7 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "@/lib/toast";
 import { notOnPlanMessage } from "@/domains/billing/entitlements";
 
-const CODE = "bg-muted rounded px-1.5 py-0.5 font-mono text-[12.5px] break-all";
+const CODE = "bg-muted rounded px-1.5 py-0.5 font-mono text-[12.5px] wrap-anywhere";
 
 function SsoSection({
   sso,
@@ -97,12 +99,14 @@ function SsoSection({
               id="sso-enforced"
               checked={sso.enforced}
               disabled={pending}
-              onCheckedChange={(enforced) => {
+              onCheckedChange={async (enforced) => {
                 if (
                   enforced &&
-                  !window.confirm(
-                    "Require single sign-on? Members who log in with a password won't be able to open this workspace. The owner can always get in.",
-                  )
+                  !(await confirmDialog({
+                    title:
+                      "Require single sign-on? Members who log in with a password won't be able to open this workspace. The owner can always get in.",
+                    confirmLabel: "Require SSO",
+                  }))
                 )
                   return;
                 save({ enforced, defaultRole: sso.defaultRole });
@@ -183,12 +187,14 @@ function ScimSection({
               variant="outline"
               size="sm"
               disabled={pending}
-              onClick={() => {
+              onClick={async () => {
                 if (
                   scim &&
-                  !window.confirm(
-                    "Make a new token? The current one stops working at once.",
-                  )
+                  !(await confirmDialog({
+                    title: "Make a new token? The current one stops working at once.",
+                    confirmLabel: "Make new token",
+                    destructive: true,
+                  }))
                 )
                   return;
                 start(async () => {
@@ -205,11 +211,13 @@ function ScimSection({
                 variant="ghost"
                 size="sm"
                 disabled={pending}
-                onClick={() => {
+                onClick={async () => {
                   if (
-                    !window.confirm(
-                      "Turn SCIM off? Your identity provider's calls will fail.",
-                    )
+                    !(await confirmDialog({
+                      title: "Turn SCIM off? Your identity provider's calls will fail.",
+                      confirmLabel: "Turn off",
+                      destructive: true,
+                    }))
                   )
                     return;
                   start(async () => {

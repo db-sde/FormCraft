@@ -215,8 +215,8 @@ export function ConnectionSettings({
     >
       <p className="text-muted-foreground text-[13px] leading-normal">
         In Stripe → Developers → Webhooks, add an endpoint for{" "}
-        <code className="font-mono break-all">{stripeWebhookUrl}</code> with the events{" "}
-        <code className="font-mono">checkout.session.*</code> and{" "}
+        <code className="font-mono wrap-anywhere">{stripeWebhookUrl}</code> with the
+        events <code className="font-mono">checkout.session.*</code> and{" "}
         <code className="font-mono">charge.refunded</code>, then paste its signing secret
         and a secret (or restricted) key below.
       </p>
@@ -268,8 +268,8 @@ export function ConnectionSettings({
     >
       <p className="text-muted-foreground text-[13px] leading-normal">
         In Razorpay → Account &amp; Settings → Webhooks, add{" "}
-        <code className="font-mono break-all">{razorpayWebhookUrl}</code> with the events{" "}
-        <code className="font-mono">payment.captured</code>,{" "}
+        <code className="font-mono wrap-anywhere">{razorpayWebhookUrl}</code> with the
+        events <code className="font-mono">payment.captured</code>,{" "}
         <code className="font-mono">payment.failed</code>,{" "}
         <code className="font-mono">order.paid</code> and{" "}
         <code className="font-mono">refund.processed</code>, and a secret of your choice.

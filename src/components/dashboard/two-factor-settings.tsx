@@ -1,5 +1,7 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/confirm";
+
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
@@ -206,11 +208,13 @@ export function TwoFactorSettings({
                 variant="outline"
                 size="sm"
                 disabled={pending}
-                onClick={() => {
+                onClick={async () => {
                   if (
-                    !window.confirm(
-                      "Replace your recovery codes? The old ones stop working.",
-                    )
+                    !(await confirmDialog({
+                      title: "Replace your recovery codes? The old ones stop working.",
+                      confirmLabel: "Replace codes",
+                      destructive: true,
+                    }))
                   )
                     return;
                   start(async () => {

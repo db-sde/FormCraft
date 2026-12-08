@@ -568,7 +568,7 @@ function DeliveryLine({
         >
           <div className="flex min-w-0 flex-col gap-2">
             <h4 className="text-[12px] font-bold tracking-[0.06em] uppercase">Request</h4>
-            <p className="font-mono text-[12.5px] break-all">POST {url}</p>
+            <p className="font-mono text-[12.5px] wrap-anywhere">POST {url}</p>
             <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-3 gap-y-0.5 font-mono text-[12px]">
               {[
                 ["Content-Type", "application/json"],

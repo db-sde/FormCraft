@@ -52,9 +52,13 @@ test("forms can be filed in folders, and deleting a folder keeps its forms", asy
     await expect(page.getByRole("link", { name: "Alpha form" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Beta form" })).toHaveCount(0);
 
-    page.once("dialog", (dialog) => dialog.accept());
     await folders.getByRole("button", { name: "Clients folder options" }).click();
     await page.getByRole("menuitem", { name: "Delete folder" }).click();
+    // The app's own confirm, not the browser's (QA FC24-15).
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Delete folder" })
+      .click();
     await expect(
       page.getByText("Folder deleted. Its forms are still here."),
     ).toBeVisible();

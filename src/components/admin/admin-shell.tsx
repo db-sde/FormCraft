@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Search, X } from "lucide-react";
@@ -117,18 +118,15 @@ function Footer({
   signOut: (formData: FormData) => void;
 }) {
   return (
-    <div className="mt-auto flex flex-col gap-1 border-t border-[#D9D6CF] px-3 pt-4 text-[13px] text-[#3D4048]">
+    // Pinned to the bottom of the sidebar, so Sign out stays in reach on a
+    // short screen such as a phone on its side (QA AD24-15).
+    <div className="sticky bottom-0 mt-auto flex flex-col gap-1 border-t border-[#D9D6CF] bg-[#F4F2EE] px-3 pt-4 text-[13px] text-[#3D4048]">
       <span className="font-bold text-[#17181C]">
         {name} · {role}
       </span>
       <ZoneNote />
       <form action={signOut}>
-        <button
-          type="submit"
-          className="hk-focus mt-1 min-h-9 rounded-xs font-bold text-[#17181C] underline"
-        >
-          Sign out
-        </button>
+        <SignOutButton className="hk-focus mt-1 min-h-11 rounded-xs text-left font-bold text-[#17181C] underline disabled:no-underline disabled:opacity-70" />
       </form>
     </div>
   );
@@ -346,7 +344,8 @@ export function AdminShell({
             </span>
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-[15px] font-bold">{name}</span>
-              <span className="truncate text-[13px] text-[#5E626B]">
+              {/* Wraps rather than cutting "Times shown in IST" (QA AD24-12). */}
+              <span className="text-[13px] [overflow-wrap:anywhere] text-[#5E626B]">
                 {role} · <ZoneNote />
               </span>
             </span>
@@ -369,15 +368,21 @@ export function AdminShell({
             action={signOut}
             className="border-t border-[#E6E3DD] px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]"
           >
-            <button
-              type="submit"
-              className="hk-focus min-h-12 w-full rounded-[12px] border border-[#C9C6BF] bg-white text-[15px] font-bold"
-            >
-              Sign out
-            </button>
+            <SignOutButton className="hk-focus min-h-12 w-full rounded-[12px] border border-[#C9C6BF] bg-white text-[15px] font-bold disabled:opacity-70" />
           </form>
         </DialogContent>
       </Dialog>
     </div>
+  );
+}
+
+/** Says it's working at once: ending every session takes a moment, and
+ * the page used to sit unchanged until the redirect (QA AD24-09). */
+function SignOutButton({ className }: { className: string }) {
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" disabled={pending} aria-live="polite" className={className}>
+      {pending ? "Signing out…" : "Sign out"}
+    </button>
   );
 }

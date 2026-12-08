@@ -56,11 +56,20 @@ export function ConfirmationPanel({
     );
   }
 
+  // Said on the page, not in the browser's own bubble (QA FC24-06).
+  const ctaUrl = settings.ctaUrl?.trim() ?? "";
+  const ctaUrlInvalid = ctaUrl !== "" && !/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(ctaUrl);
+
   return (
     <form
       className="flex flex-col gap-3.5"
+      noValidate
       onSubmit={(e) => {
         e.preventDefault();
+        if (ctaUrlInvalid) {
+          document.getElementById("confirm-cta-url")?.focus();
+          return;
+        }
         start(async () => {
           const result = await saveConfirmationAction(formId, settings);
           if (result.ok) toast.success("Saved.");
@@ -145,8 +154,19 @@ export function ConfirmationPanel({
             type="url"
             value={settings.ctaUrl ?? ""}
             placeholder="https://example.com/book"
+            aria-invalid={ctaUrlInvalid || undefined}
+            aria-describedby={ctaUrlInvalid ? "confirm-cta-url-error" : undefined}
             onChange={(e) => set({ ctaUrl: e.target.value || null })}
           />
+          {ctaUrlInvalid && (
+            <p
+              id="confirm-cta-url-error"
+              role="alert"
+              className="text-destructive text-xs"
+            >
+              Enter a full web address, like https://example.com/book.
+            </p>
+          )}
         </div>
       </div>
       <Button type="submit" className="self-start" disabled={pending}>

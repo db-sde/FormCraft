@@ -102,6 +102,12 @@ export function ThemeSettingsPanel({
       ? contrastRatio(text, theme.backgroundColor)
       : READABLE;
   const autoText = stageTextColor({ ...theme, textColor: undefined });
+  // Buttons and selected choices are drawn in the primary colour on the
+  // background: 3:1, the bar for controls (WCAG 1.4.11, QA FC24-07).
+  const buttonRatio =
+    HEX_RE.test(theme.backgroundColor) && HEX_RE.test(theme.primaryColor)
+      ? contrastRatio(theme.primaryColor, theme.backgroundColor)
+      : 3;
 
   return (
     <div className="grid grid-cols-2 gap-x-3 gap-y-4">
@@ -150,6 +156,19 @@ export function ThemeSettingsPanel({
             >
               Pick a readable text colour
             </button>
+          </span>
+        </div>
+      )}
+
+      {buttonRatio < 3 && (
+        <div
+          role="status"
+          className="border-warning col-span-full flex gap-2.5 rounded-sm border bg-[var(--chip-draft-bg)] px-3 py-[11px] text-[13px] leading-[1.45] text-[var(--chip-draft-fg)]"
+        >
+          <Contrast className="mt-px size-[17px] shrink-0" />
+          <span>
+            <b>Buttons may be hard to see · {buttonRatio.toFixed(1)}:1</b> The primary
+            colour is close to the background. Aim for at least 3:1.
           </span>
         </div>
       )}

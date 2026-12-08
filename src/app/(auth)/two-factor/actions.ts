@@ -1,6 +1,6 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import { z } from "zod";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -48,13 +48,13 @@ export async function verifyTwoFactorAction(
   const { supabase, user } = await signedIn();
   if (!(await allowAttempt(user.id))) return { error: TOO_MANY };
   const factor = await verifiedTotpFactor(supabase);
-  if (!factor) redirect(safeNextPath(formData.get("next")));
+  if (!factor) redirect(safeNextPath(formData.get("next")), RedirectType.replace);
   const { error } = await supabase.auth.mfa.challengeAndVerify({
     factorId: factor.id,
     code,
   });
   if (error) return { error: "That code didn't work. Codes change every 30 seconds." };
-  redirect(safeNextPath(formData.get("next")));
+  redirect(safeNextPath(formData.get("next")), RedirectType.replace);
 }
 
 /** Sign-in with a recovery code: removes the authenticator so it can be

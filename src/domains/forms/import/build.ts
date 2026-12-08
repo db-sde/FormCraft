@@ -82,6 +82,9 @@ export function plainText(text: unknown, max: number): string {
           .replace(/&gt;/g, ">")
           .replace(/&quot;/g, '"')
           .replace(/&#39;/g, "'")
+          // Typeform's bold-italic (`_*…*_`, `*_…_*`), then bold.
+          .replace(/_\*([^*]+)\*_/g, "$1")
+          .replace(/\*_([^_]+)_\*/g, "$1")
           .replace(/\*\*?([^*]+)\*\*?/g, "$1")
       : "",
     max,

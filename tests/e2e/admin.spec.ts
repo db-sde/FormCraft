@@ -344,7 +344,9 @@ test.describe("Super Admin portal", () => {
     ).toBe("1");
 
     // An unknown staff address is a staff 404, not the app's (QA AR1-27).
-    await page.goto(`${ADMIN}/admin/no-such-page`);
+    const missing = await page.goto(`${ADMIN}/admin/no-such-page`);
+    // A real 404, not "Not found" served as a 200 (QA AD24-06).
+    expect(missing?.status()).toBe(404);
     await expect(page.getByRole("heading", { name: "Not found" })).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Staff home", exact: true }),
@@ -441,8 +443,11 @@ test.describe("Super Admin portal", () => {
     await page.getByRole("link", { name: /^Asked by me/ }).click();
     await expect(page.getByText("Invite Ada Admin as Admin").first()).toBeVisible();
     await portalNav(page).getByRole("link", { name: "Staff", exact: true }).click();
-    page.once("dialog", (d) => void d.accept());
     await page.getByRole("button", { name: `Revoke the invite for ${email}` }).click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Revoke", exact: true })
+      .click();
     await expect(page.getByText("Invite revoked.")).toBeVisible();
   });
 
@@ -777,6 +782,16 @@ test.describe("Super Admin portal", () => {
       page.getByRole("heading", { name: "Privacy", exact: true }),
     ).toBeVisible();
     await page.getByLabel("The person asks to").selectOption("access");
+    // Said on the page, not in the browser's bubble (QA AD24-03, run 24).
+    await page.getByRole("button", { name: "Log request" }).click();
+    await expect(
+      page.getByRole("alert").filter({ hasText: "Add their email address." }),
+    ).toBeVisible();
+    await page.getByLabel("Their email address").fill("abc");
+    await page.getByRole("button", { name: "Log request" }).click();
+    await expect(
+      page.getByRole("alert").filter({ hasText: "Enter a full email address" }),
+    ).toBeVisible();
     await page.getByLabel("Their email address").fill(customer.email);
     await page.getByRole("button", { name: "Log request" }).click();
     await expect(page).toHaveURL(/\/admin\/privacy\/[0-9a-f-]{36}$/);
@@ -842,6 +857,14 @@ test.describe("Super Admin portal", () => {
     await expect(page.getByText(/^Done on /)).toBeVisible();
 
     await nav.getByRole("link", { name: "Notices", exact: true }).click();
+    // Empty subject and message: said beside each field (QA AD24-04).
+    await page.getByRole("button", { name: "Save draft" }).click();
+    await expect(
+      page.getByRole("alert").filter({ hasText: "Add a subject." }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("alert").filter({ hasText: "Add a message." }),
+    ).toBeVisible();
     await page.getByLabel("Kind").selectOption("incident");
     await page.getByLabel("Subject").fill("Short delay to webhooks");
     await page
@@ -855,8 +878,31 @@ test.describe("Super Admin portal", () => {
       .fill("Tell customers about the delay");
     await page.getByRole("button", { name: "Ask to send" }).first().click();
     await expect(page.getByText("Waiting for approval").first()).toBeVisible();
+    // Cancel asks first (QA AD24-05).
     await page.getByRole("button", { name: "Cancel" }).first().click();
+    await page
+      .getByRole("alertdialog", { name: "Cancel this notice?" })
+      .getByRole("button", { name: "Cancel notice" })
+      .click();
     await expect(page.getByText("Cancelled").first()).toBeVisible();
+    // Notice times say their zone (QA RT2-02).
+    await expect(page.getByText(/Today, \d+:\d\d [AP]M \S+/).first()).toBeVisible();
+
+    // The trail names the notice, and finds it by its subject, by the
+    // word "notice" and by a reason (QA AD24-07, AD24-08).
+    await nav.getByRole("link", { name: /^Audit trail/ }).click();
+    await page.getByLabel("Search the audit trail").fill("Short delay to webhooks");
+    await page.keyboard.press("Enter");
+    await expect(
+      page.getByText(
+        /cancelled the notice “Short delay to webhooks” \(to every workspace\)/,
+      ),
+    ).toBeVisible();
+    await page
+      .getByLabel("Search the audit trail")
+      .fill("Tell customers about the delay");
+    await page.keyboard.press("Enter");
+    await expect(page.getByText(/asked to/).first()).toBeVisible();
   });
 
   test("hardening: the monthly access review and an outage drill are recorded", async ({

@@ -113,14 +113,21 @@ test.describe("the staff portal on a phone (P1-10)", () => {
     await noSidewaysScroll(page);
     await shot("1-customers");
 
-    // A customer: back arrow, tiles, tabs; the send bar stays in view.
+    // A customer: back arrow, tiles, tabs; once something changes, the
+    // send bar is pinned in view, as one row (QA AD24-14: before that it
+    // stays in the page, not over it).
     await cards.getByRole("link").first().click();
     await expect(page.getByRole("link", { name: "Back to Customers" })).toBeVisible();
     await expect(page.getByText(`Owner: ${customer.email}`)).toBeVisible();
     await page.getByRole("link", { name: /^Plan/ }).click();
     await expect(page.getByRole("heading", { name: "Change plan" })).toBeVisible();
     const send = page.getByRole("button", { name: "Send for approval" });
+    await expect(send).not.toBeInViewport();
+    await page.getByLabel(/^Reason/).fill("Customer asked on a ticket");
     await expect(send).toBeInViewport();
+    const discard = (await page.getByRole("button", { name: "Discard" }).boundingBox())!;
+    const sendBox = (await send.boundingBox())!;
+    expect(Math.abs(discard.y - sendBox.y)).toBeLessThan(4);
     await shot("2-customer-plan");
     const box = (await send.boundingBox())!;
     expect(box.y + box.height).toBeLessThanOrEqual(844 - 56);

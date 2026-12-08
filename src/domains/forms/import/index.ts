@@ -35,8 +35,11 @@ const UNSUPPORTED =
 /** What a pasted link points at, or a message saying what to paste. */
 export function importTarget(raw: string): ImportTarget | { error: string } {
   let url: URL;
+  const text = raw.trim();
   try {
-    url = new URL(raw.trim());
+    // A link pasted without its scheme ("form.typeform.com/to/…") gets
+    // https:// (import bug IMP-03).
+    url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text : `https://${text}`);
   } catch {
     return { error: UNSUPPORTED };
   }
@@ -101,6 +104,13 @@ const defaultFetch: Fetcher = (url) =>
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
 
+/** One line in the server log saying why an import stopped, so the cause
+ * can be named (import bug, 8 Dec 2026). No answers or personal data:
+ * the link's host and path, statuses and sizes. */
+export function logImportFailure(details: Record<string, unknown>) {
+  console.error(JSON.stringify({ event: "import_failed", ...details }));
+}
+
 async function get(
   url: string,
   fetcher: Fetcher,
@@ -108,7 +118,12 @@ async function get(
   let res: Response;
   try {
     res = await fetcher(url);
-  } catch {
+  } catch (error) {
+    logImportFailure({
+      step: "fetch",
+      url,
+      error: error instanceof Error ? `${error.name}: ${error.message}` : String(error),
+    });
     throw new ImportError("The form couldn't be reached. Check the link and try again.");
   }
   if (res.status >= 300 && res.status < 400) {
@@ -148,9 +163,12 @@ async function loadTypeform(target: { url: string; id: string }, fetcher: Fetche
   if (page.status === 404) throw new ImportError("There's no typeform at that link.");
   let definition =
     page.status === 200 ? findTypeformDefinition(extractTypeformJson(page.body)) : null;
+  let api: Awaited<ReturnType<typeof get>> | null = null;
   if (!definition) {
-    // The renderer's own definition endpoint for embeds.
-    const api = await get(`https://api.typeform.com/single-embed/${target.id}`, fetcher);
+    // Typeform's public read address for a form: it answers for a form
+    // anyone can open, and refuses a private one. (The embed address used
+    // before answers 404 now.)
+    api = await get(`https://api.typeform.com/forms/${target.id}`, fetcher);
     if (api.status === 200) {
       try {
         definition = findTypeformDefinition(JSON.parse(api.body));
@@ -160,11 +178,35 @@ async function loadTypeform(target: { url: string; id: string }, fetcher: Fetche
     }
   }
   if (!definition) {
+    logImportFailure({
+      step: "typeform_definition",
+      form: target.id,
+      page: { status: page.status, bytes: page.body.length },
+      api: api && { status: api.status, bytes: api.body.length },
+    });
+    // Both answered but neither held the questions: the form is public,
+    // the page just isn't in a shape this importer knows.
+    if (page.status === 200 && api?.status === 200) {
+      throw new ImportError(
+        "That typeform opened, but its questions couldn't be found in it. Try again later; if it keeps happening, build it here from a template.",
+      );
+    }
     throw new ImportError(
-      "That typeform couldn't be read. Check it's published and anyone with the link can open it.",
+      "That typeform couldn't be opened. Check it's published and anyone with the link can open it.",
     );
   }
-  return parseTypeform(definition);
+  try {
+    return parseTypeform(definition);
+  } catch (error) {
+    logImportFailure({
+      step: "typeform_parse",
+      form: target.id,
+      error: error instanceof Error ? (error.stack ?? error.message) : String(error),
+    });
+    throw new ImportError(
+      "That typeform opened, but something in it couldn't be converted. Try again later; if it keeps happening, build it here from a template.",
+    );
+  }
 }
 
 /** Fetches and converts a public form. Throws ImportError with a message
@@ -199,5 +241,16 @@ export async function importFromUrl(
   if (form.items.length === 0) {
     throw new ImportError("That form has no questions to import.");
   }
-  return buildImportedSchema(form, { kind: source, url });
+  try {
+    return buildImportedSchema(form, { kind: source, url });
+  } catch (error) {
+    logImportFailure({
+      step: "build",
+      source,
+      error: error instanceof Error ? (error.stack ?? error.message) : String(error),
+    });
+    throw new ImportError(
+      "That form opened, but something in it couldn't be converted. Try again later; if it keeps happening, build it here from a template.",
+    );
+  }
 }

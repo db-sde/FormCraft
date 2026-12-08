@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useViewerZone } from "@/components/local-time";
-import { expiresIn, relative, zoneLabel } from "@/lib/admin/format";
+import { expiresIn, relative, zoneLabel, zoneShort } from "@/lib/admin/format";
 
 function stamp(iso: string, timeZone: string, locale: string): string {
   const date = new Date(iso);
@@ -45,12 +45,15 @@ export function AdminTime({
   const now = useNow();
   const date = new Date(iso);
   let text: string;
+  // A clock time says its zone ("11:07 AM IST"), not only the sidebar
+  // (QA RT2-02).
+  const zone = zoneShort(timeZone, locale, date);
   if (mode === "time") {
-    text = date.toLocaleTimeString(locale, {
+    text = `${date.toLocaleTimeString(locale, {
       hour: "numeric",
       minute: "2-digit",
       timeZone,
-    });
+    })} ${zone}`;
   } else if (mode === "date") {
     text = date.toLocaleDateString("en-GB", {
       day: "numeric",
@@ -59,11 +62,11 @@ export function AdminTime({
       timeZone,
     });
   } else if (mode === "day") {
-    const time = date.toLocaleTimeString(locale, {
+    const time = `${date.toLocaleTimeString(locale, {
       hour: "numeric",
       minute: "2-digit",
       timeZone,
-    });
+    })} ${zone}`;
     const key = (t: number) => new Date(t).toLocaleDateString("en-CA", { timeZone });
     const ref = now ?? date.getTime();
     const day = key(date.getTime());

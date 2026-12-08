@@ -257,7 +257,7 @@ export default async function AuditPage({
                       <li
                         key={e.id}
                         className={cn(
-                          "grid grid-cols-[88px_minmax(0,1fr)_auto] gap-x-4 gap-y-2 border-b border-[#E6E3DD] px-5 py-3.5 last:border-b-0 max-sm:grid-cols-[minmax(0,1fr)_auto]",
+                          "grid grid-cols-[104px_minmax(0,1fr)_auto] gap-x-4 gap-y-2 border-b border-[#E6E3DD] px-5 py-3.5 last:border-b-0 max-sm:grid-cols-[minmax(0,1fr)_auto]",
                           e.is_view && "bg-[#FBFAF8]",
                         )}
                       >

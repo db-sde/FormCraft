@@ -48,7 +48,9 @@ function cell(ref: string, value: unknown, header = false): string {
   // exactly this text, never run (the CSV's apostrophe; QA FC17-P18).
   const style = header
     ? ' s="1"'
-    : typeof value === "string" && looksLikeFormula(raw)
+    : // Whatever the value's type, if it's written as text (QA FC17-P18,
+      // still open on Business in run 24).
+      !(typeof value === "number" && Number.isFinite(value)) && looksLikeFormula(raw)
       ? ' s="2"'
       : "";
   if (typeof value === "number" && Number.isFinite(value)) {

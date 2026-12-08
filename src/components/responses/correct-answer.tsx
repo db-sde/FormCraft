@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { PencilLine } from "lucide-react";
 import { toast } from "sonner";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
@@ -71,18 +72,31 @@ export function CorrectAnswer({
   const missingAnswer = draftToValue(question, draft) === null;
   const [pending, start] = useTransition();
   const fieldId = `correct-${question.id}`;
+  const router = useRouter();
+  // The saved value, until the page's own copy shows it: refreshed now
+  // and again if it still hasn't (QA FC24-10, run 24).
+  const [awaiting, setAwaiting] = useState<string | null>(null);
+  const arrived = awaiting !== null && JSON.stringify(value ?? null) === awaiting;
+  useEffect(() => {
+    if (awaiting === null || arrived) return;
+    router.refresh();
+    const timers = [2500, 6000].map((ms) => setTimeout(() => router.refresh(), ms));
+    return () => timers.forEach(clearTimeout);
+  }, [awaiting, arrived, router]);
 
   function save() {
     setError(null);
     start(async () => {
+      const next = draftToValue(question, draft);
       const result = await correctAnswerAction(
         formId,
         responseId,
         question.id,
-        draftToValue(question, draft),
+        next,
         reason,
       );
       if (result.ok) {
+        setAwaiting(JSON.stringify(next ?? null));
         toast.success("Answer corrected", {
           description: "The original is kept in its history.",
         });

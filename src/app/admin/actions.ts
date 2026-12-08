@@ -196,11 +196,14 @@ export async function staffSignOutAction(): Promise<void> {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (user)
-    await logStaffAuth("staff.sign_out", "succeeded", user.email, {
-      sessions: "all",
-    });
-  await supabase.auth.signOut({ scope: "global" });
+  // Both at once: the wait before the sign-in page was most of the
+  // "nothing happened" in QA AD24-09.
+  await Promise.all([
+    user
+      ? logStaffAuth("staff.sign_out", "succeeded", user.email, { sessions: "all" })
+      : null,
+    supabase.auth.signOut({ scope: "global" }),
+  ]);
   redirect("/admin/login?signed_out=1");
 }
 

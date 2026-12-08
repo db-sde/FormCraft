@@ -1,5 +1,7 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/confirm";
+
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Copy, Lock, PencilLine, Search, Trash2, Users } from "lucide-react";
@@ -165,9 +167,13 @@ export function WorkspaceTemplateCard({
       } else toast.error(result.message, { duration: 8000 });
     });
   }
-  function remove() {
+  async function remove() {
     if (
-      !window.confirm(`Delete the template “${template.title}”? Forms made from it stay.`)
+      !(await confirmDialog({
+        title: `Delete the template “${template.title}”? Forms made from it stay.`,
+        confirmLabel: "Delete",
+        destructive: true,
+      }))
     )
       return;
     start(async () => {

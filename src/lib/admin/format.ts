@@ -106,6 +106,12 @@ export function expiresIn(iso: string, now = Date.now()): string {
   return `Expires in ${Math.round(minutes / 60)} h`;
 }
 
+/** "IST", or "UTC+5:30" when the zone has no short name: for beside a
+ * clock time (QA RT2-02). */
+export function zoneShort(timeZone: string, locale = "en-US", at = new Date()): string {
+  return zoneLabel(timeZone, locale, at).replace(/ \(.*\)$/, "");
+}
+
 /** "IST (UTC+5:30)" or "UTC+5:30" when the zone has no short name. */
 export function zoneLabel(timeZone: string, locale = "en-US", at = new Date()): string {
   const part = (style: "short" | "shortOffset", loc: string) =>

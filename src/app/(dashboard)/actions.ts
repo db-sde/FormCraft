@@ -47,7 +47,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getWorkspacePlan } from "@/domains/billing";
 import { beginAi } from "@/domains/ai/gateway";
 import { countLeadsForForm } from "@/domains/leads";
-import { ImportError, importFromUrl } from "@/domains/forms/import";
+import { ImportError, importFromUrl, logImportFailure } from "@/domains/forms/import";
 import type { Json } from "@/lib/supabase/database.types";
 import { notSetUpMessage } from "@/lib/not-set-up";
 import { planBlocks } from "@/domains/billing/entitlements";
@@ -303,6 +303,10 @@ export async function importFormAction(
     result = await importFromUrl(link);
   } catch (error) {
     if (error instanceof ImportError) return { message: error.message };
+    logImportFailure({
+      step: "unexpected",
+      error: error instanceof Error ? (error.stack ?? error.message) : String(error),
+    });
     return { message: "That form couldn't be imported. Try again." };
   }
 

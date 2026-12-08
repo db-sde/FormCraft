@@ -268,7 +268,7 @@ export default async function FormsPage({
                                   : "asc",
                               page: "1",
                             })}
-                            className="hk-focus rounded-xs hover:underline"
+                            className="hk-focus rounded-xs hover:underline max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
                           >
                             {c.label}
                             {on && <span aria-hidden>{desc ? " ↓" : " ↑"}</span>}

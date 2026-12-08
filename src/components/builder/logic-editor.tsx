@@ -607,8 +607,9 @@ function RuleCard({
 }) {
   const triggerValue =
     rule.on.event === "question_answered" ? `q:${rule.on.questionId}` : rule.on.event;
+  // A page break isn't a step anyone answers (QA FC24-16).
   const answerable = numberedQuestions(schema).filter(
-    ({ question: q }) => q.type !== "welcome_screen",
+    ({ question: q }) => q.type !== "welcome_screen" && q.type !== "page_break",
   );
   const preferredLeft =
     rule.on.event === "question_answered" &&
@@ -786,7 +787,7 @@ function LogicMap({
   onAddRule: (questionId: string) => void;
 }) {
   const steps = numberedQuestions(schema).filter(
-    ({ question: q }) => q.type !== "welcome_screen",
+    ({ question: q }) => q.type !== "welcome_screen" && q.type !== "page_break",
   );
   const active = rules.filter((r) => !r.disabled);
   const incoming = (id: string) => {

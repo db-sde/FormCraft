@@ -35,6 +35,34 @@ export function SaveBar({
   onDiscard: () => void;
 }) {
   if (changes.length === 0) return null;
+  return <ShownSaveBar {...{ changes, saving, canSave, onSave, onDiscard }} />;
+}
+
+let barsShown = 0;
+
+function ShownSaveBar({
+  changes,
+  saving,
+  canSave,
+  onSave,
+  onDiscard,
+}: {
+  changes: string[];
+  saving: boolean;
+  canSave: boolean;
+  onSave: () => void;
+  onDiscard: () => void;
+}) {
+  // Toasts move up while the bar shows, so they never cover Save changes
+  // (QA FC24-20; the rule is in globals.css).
+  useEffect(() => {
+    barsShown += 1;
+    document.documentElement.dataset.saveBar = "";
+    return () => {
+      barsShown -= 1;
+      if (barsShown === 0) delete document.documentElement.dataset.saveBar;
+    };
+  }, []);
   return (
     <div
       role="region"

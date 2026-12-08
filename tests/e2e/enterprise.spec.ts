@@ -162,8 +162,11 @@ test("SSO: the login page, and a workspace that requires it", async ({ page }) =
     // The owner requires SSO in Settings → Security.
     await loginViaUI(page, owner.email, owner.password);
     await page.goto("/settings?tab=security");
-    page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("switch", { name: /Require single sign-on/ }).click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Require SSO" })
+      .click();
     await expect
       .poll(async () => {
         const { data } = await admin

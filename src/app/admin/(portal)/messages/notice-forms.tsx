@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useRefreshThenToast } from "../use-refresh-then-toast";
 import { showStaffError } from "../staff-error";
 import { Button } from "@/components/ui/button";
+import { confirmDialog } from "@/components/ui/confirm";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -14,7 +15,7 @@ import {
 } from "../../actions";
 
 const field = "flex flex-col gap-1";
-const select = "border-input bg-field h-9 rounded-sm border px-2 text-sm";
+const select = "border-input bg-field h-11 sm:h-9 rounded-sm border px-2 text-sm";
 
 /** Writes a notice (it can't be edited afterwards: cancel and rewrite). */
 export function DraftNoticeForm({ plans }: { plans: string[] }) {
@@ -26,6 +27,8 @@ export function DraftNoticeForm({ plans }: { plans: string[] }) {
   const [audience, setAudience] = useState("all");
   const [planList, setPlanList] = useState("");
   const [workspaceIds, setWorkspaceIds] = useState("");
+  // Said beside the field, not in the browser's own bubble (QA AD24-04).
+  const [errors, setErrors] = useState<{ subject?: string; body?: string }>({});
   // How many owners it would reach, before saving (QA AR1-24).
   const [reach, setReach] = useState<{ key: string; text: string } | null>(null);
   const reachKey = `${audience}|${planList}|${workspaceIds}`;
@@ -54,8 +57,28 @@ export function DraftNoticeForm({ plans }: { plans: string[] }) {
   return (
     <form
       className="grid gap-3 rounded-[14px] border border-[#E6E3DD] bg-white p-5 shadow-[0_1px_2px_rgba(23,24,28,.04),0_6px_20px_rgba(23,24,28,.06)] sm:grid-cols-2"
+      noValidate
       onSubmit={(e) => {
         e.preventDefault();
+        const found = {
+          subject:
+            subject.trim().length < 3
+              ? subject.trim()
+                ? "The subject needs at least 3 characters."
+                : "Add a subject."
+              : undefined,
+          body:
+            body.trim().length < 10
+              ? body.trim()
+                ? "The message needs at least 10 characters."
+                : "Add a message."
+              : undefined,
+        };
+        setErrors(found);
+        if (found.subject || found.body) {
+          document.getElementById(found.subject ? "nt-subject" : "nt-body")?.focus();
+          return;
+        }
         start(async () => {
           const result = await draftNoticeAction({
             kind,
@@ -152,8 +175,18 @@ export function DraftNoticeForm({ plans }: { plans: string[] }) {
           minLength={3}
           maxLength={150}
           value={subject}
-          onChange={(e) => setSubject(e.target.value)}
+          aria-invalid={errors.subject ? true : undefined}
+          aria-describedby={errors.subject ? "nt-subject-error" : undefined}
+          onChange={(e) => {
+            setSubject(e.target.value);
+            setErrors((x) => ({ ...x, subject: undefined }));
+          }}
         />
+        {errors.subject && (
+          <p id="nt-subject-error" role="alert" className="text-destructive text-sm">
+            {errors.subject}
+          </p>
+        )}
       </div>
       <div className={`${field} sm:col-span-2`}>
         <label htmlFor="nt-body" className="text-sm font-semibold">
@@ -166,8 +199,18 @@ export function DraftNoticeForm({ plans }: { plans: string[] }) {
           minLength={10}
           maxLength={5000}
           value={body}
-          onChange={(e) => setBody(e.target.value)}
+          aria-invalid={errors.body ? true : undefined}
+          aria-describedby={errors.body ? "nt-body-error" : undefined}
+          onChange={(e) => {
+            setBody(e.target.value);
+            setErrors((x) => ({ ...x, body: undefined }));
+          }}
         />
+        {errors.body && (
+          <p id="nt-body-error" role="alert" className="text-destructive text-sm">
+            {errors.body}
+          </p>
+        )}
       </div>
       <Button
         type="submit"
@@ -231,14 +274,27 @@ export function NoticeActions({
           size="sm"
           variant="outline"
           disabled={pending}
-          onClick={() =>
+          onClick={async () => {
+            // Cancelling can't be undone, like the other risky actions
+            // here it asks first (QA AD24-05).
+            if (
+              !(await confirmDialog({
+                title: "Cancel this notice?",
+                description:
+                  "It won't be sent. You can't undo this; write a new one instead.",
+                confirmLabel: "Cancel notice",
+                cancelLabel: "Keep it",
+                destructive: true,
+              }))
+            )
+              return;
             start(async () => {
               const result = await cancelNoticeAction({ id });
               if (result.ok) {
                 refreshThen("Cancelled.");
               } else showStaffError(result);
-            })
-          }
+            });
+          }}
         >
           Cancel
         </Button>

@@ -126,6 +126,17 @@ function LivePreview({
               {o.label || `Option ${i + 1}`}
             </span>
           ))
+        ) : question?.type === "file_upload" ? (
+          // A file question previews as its drop area (QA FC24-P08).
+          <span
+            className="flex h-[54px] items-center justify-center px-2.5 text-[12px] opacity-75"
+            style={{
+              borderRadius: `${theme.cornerRadius ?? 8}px`,
+              border: `1.5px dashed ${line}`,
+            }}
+          >
+            Choose a file or drop it here
+          </span>
         ) : (
           <span
             className="flex h-[30px] items-center px-2.5 text-[12px] opacity-75"

@@ -1,10 +1,12 @@
 "use client";
 
+import { readableRecall } from "@/domains/logic/recall-pattern";
 import { useEffect, useRef, useState } from "react";
 import { GripVertical } from "lucide-react";
 import { questionNumbers } from "@/domains/forms/question-numbers";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
 import { questionTypeLabel, TypeTile } from "./question-meta";
+import { DRAGGED_CARD, DROP_SLOT, passesMiddle, previewOrder } from "./drag-order";
 import type { QuestionLogicMarks } from "./question-list";
 import { cn } from "cn";
 
@@ -32,7 +34,9 @@ function subtitle(question: QuestionV1, marks?: QuestionLogicMarks): string {
  * per question, numbered, with its type and whether it's required. A tap
  * opens the question in place (`renderEditor`). Reordering is by
  * long-press anywhere on a card, or straight away from its grip; the
- * grip is the only cue, with no "drag" wording.
+ * grip is the only cue, with no "drag" wording. While dragging, the list
+ * is drawn in its would-be order: the card has a brand border and sits
+ * in a dashed slot where it will land (drag highlight, 8 Dec 2026).
  */
 export function PhoneQuestionList({
   questions,
@@ -55,8 +59,10 @@ export function PhoneQuestionList({
   const hasWelcome = questions[0]?.type === "welcome_screen";
   const firstMovable = hasWelcome ? 1 : 0;
   const numbers = questionNumbers(questions);
+  // The dragged question's index, and the position it would drop at.
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [overIndex, setOverIndex] = useState<number | null>(null);
+  const order = previewOrder(questions.length, dragIndex, overIndex);
   const listRef = useRef<HTMLOListElement>(null);
   const draggingRef = useRef(false);
   const press = useRef<{
@@ -83,6 +89,14 @@ export function PhoneQuestionList({
     press.current = null;
   }
 
+  // The same as refs, for listeners that outlive a render.
+  const dragRef = useRef<number | null>(null);
+  const overRef = useRef<number | null>(null);
+  function setOver(at: number | null) {
+    overRef.current = at;
+    setOverIndex(at);
+  }
+
   function lift(index: number, target: HTMLElement, pointerId: number) {
     try {
       target.setPointerCapture(pointerId);
@@ -90,30 +104,74 @@ export function PhoneQuestionList({
       // Already released: moves still reach the card while pressed.
     }
     draggingRef.current = true;
+    dragRef.current = index;
     setDragIndex(index);
-    setOverIndex(index);
+    setOver(index);
     navigator.vibrate?.(10);
   }
 
   function follow(x: number, y: number) {
     const row = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-row-index]");
     const at = row ? Number(row.dataset.rowIndex) : NaN;
-    if (Number.isInteger(at) && at >= firstMovable && at !== overIndex) setOverIndex(at);
+    const current = overRef.current;
+    if (
+      row &&
+      current !== null &&
+      Number.isInteger(at) &&
+      at >= firstMovable &&
+      passesMiddle(y, row.getBoundingClientRect(), current, at)
+    ) {
+      setOver(at);
+    }
+  }
+
+  function end() {
+    cancelPress();
+    draggingRef.current = false;
+    dragRef.current = null;
+    setDragIndex(null);
+    setOver(null);
   }
 
   function drop() {
-    cancelPress();
     if (draggingRef.current) {
-      if (dragIndex !== null && overIndex !== null && overIndex !== dragIndex) {
-        onReorder(dragIndex, overIndex);
-      }
+      const from = dragRef.current;
+      const to = overRef.current;
+      if (from !== null && to !== null && to !== from) onReorder(from, to);
       justDropped.current = true;
       setTimeout(() => (justDropped.current = false), 50);
     }
-    draggingRef.current = false;
-    setDragIndex(null);
-    setOverIndex(null);
+    end();
   }
+
+  // The list redraws in its would-be order as the card moves, which can
+  // move the card's element and lose its pointer capture: the window
+  // hears the rest of the drag either way.
+  const followRef = useRef(follow);
+  const dropRef = useRef(drop);
+  const endRef = useRef(end);
+  useEffect(() => {
+    followRef.current = follow;
+    dropRef.current = drop;
+    endRef.current = end;
+  });
+  const dragging = dragIndex !== null;
+  useEffect(() => {
+    if (!dragging) return;
+    const move = (e: PointerEvent) => {
+      if (draggingRef.current) followRef.current(e.clientX, e.clientY);
+    };
+    const up = () => dropRef.current();
+    const cancel = () => endRef.current();
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", cancel);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", cancel);
+    };
+  }, [dragging]);
 
   const dragHandlers = (index: number, pinned: boolean, immediate: boolean) => ({
     onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
@@ -154,17 +212,13 @@ export function PhoneQuestionList({
       if (immediate) e.stopPropagation();
       drop();
     },
-    onPointerCancel: () => {
-      cancelPress();
-      draggingRef.current = false;
-      setDragIndex(null);
-      setOverIndex(null);
-    },
+    onPointerCancel: () => end(),
   });
 
   return (
     <ol ref={listRef} className="flex flex-col gap-2.5" aria-label="Questions">
-      {questions.map((question, index) => {
+      {order.map((index, position) => {
+        const question = questions[index];
         const selected = question.id === selectedId;
         const pinned = question.type === "welcome_screen";
         const number = numbers.get(question.id);
@@ -173,22 +227,17 @@ export function PhoneQuestionList({
           ? question.label.trim()
             ? `Page · ${question.label.trim()}`
             : "Page break"
-          : question.label.trim() || questionTypeLabel(question);
+          : readableRecall(question.label.trim(), questions) ||
+            questionTypeLabel(question);
         const marks = logic?.get(question.id);
         const lifted = dragIndex === index;
-        const target = dragIndex !== null && overIndex === index && dragIndex !== index;
         return (
           <li
             key={question.id}
-            data-row-index={index}
+            data-row-index={position}
             data-question-id={question.id}
-            className={cn(
-              "relative rounded-[14px]",
-              target &&
-                (dragIndex! < index
-                  ? "shadow-[0_3px_0_var(--primary)]"
-                  : "shadow-[0_-3px_0_var(--primary)]"),
-            )}
+            data-dragging={lifted || undefined}
+            className={cn("relative rounded-[14px]", lifted && DROP_SLOT)}
           >
             {selected ? (
               renderEditor(question, number)
@@ -197,10 +246,12 @@ export function PhoneQuestionList({
                 {...dragHandlers(index, pinned, false)}
                 onContextMenu={(e) => e.preventDefault()}
                 className={cn(
-                  "bg-card flex min-h-[60px] items-center rounded-[14px] pl-3.5 transition-[transform,box-shadow] select-none [-webkit-touch-callout:none]",
-                  pageBreak &&
-                    "outline-input bg-transparent outline-1 -outline-offset-1 outline-dashed",
-                  lifted && "shadow-lift scale-[1.02]",
+                  "flex min-h-[60px] items-center rounded-[14px] pl-3.5 transition-[transform,box-shadow] select-none [-webkit-touch-callout:none]",
+                  lifted
+                    ? `${DRAGGED_CARD} relative z-10 translate-y-1.5 scale-[1.02]`
+                    : pageBreak
+                      ? "outline-input bg-transparent outline-1 -outline-offset-1 outline-dashed"
+                      : "bg-card",
                 )}
               >
                 <button

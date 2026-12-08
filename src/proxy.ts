@@ -9,7 +9,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 import { supabaseEnv } from "@/lib/supabase/env";
 import { CUSTOM_DOMAIN_HEADER } from "@/lib/http/custom-domain";
-import { CURRENCY_COOKIE, parseCurrency } from "@/domains/billing/currency";
+import {
+  CURRENCY_COOKIE,
+  parseCurrency,
+  visitorCurrency,
+} from "@/domains/billing/currency";
 import { API_CSP, buildCsp, newNonce } from "@/lib/http/csp";
 import {
   VISITOR_COOKIE,
@@ -278,11 +282,12 @@ async function customDomain(request: NextRequest, host: string) {
 }
 
 /** No page may use the camera, microphone or location… */
-const PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), browsing-topics=()";
+// No "browsing-topics": browsers no longer know it and logged an error on
+// every page (QA FC24-P09).
+const PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=()";
 /** …except a form, for its own video and audio answers (roadmap #21):
  * this site only, and an embedding page must allow it on its iframe too. */
-const FORM_PERMISSIONS_POLICY =
-  "camera=(self), microphone=(self), geolocation=(), browsing-topics=()";
+const FORM_PERMISSIONS_POLICY = "camera=(self), microphone=(self), geolocation=()";
 
 function asFormPage(response: NextResponse): NextResponse {
   response.headers.set("Permissions-Policy", FORM_PERMISSIONS_POLICY);
@@ -352,7 +357,17 @@ async function route(request: NextRequest) {
   });
   // A currency picked on Pricing (`?currency=inr`) is remembered, so
   // upgrade and checkout show the same one later (phone fixes P0-2).
-  const currency = parseCurrency(request.nextUrl.searchParams.get("currency"));
+  // The first visit to Pricing remembers the currency it showed, so it
+  // doesn't flip when the visitor's network (and country) changes (QA
+  // FC24-24).
+  const currency =
+    parseCurrency(request.nextUrl.searchParams.get("currency")) ??
+    (path === "/pricing" && !parseCurrency(request.cookies.get(CURRENCY_COOKIE)?.value)
+      ? visitorCurrency({
+          country: request.headers.get("x-vercel-ip-country"),
+          acceptLanguage: request.headers.get("accept-language"),
+        })
+      : null);
   if (currency && request.cookies.get(CURRENCY_COOKIE)?.value !== currency) {
     response.cookies.set(CURRENCY_COOKIE, currency, {
       path: "/",

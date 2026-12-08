@@ -121,6 +121,9 @@ export function OpenClosingEditor({
   const [buttonLabel, setButtonLabel] = useState(initial.closedButton?.label ?? "");
   const [buttonUrl, setButtonUrl] = useState(initial.closedButton?.url ?? "");
   const [slug, setSlug] = useState(initial.slug);
+  // The server's answer for this link ending (taken), shown by the field
+  // until it's changed, not just in a toast (QA FC24-05).
+  const [slugError, setSlugError] = useState<string | null>(null);
 
   const accepting = !(initial.closedNow && !reopen);
   const capNumber = capOn && /^\d+$/.test(cap) ? Number(cap) : null;
@@ -201,6 +204,7 @@ export function OpenClosingEditor({
       if (dirtySlug) {
         const result = await updateSlugAction(formId, slugClean);
         if (!result.ok) {
+          setSlugError(result.message);
           toast.error("Couldn't change the link.", { description: result.message });
           return;
         }
@@ -505,7 +509,12 @@ export function OpenClosingEditor({
               id="slug"
               value={slug}
               disabled={!canManage}
-              onChange={(e) => setSlug(e.target.value)}
+              onChange={(e) => {
+                setSlug(e.target.value);
+                setSlugError(null);
+              }}
+              aria-invalid={slug.trim() === "" || slugInvalid || !!slugError || undefined}
+              aria-describedby="slug-help"
               spellCheck={false}
               className="h-full min-w-0 flex-1 bg-transparent px-3 font-mono text-[13.5px] outline-none"
             />
@@ -514,15 +523,23 @@ export function OpenClosingEditor({
             <p role="alert" className="text-destructive text-xs">
               Enter a link.
             </p>
+          ) : slugInvalid ? (
+            <p role="alert" className="text-destructive text-xs">
+              Use 3–60 lowercase letters, numbers and hyphens, starting and ending with a
+              letter or number.
+            </p>
+          ) : slugError ? (
+            <p role="alert" className="text-destructive text-xs">
+              {slugError}
+            </p>
           ) : (
-            slugInvalid && (
-              <p role="alert" className="text-destructive text-xs">
-                Use 3–60 lowercase letters, numbers and hyphens, starting and ending with
-                a letter or number.
+            slug.trim() !== slugClean && (
+              <p className="text-muted-foreground text-xs">
+                Saved in lowercase: <span className="font-mono">{slugClean}</span>
               </p>
             )
           )}
-          <p className="text-muted-foreground text-xs">
+          <p id="slug-help" className="text-muted-foreground text-xs">
             Changing it breaks the old link, including existing embeds.
           </p>
         </section>

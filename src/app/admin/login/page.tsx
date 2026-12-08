@@ -42,8 +42,9 @@ export default async function StaffLoginPage({
           )}
           {expired && (
             <AuthNotice tone="info">
-              Your session ended: after 30 minutes without activity, after 12 hours, or
-              because you signed out in another window. Sign in again to continue.
+              You&apos;re signed out. A session ends when you sign out (in any window,
+              which signs you out everywhere), after 30 minutes without activity, or after
+              12 hours. Sign in again to continue.
             </AuthNotice>
           )}
           {signedOut && (

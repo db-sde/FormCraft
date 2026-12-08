@@ -105,9 +105,11 @@ export async function enqueueOwnerEmails(
 }
 
 /**
- * Puts a response's emails that didn't go back in the queue (the
- * owner's "Send again"). Emails that went stay sent; a response from
- * before the log gets its emails queued now.
+ * The owner's "Resend notifications" on chosen responses: emails that
+ * didn't go are put back in the queue, and a response whose emails all
+ * went is queued again as a fresh email to today's recipients (QA
+ * FC24-02: resending delivered ones sent nothing and said it failed). A
+ * response from before the log gets its emails queued now.
  */
 export async function requeueOwnerEmails(
   admin: Client,
@@ -125,6 +127,41 @@ export async function requeueOwnerEmails(
     .in("response_id", responseIds)
     .in("status", ["failed", "retrying", "deferred"]);
   for (const id of responseIds) await enqueueOwnerEmails(admin, id);
+
+  const { data: rows } = await admin
+    .from("owner_email_log")
+    .select("response_id, status")
+    .eq("kind", "response")
+    .in("response_id", responseIds);
+  const waiting = new Set(
+    (rows ?? [])
+      .filter((r) => r.status === "queued" || r.status === "sending")
+      .map((r) => r.response_id),
+  );
+  const again = responseIds.filter((id) => !waiting.has(id));
+  const stamp = Date.now();
+  for (const responseId of again) {
+    const { data: response } = await admin
+      .from("responses")
+      .select("form_id")
+      .eq("id", responseId)
+      .maybeSingle();
+    if (!response) continue;
+    const who = await ownerEmailRecipients(admin, response.form_id);
+    if (!who || who.recipients.length === 0) continue;
+    const { error } = await admin.from("owner_email_log").insert(
+      who.recipients.map((recipient) => ({
+        kind: "response" as const,
+        response_id: responseId,
+        form_id: response.form_id,
+        workspace_id: who.workspaceId,
+        recipient,
+        // A new key, so it's a new email (the provider's key is the row's).
+        idempotency_key: `${ownerEmailKey(responseId, recipient)}:again:${stamp}`,
+      })),
+    );
+    if (error) throw new Error(`owner email resend failed: ${error.message}`);
+  }
 }
 
 /**

@@ -44,19 +44,58 @@ export function findTypeformDefinition(payload: unknown): Obj | null {
   return visit(payload, 0);
 }
 
+/** The JSON object or array opening at `open`, by matching brackets
+ * outside double-quoted strings, or null if it never closes. */
+function jsonAt(text: string, open: number): string | null {
+  let depth = 0;
+  let inString = false;
+  for (let i = open; i < text.length; i++) {
+    const c = text[i];
+    if (inString) {
+      if (c === "\\") i++;
+      else if (c === '"') inString = false;
+    } else if (c === '"') inString = true;
+    else if (c === "{" || c === "[") depth++;
+    else if (c === "}" || c === "]") {
+      depth--;
+      if (depth === 0) return text.slice(open, i + 1);
+    }
+  }
+  return null;
+}
+
 /** JSON embedded in a typeform page's HTML, if any. */
 export function extractTypeformJson(html: string): unknown {
-  const patterns = [
-    /<script[^>]*id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/,
-    /window\.rendererData\s*=\s*(\{[\s\S]*?\});\s*<\/script>/,
-  ];
-  for (const pattern of patterns) {
-    const m = pattern.exec(html);
-    if (!m) continue;
+  const next = /<script[^>]*id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/.exec(html);
+  if (next) {
     try {
-      return JSON.parse(m[1]);
+      return JSON.parse(next[1]);
     } catch {
-      // Try the next shape.
+      // Try the renderer's data.
+    }
+  }
+  // Today's pages set `window.rendererData = { form: {…}, messages: {…}, … }`:
+  // a JavaScript object (bare keys, single-quoted strings, `undefined`),
+  // not JSON, so it can't be parsed whole (import bug, 8 Dec 2026). The
+  // form under it is JSON, so each `form:` value is read on its own, and
+  // the first that holds a definition wins.
+  const start = html.indexOf("window.rendererData");
+  if (start === -1) return null;
+  const end = html.indexOf("</script>", start);
+  const block = html.slice(start, end === -1 ? undefined : end);
+  const key = /["']?\bform["']?\s*:\s*\{/g;
+  for (
+    let m = key.exec(block), tries = 0;
+    m && tries < 20;
+    m = key.exec(block), tries++
+  ) {
+    const text = jsonAt(block, m.index + m[0].length - 1);
+    if (!text) continue;
+    try {
+      const candidate = { form: JSON.parse(text) as unknown };
+      if (findTypeformDefinition(candidate)) return candidate;
+    } catch {
+      // Not JSON after all: try the next one.
     }
   }
   return null;
@@ -360,12 +399,30 @@ export function parseTypeform(definition: Obj): ImportedForm {
   }
 
   // Logic: jumps on "is this choice" or "always"; nothing else.
-  const variables = Object.keys(obj(definition.variables));
+  // An outcome quiz picks one of its endings by counting answers: the
+  // endings come over, the counting is one note rather than one per
+  // counter (import bug, 8 Dec 2026).
+  const outcome = obj(definition.outcome);
+  const outcomes = list(outcome.choices).map((c) => obj(c));
+  const counters = new Set(outcomes.map((c) => String(c.counter_variable ?? "")));
+  if (outcomes.length > 0) {
+    form.logicNotes.push(
+      `This typeform picks one of ${outcomes.length} outcome endings by counting answers. The endings came over; the counting didn't, so everyone sees the default ending until you add logic to choose one.`,
+    );
+  }
+  const variables = Object.keys(obj(definition.variables)).filter(
+    (name) =>
+      !counters.has(name) &&
+      name !== String(outcome.variable ?? "") &&
+      !(outcomes.length > 0 && name.startsWith("counter_")),
+  );
   if (variables.length > 0) {
     form.logicNotes.push(
       `Typeform variables (${variables.join(", ")}) and their calculations weren't imported.`,
     );
   }
+  // Scoring and other non-jump actions: one note per kind, with a count.
+  const skipped = new Map<string, number>();
   for (const rawBlock of list(definition.logic)) {
     const block = obj(rawBlock);
     if (block.type !== "field") continue;
@@ -373,9 +430,8 @@ export function parseTypeform(definition: Obj): ImportedForm {
     for (const rawAction of list(block.actions)) {
       const action = obj(rawAction);
       if (action.action !== "jump") {
-        form.logicNotes.push(
-          `A “${String(action.action)}” action wasn't imported (only jumps are).`,
-        );
+        const kind = String(action.action);
+        skipped.set(kind, (skipped.get(kind) ?? 0) + 1);
         continue;
       }
       const to = obj(obj(obj(action.details).to));
@@ -386,9 +442,13 @@ export function parseTypeform(definition: Obj): ImportedForm {
             ? { kind: "question" as const, sourceId: String(to.value ?? "") }
             : null;
       if (!target) {
-        form.logicNotes.push(
-          "A jump to something other than a question or ending was left out.",
-        );
+        // The jump to the winning outcome is the counting the outcome
+        // note already covers.
+        if (to.type !== "outcome" || outcomes.length === 0) {
+          form.logicNotes.push(
+            "A jump to something other than a question or ending was left out.",
+          );
+        }
         continue;
       }
       const condition = obj(action.condition);
@@ -407,6 +467,13 @@ export function parseTypeform(definition: Obj): ImportedForm {
         );
       }
     }
+  }
+  for (const [kind, count] of skipped) {
+    form.logicNotes.push(
+      count === 1
+        ? `A “${kind}” action wasn't imported (only jumps are).`
+        : `${count} “${kind}” actions weren't imported (only jumps are).`,
+    );
   }
   return form;
 }

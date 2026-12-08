@@ -76,11 +76,13 @@ export function FormPreviewArt({
         {preview.question}
       </div>
       {preview.chips.length > 0 && (
-        <div className="flex gap-1.5 overflow-hidden">
+        // One row: a chip that doesn't fit wraps out of sight instead of
+        // showing cut in half at the edge (QA FC24-P03).
+        <div className="flex h-[23px] flex-wrap gap-x-1.5 gap-y-2 overflow-hidden">
           {preview.chips.map((label, i) => (
             <span
               key={`${label}-${i}`}
-              className="shrink-0 truncate border px-2.5 py-1 text-[11px] leading-[1.2] font-medium"
+              className="max-w-full truncate border px-2.5 py-1 text-[11px] leading-[1.2] font-medium"
               style={{ borderColor: line, borderRadius: radius, background: chip }}
             >
               {label}

@@ -1,5 +1,7 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/confirm";
+
 import { useRef, useState, useTransition } from "react";
 import { Copy, Trash2 } from "lucide-react";
 import {
@@ -55,6 +57,9 @@ export function ApiKeySettings({
               e.preventDefault();
               if (creating.current) return;
               creating.current = true;
+              // A new create closes the last key's panel, so a refusal
+              // never shows beside an older key (QA FC24-14).
+              setCreated(null);
               start(async () => {
                 try {
                   const result = await createApiKeyAction(name, scopes as never);
@@ -134,7 +139,7 @@ export function ApiKeySettings({
               </Button>
             </div>
             <span>
-              Base URL: <code className="font-mono break-all">{appUrl}/api/v1</code> ·
+              Base URL: <code className="font-mono wrap-anywhere">{appUrl}/api/v1</code> ·
               send it as <code className="font-mono">Authorization: Bearer …</code>
             </span>
           </div>
@@ -163,11 +168,13 @@ export function ApiKeySettings({
                     size="icon"
                     aria-label={`Revoke ${k.name}`}
                     disabled={pending}
-                    onClick={() => {
+                    onClick={async () => {
                       if (
-                        window.confirm(
-                          `Revoke “${k.name}”? Anything using it stops working.`,
-                        )
+                        await confirmDialog({
+                          title: `Revoke “${k.name}”? Anything using it stops working.`,
+                          confirmLabel: "Revoke",
+                          destructive: true,
+                        })
                       ) {
                         start(async () => {
                           const result = await revokeApiKeyAction(k.id);

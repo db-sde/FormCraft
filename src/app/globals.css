@@ -676,3 +676,10 @@
     font-size: 16px;
   }
 }
+
+/* A settings page's save bar is open: toasts sit above it, not on its
+   Save changes button (QA FC24-20). */
+html[data-save-bar] [data-sonner-toaster][data-y-position="bottom"] {
+  --offset-bottom: 88px !important;
+  --mobile-offset-bottom: 88px !important;
+}

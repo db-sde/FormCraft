@@ -4,6 +4,51 @@ Last updated: 2026-12-08
 
 ## Current milestone
 
+**QA run 24** (`~/Downloads/Haikuform-QA-handover-2026-12-08.pdf`, 7-8
+Dec 2026; 57 open: 1 Major, 34 Minor, 22 Cosmetic). Fixed in one pass,
+**not yet committed**; see DECISIONS.md (2026-12-08, QA run 24).
+
+- **Migration 111** (`audit_search_words`): audit search also looks in
+  reasons, the action's words and a notice's subject; notice rows carry
+  their subject and audience. Applied locally only. **Production needs
+  the owner's OK before the push.**
+- Lists that didn't change after a save on production (bookings,
+  duplicates, corrections, admin switches) now update from what was
+  saved and refresh again; deletes waiting out Undo go out on leaving
+  the page (`POST /api/forms/[id]/delete`, keepalive); the browser's
+  own confirm/prompt replaced by the app's dialog everywhere;
+  Resend on a delivered owner email sends it again.
+- Phone: Leads sample table, filter chips, URLs wrapping, tab strips,
+  template chips, the New form button's room, tap areas; admin: real
+  404, inline notice/privacy errors, sign-out feedback, IST on times,
+  sticky bars, landscape Sign out.
+- Checked: `npm run check` (999 unit tests), owner-emails integration,
+  56 affected e2e tests on desktop and phone, the new `qa-run24.spec.ts`
+  and the admin specs against the admin build.
+- **Phone builder typing and drag** (`haikuform-phone-typing-and-drag-fix.zip`,
+  same pass, also uncommitted): the open card stays in sight while
+  typing (tab bar hides, Add question stops being sticky, the field
+  scrolls into view, the builder fits above the keyboard); the dragged
+  question gets a full brand border in a dashed slot where it will
+  land. See DECISIONS.md (2026-12-08, Phone builder: typing overlap and
+  drag highlight). Needs a check on a real iPhone and Android phone.
+- **Import bug** (`Haikuform-import-bug-handover-2026-12-08.pdf`, same
+  pass, uncommitted): every Typeform import was failing. Today's
+  typeform page sets its data as a JavaScript object, not JSON, and the
+  backup address (`single-embed`) answers 404; the form is now read out
+  of that object, with `api.typeform.com/forms/{id}` as the backup.
+  Failures log `import_failed` with the step and statuses, and the
+  message says what happened. Outcome quizzes import their questions and
+  endings with one note for the scoring. A link without `https://` is
+  completed; the desktop New form dialog links to the import. See
+  DECISIONS.md (2026-12-08, Typeform import).
+- **Only the owner can do**: AR1-17 (set `SUPABASE_PROJECT_REF` and
+  `SUPABASE_MANAGEMENT_TOKEN` on Vercel, redeploy, run a restore
+  drill), FC24-26 (rename the apps in the Airtable and Mailchimp
+  developer consoles), AD24-11 (add a second owner).
+
+## Previous milestone
+
 **Formflow features** (`~/Downloads/haikuform-formflow-features.zip`):
 four features in the pack's order, one stage each, pushed on the
 owner's OK. The owner chose: calculator fields on every plan; Starter
@@ -54,7 +99,7 @@ title was fixed first (4e52202).
   **Done and deployed** (08fe19a); no migration. All four Formflow
   features are now live.
 
-## Previous milestone
+## Earlier milestone
 
 **Template library** (`~/Downloads/haikuform-templates.zip`, in
 `content/template-library/`): 420 templates replace the 30 starters, in

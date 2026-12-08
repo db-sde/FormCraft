@@ -1,5 +1,7 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/confirm";
+
 import { useState, useTransition } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import {
@@ -89,8 +91,15 @@ export function LookupsPanel({
                 size="icon"
                 aria-label={`Delete ${lookup.name}`}
                 disabled={pending}
-                onClick={() => {
-                  if (!window.confirm(`Delete the lookup “${lookup.name}”?`)) return;
+                onClick={async () => {
+                  if (
+                    !(await confirmDialog({
+                      title: `Delete the lookup “${lookup.name}”?`,
+                      confirmLabel: "Delete",
+                      destructive: true,
+                    }))
+                  )
+                    return;
                   start(async () => {
                     const result = await deleteLookupAction(formId, lookup.id);
                     if (!result.ok) toast.error(result.message);

@@ -1173,6 +1173,10 @@ export default async function ResponsesPage({
                           a: undefined,
                           search: undefined,
                           show: undefined,
+                          // Every filter in one click (QA FC24-11).
+                          source: undefined,
+                          status: undefined,
+                          assignee: undefined,
                           page: undefined,
                         })}
                       >

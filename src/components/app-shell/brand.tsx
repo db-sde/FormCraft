@@ -50,6 +50,10 @@ export function Logo({
         alt="Haikuform"
         width={width}
         height={height}
+        // Lazy, so React doesn't preload both versions when only one shows
+        // (the browser warned about the unused one, QA FC24-P09); it's at
+        // the top of the page, so it still loads at once.
+        loading="lazy"
         className="dark:hidden"
       />
       {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG */}
@@ -58,6 +62,7 @@ export function Logo({
         alt="Haikuform"
         width={width}
         height={height}
+        loading="lazy"
         className="hidden dark:block"
       />
     </span>
@@ -78,7 +83,12 @@ export function Brand({
   return (
     <Link
       href={href}
-      className={cn("fc-focus flex items-center rounded-xs leading-none", className)}
+      className={cn(
+        // The logo is 22-30px tall; the tap area reaches 44px without moving
+        // anything (QA FC24-P04).
+        "fc-focus relative flex items-center rounded-xs leading-none after:absolute after:inset-x-0 after:-inset-y-[11px] after:content-['']",
+        className,
+      )}
     >
       <Logo height={height} />
     </Link>

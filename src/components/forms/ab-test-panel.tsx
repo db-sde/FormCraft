@@ -1,5 +1,7 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/confirm";
+
 import { useState, useTransition } from "react";
 import { FlaskConical } from "lucide-react";
 import {
@@ -74,7 +76,7 @@ export function AbTestPanel({
   const [split, setSplit] = useState(50);
   const running = tests.find((t) => t.status === "running");
 
-  const stop = (test: ExperimentResults, winner: Arm | null) => {
+  const stop = async (test: ExperimentResults, winner: Arm | null) => {
     const message =
       winner === "b"
         ? "End the test and copy version B into this form's draft? Review and publish the draft to make it live."
@@ -83,10 +85,14 @@ export function AbTestPanel({
           : "End the test without picking a winner?";
     if (test.verdict.kind !== "leading" && winner) {
       if (
-        !window.confirm(`There's no clear winner yet, so this may be chance. ${message}`)
+        !(await confirmDialog({
+          title: `There's no clear winner yet, so this may be chance. ${message}`,
+          confirmLabel: "End test",
+        }))
       )
         return;
-    } else if (!window.confirm(message)) return;
+    } else if (!(await confirmDialog({ title: message, confirmLabel: "End test" })))
+      return;
     start(async () => {
       const result = await stopExperimentAction(formId, test.id, winner);
       if (!result.ok) toast.error(result.message);

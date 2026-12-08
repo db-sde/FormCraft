@@ -21,6 +21,9 @@ export type AuditEntry = {
   actor_email: string | null;
   target_staff_name?: string | null;
   target_form_title?: string | null;
+  /** For rows about a notice (migration 111, QA AD24-08). */
+  target_message_subject?: string | null;
+  target_message_audience?: string | null;
   details: Record<string, unknown> | null;
   is_view?: boolean;
 };
@@ -402,16 +405,20 @@ export function describe(e: AuditEntry): Described {
       parts = ["marked an alert as expected"];
       break;
     case "message.drafted":
-      parts = [`drafted ${withA(text(d.kind))} notice for ${text(d.recipients)} owners`];
+      parts = [
+        `drafted ${withA(text(d.kind))} notice${noticeName(e)} for ${text(d.recipients)} owner${d.recipients === 1 ? "" : "s"}${noticeFor(e)}`,
+      ];
       break;
     case "message.send":
       parts =
         e.outcome === "succeeded"
-          ? [`sent a ${text(d.kind)} notice to ${text(d.recipients)} owners`]
+          ? [
+              `sent a ${text(d.kind)} notice${noticeName(e)} to ${text(d.recipients)} owner${d.recipients === 1 ? "" : "s"}${noticeFor(e)}`,
+            ]
           : ["couldn't send a notice (it needs an approved request)"];
       break;
     case "message.cancelled":
-      parts = ["cancelled a notice"];
+      parts = [`cancelled the notice${noticeName(e)}${noticeFor(e)}`];
       break;
     case "privacy.opened":
       parts = [`logged a privacy request (${text(d.type)})`];
@@ -457,4 +464,13 @@ export function describe(e: AuditEntry): Described {
 export function sentence(e: AuditEntry): string {
   const { actor, parts } = describe(e);
   return `${actor} ${parts.map((p) => (typeof p === "string" ? p : p.text)).join("")}`;
+}
+
+/** “Subject”, when the row is about a notice the feed could find. */
+function noticeName(e: AuditEntry) {
+  return e.target_message_subject ? ` “${e.target_message_subject}”` : "";
+}
+/** Who a notice was for: " (to QA Business)". */
+function noticeFor(e: AuditEntry) {
+  return e.target_message_audience ? ` (to ${e.target_message_audience})` : "";
 }

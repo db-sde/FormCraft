@@ -2,6 +2,12 @@ import Link from "next/link";
 import type { AuditRecord } from "@/domains/audit";
 import { SettingsSection } from "@/components/dashboard/account-settings";
 
+/** An action with no label yet reads as words, never its raw key
+ * ("response.answer_corrected", QA FC24-21). */
+function readable(action: string): string {
+  return action.replace(/[._]+/g, " ").trim();
+}
+
 const LABEL: Record<string, string> = {
   "form.published": "Published a form",
   "form.unpublished": "Unpublished a form",
@@ -24,6 +30,15 @@ const LABEL: Record<string, string> = {
   "form.captcha_changed": "Changed a form's spam check",
   "form.kiosk_changed": "Changed a form's kiosk mode",
   "response.deleted": "Deleted a response",
+  "response.answer_corrected": "Corrected an answer",
+  "block.deleted": "Deleted a question block",
+  "experiment.started": "Started an A/B test",
+  "experiment.stopped": "Ended an A/B test",
+  "privacy.data_exported": "Exported a person's data",
+  "privacy.data_deleted": "Deleted a person's data",
+  "security.sso_changed": "Changed single sign-on",
+  "security.scim_token_created": "Made a SCIM token",
+  "security.scim_token_revoked": "Turned SCIM off",
   "payment.refunded": "Recorded a refund",
   "template.created": "Saved a template",
   "template.deleted": "Deleted a template",
@@ -125,7 +140,7 @@ export function AuditLog({
                     r.actorEmail ||
                     (r.metadata.apiKeyId ? "API key" : "Haikuform")}
                 </b>{" "}
-                {(LABEL[r.action] ?? r.action).toLowerCase()}
+                {(LABEL[r.action] ?? readable(r.action)).toLowerCase()}
                 {r.outcome !== "succeeded" && (
                   <span className="ml-1.5 rounded-sm bg-[var(--chip-changes-bg)] px-1.5 py-px text-[11.5px] font-semibold">
                     {r.outcome}

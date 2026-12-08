@@ -261,12 +261,64 @@ test.describe("long-press to reorder on a phone (P1-3)", () => {
     });
     await from.dispatchEvent("pointerdown", point(start.x + 40, start.y + 20));
     await page.waitForTimeout(600);
+    // Lifted: a full brand border on the card, in a dashed slot; no thin
+    // bar under another card (drag highlight, 8 Dec 2026).
+    const lifted = list.locator("li[data-dragging]");
+    await expect(lifted).toHaveCount(1);
+    await expect(lifted).toContainText("Which session will you join?");
+    expect(
+      await lifted.evaluate((li) => ({
+        slot: getComputedStyle(li).outlineStyle,
+        card: getComputedStyle(li.firstElementChild!).boxShadow,
+      })),
+    ).toEqual({
+      slot: "dashed",
+      card: expect.stringContaining("rgb(201, 58, 35) 0px 0px 0px 2px inset"),
+    });
     await from.dispatchEvent("pointermove", point(target.x + 40, target.y + 10));
+    // Drawn where it would land: first.
+    await expect(rows.first()).toContainText("Which session will you join?");
     await from.dispatchEvent("pointerup", point(target.x + 40, target.y + 10));
     await expect
       .poll(() => draftLabels(formId))
       .toEqual(["Which session will you join?", "What's your name?", "Your email"]);
-    // Dropping doesn't open it.
+    // Dropping doesn't open it, and the card looks as before.
     await expect(page.getByRole("region", { name: /^Editing/ })).toHaveCount(0);
+    await expect(list.locator("li[data-dragging]")).toHaveCount(0);
+  });
+
+  test("typing in an open card: the tab bar hides and Add question isn't over the card", async ({
+    page,
+  }) => {
+    const { formId } = await createPublishedForm(user, schema);
+    await loginViaUI(page, user.email, user.password);
+    await page.goto(`/forms/${formId}`);
+    const tabs = page.getByRole("navigation", { name: "Builder" });
+    const position = () =>
+      page
+        .locator("[data-add-question-bar]")
+        .evaluate((el) => getComputedStyle(el).position);
+    await expect(tabs).toBeVisible();
+    // Folded cards: pinned in sight at the bottom (QA FC11-06).
+    expect(await position()).toBe("sticky");
+    await page.getByRole("button", { name: /Your email/ }).click();
+    const editing = page.getByRole("region", { name: /^Editing/ });
+    await expect(editing).toBeVisible();
+    // With a card open, Add question sits after it, not pinned over it.
+    expect(await position()).not.toBe("sticky");
+    const field = editing.getByRole("textbox").first();
+    await field.focus();
+    // Focus alone doesn't hide it: on Android the keyboard can close while
+    // the field keeps focus.
+    await expect(tabs).toBeVisible();
+    // The keyboard opening: what's visible gets 340px shorter.
+    const size = page.viewportSize()!;
+    await page.setViewportSize({ width: size.width, height: size.height - 340 });
+    await expect(tabs).toBeHidden();
+    await expect(field).toBeInViewport();
+    // And closing, with the field still focused.
+    await page.setViewportSize(size);
+    await expect(tabs).toBeVisible();
+    await expect(field).toBeFocused();
   });
 });

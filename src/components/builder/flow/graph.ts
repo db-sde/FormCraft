@@ -1,4 +1,5 @@
 import type { ActionV1, Condition, RuleV1 } from "@/domains/forms/schema/logic-model";
+import { readableRecall } from "@/domains/logic/recall-pattern";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import { allRules } from "@/domains/forms/references";
 import { describeCondition, numberedQuestions } from "../logic/logic-ui";
@@ -92,8 +93,11 @@ function clip(text: string, max = LABEL_MAX): string {
   return t.length > max ? `${t.slice(0, max - 1)}…` : t;
 }
 
-function questionTitle(q: QuestionV1): string {
-  return q.label.replace(/\s+/g, " ").trim() || "Untitled question";
+function questionTitle(q: QuestionV1, schema: FormSchemaV1): string {
+  return (
+    readableRecall(q.label.replace(/\s+/g, " ").trim(), schema.questions) ||
+    "Untitled question"
+  );
 }
 
 function options(q: QuestionV1 | undefined): { id: string; label: string }[] {
@@ -346,7 +350,7 @@ export function buildFlowGraph(schema: FormSchemaV1): FlowGraph {
       id: q.id,
       number,
       type: q.type,
-      title: questionTitle(q),
+      title: questionTitle(q, schema),
       ruleCount: after(q.id).length,
       shownSometimes: !!q.visibleIf,
       shownWhen: q.visibleIf ? describeCondition(q.visibleIf, schema) : null,
@@ -358,7 +362,9 @@ export function buildFlowGraph(schema: FormSchemaV1): FlowGraph {
     nodes.push({
       kind: "ending",
       id: e.id,
-      title: e.title.replace(/\s+/g, " ").trim() || "Untitled ending",
+      title:
+        readableRecall(e.title.replace(/\s+/g, " ").trim(), schema.questions) ||
+        "Untitled ending",
       isDefault: e.id === defaultEnding.id,
       unused: e.id !== defaultEnding.id && !incoming.has(e.id),
     });
@@ -379,7 +385,7 @@ export function buildFlowGraph(schema: FormSchemaV1): FlowGraph {
       kind: "unreachable",
       questionId: q.id,
       number,
-      title: questionTitle(q),
+      title: questionTitle(q, schema),
       moveAfter: target
         ? { questionId: target.question.id, number: target.number }
         : null,

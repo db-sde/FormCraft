@@ -1,5 +1,7 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/confirm";
+
 import { useState, useTransition } from "react";
 import { Copy, Trash2 } from "lucide-react";
 import {
@@ -205,9 +207,13 @@ export function DomainSettings({
                   size="icon"
                   aria-label={`Remove ${d.hostname}`}
                   disabled={pending}
-                  onClick={() => {
+                  onClick={async () => {
                     if (
-                      window.confirm(`Disconnect ${d.hostname}? Its links stop working.`)
+                      await confirmDialog({
+                        title: `Disconnect ${d.hostname}? Its links stop working.`,
+                        confirmLabel: "Disconnect",
+                        destructive: true,
+                      })
                     ) {
                       run(() => removeDomainAction(d.id));
                     }

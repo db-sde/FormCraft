@@ -79,6 +79,7 @@ export function PlanChange({
   const daysBad = trial && !(trialDays >= 1 && trialDays <= 30);
   const changes = changed.length + (planChanged || trial ? 1 : 0);
   const hasErrors = Object.keys(errors).length > 0 || daysBad;
+  const pinned = changes > 0 || hasErrors || reason !== "";
   const ready = changes > 0 && !hasErrors && reason.trim().length >= 5;
   const featureChanges = changed.filter(
     (k) => ENTITLEMENTS[k]!.kind === "feature",
@@ -265,13 +266,21 @@ export function PlanChange({
         />
       </div>
 
-      {/* On a phone this bar is pinned above the tab bar (P1-10). */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E6E3DD] pt-4 max-[820px]:fixed max-[820px]:inset-x-0 max-[820px]:bottom-[calc(57px+env(safe-area-inset-bottom))] max-[820px]:z-10 max-[820px]:flex-col-reverse max-[820px]:items-stretch max-[820px]:gap-1.5 max-[820px]:bg-white max-[820px]:px-4 max-[820px]:pt-3 max-[820px]:pb-3 max-[820px]:shadow-[0_-6px_16px_rgba(23,24,28,.08)]">
-        <p className="text-[13px] text-[#5E626B] max-[820px]:text-center">
+      {/* On a phone this bar is pinned above the tab bar (P1-10), but only
+          once there's something to send, and as one row of buttons: two
+          stacked bars took about 100px of the screen (QA AD24-14). */}
+      <div
+        className={cn(
+          "flex flex-wrap items-center justify-between gap-3 border-t border-[#E6E3DD] pt-4",
+          pinned &&
+            "max-[820px]:fixed max-[820px]:inset-x-0 max-[820px]:bottom-[calc(57px+env(safe-area-inset-bottom))] max-[820px]:z-10 max-[820px]:bg-white max-[820px]:px-4 max-[820px]:py-2 max-[820px]:shadow-[0_-6px_16px_rgba(23,24,28,.08)]",
+        )}
+      >
+        <p className={cn("text-[13px] text-[#5E626B]", pinned && "max-[820px]:sr-only")}>
           A second staff member approves it, then you confirm with your authenticator
           code.
         </p>
-        <span className="flex gap-2.5 max-[820px]:[&>button]:flex-1">
+        <span className="flex gap-2.5 max-[820px]:w-full max-[820px]:[&>button]:flex-1">
           <button
             type="button"
             className={buttonClass()}

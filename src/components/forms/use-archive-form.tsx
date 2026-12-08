@@ -1,5 +1,7 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/confirm";
+
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { archiveFormAction } from "@/app/(dashboard)/actions";
@@ -29,7 +31,22 @@ export function useArchiveForm(onDone: () => void) {
   } | null>(null);
   const [pending, start] = useTransition();
 
-  function run(formId: string, archived: boolean, keepBookings = false) {
+  async function run(formId: string, archived: boolean, keepBookings = false) {
+    // Archiving takes the form offline, so it asks first (QA FC-12);
+    // restoring doesn't.
+    if (
+      archived &&
+      !keepBookings &&
+      !(await confirmDialog({
+        title: "Archive this form?",
+        description:
+          "Its public link and any embeds stop working straight away, and its integrations stop. Responses and files are kept, and you can restore it later.",
+        confirmLabel: "Archive form",
+        cancelLabel: "Keep it",
+        destructive: true,
+      }))
+    )
+      return;
     start(async () => {
       const result = await archiveFormAction(formId, archived, keepBookings);
       if (result.ok) {

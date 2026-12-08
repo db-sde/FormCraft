@@ -1,5 +1,7 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/confirm";
+
 import { useRouter } from "next/navigation";
 import { EmailTemplateButton } from "@/components/integrations/email-template-editor";
 import { useState, useTransition } from "react";
@@ -66,7 +68,7 @@ function TypeEditor({
   id: string | null;
   initial: BookingTypeInput;
   people: Person[];
-  onDone: () => void;
+  onDone: (saved?: TypeRow) => void;
 }) {
   const router = useRouter();
   const [v, setV] = useState(initial);
@@ -115,7 +117,9 @@ function TypeEditor({
           const result = await saveBookingTypeAction(id, v);
           if (result.ok) {
             toast.success("Saved.");
-            onDone();
+            // Shown at once from what was saved; the refresh below then
+            // brings the server's copy (QA FC17-P10, run 24).
+            onDone(result.id ? { ...v, id: result.id } : undefined);
             // The list re-reads even if the action's own refresh was missed
             // (QA FC17-P10).
             router.refresh();
@@ -277,7 +281,7 @@ function TypeEditor({
           {pending && <ButtonSpinner />}
           Save booking type
         </Button>
-        <Button type="button" variant="ghost" onClick={onDone}>
+        <Button type="button" variant="ghost" onClick={() => onDone()}>
           Cancel
         </Button>
       </div>
@@ -286,10 +290,10 @@ function TypeEditor({
 }
 
 export function BookingsManager({
-  archivedTypes = [],
+  archivedTypes: serverArchived = [],
   canEdit,
   userId,
-  types,
+  types: serverTypes,
   people,
   bookings,
   calendar,
@@ -321,6 +325,25 @@ export function BookingsManager({
 }) {
   const [editing, setEditing] = useState<string | "new" | null>(null);
   const [pending, start] = useTransition();
+  const router = useRouter();
+  // What this page just saved, archived or deleted, shown straight away
+  // rather than after the server's refresh lands (QA FC17-P10, run 24).
+  const [saved, setSaved] = useState<TypeRow[]>([]);
+  const [archived, setArchived] = useState<{ id: string; name: string }[]>([]);
+  const [deleted, setDeleted] = useState<string[]>([]);
+  const gone = new Set([...archived.map((a) => a.id), ...deleted]);
+  const types = [
+    ...serverTypes.map((t) => saved.find((s) => s.id === t.id) ?? t),
+    ...saved.filter((s) => !serverTypes.some((t) => t.id === s.id)),
+  ].filter((t) => !gone.has(t.id));
+  const archivedTypes = [
+    ...serverArchived,
+    ...archived.filter((a) => !serverArchived.some((t) => t.id === a.id)),
+  ].filter((t) => !deleted.includes(t.id));
+  const doneEditing = (row?: TypeRow) => {
+    setEditing(null);
+    if (row) setSaved((list) => [...list.filter((s) => s.id !== row.id), row]);
+  };
   const run = (work: () => Promise<{ ok: boolean; message?: string }>, done: string) =>
     start(async () => {
       const result = await work();
@@ -351,7 +374,7 @@ export function BookingsManager({
             id={null}
             initial={blankType(userId)}
             people={people}
-            onDone={() => setEditing(null)}
+            onDone={doneEditing}
           />
         )}
         {types.length === 0 && editing !== "new" && (
@@ -364,7 +387,7 @@ export function BookingsManager({
               id={t.id}
               initial={t}
               people={people}
-              onDone={() => setEditing(null)}
+              onDone={doneEditing}
             />
           ) : (
             <div
@@ -395,7 +418,18 @@ export function BookingsManager({
                     size="sm"
                     variant="ghost"
                     disabled={pending}
-                    onClick={() => run(() => archiveBookingTypeAction(t.id), "Archived.")}
+                    onClick={() =>
+                      start(async () => {
+                        const result = await archiveBookingTypeAction(t.id);
+                        if (!result.ok) {
+                          toast.error(result.message);
+                          return;
+                        }
+                        toast.success("Archived.");
+                        setArchived((list) => [...list, { id: t.id, name: t.name }]);
+                        router.refresh();
+                      })
+                    }
                   >
                     Archive
                   </Button>
@@ -425,11 +459,24 @@ export function BookingsManager({
                   variant="ghost"
                   className="text-destructive"
                   disabled={pending}
-                  onClick={() => {
+                  onClick={async () => {
                     if (
-                      window.confirm(`Delete “${t.name}” for good? This can't be undone.`)
+                      await confirmDialog({
+                        title: `Delete “${t.name}” for good? This can't be undone.`,
+                        confirmLabel: "Delete",
+                        destructive: true,
+                      })
                     )
-                      run(() => deleteBookingTypeAction(t.id), "Deleted.");
+                      start(async () => {
+                        const result = await deleteBookingTypeAction(t.id);
+                        if (!result.ok) {
+                          toast.error(result.message);
+                          return;
+                        }
+                        toast.success("Deleted.");
+                        setDeleted((list) => [...list, t.id]);
+                        router.refresh();
+                      });
                   }}
                 >
                   Delete

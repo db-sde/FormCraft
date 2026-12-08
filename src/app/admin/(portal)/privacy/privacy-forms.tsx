@@ -18,7 +18,7 @@ import {
 } from "../../actions";
 
 const field = "flex flex-col gap-1";
-const select = "border-input bg-field h-9 rounded-sm border px-2 text-sm";
+const select = "border-input bg-field h-11 sm:h-9 rounded-sm border px-2 text-sm";
 const box =
   "flex flex-col gap-3 rounded-[14px] border border-[#E6E3DD] bg-white p-5 shadow-[0_1px_2px_rgba(23,24,28,.04),0_6px_20px_rgba(23,24,28,.06)]";
 
@@ -28,13 +28,27 @@ export function OpenRequestForm() {
   const [pending, start] = useTransition();
   const [type, setType] = useState("access");
   const [email, setEmail] = useState("");
+  // Said under the field, not in the browser's own bubble (QA AD24-03).
+  const [emailError, setEmailError] = useState<string | null>(null);
   const [receivedAt, setReceivedAt] = useState("");
   const [note, setNote] = useState("");
   return (
     <form
       className={`${box} sm:grid sm:grid-cols-2`}
+      noValidate
       onSubmit={(e) => {
         e.preventDefault();
+        const typed = email.trim();
+        const problem = !typed
+          ? "Add their email address."
+          : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(typed)
+            ? "Enter a full email address, like name@example.com."
+            : null;
+        setEmailError(problem);
+        if (problem) {
+          document.getElementById("pr-email")?.focus();
+          return;
+        }
         start(async () => {
           const result = await openPrivacyRequestAction({
             type,
@@ -77,8 +91,18 @@ export function OpenRequestForm() {
           type="email"
           required
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          aria-invalid={emailError ? true : undefined}
+          aria-describedby={emailError ? "pr-email-error" : undefined}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            setEmailError(null);
+          }}
         />
+        {emailError && (
+          <p id="pr-email-error" role="alert" className="text-destructive text-sm">
+            {emailError}
+          </p>
+        )}
       </div>
       <div className={field}>
         <label htmlFor="pr-received" className="text-sm font-semibold">
@@ -286,6 +310,14 @@ export function CloseForm({ id, canComplete }: { id: string; canComplete: boolea
           <option value="rejected">Refused (say why)</option>
         </select>
       </div>
+      {!canComplete && (
+        // Why only Refused is offered (QA AD24-02).
+        <p className="text-muted-foreground text-sm">
+          An erase request is marked done by the erasure itself: once it&apos;s approved
+          and runs, the request closes with the evidence, even when there was nothing to
+          erase. Close it here only to refuse it.
+        </p>
+      )}
       <div className={field}>
         <label htmlFor="pr-close-note" className="text-sm font-semibold">
           What was done, or why it was refused

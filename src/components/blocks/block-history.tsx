@@ -1,5 +1,7 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/confirm";
+
 import { useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -130,11 +132,13 @@ export function BlockHistory({
             variant="outline"
             className="text-destructive w-fit"
             disabled={pending}
-            onClick={() => {
+            onClick={async () => {
               if (
-                !window.confirm(
-                  "Delete this block and its history? This can't be undone.",
-                )
+                !(await confirmDialog({
+                  title: "Delete this block and its history? This can't be undone.",
+                  confirmLabel: "Delete block",
+                  destructive: true,
+                }))
               )
                 return;
               start(async () => {

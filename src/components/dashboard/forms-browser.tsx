@@ -7,6 +7,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   useTransition,
 } from "react";
 import { useStoredValue } from "@/lib/hooks/use-stored-value";
@@ -25,11 +26,14 @@ import { useMediaQuery } from "@/lib/use-media-query";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Switch } from "@/components/ui/switch";
 import { NewFormButton } from "./new-form-dialog";
+import { leavingDeletes } from "./pending-form-delete";
 import type { FormListItem, PublishState } from "@/domains/forms";
 import { archiveFormsAction } from "@/app/(dashboard)/actions";
 import { toast } from "@/lib/toast";
+import { ScrollStrip } from "@/components/shared/scroll-strip";
 import { cn } from "cn";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonSpinner } from "@/components/ui/button";
+import { confirmDialog } from "@/components/ui/confirm";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -107,7 +111,7 @@ function meta(form: FormListItem) {
         // opens the builder), so it's one click from the dashboard.
         <Link
           href={`/forms/${form.id}/responses`}
-          className="fc-focus text-foreground relative z-10 rounded-xs font-semibold underline decoration-[var(--border)] underline-offset-[3px] hover:decoration-current"
+          className="fc-focus text-foreground relative z-10 rounded-xs font-semibold underline decoration-[var(--border)] underline-offset-[3px] after:absolute after:-inset-x-1 after:-inset-y-3 after:content-[''] hover:decoration-current"
         >
           {form.responseCount.toLocaleString()} response
           {form.responseCount === 1 ? "" : "s"}
@@ -249,7 +253,7 @@ function PhoneCard({ form }: { form: FormListItem }) {
         {form.responseCount > 0 ? (
           <Link
             href={`/forms/${form.id}/responses`}
-            className="fc-focus text-foreground relative z-10 rounded-xs font-medium"
+            className="fc-focus text-foreground relative z-10 rounded-xs font-medium after:absolute after:-inset-x-1 after:-inset-y-3 after:content-['']"
           >
             {form.responseCount.toLocaleString()} response
             {form.responseCount === 1 ? "" : "s"}
@@ -333,6 +337,8 @@ function shownLabel(count: number, filter: Filter) {
   return `${count} ${noun}${count === 1 ? "" : "s"}`;
 }
 
+const noSubscription = () => () => undefined;
+
 export function FormsBrowser({
   forms: listed,
   workspaceName,
@@ -378,13 +384,28 @@ export function FormsBrowser({
     }),
     [],
   );
-  const forms = useMemo(
-    () =>
-      listed
-        .filter((f) => !gone.has(f.id))
-        .map((f) => (titles.has(f.id) ? { ...f, title: titles.get(f.id)! } : f)),
-    [listed, gone, titles],
+  // A delete sent as the last page went may not have landed when this
+  // list was drawn: keep it hidden, and ask again once it has.
+  // (Read after hydration: the server's list can't know.)
+  const leaving = useSyncExternalStore(
+    noSubscription,
+    () => leavingDeletes().join(","),
+    () => "",
   );
+  const refreshRouter = useRouter();
+  const stillListed =
+    leaving !== "" && leaving.split(",").some((id) => listed.some((f) => f.id === id));
+  useEffect(() => {
+    if (!stillListed) return;
+    const later = setTimeout(() => refreshRouter.refresh(), 1500);
+    return () => clearTimeout(later);
+  }, [stillListed, refreshRouter]);
+  const forms = useMemo(() => {
+    const hidden = new Set(leaving ? leaving.split(",") : []);
+    return listed
+      .filter((f) => !gone.has(f.id) && !hidden.has(f.id))
+      .map((f) => (titles.has(f.id) ? { ...f, title: titles.get(f.id)! } : f));
+  }, [listed, gone, titles, leaving]);
   const params = useSearchParams();
   const searchRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
@@ -420,7 +441,20 @@ export function FormsBrowser({
     setSelecting(false);
     setSelected(new Set());
   }
-  function bulkArchive() {
+  async function bulkArchive() {
+    const n = selected.size;
+    if (
+      !archivedView &&
+      !(await confirmDialog({
+        title: `Archive ${n} form${n === 1 ? "" : "s"}?`,
+        description:
+          "Their public links and embeds stop working straight away. Responses and files are kept, and you can restore them later.",
+        confirmLabel: "Archive",
+        cancelLabel: "Keep them",
+        destructive: true,
+      }))
+    )
+      return;
     startBulk(async () => {
       const result = await archiveFormsAction([...selected], !archivedView);
       if (!result.ok) {
@@ -525,6 +559,16 @@ export function FormsBrowser({
   }, [searched, phoneFilter, sort]);
   const newTotal = forms.reduce((sum, f) => sum + f.newCount, 0);
 
+  // The copy exists but the refreshed list hasn't brought it yet: ask
+  // again a few times rather than wait for a reload (QA FC11-14, run 24).
+  const copyId = duplicating?.copyId;
+  const copyListed = !!copyId && forms.some((f) => f.id === copyId);
+  useEffect(() => {
+    if (!copyId || copyListed) return;
+    const timers = [2000, 5000, 9000].map((ms) => setTimeout(() => router.refresh(), ms));
+    return () => timers.forEach(clearTimeout);
+  }, [copyId, copyListed, router]);
+
   // Not in the Archived list: a copy is a new draft, listed on Forms (the
   // toast says so), so a stand-in here would wait for it in vain (QA
   // FC19-01).
@@ -562,7 +606,7 @@ export function FormsBrowser({
                   </button>
                 )}
               </label>
-              <div className="-mx-4 flex [scrollbar-width:none] items-center gap-2 overflow-x-auto px-4">
+              <ScrollStrip className="-mx-4 flex [scrollbar-width:none] items-center gap-2 overflow-x-auto px-4">
                 <div role="tablist" aria-label="Show forms" className="flex gap-2">
                   {(
                     [
@@ -602,7 +646,7 @@ export function FormsBrowser({
                 >
                   <SlidersHorizontal className="size-5" />
                 </button>
-              </div>
+              </ScrollStrip>
             </div>
             <BottomSheet
               open={phoneSheet}
@@ -685,7 +729,14 @@ export function FormsBrowser({
                   {/* What's listed, under the filters and search (QA FC17-B03). */}
                   <span className="sm:hidden">{shownLabel(visible.length, filter)}</span>
                   <span className="hidden sm:inline">
-                    {shownLabel(visible.length, filter)} in {workspaceName}
+                    {shownLabel(visible.length, filter)}{" "}
+                    {/* The folder being looked at, not the workspace
+                        (QA FC24-18). */}
+                    {folder === "all"
+                      ? `in ${workspaceName}`
+                      : folder === "none"
+                        ? "not in a folder"
+                        : `in ${folders.find((f) => f.id === folder)?.name ?? "this folder"}`}
                   </span>
                 </div>
                 <h1 className="font-heading mt-1 text-[38px] leading-none font-bold tracking-[-0.015em] sm:mt-2 sm:text-[56px] sm:tracking-[-0.015em]">
@@ -803,9 +854,17 @@ export function FormsBrowser({
                     <Button
                       size="sm"
                       disabled={selected.size === 0 || bulkPending}
+                      data-loading={bulkPending || undefined}
                       onClick={bulkArchive}
                     >
-                      {archivedView ? "Restore" : "Archive"}
+                      {bulkPending && <ButtonSpinner />}
+                      {bulkPending
+                        ? archivedView
+                          ? "Restoring…"
+                          : "Archiving…"
+                        : archivedView
+                          ? "Restore"
+                          : "Archive"}
                     </Button>
                     <Button size="sm" variant="outline" onClick={stopSelecting}>
                       Done
@@ -870,7 +929,14 @@ export function FormsBrowser({
 
             {/* Phones: the forms as cards, then this month's usage. The page
                 leaves room under it for the New form button. */}
-            <div className="flex flex-col gap-2.5 pb-4 md:hidden">
+            {/* Room under the last card for the floating New form button
+                (QA FC24-P05). */}
+            <div
+              className={cn(
+                "flex flex-col gap-2.5 md:hidden",
+                canEdit && !archivedView ? "pb-24" : "pb-4",
+              )}
+            >
               {!archivedView && (
                 <div className="flex items-baseline justify-between gap-3 text-[13px]">
                   <p className="text-muted-foreground font-bold">
@@ -924,8 +990,18 @@ export function FormsBrowser({
                       Clear search
                     </button>
                   </>
+                ) : folder !== "all" && inScope.length === 0 ? (
+                  <span>
+                    {folder === "none"
+                      ? "Every form is in a folder."
+                      : "This folder is empty. Move a form here from its ⋯ menu, Move to folder."}
+                  </span>
                 ) : (
-                  <span>No {filter === "live" ? "live" : "draft"} forms yet.</span>
+                  <span>
+                    {filter === "all"
+                      ? "No forms yet."
+                      : `No ${filter === "live" ? "live" : "draft"} forms here yet.`}
+                  </span>
                 )}
               </div>
             ) : (

@@ -174,7 +174,7 @@ describe("new-response emails to the owner (P0-8)", () => {
     expect(status!.last_success_at).toBeTruthy();
   });
 
-  it("sends a failed one again on request, and never a sent one", async () => {
+  it("sends a failed one again on request, and a sent one only when asked again", async () => {
     const id = await completed();
     await enqueueOwnerEmails(admin, id);
     for (let i = 0; i < 4; i += 1) {
@@ -189,9 +189,14 @@ describe("new-response emails to the owner (P0-8)", () => {
     let calls = 0;
     const up: Send = async () => ({ ok: true, id: `again-${runId}-${++calls}` });
     expect((await dispatchOwnerEmails(admin, { responseId: id, send: up })).sent).toBe(1);
+    // Asked again after it went out: one fresh email, however many clicks
+    // land before it sends (QA FC24-02, run 24).
     await requeueOwnerEmails(admin, [id]);
+    await requeueOwnerEmails(admin, [id]);
+    expect((await dispatchOwnerEmails(admin, { responseId: id, send: up })).sent).toBe(1);
+    expect(calls).toBe(2);
+    // Nothing waits after that.
     expect((await dispatchOwnerEmails(admin, { responseId: id, send: up })).sent).toBe(0);
-    expect(calls).toBe(1);
   });
 
   it("stops sending to an address that hard-bounced", async () => {

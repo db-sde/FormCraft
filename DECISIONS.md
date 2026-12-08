@@ -4709,3 +4709,158 @@ unmodified); both load only when the Map view opens (`next/dynamic`).
   on nodes. Forms over 60 questions lay out in a Web Worker. The layout
   re-runs only when the graph's shape changes (`shapeKey`), not on text
   edits.
+
+## 2026-12-08 — QA run 24
+
+The run-24 handover (57 open). What was decided while fixing it:
+
+- **Lists that didn't update on production.** Locally every
+  `router.refresh()` after a server action shows the change; QA's
+  production runs often didn't (bookings, a duplicated form, a
+  corrected answer, admin switches). The cause wasn't found, so the
+  screens no longer depend on it: they show what the server returned
+  at once and refresh again a few times until the server's copy
+  agrees (bookings, duplicates, corrections), or show the admin toast
+  after 3 seconds if the refreshed page hasn't arrived.
+- **Deletes waiting out Undo** (a form, a response) are sent when the
+  page is hidden or closed, as a `keepalive` fetch to a plain route
+  (`POST /api/forms/[id]/delete`, and the existing responses delete):
+  a server action's request is dropped as the page unloads. The route
+  checks the origin, then runs the same action (session, workspace,
+  role).
+- **No browser dialogs.** `window.confirm`/`prompt` are replaced by
+  `confirmDialog`/`promptDialog` (`src/components/ui/confirm.tsx`), the
+  same styled dialog as Delete form, mounted once in the root layout.
+  Archiving a form (one or many) and cancelling a notice now ask first.
+- **Resend on a delivered owner email sends it again** (a new log row
+  with a new idempotency key). It used to re-queue only failed rows,
+  so for a delivered email it did nothing and showed an error. Clicks
+  before it sends don't add more. The only caller is the creator's own
+  Resend button.
+- **Excel quote prefix** applies to any value written as text that
+  reads as a formula, whatever its type (a one-item list slipped
+  through).
+- **Recall tokens in the creator's lists** read as the question they
+  recall ("Thanks, [What's your name?]"), clipped to 28 characters, in
+  the question list, map, response columns and summaries.
+  Respondents still see the answer itself.
+- **Tap sizes**: tap areas reach 44px by an invisible `::after` (checkbox,
+  logo link, response-count links, admin switches) or by height on
+  phones only (admin small buttons, selects, sort headers). Text links
+  inside sentences are left as they are (WCAG 2.5.8 exempts them). The
+  Plans "?" icons in AD24-13 weren't found in the code.
+- **Admin 404**: the catch-all moved out of the `(portal)` group; under
+  the portal's `loading.tsx` the page streamed, so the 200 went out
+  before `notFound()`. Its own `layout.tsx` and `not-found.tsx` reuse the
+  portal's, so the 404 still shows inside the shell with the menu
+  (AR1-27), just without the loading skeleton.
+- **Audit search** (migration 111) also matches the reason, the action's
+  own words plus the words the trail uses for it ("switch" for feature
+  switches, "notice", "approval request", "privacy request",
+  "operations") and a notice's subject. Rows about a notice name it and
+  who it was for.
+- **Admin times** carry the zone beside each clock time ("11:07 AM
+  IST"); dates alone don't.
+- **Sign-out**: the button says "Signing out…" at once and the log
+  write and the global sign-out run together. The "session ended" note
+  now names signing out first, as it's the usual reason.
+- **Customer Plan tab on a phone**: the Discard / Send for approval bar
+  is pinned only once something changed, as one row (the note moves
+  into the page).
+- **Landscape admin**: the sidebar's name and Sign out stay pinned at
+  its bottom; the 820px breakpoint stays.
+- **Answered from the code, no change**: FC24-03 (the owner email shows
+  the first 5 answers, by design, see 2026-11 above); AD24-10 (Free has
+  payments and API access, from the pricing doc, migrations 77/80);
+  AD24-02 (an erase request closes as Done through the erasure itself;
+  the page now says so); AD24-11 (a second owner is the owner's call).
+- **Not reproduced**: FC24-08 (Enter on an empty required answer does
+  announce "This question requires an answer" and keeps focus; now
+  covered in `qa-run24.spec.ts`), FC24-19 (the title box fills the card
+  in Chromium; may be Firefox, which lacks `field-sizing`), FC24-12,
+  FC24-13.
+
+## 2026-12-08 — Phone builder: typing overlap and drag highlight
+
+From `~/Downloads/haikuform-phone-typing-and-drag-fix.zip` (reported
+from an iPhone):
+
+- **The keyboard** is tracked by `usePhoneKeyboard`: open when what's
+  visible is 150px or more shorter than the tallest it has been at the
+  current width (a rotation starts again). That covers iOS, which
+  shrinks only the visual viewport, and Android browsers that shrink the
+  whole window. Focus alone doesn't count: Android lets the keyboard
+  close while the field keeps focus, and the tab bar would stay hidden.
+  It also writes the visible height to `--vvh`, which the builder uses
+  for its height on phones (iOS keeps `100dvh` at full height).
+- While the keyboard is open on a phone the tab bar and the List / Map
+  switch hide, and the tab bar's bottom room goes.
+- **Add question** stays sticky at the bottom of the list while every
+  card is folded (QA FC11-06 asked for it to be in reach on a long
+  list), but not while a question is open or the keyboard is up: then
+  it sits after the last card. This keeps FC11-06 and meets the pack's
+  check that it never covers an open card. The pack's own suggestion
+  was to drop the sticky on phones altogether.
+- A field that takes focus in the questions panel is scrolled to the
+  middle of what's visible once the keyboard has opened (on the
+  viewport's resize, and again at 300ms).
+- **Dragging**: both lists are drawn in the order they'd have if dropped
+  now (`drag-order.ts`), and a row only swaps once the pointer passes
+  the next row's middle, so a taller card doesn't swap straight back.
+  On a phone, and on touch in the desktop list, the dragged card has a
+  2px brand border drawn as an inset shadow (so nothing shifts), a
+  `#FFFAF8` fill, an orange-tinted shadow and a slight lift, in a dashed
+  `#E8AA9E` / `#FBECE8` slot. With a mouse on the desktop list the
+  browser's picture of the row (now the whole row, with the border)
+  follows the pointer and the row left in the list is the dashed slot
+  (set just after `dragstart`: hiding the row during it makes Chrome
+  cancel the drag). The thin bar is gone.
+
+## 2026-12-08 — Typeform import (import bug handover)
+
+From `~/Downloads/Haikuform-import-bug-handover-2026-12-08.pdf`
+(IMP-01 to IMP-03). A public typeform (an outcome quiz) failed with
+"That typeform couldn't be read. Check it's published…".
+
+- **Cause, for every typeform, not just that one**: the page sets
+  `window.rendererData = { form: {…}, messages: {…}, … }` as a
+  JavaScript object (bare keys, single-quoted strings, `undefined`), so
+  `JSON.parse` of the whole thing always failed; and the backup,
+  `api.typeform.com/single-embed/{id}`, now answers 404. Checked with
+  the page and both addresses fetched from here on 8 Dec.
+- **Fix**: each `form:` value in that block is read on its own by
+  matching brackets outside strings (the form itself is JSON), and the
+  first that holds a definition wins. The backup is now
+  `api.typeform.com/forms/{id}`, Typeform's public read address, which
+  answers for a form anyone can open and refuses a private one.
+- **Logged**: a failed import writes one `import_failed` line (the step;
+  for a typeform its id, the page's and the backup's statuses and sizes;
+  a parser or build error's stack). No answers or personal data.
+- **Messages**: "couldn't be opened. Check it's published…" only when
+  Typeform refused; "opened, but its questions couldn't be found" when
+  both answered without a definition; "something in it couldn't be
+  converted" when the parser or the draft builder throws.
+- **Outcome quizzes**: the questions, the group (as a statement) and
+  every ending come over; the counting is one note ("picks one of N
+  outcome endings by counting answers…") instead of a line per counter
+  variable, and repeated "add" actions are one counted note. The
+  ending Typeform shows by default stays the default ending, as before.
+  `_*bold italic*_` markers are cleaned like `*bold*`.
+- **IMP-03**: a link without a scheme gets `https://` before it's
+  checked; anything that still isn't a Google Forms or Typeform link is
+  refused as before.
+- **IMP-02**: the phone sheet links to the import on Templates; the
+  desktop dialog now has the same link under the three starts, rather
+  than a fourth start with its own field (the import is a different
+  action from the dialog's form).
+- **Tests**: synthetic fixtures in the real page's shape
+  (`tests/fixtures/import/typeform-outcome*.{html,json}`), not the
+  third party's form.
+- **Also (QA FC24-01 race)**: a delete sent as the page goes can land
+  after the reloaded list is drawn, so it showed again. The tab now
+  remembers such deletes for 30 seconds (`sessionStorage`), the next
+  list keeps them hidden, and it refreshes once.
+- **Publish errors** are logged as `publish_failed` with the message and
+  code (they were swallowed). A local test saw publish fail three times
+  on one build with no database error and pass on every run after a
+  rebuild; if it comes back, this line names the cause.

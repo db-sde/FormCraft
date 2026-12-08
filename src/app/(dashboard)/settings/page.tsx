@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ScrollStrip } from "@/components/shared/scroll-strip";
 import { featureEnabled } from "@/domains/flags";
 import { aiConfigured } from "@/domains/ai/config";
 import Link from "next/link";
@@ -301,23 +302,25 @@ export default async function SettingsPage({
       </h1>
       <nav
         aria-label="Settings sections"
-        className="bg-silk no-scrollbar flex max-w-full gap-0.5 self-start overflow-x-auto rounded-full p-1 text-[14.5px] whitespace-nowrap max-md:hidden dark:bg-white/10"
+        className="bg-silk max-w-full self-start rounded-full p-1 text-[14.5px] whitespace-nowrap max-md:hidden dark:bg-white/10"
       >
-        {TABS.map(([key, label]) => (
-          <Link
-            key={key}
-            href={key === "account" ? "/settings" : `/settings?tab=${key}`}
-            aria-current={tab === key ? "page" : undefined}
-            className={cn(
-              "fc-focus shrink-0 rounded-full px-4 py-1.5",
-              tab === key
-                ? "bg-sumi font-bold text-white dark:text-[#17181c]"
-                : "text-ink-2 hover:bg-card hover:text-foreground",
-            )}
-          >
-            {label}
-          </Link>
-        ))}
+        <ScrollStrip className="no-scrollbar flex gap-0.5 overflow-x-auto">
+          {TABS.map(([key, label]) => (
+            <Link
+              key={key}
+              href={key === "account" ? "/settings" : `/settings?tab=${key}`}
+              aria-current={tab === key ? "page" : undefined}
+              className={cn(
+                "fc-focus shrink-0 rounded-full px-4 py-1.5",
+                tab === key
+                  ? "bg-sumi font-bold text-white dark:text-[#17181c]"
+                  : "text-ink-2 hover:bg-card hover:text-foreground",
+              )}
+            >
+              {label}
+            </Link>
+          ))}
+        </ScrollStrip>
       </nav>
 
       {connectError && (

@@ -125,7 +125,8 @@ export function LimitsTable({
                         aria-checked={d.on}
                         onClick={() => onChange(key, { ...d, on: !d.on })}
                         className={cn(
-                          "hk-focus relative inline-flex h-7 w-12 items-center rounded-full border transition-colors",
+                          // 28px to look at, 44px to tap (QA AD24-13).
+                          "hk-focus relative inline-flex h-7 w-12 items-center rounded-full border transition-colors after:absolute after:inset-x-0 after:-inset-y-2 after:content-['']",
                           d.on
                             ? "border-[#17181C] bg-[#17181C]"
                             : "border-[#C9C6BF] bg-[#F4F2EE]",
@@ -164,7 +165,7 @@ export function LimitsTable({
                             </span>
                           )}
                         </span>
-                        <label className="flex items-center gap-1.5 text-[13px]">
+                        <label className="flex min-h-11 items-center gap-1.5 text-[13px]">
                           <input
                             type="checkbox"
                             checked={d.unlimited}
