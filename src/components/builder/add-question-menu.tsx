@@ -74,7 +74,11 @@ export function AddQuestionMenu({
   canAddPageBreak = true,
   library,
   onSwitchToClassic,
+  compact = false,
 }: {
+  /** A small toolbar button (the flow map's) instead of the list's
+   * full-width one. */
+  compact?: boolean;
   /** One question at a time has no pages: offered as "Switch to Classic
    * and add" (builder fixes §6), after a confirm. */
   onSwitchToClassic?: () => void;
@@ -275,9 +279,13 @@ export function AddQuestionMenu({
       data-add-question
       onClick={narrow ? () => openWith(true) : undefined}
       className={cn(
-        "fc-focus border-ink hover:bg-hover-wash mt-1.5 flex h-10 w-full items-center justify-center gap-2 rounded-sm border border-dashed text-sm font-bold",
-        // Phones: the full-width button at the end of the list (P1-3).
-        "max-lg:border-primary max-lg:text-primary max-lg:mt-0 max-lg:h-[52px] max-lg:rounded-[14px] max-lg:border-2 max-lg:text-base",
+        compact
+          ? "fc-focus hover:bg-hover-wash flex h-8 items-center gap-1.5 rounded-[7px] px-2.5 text-[13.5px] font-semibold"
+          : [
+              "fc-focus border-ink hover:bg-hover-wash mt-1.5 flex h-10 w-full items-center justify-center gap-2 rounded-sm border border-dashed text-sm font-bold",
+              // Phones: the full-width button at the end of the list (P1-3).
+              "max-lg:border-primary max-lg:text-primary max-lg:mt-0 max-lg:h-[52px] max-lg:rounded-[14px] max-lg:border-2 max-lg:text-base",
+            ],
         open && "bg-accent hover:bg-accent",
       )}
     >

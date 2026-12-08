@@ -10,6 +10,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { draftPlanWarning } from "@/domains/billing/schema-features";
 import type { Entitlements } from "@/domains/billing/entitlements";
 import { useArchiveForm } from "@/components/forms/use-archive-form";
@@ -181,6 +182,11 @@ import { createEditHistory } from "./edit-history";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { PhoneQuestionList } from "./phone-question-list";
 import { PhoneQuestionEditor } from "./phone-question-editor";
+import { buildFlowGraph } from "./flow/graph";
+import type { MapSelection } from "./flow/flow-map";
+import { MapIssuesList, MapNodeSheet, MapRulePanel } from "./flow/map-panels";
+import { BottomSheet } from "@/components/ui/bottom-sheet";
+import { BuildViewSwitch, useBuildView } from "./flow/build-view";
 import { PublishedSheet } from "@/components/forms/share-now";
 import {
   FormPhoneHeader,
@@ -196,6 +202,17 @@ type Selection =
   | { kind: "logic" }
   | { kind: "languages" }
   | { kind: "calculation"; id: string };
+
+// The flow map (Formflow features, stage 4) and its libraries load only
+// when someone opens the Map view.
+const FlowMap = dynamic(() => import("./flow/flow-map"), {
+  ssr: false,
+  loading: () => (
+    <p className="text-muted-foreground grid h-full place-items-center text-sm">
+      Drawing the map…
+    </p>
+  ),
+});
 
 const AUTOSAVE_DEBOUNCE_MS = 800;
 const SAVE_RETRY_MS = 5000;
@@ -488,6 +505,20 @@ export function FormBuilder({
     "questions" | "edit" | "settings" | "design"
   >(initialPane === "design" ? "design" : "questions");
   const narrow = useMediaQuery("(max-width: 1023px)");
+  // List or Map on the Build tab (Formflow features, stage 4), remembered
+  // per form in this browser.
+  const [buildView, setBuildView] = useBuildView(formId);
+  // What the map's right panel shows: the selected question or ending
+  // ("item"), a rule, or nothing.
+  const [mapPanel, setMapPanel] = useState<null | "item" | { rule: string }>(null);
+  const [mapIssuesOpen, setMapIssuesOpen] = useState(false);
+  const [mapFocus, setMapFocus] = useState<{ id: string; tick: number } | null>(null);
+  const [mapSheetNode, setMapSheetNode] = useState<string | null>(null);
+  const [logicRequest, setLogicRequest] = useState<{
+    kind: "focus" | "add";
+    id: string;
+    tick: number;
+  } | null>(null);
   // Design on a phone (P1-5) is a live preview with the common settings;
   // "Logo, background and custom CSS" opens the full panel over it.
   const [designMore, setDesignMore] = useState(false);
@@ -1440,6 +1471,76 @@ export function FormBuilder({
   // Jumps with nowhere to go (builder fixes §8): counted in the header,
   // marked in the list, confirmed before publishing.
   const logicIssues = unsetJumps(schema);
+  // The flow map (Formflow features, stage 4) and its issues: questions
+  // nobody can reach, jumps that go nowhere, endings never used. Counted
+  // in the header in both views; none of them blocks publishing.
+  const flowGraph = useMemo(() => buildFlowGraph(schema), [schema]);
+  const mapIssues = flowGraph.issues;
+  const canvasShown =
+    !starter &&
+    (selection.kind === "question" ||
+      selection.kind === "ending" ||
+      selection.kind === "theme");
+  const mapMode = buildView === "map" && canvasShown;
+  const mapRule =
+    mapPanel &&
+    typeof mapPanel === "object" &&
+    allRules(schema).some((r) => r.id === mapPanel.rule)
+      ? mapPanel.rule
+      : null;
+  const mapSelection: MapSelection | null = mapRule
+    ? { kind: "rule", id: mapRule }
+    : mapPanel === "item" &&
+        (selection.kind === "question" || selection.kind === "ending")
+      ? { kind: selection.kind, id: selection.id }
+      : null;
+  const mapPanelShown = mapMode && !narrow && mapSelection !== null;
+  function selectOnMap(next: MapSelection | null) {
+    if (!next) {
+      setMapPanel(null);
+      return;
+    }
+    if (narrow) {
+      // Phones: view only. A question or ending opens its sheet; a rule
+      // opens in the Logic panel.
+      if (next.kind === "rule") {
+        setLogicRequest({ kind: "focus", id: next.id, tick: Date.now() });
+        setSelection({ kind: "logic" });
+      } else setMapSheetNode(next.id);
+      return;
+    }
+    if (next.kind === "rule") {
+      setMapPanel({ rule: next.id });
+      return;
+    }
+    setSelection({ kind: next.kind, id: next.id });
+    setMapPanel("item");
+  }
+  function showOnMap(id: string) {
+    setMapFocus({ id, tick: Date.now() });
+    const ending = schema.endings.some((e) => e.id === id);
+    selectOnMap({ kind: ending ? "ending" : "question", id });
+  }
+  /** "Move it after 6" for a question nobody can reach. */
+  function moveQuestionAfter(id: string, afterId: string) {
+    const from = schema.questions.findIndex((q) => q.id === id);
+    const after = schema.questions.findIndex((q) => q.id === afterId);
+    if (from === -1 || after === -1) return;
+    handleReorder(from, from < after ? after : after + 1);
+  }
+  function goToMapIssue() {
+    if (buildView === "map" && !narrow) {
+      if (!canvasShown) setSelection({ kind: "theme" });
+      setMapIssuesOpen(true);
+      return;
+    }
+    const first = mapIssues[0];
+    if (!first) return;
+    if (first.kind === "unused_ending")
+      setSelection({ kind: "ending", id: first.endingId });
+    else if (first.questionId) setSelection({ kind: "question", id: first.questionId });
+    else setSelection({ kind: "logic" });
+  }
   // Calculations (Formflow features, stage 2): their values with test
   // answers in the list, and what's wrong with them in the header. None
   // of it blocks publishing.
@@ -1673,7 +1774,7 @@ export function FormBuilder({
                     className="fc-focus hover:bg-hover-wash data-[state=open]:bg-hover-wash relative grid size-11 shrink-0 place-items-center rounded-full"
                   >
                     <Ellipsis className="size-5" />
-                    {logicIssues.length > 0 && (
+                    {mapIssues.length > 0 && (
                       <span className="bg-destructive absolute top-2 right-2 size-2 rounded-full" />
                     )}
                   </button>
@@ -1712,14 +1813,14 @@ export function FormBuilder({
                       <Sparkles /> Edit with AI
                     </DropdownMenuItem>
                   )}
-                  {logicIssues.length > 0 && (
+                  {mapIssues.length > 0 && (
                     <DropdownMenuItem
                       variant="destructive"
                       className="min-h-11"
-                      onSelect={goToLogicIssue}
+                      onSelect={goToMapIssue}
                     >
-                      <AlertTriangle /> {logicIssues.length} logic issue
-                      {logicIssues.length === 1 ? "" : "s"} to fix
+                      <AlertTriangle /> {mapIssues.length} logic issue
+                      {mapIssues.length === 1 ? "" : "s"} to fix
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuItem
@@ -1865,14 +1966,14 @@ export function FormBuilder({
             >
               <Eye /> <span className="max-xl:sr-only">Preview</span>
             </Button>
-            {logicIssues.length > 0 && (
+            {mapIssues.length > 0 && (
               <Button
                 variant="outline"
                 className="border-destructive text-destructive hover:bg-destructive/8 h-9 px-3 whitespace-nowrap"
-                onClick={goToLogicIssue}
+                onClick={goToMapIssue}
               >
                 <AlertTriangle />
-                {logicIssues.length} logic issue{logicIssues.length === 1 ? "" : "s"}
+                {mapIssues.length} logic issue{mapIssues.length === 1 ? "" : "s"}
               </Button>
             )}
             {calcIssues.length > 0 && (
@@ -2016,378 +2117,436 @@ export function FormBuilder({
         <div
           className={cn(
             "grid min-h-0 flex-1 max-lg:flex max-lg:flex-col max-lg:pb-[calc(60px+env(safe-area-inset-bottom))]",
-            selection.kind === "logic" ||
-              selection.kind === "languages" ||
-              selection.kind === "calculation"
-              ? "grid-cols-[280px_minmax(0,1fr)] max-xl:grid-cols-[248px_minmax(0,1fr)]"
-              : "grid-cols-[280px_minmax(0,1fr)_300px] max-xl:grid-cols-[248px_minmax(0,1fr)_300px]",
+            mapMode
+              ? mapIssuesOpen
+                ? mapPanelShown
+                  ? "grid-cols-[300px_minmax(0,1fr)_360px]"
+                  : "grid-cols-[300px_minmax(0,1fr)]"
+                : mapPanelShown
+                  ? "grid-cols-[minmax(0,1fr)_360px]"
+                  : "grid-cols-[minmax(0,1fr)]"
+              : selection.kind === "logic" ||
+                  selection.kind === "languages" ||
+                  selection.kind === "calculation"
+                ? "grid-cols-[280px_minmax(0,1fr)] max-xl:grid-cols-[248px_minmax(0,1fr)]"
+                : "grid-cols-[280px_minmax(0,1fr)_300px] max-xl:grid-cols-[248px_minmax(0,1fr)_300px]",
           )}
         >
           <aside
             className={cn(
               "border-ink bg-card max-lg:bg-background flex min-h-0 flex-col border-r max-lg:flex-1 max-lg:border-r-0",
               mobilePane !== "questions" && "max-lg:hidden",
+              mapMode && !narrow && "hidden",
             )}
           >
-            <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-2.5 pt-3.5 pb-2.5 max-lg:px-4">
-              <div className="flex flex-col gap-0.5">
-                <div className="flex items-center justify-between px-2 pb-1.5 max-lg:hidden">
-                  <span className="text-muted-foreground text-[11.5px] font-bold tracking-[0.1em] uppercase">
-                    Questions · {stepCount}
-                  </span>
-                  <span className="text-muted-foreground text-[11.5px]">
-                    Drag to reorder
-                  </span>
-                </div>
-                {narrow ? (
-                  <PhoneQuestionList
-                    questions={schema.questions}
-                    selectedId={
-                      phoneCardOpen &&
-                      selection.kind === "question" &&
-                      !starter &&
-                      mobilePane === "questions"
-                        ? selection.id
-                        : null
-                    }
-                    invalidId={saveState === "invalid" ? saveProblem?.questionId : null}
-                    onSelect={(id) => {
-                      setSelection({ kind: "question", id });
-                      setWelcomeOpened(true);
-                    }}
-                    onReorder={handleReorder}
-                    logic={logicMarks}
-                    renderEditor={(question, number) => {
-                      const index = schema.questions.findIndex(
-                        (q) => q.id === question.id,
-                      );
-                      const firstMovable =
-                        schema.questions[0]?.type === "welcome_screen" ? 1 : 0;
-                      return (
-                        <PhoneQuestionEditor
-                          question={question}
-                          number={number}
-                          problem={selectedProblem}
-                          onChange={updateQuestion}
-                          onChangeType={(to) => requestTypeChange(question, to)}
-                          onMove={(direction) => handleMove(question.id, direction)}
-                          canMoveUp={index > firstMovable}
-                          canMoveDown={index < schema.questions.length - 1}
-                          onDuplicate={() => handleDuplicate(question.id)}
-                          onDelete={() => requestDeleteQuestion(question.id)}
-                          canDelete={schema.questions.length > 1}
-                          onOpenSettings={() => setMobilePane("settings")}
-                          onOpenStage={() => setMobilePane("edit")}
-                          onClose={() => setPhoneCardOpen(false)}
-                          focusLabel={focusLabelId === question.id}
-                          onLabelFocused={clearFocusLabel}
-                        />
-                      );
-                    }}
-                  />
-                ) : (
-                  <QuestionList
-                    questions={schema.questions}
-                    selectedId={
-                      selection.kind === "question" && !starter ? selection.id : null
-                    }
-                    invalidId={saveState === "invalid" ? saveProblem?.questionId : null}
-                    onSelect={(id) => {
-                      setSelection({ kind: "question", id });
-                      setWelcomeOpened(true);
-                    }}
-                    onMove={handleMove}
-                    onReorder={handleReorder}
-                    onDuplicate={handleDuplicate}
-                    onDelete={requestDeleteQuestion}
-                    logic={logicMarks}
-                  />
-                )}
-                {stepCount === 0 && (
-                  <p className="text-muted-foreground px-2 py-2 text-[12.5px] leading-snug">
-                    No questions yet. They show up here as you add them
-                    {narrow ? "." : ", and you can drag to reorder."}
-                  </p>
-                )}
-                {/* On a phone it stays in sight at the bottom of the list,
-                    however long the list is (QA FC11-06, run 12). */}
-                <div className="max-lg:bg-background max-lg:sticky max-lg:bottom-0 max-lg:z-10 max-lg:pt-1 max-lg:pb-2">
-                  <AddQuestionMenu
-                    onAdd={handleAdd}
-                    library={{
-                      load: listBlocksAction,
-                      onPick: (id) => void handleAddBlock(id),
-                    }}
-                    canAddWelcome={
-                      !schema.questions.some((q) => q.type === "welcome_screen")
-                    }
-                    canAddPageBreak={schema.meta.layout === "classic"}
-                    onSwitchToClassic={() => {
-                      setSchema((s) => ({
-                        ...s,
-                        meta: { ...s.meta, layout: "classic" },
-                      }));
-                      handleAdd("page_break");
-                    }}
-                  />
-                </div>
+            {narrow && canvasShown && (
+              <div className="flex shrink-0 px-4 pt-3">
+                <BuildViewSwitch view={buildView} onChange={setBuildView} />
               </div>
-
-              {!hasLeadCapture(schema.questions) && (
-                <div className="border-input bg-background flex flex-col gap-1.5 rounded-sm border border-dashed p-3">
-                  <p className="flex items-center gap-1.5 text-[13.5px] font-bold">
-                    <Contact className="size-4" />
-                    Capture leads
-                  </p>
-                  <p className="text-muted-foreground text-xs leading-[1.45]">
-                    Ask for name, email and phone before your last question. Details are
-                    saved the moment they&apos;re entered, even if the person never
-                    submits.
-                  </p>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="mt-1 self-start"
-                    onClick={handleAddLeadCapture}
-                  >
-                    <Plus /> Add lead capture
-                  </Button>
+            )}
+            {narrow && mapMode ? (
+              <div className="relative min-h-0 flex-1">
+                <FlowMap
+                  schema={schema}
+                  graph={flowGraph}
+                  narrow
+                  selected={
+                    mapSheetNode
+                      ? {
+                          kind: schema.endings.some((e) => e.id === mapSheetNode)
+                            ? "ending"
+                            : "question",
+                          id: mapSheetNode,
+                        }
+                      : null
+                  }
+                  onSelect={selectOnMap}
+                  onSchema={setSchema}
+                  viewSwitch={null}
+                  onOpenIssues={() => setMapIssuesOpen(true)}
+                  focus={mapFocus}
+                />
+              </div>
+            ) : (
+              <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-2.5 pt-3.5 pb-2.5 max-lg:px-4">
+                <div className="flex flex-col gap-0.5">
+                  <div className="flex items-center justify-between px-2 pb-1.5 max-lg:hidden">
+                    <span className="text-muted-foreground text-[11.5px] font-bold tracking-[0.1em] uppercase">
+                      Questions · {stepCount}
+                    </span>
+                    <span className="text-muted-foreground text-[11.5px]">
+                      Drag to reorder
+                    </span>
+                  </div>
+                  {narrow ? (
+                    <PhoneQuestionList
+                      questions={schema.questions}
+                      selectedId={
+                        phoneCardOpen &&
+                        selection.kind === "question" &&
+                        !starter &&
+                        mobilePane === "questions"
+                          ? selection.id
+                          : null
+                      }
+                      invalidId={saveState === "invalid" ? saveProblem?.questionId : null}
+                      onSelect={(id) => {
+                        setSelection({ kind: "question", id });
+                        setWelcomeOpened(true);
+                      }}
+                      onReorder={handleReorder}
+                      logic={logicMarks}
+                      renderEditor={(question, number) => {
+                        const index = schema.questions.findIndex(
+                          (q) => q.id === question.id,
+                        );
+                        const firstMovable =
+                          schema.questions[0]?.type === "welcome_screen" ? 1 : 0;
+                        return (
+                          <PhoneQuestionEditor
+                            question={question}
+                            number={number}
+                            problem={selectedProblem}
+                            onChange={updateQuestion}
+                            onChangeType={(to) => requestTypeChange(question, to)}
+                            onMove={(direction) => handleMove(question.id, direction)}
+                            canMoveUp={index > firstMovable}
+                            canMoveDown={index < schema.questions.length - 1}
+                            onDuplicate={() => handleDuplicate(question.id)}
+                            onDelete={() => requestDeleteQuestion(question.id)}
+                            canDelete={schema.questions.length > 1}
+                            onOpenSettings={() => setMobilePane("settings")}
+                            onOpenStage={() => setMobilePane("edit")}
+                            onClose={() => setPhoneCardOpen(false)}
+                            focusLabel={focusLabelId === question.id}
+                            onLabelFocused={clearFocusLabel}
+                          />
+                        );
+                      }}
+                    />
+                  ) : (
+                    <QuestionList
+                      questions={schema.questions}
+                      selectedId={
+                        selection.kind === "question" && !starter ? selection.id : null
+                      }
+                      invalidId={saveState === "invalid" ? saveProblem?.questionId : null}
+                      onSelect={(id) => {
+                        setSelection({ kind: "question", id });
+                        setWelcomeOpened(true);
+                      }}
+                      onMove={handleMove}
+                      onReorder={handleReorder}
+                      onDuplicate={handleDuplicate}
+                      onDelete={requestDeleteQuestion}
+                      logic={logicMarks}
+                    />
+                  )}
+                  {stepCount === 0 && (
+                    <p className="text-muted-foreground px-2 py-2 text-[12.5px] leading-snug">
+                      No questions yet. They show up here as you add them
+                      {narrow ? "." : ", and you can drag to reorder."}
+                    </p>
+                  )}
+                  {/* On a phone it stays in sight at the bottom of the list,
+                    however long the list is (QA FC11-06, run 12). */}
+                  <div className="max-lg:bg-background max-lg:sticky max-lg:bottom-0 max-lg:z-10 max-lg:pt-1 max-lg:pb-2">
+                    <AddQuestionMenu
+                      onAdd={handleAdd}
+                      library={{
+                        load: listBlocksAction,
+                        onPick: (id) => void handleAddBlock(id),
+                      }}
+                      canAddWelcome={
+                        !schema.questions.some((q) => q.type === "welcome_screen")
+                      }
+                      canAddPageBreak={schema.meta.layout === "classic"}
+                      onSwitchToClassic={() => {
+                        setSchema((s) => ({
+                          ...s,
+                          meta: { ...s.meta, layout: "classic" },
+                        }));
+                        handleAdd("page_break");
+                      }}
+                    />
+                  </div>
                 </div>
-              )}
 
-              <div className="flex flex-col gap-0.5">
-                <div className="flex items-center justify-between px-2 pb-1.5">
-                  <span className="text-muted-foreground text-[11.5px] font-bold tracking-[0.1em] uppercase">
-                    Endings
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleAddEnding}
-                    aria-label="Add ending"
-                    title="Add ending"
-                    className="fc-focus border-ink bg-card hover:bg-hover-wash grid size-6 place-items-center rounded-[5px] border"
-                  >
-                    <Plus className="size-[13px]" />
-                  </button>
+                {!hasLeadCapture(schema.questions) && (
+                  <div className="border-input bg-background flex flex-col gap-1.5 rounded-sm border border-dashed p-3">
+                    <p className="flex items-center gap-1.5 text-[13.5px] font-bold">
+                      <Contact className="size-4" />
+                      Capture leads
+                    </p>
+                    <p className="text-muted-foreground text-xs leading-[1.45]">
+                      Ask for name, email and phone before your last question. Details are
+                      saved the moment they&apos;re entered, even if the person never
+                      submits.
+                    </p>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="mt-1 self-start"
+                      onClick={handleAddLeadCapture}
+                    >
+                      <Plus /> Add lead capture
+                    </Button>
+                  </div>
+                )}
+
+                <div className="flex flex-col gap-0.5">
+                  <div className="flex items-center justify-between px-2 pb-1.5">
+                    <span className="text-muted-foreground text-[11.5px] font-bold tracking-[0.1em] uppercase">
+                      Endings
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleAddEnding}
+                      aria-label="Add ending"
+                      title="Add ending"
+                      className="fc-focus border-ink bg-card hover:bg-hover-wash grid size-6 place-items-center rounded-[5px] border"
+                    >
+                      <Plus className="size-[13px]" />
+                    </button>
+                  </div>
+                  <ol className="flex flex-col gap-0.5" aria-label="Endings">
+                    {schema.endings.map((ending) => {
+                      const on =
+                        selection.kind === "ending" && selection.id === ending.id;
+                      const label = ending.title || "Untitled ending";
+                      return (
+                        <li
+                          key={ending.id}
+                          className={cn(
+                            "group relative flex h-10 items-center gap-2 rounded-sm pr-1.5 pl-2.5",
+                            on
+                              ? "bg-secondary text-secondary-foreground"
+                              : "hover:bg-hover-wash",
+                          )}
+                        >
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setSelection({ kind: "ending", id: ending.id })
+                            }
+                            aria-current={on || undefined}
+                            className="focus-visible:after:shadow-focus flex min-w-0 flex-1 items-center gap-2 self-stretch text-left outline-none after:absolute after:inset-0 after:rounded-sm"
+                          >
+                            <span
+                              aria-hidden
+                              className="border-ink grid size-6 shrink-0 place-items-center rounded-[6px] border bg-[var(--qt-screens-bg)] text-[var(--qt-screens-fg)]"
+                            >
+                              <Flag className="size-[13px]" />
+                            </span>
+                            <span
+                              className={cn(
+                                "min-w-0 flex-1 truncate text-[13.5px]",
+                                on ? "font-bold" : "font-medium",
+                              )}
+                            >
+                              {label}
+                            </span>
+                            {ending.isDefault && (
+                              <span
+                                className={cn(
+                                  "rounded-full border px-[7px] py-px text-[10.5px] font-bold",
+                                  on
+                                    ? "border-[#5e626b] text-[#e6e3dd]"
+                                    : "border-input text-muted-foreground",
+                                )}
+                              >
+                                default
+                              </span>
+                            )}
+                          </button>
+                          {canDeleteEnding(schema.endings, ending.id) && (
+                            <button
+                              type="button"
+                              onClick={() => requestDeleteEnding(ending.id)}
+                              aria-label={`Delete ending "${label}"`}
+                              className={cn(
+                                "fc-focus hover:bg-hover-wash-strong relative grid size-6 place-items-center rounded-xs",
+                                !on &&
+                                  "opacity-0 group-focus-within:opacity-100 group-hover:opacity-100",
+                              )}
+                            >
+                              <X className="size-[13px]" />
+                            </button>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ol>
                 </div>
-                <ol className="flex flex-col gap-0.5" aria-label="Endings">
-                  {schema.endings.map((ending) => {
-                    const on = selection.kind === "ending" && selection.id === ending.id;
-                    const label = ending.title || "Untitled ending";
+
+                <div className="flex flex-col gap-0.5">
+                  <div className="flex items-center justify-between px-2 pb-1.5">
+                    <span className="text-muted-foreground text-[11.5px] font-bold tracking-[0.1em] uppercase">
+                      Calculations
+                      {schema.calculations?.length
+                        ? ` · ${schema.calculations.length}`
+                        : ""}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleAddCalculation}
+                      aria-label="Add calculation"
+                      title="Add calculation"
+                      className="fc-focus border-ink bg-card hover:bg-hover-wash grid size-6 place-items-center rounded-[5px] border"
+                    >
+                      <Plus className="size-[13px]" />
+                    </button>
+                  </div>
+                  {schema.calculations?.length ? (
+                    <ol className="flex flex-col gap-0.5" aria-label="Calculations">
+                      {schema.calculations.map((calc) => {
+                        const on =
+                          selection.kind === "calculation" && selection.id === calc.id;
+                        const issues = calcIssues.filter(
+                          (i) => i.calcId === calc.id,
+                        ).length;
+                        return (
+                          <li key={calc.id}>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setSelection({ kind: "calculation", id: calc.id })
+                              }
+                              aria-current={on || undefined}
+                              className={cn(
+                                "fc-focus flex h-10 w-full items-center gap-2 rounded-sm pr-2 pl-2.5 text-left max-lg:h-[52px]",
+                                on
+                                  ? "bg-secondary text-secondary-foreground"
+                                  : "hover:bg-hover-wash",
+                              )}
+                            >
+                              <span
+                                aria-hidden
+                                className="border-ink grid size-6 shrink-0 place-items-center rounded-[6px] border bg-[var(--qt-other-bg)] text-[var(--qt-other-fg)]"
+                              >
+                                <Calculator className="size-[13px]" />
+                              </span>
+                              <span
+                                className={cn(
+                                  "min-w-0 flex-1 truncate font-mono text-[13px]",
+                                  on ? "font-bold" : "font-medium",
+                                )}
+                              >
+                                {calc.name}
+                              </span>
+                              {issues > 0 ? (
+                                <span className="text-destructive text-xs font-semibold">
+                                  {issues} issue{issues === 1 ? "" : "s"}
+                                </span>
+                              ) : calc.expr ? (
+                                <span className="text-xs tabular-nums opacity-75">
+                                  {formatCalculation(
+                                    calcValues[calc.id] ?? 0,
+                                    calc.format,
+                                  )}
+                                </span>
+                              ) : null}
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  ) : (
+                    <p className="text-muted-foreground px-2 text-[12.5px] leading-[1.45]">
+                      Work out a price, total or score from answers.
+                    </p>
+                  )}
+                </div>
+
+                <div className="border-border flex flex-col gap-0.5 border-t pt-2.5">
+                  {[
+                    {
+                      kind: "theme" as const,
+                      label: "Design",
+                      icon: <Palette className="size-[13px]" />,
+                      tint: "scale",
+                      meta: null,
+                    },
+                    {
+                      kind: "languages" as const,
+                      label: "Languages",
+                      icon: <Languages className="size-[13px]" />,
+                      tint: "choice",
+                      meta: schema.languages?.others.length
+                        ? `${schema.languages.others.length + 1} languages`
+                        : null,
+                    },
+                    {
+                      kind: "logic" as const,
+                      label: "Logic",
+                      icon: <Split className="size-[13px]" />,
+                      tint: "other",
+                      meta:
+                        ruleCount > 0
+                          ? `${ruleCount} rule${ruleCount === 1 ? "" : "s"}${logicIssues.length ? ` · ${logicIssues.length} to fix` : ""}`
+                          : "No rules",
+                      issue: logicIssues.length > 0,
+                    },
+                  ].map((row) => {
+                    const on = selection.kind === row.kind;
                     return (
-                      <li
-                        key={ending.id}
+                      <button
+                        key={row.kind}
+                        type="button"
+                        aria-current={on || undefined}
+                        onClick={() => setSelection({ kind: row.kind })}
                         className={cn(
-                          "group relative flex h-10 items-center gap-2 rounded-sm pr-1.5 pl-2.5",
+                          "fc-focus flex h-[42px] items-center gap-2.5 rounded-sm px-2.5 text-left text-sm font-semibold max-lg:h-[52px] max-lg:text-[15px]",
+                          row.kind === "theme" && "max-lg:hidden",
                           on
                             ? "bg-secondary text-secondary-foreground"
                             : "hover:bg-hover-wash",
                         )}
                       >
-                        <button
-                          type="button"
-                          onClick={() => setSelection({ kind: "ending", id: ending.id })}
-                          aria-current={on || undefined}
-                          className="focus-visible:after:shadow-focus flex min-w-0 flex-1 items-center gap-2 self-stretch text-left outline-none after:absolute after:inset-0 after:rounded-sm"
+                        <span
+                          aria-hidden
+                          className="border-ink grid size-6 shrink-0 place-items-center rounded-[6px] border"
+                          style={{
+                            background: `var(--qt-${row.tint}-bg)`,
+                            color: `var(--qt-${row.tint}-fg)`,
+                          }}
                         >
-                          <span
-                            aria-hidden
-                            className="border-ink grid size-6 shrink-0 place-items-center rounded-[6px] border bg-[var(--qt-screens-bg)] text-[var(--qt-screens-fg)]"
-                          >
-                            <Flag className="size-[13px]" />
-                          </span>
+                          {row.icon}
+                        </span>
+                        <span className="flex-1">{row.label}</span>
+                        {row.meta && (
                           <span
                             className={cn(
-                              "min-w-0 flex-1 truncate text-[13.5px]",
-                              on ? "font-bold" : "font-medium",
+                              "text-xs font-medium",
+                              "issue" in row && row.issue
+                                ? "text-destructive font-semibold"
+                                : "opacity-75",
                             )}
                           >
-                            {label}
+                            {row.meta}
                           </span>
-                          {ending.isDefault && (
-                            <span
-                              className={cn(
-                                "rounded-full border px-[7px] py-px text-[10.5px] font-bold",
-                                on
-                                  ? "border-[#5e626b] text-[#e6e3dd]"
-                                  : "border-input text-muted-foreground",
-                              )}
-                            >
-                              default
-                            </span>
-                          )}
-                        </button>
-                        {canDeleteEnding(schema.endings, ending.id) && (
-                          <button
-                            type="button"
-                            onClick={() => requestDeleteEnding(ending.id)}
-                            aria-label={`Delete ending "${label}"`}
-                            className={cn(
-                              "fc-focus hover:bg-hover-wash-strong relative grid size-6 place-items-center rounded-xs",
-                              !on &&
-                                "opacity-0 group-focus-within:opacity-100 group-hover:opacity-100",
-                            )}
-                          >
-                            <X className="size-[13px]" />
-                          </button>
                         )}
-                      </li>
+                        {!row.meta && <ChevronRight className="size-4 opacity-40" />}
+                      </button>
                     );
                   })}
-                </ol>
-              </div>
-
-              <div className="flex flex-col gap-0.5">
-                <div className="flex items-center justify-between px-2 pb-1.5">
-                  <span className="text-muted-foreground text-[11.5px] font-bold tracking-[0.1em] uppercase">
-                    Calculations
-                    {schema.calculations?.length
-                      ? ` · ${schema.calculations.length}`
-                      : ""}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleAddCalculation}
-                    aria-label="Add calculation"
-                    title="Add calculation"
-                    className="fc-focus border-ink bg-card hover:bg-hover-wash grid size-6 place-items-center rounded-[5px] border"
-                  >
-                    <Plus className="size-[13px]" />
-                  </button>
                 </div>
-                {schema.calculations?.length ? (
-                  <ol className="flex flex-col gap-0.5" aria-label="Calculations">
-                    {schema.calculations.map((calc) => {
-                      const on =
-                        selection.kind === "calculation" && selection.id === calc.id;
-                      const issues = calcIssues.filter(
-                        (i) => i.calcId === calc.id,
-                      ).length;
-                      return (
-                        <li key={calc.id}>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setSelection({ kind: "calculation", id: calc.id })
-                            }
-                            aria-current={on || undefined}
-                            className={cn(
-                              "fc-focus flex h-10 w-full items-center gap-2 rounded-sm pr-2 pl-2.5 text-left max-lg:h-[52px]",
-                              on
-                                ? "bg-secondary text-secondary-foreground"
-                                : "hover:bg-hover-wash",
-                            )}
-                          >
-                            <span
-                              aria-hidden
-                              className="border-ink grid size-6 shrink-0 place-items-center rounded-[6px] border bg-[var(--qt-other-bg)] text-[var(--qt-other-fg)]"
-                            >
-                              <Calculator className="size-[13px]" />
-                            </span>
-                            <span
-                              className={cn(
-                                "min-w-0 flex-1 truncate font-mono text-[13px]",
-                                on ? "font-bold" : "font-medium",
-                              )}
-                            >
-                              {calc.name}
-                            </span>
-                            {issues > 0 ? (
-                              <span className="text-destructive text-xs font-semibold">
-                                {issues} issue{issues === 1 ? "" : "s"}
-                              </span>
-                            ) : calc.expr ? (
-                              <span className="text-xs tabular-nums opacity-75">
-                                {formatCalculation(calcValues[calc.id] ?? 0, calc.format)}
-                              </span>
-                            ) : null}
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ol>
-                ) : (
-                  <p className="text-muted-foreground px-2 text-[12.5px] leading-[1.45]">
-                    Work out a price, total or score from answers.
-                  </p>
-                )}
               </div>
-
-              <div className="border-border flex flex-col gap-0.5 border-t pt-2.5">
-                {[
-                  {
-                    kind: "theme" as const,
-                    label: "Design",
-                    icon: <Palette className="size-[13px]" />,
-                    tint: "scale",
-                    meta: null,
-                  },
-                  {
-                    kind: "languages" as const,
-                    label: "Languages",
-                    icon: <Languages className="size-[13px]" />,
-                    tint: "choice",
-                    meta: schema.languages?.others.length
-                      ? `${schema.languages.others.length + 1} languages`
-                      : null,
-                  },
-                  {
-                    kind: "logic" as const,
-                    label: "Logic",
-                    icon: <Split className="size-[13px]" />,
-                    tint: "other",
-                    meta:
-                      ruleCount > 0
-                        ? `${ruleCount} rule${ruleCount === 1 ? "" : "s"}${logicIssues.length ? ` · ${logicIssues.length} to fix` : ""}`
-                        : "No rules",
-                    issue: logicIssues.length > 0,
-                  },
-                ].map((row) => {
-                  const on = selection.kind === row.kind;
-                  return (
-                    <button
-                      key={row.kind}
-                      type="button"
-                      aria-current={on || undefined}
-                      onClick={() => setSelection({ kind: row.kind })}
-                      className={cn(
-                        "fc-focus flex h-[42px] items-center gap-2.5 rounded-sm px-2.5 text-left text-sm font-semibold max-lg:h-[52px] max-lg:text-[15px]",
-                        row.kind === "theme" && "max-lg:hidden",
-                        on
-                          ? "bg-secondary text-secondary-foreground"
-                          : "hover:bg-hover-wash",
-                      )}
-                    >
-                      <span
-                        aria-hidden
-                        className="border-ink grid size-6 shrink-0 place-items-center rounded-[6px] border"
-                        style={{
-                          background: `var(--qt-${row.tint}-bg)`,
-                          color: `var(--qt-${row.tint}-fg)`,
-                        }}
-                      >
-                        {row.icon}
-                      </span>
-                      <span className="flex-1">{row.label}</span>
-                      {row.meta && (
-                        <span
-                          className={cn(
-                            "text-xs font-medium",
-                            "issue" in row && row.issue
-                              ? "text-destructive font-semibold"
-                              : "opacity-75",
-                          )}
-                        >
-                          {row.meta}
-                        </span>
-                      )}
-                      {!row.meta && <ChevronRight className="size-4 opacity-40" />}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            )}
           </aside>
+
+          {mapMode && !narrow && mapIssuesOpen && (
+            <aside className="border-ink bg-card min-h-0 overflow-y-auto border-r p-4">
+              <MapIssuesList
+                issues={mapIssues}
+                onShow={showOnMap}
+                onMoveAfter={moveQuestionAfter}
+                onFixRule={(ruleId) => selectOnMap({ kind: "rule", id: ruleId })}
+                onDeleteEnding={requestDeleteEnding}
+                onClose={() => setMapIssuesOpen(false)}
+              />
+            </aside>
+          )}
 
           <main
             className={cn(
@@ -2414,7 +2573,36 @@ export function FormBuilder({
                 onDismiss={() => onDismissImportReport(formId)}
               />
             )}
-            {narrow && mobilePane !== "edit" ? null : selection.kind === "languages" ? (
+            {narrow && mobilePane !== "edit" ? null : mapMode && !narrow ? (
+              <FlowMap
+                schema={schema}
+                graph={flowGraph}
+                narrow={false}
+                selected={mapSelection}
+                onSelect={selectOnMap}
+                onSchema={setSchema}
+                viewSwitch={<BuildViewSwitch view={buildView} onChange={setBuildView} />}
+                addQuestion={
+                  <AddQuestionMenu
+                    compact
+                    onAdd={(kind) => {
+                      handleAdd(kind);
+                      setMapPanel("item");
+                    }}
+                    canAddWelcome={
+                      !schema.questions.some((q) => q.type === "welcome_screen")
+                    }
+                    canAddPageBreak={schema.meta.layout === "classic"}
+                  />
+                }
+                onAddEnding={() => {
+                  handleAddEnding();
+                  setMapPanel("item");
+                }}
+                onOpenIssues={() => setMapIssuesOpen((o) => !o)}
+                focus={mapFocus}
+              />
+            ) : selection.kind === "languages" ? (
               <TranslationsEditor
                 schema={schema}
                 onChange={updateLogic}
@@ -2448,6 +2636,7 @@ export function FormBuilder({
               <LogicEditor
                 schema={schema}
                 onChange={updateLogic}
+                request={logicRequest}
                 onSelectQuestion={(id) => setSelection({ kind: "question", id })}
                 ai={
                   onProposeRule
@@ -2504,6 +2693,15 @@ export function FormBuilder({
                   if (undoMessage) announceWithUndo(undoMessage, before, next);
                 }}
                 onOpenLogic={() => setSelection({ kind: "logic" })}
+                toolbar={
+                  narrow ? undefined : (
+                    <BuildViewSwitch
+                      view={buildView}
+                      onChange={setBuildView}
+                      className="shrink-0"
+                    />
+                  )
+                }
                 recall={recallChoices(schema, selectedQuestion?.id)}
                 recallWarning={
                   selectedQuestion ? recallWarningFor(schema, selectedQuestion) : null
@@ -2514,13 +2712,29 @@ export function FormBuilder({
             )}
           </main>
 
+          {mapPanelShown && mapRule && (
+            <aside className="border-ink bg-card min-h-0 overflow-y-auto border-l px-[18px] pt-[18px] pb-10">
+              <MapRulePanel
+                key={mapRule}
+                schema={schema}
+                ruleId={mapRule}
+                onRules={(rules) => updateLogic({ logic: [], rules })}
+                onSelectRule={(id) => setMapPanel({ rule: id })}
+                onClose={() => setMapPanel(null)}
+                onUndo={() => travel("undo")}
+                canUndo={undoCount > 0}
+              />
+            </aside>
+          )}
+
           {selection.kind !== "logic" &&
             selection.kind !== "languages" &&
             selection.kind !== "calculation" &&
+            (!mapMode || narrow || (mapPanelShown && !mapRule)) &&
             (!narrow || mobilePane === "settings" || mobilePane === "design") && (
               <aside
                 className={cn(
-                  "border-ink bg-card min-h-0 overflow-y-auto border-l max-lg:flex-1 max-lg:border-l-0",
+                  "border-ink bg-card relative min-h-0 overflow-y-auto border-l max-lg:flex-1 max-lg:border-l-0",
                   mobilePane !== "settings" && mobilePane !== "design" && "max-lg:hidden",
                 )}
               >
@@ -2554,10 +2768,21 @@ export function FormBuilder({
                         : "Settings"}
                   </PhoneBackBar>
                 )}
+                {mapPanelShown && (
+                  <button
+                    type="button"
+                    onClick={() => setMapPanel(null)}
+                    aria-label="Close the panel"
+                    className="fc-focus border-ink bg-card hover:bg-hover-wash absolute top-[18px] right-[18px] z-10 grid size-9 place-items-center rounded-full border"
+                  >
+                    <X className="size-4" />
+                  </button>
+                )}
                 <div
                   className={cn(
                     "flex flex-col gap-[18px] px-[18px] pt-[18px] pb-10",
                     narrow && mobilePane === "design" && !designMore && "hidden",
+                    mapPanelShown && "[&>*:first-child]:pr-11",
                   )}
                 >
                   {starter && (
@@ -2760,6 +2985,62 @@ export function FormBuilder({
               </aside>
             )}
         </div>
+
+        {/* Phones: the map's sheets (Formflow features, stage 4). */}
+        {narrow && (
+          <>
+            <MapNodeSheet
+              schema={schema}
+              graph={flowGraph}
+              nodeId={mapSheetNode}
+              onClose={() => setMapSheetNode(null)}
+              onOpenRule={(ruleId) => {
+                setMapSheetNode(null);
+                setLogicRequest({ kind: "focus", id: ruleId, tick: Date.now() });
+                setSelection({ kind: "logic" });
+              }}
+              onAddRule={(questionId) => {
+                setMapSheetNode(null);
+                setLogicRequest({ kind: "add", id: questionId, tick: Date.now() });
+                setSelection({ kind: "logic" });
+              }}
+              onEditQuestion={(questionId) => {
+                setMapSheetNode(null);
+                setBuildView("list");
+                setSelection({ kind: "question", id: questionId });
+              }}
+              onEditEnding={(endingId) => {
+                setMapSheetNode(null);
+                setSelection({ kind: "ending", id: endingId });
+              }}
+            />
+            <BottomSheet
+              open={mapIssuesOpen && mapMode}
+              onOpenChange={setMapIssuesOpen}
+              title="Map issues"
+            >
+              <MapIssuesList
+                issues={mapIssues}
+                onShow={(id) => {
+                  setMapIssuesOpen(false);
+                  setMapFocus({ id, tick: Date.now() });
+                }}
+                onMoveAfter={(id, afterId) => {
+                  setMapIssuesOpen(false);
+                  moveQuestionAfter(id, afterId);
+                }}
+                onFixRule={(ruleId) => {
+                  setMapIssuesOpen(false);
+                  selectOnMap({ kind: "rule", id: ruleId });
+                }}
+                onDeleteEnding={(id) => {
+                  setMapIssuesOpen(false);
+                  requestDeleteEnding(id);
+                }}
+              />
+            </BottomSheet>
+          </>
+        )}
 
         {/* Phones: one tab bar for the whole form (phone fixes P1-3). */}
         <FormPhoneTabs

@@ -106,7 +106,10 @@ export function BuilderCanvas({
   schema,
   onCommit,
   onOpenLogic,
+  toolbar,
 }: {
+  /** At the start of the row above the stage: the List / Map switch. */
+  toolbar?: React.ReactNode;
   /** The whole form, for answer jumps and show conditions on the canvas
    * (builder fixes §1–3, §8). Without it the answers are a preview. */
   schema?: FormSchemaV1;
@@ -199,7 +202,8 @@ export function BuilderCanvas({
   return (
     <div className="flex min-h-full flex-col items-center gap-3.5 px-9 py-7">
       <div className="flex w-full max-w-[880px] items-center gap-2.5">
-        <span className="border-ink bg-card flex items-center gap-2 rounded-full border py-[5px] pr-2.5 pl-1.5 text-[11.5px] font-bold tracking-[0.1em] uppercase">
+        {toolbar}
+        <span className="border-ink bg-card flex shrink-0 items-center gap-2 rounded-full border py-[5px] pr-2.5 pl-1.5 text-[11.5px] font-bold tracking-[0.1em] uppercase">
           {chip}
           {typeLabel}
         </span>

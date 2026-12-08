@@ -4647,3 +4647,65 @@ pixel stays on Starter.
   which on a busy machine could land after the next keystroke and
   move it back ("100" typed as "001"). It's now placed as soon as the
   text is on screen.
+
+## 2026-12-08 — Formflow features, stage 4: visual flow map (no migration)
+
+The pack (02-VISUAL-FLOW-MAP.md, screens flow-01…03, m1, m2) asks for
+a canvas of the whole form next to the list builder, view only first
+and then drag-to-connect. Both releases are in this stage. The owner
+OK'd installing `@xyflow/react` (MIT) and `elkjs` (EPL-2.0, used
+unmodified); both load only when the Map view opens (`next/dynamic`).
+
+- **Drawn from the form, never stored**: `buildFlowGraph` reads the
+  questions, rules and endings the list builder saves. The only new
+  field is the optional `mapLayout` (node positions), so no migration.
+- **Where the map sits**: List / Map at the top left of the Build
+  area, remembered per form in local storage (this browser, so in
+  practice per user). Map replaces the question list and the stage, as
+  in the screens; clicking a question or ending opens the panel the list
+  uses, clicking a rule's line opens a rule panel (sentence, If, Then,
+  the question's other rules, Delete rule, Undo). Design, Logic and
+  Languages are reached from List.
+- **When a question has no next line**: a navigating rule with no
+  condition, or, on a _required_ single-answer question (single choice,
+  dropdown, yes/no, no "Other"), one rule per answer. An optional
+  question can be skipped, so its next line stays. A rule with no
+  condition is drawn as a solid line (everyone goes that way), which is
+  how the screens show 5 → "We'll call you".
+- **End-of-form rules** draw from the last question; the default
+  ending keeps its line unless one of them always picks another, as
+  the engine does. Rules at the start draw from Start.
+- **Issues** (can't be reached, jump goes nowhere, ending never used)
+  are worked out on every change and never block publishing. The
+  existing publish check for a question an _unconditional_ rule always
+  skips (QA FC15-43) stays as it was. The header's "N logic issues"
+  now counts the map's issues in both views; the publish confirmation
+  still asks only about jumps with nowhere to go.
+- **"Move it after N"** offers the nearest reachable question before
+  it that still has a next line (else the nearest after), since moving
+  a question after one that always leaves wouldn't make it reachable.
+  The screens' "Move it after 6" was made-up data. The move goes
+  through the list's reorder, so a move that would turn a rule into a
+  jump back is refused with the list's message.
+- **Drag to connect**: a selected question shows a dot; dropping on a
+  later question or an ending adds a rule at the end of the list. For a
+  choice question a popover asks which answer (only answers without a
+  jump, plus "Any other answer", which is a rule with no condition).
+  Dropping on an earlier question shows "Jumps go forward, so nobody
+  gets stuck in a loop" and saves nothing.
+- **Moving nodes** saves positions for the computer layout only; the
+  phone always lays out top to bottom. Positions of deleted questions
+  are dropped the next time any node moves.
+- **Phone**: view only (no dots, no dragging nodes). A question opens a
+  sheet of its rules; a rule row or "Add rule" opens the existing Logic
+  panel on that rule; "Edit question" goes back to List with it open.
+- **Keyboard**: React Flow's own keyboard handling is off; each node is
+  a button in form order, so Tab and Enter work, arrow keys pan, + and -
+  zoom and 0 fits. Rule labels are out of the tab order; the List view
+  stays the screen-reader way to edit rules, and the map's label says
+  so.
+- **Layout**: ELK layered, right or down, 24 px between nodes and 50 px
+  between layers, with each rule's label given room so labels don't sit
+  on nodes. Forms over 60 questions lay out in a Web Worker. The layout
+  re-runs only when the graph's shape changes (`shapeKey`), not on text
+  edits.

@@ -40,7 +40,18 @@ title was fixed first (4e52202).
   **Done and deployed** (bd2134d); 110 applied to production first,
   with the owner's OK. Also fixed the formula editor's cursor jumping
   under load (stage 2).
-- Stage 4, the visual flow map. Not started.
+- **Stage 4, visual flow map** (no migration; every plan): List / Map
+  on the Build tab, remembered per form; the map drawn from the form
+  with React Flow and ELK (both loaded only on the map), zoom, fit,
+  minimap, legend, Tidy up; clicking a question or ending opens its
+  panel, clicking a rule's line opens the rule panel; drag from a
+  question's dot to add a jump (which answer, for a choice question;
+  jumps back refused); nodes can be moved (`mapLayout`); issues (can't
+  be reached, jump goes nowhere, ending never used) on the map, in a
+  panel with fixes and in the header count, never blocking publishing;
+  on a phone, view only top to bottom with a sheet of each question's
+  rules. See DECISIONS.md (2026-12-08, Formflow features, stage 4).
+  Built and tested locally; **not pushed**.
 
 ## Previous milestone
 

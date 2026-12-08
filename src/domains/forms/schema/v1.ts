@@ -979,6 +979,26 @@ export const FormSchemaV1 = z.object({
   translations: z.partialRecord(languageCode, TranslationV1).optional(),
   /** In-form A/B variants (F-29). */
   variants: z.array(VariantV1).max(3).optional(),
+  /** Where the owner moved nodes on the Build tab's flow map
+   * (Formflow features, stage 4). Builder only: never changes the
+   * question order, and anything without a position is laid out
+   * automatically. "Tidy up" clears it. */
+  mapLayout: z
+    .object({
+      positions: z
+        .record(
+          stableId,
+          z.object({
+            x: z.number().finite().min(-100000).max(100000),
+            y: z.number().finite().min(-100000).max(100000),
+          }),
+        )
+        .refine((p) => Object.keys(p).length <= 400, {
+          message: "Too many saved map positions.",
+        }),
+      updatedAt: z.string().max(40),
+    })
+    .optional(),
   /** Saved looks a link can pick with ?theme= (F-66). */
   themeVariants: z
     .array(ThemeVariantV1)

@@ -25,8 +25,9 @@ export function respondentSchema(schema: FormSchemaV1): FormSchemaV1 {
   const keepPoints = scoresDecideMidForm(schema);
 
   // The link themes stay on the server: the page has already picked one.
+  // The flow map's node positions are the builder's alone.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { themeVariants, ...rest } = schema;
+  const { themeVariants, mapLayout, ...rest } = schema;
   return {
     ...rest,
     questions: schema.questions.map((question) =>

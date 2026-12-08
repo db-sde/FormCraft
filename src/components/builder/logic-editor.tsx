@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   Braces,
@@ -98,10 +98,14 @@ export function LogicEditor({
   onChange,
   onSelectQuestion,
   ai,
+  request,
 }: {
   schema: FormSchemaV1;
   onChange: (patch: Partial<FormSchemaV1>) => void;
   onSelectQuestion?: (questionId: string) => void;
+  /** From the phone's flow map: open this rule, or add one after this
+   * question. `tick` repeats a request. */
+  request?: { kind: "focus" | "add"; id: string; tick: number } | null;
   /** "Describe a rule": whether AI is set up, and the server call. */
   ai?: { enabled: boolean; propose: ProposeRule; review?: ReviewForm };
 }) {
@@ -154,6 +158,18 @@ export function LogicEditor({
   const answerable = numberedQuestions(schema).filter(
     ({ question: q }) => !NON_ANSWERABLE_TYPES.has(q.type),
   );
+
+  const handledRequest = useRef<number | null>(null);
+  useEffect(() => {
+    if (!request || handledRequest.current === request.tick) return;
+    const t = setTimeout(() => {
+      handledRequest.current = request.tick;
+      if (request.kind === "focus") editRule(request.id);
+      else addRuleAfter(request.id);
+    }, 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [request?.tick]);
 
   // Questions a rule already reacts to: a new rule starts elsewhere, so it
   // isn't a copy of one already there, which would never run (QA FC17-B18).

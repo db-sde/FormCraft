@@ -240,6 +240,17 @@ b)`; they work in variable formulas and logic too.
 - A calculation's problems (a deleted question, a loop, a divisor that
   can be 0) are shown in the builder and never block publishing.
 
+### Flow map positions (Formflow features, stage 4, still schemaVersion 1)
+
+- `mapLayout?: { positions: Record<id, { x, y }>, updatedAt }`: where the
+  owner dragged nodes on the Build tab's Map view, by question or
+  ending id (at most 400 entries, each coordinate within ±100000).
+  Builder only: it never changes the question order, `respondentSchema`
+  leaves it out, and a node without a saved spot is laid out
+  automatically. "Tidy up" removes the field. The map itself is drawn
+  from `questions`, `rules`/`logic` and `endings`; nothing else is
+  stored for it.
+
 ## Validation pipeline (matches `ARCHITECTURE.md`)
 
 1. **Transport decode** — `JSON.parse` with a size cap and NUL/invalid-
