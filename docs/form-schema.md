@@ -214,6 +214,32 @@ maxSeconds: 5–300 (60), consentText? }`. The answer is the id of the
   `false`): pictures over `maxSizeMb` are redrawn in the browser before
   uploading. The server's checks are unchanged.
 
+### Calculations (Formflow features, stage 2, still schemaVersion 1)
+
+- `calculations?: { id, name, expr?, format, store }[]` (at most 50, ids
+  unique). `name` matches `^[a-z][a-z0-9_]{0,31}$` and is unique among
+  calculations, variables and URL fields. `expr` is the logic engine's
+  expression AST (questions by id, other calculations as
+  `{ type: "calc", calcId }`), never text or code; the builder prints
+  and parses it as `q3 * q4 + subtotal`, numbering questions as the
+  builder does (welcome screen and page breaks have no number).
+  `format: { kind: "number" | "currency" | "percent", currency?,
+decimals: 0 | 1 | 2 }`. `store` (default true) keeps it with each
+  response.
+- Expressions gain the comparisons `= != < <= > >=` and `IF(cond, a,
+b)`; they work in variable formulas and logic too.
+- Choice options gain `value?: number` (±1e9, 2 decimals), read only
+  when the question's `optionValues` is on. `multi_select` gains
+  `multiValue?: "sum" | "max" | "avg"` (unset adds them up). Yes/no
+  counts as 1/0; number, rating and opinion scale as answered; anything
+  else, or no answer, as 0. Dividing by 0 gives 0; each step is tidied
+  to 15 significant digits.
+- `statement` settings gain `summary?: { lines: { id, label, calcId
+}[] (≤ 20), total?: { id, label, calcId } }`: the "Summary" screen.
+- Recall: `{{name}}` or `{{calc:name}}` shows a calculation formatted.
+- A calculation's problems (a deleted question, a loop, a divisor that
+  can be 0) are shown in the builder and never block publishing.
+
 ## Validation pipeline (matches `ARCHITECTURE.md`)
 
 1. **Transport decode** — `JSON.parse` with a size cap and NUL/invalid-

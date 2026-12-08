@@ -183,6 +183,7 @@ export function exprKind(expr: Expr, schema: FormSchemaV1): OperandKind {
     return variableKind((schema.variables ?? []).find((v) => v.id === expr.variableId));
   }
   if (expr.type === "hidden") return "text";
+  if (expr.type === "calc") return "number";
   return "unknown";
 }
 

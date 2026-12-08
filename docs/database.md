@@ -458,6 +458,16 @@ ciphertext }`, bound to their row; older values have no `v`.
 - Bucket edges: `step_time_edges()` and `step_finish_edges()`, mirrored
   in `src/domains/analytics/steps.ts` (a unit test keeps them equal).
 
+## Calculations (migration 109)
+
+- `responses.calculations jsonb not null default '{}'` (an object,
+  checked): the kept calculations by name, `{"subtotal": 21000,
+"total": 24780}`. Written once by the server when the response is
+  completed, from its own walk of the answers on the respondent's path;
+  the browser's totals are never trusted. Never changed after.
+- The formulas live in the form version's schema (`calculations`), so
+  an old response keeps the meaning it was submitted with.
+
 ## Identity & versioning rules encoded in schema
 
 - Question ids are `text` (short nanoid), generated client-side at

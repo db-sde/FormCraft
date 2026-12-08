@@ -32,6 +32,7 @@ import {
   Split,
   Trash2,
   X,
+  Calculator,
   Sparkles,
   Undo2,
   Redo2,
@@ -65,6 +66,7 @@ import {
   questionsWithPlaceholders,
   pictureChoiceQuestion,
   npsQuestion,
+  summaryQuestion,
   welcomeTakesNewName,
 } from "@/domains/forms/builder";
 import {
@@ -115,6 +117,12 @@ import { PhoneDesign } from "./phone-design";
 import { ThemeSettingsPanel } from "./theme-settings-panel";
 import type { CopilotSuggestion } from "@/domains/ai/response-analysis";
 import { LogicEditor } from "./logic-editor";
+import { CalculationEditor } from "./calculation-editor";
+import { nanoid } from "nanoid";
+import { evaluateCalculations, formatCalculation } from "@/domains/logic/calculations";
+import { calculationIssues } from "@/domains/logic/calculation-issues";
+import { newCalculation, testAnswers } from "@/domains/logic/calculation-builder";
+import { MAX_CALCULATIONS, type CalculationV1 } from "@/domains/forms/schema/logic-model";
 import { TranslationsEditor } from "./translations-editor";
 import { QuestionLogicPanel } from "./logic/question-logic-panel";
 import {
@@ -186,7 +194,8 @@ type Selection =
   | { kind: "ending"; id: string }
   | { kind: "theme" }
   | { kind: "logic" }
-  | { kind: "languages" };
+  | { kind: "languages" }
+  | { kind: "calculation"; id: string };
 
 const AUTOSAVE_DEBOUNCE_MS = 800;
 const SAVE_RETRY_MS = 5000;
@@ -946,7 +955,9 @@ export function FormBuilder({
         ? pictureChoiceQuestion(schema.questions.length)
         : kind === "nps"
           ? npsQuestion(schema.questions.length)
-          : createQuestion(kind, schema.questions.length);
+          : kind === "summary"
+            ? summaryQuestion(schema.questions.length, schema.calculations ?? [])
+            : createQuestion(kind, schema.questions.length);
     // New questions go after the selected one, or at the end when nothing
     // is selected or it's the welcome screen, which isn't a question (QA
     // FC18-06, the product owner's call on 30 Nov 2026).
@@ -1145,6 +1156,25 @@ export function FormBuilder({
     if (pendingDelete.kind === "question") commitDeleteQuestion(pendingDelete.id);
     else commitDeleteEnding(pendingDelete.id);
     setPendingDelete(null);
+  }
+
+  function handleAddCalculation() {
+    if ((schema.calculations ?? []).length >= MAX_CALCULATIONS) {
+      toast.error(`A form can have up to ${MAX_CALCULATIONS} calculations.`);
+      return;
+    }
+    const calc = newCalculation(schema, `calc_${nanoid(10)}`);
+    setSchema((s) => ({ ...s, calculations: [...(s.calculations ?? []), calc] }));
+    setSelection({ kind: "calculation", id: calc.id });
+  }
+
+  function updateCalculation(calcId: string, patch: Partial<CalculationV1>) {
+    setSchema((s) => ({
+      ...s,
+      calculations: (s.calculations ?? []).map((c) =>
+        c.id === calcId ? { ...c, ...patch } : c,
+      ),
+    }));
   }
 
   function handleAddEnding() {
@@ -1410,6 +1440,21 @@ export function FormBuilder({
   // Jumps with nowhere to go (builder fixes §8): counted in the header,
   // marked in the list, confirmed before publishing.
   const logicIssues = unsetJumps(schema);
+  // Calculations (Formflow features, stage 2): their values with test
+  // answers in the list, and what's wrong with them in the header. None
+  // of it blocks publishing.
+  const calcIssues = useMemo(() => calculationIssues(schema), [schema]);
+  const calcValues = useMemo(
+    () =>
+      schema.calculations?.length
+        ? evaluateCalculations(schema, { answers: testAnswers(schema) })
+        : {},
+    [schema],
+  );
+  function goToCalculationIssue() {
+    const first = calcIssues[0];
+    if (first) setSelection({ kind: "calculation", id: first.calcId });
+  }
   const logicMarks = new Map<string, QuestionLogicMarks>();
   {
     const rules = allRules(schema);
@@ -1430,7 +1475,19 @@ export function FormBuilder({
       const shownWhen = q.visibleIf
         ? `Shown only when ${describeCondition(q.visibleIf, schema)}`
         : null;
-      if (jumps || toFix || shownWhen) logicMarks.set(q.id, { jumps, toFix, shownWhen });
+      const settings = q.settings as {
+        optionValues?: boolean;
+        summary?: { lines: unknown[]; total?: unknown };
+      };
+      const calc =
+        q.type === "statement" &&
+        (settings.summary?.total || settings.summary?.lines.length)
+          ? ("total" as const)
+          : settings.optionValues
+            ? ("values" as const)
+            : undefined;
+      if (jumps || toFix || shownWhen || calc)
+        logicMarks.set(q.id, { jumps, toFix, shownWhen, calc });
     }
   }
   function goToLogicIssue() {
@@ -1818,6 +1875,16 @@ export function FormBuilder({
                 {logicIssues.length} logic issue{logicIssues.length === 1 ? "" : "s"}
               </Button>
             )}
+            {calcIssues.length > 0 && (
+              <Button
+                variant="outline"
+                className="h-9 border-[var(--alert-warning-border,var(--border))] px-3 whitespace-nowrap"
+                onClick={goToCalculationIssue}
+              >
+                <Calculator />
+                {calcIssues.length} calculation issue{calcIssues.length === 1 ? "" : "s"}
+              </Button>
+            )}
             <Button
               data-loading={publishing || undefined}
               variant={isLive && !hasChanges && !publishing ? "outline" : "default"}
@@ -1949,7 +2016,9 @@ export function FormBuilder({
         <div
           className={cn(
             "grid min-h-0 flex-1 max-lg:flex max-lg:flex-col max-lg:pb-[calc(60px+env(safe-area-inset-bottom))]",
-            selection.kind === "logic" || selection.kind === "languages"
+            selection.kind === "logic" ||
+              selection.kind === "languages" ||
+              selection.kind === "calculation"
               ? "grid-cols-[280px_minmax(0,1fr)] max-xl:grid-cols-[248px_minmax(0,1fr)]"
               : "grid-cols-[280px_minmax(0,1fr)_300px] max-xl:grid-cols-[248px_minmax(0,1fr)_300px]",
           )}
@@ -2168,6 +2237,82 @@ export function FormBuilder({
                 </ol>
               </div>
 
+              <div className="flex flex-col gap-0.5">
+                <div className="flex items-center justify-between px-2 pb-1.5">
+                  <span className="text-muted-foreground text-[11.5px] font-bold tracking-[0.1em] uppercase">
+                    Calculations
+                    {schema.calculations?.length
+                      ? ` · ${schema.calculations.length}`
+                      : ""}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleAddCalculation}
+                    aria-label="Add calculation"
+                    title="Add calculation"
+                    className="fc-focus border-ink bg-card hover:bg-hover-wash grid size-6 place-items-center rounded-[5px] border"
+                  >
+                    <Plus className="size-[13px]" />
+                  </button>
+                </div>
+                {schema.calculations?.length ? (
+                  <ol className="flex flex-col gap-0.5" aria-label="Calculations">
+                    {schema.calculations.map((calc) => {
+                      const on =
+                        selection.kind === "calculation" && selection.id === calc.id;
+                      const issues = calcIssues.filter(
+                        (i) => i.calcId === calc.id,
+                      ).length;
+                      return (
+                        <li key={calc.id}>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setSelection({ kind: "calculation", id: calc.id })
+                            }
+                            aria-current={on || undefined}
+                            className={cn(
+                              "fc-focus flex h-10 w-full items-center gap-2 rounded-sm pr-2 pl-2.5 text-left max-lg:h-[52px]",
+                              on
+                                ? "bg-secondary text-secondary-foreground"
+                                : "hover:bg-hover-wash",
+                            )}
+                          >
+                            <span
+                              aria-hidden
+                              className="border-ink grid size-6 shrink-0 place-items-center rounded-[6px] border bg-[var(--qt-other-bg)] text-[var(--qt-other-fg)]"
+                            >
+                              <Calculator className="size-[13px]" />
+                            </span>
+                            <span
+                              className={cn(
+                                "min-w-0 flex-1 truncate font-mono text-[13px]",
+                                on ? "font-bold" : "font-medium",
+                              )}
+                            >
+                              {calc.name}
+                            </span>
+                            {issues > 0 ? (
+                              <span className="text-destructive text-xs font-semibold">
+                                {issues} issue{issues === 1 ? "" : "s"}
+                              </span>
+                            ) : calc.expr ? (
+                              <span className="text-xs tabular-nums opacity-75">
+                                {formatCalculation(calcValues[calc.id] ?? 0, calc.format)}
+                              </span>
+                            ) : null}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                ) : (
+                  <p className="text-muted-foreground px-2 text-[12.5px] leading-[1.45]">
+                    Work out a price, total or score from answers.
+                  </p>
+                )}
+              </div>
+
               <div className="border-border flex flex-col gap-0.5 border-t pt-2.5">
                 {[
                   {
@@ -2254,11 +2399,13 @@ export function FormBuilder({
               <PhoneBackBar onBack={() => setMobilePane("questions")}>
                 {selection.kind === "logic"
                   ? "Logic"
-                  : selection.kind === "languages"
-                    ? "Languages"
-                    : selectedEnding
-                      ? "Ending"
-                      : "As respondents see it"}
+                  : selection.kind === "calculation"
+                    ? "Calculation"
+                    : selection.kind === "languages"
+                      ? "Languages"
+                      : selectedEnding
+                        ? "Ending"
+                        : "As respondents see it"}
               </PhoneBackBar>
             )}
             {importReport && onDismissImportReport && (
@@ -2272,6 +2419,30 @@ export function FormBuilder({
                 schema={schema}
                 onChange={updateLogic}
                 allowed={multilingual}
+              />
+            ) : selection.kind === "calculation" ? (
+              <CalculationEditor
+                schema={schema}
+                calcId={selection.id}
+                onChange={updateCalculation}
+                onReplace={(next, undoMessage) => {
+                  const before = schema;
+                  setSchema(next);
+                  const nextCalc = next.calculations?.[0];
+                  const firstQuestion = next.questions.find(
+                    (q) => q.type !== "welcome_screen",
+                  );
+                  setSelection(
+                    nextCalc
+                      ? { kind: "calculation", id: nextCalc.id }
+                      : firstQuestion
+                        ? { kind: "question", id: firstQuestion.id }
+                        : { kind: "theme" },
+                  );
+                  announceWithUndo(undoMessage, before, next);
+                }}
+                onSelectQuestion={(id) => setSelection({ kind: "question", id })}
+                onSelectCalculation={(id) => setSelection({ kind: "calculation", id })}
               />
             ) : selection.kind === "logic" ? (
               <LogicEditor
@@ -2345,6 +2516,7 @@ export function FormBuilder({
 
           {selection.kind !== "logic" &&
             selection.kind !== "languages" &&
+            selection.kind !== "calculation" &&
             (!narrow || mobilePane === "settings" || mobilePane === "design") && (
               <aside
                 className={cn(
@@ -2460,6 +2632,8 @@ export function FormBuilder({
                           }),
                         )}
                         question={panelQuestion}
+                        calculations={schema.calculations ?? []}
+                        onAddCalculation={handleAddCalculation}
                         invalid={!!selectedProblem}
                         aiAvailable={aiEnabled}
                         onChange={updateQuestion}

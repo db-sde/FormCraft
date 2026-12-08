@@ -23,7 +23,20 @@ export const LiteralValue = z.union([
 
 // --- expressions ------------------------------------------------------------
 
-export const BINARY_OPERATORS = ["+", "-", "*", "/", "%"] as const;
+export const BINARY_OPERATORS = [
+  "+",
+  "-",
+  "*",
+  "/",
+  "%",
+  // Comparisons (calculations, inside IF): true or false.
+  "=",
+  "!=",
+  "<",
+  "<=",
+  ">",
+  ">=",
+] as const;
 export type BinaryOperator = (typeof BINARY_OPERATORS)[number];
 
 /** Whitelisted functions. Anything else is rejected by the schema. */
@@ -42,6 +55,8 @@ export const EXPRESSION_FUNCTIONS = [
   "TODAY",
   "DAYS_BETWEEN",
   "AGE",
+  /** IF(condition, then, else): calculations (Formflow features). */
+  "IF",
 ] as const;
 export type ExpressionFunction = (typeof EXPRESSION_FUNCTIONS)[number];
 
@@ -50,6 +65,8 @@ export type Expr =
   | { type: "answer"; questionId: string; field?: string }
   | { type: "variable"; variableId: string }
   | { type: "hidden"; name: string }
+  /** A calculation's value (Formflow features, stage 2). */
+  | { type: "calc"; calcId: string }
   | { type: "binary"; op: BinaryOperator; left: Expr; right: Expr }
   | { type: "call"; fn: ExpressionFunction; args: Expr[] };
 
@@ -63,6 +80,7 @@ export const Expr: z.ZodType<Expr> = z.lazy(() =>
     }),
     z.object({ type: z.literal("variable"), variableId: stableId }),
     z.object({ type: z.literal("hidden"), name: z.string().max(40) }),
+    z.object({ type: z.literal("calc"), calcId: stableId }),
     z.object({
       type: z.literal("binary"),
       op: z.enum(BINARY_OPERATORS),
@@ -177,6 +195,51 @@ export const VariableV1 = z.object({
   description: safeText(300).optional(),
 });
 export type VariableV1 = z.infer<typeof VariableV1>;
+
+// --- calculations -----------------------------------------------------------
+
+/** How a calculation's value is shown. Percent shows the number as it is
+ * (18 → 18%). Currencies are the ones payments take. */
+export const CALCULATION_FORMATS = ["number", "currency", "percent"] as const;
+export const CALCULATION_CURRENCIES = [
+  "INR",
+  "USD",
+  "EUR",
+  "GBP",
+  "CAD",
+  "AUD",
+  "JPY",
+  "SGD",
+  "CHF",
+] as const;
+export type CalculationCurrency = (typeof CALCULATION_CURRENCIES)[number];
+export const MAX_CALCULATIONS = 50;
+
+/**
+ * A named number worked out from answers (Formflow features, stage 2): a
+ * quote, a total, a score. Always derived, never set by rules. Its
+ * formula references questions and other calculations by id, so
+ * renaming or reordering never breaks it. Recalled as `{{name}}`.
+ */
+export const CalculationV1 = z.object({
+  id: stableId,
+  name: z
+    .string()
+    .regex(
+      /^[a-z][a-z0-9_]{0,31}$/,
+      "names start with a letter and use lowercase letters, numbers and _",
+    ),
+  /** Unset until a formula is written: counts as 0. */
+  expr: Expr.optional(),
+  format: z.object({
+    kind: z.enum(CALCULATION_FORMATS),
+    currency: z.enum(CALCULATION_CURRENCIES).optional(),
+    decimals: z.union([z.literal(0), z.literal(1), z.literal(2)]),
+  }),
+  /** Saved with each response, a column in Responses and exports. */
+  store: z.boolean().default(true),
+});
+export type CalculationV1 = z.infer<typeof CalculationV1>;
 
 /** A value read from the form's URL (`?source=linkedin`). Client-provided:
  * fine for personalising and routing, never for anything trusted. */

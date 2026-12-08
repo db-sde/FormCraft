@@ -8,6 +8,8 @@ import { isNpsQuestion } from "@/domains/responses/nps";
 import { NON_ANSWERABLE_TYPES } from "@/domains/forms/schema/question-types";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
 import { OptionsEditor } from "./options-editor";
+import { OptionValuesSettings, SummarySettings } from "./calculation-settings";
+import type { CalculationV1 } from "@/domains/forms/schema/logic-model";
 import { ConsentSettingsPanel, DateRangeSettingsPanel } from "./range-consent-settings";
 import { DateSettingsPanel } from "./date-settings";
 import { RepeatGroupSettingsPanel } from "./repeat-group-settings";
@@ -88,7 +90,13 @@ export function SettingsPanel({
   formAutoAdvance,
   allQuestions = [],
   uploadMaxMb = 100,
+  calculations = [],
+  onAddCalculation,
 }: {
+  /** The form's calculations, for a summary screen's lines. */
+  calculations?: CalculationV1[];
+  /** Adds a calculation and opens it. */
+  onAddCalculation?: () => void;
   /** The largest file the workspace's plan takes, in MB (QA FC17-B08). */
   uploadMaxMb?: number;
   /** Every question, for settings that point at others (booking). */
@@ -350,6 +358,15 @@ export function SettingsPanel({
             </PanelField>
           )}
         </>
+      )}
+
+      {question.type === "statement" && (
+        <SummarySettings
+          question={question}
+          calculations={calculations}
+          onChange={onChange}
+          onAddCalculation={onAddCalculation}
+        />
       )}
 
       {question.type === "short_text" && (
@@ -702,6 +719,9 @@ export function SettingsPanel({
                 } as QuestionV1)
               }
             />
+          )}
+          {!question.settings.optionsFrom && (
+            <OptionValuesSettings question={question} onChange={onChange} />
           )}
           {question.type === "multi_select" && (
             <>

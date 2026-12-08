@@ -76,7 +76,9 @@ export function scoresDecideMidForm(schema: FormSchemaV1): boolean {
     (rule) => rule.on.event !== "form_completed",
   );
   const questionLogic = schema.questions.map((q) => [q.visibleIf, q.validations]);
-  const logicText = JSON.stringify({ midFormRules, questionLogic });
+  // A calculation shown on a summary screen can use a score too.
+  const calculations = schema.calculations ?? [];
+  const logicText = JSON.stringify({ midFormRules, questionLogic, calculations });
   return variables.some((v) => logicText.includes(`"${v.id}"`));
 }
 

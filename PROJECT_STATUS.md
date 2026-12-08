@@ -20,7 +20,14 @@ title was fixed first (4e52202).
   **Done and deployed** (3228a6d); 108 pushed to production first,
   with the owner's OK. Not run for it: the admin e2e specs (only the
   plan's feature label changed there).
-- Stage 2, calculator fields. Not started.
+- **Stage 2, calculator fields** (migration 109): named calculations
+  in the builder (list, editor with test answers, issues and fixes,
+  option values, Summary screens, logic on a calculation), shown live
+  to respondents in both layouts, worked out again by the server at
+  submission, stored with the response (`responses.calculations`),
+  shown in Responses, the response page, CSV (`calc:name`), webhooks
+  and the public API, and usable as the payment amount. See
+  DECISIONS.md (2026-12-08, Formflow features, stage 2). **Pushed**; 109 applied to production first, with the owner's OK.
 - Stage 3, Meta Conversions API. Not started.
 - Stage 4, the visual flow map. Not started.
 

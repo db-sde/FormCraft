@@ -4,8 +4,9 @@ import type { Json } from "@/lib/supabase/database.types";
 /**
  * A form's payment settings (P2.17, master spec F-22/F-35): which
  * provider (the workspace's own Stripe or Razorpay account), what's
- * charged — a fixed price, a calculated variable, or the order total from
- * its product blocks — and the currency. The amount is always worked out
+ * charged — a fixed price, a calculated variable or calculation
+ * (`amountVariableId` holds either id), or the order total from its
+ * product blocks — and the currency. The amount is always worked out
  * on the server from the response; never taken from the browser.
  * Razorpay takes INR only (product owner, 2026-11-03).
  */

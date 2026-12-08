@@ -311,7 +311,8 @@ export function PaymentPanel({
 }: {
   formId: string;
   initial: PaymentConfig | null;
-  numberVariables: { id: string; name: string }[];
+  /** Number variables and money calculations (with their currency). */
+  numberVariables: { id: string; name: string; currency?: string }[];
   allowed: boolean;
   stripeConnected: boolean;
   razorpayConnected: boolean;
@@ -455,7 +456,20 @@ export function PaymentPanel({
               ) : source === "variable" ? (
                 <div className="grid gap-1.5">
                   <Label htmlFor="pay-variable">Amount from</Label>
-                  <Select value={variableId} onValueChange={setVariableId}>
+                  <Select
+                    value={variableId}
+                    onValueChange={(id) => {
+                      setVariableId(id);
+                      // A calculation shown as money charges in its currency.
+                      const currency = numberVariables.find((v) => v.id === id)?.currency;
+                      if (
+                        currency &&
+                        (CURRENCIES as readonly string[]).includes(currency)
+                      ) {
+                        setCurrency(currency as PaymentConfig["currency"]);
+                      }
+                    }}
+                  >
                     <SelectTrigger id="pay-variable" className="w-full">
                       <SelectValue />
                     </SelectTrigger>

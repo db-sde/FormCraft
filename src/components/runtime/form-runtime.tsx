@@ -8,6 +8,8 @@ import { autoAdvances } from "@/domains/forms/auto-advance";
 import { uiStrings } from "@/domains/forms/i18n";
 import { RuntimeStringsContext } from "./runtime-strings";
 import { UploadNamesContext } from "./upload-names";
+import { SummaryCard } from "./summary-card";
+import { calculationsOnPath } from "@/domains/logic/calculations";
 import { contactFromAnswers, schedulerEmbedUrl } from "@/domains/forms/scheduler";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CompiledFormV1 } from "@/domains/forms/schema/compile";
@@ -47,7 +49,7 @@ import {
   type StageMode,
 } from "./stage";
 import { cn } from "cn";
-import { Check } from "lucide-react";
+import { Check, ChevronLeft } from "lucide-react";
 import { EndingExtrasView } from "./ending-extras";
 import { answerReview, type EndingExtras } from "@/domains/responses/after-submit";
 import { usePendingSaves } from "./pending-saves";
@@ -473,18 +475,35 @@ export function FormRuntime({
     // Asked once per question shown: answers given here don't change it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scores, showsScore, currentId]);
-  const recallSource = useMemo<RecallSource>(
-    () => ({
+  const recallSource = useMemo<RecallSource>(() => {
+    const path = [...history, currentId];
+    const variables =
+      serverScores && serverScores.at === currentId
+        ? serverScores.variables
+        : stateAt(compiled, answers, path, engineOptions).variables;
+    return {
       schema: compiled.schema,
       answers,
-      variables:
-        serverScores && serverScores.at === currentId
-          ? serverScores.variables
-          : stateAt(compiled, answers, [...history, currentId], engineOptions).variables,
+      variables,
       hidden: resolvedHidden,
-    }),
-    [compiled, answers, history, currentId, engineOptions, resolvedHidden, serverScores],
-  );
+      // Calculations from the answers on the way here only, as the
+      // server works them out (Formflow features, stage 2).
+      calcs: calculationsOnPath(compiled.schema, {
+        answers,
+        path,
+        variables,
+        hidden: resolvedHidden,
+      }),
+    };
+  }, [
+    compiled,
+    answers,
+    history,
+    currentId,
+    engineOptions,
+    resolvedHidden,
+    serverScores,
+  ]);
   const recall = (text: string | undefined) => renderRecall(text, recallSource);
 
   function showEnding(
@@ -495,14 +514,13 @@ export function FormRuntime({
   ) {
     setEnding(compiled.schema.endings.find((e) => e.id === endingId) ?? null);
     setEndingExtras(extras ?? localEndingExtras(compiled.schema, finalAnswers));
+    const walk = walkForm(compiled, finalAnswers, engineOptions);
     setEndingRecall({
       schema: compiled.schema,
       answers: finalAnswers,
-      variables: {
-        ...walkForm(compiled, finalAnswers, engineOptions).variables,
-        ...serverVariables,
-      },
+      variables: { ...walk.variables, ...serverVariables },
       hidden: resolvedHidden,
+      calcs: walk.calculations,
     });
   }
   const isLastStep =
@@ -1197,8 +1215,31 @@ export function FormRuntime({
                       {recall(question.description)}
                     </p>
                   )}
+                  {question.type === "statement" && question.settings.summary && (
+                    <SummaryCard
+                      summary={question.settings.summary}
+                      schema={compiled.schema}
+                      values={recallSource.calcs ?? {}}
+                      recall={(text) => recall(text) ?? ""}
+                    />
+                  )}
                   {error && <StageError>{error}</StageError>}
                   <div className="mt-2 flex items-center gap-3 in-data-[mode=phone]:w-full max-md:in-data-[mode=auto]:w-full">
+                    {/* A summary: back to change an answer, and the
+                        totals follow (Formflow features, stage 2). */}
+                    {question.type === "statement" &&
+                      question.settings.summary &&
+                      history.some((id) => !autoFilled.has(id)) && (
+                        <button
+                          type="button"
+                          aria-label={t.back}
+                          onClick={goBack}
+                          disabled={submitting}
+                          className="grid size-(--st-btn-h) shrink-0 place-items-center rounded-(--st-br) border border-(--st-line) disabled:opacity-50"
+                        >
+                          <ChevronLeft aria-hidden className="size-5" />
+                        </button>
+                      )}
                     <StageButton
                       onClick={() => goNext()}
                       disabled={submitting}

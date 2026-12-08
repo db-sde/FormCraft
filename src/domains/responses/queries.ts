@@ -19,6 +19,7 @@ import type { Database, Json } from "@/lib/supabase/database.types";
 import { compileFormSchema, parseFormSchema } from "@/domains/forms/schema";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import { SEED_PATTERN } from "@/domains/logic/random";
+import { storedCalculations } from "@/domains/logic/calculations";
 import { answerUsesAvailableOptions } from "@/domains/forms/options";
 import {
   stateAt,
@@ -693,6 +694,16 @@ export async function completeResponse(
         },
       ),
     };
+  }
+  // Calculations (Formflow features): the server's values, from the
+  // answers on the path taken, are the ones kept and charged.
+  const calculations = storedCalculations(compiled.schema, walk.calculations);
+  if (result.outcome !== "already" && Object.keys(calculations).length > 0) {
+    const { error: calcError } = await admin
+      .from("responses")
+      .update({ calculations })
+      .eq("id", responseId);
+    if (calcError) throw calcError;
   }
   return {
     ok: true,

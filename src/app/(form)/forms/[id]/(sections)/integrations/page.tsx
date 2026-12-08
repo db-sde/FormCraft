@@ -554,9 +554,19 @@ export default async function IntegrationsPage({
                 schema ? (formCurrencies(schema.questions)[0] ?? null) : null
               }
               coupons={(coupons ?? []).map(couponFromRow)}
-              numberVariables={(schema?.variables ?? [])
-                .filter((v) => v.type === "number")
-                .map((v) => ({ id: v.id, name: v.name }))}
+              numberVariables={[
+                // Calculations shown as money first (Formflow features).
+                ...(schema?.calculations ?? [])
+                  .filter((c) => c.format.kind === "currency")
+                  .map((c) => ({
+                    id: c.id,
+                    name: `${c.name} (calculation)`,
+                    currency: c.format.currency?.toLowerCase(),
+                  })),
+                ...(schema?.variables ?? [])
+                  .filter((v) => v.type === "number")
+                  .map((v) => ({ id: v.id, name: v.name })),
+              ]}
             />
           </Section>
         );

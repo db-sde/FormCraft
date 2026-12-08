@@ -28,6 +28,7 @@ export function operandKey(expr: Expr | undefined): string {
     return `a:${expr.questionId}${expr.field ? `:${expr.field}` : ""}`;
   if (expr.type === "variable") return `v:${expr.variableId}`;
   if (expr.type === "hidden") return `h:${expr.name}`;
+  if (expr.type === "calc") return `c:${expr.calcId}`;
   return "";
 }
 
@@ -36,6 +37,7 @@ export function operandFromKey(key: string): Expr | undefined {
   if (kind === "a" && a) return { type: "answer", questionId: a, field: b || undefined };
   if (kind === "v" && a) return { type: "variable", variableId: a };
   if (kind === "h" && a) return { type: "hidden", name: a };
+  if (kind === "c" && a) return { type: "calc", calcId: a };
   return undefined;
 }
 
@@ -62,6 +64,7 @@ export function OperandSelect({
   );
   const variables = schema.variables ?? [];
   const hidden = schema.hiddenFields ?? [];
+  const calculations = schema.calculations ?? [];
   return (
     <Select value={operandKey(value)} onValueChange={(k) => onChange(operandFromKey(k)!)}>
       <SelectTrigger size="sm" className={TRIGGER} aria-label={label}>
@@ -155,6 +158,16 @@ export function OperandSelect({
             {variables.map((v) => (
               <SelectItem key={v.id} value={`v:${v.id}`}>
                 <span className="font-mono">{v.name}</span>
+              </SelectItem>
+            ))}
+          </SelectGroup>
+        )}
+        {calculations.length > 0 && (
+          <SelectGroup>
+            <SelectLabel>Calculations</SelectLabel>
+            {calculations.map((c) => (
+              <SelectItem key={c.id} value={`c:${c.id}`}>
+                <span className="font-mono">{c.name}</span>
               </SelectItem>
             ))}
           </SelectGroup>

@@ -8,8 +8,10 @@ import {
 import { customCssErrors, MAX_CUSTOM_CSS_LENGTH } from "@/domains/themes/custom-css";
 import { optionalSafeText, safeText, stableId } from "./primitives";
 import {
+  CalculationV1,
   Condition,
   HiddenFieldV1,
+  MAX_CALCULATIONS,
   OptionScoreV1,
   QuestionValidationV1,
   RuleV1,
@@ -43,6 +45,15 @@ export const OptionV1 = z.object({
   scores: z.array(OptionScoreV1).max(10).optional(),
   /** Knowledge quizzes: marks the right answer(s). */
   correct: z.boolean().optional(),
+  /** A price, points or a weight for calculations (Formflow features),
+   * read only when the question's `optionValues` is on. Up to 2 decimals. */
+  value: z
+    .number()
+    .finite()
+    .min(-1_000_000_000)
+    .max(1_000_000_000)
+    .refine((v) => Math.abs(Math.round(v * 100) - v * 100) < 1e-6, "up to 2 decimals")
+    .optional(),
   /** Picture choice (F-12): the option's image and its alt text. The
    * answer is still the option's id; the label is what exports show. */
   imageUrl: webUrl.optional(),
@@ -122,9 +133,15 @@ const OptionsFrom = z.object({
 /** "pictures" shows options as image cards (picture choice, F-12). */
 const ChoiceLayout = z.enum(["list", "pictures"]);
 
+/** "Give options a value": calculations read each option's `value`. */
+const optionValueSettings = {
+  optionValues: z.boolean().optional(),
+};
+
 const SingleSelectSettings = z.object({
   options: z.array(OptionV1).min(1).max(100),
   allowOther: z.boolean().default(false),
+  ...optionValueSettings,
   layout: ChoiceLayout.optional(),
   /** Shown in a random order per respondent (answers are option ids). */
   randomizeOptions: z.boolean().optional(),
@@ -140,6 +157,10 @@ const MultiSelectSettings = z
     optionsFrom: OptionsFrom.optional(),
     minSelections: z.number().int().min(0).optional(),
     maxSelections: z.number().int().min(1).optional(),
+    ...optionValueSettings,
+    /** Several picked: add their values (default), the highest or the
+     * average. */
+    multiValue: z.enum(["sum", "max", "avg"]).optional(),
   })
   .refine(
     (v) =>
@@ -155,6 +176,7 @@ const DropdownSettings = z.object({
   options: z.array(OptionV1).min(1).max(200),
   randomizeOptions: z.boolean().optional(),
   optionsFrom: OptionsFrom.optional(),
+  ...optionValueSettings,
 });
 
 const YesNoSettings = z.object({
@@ -485,9 +507,24 @@ const ConsentSettings = z.object({
   versionLabel: optionalSafeText(80),
 });
 
+/** A Summary screen (Formflow features): lines of calculations, then a
+ * bold total, worked out again as answers change. Labels take recall. */
+export const SummaryLineV1 = z.object({
+  id: stableId,
+  label: safeText(200),
+  calcId: stableId,
+});
+export type SummaryLineV1 = z.infer<typeof SummaryLineV1>;
+
 const StatementSettings = z.object({
   buttonLabel: optionalSafeText(100),
   ...screenImage,
+  summary: z
+    .object({
+      lines: z.array(SummaryLineV1).max(20),
+      total: SummaryLineV1.optional(),
+    })
+    .optional(),
 });
 
 // --- discriminated question union --------------------------------------
@@ -922,6 +959,14 @@ export const FormSchemaV1 = z.object({
   /** Legacy single-question rules; still evaluated (as rules) forever. */
   logic: z.array(LogicRuleV1).max(500),
   variables: z.array(VariableV1).max(100).optional(),
+  /** Named calculations (Formflow features, stage 2). */
+  calculations: z
+    .array(CalculationV1)
+    .max(MAX_CALCULATIONS)
+    .refine((list) => new Set(list.map((c) => c.id)).size === list.length, {
+      message: "Two calculations share the same id.",
+    })
+    .optional(),
   rules: z.array(RuleV1).max(500).optional(),
   hiddenFields: z.array(HiddenFieldV1).max(20).optional(),
   /** Ask a random few of a group of questions (logic spec phase 19). */

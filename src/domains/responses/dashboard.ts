@@ -14,12 +14,14 @@ import {
   exportAnswerCells,
 } from "./format";
 import { hasAnswer } from "@/domains/logic/validate-answer";
+import { formatCalculation } from "@/domains/logic/calculations";
 import { questionNumbers } from "@/domains/forms/question-numbers";
 import { isReviewStatus } from "./review";
 import { respondentOf } from "./respondent";
 import { ABANDONED_AFTER_MINUTES, describeSource } from "./activity";
 import {
   computeResponseResults,
+  NO_RESULTS,
   renderForResponse,
   type ResponseResults,
 } from "./results";
@@ -345,6 +347,7 @@ type ResponseRow = {
   assignee_id: string | null;
   seen_at: string | null;
   starred_at: string | null;
+  calculations: unknown;
 };
 
 /**
@@ -373,7 +376,7 @@ export async function listResponses(
     formId,
     view,
     options,
-    "id, status, started_at, completed_at, last_active_at, last_question_id, ending_id, form_version_id, referrer, utm_source, hidden_fields, random_seed, review_status, assignee_id, seen_at, starred_at",
+    "id, status, started_at, completed_at, last_active_at, last_question_id, ending_id, form_version_id, referrer, utm_source, hidden_fields, random_seed, review_status, assignee_id, seen_at, starred_at, calculations",
   );
   query =
     view === "completed"
@@ -392,8 +395,13 @@ export async function listResponses(
   const latest = await getLatestSchema(supabase, formId);
   const previewQuestions = pickPreviewQuestions(latest);
   const numbers = questionNumbers(latest?.questions ?? []);
-  const resultColumns =
+  const variableColumns =
     view === "completed" ? (latest?.variables ?? []).map((v) => v.name) : [];
+  // Stored calculations (Formflow features), as the latest version
+  // formats them: the value the server kept at submission.
+  const storedCalcs =
+    view === "completed" ? (latest?.calculations ?? []).filter((c) => c.store) : [];
+  const resultColumns = [...variableColumns, ...storedCalcs.map((c) => c.name)];
 
   // Every answer for this page (not just preview columns) — progress
   // needs the full count. 25 responses × up to 200 questions can exceed
@@ -455,7 +463,12 @@ export async function listResponses(
         : rawEnding;
 
     const results: Record<string, string> = {};
-    if (resultColumns.length > 0 && schema) {
+    const kept = (row.calculations ?? {}) as Record<string, unknown>;
+    for (const calc of storedCalcs) {
+      const v = kept[calc.name];
+      results[calc.name] = typeof v === "number" ? formatCalculation(v, calc.format) : "";
+    }
+    if (variableColumns.length > 0 && schema) {
       const { variables } = computeResponseResults({
         schema,
         answers: Object.fromEntries(answers ?? new Map()),
@@ -463,7 +476,7 @@ export async function listResponses(
         completedAt: row.completed_at,
         seed: row.random_seed,
       });
-      for (const name of resultColumns) {
+      for (const name of variableColumns) {
         const value = variables[name];
         results[name] = value === null || value === undefined ? "" : String(value);
       }
@@ -729,7 +742,7 @@ export async function getResponseDetail(
             completedAt: response.completed_at,
             seed: response.random_seed,
           })
-        : { variables: {}, hidden: {} },
+        : NO_RESULTS,
   };
 }
 
@@ -938,6 +951,12 @@ export async function buildResponsesTable(
   // only: an unfinished one hasn't got a result).
   const variableNames =
     view === "completed" ? (latestSchema?.variables ?? []).map((v) => v.name) : [];
+  // Stored calculations (Formflow features): the raw number the server
+  // kept, as `calc:total`.
+  const calcColumns =
+    view === "completed"
+      ? (latestSchema?.calculations ?? []).filter((c) => c.store).map((c) => c.name)
+      : [];
   const questionLabels = new Set(referenceQuestions.flatMap(questionColumnLabels));
   // Named after the variable; marked only if a question has that label.
   const variableColumn = (name: string) =>
@@ -960,6 +979,7 @@ export async function buildResponsesTable(
     utm_content: string | null;
     hidden_fields: unknown;
     random_seed: string | null;
+    calculations: unknown;
   }[] = [];
   for (let from = 0; ; from += FETCH_PAGE) {
     const { data, error } = await filteredResponses<(typeof responses)[number]>(
@@ -967,7 +987,7 @@ export async function buildResponsesTable(
       formId,
       view,
       filters,
-      "id, completed_at, last_active_at, ending_id, form_version_id, referrer, utm_source, utm_medium, utm_campaign, utm_term, utm_content, hidden_fields, random_seed",
+      "id, completed_at, last_active_at, ending_id, form_version_id, referrer, utm_source, utm_medium, utm_campaign, utm_term, utm_content, hidden_fields, random_seed, calculations",
       undefined,
     )
       .order(view === "completed" ? "completed_at" : "last_active_at", {
@@ -1081,6 +1101,14 @@ export async function buildResponsesTable(
       });
     }
 
+    if (calcColumns.length > 0) {
+      const stored = (response.calculations ?? {}) as Record<string, unknown>;
+      for (const name of calcColumns) {
+        const v = stored[name];
+        row[`calc:${name}`] = typeof v === "number" ? v : "";
+      }
+    }
+
     Object.assign(row, {
       Referrer: response.referrer ?? "",
       "UTM source": response.utm_source ?? "",
@@ -1098,6 +1126,7 @@ export async function buildResponsesTable(
     ...referenceQuestions.flatMap(exportColumnLabels),
     ...deletedColumns,
     ...variableNames.map(variableColumn),
+    ...calcColumns.map((name) => `calc:${name}`),
     ...ATTRIBUTION_COLUMNS,
   ];
   if (rows.length > MAX_SYNCHRONOUS_EXPORT_ROWS) {

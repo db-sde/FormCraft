@@ -124,7 +124,18 @@ async function loadPayable(
   const order = config.fromOrder
     ? ((await getOrder(admin, responseId)) ?? (await saveOrder(admin, responseId)))
     : null;
-  const amount = amountToCharge(config, walk.variables, order);
+  // A calculated amount may come from a calculation (Formflow features):
+  // the server's value, never the one the browser showed. At 0 or less
+  // there's nothing to pay, so the payment step is skipped.
+  const values: Record<string, unknown> = { ...walk.variables, ...walk.calculations };
+  if (
+    config.amountVariableId &&
+    config.amountVariableId in walk.calculations &&
+    (walk.calculations[config.amountVariableId] ?? 0) <= 0
+  ) {
+    return null;
+  }
+  const amount = amountToCharge(config, values, order);
   if (!amount.ok) return { ok: false, message: amount.message };
   return {
     ok: true,

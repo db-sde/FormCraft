@@ -4525,3 +4525,56 @@ pack's "first two, locked"); time, devices and the detail are Pro
   approximate.
 - **Before the first response**: the tab opens if anyone opened the
   form, and the "You're live" empty state links to it.
+
+## 2026-12-08 — Formflow features, stage 2: calculator fields (migration 109)
+
+The pack (01-CALCULATOR-FIELDS.md, screens calc-01…04, m1, m2) asks for
+named calculations worked out from answers, shown as people answer, and
+used in text, logic, exports and the payment amount. The owner chose:
+every plan.
+
+- **Formulas are stored as the logic engine's AST**, not as canonical
+  text. Questions are kept by id, other calculations by id, so a
+  rename, reorder or renumber never breaks one; the builder prints and
+  parses `q3 × q4 + subtotal`. The same evaluator runs in the builder
+  (test answers), the browser and the server.
+- **Numbers**: plain doubles tidied to 15 significant digits at each
+  step (0.1 + 0.2 is 0.3) and rounded half away from zero for display,
+  not decimal.js: a quote's sums don't need more, and it keeps the
+  public form's bundle small. Dividing by 0 gives 0; nothing becomes
+  NaN or Infinity.
+- **What counts**: only answers on the respondent's path, on screen
+  and on the server, so an answer on a branch they left doesn't add
+  up. Yes/no counts as 1 or 0. Option values are read only when "Give
+  options a value" is on (otherwise the builder flags it). Percent
+  shows the number as it is (`18` → `18%`).
+- **Summary is a statement setting** (`settings.summary`), added from
+  the menu as "Summary", not a new question type: it isn't answered,
+  numbered and counted as a statement already is, and every runtime,
+  export and report handles it. A summary screen gets a Back button,
+  since "go back and change an answer" is the point of a quote.
+- **Stored once, by the server.** At completion the server walks the
+  answers and stores the kept calculations in
+  `responses.calculations`; the browser's totals are display only.
+  Webhooks and the response page work them out again from the
+  response's own version (the same sum, and no wait on the store);
+  the table, CSV and public API read the stored values.
+- **Payments**: the payment panel lists money calculations first and
+  picking one sets the currency. A total of 0 or less takes no payment
+  (no payments row), rather than a "not needed" status.
+- **The editor is in the main area**, like Logic, with the formula as
+  text plus answer chips, 44 px keys and function chips, rather than
+  the screens' chip-only formula in a right panel and a phone bottom
+  sheet. The phone uses the same pane.
+- **Issues never block publishing** (the pack's rule): a missing
+  question or calculation, a wrong type, options without values, a
+  divisor that can be 0 ("Apply this" wraps it in `MAX(x, 1)`), a loop
+  (also refused as you type) or a formula nested too deep. A count
+  shows in the header.
+- **Quiz points stay separate**: when a calculation uses a score, the
+  browser gets the option points it needs (like a mid-form rule).
+- **Not built**: the sticky phone pay bar (spec) and "Email me this
+  quote" (screen calc-03). Date questions can't be used in a formula,
+  as the spec says.
+- **Fixed on the way**: the formula language numbered page breaks, so
+  `q5` could mean a different question from the builder's 5.

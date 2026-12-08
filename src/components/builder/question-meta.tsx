@@ -30,6 +30,7 @@ import {
   Star,
   TextCursorInput,
   ToggleRight,
+  Calculator,
   type LucideIcon,
 } from "lucide-react";
 import { QUESTION_TYPES, type QuestionType } from "@/domains/forms/schema/question-types";
@@ -271,7 +272,7 @@ export const QUESTION_TYPE_META: Record<QuestionType, TypeMeta> = {
 /** What the Add question menu can add: every type, plus "Picture
  * choice" — a multiple-choice question shown as image cards (F-12) —
  * and "Net Promoter Score", a 0–10 scale reported as NPS. */
-export type AddKind = QuestionType | "picture_choice" | "nps";
+export type AddKind = QuestionType | "picture_choice" | "nps" | "summary";
 
 export const ADD_KIND_META: Record<AddKind, TypeMeta> = {
   ...QUESTION_TYPE_META,
@@ -289,6 +290,13 @@ export const ADD_KIND_META: Record<AddKind, TypeMeta> = {
     tint: "Scale",
     description: "How likely they are to recommend you, 0–10",
   },
+  summary: {
+    label: "Summary",
+    icon: Calculator,
+    group: "screen",
+    tint: "Screens",
+    description: "A quote or total from your calculations",
+  },
 };
 
 export const ADDABLE_QUESTION_TYPES: QuestionType[] = QUESTION_TYPES.filter(
@@ -297,7 +305,10 @@ export const ADDABLE_QUESTION_TYPES: QuestionType[] = QUESTION_TYPES.filter(
 
 /** The Add question menu's columns (Part 4). */
 export const ADD_GROUPS: { name: string; types: AddKind[] }[] = [
-  { name: "Screens", types: ["welcome_screen", "statement", "page_break", "consent"] },
+  {
+    name: "Screens",
+    types: ["welcome_screen", "statement", "summary", "page_break", "consent"],
+  },
   {
     name: "Text",
     types: [
@@ -389,5 +400,7 @@ export function questionTypeLabel(question: QuestionV1): string {
   }
   if (question.type === "opinion_scale" && question.settings.nps === true)
     return ADD_KIND_META.nps.label;
+  if (question.type === "statement" && question.settings.summary)
+    return ADD_KIND_META.summary.label;
   return QUESTION_TYPE_META[question.type].label;
 }

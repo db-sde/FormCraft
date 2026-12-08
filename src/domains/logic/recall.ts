@@ -2,15 +2,18 @@ import { UPLOAD_ANSWER_TYPES } from "@/domains/forms/schema/question-types";
 import type { Value } from "@/domains/forms/schema/logic-model";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import { formatAnswerValue } from "@/domains/responses/format";
+import { evaluateCalculations, formatCalculation, type CalcValues } from "./calculations";
 
 /**
- * Recall / dynamic text: `{{score}}` (a variable or URL field by name)
- * and `{{answer:QUESTION_ID}}` (a respondent's answer, formatted as in
+ * Recall / dynamic text: `{{score}}` (a variable, calculation or URL
+ * field by name; `{{calc:total}}` also names a calculation) and
+ * `{{answer:QUESTION_ID}}` (a respondent's answer, formatted as in
  * the dashboard). Output is plain text — callers render it as text (React
  * escapes it), never as HTML. Unknown names render as nothing rather
  * than showing braces to a respondent.
  */
-export const RECALL_PATTERN = /\{\{\s*(answer:[A-Za-z0-9_-]+|[a-z][a-z0-9_]*)\s*\}\}/g;
+export const RECALL_PATTERN =
+  /\{\{\s*(answer:[A-Za-z0-9_-]+|calc:[a-z][a-z0-9_]*|[a-z][a-z0-9_]*)\s*\}\}/g;
 
 export type RecallSource = {
   schema: FormSchemaV1;
@@ -18,7 +21,25 @@ export type RecallSource = {
   /** By variable id. */
   variables: Record<string, Value>;
   hidden: Record<string, string>;
+  /** Calculation values by id; worked out from the answers when absent. */
+  calcs?: CalcValues;
 };
+
+const calcCache = new WeakMap<RecallSource, CalcValues>();
+
+function calcsOf(source: RecallSource): CalcValues {
+  if (source.calcs) return source.calcs;
+  let values = calcCache.get(source);
+  if (!values) {
+    values = evaluateCalculations(source.schema, {
+      answers: source.answers,
+      variables: source.variables,
+      hidden: source.hidden,
+    });
+    calcCache.set(source, values);
+  }
+  return values;
+}
 
 export function formatValue(value: Value | undefined): string {
   if (value === null || value === undefined) return "";
@@ -38,6 +59,10 @@ function lookup(token: string, source: RecallSource): string {
     const question = source.schema.questions.find((q) => q.id === questionId);
     return question ? formatAnswerValue(question, source.answers[questionId]) : "";
   }
+  const name = token.startsWith("calc:") ? token.slice("calc:".length) : token;
+  const calc = (source.schema.calculations ?? []).find((c) => c.name === name);
+  if (calc) return formatCalculation(calcsOf(source)[calc.id] ?? 0, calc.format);
+  if (token.startsWith("calc:")) return "";
   const variable = (source.schema.variables ?? []).find((v) => v.name === token);
   if (variable) return formatValue(source.variables[variable.id]);
   return source.hidden[token] ?? "";
@@ -82,6 +107,10 @@ export function renderRecallUrl(url: string, source: RecallSource): string {
 /** Tokens a creator can insert, for the builder's picker. */
 export function recallTokens(schema: FormSchemaV1): { token: string; label: string }[] {
   return [
+    ...(schema.calculations ?? []).map((c) => ({
+      token: `{{${c.name}}}`,
+      label: `${c.name} (calculation)`,
+    })),
     ...(schema.variables ?? []).map((v) => ({ token: `{{${v.name}}}`, label: v.name })),
     ...(schema.hiddenFields ?? []).map((h) => ({
       token: `{{${h.name}}}`,
@@ -121,6 +150,7 @@ export function unknownRecallTokens(
   const names = new Set([
     ...(schema.variables ?? []).map((v) => v.name),
     ...(schema.hiddenFields ?? []).map((h) => h.name),
+    ...(schema.calculations ?? []).flatMap((c) => [c.name, `calc:${c.name}`]),
   ]);
   const unknown: string[] = [];
   for (const match of text.matchAll(RECALL_PATTERN)) {

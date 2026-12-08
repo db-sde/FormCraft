@@ -3,12 +3,24 @@ import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import { compileFormSchema, parseFormSchema } from "@/domains/forms/schema";
 import { walkForm } from "@/domains/logic/walk";
 import { hasRecall, renderRecall } from "@/domains/logic/recall";
+import { formatCalculation, storedCalculations } from "@/domains/logic/calculations";
 
 export type ResponseResults = {
   /** Final variable values, by variable name (scores, totals, segments…). */
   variables: Record<string, Value>;
   /** The URL values the response started with. */
   hidden: Record<string, string>;
+  /** Kept calculations (store on), by name: the numbers… */
+  calculations: Record<string, number>;
+  /** …and as the form shows them (₹24,780). */
+  calculationText: Record<string, string>;
+};
+
+export const NO_RESULTS: ResponseResults = {
+  variables: {},
+  hidden: {},
+  calculations: {},
+  calculationText: {},
 };
 
 type ResultsInput = {
@@ -31,18 +43,20 @@ function hiddenOf(raw: unknown): Record<string, string> {
     : {};
 }
 
-/** Replays the response through its form version: final variables by
- * variable id (empty when the form has none). */
+/** Replays the response through its form version: final variables and
+ * calculations by id (empty when the form has neither). */
 function replay(input: ResultsInput) {
   const hidden = hiddenOf(input.hidden);
   const schema: FormSchemaV1 = parseFormSchema(input.schema);
-  if (!schema.variables?.length) return { schema, hidden, variables: {} };
+  if (!schema.variables?.length && !schema.calculations?.length) {
+    return { schema, hidden, variables: {}, calculations: {} };
+  }
   const walk = walkForm(compileFormSchema(schema), input.answers, {
     hidden,
     now: input.completedAt ? new Date(input.completedAt) : undefined,
     seed: input.seed ?? undefined,
   });
-  return { schema, hidden, variables: walk.variables };
+  return { schema, hidden, variables: walk.variables, calculations: walk.calculations };
 }
 
 /**
@@ -52,12 +66,17 @@ function replay(input: ResultsInput) {
  * was shown, and nothing derived is stored as truth.
  */
 export function computeResponseResults(input: ResultsInput): ResponseResults {
-  const { schema, hidden, variables } = replay(input);
+  const { schema, hidden, variables, calculations } = replay(input);
+  const kept = (schema.calculations ?? []).filter((c) => c.store);
   return {
     variables: Object.fromEntries(
       (schema.variables ?? []).map((v) => [v.name, variables[v.id] ?? null]),
     ),
     hidden,
+    calculations: storedCalculations(schema, calculations),
+    calculationText: Object.fromEntries(
+      kept.map((c) => [c.name, formatCalculation(calculations[c.id] ?? 0, c.format)]),
+    ),
   };
 }
 

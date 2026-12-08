@@ -194,7 +194,11 @@ export function BlockEditor({
                   ? pictureChoiceQuestion(questions.length)
                   : kind === "nps"
                     ? npsQuestion(questions.length)
-                    : createQuestion(kind, questions.length);
+                    : // A block has no calculations: a summary is a statement.
+                      createQuestion(
+                        kind === "summary" ? "statement" : kind,
+                        questions.length,
+                      );
               setQuestions((qs) => [...qs, q]);
               setOpen(q.id);
             }}

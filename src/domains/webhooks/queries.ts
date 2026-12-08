@@ -294,6 +294,7 @@ export async function enqueueWebhookDeliveries(
       answers: response.answers,
       variables: response.results.variables,
       hidden: response.results.hidden,
+      calculations: response.results.calculations,
     });
     return {
       endpoint_id: endpoint.id,

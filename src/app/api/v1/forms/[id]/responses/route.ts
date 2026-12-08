@@ -56,7 +56,7 @@ export async function GET(
     }
     let q = admin
       .from("responses")
-      .select("id, completed_at, ending_id, answers(question_id, value)")
+      .select("id, completed_at, ending_id, calculations, answers(question_id, value)")
       .eq("form_id", id)
       .eq("status", "completed")
       .eq("spam_suspected", false)
@@ -83,6 +83,7 @@ export async function GET(
           answers: Object.fromEntries(
             (r.answers ?? []).map((a) => [a.question_id, a.value]),
           ),
+          calculations: r.calculations as Record<string, number>,
         }),
       ),
       next_cursor:

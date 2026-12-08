@@ -568,6 +568,7 @@ export default async function ResponseDetailPage({
       )}
 
       {(Object.keys(detail.results.variables).length > 0 ||
+        Object.keys(detail.results.calculationText).length > 0 ||
         Object.keys(detail.results.hidden).length > 0) && (
         <section className="border-ink bg-card rounded-lg border px-[18px] py-4">
           <h2 className="text-muted-foreground mb-2.5 text-[11.5px] font-bold tracking-[0.1em] uppercase">
@@ -579,6 +580,14 @@ export default async function ResponseDetailPage({
                 <dt className="text-muted-foreground font-mono text-xs">{name}</dt>
                 <dd className="font-heading truncate text-xl font-bold">
                   {formatValue(value) || "—"}
+                </dd>
+              </div>
+            ))}
+            {Object.entries(detail.results.calculationText).map(([name, text]) => (
+              <div key={`c-${name}`} className="flex min-w-0 flex-col">
+                <dt className="text-muted-foreground font-mono text-xs">{name}</dt>
+                <dd className="font-heading truncate text-xl font-bold tabular-nums">
+                  {text}
                 </dd>
               </div>
             ))}

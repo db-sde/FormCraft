@@ -17,6 +17,8 @@ const ID_KEYS = new Set([
   "questionId",
   "endingId",
   "variableId",
+  // A calculation used in a formula or a Summary line.
+  "calcId",
   "fieldId",
   "nameQuestionId",
   "emailQuestionId",
@@ -38,6 +40,7 @@ function collectIds(schema: FormSchemaV1): Set<string> {
   add(schema.logic);
   add(schema.rules);
   add(schema.variables);
+  add(schema.calculations);
   add(schema.pools);
   add(schema.variants);
   for (const q of schema.questions) {
@@ -46,6 +49,11 @@ function collectIds(schema: FormSchemaV1): Set<string> {
       if (Array.isArray(s[key])) add(s[key] as { id: string }[]);
     }
     add(q.validations);
+    const summary = (
+      s as { summary?: { lines: { id: string }[]; total?: { id: string } } }
+    ).summary;
+    add(summary?.lines);
+    if (summary?.total) ids.add(summary.total.id);
   }
   return ids;
 }

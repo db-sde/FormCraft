@@ -50,8 +50,17 @@ function tokenize(input: string): Token[] | string {
       i += m[0].length;
       continue;
     }
-    if ("+-*/%(),".includes(c)) {
-      tokens.push({ t: "op", v: c });
+    // Comparisons (inside IF): <=, >=, !=, <>, ==, =, <, >.
+    const two = input.slice(i, i + 2);
+    if (two === "<=" || two === ">=" || two === "!=" || two === "<>" || two === "==") {
+      tokens.push({ t: "op", v: two === "<>" ? "!=" : two === "==" ? "=" : two });
+      i += 2;
+      continue;
+    }
+    // The builder's keys show ×, ÷ and −; they mean *, / and -.
+    const symbol = c === "×" ? "*" : c === "÷" ? "/" : c === "−" ? "-" : c;
+    if ("+-*/%(),=<>".includes(symbol)) {
+      tokens.push({ t: "op", v: symbol });
       i += 1;
       continue;
     }
@@ -68,9 +77,11 @@ export function parseFormula(input: string, schema: FormSchemaV1): FormulaResult
 
   const ordered = [...schema.questions]
     .sort((a, b) => a.order - b.order)
-    .filter((q) => q.type !== "welcome_screen");
+    .filter((q) => q.type !== "welcome_screen" && q.type !== "page_break");
   const variables = new Map((schema.variables ?? []).map((v) => [v.name, v]));
+  const calculations = new Map((schema.calculations ?? []).map((c) => [c.name, c]));
   const hidden = new Set((schema.hiddenFields ?? []).map((h) => h.name));
+  const COMPARISONS = ["=", "!=", "<", "<=", ">", ">="];
 
   let pos = 0;
   const peek = () => tokens[pos];
@@ -78,6 +89,23 @@ export function parseFormula(input: string, schema: FormSchemaV1): FormulaResult
 
   function fail(message: string): never {
     throw new Error(message);
+  }
+
+  /** A sum, optionally compared with another (true or false). */
+  function comparison(): Expr {
+    const left = expression();
+    const token = peek();
+    if (token?.t === "op" && COMPARISONS.includes(token.v)) {
+      pos += 1;
+      const right = expression();
+      return {
+        type: "binary",
+        op: token.v as "=" | "!=" | "<" | "<=" | ">" | ">=",
+        left,
+        right,
+      };
+    }
+    return left;
   }
 
   function expression(): Expr {
@@ -112,7 +140,7 @@ export function parseFormula(input: string, schema: FormSchemaV1): FormulaResult
       };
     }
     if (token.t === "op" && token.v === "(") {
-      const inner = expression();
+      const inner = comparison();
       if (!isOp(")")) fail("A bracket is missing its closing “)”.");
       pos += 1;
       return inner;
@@ -130,10 +158,10 @@ export function parseFormula(input: string, schema: FormSchemaV1): FormulaResult
       pos += 1;
       const args: Expr[] = [];
       if (!isOp(")")) {
-        args.push(expression());
+        args.push(comparison());
         while (isOp(",")) {
           pos += 1;
-          args.push(expression());
+          args.push(comparison());
         }
       }
       if (!isOp(")")) fail(`${upper}( is missing its closing “)”.`);
@@ -150,12 +178,14 @@ export function parseFormula(input: string, schema: FormSchemaV1): FormulaResult
     }
     const variable = variables.get(name);
     if (variable) return { type: "variable", variableId: variable.id };
+    const calculation = calculations.get(name);
+    if (calculation) return { type: "calc", calcId: calculation.id };
     if (hidden.has(name)) return { type: "hidden", name };
-    fail(`“${name}” isn't a question, variable or URL field.`);
+    fail(`“${name}” isn't a question, calculation, variable or URL field.`);
   }
 
   try {
-    const expr = expression();
+    const expr = comparison();
     if (pos < tokens.length) {
       const extra = tokens[pos];
       return {
@@ -169,7 +199,19 @@ export function parseFormula(input: string, schema: FormSchemaV1): FormulaResult
   }
 }
 
-const PRECEDENCE: Record<string, number> = { "+": 1, "-": 1, "*": 2, "/": 2, "%": 2 };
+const PRECEDENCE: Record<string, number> = {
+  "=": 0,
+  "!=": 0,
+  "<": 0,
+  "<=": 0,
+  ">": 0,
+  ">=": 0,
+  "+": 1,
+  "-": 1,
+  "*": 2,
+  "/": 2,
+  "%": 2,
+};
 
 /** The formula text for an expression (inverse of parseFormula). */
 export function printFormula(expr: Expr, schema: FormSchemaV1, parent = 0): string {
@@ -182,7 +224,7 @@ export function printFormula(expr: Expr, schema: FormSchemaV1, parent = 0): stri
     case "answer": {
       const ordered = [...schema.questions]
         .sort((a, b) => a.order - b.order)
-        .filter((q) => q.type !== "welcome_screen");
+        .filter((q) => q.type !== "welcome_screen" && q.type !== "page_break");
       const n = ordered.findIndex((q) => q.id === expr.questionId) + 1;
       const base = n > 0 ? `q${n}` : "q?";
       return expr.field ? `${base}.${expr.field}` : base;
@@ -193,6 +235,11 @@ export function printFormula(expr: Expr, schema: FormSchemaV1, parent = 0): stri
       );
     case "hidden":
       return expr.name;
+    case "calc":
+      return (
+        (schema.calculations ?? []).find((c) => c.id === expr.calcId)?.name ??
+        "missing_calculation"
+      );
     case "call":
       return `${expr.fn}(${expr.args.map((a) => printFormula(a, schema)).join(", ")})`;
     case "binary": {

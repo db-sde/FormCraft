@@ -13,6 +13,7 @@ import { adaptiveSequence } from "./adaptive";
 import { availableOptionIds } from "@/domains/forms/options";
 import { evaluateCondition } from "./conditions";
 import { asDate, asNumber, evaluateExpr, todayIn, type ExprContext } from "./expressions";
+import { evaluateCalculations, type CalcValues } from "./calculations";
 
 /**
  * The logic engine (docs/logic-engine.md §2). One deterministic,
@@ -87,6 +88,9 @@ type Run = {
   rules: NormalizedRule[];
   variables: Map<string, VariableV1>;
   questions: Map<string, QuestionV1>;
+  /** Calculation values for a set of variable values (they change by
+   * replacement, so the object identifies the moment). */
+  calcCache: WeakMap<object, CalcValues>;
 };
 
 type AdaptiveGroup = {
@@ -188,11 +192,25 @@ function createRun(
       : new Set(),
     variables: new Map((schema.variables ?? []).map((v) => [v.id, v])),
     questions: new Map(schema.questions.map((q) => [q.id, q])),
+    calcCache: new WeakMap(),
   };
 }
 
 function ctxOf(run: Run, state: EngineState): ExprContext {
-  return { ...run.ctxBase, variables: state.variables };
+  if (!run.schema.calculations?.length) {
+    return { ...run.ctxBase, variables: state.variables };
+  }
+  let calcs = run.calcCache.get(state.variables);
+  if (!calcs) {
+    calcs = evaluateCalculations(run.schema, {
+      answers: run.answers,
+      variables: state.variables,
+      hidden: run.ctxBase.hidden,
+      today: run.ctxBase.today,
+    });
+    run.calcCache.set(state.variables, calcs);
+  }
+  return { ...run.ctxBase, variables: state.variables, calcs };
 }
 
 function trace(state: EngineState, entry: TraceEntry) {
@@ -638,6 +656,8 @@ export type WalkResult = {
   visitedQuestionIds: string[];
   endingId: string;
   variables: Record<string, Value>;
+  /** Calculation values by id, from the answers on the path taken only. */
+  calculations: CalcValues;
   trace: TraceEntry[];
   /** Conditional / cross-field checks that failed, on the path taken. */
   validationErrors: { questionId: string; message: string }[];
@@ -697,6 +717,12 @@ export function walkForm(
     visitedQuestionIds: visited,
     endingId,
     variables: state.variables,
+    calculations: evaluateCalculations(run.schema, {
+      answers: Object.fromEntries(visited.map((id) => [id, answers[id]])),
+      variables: state.variables,
+      hidden: run.ctxBase.hidden,
+      today: run.ctxBase.today,
+    }),
     trace: state.trace,
     validationErrors,
   };

@@ -17,6 +17,9 @@ export type QuestionLogicMarks = {
   jumps: number;
   shownWhen: string | null;
   toFix: number;
+  /** Calculations (Formflow features): options with values, or a
+   * summary screen showing a total. */
+  calc?: "values" | "total";
 };
 
 const BADGE =
@@ -80,6 +83,11 @@ function LogicBadges({
         >
           <span aria-hidden>if</span>
           <span className="sr-only">{marks.shownWhen}</span>
+        </span>
+      )}
+      {marks.calc && (
+        <span className={cn(BADGE, "border-current/40 font-semibold")}>
+          {marks.calc === "values" ? "values" : "shows total"}
         </span>
       )}
     </span>

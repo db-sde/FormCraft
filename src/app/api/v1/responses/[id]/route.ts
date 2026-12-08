@@ -16,7 +16,7 @@ export async function GET(
     const { data: r } = await admin
       .from("responses")
       .select(
-        "id, form_id, completed_at, ending_id, status, answers(question_id, value), forms!inner(workspace_id, confidential)",
+        "id, form_id, completed_at, ending_id, status, calculations, answers(question_id, value), forms!inner(workspace_id, confidential)",
       )
       .eq("id", id)
       .maybeSingle();
@@ -41,6 +41,7 @@ export async function GET(
         answers: Object.fromEntries(
           (r.answers ?? []).map((a) => [a.question_id, a.value]),
         ),
+        calculations: r.calculations as Record<string, number>,
       }),
     );
   });

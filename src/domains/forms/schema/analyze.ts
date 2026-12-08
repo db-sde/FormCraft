@@ -70,6 +70,7 @@ type Ctx = {
   variables: Map<string, NonNullable<FormSchemaV1["variables"]>[number]>;
   hidden: Set<string>;
   endings: Set<string>;
+  calcs: Set<string>;
   issues: LogicIssue[];
 };
 
@@ -161,6 +162,11 @@ function checkExpr(
     case "variable":
       if (!ctx.variables.has(expr.variableId)) {
         error("missing_variable", "it uses a variable that doesn't exist.");
+      }
+      break;
+    case "calc":
+      if (!ctx.calcs.has(expr.calcId)) {
+        error("missing_calculation", "it uses a calculation that was deleted.");
       }
       break;
     case "hidden":
@@ -457,6 +463,7 @@ export function analyzeLogic(schema: FormSchemaV1): LogicIssue[] {
     variables: new Map((schema.variables ?? []).map((v) => [v.id, v])),
     hidden: new Set((schema.hiddenFields ?? []).map((h) => h.name)),
     endings: new Set(schema.endings.map((e) => e.id)),
+    calcs: new Set((schema.calculations ?? []).map((c) => c.id)),
     issues: [],
   };
   const push = (issue: LogicIssue) => ctx.issues.push(issue);
@@ -491,6 +498,17 @@ export function analyzeLogic(schema: FormSchemaV1): LogicIssue[] {
       });
     }
     names.add(h.name);
+  }
+  // Calculations share the names recall reads ({{total}}).
+  for (const c of schema.calculations ?? []) {
+    if (names.has(c.name)) {
+      push({
+        severity: "error",
+        code: "duplicate_name",
+        message: `“${c.name}” is used for more than one calculation, variable or URL field.`,
+      });
+    }
+    names.add(c.name);
   }
   const ruleIds = new Set(schema.logic.map((r) => r.id));
   for (const rule of schema.rules ?? []) {

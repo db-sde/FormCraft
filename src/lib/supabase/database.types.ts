@@ -2869,6 +2869,7 @@ export type Database = {
       responses: {
         Row: {
           assignee_id: string | null;
+          calculations: Json;
           captcha_verified_at: string | null;
           client_revision: number;
           completed_at: string | null;
@@ -2907,6 +2908,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           assignee_id?: string | null;
+          calculations?: Json;
           captcha_verified_at?: string | null;
           client_revision?: number;
           completed_at?: string | null;
@@ -2944,6 +2946,7 @@ export type Database = {
         };
         Update: {
           assignee_id?: string | null;
+          calculations?: Json;
           captcha_verified_at?: string | null;
           client_revision?: number;
           completed_at?: string | null;

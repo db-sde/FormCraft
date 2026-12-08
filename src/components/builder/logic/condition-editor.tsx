@@ -51,6 +51,8 @@ function firstOperand(
   if (q) return { type: "answer", questionId: q.question.id };
   const v = (schema.variables ?? [])[0];
   if (v) return { type: "variable", variableId: v.id };
+  const c = (schema.calculations ?? [])[0];
+  if (c) return { type: "calc", calcId: c.id };
   const h = (schema.hiddenFields ?? [])[0];
   return h ? { type: "hidden", name: h.name } : null;
 }

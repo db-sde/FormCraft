@@ -32,6 +32,8 @@ import { RuntimeStringsContext } from "./runtime-strings";
 import { UploadNamesContext } from "./upload-names";
 import { RuntimeQuestionInput } from "./runtime-question-input";
 import { ReviewScreen } from "./review-screen";
+import { SummaryCard } from "./summary-card";
+import { calculationsOnPath } from "@/domains/logic/calculations";
 import {
   EndingScreen,
   localEndingExtras,
@@ -205,22 +207,46 @@ export function ClassicFormRuntime({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scores, pageShowsScore, pageIndex]);
 
-  /** Recall for an item reads the variables as they stand before it. */
-  function recall(text: string | undefined, questionId: string) {
-    if (!text || !hasRecall(text)) return text;
+  /** Recall for an item reads the variables and calculations as they
+   * stand before it: from the answers on the way there only. */
+  function sourceFor(questionId: string): RecallSource {
     const path = walk.visitedQuestionIds.slice(
       0,
       walk.visitedQuestionIds.indexOf(questionId) + 1,
     );
-    return renderRecall(text, {
+    const variables =
+      serverScores && serverScores.page === pageIndex
+        ? serverScores.variables
+        : stateAt(compiled, answers, path, engineOptions).variables;
+    return {
       schema: compiled.schema,
       answers,
-      variables:
-        serverScores && serverScores.page === pageIndex
-          ? serverScores.variables
-          : stateAt(compiled, answers, path, engineOptions).variables,
+      variables,
       hidden: resolvedHidden,
-    });
+      calcs: calculationsOnPath(compiled.schema, {
+        answers,
+        path,
+        variables,
+        hidden: resolvedHidden,
+      }),
+    };
+  }
+  function recall(text: string | undefined, questionId: string) {
+    if (!text || !hasRecall(text)) return text;
+    return renderRecall(text, sourceFor(questionId));
+  }
+  /** A summary screen's card, recalculated as answers on the page change. */
+  function summaryFor(question: QuestionV1) {
+    if (question.type !== "statement" || !question.settings.summary) return undefined;
+    const source = sourceFor(question.id);
+    return (
+      <SummaryCard
+        summary={question.settings.summary}
+        schema={compiled.schema}
+        values={source.calcs ?? {}}
+        recall={(text) => renderRecall(text, source)}
+      />
+    );
   }
 
   /** The first question of each page before `index` that was on the path:
@@ -278,16 +304,15 @@ export function ClassicFormRuntime({
     ) => {
       setEnding(compiled.schema.endings.find((e) => e.id === id) ?? null);
       setEndingExtras(extras ?? localEndingExtras(compiled.schema, finalAnswers));
+      const walked = walkForm(compiled, finalAnswers, engineOptions);
       setEndingRecall({
         schema: compiled.schema,
         answers: finalAnswers,
         // The server's final scores win: the browser may not have the
         // option points to work them out (QA FC4-02).
-        variables: {
-          ...walkForm(compiled, finalAnswers, engineOptions).variables,
-          ...serverVariables,
-        },
+        variables: { ...walked.variables, ...serverVariables },
         hidden: resolvedHidden,
+        calcs: walked.calculations,
       });
     };
     if (!onComplete) return show(endingId);
@@ -614,6 +639,7 @@ export function ClassicFormRuntime({
                     headingRef={!heading && i === 0 ? pageHeadingRef : undefined}
                     label={recall(question.label, id) ?? ""}
                     description={recall(question.description, id)}
+                    summary={summaryFor(question)}
                     input={
                       <RuntimeQuestionInput
                         question={withDisplayOrder(question, seed, answers)}
@@ -691,6 +717,7 @@ function ClassicItem({
   question,
   label,
   description,
+  summary,
   input,
   error,
   headingRef,
@@ -698,6 +725,7 @@ function ClassicItem({
   question: QuestionV1;
   label: string;
   description?: string;
+  summary?: React.ReactNode;
   input: React.ReactNode;
   error?: string;
   headingRef?: React.RefObject<HTMLHeadingElement | null>;
@@ -763,6 +791,7 @@ function ClassicItem({
           {description}
         </p>
       )}
+      {summary}
       {input}
       {error && <StageError>{error}</StageError>}
     </section>

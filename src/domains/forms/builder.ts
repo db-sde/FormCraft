@@ -663,3 +663,32 @@ export function questionsWithPlaceholders(questions: QuestionV1[]): QuestionV1[]
       );
     });
 }
+
+/** "Summary" in the Add question menu (Formflow features, stage 2): a
+ * statement showing the form's calculations, the last one as the bold
+ * total. With none yet, its settings offer to add one. */
+export function summaryQuestion(
+  order: number,
+  calculations: readonly { id: string; name: string }[],
+): QuestionV1 {
+  const question = createQuestion("statement", order) as Extract<
+    QuestionV1,
+    { type: "statement" }
+  >;
+  const total = calculations.at(-1);
+  return {
+    ...question,
+    label: "Here's your summary",
+    settings: {
+      ...question.settings,
+      summary: {
+        lines: calculations
+          .slice(0, -1)
+          .map((c) => ({ id: newId("sl"), label: c.name, calcId: c.id })),
+        ...(total
+          ? { total: { id: newId("sl"), label: "Total", calcId: total.id } }
+          : {}),
+      },
+    },
+  };
+}

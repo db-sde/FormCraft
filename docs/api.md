@@ -235,9 +235,16 @@ Delivery payload:
   "endingId": "...",
   "answers": { "questionId": "value" },
   "variables": { "score": 72, "segment": "enterprise" },
-  "hidden": { "source": "linkedin" }
+  "hidden": { "source": "linkedin" },
+  "calculations": { "subtotal": 21000, "total": 24780 }
 }
 ```
+
+`calculations` (Formflow features, stage 2) holds the form's kept
+calculations (those with "Store with each response" on) by name, as
+plain numbers: worked out again on the server from the response's own
+version, the same sum that was stored and charged. The public API's
+response objects carry the stored values under the same key.
 
 `variables` are the form's computed results (scores, totals, segments)
 by variable name, recomputed by the logic engine from the response's own
@@ -448,6 +455,9 @@ responses page's filters (`view`, `period`, `ending`, `q` + `a`,
 
 `GET /api/leads/export.csv` — the workspace's leads (`?form=` for one
 form's).
+
+Completed responses: each kept calculation is a `calc:<name>` column
+with the raw number (`calc:total` → `24780`), after the variables.
 
 Both accept `?format=xlsx` for the same table as an Excel workbook
 (`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`).

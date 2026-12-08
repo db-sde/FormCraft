@@ -10,6 +10,8 @@ export type ExprContext = {
   /** "Today" as YYYY-MM-DD in the form's timezone — pinned per evaluation
    * so a replay gives the same answer. */
   today: string;
+  /** Calculation values, by calculation id (Formflow features). */
+  calcs?: Record<string, number>;
 };
 
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})/;
@@ -119,9 +121,18 @@ export function evaluateExpr(expr: Expr, ctx: ExprContext, depth = 0): Value {
       return ctx.variables[expr.variableId] ?? null;
     case "hidden":
       return ctx.hidden[expr.name] ?? null;
+    case "calc":
+      return ctx.calcs?.[expr.calcId] ?? 0;
     case "binary": {
       const left = evaluateExpr(expr.left, ctx, depth + 1);
       const right = evaluateExpr(expr.right, ctx, depth + 1);
+      if (expr.op === "=" || expr.op === "!=") {
+        const a = asNumber(left);
+        const b = asNumber(right);
+        const same =
+          a !== null && b !== null ? a === b : String(left ?? "") === String(right ?? "");
+        return expr.op === "=" ? same : !same;
+      }
       // Two pieces of text join; anything else is arithmetic.
       if (expr.op === "+" && typeof left === "string" && typeof right === "string") {
         return left + right;
@@ -140,6 +151,14 @@ export function evaluateExpr(expr: Expr, ctx: ExprContext, depth = 0): Value {
           return b === 0 ? null : finite(a / b);
         case "%":
           return b === 0 ? null : finite(a % b);
+        case "<":
+          return a < b;
+        case "<=":
+          return a <= b;
+        case ">":
+          return a > b;
+        case ">=":
+          return a >= b;
       }
       return null;
     }
@@ -209,6 +228,11 @@ function callFunction(
     }
     case "TODAY":
       return ctx.today;
+    case "IF": {
+      const c = args[0];
+      const yes = c === true || (typeof c === "number" && c !== 0);
+      return (yes ? args[1] : args[2]) ?? null;
+    }
     case "DAYS_BETWEEN": {
       const a = asDate(args[0]);
       const b = asDate(args[1]);
