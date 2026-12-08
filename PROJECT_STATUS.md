@@ -27,7 +27,7 @@ title was fixed first (4e52202).
   submission, stored with the response (`responses.calculations`),
   shown in Responses, the response page, CSV (`calc:name`), webhooks
   and the public API, and usable as the payment amount. See
-  DECISIONS.md (2026-12-08, Formflow features, stage 2). **Pushed**; 109 applied to production first, with the owner's OK.
+  DECISIONS.md (2026-12-08, Formflow features, stage 2). **Done and deployed** (d530727); 109 applied to production first, with the owner's OK.
 - Stage 3, Meta Conversions API. Not started.
 - Stage 4, the visual flow map. Not started.
 
