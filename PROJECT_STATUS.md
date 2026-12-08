@@ -37,8 +37,9 @@ title was fixed first (4e52202).
   a day; the Meta card on Integrations (Setup, Event log, Privacy, the
   phone layout); the consent on the response page; embeds pass Meta's
   ids. See DECISIONS.md (2026-12-08, Formflow features, stage 3).
-  Built and tested locally; **not pushed**, and 110 not on production
-  yet (needs the owner's OK).
+  **Done and deployed** (bd2134d); 110 applied to production first,
+  with the owner's OK. Also fixed the formula editor's cursor jumping
+  under load (stage 2).
 - Stage 4, the visual flow map. Not started.
 
 ## Previous milestone
