@@ -5,14 +5,13 @@ Last updated: 2026-12-10
 ## Current milestone
 
 **Tech issues of 9 Dec** (`~/Downloads/Haikuform-tech-issues-2026-12-09.pdf`):
-13 bugs fixed in the owner's order; see DECISIONS.md (2026-12-10).
+**done and deployed**. 13 bugs fixed in the owner's order; see DECISIONS.md (2026-12-10).
 NF26-28 (Forms count after deletes) waits for the owner's decision.
 
 - **Migrations 112** (`meta_capi_settings.question_map`) **and 113**
-  (`roll_up_step_stats(p_from, p_form_id)`): applied locally, **not yet
-  on production**. They need the owner's OK, and they must be applied
-  before or with this code: saving Meta settings and refreshing step
-  stats depend on them.
+  (`roll_up_step_stats(p_from, p_form_id)`): **applied to production**
+  10 Dec 2026 with the owner's OK, before the code went to main
+  (saving Meta settings and refreshing step stats depend on them).
 - Formula box with chips and an "@" picker, editable test answers,
   divide-by-zero for required questions, name saving, length limits,
   "@" in endings; Purchase off without a payment, question mapping,
