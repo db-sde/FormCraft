@@ -141,6 +141,9 @@ export function previewFromSchema(raw: unknown): FormPreview {
       chips = [max - 3, max - 2, max - 1, max].filter((n) => n >= 0).map(String);
       break;
     }
+    case "slider":
+      chips = [String(settings.min ?? 0), String(settings.max ?? 100)];
+      break;
     case "file_upload":
       chips = ["Upload"];
       break;

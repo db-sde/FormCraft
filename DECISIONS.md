@@ -4976,3 +4976,38 @@ countdown`, beside the closed-screen columns, not in the form
   422 `invalid_schedule` when it would open after closing or a new
   time isn't in the future.
 - **Not built** (pack's open items): "Tell me when it opens" emails.
+
+## 2026-12-11 — P1 features, spec 4: slider field (no migration)
+
+- **Type and settings**: `slider` in `QUESTION_TYPES`; settings as the
+  spec, except the end labels are `leftLabel` / `rightLabel` (as on the
+  opinion scale) rather than `labels: { left, right }`. `mode` is
+  reserved for the range slider (not built). Maths in
+  `src/domains/forms/slider.ts`: positions are `min + k × step`, rounded
+  to the step's decimals.
+- **Untouched is no answer**: the control keeps no value until it's
+  dragged, tapped (even where the handle already sits), typed into or
+  moved with a key. Required sliders keep OK disabled, as every
+  unanswered required question does, so "Move the slider to choose a
+  value." shows under the slider rather than after pressing OK.
+- **Server**: `validateAnswer` checks the value is on a step within the
+  range. A bad value is refused with the existing `400 invalid_answer`
+  and the question in `errors`, not the spec's 422: every other answer
+  error already uses 400, and integrations depend on it.
+- **Formats**: INR uses Indian grouping (₹25,00,000), USD Western.
+  A currency's symbol is the prefix unless one is set. CSV, Excel and
+  Google Sheets get the raw number; the table, response, PDFs, emails
+  and recall get the formatted value.
+- **Logic and calculations**: a number everywhere (is, is not, more
+  than, less than, between, answered). Untouched counts as 0 in
+  calculations, as for number questions.
+- **Prefill**: a link value only places the handle (snapped to a step)
+  unless "Prefilled values count as answers" (`prefillCounts`) is on.
+- **Summary**: average, median, lowest and highest in the slider's
+  format, and a 10-bucket histogram.
+- **Webhooks and API**: answers stay raw values keyed by question id
+  (the number), as for every type, rather than the spec's
+  `{ type, value }` wrapper, which would change the payload for all
+  types. The type is in the form's schema.
+- **Ticks** show for 11 positions or fewer; otherwise the minimum and
+  maximum sit under the ends with the labels.

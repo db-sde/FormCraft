@@ -33,7 +33,8 @@ function draftToValue(question: QuestionV1, draft: unknown): unknown {
   switch (question.type) {
     case "number":
     case "rating":
-    case "opinion_scale": {
+    case "opinion_scale":
+    case "slider": {
       const text = String(draft ?? "").trim();
       return text === "" ? null : Number(text);
     }
@@ -278,6 +279,7 @@ function ValueEditor({
     case "number":
     case "rating":
     case "opinion_scale":
+    case "slider":
       return (
         <Input
           id={id}
@@ -286,17 +288,18 @@ function ValueEditor({
           min={
             question.type === "rating"
               ? 1
-              : question.type === "opinion_scale"
+              : question.type === "opinion_scale" || question.type === "slider"
                 ? question.settings.min
                 : undefined
           }
           max={
             question.type === "rating"
               ? question.settings.scale
-              : question.type === "opinion_scale"
+              : question.type === "opinion_scale" || question.type === "slider"
                 ? question.settings.max
                 : undefined
           }
+          step={question.type === "slider" ? question.settings.step : undefined}
           onChange={(e) => onChange(e.target.value)}
         />
       );

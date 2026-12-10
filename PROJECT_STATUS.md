@@ -15,8 +15,10 @@ Last updated: 2026-12-11
   `open-on-a-date` and `form-availability`, e2e `open-on-a-date`,
   `form-access`, `form-settings` and `public-api` on a local production
   build.
-- Next: spec 4 (slider), then video links and GIFs, WordPress, client
-  workspaces and the Agency plan, white-label, then specs 7–17.
+- **Spec 4, slider field: done locally** (no migration). Checked:
+  unit tests, e2e `slider` and `builder-every-type`.
+- Next: video links and GIFs, WordPress, client workspaces and the
+  Agency plan, white-label, then specs 7–17.
 
 ## Previous milestone (tech issues of 9 Dec)
 

@@ -25,7 +25,11 @@ import { StepTracker } from "@/components/runtime/step-tracker";
 import { NON_ANSWERABLE_TYPES } from "@/domains/forms/schema/question-types";
 import type { Value } from "@/domains/forms/schema/logic-model";
 import { FormCustomCss, FormRenderer } from "@/components/runtime/form-renderer";
-import { prefillFromParams } from "@/domains/forms/prefill";
+import {
+  prefillFromParams,
+  sliderStartsFromParams,
+  withSliderStarts,
+} from "@/domains/forms/prefill";
 import type { ResumeResult } from "@/domains/responses/resume";
 import { newSeed } from "@/domains/logic/random";
 import {
@@ -394,6 +398,16 @@ export function PublicFormRuntime({
           new URLSearchParams(window.location.search),
         ),
   );
+  // Sliders' starting positions from the link (P1 spec 4): placed, not
+  // answered.
+  const [sliderStarts] = useState<Record<string, number>>(() =>
+    typeof window === "undefined"
+      ? {}
+      : sliderStartsFromParams(
+          compiled.schema.questions,
+          new URLSearchParams(window.location.search),
+        ),
+  );
   // The values have been read: take them out of the address bar so a
   // shared screen, a bookmark or the history doesn't keep them.
   useEffect(() => {
@@ -423,8 +437,11 @@ export function PublicFormRuntime({
   const languageRef = useRef(initialLanguage);
   languageRef.current = language;
   const shown = useMemo(
-    () => ({ ...compiled, schema: translateSchema(compiled.schema, language) }),
-    [compiled, language],
+    () => ({
+      ...compiled,
+      schema: withSliderStarts(translateSchema(compiled.schema, language), sliderStarts),
+    }),
+    [compiled, language, sliderStarts],
   );
 
   const theme = compiled.schema.theme;

@@ -135,6 +135,7 @@ export function questionKind(q: QuestionV1 | undefined, field?: string): Operand
     case "number":
     case "rating":
     case "opinion_scale":
+    case "slider":
       return "number";
     case "date":
     case "datetime":

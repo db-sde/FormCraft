@@ -1,3 +1,4 @@
+import { formatSliderValue } from "@/domains/forms/slider";
 import { UPLOAD_ANSWER_TYPES } from "@/domains/forms/schema/question-types";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
 import { readableRecall } from "@/domains/logic/recall-pattern";
@@ -206,6 +207,12 @@ export function formatAnswerValue(
     case "products":
       return describeOrder(question, value);
 
+    case "slider":
+      // "₹25,00,000", "12 years" (P1 spec 4); exports keep the number.
+      return typeof value === "number"
+        ? formatSliderValue(question.settings, value)
+        : String(value);
+
     case "number":
     case "rating":
     case "opinion_scale":
@@ -314,6 +321,11 @@ export function answerCells(
   value: unknown,
   context: { uploadNames?: ReadonlyMap<string, string> } = {},
 ): string[] {
+  // A slider's cell is its raw number (2500000), not "₹25,00,000", so
+  // CSV, Excel and Sheets can sum it (P1 spec 4).
+  if (columnsFrom.type === "slider") {
+    return [typeof value === "number" && Number.isFinite(value) ? String(value) : ""];
+  }
   if (columnsFrom.type === "contact_info" || columnsFrom.type === "address") {
     const record = contactRecord(value);
     return columnsFrom.settings.fields.map((field: string) => {

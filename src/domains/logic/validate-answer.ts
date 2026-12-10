@@ -1,3 +1,4 @@
+import { isOnStep } from "@/domains/forms/slider";
 import { orderProblem } from "@/domains/forms/products";
 import { dateProblem, todayIso } from "@/domains/forms/date-question";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
@@ -385,7 +386,13 @@ export function validateAnswer(question: QuestionV1, value: unknown): AnswerVali
   }
 
   if (!hasAnswer(question, value)) {
-    return question.required ? fail("This question requires an answer.") : OK;
+    if (!question.required) return OK;
+    // An untouched slider has no answer, even with a starting value.
+    return fail(
+      question.type === "slider"
+        ? "Move the slider to choose a value."
+        : "This question requires an answer.",
+    );
   }
 
   switch (question.type) {
@@ -510,6 +517,12 @@ export function validateAnswer(question: QuestionV1, value: unknown): AnswerVali
         (value as number) <= question.settings.max
         ? OK
         : fail("Choose a value on the scale.");
+
+    case "slider":
+      // Snapped to a step and within the range (P1 spec 4).
+      return isOnStep(question.settings, value)
+        ? OK
+        : fail("Choose a value on the slider.");
 
     case "file_upload":
       return typeof value === "string" ? OK : fail("Upload a file.");

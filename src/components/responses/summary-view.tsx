@@ -273,6 +273,40 @@ function Body({ q, tableHref }: { q: QuestionSummary; tableHref: string }) {
       );
     }
 
+    case "slider": {
+      const top = Math.max(1, ...q.buckets.map((b) => b.count));
+      return (
+        <>
+          <div className="flex flex-wrap items-baseline gap-2.5">
+            <span className="font-heading text-[32px] leading-none font-bold">
+              {q.average ?? "–"}
+            </span>
+            <span className="text-muted-foreground text-[13px]">
+              average · median {q.median ?? "–"} · lowest {q.min ?? "–"}, highest{" "}
+              {q.max ?? "–"}
+            </span>
+          </div>
+          <div className="flex h-[120px] items-end gap-[5px]" aria-hidden>
+            {q.buckets.map((b) => (
+              <div
+                key={b.label}
+                className="border-ink bg-accent w-full flex-1 rounded-t-[4px] border"
+                style={{ height: `${Math.max(2, (b.count / top) * 100)}%` }}
+                title={`${b.label}: ${b.count}`}
+              />
+            ))}
+          </div>
+          <ul className="sr-only">
+            {q.buckets.map((b) => (
+              <li key={b.label}>
+                {b.label}: {b.count}
+              </li>
+            ))}
+          </ul>
+        </>
+      );
+    }
+
     case "number":
       return (
         <div className="flex flex-wrap items-baseline gap-2.5">

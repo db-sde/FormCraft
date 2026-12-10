@@ -1,3 +1,10 @@
+import {
+  isOnStep,
+  SLIDER_LABEL_MAX,
+  SLIDER_PREFIX_MAX,
+  SLIDER_SUFFIX_MAX,
+  sliderProblem,
+} from "../slider";
 import { z } from "zod";
 import {
   ADDRESS_FIELDS,
@@ -339,6 +346,43 @@ export const MediaSettings = z.object({
   /** What they agree to before the camera or microphone turns on. */
   consentText: optionalSafeText(300),
 });
+
+/** Slider (P1 spec 4): a number picked on a scale. Positions are
+ * `min + k × step`; the step must divide the range into at most 1,000
+ * steps. A start value is where the handle sits; it isn't an answer
+ * until the respondent touches the slider. Room is kept for a range
+ * mode (`{ from, to }` answers) later. */
+export const SliderSettings = z
+  .object({
+    mode: z.literal("single").optional(),
+    min: z.number().finite().default(0),
+    max: z.number().finite().default(100),
+    step: z.number().finite().positive().default(1),
+    prefix: optionalSafeText(SLIDER_PREFIX_MAX),
+    suffix: optionalSafeText(SLIDER_SUFFIX_MAX),
+    format: z
+      .object({
+        kind: z.enum(["plain", "currency"]),
+        currency: z.enum(["INR", "USD"]).optional(),
+        decimals: z.union([z.literal(0), z.literal(1), z.literal(2)]),
+      })
+      .default({ kind: "plain", decimals: 0 }),
+    leftLabel: optionalSafeText(SLIDER_LABEL_MAX),
+    rightLabel: optionalSafeText(SLIDER_LABEL_MAX),
+    showValue: z.boolean().default(true),
+    start: z.number().finite().nullable().optional(),
+    typeable: z.boolean().default(false),
+    topIsOrMore: z.boolean().default(false),
+    /** A value from the form's link counts as an answer (today's
+     * prefill), rather than only placing the handle. */
+    prefillCounts: z.boolean().optional(),
+  })
+  .superRefine((v, ctx) => {
+    const problem = sliderProblem(v);
+    if (problem) ctx.addIssue({ code: "custom", message: problem });
+    else if (v.start !== null && v.start !== undefined && !isOnStep(v, v.start))
+      ctx.addIssue({ code: "custom", message: "The starting value must be on a step." });
+  });
 
 /** A currency's ISO 4217 code; one per form (product owner, 2026-10-30). */
 export const CurrencyCode = z.string().regex(/^[A-Z]{3}$/);
@@ -705,6 +749,11 @@ export const QuestionV1 = z.discriminatedUnion("type", [
     ...baseQuestionFields,
     type: z.literal("repeat_group"),
     settings: RepeatGroupSettings,
+  }),
+  z.object({
+    ...baseQuestionFields,
+    type: z.literal("slider"),
+    settings: SliderSettings,
   }),
 ]);
 export type QuestionV1 = z.infer<typeof QuestionV1>;

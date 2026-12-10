@@ -214,6 +214,20 @@ maxSeconds: 5–300 (60), consentText? }`. The answer is the id of the
   `false`): pictures over `maxSizeMb` are redrawn in the browser before
   uploading. The server's checks are unchanged.
 
+### P1 features (2026-12-11, still schemaVersion 1)
+
+- `slider` question (P1 spec 4) — settings `{ min (0), max (100), step
+(1), prefix? (≤6), suffix? (≤12), format: { kind: "plain" | "currency",
+currency?: "INR" | "USD", decimals: 0 | 1 | 2 }, leftLabel? (≤30),
+rightLabel? (≤30), showValue (true), start?: number | null, typeable
+(false), topIsOrMore (false), prefillCounts?: boolean, mode?: "single" }`.
+  `max > min`, and `step` divides the range into whole steps, at most
+  1,000. `start`, when set, is on a step. The answer is a number
+  `min + k × step`; the server refuses anything else. An untouched slider
+  has no answer, even with a `start` (required means moved). A link
+  value (`prefillKey`) only places the handle unless `prefillCounts`.
+  `mode` is kept for a two-handle range slider later.
+
 ### Calculations (Formflow features, stage 2, still schemaVersion 1)
 
 - `calculations?: { id, name, expr?, format, store }[]` (at most 50, ids

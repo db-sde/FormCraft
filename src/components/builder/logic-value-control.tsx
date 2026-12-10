@@ -70,7 +70,8 @@ export function LogicValueControl({
   if (
     question.type === "number" ||
     question.type === "rating" ||
-    question.type === "opinion_scale"
+    question.type === "opinion_scale" ||
+    question.type === "slider"
   ) {
     return (
       <Input

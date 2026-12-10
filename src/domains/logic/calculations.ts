@@ -20,7 +20,7 @@ import { asNumber, evaluateExpr, type ExprContext } from "./expressions";
 export type CalcValues = Record<string, number>;
 
 /** Questions whose answer is a number as given. */
-export const CALC_NUMBER_TYPES = new Set(["number", "rating", "opinion_scale"]);
+export const CALC_NUMBER_TYPES = new Set(["number", "rating", "opinion_scale", "slider"]);
 /** Choice questions: the picked options' values. Yes/no: yes is 1. */
 export const CALC_CHOICE_TYPES = new Set([
   "single_select",

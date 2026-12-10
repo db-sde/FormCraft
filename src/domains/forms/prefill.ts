@@ -1,3 +1,4 @@
+import { snap } from "./slider";
 import type { QuestionV1 } from "./schema/v1";
 import { validateAnswer } from "@/domains/logic/validate-answer";
 
@@ -29,6 +30,7 @@ export const PREFILL_QUESTION_TYPES = [
   "time",
   "rating",
   "opinion_scale",
+  "slider",
 ] as const satisfies readonly QuestionV1["type"][];
 
 /** Types holding personal details: the builder warns before letting a
@@ -86,6 +88,12 @@ export function prefillValue(question: QuestionV1, raw: string): unknown {
     case "opinion_scale":
       value = /^-?\d+(\.\d+)?$/.test(text.trim()) ? Number(text.trim()) : undefined;
       break;
+    case "slider":
+      // Snapped to the nearest step within the range.
+      value = /^-?\d+(\.\d+)?$/.test(text.trim())
+        ? snap(question.settings, Number(text.trim()))
+        : undefined;
+      break;
     case "yes_no": {
       const t = text.trim().toLowerCase();
       value = ["yes", "true", "1", "y"].includes(t)
@@ -123,8 +131,44 @@ export function prefillFromParams(
     if (!question.prefillKey || !supportsPrefill(question)) continue;
     const raw = params.get(question.prefillKey);
     if (raw === null) continue;
+    // A slider's link value is where the handle starts, still untouched,
+    // unless the owner says prefilled values count (P1 spec 4).
+    if (question.type === "slider" && !question.settings.prefillCounts) continue;
     const value = prefillValue(question, raw);
     if (value !== undefined) out[question.id] = value;
   }
   return out;
+}
+
+/** Sliders' starting positions from the form's link, by question id. */
+export function sliderStartsFromParams(
+  questions: QuestionV1[],
+  params: URLSearchParams,
+): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const question of questions) {
+    if (question.type !== "slider" || !question.prefillKey) continue;
+    if (question.settings.prefillCounts) continue;
+    const raw = params.get(question.prefillKey);
+    if (raw === null) continue;
+    const value = prefillValue(question, raw);
+    if (typeof value === "number") out[question.id] = value;
+  }
+  return out;
+}
+
+/** The form with those starting positions put on its sliders. */
+export function withSliderStarts<T extends { questions: QuestionV1[] }>(
+  schema: T,
+  starts: Record<string, number>,
+): T {
+  if (Object.keys(starts).length === 0) return schema;
+  return {
+    ...schema,
+    questions: schema.questions.map((q) =>
+      q.type === "slider" && starts[q.id] !== undefined
+        ? { ...q, settings: { ...q.settings, start: starts[q.id] } }
+        : q,
+    ),
+  };
 }

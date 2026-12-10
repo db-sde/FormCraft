@@ -47,6 +47,7 @@ const DEFAULT_LABEL: Record<QuestionType, string> = {
   date_range: "When will you be staying?",
   consent: "Before you start",
   repeat_group: "Who's coming?",
+  slider: "What's your budget?",
 };
 
 /** Type-appropriate default `settings`, matching each type's Zod
@@ -132,6 +133,16 @@ function defaultSettings(type: QuestionType): QuestionV1["settings"] {
       };
     case "booking":
       return {};
+    case "slider":
+      return {
+        min: 0,
+        max: 100,
+        step: 1,
+        format: { kind: "plain", decimals: 0 },
+        showValue: true,
+        typeable: false,
+        topIsOrMore: false,
+      };
     case "date_range":
       return { count: "days" };
     case "repeat_group":
@@ -407,7 +418,7 @@ export function rulesReferencingEnding(
 }
 
 const OPTION_BEARING: QuestionType[] = ["single_select", "multi_select", "dropdown"];
-const NUMERIC_TYPES: QuestionType[] = ["number", "rating", "opinion_scale"];
+const NUMERIC_TYPES: QuestionType[] = ["number", "rating", "opinion_scale", "slider"];
 
 /** Operators offered for a given source question type. Narrower than
  * what the schema technically accepts (validateSemantics only rejects

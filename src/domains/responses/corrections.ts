@@ -35,6 +35,7 @@ export const CORRECTABLE_TYPES: ReadonlySet<QuestionType> = new Set([
   "time",
   "rating",
   "opinion_scale",
+  "slider",
 ]);
 
 export const MIN_REASON_LENGTH = 3;

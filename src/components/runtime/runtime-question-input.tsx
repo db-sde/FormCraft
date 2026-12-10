@@ -1,5 +1,6 @@
 "use client";
 
+import { SliderInput } from "./slider-input";
 import { EmailVerifyInput } from "./email-verify-input";
 import { MediaInput } from "./media-input";
 import { ConsentInput, DateRangeInput } from "./range-consent-inputs";
@@ -413,6 +414,18 @@ export function RuntimeQuestionInput({
 
       case "opinion_scale":
         return <OpinionScale question={question} value={value} onChange={onChange} />;
+
+      case "slider":
+        return (
+          <SliderInput
+            question={question}
+            value={value}
+            onChange={onChange}
+            autoFocus={focus}
+            invalid={invalid}
+            idPrefix={ids}
+          />
+        );
 
       case "file_upload":
         return (

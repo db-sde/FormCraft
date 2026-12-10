@@ -148,6 +148,10 @@ export function describeFormForAi(schema: FormSchemaV1): string {
       const s = q.settings as { min?: number; max?: number };
       lines.push(`    scale: ${s.min ?? 0}–${s.max ?? 10}`);
     }
+    if (q.type === "slider") {
+      const s = q.settings as { min: number; max: number; step: number };
+      lines.push(`    range: ${s.min}–${s.max}, step ${s.step}`);
+    }
   });
   const variables = schema.variables ?? [];
   lines.push("", "Variables:");
@@ -184,6 +188,7 @@ function kindOf(expr: Expr, schema: FormSchemaV1): Kind {
       case "number":
       case "rating":
       case "opinion_scale":
+      case "slider":
         return "number";
       case "date":
         return "date";

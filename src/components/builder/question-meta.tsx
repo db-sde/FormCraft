@@ -32,6 +32,7 @@ import {
   ToggleRight,
   Calculator,
   type LucideIcon,
+  SlidersHorizontal,
 } from "lucide-react";
 import { QUESTION_TYPES, type QuestionType } from "@/domains/forms/schema/question-types";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
@@ -161,6 +162,13 @@ export const QUESTION_TYPE_META: Record<QuestionType, TypeMeta> = {
     group: "answer",
     tint: "Scale",
     description: "5 or 10 stars",
+  },
+  slider: {
+    label: "Slider",
+    icon: SlidersHorizontal,
+    group: "answer",
+    tint: "Scale",
+    description: "Drag to pick a number, such as a budget",
   },
   opinion_scale: {
     label: "Opinion scale",
@@ -341,6 +349,7 @@ export const ADD_GROUPS: { name: string; types: AddKind[] }[] = [
       "rating",
       "opinion_scale",
       "nps",
+      "slider",
       "date",
       "date_range",
       "time",

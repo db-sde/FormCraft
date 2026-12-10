@@ -34,6 +34,8 @@ export const QUESTION_TYPES = [
   "repeat_group",
   // Roadmap #21 (2026-11-20).
   "media",
+  // P1 pack, spec 4 (2026-12-11).
+  "slider",
 ] as const;
 
 export type QuestionType = (typeof QUESTION_TYPES)[number];

@@ -205,6 +205,14 @@ a size worked out from the question's time limit.
   response is sent. Rate-limited per session (30 a minute) and per
   address + form (600 per 10 minutes).
 
+**Answer values by type.** Answers are keyed by question id and hold
+the raw value. A `slider` question (P1 spec 4, 11 Dec 2026, new type)
+sends its number, such as `2500000`; the form's schema (`GET
+/api/v1/forms/:id`) has `"type": "slider"` and its format, for showing it
+as "₹25,00,000". An untouched slider has no answer. A submit with a
+value off the slider's step or range is refused with `400
+invalid_answer` and the question in `errors`.
+
 ## Webhooks (creator-configured, outbound)
 
 Endpoints have a `kind`: `webhook` (signed JSON, below), `slack` (a

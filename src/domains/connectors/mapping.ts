@@ -44,7 +44,7 @@ export type MappingContext = Pick<
 };
 
 const PRIVATE = new Set(["file_upload", "signature", "media"]);
-const NUMERIC = new Set(["number", "rating", "opinion_scale"]);
+const NUMERIC = new Set(["number", "rating", "opinion_scale", "slider"]);
 
 function answerValue(q: QuestionV1, raw: unknown): MappingValue {
   if (raw === undefined || raw === null || raw === "") return null;

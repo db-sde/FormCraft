@@ -1,3 +1,4 @@
+import { formatSliderValue, histogram, sliderStats, snap } from "@/domains/forms/slider";
 import { questionNumbers } from "@/domains/forms/question-numbers";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
@@ -78,6 +79,16 @@ export type QuestionSummary =
         first: number;
         ranked: number;
       }[];
+    })
+  | (Base & {
+      kind: "slider";
+      /** Formatted as the slider shows them ("₹25,00,000"). */
+      average: string | null;
+      median: string | null;
+      min: string | null;
+      max: string | null;
+      /** Ten equal buckets from the slider's minimum to its maximum. */
+      buckets: { label: string; count: number }[];
     })
   | (Base & { kind: "count" });
 
@@ -331,6 +342,28 @@ function summarizeQuestion(
         counts,
         average: mean(numbers),
         nps: isNps ? npsOf(numbers) : null,
+      };
+    }
+
+    case "slider": {
+      // Average, median, lowest, highest and a 10-bucket histogram (P1
+      // spec 4), in the slider's own format.
+      const numbers = values.filter((v): v is number => typeof v === "number");
+      const stats = sliderStats(numbers);
+      const show = (n: number | null) =>
+        n === null ? null : formatSliderValue(question.settings, n);
+      return {
+        ...base,
+        kind: "slider",
+        average:
+          stats.average === null ? null : show(snap(question.settings, stats.average)),
+        median: show(stats.median),
+        min: show(stats.min),
+        max: show(stats.max),
+        buckets: histogram(question.settings, numbers).map((b) => ({
+          label: `${formatSliderValue({ ...question.settings, topIsOrMore: false }, b.from)}–${formatSliderValue(question.settings, b.to)}`,
+          count: b.count,
+        })),
       };
     }
 

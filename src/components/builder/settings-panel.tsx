@@ -12,6 +12,7 @@ import { OptionValuesSettings, SummarySettings } from "./calculation-settings";
 import type { CalculationV1 } from "@/domains/forms/schema/logic-model";
 import { ConsentSettingsPanel, DateRangeSettingsPanel } from "./range-consent-settings";
 import { DateSettingsPanel } from "./date-settings";
+import { SliderSettingsPanel } from "./slider-settings";
 import { RepeatGroupSettingsPanel } from "./repeat-group-settings";
 import { ImageUploadField } from "./image-upload-field";
 import {
@@ -941,6 +942,10 @@ export function SettingsPanel({
             />
           </PanelField>
         </>
+      )}
+
+      {question.type === "slider" && (
+        <SliderSettingsPanel question={question} onChange={onChange} />
       )}
 
       {question.type === "file_upload" && (

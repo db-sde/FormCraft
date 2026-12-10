@@ -32,6 +32,7 @@ const TYPES = [
   "Date",
   "Rating",
   "Opinion scale",
+  "Slider",
   "File upload",
   "Time",
   "Date & time",
