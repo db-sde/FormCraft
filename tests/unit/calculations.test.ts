@@ -11,8 +11,16 @@ import {
   storedCalculations,
   tidy,
 } from "@/domains/logic/calculations";
-import { calculationIssues, safeDivisors } from "@/domains/logic/calculation-issues";
-import { parseFormula, printFormula } from "@/domains/logic/formula";
+import {
+  calculationIssues,
+  formulaLengthProblem,
+  safeDivisors,
+} from "@/domains/logic/calculation-issues";
+import {
+  parseFormula,
+  printFormula,
+  printFormulaForEditor,
+} from "@/domains/logic/formula";
 import { renderRecall } from "@/domains/logic/recall";
 import { analyzeLogic } from "@/domains/forms/schema/analyze";
 import {
@@ -314,6 +322,73 @@ describe("calculations: issues and names", () => {
     );
   });
 
+  it("warns about a required divisor that can be 0, but not one with a minimum (NF26-08)", () => {
+    const schema = workshop();
+    const parsed = parseFormula("total / q3", schema);
+    schema.calculations!.push({
+      id: "c_per",
+      name: "per_seat",
+      expr: exprOf(parsed),
+      format: INR,
+      store: true,
+    });
+    const seats = schema.questions.find((q) => q.id === "q_seats")!;
+    expect(seats.required).toBe(true);
+    const issue = calculationIssues(schema).find((i) => i.code === "divide_by_zero");
+    expect(issue?.message).toMatch(/can be 0/);
+    expect(printFormula(issue!.fix!, schema)).toBe("total / MAX(q3, 1)");
+    (seats.settings as { min?: number }).min = 1;
+    expect(calculationIssues(schema).some((i) => i.code === "divide_by_zero")).toBe(
+      false,
+    );
+    // Dividing by a written 0: said, with no MAX(0, 1) to apply.
+    const zero = parseFormula("q3 / 0", schema);
+    schema.calculations!.at(-1)!.expr = exprOf(zero);
+    const literal = calculationIssues(schema).find((i) => i.code === "divide_by_zero")!;
+    expect(literal.message).toMatch(/always 0/);
+    expect(literal.fix).toBeUndefined();
+  });
+
+  it("works out a long flat sum, and only refuses deep nesting (NF26-10)", () => {
+    const schema = workshop();
+    const flat = parseFormula(Array(250).fill("1").join(" + "), schema);
+    schema.calculations!.push({
+      id: "c_flat",
+      name: "flat",
+      expr: exprOf(flat),
+      format: INR,
+      store: true,
+    });
+    expect(evaluateCalculations(schema, { answers: {} }).c_flat).toBe(250);
+    expect(calculationIssues(schema).some((i) => i.calcId === "c_flat")).toBe(false);
+    const deep = parseFormula(`${"(".repeat(25)}1${")".repeat(25)}`, schema);
+    const deeper = parseFormula(`${"ABS(".repeat(25)}1${")".repeat(25)}`, schema);
+    expect(deep.ok && deeper.ok).toBe(true);
+    schema.calculations!.at(-1)!.expr = exprOf(deeper);
+    expect(calculationIssues(schema).find((i) => i.calcId === "c_flat")?.code).toBe(
+      "too_deep",
+    );
+    expect(formulaLengthProblem("1".repeat(1000))).toBeNull();
+    expect(formulaLengthProblem("1+".repeat(500) + "1")).toMatch(
+      /up to 1,000 characters, and this one has 1,001/,
+    );
+    expect(parseFormula("9".repeat(1000), schema)).toEqual({
+      ok: false,
+      message: "That number is too long. Use up to 15 digits.",
+    });
+  });
+
+  it("keeps a deleted question in the editor's text as a reference by id", () => {
+    const schema = workshop();
+    schema.questions = schema.questions.filter((q) => q.id !== "q_book");
+    const sub = schema.calculations!.find((c) => c.id === "c_sub")!;
+    const text = printFormulaForEditor(sub.expr!, schema);
+    expect(text).toBe("q2 * q3 + {q:q_book} * q3");
+    const again = parseFormula(text, schema);
+    expect(again.ok && again.expr).toEqual(sub.expr);
+    expect(printFormula(sub.expr!, schema)).toBe("q2 * q3 + q? * q3");
+  });
+
   it("refuses a calculation named like a variable", () => {
     const schema = workshop({
       variables: [{ id: "v_total", name: "total", type: "number" }],
@@ -333,13 +408,21 @@ describe("calculations: on screen, in the builder and in results", () => {
     expect(onPath.c_sub).toBe(19500);
   });
 
-  it("tries a formula with the middle option, 3 and yes", () => {
+  it("tries a formula with each first option and 1, and edited answers (NF26-07)", () => {
     const schema = workshop();
     const tests = testAnswers(schema);
-    expect(tests).toMatchObject({ q_ws: "adv", q_seats: 3, q_book: "yes" });
-    expect(evaluateCalculations(schema, { answers: tests }).c_total).toBe(24780);
+    expect(tests).toMatchObject({ q_ws: "basic", q_seats: 1, q_book: "yes" });
+    // 4,000 × 1 + 500 × 1 = 4,500; GST 810.
+    expect(evaluateCalculations(schema, { answers: tests }).c_total).toBe(5310);
     const ws = schema.questions.find((q) => q.id === "q_ws")!;
-    expect(describeTestAnswer(ws, tests.q_ws)).toBe("Advanced");
+    expect(describeTestAnswer(ws, tests.q_ws)).toBe("Basics");
+    // "Edit test answers": the workshop example from the screens.
+    const edited = testAnswers(schema, { q_ws: "adv", q_seats: 3 });
+    expect(evaluateCalculations(schema, { answers: edited }).c_total).toBe(24780);
+    // A number kept within its minimum.
+    (schema.questions.find((q) => q.id === "q_seats")!.settings as { min?: number }).min =
+      2;
+    expect(testAnswers(schema).q_seats).toBe(2);
   });
 
   it("says where a calculation is used, and deleting it clears its summary lines", () => {

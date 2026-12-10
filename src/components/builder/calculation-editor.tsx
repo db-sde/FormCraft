@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   Calculator,
   CircleAlert,
@@ -15,7 +15,11 @@ import {
 } from "@/domains/forms/schema/logic-model";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import { questionNumbers } from "@/domains/forms/question-numbers";
-import { parseFormula, printFormula } from "@/domains/logic/formula";
+import {
+  parseFormula,
+  printFormula,
+  printFormulaForEditor,
+} from "@/domains/logic/formula";
 import {
   evaluateCalculations,
   exprRefs,
@@ -25,16 +29,19 @@ import {
 } from "@/domains/logic/calculations";
 import {
   calculationIssues,
-  MAX_FORMULA_LENGTH,
+  formulaLengthProblem,
   type CalculationIssue,
 } from "@/domains/logic/calculation-issues";
 import {
   calculationNameProblem,
   calculationUses,
   describeTestAnswer,
+  testAnswerOptions,
   testAnswers,
   withoutCalculation,
 } from "@/domains/logic/calculation-builder";
+import type { QuestionV1 } from "@/domains/forms/schema/v1";
+import { FormulaInput, type FormulaInputHandle, type FormulaRef } from "./formula-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -67,6 +74,8 @@ const FUNCTIONS = ["ROUND", "MIN", "MAX", "IF", "SUM", "COUNT"] as const;
 export function CalculationEditor({
   schema,
   calcId,
+  editedTests,
+  onEditTests,
   onChange,
   onReplace,
   onSelectQuestion,
@@ -74,6 +83,9 @@ export function CalculationEditor({
 }: {
   schema: FormSchemaV1;
   calcId: string;
+  /** Test answers changed with "Edit test answers", by question id. */
+  editedTests: Record<string, unknown>;
+  onEditTests: (next: Record<string, unknown>) => void;
   /** Changes this calculation. */
   onChange: (calcId: string, patch: Partial<CalculationV1>) => void;
   /** Replaces the whole form (delete, with its summary lines). */
@@ -87,26 +99,15 @@ export function CalculationEditor({
     [schema.questions],
   );
   const formulaId = useId();
-  const box = useRef<HTMLTextAreaElement>(null);
-  const printed = calc?.expr ? printFormula(calc.expr, schema) : "";
+  const box = useRef<FormulaInputHandle>(null);
+  const printed = calc?.expr ? printFormulaForEditor(calc.expr, schema) : "";
   const [text, setText] = useState(printed);
   const [problem, setProblem] = useState<string | null>(null);
+  const [editingTests, setEditingTests] = useState(false);
   // Another calculation opened, or the formula changed elsewhere (a fix
   // applied, undo, a question renumbered): show it as stored. What's
   // typed stays as typed while it's what's stored.
   const shownFor = useRef({ calcId, printed });
-  // Where the cursor goes after a chip or key is put in: set as soon as
-  // the new text is on screen, before anything else is typed (a frame
-  // later could land after the next keystroke and move it back).
-  const cursorAfter = useRef<number | null>(null);
-  useLayoutEffect(() => {
-    const at = cursorAfter.current;
-    const el = box.current;
-    if (at === null || !el) return;
-    cursorAfter.current = null;
-    el.focus();
-    el.setSelectionRange(at, at);
-  });
   useEffect(() => {
     if (shownFor.current.calcId !== calcId || shownFor.current.printed !== printed) {
       setText(printed);
@@ -116,14 +117,29 @@ export function CalculationEditor({
   }, [calcId, printed]);
 
   // What's typed in the name box, while it's for the name as stored (a
-  // rename elsewhere, or undo, shows the stored one).
+  // rename elsewhere, or undo, shows the stored one). The name is saved
+  // when the box is left or Enter is pressed, and only if it can be
+  // used; otherwise the box goes back to the saved name and says why
+  // (NF26-09), so it never shows a name that isn't the one saved.
   const [name, setName] = useState({ for: calc?.name, draft: calc?.name ?? "" });
   const nameDraft = name.for === calc?.name ? name.draft : (calc?.name ?? "");
   const setNameDraft = (draft: string) => setName({ for: calc?.name, draft });
   const nameProblem =
     nameDraft === calc?.name ? null : calculationNameProblem(schema, calcId, nameDraft);
+  const [nameRefused, setNameRefused] = useState<string | null>(null);
+  function commitName() {
+    if (!calc || nameDraft === calc.name) return;
+    const why = calculationNameProblem(schema, calcId, nameDraft);
+    if (why) {
+      setNameRefused(`Not saved, it's still ${calc.name}. ${why}`);
+      setNameDraft(calc.name);
+      return;
+    }
+    setNameRefused(null);
+    onChange(calcId, { name: nameDraft });
+  }
 
-  const tests = useMemo(() => testAnswers(schema), [schema]);
+  const tests = useMemo(() => testAnswers(schema, editedTests), [schema, editedTests]);
   const values = useMemo(
     () => evaluateCalculations(schema, { answers: tests }),
     [schema, tests],
@@ -146,11 +162,24 @@ export function CalculationEditor({
   );
   const refs = exprRefs(calc.expr);
   const tested = usable.filter((q) => refs.questions.includes(q.id));
+  const formulaRefs: FormulaRef[] = [
+    ...usable.map((q) => ({
+      token: `q${numbers.get(q.id)}`,
+      label: `${numbers.get(q.id)} · ${q.label || "Untitled"}`,
+      kind: "question" as const,
+    })),
+    ...others.map((c) => ({
+      token: c.name,
+      label: c.name,
+      kind: "calculation" as const,
+    })),
+  ];
 
   function commit(next: string) {
     setText(next);
-    if (next.length > MAX_FORMULA_LENGTH) {
-      setProblem(`A formula can be up to ${MAX_FORMULA_LENGTH} characters.`);
+    const tooLong = formulaLengthProblem(next);
+    if (tooLong) {
+      setProblem(tooLong);
       return;
     }
     if (!next.trim()) {
@@ -171,18 +200,22 @@ export function CalculationEditor({
       return;
     }
     setProblem(null);
-    shownFor.current = { calcId, printed: printFormula(parsed.expr, schema) };
+    shownFor.current = { calcId, printed: printFormulaForEditor(parsed.expr, schema) };
     onChange(calcId, { expr: parsed.expr });
   }
 
-  /** Puts a piece in at the cursor, then the cursor after it. */
+  /** Puts a chip or key in at the caret in the formula box. */
   function insert(piece: string) {
-    const el = box.current;
-    const start = el?.selectionStart ?? text.length;
-    const end = el?.selectionEnd ?? text.length;
-    const next = text.slice(0, start) + piece + text.slice(end);
-    cursorAfter.current = start + piece.length;
-    commit(next);
+    box.current?.insert(piece);
+  }
+
+  /** Once the formula area is left, typed references become chips. */
+  function tidyFormula() {
+    if (!problem && calc?.expr) setText(printFormulaForEditor(calc.expr, schema));
+  }
+
+  function setTest(question: QuestionV1, answer: unknown) {
+    onEditTests({ ...editedTests, [question.id]: answer });
   }
 
   function applyFix(issue: CalculationIssue) {
@@ -281,7 +314,8 @@ export function CalculationEditor({
           label="Name"
           hint={
             nameProblem ??
-            "Use it in text ({{" +
+            nameRefused ??
+            "Use it in text ({{calc:" +
               calc.name +
               "}}), logic, other calculations and the payment amount."
           }
@@ -290,141 +324,185 @@ export function CalculationEditor({
             value={nameDraft}
             aria-invalid={!!nameProblem || undefined}
             className="h-[38px] font-mono"
+            spellCheck={false}
+            autoCapitalize="none"
             onChange={(e) => {
-              const next = e.target.value.toLowerCase().replace(/\s+/g, "_");
-              setNameDraft(next);
-              if (!calculationNameProblem(schema, calcId, next))
-                onChange(calcId, { name: next });
+              setNameRefused(null);
+              setNameDraft(e.target.value);
             }}
-            onBlur={() => setNameDraft(calc.name)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                commitName();
+              } else if (e.key === "Escape") {
+                setNameRefused(null);
+                setNameDraft(calc.name);
+              }
+            }}
+            onBlur={commitName}
           />
         </PanelField>
 
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={formulaId} className="text-[13.5px] font-semibold">
-            Formula
-          </label>
-          <textarea
-            id={formulaId}
-            ref={box}
-            value={text}
-            rows={2}
-            spellCheck={false}
-            maxLength={MAX_FORMULA_LENGTH + 50}
-            aria-invalid={!!problem || undefined}
-            aria-describedby={`${formulaId}-status`}
-            placeholder="q3 × q4 + q5 × q4"
-            onChange={(e) => commit(e.target.value)}
-            className={cn(
-              "fc-focus border-input bg-background w-full resize-y rounded-sm border px-3 py-2.5 font-mono text-[15px] leading-[1.5]",
-              problem && "border-destructive",
-            )}
-          />
-          <p
-            id={`${formulaId}-status`}
-            aria-live="polite"
-            className={cn(
-              "flex items-center gap-1.5 text-[13px]",
-              problem ? "text-destructive font-semibold" : "text-muted-foreground",
-            )}
-          >
-            {problem ? (
-              <>
-                <CircleAlert className="size-3.5 shrink-0" /> {problem}
-              </>
-            ) : calc.expr && issues.some((i) => i.severity === "error") ? (
-              <>
-                <TriangleAlert className="size-3.5 shrink-0" /> Fix the issue above: until
-                then, what&apos;s missing counts as 0.
-              </>
-            ) : calc.expr ? (
-              <>
-                <CircleCheck className="size-3.5 shrink-0" /> This formula works.
-                Unanswered questions count as 0.
-              </>
-            ) : (
-              "Type a formula, or build one with the answers and keys below."
-            )}
-          </p>
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[13.5px] font-semibold">Insert an answer</span>
-          {usable.length === 0 && others.length === 0 ? (
-            <p className="text-muted-foreground text-[13px]">
-              Add a number, rating or choice question to use its answer.
+        <div
+          className="flex flex-col gap-4"
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) tidyFormula();
+          }}
+        >
+          <div className="flex flex-col gap-1.5">
+            <span id={`${formulaId}-label`} className="text-[13.5px] font-semibold">
+              Formula
+            </span>
+            <FormulaInput
+              ref={box}
+              id={formulaId}
+              labelledBy={`${formulaId}-label`}
+              describedBy={`${formulaId}-help ${formulaId}-status`}
+              value={text}
+              refs={formulaRefs}
+              invalid={!!problem}
+              placeholder="Type @ to insert an answer"
+              onChange={commit}
+            />
+            <p id={`${formulaId}-help`} className="text-muted-foreground text-xs">
+              Type <b>@</b> or a question number (q3) to insert an answer. Choice
+              questions use the value you gave each option; yes counts as 1.
             </p>
-          ) : (
-            <div className="flex flex-wrap gap-1.5">
-              {usable.map((q) => (
-                <button
-                  key={q.id}
-                  type="button"
-                  onClick={() => insert(`q${numbers.get(q.id)}`)}
-                  title={`Insert q${numbers.get(q.id)}`}
-                  className="fc-focus border-input bg-background hover:bg-hover-wash flex h-11 max-w-[240px] items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold"
-                >
-                  <span className="text-muted-foreground font-mono">
-                    q{numbers.get(q.id)}
-                  </span>
-                  <span className="truncate">{q.label || "Untitled"}</span>
-                </button>
-              ))}
-              {others.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => insert(c.name)}
-                  className="fc-focus border-ink bg-accent hover:bg-hover-wash flex h-11 items-center rounded-full border px-3 font-mono text-[13px] font-semibold"
-                >
-                  {c.name}
-                </button>
-              ))}
-            </div>
-          )}
-          <p className="text-muted-foreground text-xs">
-            Choice questions use the value you gave each option; yes counts as 1.
-          </p>
-        </div>
+            <p
+              id={`${formulaId}-status`}
+              aria-live="polite"
+              className={cn(
+                "flex items-center gap-1.5 text-[13px]",
+                problem ? "text-destructive font-semibold" : "text-muted-foreground",
+              )}
+            >
+              {problem ? (
+                <>
+                  <CircleAlert className="size-3.5 shrink-0" /> {problem}
+                </>
+              ) : calc.expr && issues.some((i) => i.severity === "error") ? (
+                <>
+                  <TriangleAlert className="size-3.5 shrink-0" /> Fix the issue above:
+                  until then, what&apos;s missing counts as 0.
+                </>
+              ) : calc.expr ? (
+                <>
+                  <CircleCheck className="size-3.5 shrink-0" /> This formula works.
+                  Unanswered questions count as 0.
+                </>
+              ) : (
+                "Type a formula, or build one with the answers and keys below."
+              )}
+            </p>
+          </div>
 
-        <div className="flex flex-wrap gap-1.5" aria-label="Keys" role="group">
-          {KEYS.map(([piece, label]) => (
-            <button
-              key={label}
-              type="button"
-              onClick={() => insert(piece)}
-              aria-label={`Insert ${label}`}
-              className="fc-focus border-input bg-background hover:bg-hover-wash grid size-11 place-items-center rounded-sm border text-lg font-semibold"
-            >
-              {label}
-            </button>
-          ))}
-          {FUNCTIONS.map((fn) => (
-            <button
-              key={fn}
-              type="button"
-              onClick={() => insert(`${fn}(`)}
-              className="fc-focus border-input bg-background hover:bg-hover-wash h-11 rounded-sm border px-3 font-mono text-[13px] font-semibold"
-            >
-              {fn.toLowerCase()}()
-            </button>
-          ))}
+          <div className="flex flex-col gap-1.5">
+            <span className="text-[13.5px] font-semibold">Insert an answer</span>
+            {usable.length === 0 && others.length === 0 ? (
+              <p className="text-muted-foreground text-[13px]">
+                Add a number, rating or choice question to use its answer.
+              </p>
+            ) : (
+              <div className="flex flex-wrap gap-1.5">
+                {usable.map((q) => (
+                  <button
+                    key={q.id}
+                    type="button"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => insert(`q${numbers.get(q.id)}`)}
+                    title={`Insert q${numbers.get(q.id)}`}
+                    className="fc-focus border-input bg-background hover:bg-hover-wash flex h-11 max-w-[240px] items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold"
+                  >
+                    <span className="text-muted-foreground font-mono">
+                      q{numbers.get(q.id)}
+                    </span>
+                    <span className="truncate">{q.label || "Untitled"}</span>
+                  </button>
+                ))}
+                {others.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => insert(c.name)}
+                    className="fc-focus border-ink bg-accent hover:bg-hover-wash flex h-11 items-center rounded-full border px-3 font-mono text-[13px] font-semibold"
+                  >
+                    {c.name}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-wrap gap-1.5" aria-label="Keys" role="group">
+            {KEYS.map(([piece, label]) => (
+              <button
+                key={label}
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => insert(piece)}
+                aria-label={`Insert ${label}`}
+                className="fc-focus border-input bg-background hover:bg-hover-wash grid size-11 place-items-center rounded-sm border text-lg font-semibold"
+              >
+                {label}
+              </button>
+            ))}
+            {FUNCTIONS.map((fn) => (
+              <button
+                key={fn}
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => insert(`${fn}(`)}
+                className="fc-focus border-input bg-background hover:bg-hover-wash h-11 rounded-sm border px-3 font-mono text-[13px] font-semibold"
+              >
+                {fn.toLowerCase()}()
+              </button>
+            ))}
+          </div>
         </div>
 
         {calc.expr && (
-          <div className="bg-background flex flex-wrap items-baseline justify-between gap-2 rounded-sm px-3 py-2.5">
-            <span className="text-muted-foreground text-[13px]">
-              With test answers
-              {tested.length > 0 &&
-                `: ${tested
-                  .map(
-                    (q) => `q${numbers.get(q.id)} ${describeTestAnswer(q, tests[q.id])}`,
-                  )
-                  .join(", ")}`}
-            </span>
-            <b className="font-heading text-xl tabular-nums">
-              {formatCalculation(value, format)}
-            </b>
+          <div className="bg-background flex flex-col gap-2 rounded-sm px-3 py-2.5">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <span className="text-muted-foreground text-[13px]">
+                With test answers
+                {tested.length > 0 &&
+                  `: ${tested
+                    .map(
+                      (q) =>
+                        `q${numbers.get(q.id)} ${describeTestAnswer(q, tests[q.id])}`,
+                    )
+                    .join(", ")}`}
+              </span>
+              <b className="font-heading text-xl tabular-nums">
+                {formatCalculation(value, format)}
+              </b>
+            </div>
+            {tested.length > 0 && (
+              <Button
+                variant="link"
+                size="sm"
+                className="h-auto self-start p-0"
+                aria-expanded={editingTests}
+                onClick={() => setEditingTests((v) => !v)}
+              >
+                {editingTests ? "Done" : "Edit test answers"}
+              </Button>
+            )}
+            {editingTests && tested.length > 0 && (
+              <TestAnswersForm
+                questions={tested}
+                numbers={numbers}
+                tests={tests}
+                edited={tested.some((q) => q.id in editedTests)}
+                onSet={setTest}
+                onReset={() => {
+                  const next = { ...editedTests };
+                  for (const q of tested) delete next[q.id];
+                  onEditTests(next);
+                }}
+              />
+            )}
           </div>
         )}
       </section>
@@ -504,7 +582,7 @@ export function CalculationEditor({
         <b className="text-[13.5px]">Used in</b>
         {uses.length === 0 ? (
           <p className="text-muted-foreground text-[13px]">
-            Nothing yet. Show it on a Summary screen, write {`{{${calc.name}}}`} in a
+            Nothing yet. Show it on a Summary screen, write {`{{calc:${calc.name}}}`} in a
             question or ending, use it in logic, or charge it on the Integrations page.
           </p>
         ) : (
@@ -544,5 +622,129 @@ export function CalculationEditor({
         )}
       </section>
     </div>
+  );
+}
+
+/**
+ * "Edit test answers" (NF26-07): a small form to try the formula with
+ * other answers, such as the other branch of an IF or a 0 to divide by.
+ * Only the builder uses them; they're never saved with the form.
+ */
+function TestAnswersForm({
+  questions,
+  numbers,
+  tests,
+  edited,
+  onSet,
+  onReset,
+}: {
+  questions: QuestionV1[];
+  numbers: Map<string, number>;
+  tests: Record<string, unknown>;
+  edited: boolean;
+  onSet: (question: QuestionV1, answer: unknown) => void;
+  onReset: () => void;
+}) {
+  const formId = useId();
+  return (
+    <fieldset className="border-input grid gap-2.5 rounded-sm border p-3">
+      <legend className="px-1 text-[13px] font-semibold">Test answers</legend>
+      {questions.map((q) => {
+        const id = `${formId}-${q.id}`;
+        const label = `${numbers.get(q.id)} · ${q.label || "Untitled"}`;
+        const answer = tests[q.id];
+        return (
+          <div
+            key={q.id}
+            className="grid grid-cols-[1fr_200px] items-center gap-2 max-sm:grid-cols-1"
+          >
+            <label htmlFor={id} className="truncate text-[13px]">
+              {label}
+            </label>
+            {q.type === "yes_no" ? (
+              <Select
+                value={answer === false ? "no" : "yes"}
+                onValueChange={(v) => onSet(q, v === "yes")}
+              >
+                <SelectTrigger id={id} className="h-9 w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="yes">Yes</SelectItem>
+                  <SelectItem value="no">No</SelectItem>
+                </SelectContent>
+              </Select>
+            ) : q.type === "multi_select" ? (
+              <div
+                id={id}
+                role="group"
+                aria-label={label}
+                className="flex flex-col gap-1"
+              >
+                {testAnswerOptions(q).map((o) => {
+                  const picked = Array.isArray(answer) ? (answer as string[]) : [];
+                  return (
+                    <label key={o.id} className="flex items-center gap-2 text-[13px]">
+                      <input
+                        type="checkbox"
+                        className="size-4"
+                        checked={picked.includes(o.id)}
+                        onChange={(e) =>
+                          onSet(
+                            q,
+                            e.target.checked
+                              ? [...picked, o.id]
+                              : picked.filter((p) => p !== o.id),
+                          )
+                        }
+                      />
+                      <span className="truncate">{o.label}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            ) : testAnswerOptions(q).length > 0 ? (
+              <Select
+                value={typeof answer === "string" ? answer : ""}
+                onValueChange={(v) => onSet(q, v)}
+              >
+                <SelectTrigger id={id} className="h-9 w-full">
+                  <SelectValue placeholder="No answer" />
+                </SelectTrigger>
+                <SelectContent>
+                  {testAnswerOptions(q).map((o) => (
+                    <SelectItem key={o.id} value={o.id}>
+                      {o.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : (
+              <Input
+                id={id}
+                type="number"
+                inputMode="decimal"
+                className="h-9"
+                value={typeof answer === "number" ? String(answer) : ""}
+                placeholder="No answer"
+                onChange={(e) =>
+                  onSet(q, e.target.value === "" ? undefined : Number(e.target.value))
+                }
+              />
+            )}
+          </div>
+        );
+      })}
+      {edited && (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="justify-self-start"
+          onClick={onReset}
+        >
+          Reset test answers
+        </Button>
+      )}
+    </fieldset>
   );
 }

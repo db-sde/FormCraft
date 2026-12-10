@@ -154,14 +154,14 @@ test("question by question: where people leave, how long, on which device", asyn
       )
       .toContain("q_note");
 
-    // Nobody came back for half an hour, then the 15-minute roll-up ran.
+    // Nobody came back for half an hour. No scheduled roll-up has run:
+    // opening the view brings this form's numbers up to date (NF26-16,
+    // NF26-30).
     await admin
       .from("step_sessions")
       .update({ last_seen_at: new Date(Date.now() - 3_600_000).toISOString() })
       .eq("form_id", formId)
       .is("ended_at", null);
-    const rolled = await admin.rpc("roll_up_step_stats", {});
-    expect(rolled.error).toBeNull();
 
     // Pro: everything.
     await page.goto(`/forms/${formId}/responses?tab=steps`);
@@ -177,6 +177,20 @@ test("question by question: where people leave, how long, on which device", asyn
     await expect(row("Anything else")).toContainText("50.0%");
     await expect(row("Which topic?")).toContainText("0.0%");
     await expect(table.getByRole("columnheader", { name: "Median time" })).toBeVisible();
+    await expect(row("Which topic?")).toBeVisible();
+
+    // The read API (Formflow spec 03): every question on Pro.
+    const pro = await (
+      await page.request.get(`/api/forms/${formId}/analytics/steps?range=30d`)
+    ).json();
+    expect(pro).toMatchObject({ views: 2, starts: 2, completions: 1, locked: false });
+    expect(pro.questions.map((q: { id: string }) => q.id)).toEqual([
+      "q_name",
+      "q_note",
+      "q_topic",
+    ]);
+    expect(pro.questions[1]).toMatchObject({ saw: 2, leftHere: 1, dropOff: 0.5 });
+    expect(pro.questions[1]).toHaveProperty("medianMs");
 
     await row("Anything else")
       .getByRole("link", { name: /Anything else/ })
@@ -205,16 +219,33 @@ test("question by question: where people leave, how long, on which device", asyn
     expect(text).toContain("Median seconds");
     expect(text).toContain("Anything else we should know?,2,0,1,1,50.0");
 
-    // Starter keeps drop-off for every question; time, devices and the
-    // detail are Pro, whatever the address asks for.
+    // Starter: the form's numbers and the first two questions, with the
+    // upgrade card (NF26-29); time, devices and the detail are Pro,
+    // whatever the address asks for.
     await setPlan(user.userId, "starter");
     await page.goto(`/forms/${formId}/responses?tab=steps&step=q_note&device=phone`);
+    await expect(headline).toContainText("Starts2");
     await expect(row("Anything else")).toContainText("50.0%");
+    await expect(row("Which topic?")).toHaveCount(0);
     await expect(table.getByRole("columnheader", { name: "Median time" })).toHaveCount(0);
     await expect(
       page.getByRole("complementary", { name: /2 · Anything else/ }),
     ).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "See Pro plan" })).toBeVisible();
+    await expect(
+      page.getByText(
+        "Your Starter plan shows drop-off for the first two questions. Pro shows every question, the time spent on each, and the split by device.",
+      ),
+    ).toBeVisible();
+    await expect(page.getByRole("link", { name: "Upgrade to Pro" })).toBeVisible();
+    const starter = await (
+      await page.request.get(`/api/forms/${formId}/analytics/steps`)
+    ).json();
+    expect(starter.locked).toBe(true);
+    expect(starter.questions.map((q: { id: string }) => q.id)).toEqual([
+      "q_name",
+      "q_note",
+    ]);
+    expect(starter.questions[0]).not.toHaveProperty("medianMs");
     const starterCsv = await (
       await page.request.get(`/api/forms/${formId}/steps.csv?device=phone`)
     ).text();
@@ -229,6 +260,9 @@ test("question by question: where people leave, how long, on which device", asyn
     ).toBeVisible();
     await expect(page.getByRole("table", { name: /Where people leave/ })).toHaveCount(0);
     expect((await page.request.get(`/api/forms/${formId}/steps.csv`)).status()).toBe(403);
+    expect(
+      (await page.request.get(`/api/forms/${formId}/analytics/steps`)).status(),
+    ).toBe(403);
   } finally {
     await deleteUser(user.userId);
   }

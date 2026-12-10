@@ -4864,3 +4864,61 @@ From `~/Downloads/Haikuform-import-bug-handover-2026-12-08.pdf`
   code (they were swallowed). A local test saw publish fail three times
   on one build with no database error and pass on every run after a
   rebuild; if it comes back, this line names the cause.
+
+## 2026-12-10 — Tech issues of 9 Dec (migrations 112, 113)
+
+`~/Downloads/Haikuform-tech-issues-2026-12-09.pdf`: 13 bugs fixed in the
+owner's order. NF26-28 (the sidebar's Forms count after deletes) waits
+for the owner and is untouched; NF26-22 and NF26-26 stay as they are.
+
+- **NF26-02, publish failing until a retry**: no production logs could
+  be read, so the cause isn't confirmed. Publishing now tries again
+  twice (600 ms apart) after an error that means "busy or dropped"
+  (serialization, deadlock, lock or statement timeout, connection
+  errors, PostgREST 000-003, fetch failures). Other errors go straight
+  back. Messages: a paused workspace says so; a busy server says
+  "Nothing was lost: please try again in a moment". `publish_failed`
+  still logs the error.
+- **NF26-14**: a question no path reaches no longer blocks publishing.
+  It's a flow-map issue and the "You can still publish" card stays
+  (owner's choice).
+- **NF26-06, formula box**: answers and calculations show as chips,
+  "@" or "q3" opens a picker, Backspace takes out a whole chip, × ÷ −
+  show as the keys do, and a deleted question is a red "Missing
+  question" chip (`{q:ID}` in the text, which the parser reads, so
+  nothing is lost when the formula is edited).
+- **NF26-07, test answers**: each first option and 1 for numbers (kept
+  within a minimum and maximum), and "Edit test answers" lets the
+  creator pick their own (builder only, not saved).
+- **NF26-08**: dividing by a question warns even when it's required,
+  unless its minimum is above 0 (or maximum below 0), it's a rating, or
+  none of its option values is 0 (owner's choice). Dividing by a
+  written 0 is said with no fix offered.
+- **NF26-09**: a calculation's name is saved on leaving the field or
+  Enter. A refused name puts the old one back and says why. It's no
+  longer lowercased as it's typed.
+- **NF26-10**: a long flat sum doesn't count as nesting (it evaluated
+  to 0 past 20 terms). A formula is limited to 1,000 characters and a
+  number to 15 digits, each with its own message. A 1,200-character
+  paste is refused in about 30 ms, with no freeze.
+- **NF26-11**: endings' title and description have the "@" picker,
+  and calculations go in as `{{calc:name}}`.
+- **NF26-03**: Purchase starts on only for a form that takes a payment,
+  with a note if it's on for a form that doesn't.
+- **NF26-04** (owner: both): "Copy from another form" is always in the
+  menu (disabled with a reason when no other form has Meta). The fields
+  show the copy straight away, so Save doesn't put the old values back.
+  "Email from", "Phone from" and "Name from" pick the question each
+  detail comes from (migration 112, `meta_capi_settings.question_map`).
+  Unset means the first that fits, as before. The map isn't copied
+  between forms, because question ids differ.
+- **NF26-16, NF26-30** (numbers behind): the 15-minute roll-up is
+  still scheduled, and opening Question by question (or the new read
+  API) also rolls up that form, at most once a minute per form
+  (migration 113: `roll_up_step_stats(p_from, p_form_id)`; the cron's
+  call is unchanged).
+- **NF26-29** (owner: limit Starter): Starter sees the form's totals
+  and the first two questions, then the spec's upgrade card ("See where
+  people leave, question by question"…). `GET /api/forms/[id]/analytics/steps`
+  is the spec's read API: every question on Pro, two with
+  `"locked": true` on Starter, 403 on Free.

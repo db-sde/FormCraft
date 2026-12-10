@@ -229,18 +229,36 @@ test("calculator fields: the workshop quote, from builder to export", async ({
     expect(row[header.indexOf("calc:total")]).toBe("33040");
     expect(row[header.indexOf("calc:subtotal")]).toBe("28000");
 
-    // The builder: the list shows test-answer values; a formula can be
-    // typed, and a loop is refused.
+    // The builder: the list shows test-answer values (each first option,
+    // 1 for numbers); the formula shows answers as chips (NF26-06, 07).
     await page.goto(`/forms/${formId}`);
     const list = page.getByRole("list", { name: "Calculations" });
-    await expect(list.getByRole("button", { name: /^total/ })).toContainText("₹24,780");
+    // Basics 4,000 × 1 + workbook 500 × 1 = 4,500, plus GST.
+    await expect(list.getByRole("button", { name: /^total/ })).toContainText("₹5,310");
     await list.getByRole("button", { name: /^subtotal/ }).click();
     await expect(
       page.getByRole("heading", { name: "subtotal", exact: true }),
     ).toBeVisible();
-    const formula = page.getByRole("textbox", { name: "Formula" });
-    await expect(formula).toHaveValue("q2 * q3 + q4 * q3");
+    const formula = page.getByRole("combobox", { name: "Formula" });
+    await expect(formula.locator("[data-token]")).toHaveText([
+      "2 · Which workshop?",
+      "3 · How many seats?",
+      "4 · Printed workbook?",
+      "3 · How many seats?",
+    ]);
     await expect(page.getByText("This formula works.")).toBeVisible();
+    await expect(
+      page.getByText(/With test answers: q2 Basics \(half day\), q3 1/),
+    ).toBeVisible();
+
+    // "Edit test answers": the workshop example from the screens.
+    await page.getByRole("button", { name: "Edit test answers" }).click();
+    await page.getByRole("combobox", { name: "2 · Which workshop?" }).click();
+    await page.getByRole("option", { name: "Advanced (full day)" }).click();
+    await page.getByLabel("3 · How many seats?").fill("3");
+    await expect(list.getByRole("button", { name: /^total/ })).toContainText("₹24,780");
+
+    // A typed formula; a loop is refused.
     await formula.fill("total + 1");
     await expect(page.getByText(/That would make a loop/)).toBeVisible();
     await formula.fill("q2 × q3");
@@ -249,13 +267,46 @@ test("calculator fields: the workshop quote, from builder to export", async ({
       "₹19,500",
     );
 
+    // "@" opens the picker; a pick is a chip, and Backspace takes out the
+    // whole chip.
+    await formula.fill("");
+    await formula.pressSequentially("@seat");
+    const picker = page.getByRole("listbox", { name: "Insert an answer" });
+    await expect(
+      picker.getByRole("option", { name: "3 · How many seats?" }),
+    ).toBeVisible();
+    await formula.press("Enter");
+    await expect(picker).toHaveCount(0);
+    await expect(formula.locator("[data-token]")).toHaveText(["3 · How many seats?"]);
+    await formula.pressSequentially("× 2");
+    await expect(page.getByText("This formula works.")).toBeVisible();
+    await expect(list.getByRole("button", { name: /^subtotal/ })).toContainText("₹6");
+    await formula.press("End");
+    for (let i = 0; i < 4; i++) await formula.press("Backspace");
+    await expect(formula.locator("[data-token]")).toHaveCount(1);
+    await formula.press("Backspace");
+    await expect(formula.locator("[data-token]")).toHaveCount(0);
+
     // A new one, from the chips and keys.
     await page.getByRole("button", { name: "Add calculation" }).click();
     await page.getByRole("button", { name: /q3 How many seats/ }).click();
     await page.getByRole("button", { name: "Insert ×" }).click();
     await formula.pressSequentially("100");
-    await expect(formula).toHaveValue("q3 × 100");
+    await expect(formula).toHaveText(/How many seats\? × 100/);
+    await expect(page.getByText("This formula works.")).toBeVisible();
     await expect(list.getByRole("button", { name: /calculation/ })).toContainText("300");
+
+    // "@" in an ending's text offers the calculations (NF26-11).
+    await page.getByRole("list", { name: "Endings" }).getByRole("button").first().click();
+    const endingText = page.getByLabel("Ending description");
+    await endingText.fill("Your total is ");
+    await endingText.press("End");
+    await endingText.pressSequentially("@tot");
+    await page
+      .getByRole("listbox", { name: "Insert an answer" })
+      .getByRole("option", { name: "total (calculation)", exact: true })
+      .click();
+    await expect(endingText).toHaveValue("Your total is {{calc:total}}");
   } finally {
     await deleteUser(user.userId);
   }

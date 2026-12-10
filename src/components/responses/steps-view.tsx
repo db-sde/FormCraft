@@ -97,8 +97,8 @@ function Definitions() {
           (at most 10 minutes). The median, so one tab left open doesn&apos;t skew it.
         </span>
         <span>
-          Your own visits while signed in aren&apos;t counted. Updated every 15 minutes;
-          days are in UTC.
+          Your own visits while signed in aren&apos;t counted. Brought up to date when you
+          open this page (at most once a minute); days are in UTC.
         </span>
       </span>
     </InfoTip>
@@ -116,6 +116,7 @@ export function StepsView({
   report,
   classic,
   canTime,
+  locked = false,
   detail,
   exportHref,
 }: {
@@ -130,6 +131,8 @@ export function StepsView({
   classic: boolean;
   /** Pro: time, devices and the question detail (step_timing). */
   canTime: boolean;
+  /** Starter: only the first two rows came back (NF26-29). */
+  locked?: boolean;
   detail: {
     question: StepQuestionStat;
     days: { day: string; saw: number; leftHere: number }[];
@@ -493,13 +496,16 @@ export function StepsView({
       {empty ? (
         <p className="text-muted-foreground px-4 pb-5 text-sm max-md:px-0">
           No visits in this period yet. Numbers show here once people open the form, and
-          update every 15 minutes.
+          are brought up to date when you open this page.
         </p>
       ) : (
         <>
           {table}
           {cards}
           <p className="text-muted-foreground border-t px-4 py-3 text-[12.5px] max-md:border-0 max-md:px-0">
+            {locked &&
+              report.questions.length >= 2 &&
+              "Showing the first two questions on Starter. "}
             Questions show in form order. Questions shown to some people count only the
             people who got them.
             {canTime && " Time is the median, so a tab left open doesn't skew it."}
@@ -511,20 +517,26 @@ export function StepsView({
     </section>
   );
 
+  // The Starter preview card (Formflow spec 03, screen steps-03).
   const upgrade = !canTime && !empty && (
     <section className="border-ink bg-card flex flex-wrap items-center gap-3 rounded-lg border p-4">
       <Lock aria-hidden className="size-4 shrink-0" />
       <div className="min-w-0 flex-1">
-        <b className="text-[14px]">Time on each question, and phones vs computers</b>
+        <b className="text-[15px]">See where people leave, question by question</b>
         <p className="text-muted-foreground text-[13px]">
-          Pro shows how long people take on every question, drop-off by device, and a
-          closer look at each question.
+          Your Starter plan shows drop-off for the first two questions. Pro shows every
+          question, the time spent on each, and the split by device.
         </p>
       </div>
       <PlanBadge plan="Pro" />
-      <Button asChild size="sm">
-        <Link href="/settings?tab=plan">See Pro plan</Link>
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button asChild size="sm">
+          <Link href="/settings?tab=plan">Upgrade to Pro</Link>
+        </Button>
+        <Button asChild size="sm" variant="ghost">
+          <Link href="/pricing">Compare plans</Link>
+        </Button>
+      </div>
     </section>
   );
 

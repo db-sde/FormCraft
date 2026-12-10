@@ -1,4 +1,3 @@
-import { unreachableQuestionIds } from "./compile";
 import { analyzeLogic } from "./analyze";
 import { upgradeDefaultTheme } from "@/domains/themes/presets";
 import {
@@ -289,19 +288,8 @@ export function validateSemantics(schema: FormSchemaV1Type): void {
  */
 export function validateForPublish(schema: FormSchemaV1Type): void {
   validateSemantics(schema);
-  // A question every path skips (QA FC15-43).
-  const skipped = unreachableQuestionIds(schema)[0];
-  if (skipped) {
-    const number = questionNumber(schema, skipped);
-    throw new FormSchemaError(
-      `unreachable question: ${skipped}`,
-      "unreachable_question",
-      {
-        message: `Question ${number} can never be reached: a rule with no condition always jumps past it. Add a condition to the rule, or remove the question.`,
-        questionId: skipped,
-      },
-    );
-  }
+  // A question every path skips (QA FC15-43) is a flow-map issue, not
+  // a reason to refuse publishing: issues never block it (NF26-14).
   const unfinished = analyzeLogic(schema).find(
     (issue) => issue.severity === "error" && PUBLISH_ONLY_CODES.has(issue.code),
   );

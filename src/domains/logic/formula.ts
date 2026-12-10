@@ -17,7 +17,12 @@ type Token =
   | { t: "num"; v: number }
   | { t: "str"; v: string }
   | { t: "id"; v: string }
-  | { t: "op"; v: string };
+  | { t: "op"; v: string }
+  /** A reference by id, `{q:q_7aa}` or `{calc:calc_8f2k}`: how the
+   * builder's chip for a deleted question or calculation is written,
+   * so editing the rest of the formula keeps it (as 0) until it's
+   * replaced. */
+  | { t: "ref"; kind: "q" | "calc"; v: string };
 
 export type FormulaResult = { ok: true; expr: Expr } | { ok: false; message: string };
 
@@ -33,7 +38,17 @@ function tokenize(input: string): Token[] | string {
     if (/[0-9.]/.test(c)) {
       const m = /^\d*\.?\d+(?:[eE][-+]?\d+)?/.exec(input.slice(i));
       if (!m) return `“${c}” isn't a number.`;
-      tokens.push({ t: "num", v: Number(m[0]) });
+      const v = Number(m[0]);
+      if (!Number.isFinite(v) || m[0].replace(/\D/g, "").length > 15)
+        return "That number is too long. Use up to 15 digits.";
+      tokens.push({ t: "num", v });
+      i += m[0].length;
+      continue;
+    }
+    if (c === "{") {
+      const m = /^\{(q|calc):([A-Za-z0-9_-]{1,64})\}/.exec(input.slice(i, i + 72));
+      if (!m) return "“{” can't be used in a formula.";
+      tokens.push({ t: "ref", kind: m[1] as "q" | "calc", v: m[2] });
       i += m[0].length;
       continue;
     }
@@ -146,6 +161,11 @@ export function parseFormula(input: string, schema: FormSchemaV1): FormulaResult
       return inner;
     }
     if (token.t === "id") return identifier(token.v);
+    if (token.t === "ref") {
+      if (token.kind === "q") return { type: "answer", questionId: token.v };
+      const byName = calculations.get(token.v);
+      return { type: "calc", calcId: byName?.id ?? token.v };
+    }
     fail(`“${token.v}” is in the wrong place.`);
   }
 
@@ -190,7 +210,7 @@ export function parseFormula(input: string, schema: FormSchemaV1): FormulaResult
       const extra = tokens[pos];
       return {
         ok: false,
-        message: `“${"v" in extra ? extra.v : ""}” is in the wrong place.`,
+        message: `“${extra.t === "ref" ? "" : extra.v}” is in the wrong place.`,
       };
     }
     return { ok: true, expr };
@@ -213,8 +233,21 @@ const PRECEDENCE: Record<string, number> = {
   "%": 2,
 };
 
-/** The formula text for an expression (inverse of parseFormula). */
+/** The formula text for an expression (inverse of parseFormula). A
+ * deleted question shows as q?. */
 export function printFormula(expr: Expr, schema: FormSchemaV1, parent = 0): string {
+  return print(expr, schema, parent, false);
+}
+
+/** As printFormula, for the builder's formula box: a deleted question
+ * or calculation is written by id ({q:…}, {calc:…}), which parses back
+ * to the same reference, and the box shows it as a red chip. */
+export function printFormulaForEditor(expr: Expr, schema: FormSchemaV1): string {
+  return print(expr, schema, 0, true);
+}
+
+function print(expr: Expr, schema: FormSchemaV1, parent: number, byId: boolean): string {
+  const printFormula = (e: Expr, s: FormSchemaV1, p = 0) => print(e, s, p, byId);
   switch (expr.type) {
     case "literal":
       if (typeof expr.value === "string") return JSON.stringify(expr.value);
@@ -226,7 +259,7 @@ export function printFormula(expr: Expr, schema: FormSchemaV1, parent = 0): stri
         .sort((a, b) => a.order - b.order)
         .filter((q) => q.type !== "welcome_screen" && q.type !== "page_break");
       const n = ordered.findIndex((q) => q.id === expr.questionId) + 1;
-      const base = n > 0 ? `q${n}` : "q?";
+      const base = n > 0 ? `q${n}` : byId ? `{q:${expr.questionId}}` : "q?";
       return expr.field ? `${base}.${expr.field}` : base;
     }
     case "variable":
@@ -238,7 +271,7 @@ export function printFormula(expr: Expr, schema: FormSchemaV1, parent = 0): stri
     case "calc":
       return (
         (schema.calculations ?? []).find((c) => c.id === expr.calcId)?.name ??
-        "missing_calculation"
+        (byId ? `{calc:${expr.calcId}}` : "missing_calculation")
       );
     case "call":
       return `${expr.fn}(${expr.args.map((a) => printFormula(a, schema)).join(", ")})`;

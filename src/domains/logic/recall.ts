@@ -105,7 +105,7 @@ export function renderRecallUrl(url: string, source: RecallSource): string {
 export function recallTokens(schema: FormSchemaV1): { token: string; label: string }[] {
   return [
     ...(schema.calculations ?? []).map((c) => ({
-      token: `{{${c.name}}}`,
+      token: `{{calc:${c.name}}}`,
       label: `${c.name} (calculation)`,
     })),
     ...(schema.variables ?? []).map((v) => ({ token: `{{${v.name}}}`, label: v.name })),

@@ -28,6 +28,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import type { MapRole } from "@/domains/meta/matching";
 import { LocalTime } from "@/components/local-time";
 import { toast } from "@/lib/toast";
 import { cn } from "cn";
@@ -38,10 +46,17 @@ import { cn } from "cn";
  * only its first 4 and last 3 characters.
  */
 
-const DEFAULTS = (consentText: string): MetaPanelSettings => ({
+// Purchase starts on only when the form takes a payment (NF26-03).
+const DEFAULTS = (consentText: string, hasPayment: boolean): MetaPanelSettings => ({
   enabled: true,
-  events: { Lead: true, Purchase: true, ViewContent: false, CompleteRegistration: false },
+  events: {
+    Lead: true,
+    Purchase: hasPayment,
+    ViewContent: false,
+    CompleteRegistration: false,
+  },
   matchFields: { em: true, ph: true, fn: false, ln: false, ct: false, zp: false },
+  questionMap: {},
   testEventCode: "",
   consentMode: "ask_everyone",
   consentText,
@@ -210,7 +225,7 @@ export function MetaCapiPanel({
   canManage: boolean;
 }) {
   const [values, setValues] = useState<MetaPanelSettings>(
-    data.settings ?? DEFAULTS(data.defaultConsentText),
+    data.settings ?? DEFAULTS(data.defaultConsentText, data.hasPayment),
   );
   const [pixelId, setPixelId] = useState(data.pixelId);
   const [token, setToken] = useState("");
@@ -291,22 +306,40 @@ export function MetaCapiPanel({
             last event <LocalTime iso={saved.lastEventAt} variant="relative" />
           </span>
         )}
-        {data.copyFrom.length > 0 && !readOnly && (
+        {!readOnly && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm" className="ml-auto">
                 <Copy /> Copy from another form <ChevronDown />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {data.copyFrom.map((f) => (
-                <DropdownMenuItem
-                  key={f.id}
-                  onSelect={() => run("copy", () => copyMetaSettingsAction(formId, f.id))}
-                >
-                  {f.title}
+            <DropdownMenuContent align="end" className="max-w-[320px]">
+              {data.copyFrom.length === 0 ? (
+                <DropdownMenuItem disabled className="whitespace-normal">
+                  No other form has Meta set up yet. Set it up on one form, then copy it
+                  to the rest from here.
                 </DropdownMenuItem>
-              ))}
+              ) : (
+                data.copyFrom.map((f) => (
+                  <DropdownMenuItem
+                    key={f.id}
+                    onSelect={() =>
+                      run("copy", async () => {
+                        const result = await copyMetaSettingsAction(formId, f.id);
+                        // The fields show what was copied, so a Save
+                        // doesn't put the old values back.
+                        if (result.ok && "copied" in result && result.copied) {
+                          setValues(result.copied.settings);
+                          setPixelId(result.copied.pixelId);
+                        }
+                        return result;
+                      })
+                    }
+                  >
+                    {f.title || "Untitled form"}
+                  </DropdownMenuItem>
+                ))
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         )}
@@ -432,6 +465,12 @@ export function MetaCapiPanel({
                 />
               ))}
             </div>
+            {values.events.Purchase && !data.hasPayment && (
+              <p className="text-muted-foreground text-xs">
+                This form doesn&apos;t take a payment yet, so Purchase won&apos;t send
+                anything until you add one under Payments.
+              </p>
+            )}
             <p className="text-muted-foreground text-xs">
               Each event goes from the browser and from the server with the same event ID,
               so Meta counts it once.
@@ -472,10 +511,16 @@ export function MetaCapiPanel({
                 }
               />
             </div>
+            <QuestionMapping
+              candidates={data.candidates}
+              map={values.questionMap}
+              disabled={readOnly}
+              onChange={(questionMap) => setValues((v) => ({ ...v, questionMap }))}
+            />
             <p className="text-muted-foreground text-xs leading-normal">
-              Hashed with SHA-256 before they leave Haikuform. Details come from your
-              email, phone, contact and address questions, never from free-text answers.
-              The visitor&apos;s IP, browser and Meta click ID are always sent so Meta can
+              Hashed with SHA-256 before they leave Haikuform. Details come only from the
+              questions above, and city and postcode from an address question. The
+              visitor&apos;s IP, browser and Meta click ID are always sent so Meta can
               match the ad click.
             </p>
           </Step>
@@ -772,5 +817,80 @@ function EventLog({
         deduplication.
       </p>
     </>
+  );
+}
+
+const FIRST = "__first";
+const NONE = "__none";
+const ROLES: { role: MapRole; label: string; fallback: string }[] = [
+  { role: "em", label: "Email from", fallback: "The first email question" },
+  { role: "ph", label: "Phone from", fallback: "The first phone question" },
+  { role: "name", label: "Name from", fallback: "A contact block, if there is one" },
+];
+
+/**
+ * Which question each detail comes from (QA NF26-04), for forms with
+ * more than one email or phone question. Left on the default, the first
+ * question that fits is used.
+ */
+function QuestionMapping({
+  candidates,
+  map,
+  disabled,
+  onChange,
+}: {
+  candidates: MetaPanelData["candidates"];
+  map: MetaPanelSettings["questionMap"];
+  disabled: boolean;
+  onChange: (next: MetaPanelSettings["questionMap"]) => void;
+}) {
+  return (
+    <div className="grid gap-2.5">
+      {ROLES.map(({ role, label, fallback }) => {
+        const options = candidates[role];
+        const current = map[role];
+        const known = !!current && options.some((o) => o.id === current);
+        return (
+          <div
+            key={role}
+            className="grid items-center gap-1.5 sm:grid-cols-[120px_minmax(0,320px)]"
+          >
+            <Label htmlFor={`meta-map-${role}`}>{label}</Label>
+            <Select
+              value={known ? current : options.length === 0 ? NONE : FIRST}
+              disabled={disabled || options.length === 0}
+              onValueChange={(v) => {
+                const next = { ...map };
+                if (v === FIRST || v === NONE) delete next[role];
+                else next[role] = v;
+                onChange(next);
+              }}
+            >
+              <SelectTrigger id={`meta-map-${role}`} className="h-9 w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {options.length === 0 ? (
+                  <SelectItem value={NONE}>
+                    {role === "name"
+                      ? "No name question"
+                      : `No ${role === "em" ? "email" : "phone"} question`}
+                  </SelectItem>
+                ) : (
+                  <>
+                    <SelectItem value={FIRST}>{fallback}</SelectItem>
+                    {options.map((o) => (
+                      <SelectItem key={o.id} value={o.id}>
+                        {o.label}
+                      </SelectItem>
+                    ))}
+                  </>
+                )}
+              </SelectContent>
+            </Select>
+          </div>
+        );
+      })}
+    </div>
   );
 }

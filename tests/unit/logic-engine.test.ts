@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { unreachableQuestionIds } from "@/domains/forms/schema/compile";
 import { compileFormSchema, parseFormSchema } from "@/domains/forms/schema";
+import { validateForPublish } from "@/domains/forms/schema/validate";
 import type { Condition, Expr, Value } from "@/domains/forms/schema/logic-model";
 import type { z } from "zod";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
@@ -627,7 +628,7 @@ describe("visibility", () => {
   });
 
   it("calls questions an unconditional jump skips unreachable (QA FC15-43)", () => {
-    // Compiles (a live form keeps loading), but can't be published.
+    // Compiles, and publishes: issues never block publishing.
     const compiled = form({
       questions: [text("q1", 0), text("q2", 1), text("q3", 2)],
       rules: [
@@ -639,6 +640,8 @@ describe("visibility", () => {
       ],
     });
     expect(unreachableQuestionIds(compiled.schema)).toEqual(["q2"]);
+    // An issue on the map, never a reason to refuse publishing (NF26-14).
+    expect(() => validateForPublish(compiled.schema)).not.toThrow();
   });
 
   it("skips a hidden first question", () => {

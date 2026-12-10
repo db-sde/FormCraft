@@ -86,5 +86,16 @@ describe("recall", () => {
       "{{answer:q_name}}",
       "{{answer:q_plan}}",
     ]);
+    // A calculation goes in as {{calc:name}} (NF26-11).
+    const withCalc = {
+      ...schema,
+      calculations: [
+        { id: "c1", name: "total", format: { kind: "number", decimals: 0 }, store: true },
+      ],
+    } as typeof schema;
+    expect(recallTokens(withCalc)[0]).toEqual({
+      token: "{{calc:total}}",
+      label: "total (calculation)",
+    });
   });
 });

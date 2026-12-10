@@ -1549,12 +1549,15 @@ export function FormBuilder({
   // answers in the list, and what's wrong with them in the header. None
   // of it blocks publishing.
   const calcIssues = useMemo(() => calculationIssues(schema), [schema]);
+  // The test answers changed with "Edit test answers" (NF26-07), for
+  // this visit to the builder only; they're never saved with the form.
+  const [editedTests, setEditedTests] = useState<Record<string, unknown>>({});
   const calcValues = useMemo(
     () =>
       schema.calculations?.length
-        ? evaluateCalculations(schema, { answers: testAnswers(schema) })
+        ? evaluateCalculations(schema, { answers: testAnswers(schema, editedTests) })
         : {},
-    [schema],
+    [schema, editedTests],
   );
   function goToCalculationIssue() {
     const first = calcIssues[0];
@@ -2645,6 +2648,8 @@ export function FormBuilder({
               <CalculationEditor
                 schema={schema}
                 calcId={selection.id}
+                editedTests={editedTests}
+                onEditTests={setEditedTests}
                 onChange={updateCalculation}
                 onReplace={(next, undoMessage) => {
                   const before = schema;

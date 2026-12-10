@@ -16,6 +16,8 @@ import {
 } from "@/domains/analytics/steps-queries";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import { describeCondition } from "@/components/builder/logic/logic-ui";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { hitRateLimit } from "@/domains/abuse/shared-rate-limit";
 
 type Client = SupabaseClient<Database>;
 
@@ -26,8 +28,15 @@ export const STEP_RANGES = [
 ] as const;
 export type StepRange = (typeof STEP_RANGES)[number];
 
+/** Starter sees the form's numbers and this many question rows (Formflow
+ * spec 03, Plan; QA NF26-29). */
+export const STARTER_STEP_ROWS = 2;
+
 export type StepsParams = {
   range?: string;
+  /** An exact range (YYYY-MM-DD), for the read API; wins over `range`. */
+  from?: string;
+  to?: string;
   device?: string;
   version?: string;
   step?: string;
@@ -44,6 +53,8 @@ export type StepsData = {
   versions: StepVersion[];
   version: StepVersion | null;
   report: StepReport | null;
+  /** The plan limits the rows (Starter: the first two only). */
+  locked: boolean;
   classic: boolean;
   detail: {
     question: StepQuestionStat;
@@ -55,6 +66,33 @@ export type StepsData = {
 };
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
+const isDay = (v: string | undefined): v is string =>
+  !!v && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
+
+/**
+ * Brings this form's daily rows up to now, at most once a minute (QA
+ * NF26-16, NF26-30): the every-15-minutes job alone left the view up to
+ * 15 minutes behind, and "left here" up to 45. The caller has already
+ * checked the person may see this form's responses.
+ */
+async function refreshStepStats(formId: string): Promise<void> {
+  try {
+    const admin = createAdminClient();
+    const { allowed } = await hitRateLimit(admin, `steps-refresh:${formId}`, 1, 60_000);
+    if (!allowed) return;
+    const { error } = await admin.rpc("roll_up_step_stats", { p_form_id: formId });
+    if (error) throw error;
+  } catch (error) {
+    // The numbers from the last scheduled run still show.
+    console.error(
+      JSON.stringify({
+        event: "step_refresh_failed",
+        formId,
+        error: (error as { message?: string })?.message ?? String(error),
+      }),
+    );
+  }
+}
 
 /** "Only when “Which program?” is Online MBA" for a question shown to some. */
 function branchNote(schema: FormSchemaV1) {
@@ -82,8 +120,17 @@ export async function loadStepsData(
   now: Date = new Date(),
 ): Promise<StepsData> {
   const range = STEP_RANGES.find((r) => r.id === params.range) ?? STEP_RANGES[1];
-  const to = day(now);
-  const from = day(new Date(now.getTime() - (range.days - 1) * 86_400_000));
+  let to = day(now);
+  let from = day(new Date(now.getTime() - (range.days - 1) * 86_400_000));
+  if (
+    isDay(params.from) &&
+    isDay(params.to) &&
+    params.from <= params.to &&
+    Date.parse(params.to) - Date.parse(params.from) <= 366 * 86_400_000
+  ) {
+    from = params.from;
+    to = params.to;
+  }
   const device =
     canTime && (STEP_DEVICES as readonly string[]).includes(params.device ?? "")
       ? (params.device as StepDevice)
@@ -104,12 +151,14 @@ export async function loadStepsData(
       versions,
       version,
       report: null,
+      locked: false,
       classic: false,
       detail: null,
     };
   }
+  await refreshStepStats(formId);
   const questions = stepQuestions(version.schema, branchNote(version.schema));
-  const report = await getStepReport(supabase, {
+  const full = await getStepReport(supabase, {
     formId,
     versionId: version.id,
     from,
@@ -117,6 +166,20 @@ export async function loadStepsData(
     device,
     questions,
   });
+  // Starter: the form's numbers and the first two rows, decided here on
+  // the server (NF26-29). The callout is kept only when it's about one of
+  // those rows, so it gives nothing further away.
+  const locked = !canTime;
+  const shownRows = locked ? full.questions.slice(0, STARTER_STEP_ROWS) : full.questions;
+  const report: StepReport = locked
+    ? {
+        ...full,
+        questions: shownRows,
+        callout: shownRows.some((q) => q.id === full.callout?.questionId)
+          ? full.callout
+          : null,
+      }
+    : full;
 
   let detail: StepsData["detail"] = null;
   const picked = canTime ? report.questions.find((q) => q.id === params.step) : undefined;
@@ -167,6 +230,7 @@ export async function loadStepsData(
     versions,
     version,
     report,
+    locked,
     classic: version.schema.meta.layout === "classic",
     detail,
   };

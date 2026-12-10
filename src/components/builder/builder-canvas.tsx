@@ -184,7 +184,8 @@ export function BuilderCanvas({
       </span>
     );
     typeLabel = item.ending.isDefault ? "Default ending" : "Ending";
-    hint = "Shown after the last question, or when a rule sends people here.";
+    hint =
+      "Shown after the last question, or when a rule sends people here. Type @ to show an answer or a calculation.";
     foot = item.ending.redirectUrl
       ? `The button goes to ${item.ending.redirectUrl}`
       : "Add a redirect URL to show a button that takes people somewhere next.";
@@ -315,6 +316,7 @@ export function BuilderCanvas({
             brandingRemovable={brandingRemovable}
             focusTitle={focusLabelId === item.ending.id}
             onTitleFocused={onLabelFocused}
+            recall={recall}
           />
         )}
         {item.kind === "theme" && (
@@ -654,6 +656,7 @@ function EndingStage({
   brandingRemovable,
   focusTitle = false,
   onTitleFocused,
+  recall,
 }: {
   theme: ThemeV1;
   ending: EndingV1;
@@ -662,9 +665,23 @@ function EndingStage({
   /** A new ending: its title takes focus, selected, ready to type over. */
   focusTitle?: boolean;
   onTitleFocused?: () => void;
+  /** What "@" offers: every answer, and the calculations (NF26-11). */
+  recall: RecallChoice[];
 }) {
   const titleRef = useRef<HTMLTextAreaElement | null>(null);
   const descriptionRef = useRef<HTMLTextAreaElement | null>(null);
+  const titleRecall = useRecallMenu({
+    ref: titleRef,
+    value: ending.title,
+    choices: recall,
+    onPick: (title) => onChange({ ...ending, title }),
+  });
+  const descriptionRecall = useRecallMenu({
+    ref: descriptionRef,
+    value: ending.description ?? "",
+    choices: recall,
+    onPick: (description) => onChange({ ...ending, description }),
+  });
   useFitHeight(titleRef, ending.title);
   useFitHeight(descriptionRef, ending.description ?? "");
   useEffect(() => {
@@ -688,28 +705,46 @@ function EndingStage({
         >
           <Check className="size-7" strokeWidth={2.5} />
         </span>
-        <textarea
-          key={`l-${ending.id}`}
-          ref={titleRef}
-          rows={1}
-          value={ending.title}
-          placeholder="Thank you!"
-          aria-label="Ending title"
-          onChange={(e) => onChange({ ...ending, title: e.target.value })}
-          onKeyDown={blurOnEscape}
-          className={cn(EDITABLE, stageTitleClass)}
-        />
-        <textarea
-          key={`d-${ending.id}`}
-          ref={descriptionRef}
-          rows={1}
-          value={ending.description ?? ""}
-          placeholder="Your response has been sent."
-          aria-label="Ending description"
-          onChange={(e) => onChange({ ...ending, description: e.target.value })}
-          onKeyDown={blurOnEscape}
-          className={cn(EDITABLE, stageDescClass, "max-w-[460px]")}
-        />
+        <div className="relative w-full text-left">
+          <textarea
+            key={`l-${ending.id}`}
+            ref={titleRef}
+            rows={1}
+            value={ending.title}
+            placeholder="Thank you!"
+            aria-label="Ending title"
+            onChange={(e) => {
+              onChange({ ...ending, title: e.target.value });
+              titleRecall.onInput(e.target.value, e.target.selectionStart);
+            }}
+            onKeyDown={(e) => {
+              if (titleRecall.onKeyDown(e)) return;
+              blurOnEscape(e);
+            }}
+            className={cn(EDITABLE, stageTitleClass, "text-center")}
+          />
+          {titleRecall.menu}
+        </div>
+        <div className="relative w-full max-w-[460px] text-left">
+          <textarea
+            key={`d-${ending.id}`}
+            ref={descriptionRef}
+            rows={1}
+            value={ending.description ?? ""}
+            placeholder="Your response has been sent."
+            aria-label="Ending description"
+            onChange={(e) => {
+              onChange({ ...ending, description: e.target.value });
+              descriptionRecall.onInput(e.target.value, e.target.selectionStart);
+            }}
+            onKeyDown={(e) => {
+              if (descriptionRecall.onKeyDown(e)) return;
+              blurOnEscape(e);
+            }}
+            className={cn(EDITABLE, stageDescClass, "text-center")}
+          />
+          {descriptionRecall.menu}
+        </div>
         {ending.redirectUrl && (
           <StageButton
             tabIndex={-1}

@@ -7,7 +7,15 @@ import {
   type MetaEvents,
 } from "./config";
 import type { ConsentMode } from "./consent";
-import type { MatchFields } from "./matching";
+import {
+  matchCandidates,
+  readQuestionMap,
+  type MapRole,
+  type MatchFields,
+  type QuestionMap,
+} from "./matching";
+import { parseFormSchema } from "@/domains/forms/schema";
+import { readPaymentConfig } from "@/domains/payments/config";
 
 /**
  * What the Integrations page's Meta card shows (Formflow features, stage
@@ -21,6 +29,7 @@ export type MetaPanelSettings = {
   enabled: boolean;
   events: MetaEvents;
   matchFields: MatchFields;
+  questionMap: QuestionMap;
   testEventCode: string;
   consentMode: ConsentMode;
   consentText: string;
@@ -67,6 +76,10 @@ export type MetaPanelData = {
   waiting: number;
   /** Other forms in the workspace with settings to copy. */
   copyFrom: { id: string; title: string }[];
+  /** Whether the form takes a payment: Purchase starts on only then. */
+  hasPayment: boolean;
+  /** The questions the email, phone and name can come from. */
+  candidates: Record<MapRole, { id: string; label: string }[]>;
 };
 
 const SENT_WITH: [string, string][] = [
@@ -93,6 +106,7 @@ export function readPanelSettings(
     enabled: row.enabled,
     events: readEvents(row.events),
     matchFields: readMatchFields(row.match_fields),
+    questionMap: readQuestionMap(row.question_map),
     testEventCode: row.test_event_code ?? "",
     consentMode: row.consent_mode as ConsentMode,
     consentText: row.consent_text,
@@ -140,8 +154,13 @@ export async function loadMetaPanel(
     { data: week },
     { data: log },
     { data: others },
+    { data: draft },
   ] = await Promise.all([
-    admin.from("forms").select("meta_pixel_id").eq("id", formId).maybeSingle(),
+    admin
+      .from("forms")
+      .select("meta_pixel_id, payment_config")
+      .eq("id", formId)
+      .maybeSingle(),
     admin.from("meta_capi_settings").select("*").eq("form_id", formId).maybeSingle(),
     admin
       .from("meta_capi_deliveries")
@@ -163,7 +182,19 @@ export async function loadMetaPanel(
       .eq("forms.workspace_id", workspace.id)
       .neq("form_id", formId)
       .limit(50),
+    admin
+      .from("form_versions")
+      .select("schema")
+      .eq("form_id", formId)
+      .eq("status", "draft")
+      .maybeSingle(),
   ]);
+  let schema: ReturnType<typeof parseFormSchema> | null = null;
+  try {
+    schema = draft ? parseFormSchema(draft.schema) : null;
+  } catch {
+    schema = null;
+  }
   const { count: waiting } = await admin
     .from("meta_capi_deliveries")
     .select("id", { count: "exact", head: true })
@@ -192,5 +223,7 @@ export async function loadMetaPanel(
       id: o.form_id,
       title: (o.forms as { title: string }).title,
     })),
+    hasPayment: !!readPaymentConfig(form?.payment_config ?? null),
+    candidates: schema ? matchCandidates(schema) : { em: [], ph: [], name: [] },
   };
 }

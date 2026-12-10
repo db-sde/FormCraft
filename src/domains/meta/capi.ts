@@ -28,7 +28,7 @@ import {
   type ConsentMode,
   type VisitorPlace,
 } from "./consent";
-import { customerDetails, hashedUserData, sha256 } from "./matching";
+import { customerDetails, hashedUserData, readQuestionMap, sha256 } from "./matching";
 
 /**
  * Meta Conversions API (Formflow features, stage 3): events are queued
@@ -246,7 +246,7 @@ async function buildEvent(
   const schema = parseFormSchema(version?.schema);
   const hashed = schema
     ? hashedUserData(
-        customerDetails(schema, answers),
+        customerDetails(schema, answers, readQuestionMap(setup.settings.question_map)),
         readMatchFields(setup.settings.match_fields),
         setup.settings.default_country_code,
       )

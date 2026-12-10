@@ -190,10 +190,34 @@ test("Meta Conversions API: Lead, blocked pixel, consent, expired token, Purchas
   try {
     const { formId, liveLink } = await createPublishedForm(user, form);
     await setPlan(user.userId, "pro");
+    // The form takes a payment, so Purchase starts on (NF26-03).
+    const { error: payError } = await admin
+      .from("forms")
+      .update({
+        payment_config: {
+          provider: "razorpay",
+          amount: 24780,
+          amountVariableId: null,
+          fromOrder: false,
+          currency: "inr",
+          description: "Course fee",
+        },
+      })
+      .eq("id", formId);
+    expect(payError).toBeNull();
 
     // The owner connects: pixel, settings, then the token.
     await loginViaUI(page, user.email, user.password);
     await openMeta(page, formId);
+    await expect(page.getByRole("switch", { name: /^Purchase/ })).toBeChecked();
+    await expect(page.getByRole("switch", { name: /^Lead/ })).toBeChecked();
+    // Which questions the details come from (NF26-04): the first that
+    // fit, unless the owner picks another.
+    await expect(page.getByRole("combobox", { name: "Email from" })).toHaveText(
+      "The first email question",
+    );
+    await page.getByRole("combobox", { name: "Phone from" }).click();
+    await page.getByRole("option", { name: "Your phone" }).click();
     await page.getByLabel("Pixel ID").fill(PIXEL);
     await page.getByRole("tab", { name: "Privacy" }).click();
     await page.getByLabel("Privacy policy link").fill("https://example.com/privacy");
@@ -213,6 +237,16 @@ test("Meta Conversions API: Lead, blocked pixel, consent, expired token, Purchas
       .single();
     expect(JSON.stringify(stored)).not.toContain(TOKEN_A.slice(4, 30));
     expect(stored?.status).toBe("ok");
+    const { data: mapping } = await admin
+      .from("meta_capi_settings")
+      .select("question_map, events")
+      .eq("form_id", formId)
+      .single();
+    expect(mapping?.question_map).toEqual({ ph: "q_phone" });
+    expect(mapping?.events).toMatchObject({ Lead: true, Purchase: true });
+    // Respondents below finish without paying; the Purchase step (5)
+    // stands in a payment the provider confirmed.
+    await admin.from("forms").update({ payment_config: null }).eq("id", formId);
 
     // 1. Consent ticked, pixel loads: the same event id twice.
     const calls = await respondent(browser, liveLink, { consent: true, pixel: "loads" });
@@ -384,6 +418,20 @@ test("Meta Conversions API: Lead, blocked pixel, consent, expired token, Purchas
     await page.getByRole("button", { name: "Send test event" }).click();
     await expect(page.getByText(/Test event sent/)).toBeVisible();
     expect(received.at(-1)?.body.test_event_code).toBe("TEST42817");
+
+    // 7. A form with no payment: Purchase starts off (NF26-03), and the
+    // settings, pixel and token can be copied from the first form.
+    const second = await createPublishedForm(user, {
+      ...form,
+      meta: { ...form.meta, title: "Second enquiry" },
+    } as FormSchemaV1);
+    await openMeta(page, second.formId);
+    await expect(page.getByRole("switch", { name: /^Purchase/ })).not.toBeChecked();
+    await page.getByRole("button", { name: /Copy from another form/ }).click();
+    await page.getByRole("menuitem", { name: "Course enquiry" }).click();
+    await expect(page.getByText(/^Copied\./)).toBeVisible();
+    await expect(page.getByLabel("Pixel ID")).toHaveValue(PIXEL);
+    await expect(page.getByTestId("meta-token-hint")).toHaveText(/^EAAG•+/);
   } finally {
     await deleteUser(user.userId);
   }

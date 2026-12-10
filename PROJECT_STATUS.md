@@ -1,8 +1,31 @@
 # Project Status
 
-Last updated: 2026-12-08
+Last updated: 2026-12-10
 
 ## Current milestone
+
+**Tech issues of 9 Dec** (`~/Downloads/Haikuform-tech-issues-2026-12-09.pdf`):
+13 bugs fixed in the owner's order; see DECISIONS.md (2026-12-10).
+NF26-28 (Forms count after deletes) waits for the owner's decision.
+
+- **Migrations 112** (`meta_capi_settings.question_map`) **and 113**
+  (`roll_up_step_stats(p_from, p_form_id)`): applied locally, **not yet
+  on production**. They need the owner's OK, and they must be applied
+  before or with this code: saving Meta settings and refreshing step
+  stats depend on them.
+- Formula box with chips and an "@" picker, editable test answers,
+  divide-by-zero for required questions, name saving, length limits,
+  "@" in endings; Purchase off without a payment, question mapping,
+  copy; Question by question refreshed on opening, Starter limited to
+  two questions, read API; publish retries on busy errors and doesn't
+  stop for unreachable questions.
+- NF26-02's cause isn't confirmed (no production logs here).
+- Checked: `npm run check` (1014 unit tests), the full e2e suite on a
+  local production build (243 passed, 17 skipped; four timed out while
+  unit tests ran beside them and passed on their own), and a
+  1,200-character paste in the formula box (refused in about 30 ms).
+
+## Previous milestone (QA run 24)
 
 **QA run 24** (`~/Downloads/Haikuform-QA-handover-2026-12-08.pdf`, 7-8
 Dec 2026; 57 open: 1 Major, 34 Minor, 22 Cosmetic). Fixed in one pass,

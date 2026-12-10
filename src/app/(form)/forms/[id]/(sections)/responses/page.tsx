@@ -1067,6 +1067,7 @@ export default async function ResponsesPage({
               report={steps.report}
               classic={steps.classic}
               canTime={entitlements.step_timing}
+              locked={steps.locked}
               detail={
                 steps.detail ? { ...steps.detail, from: steps.from, to: steps.to } : null
               }

@@ -2073,6 +2073,7 @@ export type Database = {
           last_event_at: string | null;
           match_fields: Json;
           privacy_url: string | null;
+          question_map: Json;
           status: string;
           test_event_code: string | null;
           token: Json | null;
@@ -2092,6 +2093,7 @@ export type Database = {
           last_event_at?: string | null;
           match_fields?: Json;
           privacy_url?: string | null;
+          question_map?: Json;
           status?: string;
           test_event_code?: string | null;
           token?: Json | null;
@@ -2110,6 +2112,7 @@ export type Database = {
           last_event_at?: string | null;
           match_fields?: Json;
           privacy_url?: string | null;
+          question_map?: Json;
           status?: string;
           test_event_code?: string | null;
           token?: Json | null;
@@ -5105,7 +5108,10 @@ export type Database = {
         }[];
       };
       restore_form: { Args: { p_form_id: string }; Returns: Json };
-      roll_up_step_stats: { Args: { p_from?: string }; Returns: number };
+      roll_up_step_stats: {
+        Args: { p_form_id?: string; p_from?: string };
+        Returns: number;
+      };
       rollup_analytics_events: {
         Args: { p_batch?: number; p_keep_days?: number };
         Returns: number;

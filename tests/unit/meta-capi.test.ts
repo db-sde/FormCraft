@@ -4,6 +4,8 @@ import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import {
   customerDetails,
   hashedUserData,
+  matchCandidates,
+  readQuestionMap,
   normaliseCity,
   normaliseEmail,
   normaliseName,
@@ -14,6 +16,7 @@ import { consentAsked, consentTextHash, isRegulated } from "@/domains/meta/conse
 import {
   MetaSubmitSignals,
   MetaTokenInput,
+  defaultEvents,
   graphVersion,
   readEvents,
   submitEvent,
@@ -62,6 +65,59 @@ const schema = {
 } as unknown as Pick<FormSchemaV1, "questions">;
 
 describe("customer details", () => {
+  it("come from the questions the owner mapped (NF26-04)", () => {
+    const two = {
+      questions: [
+        ...schema.questions,
+        {
+          id: "q_email2",
+          type: "email",
+          order: 4,
+          label: "Personal email",
+          settings: {},
+        },
+        { id: "q_full", type: "short_text", order: 5, label: "Full name", settings: {} },
+        { id: "q_phone", type: "phone", order: 6, label: "Mobile", settings: {} },
+      ],
+    } as unknown as Pick<FormSchemaV1, "questions">;
+    const answers = {
+      q_contact: { name: "Priya Shah", email: "priya@example.com", phone: "98123 45678" },
+      q_email: "work@example.com",
+      q_email2: "home@example.com",
+      q_full: "Asha Rao Iyer",
+      q_phone: "99999 11111",
+    };
+    // Unmapped: the first that fit, as before.
+    expect(customerDetails(two, answers)).toMatchObject({
+      em: "priya@example.com",
+      ph: "98123 45678",
+      fn: "Priya",
+      ln: "Shah",
+    });
+    expect(
+      customerDetails(two, answers, { em: "q_email2", ph: "q_phone", name: "q_full" }),
+    ).toMatchObject({
+      em: "home@example.com",
+      ph: "99999 11111",
+      fn: "Asha",
+      ln: "Iyer",
+    });
+    // A mapped question that's gone (or isn't one that fits) is ignored.
+    expect(customerDetails(two, answers, { em: "q_note" }).em).toBe("priya@example.com");
+    const candidates = matchCandidates(two);
+    expect(candidates.em.map((c) => c.id)).toEqual(["q_contact", "q_email", "q_email2"]);
+    expect(candidates.ph.map((c) => c.id)).toEqual(["q_contact", "q_phone"]);
+    expect(candidates.name.map((c) => c.id)).toEqual(["q_contact", "q_full"]);
+    expect(readQuestionMap({ em: "q_email2", ph: 3, name: "bad id!" })).toEqual({
+      em: "q_email2",
+    });
+  });
+
+  it("turn Purchase on by default only for a form that takes a payment (NF26-03)", () => {
+    expect(defaultEvents(false)).toMatchObject({ Lead: true, Purchase: false });
+    expect(defaultEvents(true)).toMatchObject({ Lead: true, Purchase: true });
+  });
+
   it("come from the questions made for them, never free text", () => {
     const details = customerDetails(schema, {
       q_note: "mail me at someone@else.com, +91 99999 99999",

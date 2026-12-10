@@ -1,6 +1,11 @@
 import type { CalculationV1, Expr } from "@/domains/forms/schema/logic-model";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
-import { calculationOrder, CALC_CHOICE_TYPES, usableInFormula } from "./calculations";
+import {
+  calculationOrder,
+  CALC_CHOICE_TYPES,
+  nestingDepth,
+  usableInFormula,
+} from "./calculations";
 
 /**
  * What's wrong with a form's calculations, for the builder (Formflow
@@ -28,17 +33,14 @@ export type CalculationIssue = {
 };
 
 export const MAX_FORMULA_LENGTH = 1000;
+/** Brackets and functions inside each other; a flat chain is 2. */
 const MAX_DEPTH = 20;
 
-function depthOf(e: Expr): number {
-  switch (e.type) {
-    case "binary":
-      return 1 + Math.max(depthOf(e.left), depthOf(e.right));
-    case "call":
-      return 1 + Math.max(0, ...e.args.map(depthOf));
-    default:
-      return 1;
-  }
+/** Why a formula is too long to save, or null (NF26-10). */
+export function formulaLengthProblem(text: string): string | null {
+  return text.length > MAX_FORMULA_LENGTH
+    ? `Too long: a formula can be up to ${MAX_FORMULA_LENGTH.toLocaleString("en-US")} characters, and this one has ${text.length.toLocaleString("en-US")}. Split it into smaller calculations.`
+    : null;
 }
 
 type Ctx = {
@@ -47,7 +49,11 @@ type Ctx = {
   calcs: Set<string>;
 };
 
-/** Whether an answer can make this divisor 0 or leave it empty. */
+/**
+ * Whether an answer can make this divisor 0 or leave it empty. Being
+ * required doesn't make it safe on its own (NF26-08): a number with no
+ * minimum above 0 can still be 0, as can an option worth 0 or "No".
+ */
 function canBeZero(e: Expr, ctx: Ctx): QuestionV1 | "zero" | null {
   switch (e.type) {
     case "literal":
@@ -59,9 +65,18 @@ function canBeZero(e: Expr, ctx: Ctx): QuestionV1 | "zero" | null {
       if (CALC_CHOICE_TYPES.has(q.type) && q.type !== "yes_no") {
         const options = (q.settings as { options?: { value?: number }[] }).options ?? [];
         if (options.some((o) => !o.value)) return q;
+        return null;
       }
       if (q.type === "yes_no") return q;
-      return null;
+      const settings = q.settings as { min?: unknown; max?: unknown };
+      const min = typeof settings.min === "number" ? settings.min : undefined;
+      const max = typeof settings.max === "number" ? settings.max : undefined;
+      // Ratings start at 1. A number or scale can be 0 unless its range
+      // leaves 0 out.
+      if (q.type === "rating") return null;
+      if (min !== undefined && min > 0) return null;
+      if (max !== undefined && max < 0) return null;
+      return q;
     }
     case "binary":
       if (e.op === "*") return canBeZero(e.left, ctx) ?? canBeZero(e.right, ctx);
@@ -216,8 +231,10 @@ function issuesOf(
               questionId: risk === "zero" ? undefined : risk.id,
               message:
                 risk === "zero"
-                  ? "It divides by 0, which gives 0."
-                  : `“${risk.label || "Untitled"}” can be empty or 0, so the division can give 0. Make it required, or wrap it: MAX(…, 1).`,
+                  ? "It divides by 0, so the result is always 0. Change the number it divides by."
+                  : !risk.required || risk.visibleIf
+                    ? `“${risk.label || "Untitled"}” can be empty or 0, so the division can give 0. Wrap it: MAX(…, 1), or make it required with a minimum above 0.`
+                    : `“${risk.label || "Untitled"}” can be 0, so the division can give 0. Wrap it: MAX(…, 1), or give it a minimum above 0.`,
             });
           }
         }
@@ -230,14 +247,15 @@ function issuesOf(
     }
   };
   walk(calc.expr);
+  // Wrapping a written 0 in MAX(0, 1) fixes nothing worth offering.
   const divide = out.find((i) => i.code === "divide_by_zero");
-  if (divide) divide.fix = withSafeDivisors(calc.expr, ctx);
-  if (depthOf(calc.expr) > MAX_DEPTH) {
+  if (divide?.questionId) divide.fix = withSafeDivisors(calc.expr, ctx);
+  if (nestingDepth(calc.expr) > MAX_DEPTH) {
     push({
       code: "too_deep",
       severity: "error",
-      title: "Too long",
-      message: "The formula is nested too deeply. Split it into smaller calculations.",
+      title: "Nested too deeply",
+      message: `It has more than ${MAX_DEPTH} brackets or functions inside each other. Split it into smaller calculations.`,
     });
   }
   return out;

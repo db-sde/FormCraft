@@ -200,6 +200,27 @@ function bool(n: boolean): number {
   return n ? 1 : 0;
 }
 
+/**
+ * How deeply a formula nests: brackets and function calls count, a long
+ * flat chain (1 + 1 + 1 …, 250 terms) doesn't (NF26-10). The parser
+ * builds `a + b + c` as ((a + b) + c), so the left side of a step stays
+ * at its parent's depth.
+ */
+export function nestingDepth(e: Expr): number {
+  let depth = 1;
+  let node: Expr = e;
+  // Walk down the left chain without recursing, so a long chain can't
+  // overflow the stack.
+  while (node.type === "binary") {
+    depth = Math.max(depth, 1 + nestingDepth(node.right));
+    node = node.left;
+  }
+  if (node.type === "call") {
+    depth = Math.max(depth, 1 + Math.max(0, ...node.args.map(nestingDepth)));
+  }
+  return depth;
+}
+
 /** A formula's value, by the calculation rules above. */
 export function calcNumber(expr: Expr, env: Env, depth = 0): number {
   if (depth > 40) return 0;
@@ -226,7 +247,8 @@ export function calcNumber(expr: Expr, env: Env, depth = 0): number {
     case "calc":
       return env.calcs[expr.calcId] ?? 0;
     case "binary": {
-      const a = next(expr.left);
+      // The left side of a chain stays at this depth (see nestingDepth).
+      const a = calcNumber(expr.left, env, depth);
       const b = next(expr.right);
       switch (expr.op) {
         case "+":

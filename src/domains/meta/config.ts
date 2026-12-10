@@ -26,6 +26,12 @@ export const DEFAULT_EVENTS: MetaEvents = {
   CompleteRegistration: false,
 };
 
+/** A new form's events: Purchase is on only when the form takes a
+ * payment (Formflow spec 04, Owner setup 3; QA NF26-03). */
+export function defaultEvents(hasPayment: boolean): MetaEvents {
+  return { ...DEFAULT_EVENTS, Purchase: hasPayment };
+}
+
 /** Meta refuses events older than this. */
 export const META_MAX_EVENT_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -101,6 +107,23 @@ export const MetaSettingsInput = z.object({
     ct: z.boolean(),
     zp: z.boolean(),
   }),
+  /** Which questions give the email, phone and name (NF26-04). */
+  questionMap: z
+    .object({
+      em: z
+        .string()
+        .regex(/^[A-Za-z0-9_-]{1,64}$/)
+        .optional(),
+      ph: z
+        .string()
+        .regex(/^[A-Za-z0-9_-]{1,64}$/)
+        .optional(),
+      name: z
+        .string()
+        .regex(/^[A-Za-z0-9_-]{1,64}$/)
+        .optional(),
+    })
+    .default({}),
   testEventCode: z
     .string()
     .trim()

@@ -12,10 +12,12 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { resolveClientIp } from "@/lib/http/ip";
 import { decryptJson, encryptJson, type EncryptedPayload } from "@/lib/crypto/encryption";
 import type { Json } from "@/lib/supabase/database.types";
+import { readPaymentConfig } from "@/domains/payments/config";
 import {
   MetaSettingsInput,
   MetaTokenInput,
   defaultConsentText,
+  defaultEvents,
   tokenContext,
   tokenHint,
 } from "@/domains/meta/config";
@@ -26,6 +28,7 @@ import {
   saveMetaToken,
   sendMetaTestEvent,
 } from "@/domains/meta/capi";
+import { readPanelSettings, type MetaPanelSettings } from "@/domains/meta/panel";
 
 /**
  * The Meta card's actions (Formflow features, stage 3). Each checks the
@@ -62,18 +65,26 @@ async function manageableForm(formId: string) {
   return { supabase, workspace, user, admin: createAdminClient() } as const;
 }
 
-/** The row, made with defaults the first time anything is saved. */
+/** The row, made with defaults the first time anything is saved:
+ * Purchase on only when the form takes a payment (NF26-03). */
 async function ensureSettings(
   admin: ReturnType<typeof createAdminClient>,
   formId: string,
   workspaceName: string,
 ) {
-  await admin
-    .from("meta_capi_settings")
-    .upsert(
-      { form_id: formId, consent_text: defaultConsentText(workspaceName) },
-      { onConflict: "form_id", ignoreDuplicates: true },
-    );
+  const { data: form } = await admin
+    .from("forms")
+    .select("payment_config")
+    .eq("id", formId)
+    .maybeSingle();
+  await admin.from("meta_capi_settings").upsert(
+    {
+      form_id: formId,
+      consent_text: defaultConsentText(workspaceName),
+      events: defaultEvents(!!readPaymentConfig(form?.payment_config ?? null)),
+    },
+    { onConflict: "form_id", ignoreDuplicates: true },
+  );
 }
 
 const PixelId = z
@@ -121,6 +132,7 @@ export async function saveMetaSettingsAction(
       enabled: s.enabled,
       events: s.events,
       match_fields: s.matchFields,
+      question_map: s.questionMap,
       test_event_code: s.testEventCode || null,
       consent_mode: s.consentMode,
       consent_text: s.consentText,
@@ -216,11 +228,20 @@ export async function retryMetaDeliveryAction(
     : { ok: false, message: "Meta didn't take it. The log says why." };
 }
 
-/** Another form's settings, pixel and token, for this one. */
+/** Another form's settings, pixel and token, for this one. The copy
+ * comes back so the page can show it (never the token, only its hint);
+ * which questions give the email, phone and name stays this form's own. */
 export async function copyMetaSettingsAction(
   formId: string,
   fromFormId: string,
-): Promise<Result> {
+): Promise<
+  | {
+      ok: true;
+      message?: string;
+      copied: { settings: MetaPanelSettings; pixelId: string };
+    }
+  | { ok: false; message: string }
+> {
   if (!z.string().uuid().safeParse(fromFormId).success || fromFormId === formId) {
     return { ok: false, message: "Form not found." };
   }
@@ -259,25 +280,39 @@ export async function copyMetaSettingsAction(
       .eq("id", formId)
       .eq("workspace_id", ctx.workspace.id);
   }
-  const { error } = await ctx.admin.from("meta_capi_settings").upsert(
-    {
-      form_id: formId,
-      enabled: from.enabled,
-      events: from.events,
-      match_fields: from.match_fields,
-      test_event_code: from.test_event_code,
-      consent_mode: from.consent_mode,
-      consent_text: from.consent_text,
-      privacy_url: from.privacy_url,
-      default_country_code: from.default_country_code,
-      token: token ? (encryptJson(token, tokenContext(formId)) as unknown as Json) : null,
-      token_hint: token ? tokenHint(token) : null,
-      status: token ? "ok" : "needs_token",
-      last_error: null,
-      updated_at: new Date().toISOString(),
+  const { data: copied, error } = await ctx.admin
+    .from("meta_capi_settings")
+    .upsert(
+      {
+        form_id: formId,
+        enabled: from.enabled,
+        events: from.events,
+        match_fields: from.match_fields,
+        test_event_code: from.test_event_code,
+        consent_mode: from.consent_mode,
+        consent_text: from.consent_text,
+        privacy_url: from.privacy_url,
+        default_country_code: from.default_country_code,
+        token: token
+          ? (encryptJson(token, tokenContext(formId)) as unknown as Json)
+          : null,
+        token_hint: token ? tokenHint(token) : null,
+        status: token ? "ok" : "needs_token",
+        last_error: null,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "form_id" },
+    )
+    .select("*")
+    .single();
+  if (error || !copied) return { ok: false, message: "Couldn't copy. Please try again." };
+  revalidatePath(`/forms/${formId}/integrations`);
+  return {
+    ok: true,
+    message: "Copied. This form now has the same pixel, token and settings.",
+    copied: {
+      settings: readPanelSettings(copied),
+      pixelId: source.meta_pixel_id ?? "",
     },
-    { onConflict: "form_id" },
-  );
-  if (error) return { ok: false, message: "Couldn't copy. Please try again." };
-  return done(formId);
+  };
 }

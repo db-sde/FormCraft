@@ -16,34 +16,44 @@ function optionsOf(q: QuestionV1): Option[] {
 }
 
 /**
- * A plausible answer for each question a formula can read, so the
- * builder can show "₹21,000 with test answers": the middle option, a
- * middle rating, 3 for a number (kept within its limits), and yes.
+ * The answer each question a formula can read is tried with, so the
+ * builder can show "₹6,500 with test answers": each question's first
+ * option (yes for yes/no), or 1 for numbers, kept within the question's
+ * limits (Formflow spec, Builder UI). `edited` holds the ones the owner
+ * changed with "Edit test answers" (NF26-07).
  */
-export function testAnswers(schema: FormSchemaV1): Record<string, unknown> {
+export function testAnswers(
+  schema: FormSchemaV1,
+  edited: Record<string, unknown> = {},
+): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const q of schema.questions) {
+    if (q.id in edited) {
+      out[q.id] = edited[q.id];
+      continue;
+    }
     const settings = q.settings as Record<string, unknown>;
     if (q.type === "yes_no") out[q.id] = true;
     else if (CALC_CHOICE_TYPES.has(q.type)) {
-      const options = optionsOf(q);
-      const middle = options[Math.floor((options.length - 1) / 2)];
-      if (middle) out[q.id] = q.type === "multi_select" ? [middle.id] : middle.id;
-    } else if (q.type === "number") {
-      const min = typeof settings.min === "number" ? settings.min : -Infinity;
-      const max = typeof settings.max === "number" ? settings.max : Infinity;
-      out[q.id] = Math.min(max, Math.max(min, 3));
-    } else if (q.type === "rating") {
-      out[q.id] = Math.ceil(
-        (typeof settings.scale === "number" ? settings.scale : 5) / 2,
-      );
+      const first = optionsOf(q)[0];
+      if (first) out[q.id] = q.type === "multi_select" ? [first.id] : first.id;
     } else if (CALC_NUMBER_TYPES.has(q.type)) {
-      const min = typeof settings.min === "number" ? settings.min : 0;
-      const max = typeof settings.max === "number" ? settings.max : 10;
-      out[q.id] = Math.round((min + max) / 2);
+      const min = typeof settings.min === "number" ? settings.min : -Infinity;
+      const max =
+        typeof settings.max === "number"
+          ? settings.max
+          : q.type === "rating" && typeof settings.scale === "number"
+            ? settings.scale
+            : Infinity;
+      out[q.id] = Math.min(max, Math.max(min, 1));
     }
   }
   return out;
+}
+
+/** The options a test answer can pick from, for "Edit test answers". */
+export function testAnswerOptions(q: QuestionV1): { id: string; label: string }[] {
+  return optionsOf(q).map((o) => ({ id: o.id, label: o.label || "Untitled" }));
 }
 
 /** How a test answer reads: "Advanced", "3", "Yes". */

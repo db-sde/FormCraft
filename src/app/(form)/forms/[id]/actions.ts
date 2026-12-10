@@ -19,6 +19,7 @@ import {
 import type { FormSchemaV1 } from "@/domains/forms";
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { isTransientDbError, withTransientRetry } from "@/lib/supabase/transient";
 import { trackEvent } from "@/lib/analytics/track";
 import { parseFormSchema } from "@/domains/forms/schema";
 import { hitRateLimit } from "@/domains/abuse/shared-rate-limit";
@@ -110,7 +111,12 @@ export async function publishAction(formId: string): Promise<PublishResult> {
 
   try {
     const admin = createAdminClient();
-    const result = await publishForm(supabase, formId, admin, user.id);
+    // A busy database or a dropped connection is tried again here rather
+    // than handed back as "try again" (NF26-02). Schema problems aren't
+    // transient, so they come back at once.
+    const result = await withTransientRetry(() =>
+      publishForm(supabase, formId, admin, user.id),
+    );
     await audit(admin, {
       workspaceId: workspace.id,
       actorId: user.id,
@@ -155,12 +161,20 @@ export async function publishAction(formId: string): Promise<PublishResult> {
         code: typeof failure?.code === "string" ? failure.code : undefined,
       }),
     );
-    return {
-      ok: false,
-      code: "unknown",
-      message: "Failed to publish. Please try again.",
-    };
+    return { ok: false, code: "unknown", message: publishFailureMessage(error) };
   }
+}
+
+/** A specific reason where one is known (NF26-02). */
+function publishFailureMessage(error: unknown): string {
+  const message = (error as { message?: unknown })?.message;
+  if (typeof message === "string" && message.includes("workspace_not_active")) {
+    return "This workspace can't create or publish forms right now. Contact Haikuform support.";
+  }
+  if (isTransientDbError(error)) {
+    return "The server was busy and publishing didn't go through. Nothing was lost: please try again in a moment.";
+  }
+  return "Failed to publish. Please try again.";
 }
 
 export async function unpublishAction(
