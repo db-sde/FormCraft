@@ -1,5 +1,7 @@
 "use client";
 
+import { mediaOf, type ResolvedMedia } from "@/domains/forms/media";
+import { MediaSettings } from "./media-settings";
 import { editsOptionsOnCanvas } from "./canvas-options";
 import { useState } from "react";
 import { useBuilderCapabilities } from "./builder-capabilities";
@@ -14,7 +16,6 @@ import { ConsentSettingsPanel, DateRangeSettingsPanel } from "./range-consent-se
 import { DateSettingsPanel } from "./date-settings";
 import { SliderSettingsPanel } from "./slider-settings";
 import { RepeatGroupSettingsPanel } from "./repeat-group-settings";
-import { ImageUploadField } from "./image-upload-field";
 import {
   ADDABLE_QUESTION_TYPES,
   QUESTION_TYPE_META,
@@ -338,36 +339,12 @@ export function SettingsPanel({
               }
             />
           </PanelField>
-          <SectionHead>Image</SectionHead>
-          <ImageUploadField
-            label="Image (optional)"
-            noun="an image"
+          <MediaSettings
+            media={mediaOf(question)}
+            onChange={(media) => onChange(withMedia(question, media))}
             workspaceId={workspaceId}
             formId={formId}
-            value={question.settings.imageUrl}
-            onChange={(imageUrl) =>
-              onChange({ ...question, settings: { ...question.settings, imageUrl } })
-            }
           />
-          {question.settings.imageUrl && (
-            <PanelField label="Image description (alt text)">
-              <Input
-                className={PANEL_INPUT}
-                value={question.settings.imageAlt ?? ""}
-                placeholder="What the image shows, for screen readers"
-                maxLength={300}
-                onChange={(e) =>
-                  onChange({
-                    ...question,
-                    settings: {
-                      ...question.settings,
-                      imageAlt: e.target.value || undefined,
-                    },
-                  })
-                }
-              />
-            </PanelField>
-          )}
         </>
       )}
 
@@ -1021,40 +998,13 @@ export function SettingsPanel({
         question.type !== "statement" &&
         question.type !== "page_break" && (
           <>
-            <SectionHead>Image</SectionHead>
-            {/* A picture above the question (QA FC15-34). */}
-            <ImageUploadField
-              label="Image above the question (optional)"
-              noun="an image"
+            {/* A picture, GIF or video (QA FC15-34, P1 spec 2). */}
+            <MediaSettings
+              media={mediaOf(question)}
+              onChange={(media) => onChange(withMedia(question, media))}
               workspaceId={workspaceId}
               formId={formId}
-              value={question.image?.url}
-              onChange={(url) =>
-                onChange({
-                  ...question,
-                  image: url ? { url, alt: question.image?.alt } : undefined,
-                })
-              }
             />
-            {question.image && (
-              <PanelField label="Image description (alt text)">
-                <Input
-                  className={PANEL_INPUT}
-                  value={question.image.alt ?? ""}
-                  placeholder="What the image shows, for screen readers"
-                  maxLength={300}
-                  onChange={(e) =>
-                    onChange({
-                      ...question,
-                      image: {
-                        url: question.image!.url,
-                        alt: e.target.value || undefined,
-                      },
-                    })
-                  }
-                />
-              </PanelField>
-            )}
           </>
         )}
     </div>
@@ -1159,4 +1109,14 @@ function LengthRangeError({ min, max }: { min?: number; max?: number }) {
       the minimum or raise the maximum.
     </p>
   );
+}
+
+/** A question with this media, and without the picture it had before
+ * media existed (P1 spec 2). */
+function withMedia(question: QuestionV1, media: ResolvedMedia | undefined): QuestionV1 {
+  const next = { ...question, media, image: undefined } as QuestionV1;
+  if (next.type === "welcome_screen" || next.type === "statement") {
+    next.settings = { ...next.settings, imageUrl: undefined, imageAlt: undefined };
+  }
+  return next;
 }

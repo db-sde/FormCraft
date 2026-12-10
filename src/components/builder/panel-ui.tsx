@@ -172,7 +172,8 @@ export function Segmented<T extends string>({
             aria-checked={value === o.value}
             onClick={() => onChange(o.value)}
             className={cn(
-              "fc-focus h-[30px] flex-1 basis-auto rounded-[5px] px-2.5 text-[13px] font-semibold whitespace-nowrap",
+              // 44px to tap on phones (P1 spec 2, video-m2).
+              "fc-focus h-[30px] flex-1 basis-auto rounded-[5px] px-2.5 text-[13px] font-semibold whitespace-nowrap max-md:h-11",
               value === o.value
                 ? "bg-secondary text-secondary-foreground"
                 : "text-foreground hover:bg-hover-wash",

@@ -1,3 +1,5 @@
+import { VIDEO_FRAME_ORIGINS } from "@/domains/forms/media";
+
 /**
  * The Content-Security-Policy for every page, built per request with a
  * fresh nonce (see src/proxy.ts). Scripts run only if they carry the
@@ -142,6 +144,9 @@ export function buildCsp({
     "frame-src": [
       "'self'",
       ...SCHEDULER_FRAMES,
+      // Video links on questions (P1 spec 2): these players only. The
+      // builder's Preview plays them too.
+      ...VIDEO_FRAME_ORIGINS,
       ...(publicForm ? [CAPTCHA_HOST, ...RAZORPAY_FRAMES] : []),
     ],
     "worker-src": ["'self'", "blob:"],

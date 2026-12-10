@@ -284,6 +284,13 @@ export function QuestionList({
               >
                 {label}
               </span>
+              {!selected &&
+                (question.media?.kind === "video_link" ||
+                  question.media?.kind === "gif") && (
+                  <span className="text-muted-foreground border-border shrink-0 rounded-full border px-1.5 text-[10.5px] font-semibold">
+                    {question.media.kind === "gif" ? "GIF" : "video"}
+                  </span>
+                )}
               <LogicBadges
                 number={number ?? undefined}
                 marks={logic?.get(question.id)}

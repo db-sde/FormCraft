@@ -1,4 +1,5 @@
 import { HAIKUFORM_DEFAULT } from "@/domains/themes/presets";
+import type { ParsedVideo } from "@/domains/forms/media";
 import { nanoid } from "nanoid";
 import { QuestionV1, type EndingV1, type FormSchemaV1 } from "@/domains/forms/schema/v1";
 import type { QuestionType } from "@/domains/forms/schema/question-types";
@@ -31,6 +32,8 @@ export type ImportedQuestion = {
   description?: string;
   required?: boolean;
   settings?: Record<string, unknown>;
+  /** A video link the source attached, already parsed (P1 spec 2). */
+  media?: ParsedVideo;
   status: Exclude<FieldStatus, "unknown">;
   note?: string;
 };
@@ -144,6 +147,17 @@ export function buildImportedSchema(
       description: clip(item.description, 2000) || undefined,
       required: item.required ?? false,
       settings: { ...(base.settings as object), ...(item.settings ?? {}) },
+      ...(item.media
+        ? {
+            media: {
+              kind: "video_link" as const,
+              ...item.media,
+              play: "tap" as const,
+              holdUntilEnded: false,
+              layout: "above" as const,
+            },
+          }
+        : {}),
     };
     // Each question must stand on its own; one that doesn't parse is
     // reported, not allowed to sink the whole import.

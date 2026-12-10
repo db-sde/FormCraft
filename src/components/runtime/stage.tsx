@@ -300,7 +300,13 @@ export function StageActions({
   backLabel = "Back",
   busyLabel = "Submitting…",
   unanswered = false,
+  hold = null,
+  holdLabel = "Watch to continue",
 }: {
+  /** Next waits for a video to end (P1 spec 2): the share watched, 0–1;
+   * null when nothing holds it. */
+  hold?: number | null;
+  holdLabel?: string;
   /** A required question with no answer yet: OK looks dimmed but stays
    * tappable (aria-disabled), so a tap says what's missing instead of
    * doing nothing (question types §4). */
@@ -345,7 +351,7 @@ export function StageActions({
       )}
       <StageButton
         onClick={onNext}
-        disabled={submitting || disabled}
+        disabled={submitting || disabled || hold !== null}
         aria-busy={submitting || undefined}
         aria-disabled={unanswered || undefined}
         tabIndex={inert ? -1 : undefined}
@@ -355,13 +361,29 @@ export function StageActions({
           // The public form is phone-sized below 768px.
           "max-md:in-data-[mode=auto]:flex-1",
           submitting && "bg-[color-mix(in_oklab,var(--st-primary)_75%,var(--st-bg))]",
+          hold !== null &&
+            "relative overflow-hidden opacity-70 disabled:cursor-not-allowed",
         )}
       >
         {submitting && (
           <span className="size-[15px] animate-spin rounded-full border-2 border-current border-t-transparent" />
         )}
-        {submitting ? busyLabel : label}
-        {showCheck && !submitting && <Check aria-hidden className="size-4" />}
+        {submitting ? busyLabel : hold !== null ? holdLabel : label}
+        {showCheck && !submitting && hold === null && (
+          <Check aria-hidden className="size-4" />
+        )}
+        {hold !== null && (
+          <span
+            aria-hidden
+            data-testid="hold-progress"
+            className="absolute inset-x-0 bottom-0 h-[3px] bg-current/25"
+          >
+            <span
+              className="block h-full bg-current transition-[width] duration-500"
+              style={{ width: `${Math.round(Math.max(0, Math.min(1, hold)) * 100)}%` }}
+            />
+          </span>
+        )}
       </StageButton>
       {enterHint && !submitting && (
         <span className="text-[12.5px] text-(--st-muted) in-data-[mode=phone]:hidden max-md:in-data-[mode=auto]:hidden [@media(hover:none)]:hidden">

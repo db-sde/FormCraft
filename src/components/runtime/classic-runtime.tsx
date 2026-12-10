@@ -1,5 +1,7 @@
 "use client";
 
+import { mediaOf } from "@/domains/forms/media";
+import { QuestionMediaView } from "./question-media";
 import type { EndingExtras } from "@/domains/responses/after-submit";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { contactFromAnswers, schedulerEmbedUrl } from "@/domains/forms/scheduler";
@@ -738,18 +740,11 @@ function ClassicItem({
 }) {
   const t = useRuntimeStrings();
   const screen = question.type === "welcome_screen" || question.type === "statement";
-  const picture = screen
-    ? question.settings.imageUrl
-      ? { url: question.settings.imageUrl, alt: question.settings.imageAlt }
-      : null
-    : (question.image ?? null);
-  const image = picture ? (
-    // eslint-disable-next-line @next/next/no-img-element -- creator-uploaded Supabase Storage URL
-    <img
-      src={picture.url}
-      alt={picture.alt ?? ""}
-      className="max-h-64 w-full rounded-(--st-tile-br) object-contain"
-    />
+  // The classic layout shows media above each question, whatever its
+  // layout, and doesn't hold Next for a video (P1 spec 2).
+  const media = mediaOf(question);
+  const image = media ? (
+    <QuestionMediaView key={question.id} media={{ ...media, layout: "above" }} />
   ) : null;
 
   if (question.type === "welcome_screen") {

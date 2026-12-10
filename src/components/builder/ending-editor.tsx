@@ -1,5 +1,7 @@
 "use client";
 
+import { mediaOf } from "@/domains/forms/media";
+import { MediaSettings } from "./media-settings";
 import { useState } from "react";
 import type { EndingV1, FormSchemaV1 } from "@/domains/forms/schema/v1";
 import { DEFAULT_REDIRECT_DELAY } from "@/domains/forms/redirect";
@@ -52,8 +54,14 @@ export function EndingSettingsPanel({
   meta,
   onMetaChange,
   brandingRemovable = true,
+  workspaceId,
+  formId,
 }: {
   brandingRemovable?: boolean;
+  /** For uploading a picture or GIF (P1 spec 2); no Media section
+   * without them. */
+  workspaceId?: string;
+  formId?: string;
   ending: EndingV1;
   onChange: (next: EndingV1) => void;
   meta?: FormSchemaV1["meta"];
@@ -105,6 +113,14 @@ export function EndingSettingsPanel({
         />
       </PanelField>
       <SchedulerField ending={ending} onChange={onChange} />
+      {workspaceId && formId && (
+        <MediaSettings
+          media={mediaOf(ending)}
+          onChange={(media) => onChange({ ...ending, media })}
+          workspaceId={workspaceId}
+          formId={formId}
+        />
+      )}
       <SwitchRow
         label="Show “Made with Haikuform”"
         hint={brandingRemovable ? undefined : "Removing it starts on the Starter plan."}

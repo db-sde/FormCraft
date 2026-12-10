@@ -757,3 +757,56 @@ html[data-save-bar] [data-sonner-toaster][data-y-position="bottom"] {
     background: var(--st-muted);
   }
 }
+
+/* Media left or right of a question (P1 spec 2): two columns from
+   768px (and in the builder canvas, which has no data-mode); on phones
+   the wrappers vanish, so the media stacks above the question and the
+   answer bar still sticks to the bottom. The stage widens to fit. */
+@layer components {
+  .fc-media-side,
+  .fc-media-body {
+    display: contents;
+  }
+  .fc-stage[data-mode="desktop"] .fc-wide,
+  .fc-stage:not([data-mode]) .fc-wide {
+    --st-maxw: 1040px;
+  }
+  .fc-stage[data-mode="desktop"] .fc-media-side,
+  .fc-stage:not([data-mode]) .fc-media-side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 48px;
+    width: 100%;
+  }
+  .fc-stage[data-mode="desktop"] .fc-media-body,
+  .fc-stage:not([data-mode]) .fc-media-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--st-gap);
+  }
+  .fc-stage[data-mode="desktop"] .fc-media-right .fc-media,
+  .fc-stage:not([data-mode]) .fc-media-right .fc-media {
+    order: 2;
+  }
+  @media (min-width: 768px) {
+    .fc-stage[data-mode="auto"] .fc-wide {
+      --st-maxw: 1040px;
+    }
+    .fc-stage[data-mode="auto"] .fc-media-side {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: center;
+      column-gap: 48px;
+      width: 100%;
+    }
+    .fc-stage[data-mode="auto"] .fc-media-body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--st-gap);
+    }
+    .fc-stage[data-mode="auto"] .fc-media-right .fc-media {
+      order: 2;
+    }
+  }
+}

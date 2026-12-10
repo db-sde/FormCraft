@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { mediaNote } from "@/domains/forms/media";
 import type { Database } from "@/lib/supabase/database.types";
 import {
   answerLines,
@@ -179,7 +180,8 @@ export async function documentContent(
         });
         continue;
       }
-      rows.push({ label: line.label, value: line.value });
+      // "(video)" / "(GIF)": a PDF has no player (P1 spec 2).
+      rows.push({ label: line.label + mediaNote(line.question), value: line.value });
     }
   }
   const payment = paymentLabel(ctx.payment);

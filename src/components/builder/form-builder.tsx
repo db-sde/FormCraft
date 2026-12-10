@@ -1479,6 +1479,11 @@ export function FormBuilder({
   // Jumps with nowhere to go (builder fixes §8): counted in the header,
   // marked in the list, confirmed before publishing.
   const logicIssues = unsetJumps(schema);
+  // GIFs with no text alternative (P1 spec 2): a warning, not a block.
+  const gifsMissingAlt = [...schema.questions, ...schema.endings].filter(
+    (item) => item.media?.kind === "gif" && !item.media.alt?.trim(),
+  );
+  const publishWarnings = logicIssues.length + gifsMissingAlt.length;
   // The flow map (Formflow features, stage 4) and its issues: questions
   // nobody can reach, jumps that go nowhere, endings never used. Counted
   // in the header in both views; none of them blocks publishing.
@@ -1603,6 +1608,15 @@ export function FormBuilder({
     }
   }
   function goToLogicIssue() {
+    if (logicIssues.length === 0 && gifsMissingAlt[0]) {
+      const item = gifsMissingAlt[0];
+      setSelection(
+        schema.questions.some((q) => q.id === item.id)
+          ? { kind: "question", id: item.id }
+          : { kind: "ending", id: item.id },
+      );
+      return;
+    }
     const first = logicIssues[0];
     if (first?.questionId) setSelection({ kind: "question", id: first.questionId });
     else setSelection({ kind: "logic" });
@@ -1773,7 +1787,7 @@ export function FormBuilder({
                 )}
                 disabled={!ready || publishing || upToDate || archived || stepCount === 0}
                 onClick={() =>
-                  logicIssues.length > 0 ? setConfirmIssues(true) : void handlePublish()
+                  publishWarnings > 0 ? setConfirmIssues(true) : void handlePublish()
                 }
               >
                 {publishing && <ButtonSpinner />}
@@ -2027,7 +2041,7 @@ export function FormBuilder({
               disabled={!ready || publishing || upToDate || archived || stepCount === 0}
               title={stepCount === 0 ? "Add a question first" : undefined}
               onClick={() =>
-                logicIssues.length > 0 ? setConfirmIssues(true) : void handlePublish()
+                publishWarnings > 0 ? setConfirmIssues(true) : void handlePublish()
               }
             >
               {publishing && <ButtonSpinner />}
@@ -2965,6 +2979,8 @@ export function FormBuilder({
                       meta={schema.meta}
                       onMetaChange={(meta) => setSchema((s) => ({ ...s, meta }))}
                       brandingRemovable={brandingRemovable}
+                      workspaceId={workspaceId}
+                      formId={formId}
                     />
                   )}
                   {selection.kind === "theme" && (
@@ -3186,14 +3202,35 @@ export function FormBuilder({
                 <AlertTriangle />
               </AlertDialogMedia>
               <AlertDialogTitle>
-                Publish with {logicIssues.length} logic issue
-                {logicIssues.length === 1 ? "" : "s"}?
+                {logicIssues.length > 0 ? (
+                  <>
+                    Publish with {logicIssues.length} logic issue
+                    {logicIssues.length === 1 ? "" : "s"}?
+                  </>
+                ) : (
+                  <>
+                    Publish with {gifsMissingAlt.length} GIF
+                    {gifsMissingAlt.length === 1 ? "" : "s"} not described?
+                  </>
+                )}
               </AlertDialogTitle>
               <AlertDialogDescription>
-                {logicIssues.length === 1 ? "A jump has" : "Some jumps have"} nowhere to
-                go. Until {logicIssues.length === 1 ? "it's" : "they're"} fixed, people
-                who reach {logicIssues.length === 1 ? "it" : "them"} carry on to the next
-                question.
+                {logicIssues.length > 0 && (
+                  <>
+                    {logicIssues.length === 1 ? "A jump has" : "Some jumps have"} nowhere
+                    to go. Until {logicIssues.length === 1 ? "it's" : "they're"} fixed,
+                    people who reach {logicIssues.length === 1 ? "it" : "them"} carry on
+                    to the next question.{" "}
+                  </>
+                )}
+                {gifsMissingAlt.length > 0 && (
+                  <>
+                    {gifsMissingAlt.length === 1 ? "A GIF has" : "Some GIFs have"} no text
+                    alternative, so screen readers can&apos;t say what{" "}
+                    {gifsMissingAlt.length === 1 ? "it shows" : "they show"}. Add one in
+                    Media.
+                  </>
+                )}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

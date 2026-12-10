@@ -1,5 +1,12 @@
 "use client";
 
+import { mediaOf } from "@/domains/forms/media";
+import {
+  isSideLayout,
+  MediaShell,
+  QuestionMediaView,
+} from "@/components/runtime/question-media";
+import { scrollToMediaSettings } from "./media-settings";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { showsMadeWith } from "@/domains/forms/branding";
 import { AlertTriangle, Check, Eye, Flag, Palette } from "lucide-react";
@@ -428,16 +435,17 @@ function QuestionStage({
   // min-w-0 grow: beside the required "*" the title fills the row and
   // wraps at the column's edge, as in Preview; without it the flex item
   // shrank to the text and every title wrapped once.
+  const media = mediaOf(question);
+  const mediaNode =
+    media && media.layout !== "background" ? (
+      <QuestionMediaView media={media} preview onSelect={scrollToMediaSettings} />
+    ) : null;
+  const stageTheme =
+    media?.layout === "background" ? { ...theme, backgroundImageUrl: media.url } : theme;
+  const wide = isSideLayout(media) ? "fc-wide" : undefined;
+
   const label = (
     <div className="relative min-w-0 grow">
-      {question.image && (
-        // eslint-disable-next-line @next/next/no-img-element -- creator-uploaded Supabase Storage URL
-        <img
-          src={question.image.url}
-          alt={question.image.alt ?? ""}
-          className="mb-3 max-h-48 w-full rounded-(--st-tile-br) object-contain"
-        />
-      )}
       <textarea
         key={`l-${question.id}`}
         ref={labelRef}
@@ -532,8 +540,9 @@ function QuestionStage({
       (isLast ? "Submit" : question.type === "statement" ? "Continue" : "Start");
     return (
       <Stage
-        theme={theme}
+        theme={stageTheme}
         mode="canvas"
+        contentClassName={wide}
         {...canvasProgress(
           theme,
           question.type === "welcome_screen" ? 0 : number / Math.max(total, 1),
@@ -543,28 +552,22 @@ function QuestionStage({
         className="size-full"
       >
         <div className="flex flex-col gap-4">
-          {question.settings.imageUrl && (
-            // eslint-disable-next-line @next/next/no-img-element -- creator-uploaded Supabase Storage URL
-            <img
-              src={question.settings.imageUrl}
-              alt={question.settings.imageAlt ?? ""}
-              className="max-h-48 w-full rounded-(--st-tile-br) object-contain"
-            />
-          )}
-          {label}
-          {description}
-          <div className="mt-2 flex items-center gap-3">
-            <StageButton
-              tabIndex={-1}
-              aria-hidden
-              className="pointer-events-none px-[26px]"
-            >
-              {buttonLabel}
-            </StageButton>
-            <span className="text-[12.5px] text-(--st-muted) in-data-[mode=phone]:hidden pointer-coarse:hidden">
-              press Enter ↵
-            </span>
-          </div>
+          <MediaShell media={media} node={mediaNode}>
+            {label}
+            {description}
+            <div className="mt-2 flex items-center gap-3">
+              <StageButton
+                tabIndex={-1}
+                aria-hidden
+                className="pointer-events-none px-[26px]"
+              >
+                {buttonLabel}
+              </StageButton>
+              <span className="text-[12.5px] text-(--st-muted) in-data-[mode=phone]:hidden pointer-coarse:hidden">
+                press Enter ↵
+              </span>
+            </div>
+          </MediaShell>
         </div>
       </Stage>
     );
@@ -572,8 +575,9 @@ function QuestionStage({
 
   return (
     <Stage
-      theme={theme}
+      theme={stageTheme}
       mode="canvas"
+      contentClassName={wide}
       {...canvasProgress(
         theme,
         (number - 1 + (contactFields ? (screen + 1) / contactFields.length : 1)) /
@@ -583,68 +587,70 @@ function QuestionStage({
       )}
       className="size-full"
     >
-      <StageNumber n={number} />
-      <div className="flex flex-col gap-2">
-        <div className="flex items-start">
-          {label}
-          {question.required && question.type !== "contact_info" && (
-            <span
-              aria-hidden
-              className={cn(stageLabelClass, "pl-1 text-(--st-primary-ink)")}
-            >
-              *
-            </span>
-          )}
+      <MediaShell media={media} node={mediaNode}>
+        <StageNumber n={number} />
+        <div className="flex flex-col gap-2">
+          <div className="flex items-start">
+            {label}
+            {question.required && question.type !== "contact_info" && (
+              <span
+                aria-hidden
+                className={cn(stageLabelClass, "pl-1 text-(--st-primary-ink)")}
+              >
+                *
+              </span>
+            )}
+          </div>
+          {description}
         </div>
-        {description}
-      </div>
-      {contactFields && (
-        <div
-          role="tablist"
-          aria-label="Screens of this question"
-          className="flex flex-wrap items-center gap-1.5 text-[12.5px]"
-        >
-          {contactFields.map((field, i) => (
-            <button
-              key={field}
-              type="button"
-              role="tab"
-              aria-selected={i === screen}
-              onClick={() => setScreenPick({ id: question.id, index: i })}
-              className={cn(
-                "rounded-full border px-2.5 py-0.5 font-semibold transition-colors",
-                i === screen
-                  ? "border-(--st-primary-ink) text-(--st-primary-ink)"
-                  : "border-(--st-line) text-(--st-muted) hover:text-(--st-text)",
-              )}
-            >
-              {i + 1}. {CONTACT_FIELD_LABELS[field]}
-            </button>
-          ))}
-          <span className="text-(--st-muted)">each is its own screen</span>
-        </div>
-      )}
-      {answers ?? (
-        <RuntimeQuestionInput
-          key={`${question.id}:${contactFields ? contactFields[screen] : ""}`}
-          question={question}
-          contactField={contactFields ? contactFields[screen] : undefined}
-          value={undefined}
-          onChange={() => undefined}
-          preview
+        {contactFields && (
+          <div
+            role="tablist"
+            aria-label="Screens of this question"
+            className="flex flex-wrap items-center gap-1.5 text-[12.5px]"
+          >
+            {contactFields.map((field, i) => (
+              <button
+                key={field}
+                type="button"
+                role="tab"
+                aria-selected={i === screen}
+                onClick={() => setScreenPick({ id: question.id, index: i })}
+                className={cn(
+                  "rounded-full border px-2.5 py-0.5 font-semibold transition-colors",
+                  i === screen
+                    ? "border-(--st-primary-ink) text-(--st-primary-ink)"
+                    : "border-(--st-line) text-(--st-muted) hover:text-(--st-text)",
+                )}
+              >
+                {i + 1}. {CONTACT_FIELD_LABELS[field]}
+              </button>
+            ))}
+            <span className="text-(--st-muted)">each is its own screen</span>
+          </div>
+        )}
+        {answers ?? (
+          <RuntimeQuestionInput
+            key={`${question.id}:${contactFields ? contactFields[screen] : ""}`}
+            question={question}
+            contactField={contactFields ? contactFields[screen] : undefined}
+            value={undefined}
+            onChange={() => undefined}
+            preview
+          />
+        )}
+        <StageActions
+          showBack={false}
+          label={isLast ? "Submit" : "OK"}
+          showCheck={!isLast}
+          inert
+          enterHint={
+            question.type === "long_text"
+              ? "Shift ⇧ + Enter ↵ for a new line"
+              : "press Enter ↵"
+          }
         />
-      )}
-      <StageActions
-        showBack={false}
-        label={isLast ? "Submit" : "OK"}
-        showCheck={!isLast}
-        inert
-        enterHint={
-          question.type === "long_text"
-            ? "Shift ⇧ + Enter ↵ for a new line"
-            : "press Enter ↵"
-        }
-      />
+      </MediaShell>
     </Stage>
   );
 }
@@ -690,70 +696,91 @@ function EndingStage({
     titleRef.current?.select();
     onTitleFocused?.();
   }, [focusTitle, ending.id, onTitleFocused]);
+  const endingMedia = mediaOf(ending);
   return (
     <Stage
-      theme={theme}
+      theme={
+        endingMedia?.layout === "background"
+          ? { ...theme, backgroundImageUrl: endingMedia.url }
+          : theme
+      }
+      contentClassName={isSideLayout(endingMedia) ? "fc-wide" : undefined}
       mode="canvas"
       {...canvasProgress(theme, 1, 0, 0)}
       madeWith={showsMadeWith(ending, brandingRemovable)}
       className="size-full"
     >
       <div className="my-auto flex flex-col items-center gap-4 pb-10 text-center">
-        <span
-          aria-hidden
-          className="grid size-14 place-items-center rounded-full border border-(--st-line) bg-(--st-sel) text-(--st-primary-ink)"
+        <MediaShell
+          media={endingMedia}
+          node={
+            endingMedia && endingMedia.layout !== "background" ? (
+              <QuestionMediaView
+                media={endingMedia}
+                preview
+                onSelect={scrollToMediaSettings}
+              />
+            ) : null
+          }
         >
-          <Check className="size-7" strokeWidth={2.5} />
-        </span>
-        <div className="relative w-full text-left">
-          <textarea
-            key={`l-${ending.id}`}
-            ref={titleRef}
-            rows={1}
-            value={ending.title}
-            placeholder="Thank you!"
-            aria-label="Ending title"
-            onChange={(e) => {
-              onChange({ ...ending, title: e.target.value });
-              titleRecall.onInput(e.target.value, e.target.selectionStart);
-            }}
-            onKeyDown={(e) => {
-              if (titleRecall.onKeyDown(e)) return;
-              blurOnEscape(e);
-            }}
-            className={cn(EDITABLE, stageTitleClass, "text-center")}
-          />
-          {titleRecall.menu}
-        </div>
-        <div className="relative w-full max-w-[460px] text-left">
-          <textarea
-            key={`d-${ending.id}`}
-            ref={descriptionRef}
-            rows={1}
-            value={ending.description ?? ""}
-            placeholder="Your response has been sent."
-            aria-label="Ending description"
-            onChange={(e) => {
-              onChange({ ...ending, description: e.target.value });
-              descriptionRecall.onInput(e.target.value, e.target.selectionStart);
-            }}
-            onKeyDown={(e) => {
-              if (descriptionRecall.onKeyDown(e)) return;
-              blurOnEscape(e);
-            }}
-            className={cn(EDITABLE, stageDescClass, "text-center")}
-          />
-          {descriptionRecall.menu}
-        </div>
-        {ending.redirectUrl && (
-          <StageButton
-            tabIndex={-1}
-            aria-hidden
-            className="pointer-events-none mt-2 px-[26px]"
-          >
-            {ending.buttonLabel || "Continue"}
-          </StageButton>
-        )}
+          {(!endingMedia || endingMedia.layout === "background") && (
+            <span
+              aria-hidden
+              className="grid size-14 place-items-center rounded-full border border-(--st-line) bg-(--st-sel) text-(--st-primary-ink)"
+            >
+              <Check className="size-7" strokeWidth={2.5} />
+            </span>
+          )}
+          <div className="relative w-full text-left">
+            <textarea
+              key={`l-${ending.id}`}
+              ref={titleRef}
+              rows={1}
+              value={ending.title}
+              placeholder="Thank you!"
+              aria-label="Ending title"
+              onChange={(e) => {
+                onChange({ ...ending, title: e.target.value });
+                titleRecall.onInput(e.target.value, e.target.selectionStart);
+              }}
+              onKeyDown={(e) => {
+                if (titleRecall.onKeyDown(e)) return;
+                blurOnEscape(e);
+              }}
+              className={cn(EDITABLE, stageTitleClass, "text-center")}
+            />
+            {titleRecall.menu}
+          </div>
+          <div className="relative w-full max-w-[460px] text-left">
+            <textarea
+              key={`d-${ending.id}`}
+              ref={descriptionRef}
+              rows={1}
+              value={ending.description ?? ""}
+              placeholder="Your response has been sent."
+              aria-label="Ending description"
+              onChange={(e) => {
+                onChange({ ...ending, description: e.target.value });
+                descriptionRecall.onInput(e.target.value, e.target.selectionStart);
+              }}
+              onKeyDown={(e) => {
+                if (descriptionRecall.onKeyDown(e)) return;
+                blurOnEscape(e);
+              }}
+              className={cn(EDITABLE, stageDescClass, "text-center")}
+            />
+            {descriptionRecall.menu}
+          </div>
+          {ending.redirectUrl && (
+            <StageButton
+              tabIndex={-1}
+              aria-hidden
+              className="pointer-events-none mt-2 px-[26px]"
+            >
+              {ending.buttonLabel || "Continue"}
+            </StageButton>
+          )}
+        </MediaShell>
       </div>
     </Stage>
   );

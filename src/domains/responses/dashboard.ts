@@ -1,4 +1,5 @@
 import { publishedVersionNumber } from "@/domains/forms/versions/history";
+import { mediaNote } from "@/domains/forms/media";
 import { UPLOAD_ANSWER_TYPES } from "@/domains/forms/schema/question-types";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
@@ -695,7 +696,8 @@ export async function getResponseDetail(
     .filter((q) => !NON_ANSWERABLE_TYPES.has(q.type))
     .map((q) => ({
       questionId: q.id,
-      label: questionColumnLabel(q),
+      // "(video)" / "(GIF)": no player here (P1 spec 2).
+      label: questionColumnLabel(q) + mediaNote(q),
       formatted: answerDetailValue(q, answersByQuestion.get(q.id)),
       value: answersByQuestion.get(q.id),
       question: q,

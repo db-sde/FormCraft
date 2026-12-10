@@ -51,6 +51,11 @@ process.env.RAZORPAY_CHECKOUT_SCRIPT = `http://127.0.0.1:${FAKE_RAZORPAY_PORT}/c
 export const FAKE_META_PORT = 4606;
 process.env.META_GRAPH_BASE = `http://127.0.0.1:${FAKE_META_PORT}`;
 
+// YouTube, Vimeo and Loom lookups (P1 spec 2: video titles and posters):
+// a stand-in video-media.spec.ts serves, so a test never reaches them.
+export const FAKE_VIDEO_PORT = 4607;
+process.env.VIDEO_PROVIDER_BASE = `http://127.0.0.1:${FAKE_VIDEO_PORT}`;
+
 export default defineConfig({
   testDir: "./tests/e2e",
   globalSetup: "./tests/e2e/global-setup.ts",

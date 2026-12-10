@@ -64,6 +64,10 @@ export type UiStrings = {
   required: string;
   /** Under an ending's title when it has no text of its own (P2-1). */
   responseSent: string;
+  /** Video on a question (P1 spec 2): OK while Next waits for the end. */
+  watchToContinue: string;
+  videoWatched: string;
+  showTranscript: string;
 };
 
 const EN: UiStrings = {
@@ -98,10 +102,16 @@ const EN: UiStrings = {
   signed: "Signed",
   required: "(required)",
   responseSent: "Your response has been sent.",
+  watchToContinue: "Watch to continue",
+  videoWatched: "Video watched. You can go on.",
+  showTranscript: "Show transcript",
 };
 
 const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
   es: {
+    watchToContinue: "Mira el vídeo para continuar",
+    videoWatched: "Vídeo visto. Puedes continuar.",
+    showTranscript: "Mostrar transcripción",
     responseSent: "Tu respuesta se ha enviado.",
     startOver: "Empezar de nuevo",
     required: "(obligatoria)",
@@ -127,6 +137,9 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "Idioma",
   },
   fr: {
+    watchToContinue: "Regardez pour continuer",
+    videoWatched: "Vidéo regardée. Vous pouvez continuer.",
+    showTranscript: "Afficher la transcription",
     responseSent: "Votre réponse a bien été envoyée.",
     startOver: "Recommencer",
     required: "(obligatoire)",
@@ -153,6 +166,9 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "Langue",
   },
   de: {
+    watchToContinue: "Zum Fortfahren ansehen",
+    videoWatched: "Video angesehen. Du kannst weitermachen.",
+    showTranscript: "Transkript anzeigen",
     responseSent: "Deine Antwort wurde gesendet.",
     startOver: "Neu beginnen",
     required: "(Pflichtfeld)",
@@ -179,6 +195,9 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "Sprache",
   },
   pt: {
+    watchToContinue: "Assista para continuar",
+    videoWatched: "Vídeo assistido. Você pode continuar.",
+    showTranscript: "Mostrar transcrição",
     responseSent: "A sua resposta foi enviada.",
     startOver: "Recomeçar",
     required: "(obrigatória)",
@@ -199,6 +218,9 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "Idioma",
   },
   it: {
+    watchToContinue: "Guarda per continuare",
+    videoWatched: "Video guardato. Puoi proseguire.",
+    showTranscript: "Mostra trascrizione",
     responseSent: "La tua risposta è stata inviata.",
     required: "(obbligatoria)",
     next: "Avanti",
@@ -215,6 +237,9 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "Lingua",
   },
   nl: {
+    watchToContinue: "Bekijk om verder te gaan",
+    videoWatched: "Video bekeken. Je kunt verder.",
+    showTranscript: "Transcript tonen",
     responseSent: "Je antwoord is verzonden.",
     required: "(verplicht)",
     next: "Volgende",
@@ -231,6 +256,9 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "Taal",
   },
   hi: {
+    watchToContinue: "आगे बढ़ने के लिए देखें",
+    videoWatched: "वीडियो देख लिया। आप आगे बढ़ सकते हैं।",
+    showTranscript: "ट्रांसक्रिप्ट दिखाएँ",
     responseSent: "आपका जवाब भेज दिया गया है।",
     required: "(आवश्यक)",
     next: "आगे",
@@ -247,6 +275,9 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "भाषा",
   },
   ja: {
+    watchToContinue: "視聴して続ける",
+    videoWatched: "動画を視聴しました。次に進めます。",
+    showTranscript: "文字起こしを表示",
     responseSent: "回答を送信しました。",
     required: "(必須)",
     next: "次へ",
@@ -263,6 +294,9 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "言語",
   },
   zh: {
+    watchToContinue: "观看后继续",
+    videoWatched: "视频已看完，可以继续。",
+    showTranscript: "显示文字稿",
     responseSent: "你的回答已提交。",
     required: "（必填）",
     next: "下一页",
@@ -279,6 +313,9 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "语言",
   },
   ar: {
+    watchToContinue: "شاهد للمتابعة",
+    videoWatched: "تمت مشاهدة الفيديو. يمكنك المتابعة.",
+    showTranscript: "عرض النص",
     responseSent: "تم إرسال ردك.",
     required: "(مطلوب)",
     next: "التالي",

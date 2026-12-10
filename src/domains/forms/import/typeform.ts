@@ -1,4 +1,5 @@
 import type { QuestionType } from "@/domains/forms/schema/question-types";
+import { parseVideoUrl } from "@/domains/forms/media";
 import {
   clip,
   optionId,
@@ -162,6 +163,8 @@ export function parseTypeform(definition: Obj): ImportedForm {
   // Choice refs → labels, for jumps.
   const choiceLabels = new Map<string, string>();
   let pictures = false;
+  let attachedPictures = false;
+  let otherVideos = false;
 
   const read = (raw: unknown) => {
     const f = obj(raw);
@@ -173,7 +176,22 @@ export function parseTypeform(definition: Obj): ImportedForm {
     const description = plainText(p.description, 2000) || undefined;
     const required = v.required === true;
     const named = label || "Untitled";
-    const base = { sourceId: ref, label, description, required };
+    // A YouTube or Vimeo video on the question comes over as its media
+    // (P1 spec 2); a picture stays behind: it lives on Typeform's servers.
+    const attachment = obj(f.attachment);
+    const video =
+      attachment.type === "video" && typeof attachment.href === "string"
+        ? parseVideoUrl(attachment.href)
+        : null;
+    if (attachment.type === "image") attachedPictures = true;
+    else if (attachment.type === "video" && !video) otherVideos = true;
+    const base = {
+      sourceId: ref,
+      label,
+      description,
+      required,
+      ...(video ? { media: video } : {}),
+    };
 
     const choices = list(p.choices).map((c) => {
       const choice = obj(c);
@@ -395,6 +413,16 @@ export function parseTypeform(definition: Obj): ImportedForm {
   if (pictures) {
     form.notes.push(
       "Picture choice images weren't copied; upload them in each question's settings.",
+    );
+  }
+  if (attachedPictures) {
+    form.notes.push(
+      "Pictures on questions weren't copied; add them in each question's Media.",
+    );
+  }
+  if (otherVideos) {
+    form.notes.push(
+      "Some videos weren't copied: only YouTube, Vimeo and Loom links can be shown.",
     );
   }
 

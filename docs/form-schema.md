@@ -227,6 +227,22 @@ rightLabel? (≤30), showValue (true), start?: number | null, typeable
   has no answer, even with a `start` (required means moved). A link
   value (`prefillKey`) only places the handle unless `prefillCounts`.
   `mode` is kept for a two-handle range slider later.
+- `media` on a question (any type, welcome screen and statement included)
+  and on an ending (P1 spec 2) — one of:
+  - `{ kind: "image", url, alt?, layout }`
+  - `{ kind: "gif", url, posterUrl?, alt?, layout }` (`posterUrl` is the
+    first frame as a PNG, shown when the device asks for reduced motion)
+  - `{ kind: "video_link", provider: "youtube" | "vimeo" | "loom",
+videoId, hash? (Vimeo unlisted), startSeconds?, aspect: "16:9" | "9:16"
+| "4:3", title?, durationSeconds?, play: "tap" | "autoplay_muted",
+holdUntilEnded (YouTube and Vimeo only), transcript?, layout }`
+
+  `layout` is `above` (default), `left`, `right` (two columns from 768px,
+  stacked above on phones) or `background` (pictures and GIFs only). A
+  video is stored as its provider and id, never the pasted link; each
+  provider's id format is checked on every save. When `media` is set it
+  replaces the older `image` (questions) and `settings.imageUrl`
+  (welcome screens and statements), which still show when it isn't.
 
 ### Calculations (Formflow features, stage 2, still schemaVersion 1)
 

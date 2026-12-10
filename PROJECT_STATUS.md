@@ -16,8 +16,11 @@ Last updated: 2026-12-11
   build.
 - **Spec 4, slider field: deployed** (no migration). Checked:
   unit tests, e2e `slider` and `builder-every-type`.
-- Next: video links and GIFs, WordPress, client workspaces and the
-  Agency plan, white-label, then specs 7–17.
+- **Spec 2, video or GIF on questions (phase 1): done locally.**
+  Migration 115 (8 MB GIFs in the builder's image bucket) is **applied
+  locally only**. Checked: unit `video-media`, e2e `video-media`.
+- Next: WordPress, client workspaces and the Agency plan, white-label,
+  then specs 7–17.
 
 ## Previous milestone (tech issues of 9 Dec)
 

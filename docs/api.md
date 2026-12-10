@@ -205,6 +205,16 @@ a size worked out from the question's time limit.
   response is sent. Rate-limited per session (30 a minute) and per
   address + form (600 per 10 minutes).
 
+**Media on questions** (P1 spec 2, 11 Dec 2026, an addition). In `GET
+/api/v1/forms/:id`, a question or ending may have `media`: a picture,
+an animated GIF, or a video link as `{ "kind": "video_link", "provider":
+"youtube", "videoId": "dQw4w9WgXcQ", "startSeconds": 42, … }` (see
+docs/form-schema.md). Answers are unchanged.
+
+`GET /api/responses/media/thumb/:provider/:id` — a video's poster, for
+the form's play button (public, cached for a week). Only real YouTube,
+Vimeo and Loom ids; 404 otherwise.
+
 **Answer values by type.** Answers are keyed by question id and hold
 the raw value. A `slider` question (P1 spec 4, 11 Dec 2026, new type)
 sends its number, such as `2500000`; the form's schema (`GET

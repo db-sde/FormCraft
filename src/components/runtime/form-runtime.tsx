@@ -53,6 +53,14 @@ import { Check, ChevronLeft } from "lucide-react";
 import { EndingExtrasView } from "./ending-extras";
 import { answerReview, type EndingExtras } from "@/domains/responses/after-submit";
 import { usePendingSaves } from "./pending-saves";
+import { canHold, mediaOf } from "@/domains/forms/media";
+import {
+  backgroundOf,
+  isSideLayout,
+  MediaShell,
+  QuestionMediaView,
+  useReducedMotion,
+} from "./question-media";
 import type { Value } from "@/domains/forms/schema/logic-model";
 
 export type CompleteOutcome =
@@ -423,6 +431,26 @@ export function FormRuntime({
   const focusedStepRef = useRef(currentId);
 
   const question = compiled.schema.questions.find((q) => q.id === currentId);
+  // Video or GIF on the question (P1 spec 2). "Hold Next until the video
+  // ends" is a nudge: watched once (or a player that never answers),
+  // it stays released, going back included.
+  const media = question ? mediaOf(question) : null;
+  const reducedMotion = useReducedMotion();
+  const [watched, setWatched] = useState<Record<string, true>>({});
+  const [watchShare, setWatchShare] = useState<{ id: string; share: number } | null>(
+    null,
+  );
+  const holdsNext =
+    !!question &&
+    media?.kind === "video_link" &&
+    media.holdUntilEnded &&
+    canHold(media.provider);
+  const holdActive = holdsNext && !watched[question.id];
+  const holdShare = holdActive
+    ? watchShare?.id === question?.id
+      ? (watchShare?.share ?? 0)
+      : 0
+    : null;
   const contactFields =
     question?.type === "contact_info" ? question.settings.fields : null;
   const onLastContactField = !contactFields || contactStep >= contactFields.length - 1;
@@ -577,6 +605,7 @@ export function FormRuntime({
 
   function goNext(currentAnswers: AnswerMap = answers) {
     if (!question || submitting || thinkingRef.current || review) return;
+    if (holdActive) return;
     if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
     if (pendingSaves > 0) {
       advanceWhenSavedRef.current = true;
@@ -1071,6 +1100,23 @@ export function FormRuntime({
   }
 
   const entry = isEntryScreen(question);
+  const stageBackground = review ? null : backgroundOf(media, reducedMotion);
+  const stepId = question.id;
+  const mediaNode =
+    media && media.layout !== "background" ? (
+      <QuestionMediaView
+        key={stepId}
+        media={media}
+        onProgress={(share) => setWatchShare({ id: stepId, share })}
+        onRelease={() => setWatched((w) => ({ ...w, [stepId]: true }))}
+      />
+    ) : null;
+  const watchedNote =
+    holdsNext && !holdActive ? (
+      <p role="status" className="text-[13px] text-(--st-muted)">
+        {t.videoWatched}
+      </p>
+    ) : null;
   // Counted along the way they actually go, so nothing they skipped (a
   // page break, a question they weren't dealt) leaves a gap (QA FC5-15).
   const number = numbered.includes(question.id)
@@ -1114,8 +1160,11 @@ export function FormRuntime({
       <UploadNamesContext.Provider value={uploadNames}>
         <Stage
           ref={containerRef}
-          theme={theme}
+          theme={
+            stageBackground ? { ...theme, backgroundImageUrl: stageBackground } : theme
+          }
           mode={mode}
+          contentClassName={!review && isSideLayout(media) ? "fc-wide" : undefined}
           progress={compiled.schema.theme.showProgress === false ? undefined : progress}
           progressLabel={progressLabel}
           banner={
@@ -1197,82 +1246,77 @@ export function FormRuntime({
                       "in-data-[mode=desktop]:items-center in-data-[mode=desktop]:text-center md:in-data-[mode=auto]:items-center md:in-data-[mode=auto]:text-center",
                   )}
                 >
-                  {question.settings.imageUrl && (
-                    // eslint-disable-next-line @next/next/no-img-element -- creator-uploaded Supabase Storage URL
-                    <img
-                      src={question.settings.imageUrl}
-                      alt={question.settings.imageAlt ?? ""}
-                      className="max-h-64 w-full rounded-(--st-tile-br) object-contain"
-                    />
-                  )}
-                  <h2
-                    ref={questionHeadingRef}
-                    tabIndex={-1}
-                    className={cn(
-                      stageTitleClass,
-                      "outline-none focus-visible:shadow-none",
-                    )}
-                  >
-                    {recall(question.label)}
-                  </h2>
-                  {question.description && (
-                    <p className={cn(stageDescClass, "max-w-[460px]")}>
-                      {recall(question.description)}
-                    </p>
-                  )}
-                  {question.type === "statement" && question.settings.summary && (
-                    <SummaryCard
-                      summary={question.settings.summary}
-                      schema={compiled.schema}
-                      values={recallSource.calcs ?? {}}
-                      recall={(text) => recall(text) ?? ""}
-                    />
-                  )}
-                  {error && <StageError>{error}</StageError>}
-                  {isLastStep && !compiled.schema.meta.reviewStep && submitNote}
-                  <div className="mt-2 flex items-center gap-3 in-data-[mode=phone]:w-full max-md:in-data-[mode=auto]:w-full">
-                    {/* A summary: back to change an answer, and the
-                        totals follow (Formflow features, stage 2). */}
-                    {question.type === "statement" &&
-                      question.settings.summary &&
-                      history.some((id) => !autoFilled.has(id)) && (
-                        <button
-                          type="button"
-                          aria-label={t.back}
-                          onClick={goBack}
-                          disabled={submitting}
-                          className="grid size-(--st-btn-h) shrink-0 place-items-center rounded-(--st-br) border border-(--st-line) disabled:opacity-50"
-                        >
-                          <ChevronLeft aria-hidden className="size-5" />
-                        </button>
+                  <MediaShell media={media} node={mediaNode}>
+                    <h2
+                      ref={questionHeadingRef}
+                      tabIndex={-1}
+                      className={cn(
+                        stageTitleClass,
+                        "outline-none focus-visible:shadow-none",
                       )}
-                    <StageButton
-                      onClick={() => goNext()}
-                      disabled={submitting}
-                      className="px-[26px] in-data-[mode=phone]:flex-1 max-md:in-data-[mode=auto]:flex-1"
                     >
-                      {submitting && (
-                        <span className="size-[15px] animate-spin rounded-full border-2 border-current border-t-transparent" />
-                      )}
-                      {submitting ? "Submitting…" : primaryLabel}
-                    </StageButton>
-                    {!submitting && (
-                      <span className="text-[12.5px] text-(--st-muted) in-data-[mode=phone]:hidden max-md:in-data-[mode=auto]:hidden [@media(hover:none)]:hidden">
-                        {enterHint}
-                      </span>
+                      {recall(question.label)}
+                    </h2>
+                    {question.description && (
+                      <p className={cn(stageDescClass, "max-w-[460px]")}>
+                        {recall(question.description)}
+                      </p>
                     )}
-                  </div>
+                    {question.type === "statement" && question.settings.summary && (
+                      <SummaryCard
+                        summary={question.settings.summary}
+                        schema={compiled.schema}
+                        values={recallSource.calcs ?? {}}
+                        recall={(text) => recall(text) ?? ""}
+                      />
+                    )}
+                    {error && <StageError>{error}</StageError>}
+                    {isLastStep && !compiled.schema.meta.reviewStep && submitNote}
+                    <div className="mt-2 flex items-center gap-3 in-data-[mode=phone]:w-full max-md:in-data-[mode=auto]:w-full">
+                      {/* A summary: back to change an answer, and the
+                        totals follow (Formflow features, stage 2). */}
+                      {question.type === "statement" &&
+                        question.settings.summary &&
+                        history.some((id) => !autoFilled.has(id)) && (
+                          <button
+                            type="button"
+                            aria-label={t.back}
+                            onClick={goBack}
+                            disabled={submitting}
+                            className="grid size-(--st-btn-h) shrink-0 place-items-center rounded-(--st-br) border border-(--st-line) disabled:opacity-50"
+                          >
+                            <ChevronLeft aria-hidden className="size-5" />
+                          </button>
+                        )}
+                      <StageButton
+                        onClick={() => goNext()}
+                        disabled={submitting || holdActive}
+                        className={cn(
+                          "relative overflow-hidden px-[26px] in-data-[mode=phone]:flex-1 max-md:in-data-[mode=auto]:flex-1",
+                          holdActive && "opacity-70 disabled:cursor-not-allowed",
+                        )}
+                      >
+                        {submitting && (
+                          <span className="size-[15px] animate-spin rounded-full border-2 border-current border-t-transparent" />
+                        )}
+                        {submitting
+                          ? "Submitting…"
+                          : holdActive
+                            ? t.watchToContinue
+                            : primaryLabel}
+                        {holdShare !== null && <HoldLine share={holdShare} />}
+                      </StageButton>
+                      {!submitting && (
+                        <span className="text-[12.5px] text-(--st-muted) in-data-[mode=phone]:hidden max-md:in-data-[mode=auto]:hidden [@media(hover:none)]:hidden">
+                          {enterHint}
+                        </span>
+                      )}
+                    </div>
+                    {watchedNote}
+                  </MediaShell>
                 </div>
               ) : (
-                <>
-                  {question.image && (
-                    // eslint-disable-next-line @next/next/no-img-element -- creator-uploaded Supabase Storage URL
-                    <img
-                      src={question.image.url}
-                      alt={question.image.alt ?? ""}
-                      className="max-h-56 w-full rounded-(--st-tile-br) object-contain"
-                    />
-                  )}
+                <MediaShell media={media} node={mediaNode}>
                   {number > 0 && <StageNumber n={number} />}
                   <div className="flex flex-col gap-2">
                     <h2
@@ -1364,8 +1408,11 @@ export function FormRuntime({
                       !validateAnswer(question, answers[question.id]).ok
                     }
                     enterHint={enterHint}
+                    hold={holdShare}
+                    holdLabel={t.watchToContinue}
                   />
-                </>
+                  {watchedNote}
+                </MediaShell>
               )}
 
               {autoFilled.size > 0 && !entry && (
@@ -1543,6 +1590,8 @@ export function EndingScreen({
   const counting = redirect && !!target && !scheduler;
   const [secondsLeft, setSecondsLeft] = useState(destination?.delaySeconds ?? 0);
   const host = target ? safeHost(target) : null;
+  const media = mediaOf(ending);
+  const background = backgroundOf(media, useReducedMotion());
 
   useEffect(() => {
     if (!counting || !target) return;
@@ -1556,65 +1605,75 @@ export function EndingScreen({
 
   return (
     <Stage
-      theme={theme}
+      theme={background ? { ...theme, backgroundImageUrl: background } : theme}
       mode={mode}
       progress={1}
       madeWith={showsMadeWith(ending, brandingRemovable)}
       className={cn("min-h-[420px]", className)}
+      contentClassName={isSideLayout(media) ? "fc-wide" : undefined}
     >
       {/* Centred like the welcome screen (phone fixes P2-1). */}
       <div className="fc-ending fc-step-in my-auto flex flex-col items-center gap-4 pb-10 text-center">
-        <span
-          aria-hidden
-          className="grid size-14 place-items-center rounded-full border border-(--st-line) bg-(--st-sel) text-(--st-primary-ink)"
+        <MediaShell
+          media={media}
+          node={media ? <QuestionMediaView key={ending.id} media={media} /> : null}
         >
-          <Check className="size-7" strokeWidth={2.5} />
-        </span>
-        <h2
-          ref={headingRef}
-          tabIndex={-1}
-          className={cn(stageTitleClass, "outline-none focus-visible:shadow-none")}
-        >
-          {recall(ending.title)}
-        </h2>
-        <p className={cn(stageDescClass, "max-w-[460px]")}>
-          {ending.description ? recall(ending.description) : sentLine}
-        </p>
-        {extras && recallSource && (
-          <EndingExtrasView
-            extras={extras}
-            schema={recallSource.schema}
-            answers={recallSource.answers}
-          />
-        )}
-        {scheduler && (
-          <iframe
-            src={scheduler}
-            title="Book a time"
-            className="h-[660px] w-full rounded-[10px] border border-(--st-line) bg-white"
-          />
-        )}
-        {counting && secondsLeft > 0 && (
-          <p role="status" className="text-[15px] text-(--st-muted)">
-            Taking you to <strong className="text-(--st-text)">{host}</strong> in{" "}
-            {secondsLeft} second{secondsLeft === 1 ? "" : "s"}…
-          </p>
-        )}
-        {target && (
-          <div className="mt-2 flex flex-col items-center gap-2 in-data-[mode=phone]:w-full max-md:in-data-[mode=auto]:w-full">
-            <StageButton
-              onClick={() => window.location.assign(target)}
-              className="px-[26px] in-data-[mode=phone]:w-full max-md:in-data-[mode=auto]:w-full"
+          {!media || media.layout === "background" ? (
+            <span
+              aria-hidden
+              className="grid size-14 place-items-center rounded-full border border-(--st-line) bg-(--st-sel) text-(--st-primary-ink)"
             >
-              {counting ? "Go now" : recall(ending.buttonLabel) || `Continue to ${host}`}
-            </StageButton>
-            {counting && (
-              <span className="text-[12.5px] text-(--st-muted)">
-                Not redirected? Use the button above.
-              </span>
-            )}
-          </div>
-        )}
+              <Check className="size-7" strokeWidth={2.5} />
+            </span>
+          ) : null}
+          <h2
+            ref={headingRef}
+            tabIndex={-1}
+            className={cn(stageTitleClass, "outline-none focus-visible:shadow-none")}
+          >
+            {recall(ending.title)}
+          </h2>
+          <p className={cn(stageDescClass, "max-w-[460px]")}>
+            {ending.description ? recall(ending.description) : sentLine}
+          </p>
+          {extras && recallSource && (
+            <EndingExtrasView
+              extras={extras}
+              schema={recallSource.schema}
+              answers={recallSource.answers}
+            />
+          )}
+          {scheduler && (
+            <iframe
+              src={scheduler}
+              title="Book a time"
+              className="h-[660px] w-full rounded-[10px] border border-(--st-line) bg-white"
+            />
+          )}
+          {counting && secondsLeft > 0 && (
+            <p role="status" className="text-[15px] text-(--st-muted)">
+              Taking you to <strong className="text-(--st-text)">{host}</strong> in{" "}
+              {secondsLeft} second{secondsLeft === 1 ? "" : "s"}…
+            </p>
+          )}
+          {target && (
+            <div className="mt-2 flex flex-col items-center gap-2 in-data-[mode=phone]:w-full max-md:in-data-[mode=auto]:w-full">
+              <StageButton
+                onClick={() => window.location.assign(target)}
+                className="px-[26px] in-data-[mode=phone]:w-full max-md:in-data-[mode=auto]:w-full"
+              >
+                {counting
+                  ? "Go now"
+                  : recall(ending.buttonLabel) || `Continue to ${host}`}
+              </StageButton>
+              {counting && (
+                <span className="text-[12.5px] text-(--st-muted)">
+                  Not redirected? Use the button above.
+                </span>
+              )}
+            </div>
+          )}
+        </MediaShell>
       </div>
     </Stage>
   );
@@ -1629,3 +1688,19 @@ function safeHost(url: string): string {
 }
 
 export type FormRuntimeProps = Parameters<typeof FormRuntime>[0];
+
+/** The thin line on OK while Next waits for the video (P1 spec 2). */
+function HoldLine({ share }: { share: number }) {
+  return (
+    <span
+      aria-hidden
+      data-testid="hold-progress"
+      className="absolute inset-x-0 bottom-0 h-[3px] bg-current/25"
+    >
+      <span
+        className="block h-full bg-current transition-[width] duration-500"
+        style={{ width: `${Math.round(Math.max(0, Math.min(1, share)) * 100)}%` }}
+      />
+    </span>
+  );
+}

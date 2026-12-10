@@ -51,8 +51,13 @@ function withCsp(response: NextResponse, policy: string): NextResponse {
 
 /** API responses: data, never framed or loaded as a page, and never
  * kept by a browser or shared cache (exports and responses are private). */
-function apiResponse(response: NextResponse): NextResponse {
-  response.headers.set("Cache-Control", "private, no-store");
+/** Video posters (P1 spec 2) are public images, the same for everyone:
+ * they keep the week-long cache the route gives them. */
+const CACHEABLE_API = /^\/api\/responses\/media\/thumb\//;
+
+function apiResponse(response: NextResponse, path = ""): NextResponse {
+  if (!CACHEABLE_API.test(path))
+    response.headers.set("Cache-Control", "private, no-store");
   return withCsp(response, API_CSP);
 }
 
@@ -247,7 +252,7 @@ async function customDomain(request: NextRequest, host: string) {
     path === "/favicon.ico"
   ) {
     const response = NextResponse.next({ request: { headers } });
-    return path.startsWith("/api/") ? apiResponse(response) : response;
+    return path.startsWith("/api/") ? apiResponse(response, path) : response;
   }
   // Stripe brings respondents back to /f/<slug>/payment (P2.17).
   const payment = /^\/f\/([a-z0-9][a-z0-9-]{0,80})\/payment\/?$/.exec(path);
@@ -333,7 +338,7 @@ async function route(request: NextRequest) {
     // custom-domain header themselves.
     const headers = new Headers(request.headers);
     headers.delete(CUSTOM_DOMAIN_HEADER);
-    return apiResponse(NextResponse.next({ request: { headers } }));
+    return apiResponse(NextResponse.next({ request: { headers } }), path);
   }
   if (path.startsWith("/f/")) {
     if (await isArchived(slugOf(path))) return archivedPage();

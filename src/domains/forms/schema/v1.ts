@@ -5,6 +5,7 @@ import {
   SLIDER_SUFFIX_MAX,
   sliderProblem,
 } from "../slider";
+import { canHold, VIDEO_ID_PATTERNS, VIMEO_HASH_PATTERN } from "../media";
 import { z } from "zod";
 import {
   ADDRESS_FIELDS,
@@ -571,6 +572,77 @@ const StatementSettings = z.object({
     .optional(),
 });
 
+// --- media on a question, welcome screen, statement or ending ----------
+
+export const MediaLayoutV1 = z.enum(["above", "left", "right", "background"]);
+
+/**
+ * A picture, an animated GIF or a video link (P1 spec 2, phase 1). A
+ * video is a provider and an id, never a URL: the form can only frame
+ * YouTube (no-cookie), Vimeo or Loom. Left and right stack above on
+ * phones; a background is for pictures and GIFs only.
+ */
+export const QuestionMediaV1 = z
+  .discriminatedUnion("kind", [
+    z.object({
+      kind: z.literal("image"),
+      url: webUrl,
+      alt: optionalSafeText(300),
+      layout: MediaLayoutV1.default("above"),
+    }),
+    z.object({
+      kind: z.literal("gif"),
+      url: webUrl,
+      /** The first frame, shown instead when motion is reduced. */
+      posterUrl: webUrl.optional(),
+      alt: optionalSafeText(300),
+      layout: MediaLayoutV1.default("above"),
+    }),
+    z.object({
+      kind: z.literal("video_link"),
+      provider: z.enum(["youtube", "vimeo", "loom"]),
+      videoId: z.string().max(64),
+      /** Vimeo's unlisted-video key. */
+      hash: z.string().regex(VIMEO_HASH_PATTERN).optional(),
+      startSeconds: z.number().int().min(0).max(86_400).optional(),
+      aspect: z.enum(["16:9", "9:16", "4:3"]).default("16:9"),
+      /** From the provider's oEmbed when the link was added. */
+      title: optionalSafeText(200),
+      durationSeconds: z.number().int().min(0).max(360_000).optional(),
+      play: z.enum(["tap", "autoplay_muted"]).default("tap"),
+      /** A nudge, not enforced by the server. YouTube and Vimeo only. */
+      holdUntilEnded: z.boolean().default(false),
+      /** Shown under "Show transcript"; read by screen readers. */
+      transcript: optionalSafeText(5000),
+      layout: z.enum(["above", "left", "right"]).default("above"),
+    }),
+  ])
+  .superRefine((media, ctx) => {
+    if (media.kind !== "video_link") return;
+    if (!VIDEO_ID_PATTERNS[media.provider].test(media.videoId)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["videoId"],
+        message: "Paste a YouTube, Vimeo or Loom link",
+      });
+    }
+    if (media.hash !== undefined && media.provider !== "vimeo") {
+      ctx.addIssue({
+        code: "custom",
+        path: ["hash"],
+        message: "Only Vimeo links have a key.",
+      });
+    }
+    if (media.holdUntilEnded && !canHold(media.provider)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["holdUntilEnded"],
+        message: "Loom videos can't hold Next until they end.",
+      });
+    }
+  });
+export type QuestionMediaV1 = z.infer<typeof QuestionMediaV1>;
+
 // --- discriminated question union --------------------------------------
 
 const baseQuestionFields = {
@@ -585,6 +657,9 @@ const baseQuestionFields = {
   /** A picture shown above the question (QA FC15-34). Welcome and
    * statement screens keep theirs in their settings. */
   image: z.object({ url: webUrl, alt: optionalSafeText(300) }).optional(),
+  /** A picture, GIF or video link (P1 spec 2). When set it replaces
+   * `image` (and a welcome screen's or statement's own picture). */
+  media: QuestionMediaV1.optional(),
   required: z.boolean().default(false),
   /** Shown only when this holds; otherwise skipped (never required). */
   visibleIf: Condition.optional(),
@@ -773,6 +848,8 @@ export const EndingV1 = z.object({
   showMadeWith: z.boolean().optional(),
   /** A Calendly / Cal.com booking page shown on this ending (P2.16). */
   scheduler: z.object({ provider: z.enum(["calendly", "cal"]), url: webUrl }).optional(),
+  /** A picture, GIF or video link above the title (P1 spec 2). */
+  media: QuestionMediaV1.optional(),
 });
 export type EndingV1 = z.infer<typeof EndingV1>;
 

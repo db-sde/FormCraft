@@ -2,6 +2,8 @@
 
 import { z } from "zod";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { parseVideoUrl, VIDEO_LINK_HELP, type ParsedVideo } from "@/domains/forms/media";
+import { fetchVideoDetails } from "@/domains/forms/media-server";
 
 const EXTENSIONS: Record<string, string> = {
   "image/png": "png",
@@ -44,4 +46,89 @@ export async function themeAssetUploadAction(
   if (error || !data) return { ok: false, message: "The upload failed. Try again." };
   const { data: url } = supabase.storage.from("theme-assets").getPublicUrl(path);
   return { ok: true, path, token: data.token, publicUrl: url.publicUrl };
+}
+
+/**
+ * A pasted video link checked on the server (P1 spec 2): the provider
+ * and id it parses to (the same parser as the builder and the schema),
+ * and the title and length from the provider's oEmbed. When the provider
+ * can't confirm it, the link is still usable, with a warning.
+ */
+export async function videoLinkAction(link: string): Promise<
+  | {
+      ok: true;
+      video: ParsedVideo;
+      title?: string;
+      durationSeconds?: number;
+      warning?: string;
+    }
+  | { ok: false; message: string }
+> {
+  const supabase = await createServerSupabaseClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, message: "Sign in again to add a video." };
+  if (typeof link !== "string" || link.length > 2000) {
+    return { ok: false, message: VIDEO_LINK_HELP };
+  }
+  const video = parseVideoUrl(link);
+  if (!video) return { ok: false, message: VIDEO_LINK_HELP };
+  const details = await fetchVideoDetails(video);
+  if (!details) {
+    return {
+      ok: true,
+      video,
+      warning: "We couldn't check this video. Make sure it's public or unlisted.",
+    };
+  }
+  return { ok: true, video, ...details };
+}
+
+/**
+ * The first frame of an uploaded GIF as a PNG (P1 spec 2), shown when a
+ * respondent's device asks for reduced motion. Made on the server from
+ * the file already in storage; stored beside it with the editor's own
+ * rights, so storage's row-level security decides.
+ */
+export async function gifPosterAction(
+  workspaceId: string,
+  formId: string,
+  gifUrl: string,
+): Promise<{ ok: true; posterUrl: string } | { ok: false }> {
+  if (
+    !z.string().uuid().safeParse(workspaceId).success ||
+    !z.string().uuid().safeParse(formId).success
+  ) {
+    return { ok: false };
+  }
+  const supabase = await createServerSupabaseClient();
+  const prefix = supabase.storage.from("theme-assets").getPublicUrl("").data.publicUrl;
+  if (typeof gifUrl !== "string" || !gifUrl.startsWith(prefix)) return { ok: false };
+  const path = decodeURIComponent(gifUrl.slice(prefix.length).replace(/^\//, ""));
+  if (!new RegExp(`^${workspaceId}/${formId}/[0-9a-f-]{36}\\.gif$`).test(path)) {
+    return { ok: false };
+  }
+  const { data: file, error } = await supabase.storage
+    .from("theme-assets")
+    .download(path);
+  if (error || !file) return { ok: false };
+  try {
+    const sharp = (await import("sharp")).default;
+    const png = await sharp(Buffer.from(await file.arrayBuffer()), { pages: 1 })
+      .png()
+      .toBuffer();
+    const posterPath = path.replace(/\.gif$/, "-poster.png");
+    const { error: uploadError } = await supabase.storage
+      .from("theme-assets")
+      .upload(posterPath, png, { contentType: "image/png", upsert: true });
+    if (uploadError) return { ok: false };
+    return {
+      ok: true,
+      posterUrl: supabase.storage.from("theme-assets").getPublicUrl(posterPath).data
+        .publicUrl,
+    };
+  } catch {
+    return { ok: false };
+  }
 }

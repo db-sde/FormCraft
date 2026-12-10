@@ -5011,3 +5011,49 @@ countdown`, beside the closed-screen columns, not in the form
   types. The type is in the form's schema.
 - **Ticks** show for 11 positions or fewer; otherwise the minimum and
   maximum sit under the ends with the labels.
+
+## 2026-12-11 — P1 features, spec 2: video or GIF on questions (migration 115)
+
+Phase 1 (links and GIFs) only; uploaded video files wait for the R2 move.
+
+- **Data**: `media` (picture, GIF or video link) on every question and
+  on endings, as the spec's union, except that pictures and GIFs keep
+  URLs (`url`, `posterUrl`) rather than file ids: builder images have
+  always been public storage URLs. The older `image` field and the
+  welcome screen's own picture are not migrated; `mediaOf()` reads them
+  when there's no `media`, and the builder writes `media` (clearing
+  them) on the next change. No stored form changes.
+- **No thumbnail URL is stored** for videos: posters always come through
+  `/api/responses/media/thumb/{provider}/{id}` (under `/api/responses/`
+  so custom domains serve it too), which looks the poster up itself, from
+  the provider's own image host only, and is cached for a week (the one
+  API path the proxy lets cache). Title and length are stored from oEmbed.
+- **Hold Next** listens to the players' own postMessage protocols rather
+  than loading the YouTube IFrame API and Vimeo SDK scripts, so no
+  provider script runs on the page and the CSP needs only `frame-src`.
+  Any message from the player counts as "loaded"; silence for 10 s
+  after play releases the hold. It needs a play: before that, Next
+  waits. It isn't enforced by the server.
+- **Muted autoplay** waits for a tap on mobile data or Data Saver
+  (`navigator.connection`); browsers without that API autoplay muted.
+- **Classic layout** shows media above each question whatever its
+  layout, and doesn't hold Next (a page of many questions has no single
+  video to wait for). Endings take the same layouts as questions.
+- **GIFs**: up to 8 MB, uploaded as they are. The bucket's one size
+  limit rises to 8 MB (migration 115); the builder still keeps other
+  pictures to 5 MB. The first frame is made on the server with sharp.
+  Builder pictures don't count against storage today, so neither do
+  GIFs ("like any image"). Duplicates and templates keep the same URLs,
+  as pictures always have.
+- **GIF library search**: not built (needs a key; upload is enough for
+  phase 1).
+- **A GIF with no text alternative** joins the existing "Publish with
+  issues?" dialog: a warning, not a block.
+- **Response view and PDFs** add "(video)" or "(GIF)" after the title;
+  emails don't.
+- **Import**: Typeform YouTube, Vimeo and Loom attachments come over as
+  video media; Typeform pictures don't (they're on Typeform's servers,
+  which forms can't load), with an import note. Google Forms videos are
+  left out as before.
+- **Tests** use a stand-in for the providers (`VIDEO_PROVIDER_BASE`) and
+  fake players in the browser, so no test reaches YouTube, Vimeo or Loom.
