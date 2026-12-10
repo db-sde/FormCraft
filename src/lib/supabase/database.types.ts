@@ -1808,12 +1808,20 @@ export type Database = {
           linkedin_conversion_id: string | null;
           linkedin_partner_id: string | null;
           meta_pixel_id: string | null;
+          not_open_button_label: string | null;
+          not_open_button_url: string | null;
+          not_open_countdown: boolean;
+          not_open_message: string | null;
+          not_open_title: string | null;
+          opened_notified_at: string | null;
+          opens_at: string | null;
           partial_retention_days: number | null;
           payment_config: Json | null;
           pixel_consent: string;
           response_cap: number | null;
           resume_links_enabled: boolean;
           save_partial_responses: boolean;
+          schedule_tz: string | null;
           seo: Json;
           seo_live: Json;
           slug: string;
@@ -1852,12 +1860,20 @@ export type Database = {
           linkedin_conversion_id?: string | null;
           linkedin_partner_id?: string | null;
           meta_pixel_id?: string | null;
+          not_open_button_label?: string | null;
+          not_open_button_url?: string | null;
+          not_open_countdown?: boolean;
+          not_open_message?: string | null;
+          not_open_title?: string | null;
+          opened_notified_at?: string | null;
+          opens_at?: string | null;
           partial_retention_days?: number | null;
           payment_config?: Json | null;
           pixel_consent?: string;
           response_cap?: number | null;
           resume_links_enabled?: boolean;
           save_partial_responses?: boolean;
+          schedule_tz?: string | null;
           seo?: Json;
           seo_live?: Json;
           slug: string;
@@ -1895,12 +1911,20 @@ export type Database = {
           linkedin_conversion_id?: string | null;
           linkedin_partner_id?: string | null;
           meta_pixel_id?: string | null;
+          not_open_button_label?: string | null;
+          not_open_button_url?: string | null;
+          not_open_countdown?: boolean;
+          not_open_message?: string | null;
+          not_open_title?: string | null;
+          opened_notified_at?: string | null;
+          opens_at?: string | null;
           partial_retention_days?: number | null;
           payment_config?: Json | null;
           pixel_consent?: string;
           response_cap?: number | null;
           resume_links_enabled?: boolean;
           save_partial_responses?: boolean;
+          schedule_tz?: string | null;
           seo?: Json;
           seo_live?: Json;
           slug?: string;
@@ -2252,6 +2276,7 @@ export type Database = {
           form_id: string;
           id: string;
           member_ids: string[];
+          opening_email: boolean;
           updated_at: string;
         };
         ComputedFields: never;
@@ -2261,6 +2286,7 @@ export type Database = {
           form_id: string;
           id?: string;
           member_ids?: string[];
+          opening_email?: boolean;
           updated_at?: string;
         };
         Update: {
@@ -2269,6 +2295,7 @@ export type Database = {
           form_id?: string;
           id?: string;
           member_ids?: string[];
+          opening_email?: boolean;
           updated_at?: string;
         };
         Relationships: [

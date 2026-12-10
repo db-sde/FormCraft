@@ -8,6 +8,8 @@ type Client = SupabaseClient<Database>;
 export const ANALYTICS_EVENT_TYPES = [
   // Respondent funnel (drive Views / Starts / Completed).
   "form_viewed",
+  // A visit before the form opened (P1 spec 5): not a view, shown apart.
+  "scheduled_view",
   "form_started",
   "form_submitted",
   // Respondent step events (PRD §3.6) — question ids only, never values.
@@ -106,11 +108,20 @@ export async function getFunnelSummaryForForm(
     .eq("is_preview", false)
     .eq("status", "completed");
 
-  const [rawViews, answeredStarts, completions] = await Promise.all(
+  // Visits before a set opening (P1 spec 5), shown apart from views.
+  const scheduledQuery = supabase
+    .from("analytics_events")
+    .select("id", { count: "exact", head: true })
+    .eq("form_id", formId)
+    .eq("event_type", "scheduled_view")
+    .eq("is_preview", false);
+
+  const [rawViews, answeredStarts, completions, scheduledViews] = await Promise.all(
     [
       sinceIso ? viewsQuery.gte("created_at", sinceIso) : viewsQuery,
       sinceIso ? startsQuery.gte("started_at", sinceIso) : startsQuery,
       sinceIso ? completionsQuery.gte("started_at", sinceIso) : completionsQuery,
+      sinceIso ? scheduledQuery.gte("created_at", sinceIso) : scheduledQuery,
     ].map(async (query) => {
       const { count, error } = await query;
       if (error) throw error;
@@ -147,6 +158,7 @@ export async function getFunnelSummaryForForm(
   const shownCompletions = Math.min(completions, Math.max(shownStarts, 0));
   return {
     views,
+    scheduledViews,
     starts: shownStarts,
     completions,
     completionRate:

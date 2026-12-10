@@ -5,6 +5,7 @@ import { after, NextResponse } from "next/server";
 import {
   saveResponseAnswers,
   FormClosedError,
+  FormNotOpenError,
   ResponseAlreadySubmittedError,
   ResponseNotFoundError,
   StaleResponseWriteError,
@@ -16,6 +17,7 @@ import {
   getClientIp,
   readJsonBody,
   writeDenied,
+  notOpenResponse,
   ANSWERS_BODY_BYTES,
 } from "../../shared";
 
@@ -79,6 +81,7 @@ export async function PATCH(
     if (error instanceof ResponseAlreadySubmittedError) {
       return apiError("already_submitted", "This response was already submitted.", 409);
     }
+    if (error instanceof FormNotOpenError) return notOpenResponse(error.opensAt);
     if (error instanceof FormClosedError) {
       return NextResponse.json(
         {

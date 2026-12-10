@@ -150,6 +150,8 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "Haikuform billing webhook: signed by Stripe, no Supabase session",
   "src/app/(form)/forms/[id]/(sections)/responses/steps-data.ts":
     "Question by question: rebuilds one form's step stats (roll_up_step_stats, at most once a minute) after the page or API checked the member can see its responses",
+  "src/app/api/responses/status/route.ts":
+    "public: whether a published form is open yet (P1 spec 5), on the server's clock; returns no form content",
   "src/app/api/forms/[id]/seo-asset/route.ts":
     "writes re-encoded share images to the server-only share-assets bucket after checking the member, permission and plan",
   "src/app/fonts/css/route.ts":

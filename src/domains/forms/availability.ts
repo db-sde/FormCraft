@@ -21,6 +21,12 @@ export type AvailabilitySettings = {
   pausedByStaff?: boolean;
   /** Archived by its workspace: closed until it's restored. */
   archived?: boolean;
+  /** Opens for answers at this time (P1 spec 5); before it, the
+   * not-open screen. The database refuses responses too. */
+  opensAt?: string | null;
+  /** The zone the owner picked the time in (display only). */
+  scheduleTz?: string | null;
+  notOpen?: NotOpenScreen;
   closesAt: string | null;
   closedMessage: string | null;
   responseCap: number | null;
@@ -32,8 +38,24 @@ export type AvailabilitySettings = {
 
 export type ClosedButton = { label: string; url: string };
 
+/** What visitors see before the form opens. Empty title and message
+ * mean the defaults (schedule.ts). */
+export type NotOpenScreen = {
+  title: string | null;
+  message: string | null;
+  button: ClosedButton | null;
+  showCountdown: boolean;
+};
+
 export type Availability =
   | { open: true }
+  | {
+      open: false;
+      reason: "scheduled";
+      opensAt: string;
+      scheduleTz: string;
+      screen: NotOpenScreen;
+    }
   | {
       open: false;
       reason: "closed" | "full";
@@ -56,7 +78,9 @@ export const DEFAULT_FULL_MESSAGE =
 export const MAX_MESSAGE_LENGTH = 500;
 export const MAX_RESPONSE_CAP = 1_000_000;
 
-/** Closed beats full: past the deadline, the deadline is the reason. */
+/** Taken down (suspended, paused, archived) first, then not open yet,
+ * then closed, then full: past the deadline, the deadline is the
+ * reason. */
 export function availabilityOf(
   settings: AvailabilitySettings,
   accepted: number,
@@ -68,6 +92,20 @@ export function availabilityOf(
       reason: "closed",
       message: UNAVAILABLE_MESSAGE,
       unavailable: true,
+    };
+  }
+  if (settings.opensAt && now.getTime() < new Date(settings.opensAt).getTime()) {
+    return {
+      open: false,
+      reason: "scheduled",
+      opensAt: settings.opensAt,
+      scheduleTz: settings.scheduleTz || "UTC",
+      screen: settings.notOpen ?? {
+        title: null,
+        message: null,
+        button: null,
+        showCountdown: true,
+      },
     };
   }
   if (settings.closesAt && now.getTime() >= new Date(settings.closesAt).getTime()) {
@@ -122,7 +160,7 @@ export async function getAvailabilitySettings(
   const { data, error } = await admin
     .from("forms")
     .select(
-      "closes_at, closed_message, closed_title, closed_button_label, closed_button_url, response_cap, full_message, archived_at, staff_paused_at, workspaces(status)",
+      "opens_at, schedule_tz, not_open_title, not_open_message, not_open_button_label, not_open_button_url, not_open_countdown, closes_at, closed_message, closed_title, closed_button_label, closed_button_url, response_cap, full_message, archived_at, staff_paused_at, workspaces(status)",
     )
     .eq("id", formId)
     .maybeSingle();
@@ -133,6 +171,17 @@ export async function getAvailabilitySettings(
           (data.workspaces as { status: string } | null)?.status === "suspended",
         pausedByStaff: data.staff_paused_at !== null,
         archived: data.archived_at !== null,
+        opensAt: data.opens_at,
+        scheduleTz: data.schedule_tz,
+        notOpen: {
+          title: data.not_open_title,
+          message: data.not_open_message,
+          button:
+            data.not_open_button_label && data.not_open_button_url
+              ? { label: data.not_open_button_label, url: data.not_open_button_url }
+              : null,
+          showCountdown: data.not_open_countdown,
+        },
         closesAt: data.closes_at,
         closedMessage: data.closed_message,
         responseCap: data.response_cap,
@@ -171,6 +220,17 @@ export async function updateAvailabilitySettings(
   const { error } = await supabase
     .from("forms")
     .update({
+      ...(settings.notOpen !== undefined
+        ? {
+            opens_at: settings.opensAt ?? null,
+            schedule_tz: settings.scheduleTz || null,
+            not_open_title: settings.notOpen.title?.trim() || null,
+            not_open_message: settings.notOpen.message?.trim() || null,
+            not_open_button_label: settings.notOpen.button?.label.trim() || null,
+            not_open_button_url: settings.notOpen.button?.url.trim() || null,
+            not_open_countdown: settings.notOpen.showCountdown,
+          }
+        : {}),
       closes_at: settings.closesAt,
       closed_message: settings.closedMessage?.trim() || null,
       response_cap: settings.responseCap,

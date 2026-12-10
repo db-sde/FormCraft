@@ -4,7 +4,10 @@ import { EmailTemplateButton } from "@/components/integrations/email-template-ed
 import { useState, useTransition } from "react";
 import { Check, Lock } from "lucide-react";
 import { toast } from "@/lib/toast";
-import { setNotificationsAction } from "@/app/(form)/forms/[id]/(sections)/settings/actions";
+import {
+  setNotificationsAction,
+  setOpeningEmailAction,
+} from "@/app/(form)/forms/[id]/(sections)/settings/actions";
 import { setEmailRecipientsAction } from "@/app/(form)/forms/[id]/(sections)/integrations/notification-actions";
 import { Switch } from "@/components/ui/switch";
 import { NotSetUpYet } from "@/components/not-set-up-yet";
@@ -25,7 +28,11 @@ export function NotificationsPanel({
   initialRecipientIds = [],
   teammatesLocked = null,
   confidential = false,
+  opening = null,
 }: {
+  /** "Email me when it opens" (P1 spec 5): shown while an opening
+   * date is set; null hides it. */
+  opening?: { enabled: boolean; when: string } | null;
   formId: string;
   initialEnabled: boolean;
   ownerEmail: string;
@@ -39,6 +46,19 @@ export function NotificationsPanel({
   const [pending, startTransition] = useTransition();
   const [recipients, setRecipients] = useState<string[]>(initialRecipientIds);
   const [saving, startSaving] = useTransition();
+  const [openingOn, setOpeningOn] = useState(opening?.enabled ?? true);
+  const [openingPending, startOpening] = useTransition();
+
+  function saveOpening(next: boolean) {
+    setOpeningOn(next);
+    startOpening(async () => {
+      const result = await setOpeningEmailAction(formId, next);
+      if (!result.ok) {
+        setOpeningOn(!next);
+        toast.error("Couldn't save that.", { description: result.message });
+      }
+    });
+  }
 
   function save(next: boolean) {
     setEnabled(next);
@@ -79,6 +99,22 @@ export function NotificationsPanel({
         </span>
         <Switch checked={enabled} disabled={pending} onCheckedChange={save} />
       </label>
+      {opening && (
+        <label className="border-border flex min-h-11 cursor-pointer items-center justify-between gap-4 border-t pt-3">
+          <span className="flex flex-col gap-0.5">
+            <b className="text-[14.5px]">Email me when it opens</b>
+            <span className="text-muted-foreground text-[12.5px]">
+              One email at {opening.when}, to the people below
+            </span>
+          </span>
+          <Switch
+            checked={openingOn}
+            disabled={openingPending}
+            onCheckedChange={saveOpening}
+            aria-label="Email me when it opens"
+          />
+        </label>
+      )}
       <div className="flex flex-col gap-1.5">
         <span className="text-[13.5px] font-semibold">Send to</span>
         <div className="flex flex-wrap gap-2">

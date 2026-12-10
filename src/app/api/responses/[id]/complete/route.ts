@@ -20,6 +20,7 @@ import {
   readJsonBody,
   writeDenied,
   ANSWERS_BODY_BYTES,
+  notOpenResponse,
 } from "../../shared";
 import { rememberProfile } from "@/domains/responses/profile";
 import { markCaptchaVerified, submissionGuards } from "@/domains/responses/guards";
@@ -221,6 +222,9 @@ async function complete(
         },
         { status: 409 },
       );
+    }
+    if (!result.ok && result.code === "form_not_open") {
+      return notOpenResponse(result.opensAt);
     }
     if (!result.ok && result.code === "form_closed") {
       return NextResponse.json(

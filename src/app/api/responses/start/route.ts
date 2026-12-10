@@ -6,6 +6,7 @@ import {
   startResponse,
   FormClosedError,
   FormNotAvailableError,
+  FormNotOpenError,
 } from "@/domains/responses";
 import { isUnlocked, unlockCookieName } from "@/domains/forms/access";
 import { recordAnalyticsEvent } from "@/domains/analytics";
@@ -19,7 +20,7 @@ import {
   VISITOR_SIG_COOKIE,
 } from "@/domains/experiments/visitor-signature";
 import { writeSecretCookie } from "@/domains/responses/write-secret";
-import { apiError, getClientIp, readJsonBody } from "../shared";
+import { apiError, getClientIp, notOpenResponse, readJsonBody } from "../shared";
 
 const StartBody = z.object({
   formId: z.string().uuid(),
@@ -187,6 +188,7 @@ export async function POST(request: NextRequest) {
     response.cookies.set(secret.name, secret.value, secret.options);
     return response;
   } catch (error) {
+    if (error instanceof FormNotOpenError) return notOpenResponse(error.opensAt);
     if (error instanceof FormClosedError) {
       return NextResponse.json(
         {

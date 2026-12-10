@@ -4922,3 +4922,57 @@ for the owner and is untouched; NF26-22 and NF26-26 stay as they are.
   people leave, question by question"…). `GET /api/forms/[id]/analytics/steps`
   is the spec's read API: every question on Pro, two with
   `"locked": true` on Starter, 403 on Free.
+
+## 2026-12-11 — P1 features, spec 5: open on a set date (migration 114)
+
+Pack: `haikuform-p1-features-new.zip` (17 specs, 11 Dec 2026; it
+replaces the 6-spec pack of 10 Dec, whose specs 3–6 are unchanged).
+Built in the README's suggested order, starting with this one.
+
+- **Where it's stored**: `forms.opens_at`, `schedule_tz` (display
+  only) and `not_open_title / message / button_label / button_url /
+countdown`, beside the closed-screen columns, not in the form
+  definition as the spec suggests: like the close date, it takes
+  effect on the live link without republishing. Constraint
+  `forms_opens_before_closes`.
+- **Server is authoritative**: `availabilityOf` checks taken-down
+  (suspended, paused, archived) first, then scheduled, then closed,
+  then full. Start, autosave and submit return 403
+  `{error:{code:"form_not_open", message, opensAt, serverNow}}` (the
+  house error shape, not the spec's flat one). A trigger
+  (`responses_not_before_form_opens`) also refuses inserting or
+  completing a non-test response before `opens_at`, so a stale page or
+  the API can't get round it. Builder test responses still work.
+- **Status endpoint**: `GET /api/responses/status?formId=`, not
+  `/f/{slug}/status`, because custom domains only pass
+  `/api/responses/*` (see `src/proxy.ts`). No-store, 30 a minute per
+  visitor and form. The page counts down on the device, corrected by
+  `serverNow`, waits a random 0–3 s at zero, then asks; still
+  scheduled means try again in 5 s.
+- **Caching**: the public page is dynamic (it reads cookies and
+  headers), so there is no edge copy to expire at `opens_at`.
+- **Views**: a scheduled form's beacon records `scheduled_view` (once
+  per visitor per 30 minutes) and never claims a view. Responses shows
+  "N visits before opening, not counted" under Views.
+- **Search**: noindex and no question text before opening (only the
+  not-open screen is sent); `sitemap_forms()` leaves it out.
+- **Time zones**: picked once for the card and used for both opening
+  and closing (the close date was read in the browser's zone before).
+  Old names that Chrome still reports ("Asia/Calcutta") are saved and
+  shown under today's names. Dates are Indian English when the owner's
+  zone is Asia/Kolkata, since workspaces have no currency setting;
+  otherwise the visitor's locale.
+- **Opening email**: sent by the once-a-minute `/api/cron/emails` job
+  to the owner and the teammates picked for response emails, even if
+  response emails are off. On by default; "Email me when it opens" in
+  Integrations → Email (`notification_settings.opening_email`). Each
+  opening is claimed (`opened_notified_at`) before sending; moving
+  `opens_at` clears it. Openings over a day old aren't announced.
+  Counts against the plan's emails. The spec's "existing close email"
+  doesn't exist and isn't added.
+- **API**: `GET /api/v1/forms/:id` adds `opens_at`, `closes_at` and
+  `status` (`draft`, `scheduled`, `closed`, `paused`, `archived`,
+  `open`). `PATCH` (forms:write) takes `opens_at` and `closes_at`;
+  422 `invalid_schedule` when it would open after closing or a new
+  time isn't in the future.
+- **Not built** (pack's open items): "Tell me when it opens" emails.

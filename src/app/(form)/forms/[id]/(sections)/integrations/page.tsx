@@ -34,9 +34,11 @@ import {
 import {
   getEmailRecipientIds,
   getNotificationsEnabled,
+  getOpeningEmailEnabled,
   getOwnerEmailHealth,
 } from "@/domains/notifications";
 import { minimumPlan } from "@/domains/billing/entitlements";
+import { describeInZone, opensLater } from "@/domains/forms/schedule";
 import {
   EmailHealthPanel,
   IntegrationsNav,
@@ -230,11 +232,16 @@ export default async function IntegrationsPage({
     supabase
       .from("forms")
       .select(
-        "ga_measurement_id, gtm_container_id, meta_pixel_id, linkedin_partner_id, linkedin_conversion_id, tiktok_pixel_id, pixel_consent, payment_config, confidential, save_partial_responses",
+        "ga_measurement_id, gtm_container_id, meta_pixel_id, linkedin_partner_id, linkedin_conversion_id, tiktok_pixel_id, pixel_consent, payment_config, confidential, save_partial_responses, opens_at, schedule_tz",
       )
       .eq("id", formId)
       .single(),
   ]);
+  // "Email me when it opens" (P1 spec 5), while an opening is ahead.
+  const openingAhead = opensLater(tracking?.opens_at);
+  const openingEmailOn = openingAhead
+    ? await getOpeningEmailEnabled(supabase, formId)
+    : true;
   const { data: connections } = await supabase.rpc("integration_status", {
     p_workspace_id: workspace.id,
   });
@@ -881,6 +888,17 @@ export default async function IntegrationsPage({
                       : notOnPlanMessage("team_notifications")
                   }
                   confidential={Boolean(tracking?.confidential)}
+                  opening={
+                    openingAhead && tracking?.opens_at
+                      ? {
+                          enabled: openingEmailOn,
+                          when: describeInZone(
+                            tracking.opens_at,
+                            tracking.schedule_tz || "UTC",
+                          ),
+                        }
+                      : null
+                  }
                 />
                 <NotificationRulesPanel
                   lockedReason={

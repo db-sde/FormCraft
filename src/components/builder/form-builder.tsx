@@ -156,6 +156,7 @@ import { BuilderCanvas } from "./builder-canvas";
 import { NotSavedAlert, PanelHeader } from "./panel-ui";
 import { FormTabs } from "@/components/forms/form-tabs";
 import { LogoMark } from "@/components/app-shell/brand";
+import { opensIn } from "@/domains/forms/schedule";
 import { SharePopover } from "@/components/forms/share-popover";
 import { publicFormUrl } from "@/components/forms/live-link-actions";
 import { useRouter } from "next/navigation";
@@ -312,7 +313,10 @@ export function FormBuilder({
   responseCount = 0,
   initialPane,
   workspaceSetup,
+  opensAt = null,
 }: {
+  /** A set opening time still ahead (P1 spec 5): the pill shows when. */
+  opensAt?: string | null;
   /** What the workspace has set up: a form with a Products or Booking
    * question asks to connect what's missing (library README §5). */
   workspaceSetup?: WorkspaceSetup;
@@ -1924,6 +1928,15 @@ export function FormBuilder({
           </div>
 
           <div className="flex min-w-0 items-center justify-end gap-2 max-lg:justify-start">
+            {isLive && opensAt && ready && Date.parse(opensAt) > Date.now() && (
+              <Link
+                href={`/forms/${formId}/settings?section=open`}
+                className="fc-focus flex h-9 shrink-0 items-center rounded-full bg-[var(--chip-progress-bg)] px-3 text-[13px] font-semibold text-[var(--chip-progress-fg)] max-xl:hidden"
+                title={`Opens ${new Date(opensAt).toLocaleString()}`}
+              >
+                {opensIn(opensAt)}
+              </Link>
+            )}
             {isLive && (
               <>
                 <Tooltip>

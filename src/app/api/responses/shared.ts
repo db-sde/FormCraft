@@ -10,6 +10,22 @@ export function apiError(code: string, message: string, status: number) {
   return NextResponse.json({ error: { code, message } }, { status });
 }
 
+/** 403 before a form opens (P1 spec 5), with when it opens and the
+ * server's clock, so the page can count down from the right time. */
+export function notOpenResponse(opensAt: string) {
+  return NextResponse.json(
+    {
+      error: {
+        code: "form_not_open",
+        message: "This form isn't open yet.",
+        opensAt,
+        serverNow: new Date().toISOString(),
+      },
+    },
+    { status: 403 },
+  );
+}
+
 /** The client address for rate-limit keying — see @/lib/http/ip for how
  * it is chosen and why the first X-Forwarded-For entry isn't trusted. */
 export function getClientIp(request: NextRequest): string {

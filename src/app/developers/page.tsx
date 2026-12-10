@@ -18,6 +18,7 @@ const ENDPOINTS: [string, string, string][] = [
     "Forms, each marked published or not (or archived ones)",
   ],
   ["GET", "/api/v1/forms/{id}", "A form and its live questions"],
+  ["PATCH", "/api/v1/forms/{id}", "Set when it opens and closes (forms:write)"],
   ["POST", "/api/v1/forms/{id}/archive", "Archive a form (forms:write)"],
   ["POST", "/api/v1/forms/{id}/restore", "Restore an archived form (forms:write)"],
   ["GET", "/api/v1/forms/{id}/responses", "A form's completed responses"],

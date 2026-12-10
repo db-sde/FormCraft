@@ -69,8 +69,12 @@ const STATUS: Record<PublishState, { tone: ChipTone; label: string }> = {
   archived: { tone: "pending", label: "Archived" },
 };
 
-/** A live form that has closed or filled up says so instead of "Live". */
+/** A live form that has closed or filled up says so instead of "Live";
+ * one that opens later says "Scheduled" (P1 spec 5). */
 function statusOf(form: FormListItem) {
+  if (form.publishState === "live" && form.closed === "scheduled") {
+    return { tone: "progress" as ChipTone, label: "Scheduled" };
+  }
   if (form.publishState === "live" && form.closed) {
     return {
       tone: "pending" as ChipTone,
@@ -284,8 +288,9 @@ type PhoneFilter = "all" | "live" | "draft" | "closed";
 
 function phoneMatches(form: FormListItem, filter: PhoneFilter): boolean {
   if (filter === "all") return true;
-  if (filter === "closed") return form.publishState === "live" && !!form.closed;
-  if (filter === "live") return form.publishState === "live" && !form.closed;
+  const shut = !!form.closed && form.closed !== "scheduled";
+  if (filter === "closed") return form.publishState === "live" && shut;
+  if (filter === "live") return form.publishState === "live" && !shut;
   return form.publishState !== "live";
 }
 

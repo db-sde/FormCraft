@@ -90,8 +90,34 @@ export class FormClosedError extends Error {
   }
 }
 
+/** Published, but it opens later (P1 spec 5): refused with the time it
+ * opens, on the server's clock. */
+export class FormNotOpenError extends Error {
+  constructor(public readonly opensAt: string) {
+    super("form is not open yet");
+    this.name = "FormNotOpenError";
+  }
+}
+
+/** The database's own refusal before the opening time (migration 114). */
+export function isNotOpenRefusal(error: { message?: string } | null | undefined) {
+  return !!error?.message && /\bform_not_open\b/.test(error.message);
+}
+
+async function opensAtOf(admin: Client, formId: string): Promise<string> {
+  const { data } = await admin
+    .from("forms")
+    .select("opens_at")
+    .eq("id", formId)
+    .maybeSingle();
+  return data?.opens_at ?? new Date().toISOString();
+}
+
 async function assertAcceptingResponses(admin: Client, formId: string): Promise<void> {
   const availability = await checkAvailability(admin, formId);
+  if (!availability.open && availability.reason === "scheduled") {
+    throw new FormNotOpenError(availability.opensAt);
+  }
   if (!availability.open) {
     throw new FormClosedError(availability.reason, availability.message);
   }
@@ -244,6 +270,7 @@ export async function startResponse(
     })
     .select("id, form_version_id")
     .single();
+  if (isNotOpenRefusal(error)) throw new FormNotOpenError(await opensAtOf(admin, formId));
   if (error) throw error;
 
   return { responseId: response.id, formVersionId: response.form_version_id };
@@ -463,6 +490,12 @@ export type CompleteResult =
     }
   | {
       ok: false;
+      /** It opens later (P1 spec 5). */
+      code: "form_not_open";
+      opensAt: string;
+    }
+  | {
+      ok: false;
       /** Completed already, by a different submission (QA FC4-04). */
       code: "already_submitted";
       endingId: string;
@@ -542,6 +575,9 @@ export async function completeResponse(
   // Said before any answer is checked: fixing answers can't help once
   // the form has closed. complete_response_atomic decides for certain.
   const availability = await checkAvailability(admin, response.form_id);
+  if (!availability.open && availability.reason === "scheduled") {
+    return { ok: false, code: "form_not_open", opensAt: availability.opensAt };
+  }
   if (!availability.open) {
     return {
       ok: false,
@@ -674,6 +710,13 @@ export async function completeResponse(
       code: "form_closed",
       reason: "closed",
       message: UNAVAILABLE_MESSAGE,
+    };
+  }
+  if (isNotOpenRefusal(completeError)) {
+    return {
+      ok: false,
+      code: "form_not_open",
+      opensAt: await opensAtOf(admin, response.form_id),
     };
   }
   if (completeError) throw completeError;

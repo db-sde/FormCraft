@@ -99,7 +99,7 @@ export default async function FormSettingsPage({
     supabase
       .from("forms")
       .select(
-        "closes_at, closed_message, closed_title, closed_button_label, closed_button_url, response_cap, full_message, captcha_required, kiosk_config, confidential, seo, archived_at",
+        "opens_at, schedule_tz, not_open_title, not_open_message, not_open_button_label, not_open_button_url, not_open_countdown, closes_at, closed_message, closed_title, closed_button_label, closed_button_url, response_cap, full_message, captcha_required, kiosk_config, confidential, seo, archived_at",
       )
       .eq("id", formId)
       .single(),
@@ -129,9 +129,11 @@ export default async function FormSettingsPage({
   const meta: Partial<Record<SettingsSectionKey, string>> = {
     open: access?.archived_at
       ? "Archived"
-      : hasPassed(access?.closes_at ?? null)
-        ? "Closed"
-        : undefined,
+      : access?.opens_at && !hasPassed(access.opens_at)
+        ? "Scheduled"
+        : hasPassed(access?.closes_at ?? null)
+          ? "Closed"
+          : undefined,
     password: passwordHash !== null ? "On" : undefined,
     spam: access?.captcha_required ? "On" : undefined,
     unfinished: settings.savePartialResponses ? "On" : "Off",
@@ -211,6 +213,20 @@ export default async function FormSettingsPage({
               canManage={canPublish}
               initial={{
                 formTitle: form.title,
+                opensAt: access.opens_at,
+                scheduleTz: access.schedule_tz,
+                notOpen: {
+                  title: access.not_open_title,
+                  message: access.not_open_message,
+                  button:
+                    access.not_open_button_label && access.not_open_button_url
+                      ? {
+                          label: access.not_open_button_label,
+                          url: access.not_open_button_url,
+                        }
+                      : null,
+                  showCountdown: access.not_open_countdown,
+                },
                 closesAt: access.closes_at,
                 closedNow: hasPassed(access.closes_at),
                 closedTitle: access.closed_title,

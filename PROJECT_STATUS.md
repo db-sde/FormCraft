@@ -1,8 +1,24 @@
 # Project Status
 
-Last updated: 2026-12-10
+Last updated: 2026-12-11
 
 ## Current milestone
+
+**P1 features** (`~/Downloads/haikuform-p1-features-new.zip`, 17 specs,
+11 Dec 2026), built in the README's order. See DECISIONS.md (2026-12-11).
+
+- **Spec 5, open on a set date: done locally.** Migration 114
+  (schedule columns, refusal trigger, sitemap, opening email switch)
+  is **applied locally only**; it must reach production before the
+  code goes to main.
+- Checked: `npm run check` (1028 unit tests), integration
+  `open-on-a-date` and `form-availability`, e2e `open-on-a-date`,
+  `form-access`, `form-settings` and `public-api` on a local production
+  build.
+- Next: spec 4 (slider), then video links and GIFs, WordPress, client
+  workspaces and the Agency plan, white-label, then specs 7–17.
+
+## Previous milestone (tech issues of 9 Dec)
 
 **Tech issues of 9 Dec** (`~/Downloads/Haikuform-tech-issues-2026-12-09.pdf`):
 **done and deployed**. 13 bugs fixed in the owner's order; see DECISIONS.md (2026-12-10).

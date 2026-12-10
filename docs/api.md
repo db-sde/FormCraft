@@ -358,7 +358,15 @@ limits: { per_minute, burst, per_day } }` (connection test; any scope).
   `?archived=true` lists archived forms instead, `all` both; the
   default is `false`.
 - `GET /api/v1/forms/:id` (`forms:read`) → the form with its live
-  version's schema (`published.schema`), or `published: null`.
+  version's schema (`published.schema`), or `published: null`, plus
+  `opens_at`, `closes_at` and `status`: `draft`, `scheduled` (published,
+  not open yet), `closed` (past the close date or full), `paused`,
+  `archived` or `open`.
+- `PATCH /api/v1/forms/:id` (`forms:write`) `{ opens_at?, closes_at? }`,
+  each an ISO 8601 time with its offset, or `null` to clear it; a field
+  left out stays as it is. `422 invalid_schedule` when it would open
+  after it closes, or a new opening or closing time isn't in the future.
+  → `{ id, opens_at, closes_at, status }`.
 - `GET /api/v1/forms/:id/responses` (`responses:read`) →
   `{ data, next_cursor }`: completed (non-spam) responses, newest first,
   in the webhook payload shape. `?limit=1..100` (default 25);

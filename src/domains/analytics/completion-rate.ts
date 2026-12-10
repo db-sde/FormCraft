@@ -26,6 +26,9 @@ export type FunnelSummary = {
   starts: number;
   completions: number;
   completionRate: number | null;
+  /** Visits while the form wasn't open yet (P1 spec 5), kept apart
+   * from views. */
+  scheduledViews?: number;
 };
 
 export function computeFunnelSummary(events: AnalyticsEventLite[]): FunnelSummary {

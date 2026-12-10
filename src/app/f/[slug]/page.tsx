@@ -39,6 +39,8 @@ import { checkAvailability } from "@/domains/forms/availability";
 import { defaultShareDescription } from "@/domains/forms/seo";
 import { turnstileSiteKey } from "@/domains/abuse/turnstile";
 import { FormClosedScreen } from "@/components/runtime/form-closed";
+import { FormNotOpenScreen } from "@/components/runtime/form-not-open";
+import { serverClock } from "@/domains/forms/schedule";
 import { PasswordGate } from "./password-gate";
 import { KioskShell } from "./kiosk-shell";
 import { getKioskPinHash } from "@/domains/forms/kiosk";
@@ -183,6 +185,24 @@ export default async function PublicFormPage({
   // Past its close date or response cap (F-46, F-47): the creator's
   // message instead of the form.
   const availability = await checkAvailability(createAdminClient(), publicForm.formId);
+  // Not open yet (P1 spec 5): only the not-open screen is sent, no
+  // question text, and it turns into the form at the opening time.
+  if (!availability.open && availability.reason === "scheduled") {
+    return (
+      <FormNotOpenScreen
+        formId={publicForm.formId}
+        theme={theme}
+        title={availability.screen.title}
+        message={availability.screen.message}
+        button={availability.screen.button}
+        showCountdown={availability.screen.showCountdown}
+        opensAt={availability.opensAt}
+        ownerTz={availability.scheduleTz}
+        serverNow={serverClock()}
+        embedded={embedded}
+      />
+    );
+  }
   if (!availability.open) {
     return (
       <FormClosedScreen

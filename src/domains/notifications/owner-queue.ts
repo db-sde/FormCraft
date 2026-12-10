@@ -37,6 +37,7 @@ const MAX_VALUE = 300;
 export async function ownerEmailRecipients(
   admin: Client,
   formId: string,
+  options: { evenWhenOff?: boolean } = {},
 ): Promise<{ workspaceId: string; recipients: string[] } | null> {
   const [{ data: form }, { data: settings }] = await Promise.all([
     admin.from("forms").select("workspace_id").eq("id", formId).maybeSingle(),
@@ -47,7 +48,7 @@ export async function ownerEmailRecipients(
       .maybeSingle(),
   ]);
   if (!form) return null;
-  if (settings && !settings.enabled)
+  if (settings && !settings.enabled && !options.evenWhenOff)
     return { workspaceId: form.workspace_id, recipients: [] };
 
   const { data: workspace } = await admin

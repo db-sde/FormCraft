@@ -91,4 +91,39 @@ describe("form availability (F-46 close date, F-47 response cap)", () => {
       DEFAULT_CLOSED_MESSAGE,
     );
   });
+
+  describe("open on a set date (P1 spec 5)", () => {
+    const scheduled = {
+      ...open,
+      opensAt: "2026-10-29T04:30:00Z",
+      scheduleTz: "Asia/Kolkata",
+    };
+
+    it("isn't open before the opening, and is from the exact instant", () => {
+      expect(availabilityOf(scheduled, 0, now)).toEqual({
+        open: false,
+        reason: "scheduled",
+        opensAt: "2026-10-29T04:30:00Z",
+        scheduleTz: "Asia/Kolkata",
+        screen: { title: null, message: null, button: null, showCountdown: true },
+      });
+      expect(availabilityOf(scheduled, 0, new Date("2026-10-29T04:30:00Z"))).toEqual({
+        open: true,
+      });
+    });
+
+    it("puts taken-down forms before scheduled, and scheduled before closed or full", () => {
+      expect(availabilityOf({ ...scheduled, archived: true }, 0, now)).toMatchObject({
+        reason: "closed",
+        unavailable: true,
+      });
+      expect(
+        availabilityOf(
+          { ...scheduled, closesAt: "2026-10-28T00:00:00Z", responseCap: 0 },
+          5,
+          now,
+        ),
+      ).toMatchObject({ reason: "scheduled" });
+    });
+  });
 });

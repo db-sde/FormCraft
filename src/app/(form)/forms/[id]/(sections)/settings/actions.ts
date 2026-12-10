@@ -2,6 +2,7 @@
 
 import { SWITCHED_OFF, featureEnabled } from "@/domains/flags";
 import { recordAudit } from "@/domains/audit/record";
+import { canonicalZone, isTimeZone, scheduleProblem } from "@/domains/forms/schedule";
 
 import { getDraftForEdit, saveDraftSchema, StaleDraftError } from "@/domains/forms";
 import { VariantV1 } from "@/domains/forms/schema/v1";
@@ -18,6 +19,7 @@ import {
   SlugTakenError,
 } from "@/domains/forms";
 import { setNotificationsEnabled } from "@/domains/notifications";
+import { setOpeningEmailEnabled } from "@/domains/notifications/queries";
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { canEdit } from "@/domains/workspaces";
@@ -108,6 +110,20 @@ export async function setNotificationsAction(
   if (!ctx) return { ok: false, message: "Form not found." };
   try {
     await setNotificationsEnabled(ctx.supabase, formId, Boolean(enabled));
+    return { ok: true };
+  } catch {
+    return { ok: false, message: "Couldn't save the setting. Please try again." };
+  }
+}
+
+export async function setOpeningEmailAction(
+  formId: string,
+  enabled: boolean,
+): Promise<SettingsResult> {
+  const ctx = await ownFormOrFail(formId);
+  if (!ctx) return { ok: false, message: "Form not found." };
+  try {
+    await setOpeningEmailEnabled(ctx.supabase, formId, Boolean(enabled));
     return { ok: true };
   } catch {
     return { ok: false, message: "Couldn't save the setting. Please try again." };
@@ -299,6 +315,27 @@ const AvailabilityInput = z.object({
     })
     .nullable()
     .optional(),
+  // Open on a set date (P1 spec 5); left as it is when absent.
+  schedule: z
+    .object({
+      opensAt: z.string().datetime({ offset: true }).nullable(),
+      timeZone: z.string().max(64).nullable(),
+      title: z.string().max(120).nullable(),
+      message: z.string().max(MAX_MESSAGE_LENGTH).nullable(),
+      button: z
+        .object({
+          label: z.string().trim().min(1).max(40),
+          url: z
+            .string()
+            .trim()
+            .max(500)
+            .url()
+            .refine((u) => /^https?:\/\//i.test(u), "Use a web address."),
+        })
+        .nullable(),
+      showCountdown: z.boolean(),
+    })
+    .optional(),
 });
 
 export async function updateAvailabilityAction(
@@ -318,6 +355,23 @@ export async function updateAvailabilityAction(
     const closesAt = parsed.data.closesAt
       ? new Date(parsed.data.closesAt).toISOString()
       : null;
+    const schedule = parsed.data.schedule;
+    const opensAt = schedule?.opensAt ? new Date(schedule.opensAt).toISOString() : null;
+    if (schedule) {
+      if (schedule.timeZone && !isTimeZone(schedule.timeZone)) {
+        return { ok: false, message: "Pick a time zone from the list." };
+      }
+      const { data: stored } = await ctx.supabase
+        .from("forms")
+        .select("opens_at")
+        .eq("id", formId)
+        .single();
+      const storedOpensAt = stored?.opens_at
+        ? new Date(stored.opens_at).toISOString()
+        : null;
+      const problem = scheduleProblem(opensAt, closesAt, storedOpensAt);
+      if (problem) return { ok: false, message: problem };
+    }
     const keep =
       parsed.data.closedTitle === undefined || parsed.data.closedButton === undefined
         ? await ctx.supabase
@@ -328,6 +382,18 @@ export async function updateAvailabilityAction(
         : null;
     await updateAvailabilitySettings(ctx.supabase, formId, ctx.workspace.id, {
       ...parsed.data,
+      ...(schedule
+        ? {
+            opensAt,
+            scheduleTz: schedule.timeZone ? canonicalZone(schedule.timeZone) : null,
+            notOpen: {
+              title: schedule.title,
+              message: schedule.message,
+              button: schedule.button,
+              showCountdown: schedule.showCountdown,
+            },
+          }
+        : {}),
       closesAt,
       closedTitle:
         parsed.data.closedTitle !== undefined
@@ -345,7 +411,11 @@ export async function updateAvailabilityAction(
       actorId: ctx.userId,
       action: "form.availability_changed",
       target: { type: "form", id: formId },
-      metadata: { closes_at: closesAt, response_cap: parsed.data.responseCap },
+      metadata: {
+        ...(schedule ? { opens_at: opensAt } : {}),
+        closes_at: closesAt,
+        response_cap: parsed.data.responseCap,
+      },
     });
     revalidatePath(`/forms/${formId}/settings`);
     return { ok: true };

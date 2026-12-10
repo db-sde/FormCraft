@@ -75,7 +75,7 @@ export default async function FormBuilderPage({
     getWorkspacePlan(supabase, workspace.id),
     supabase
       .from("forms")
-      .select("import_report, payment_config, archived_at")
+      .select("import_report, payment_config, archived_at, opens_at")
       .eq("id", id)
       .eq("workspace_id", workspace.id)
       .maybeSingle(),
@@ -133,6 +133,7 @@ export default async function FormBuilderPage({
         responseCount={responseCount ?? 0}
         initialPane={pane}
         workspaceSetup={setup}
+        opensAt={imported?.opens_at ?? null}
       />
     </OrdersChargedProvider>
   );

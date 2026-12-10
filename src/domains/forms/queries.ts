@@ -67,8 +67,11 @@ export type FormListItem = {
   folderId: string | null;
   /** Enough of the draft to draw the dashboard card's preview. */
   preview: FormPreview;
-  /** Live, but past its close date or response cap (F-46, F-47). */
-  closed: "closed" | "full" | null;
+  /** Live, but past its close date or response cap (F-46, F-47), or
+   * not open yet (P1 spec 5). */
+  closed: "closed" | "full" | "scheduled" | null;
+  /** When a scheduled form opens. */
+  opensAt?: string | null;
   /** Archived: hidden from the main list and closed to responses. */
   archived: boolean;
   /** Its last new-response email didn't go (set by the dashboard). */
@@ -249,7 +252,7 @@ export async function listFormsForWorkspace(
   let query = supabase
     .from("forms")
     .select(
-      "id, title, slug, updated_at, created_at, created_by, folder_id, closes_at, response_cap, archived_at, staff_paused_at, form_versions(status), draft:form_versions(schema), completed:responses(count), incomplete:responses(count), accepted:responses(count), unseen:responses(count)",
+      "id, title, slug, updated_at, created_at, created_by, folder_id, opens_at, closes_at, response_cap, archived_at, staff_paused_at, form_versions(status), draft:form_versions(schema), completed:responses(count), incomplete:responses(count), accepted:responses(count), unseen:responses(count)",
     )
     .eq("workspace_id", workspaceId)
     .is("deleted_at", null);
@@ -275,6 +278,7 @@ export async function listFormsForWorkspace(
     const availability = availabilityOf(
       {
         pausedByStaff: form.staff_paused_at !== null,
+        opensAt: form.opens_at,
         closesAt: form.closes_at,
         closedMessage: null,
         responseCap: form.response_cap,
@@ -300,6 +304,7 @@ export async function listFormsForWorkspace(
       folderId: form.folder_id,
       preview: previewFromSchema(form.draft?.[0]?.schema),
       closed: availability.open ? null : availability.reason,
+      opensAt: form.opens_at,
       archived: form.archived_at !== null,
     };
   });

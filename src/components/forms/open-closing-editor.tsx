@@ -2,7 +2,7 @@
 
 import { useState, useSyncExternalStore, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarX2 } from "lucide-react";
+import { CalendarClock, CalendarX2 } from "lucide-react";
 import {
   closeFormNowAction,
   updateAvailabilityAction,
@@ -16,6 +16,19 @@ import {
   MAX_MESSAGE_LENGTH,
   MAX_RESPONSE_CAP,
 } from "@/domains/forms/availability";
+import {
+  canonicalZone,
+  zoneList,
+  DEFAULT_NOT_OPEN_MESSAGE,
+  DEFAULT_NOT_OPEN_TITLE,
+  describeInZone,
+  fillOpensAt,
+  openFor,
+  OPENS_AT_TOKEN,
+  utcToZoned,
+  zonedToUtc,
+  zoneOffsetLabel,
+} from "@/domains/forms/schedule";
 import { SaveBar, useLeaveGuard } from "@/components/shared/save-bar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -37,6 +50,16 @@ import { cn } from "cn";
 
 export type OpenClosingValues = {
   formTitle: string;
+  /** Opens for answers at this time (P1 spec 5). */
+  opensAt: string | null;
+  /** The zone the owner picked times in; the browser's when unset. */
+  scheduleTz: string | null;
+  notOpen: {
+    title: string | null;
+    message: string | null;
+    button: { label: string; url: string } | null;
+    showCountdown: boolean;
+  };
   closesAt: string | null;
   /** Its close time has passed: closed now. */
   closedNow: boolean;
@@ -58,11 +81,16 @@ function isPast(date: Date): boolean {
   return date.getTime() <= Date.now();
 }
 
-/** An ISO time as a `datetime-local` value in this browser's zone. */
-function toLocalInput(iso: string): string {
-  const d = new Date(iso);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+/** An ISO time as a `datetime-local` value in a zone. */
+function toLocalInput(iso: string, tz: string): string {
+  const { date, time } = utcToZoned(iso, tz);
+  return `${date}T${time}`;
+}
+
+/** A `datetime-local` value read in a zone, as an instant. */
+function fromLocalInput(value: string, tz: string): Date | null {
+  const [date, time] = value.split("T");
+  return date && time ? zonedToUtc(date, time.slice(0, 5), tz) : null;
 }
 
 const SLUG = /^[a-z0-9](?:[a-z0-9-]{1,58}[a-z0-9])$/;
@@ -99,7 +127,26 @@ export function OpenClosingEditor({
     () => true,
     () => false,
   );
-  const zone = isClient ? Intl.DateTimeFormat().resolvedOptions().timeZone : "";
+  const browserZone = isClient
+    ? canonicalZone(Intl.DateTimeFormat().resolvedOptions().timeZone)
+    : "";
+  const [zoneEdit, setZone] = useState<string | null>(null);
+  const zone = zoneEdit ?? initial.scheduleTz ?? browserZone;
+
+  const opensWasOn = initial.opensAt !== null && !isPast(new Date(initial.opensAt));
+  const [opensOn, setOpensOn] = useState(opensWasOn);
+  const [opensAtEdit, setOpensAt] = useState<string | null>(null);
+  const opensAt =
+    opensAtEdit ??
+    (isClient && zone && initial.opensAt && opensWasOn
+      ? toLocalInput(initial.opensAt, zone)
+      : "");
+  const [notOpenTitle, setNotOpenTitle] = useState(initial.notOpen.title ?? "");
+  const [notOpenMessage, setNotOpenMessage] = useState(initial.notOpen.message ?? "");
+  const [notOpenButtonOn, setNotOpenButtonOn] = useState(initial.notOpen.button !== null);
+  const [notOpenLabel, setNotOpenLabel] = useState(initial.notOpen.button?.label ?? "");
+  const [notOpenUrl, setNotOpenUrl] = useState(initial.notOpen.button?.url ?? "");
+  const [countdownOn, setCountdownOn] = useState(initial.notOpen.showCountdown);
 
   const [closesOn, setClosesOn] = useState(
     initial.closesAt !== null && !initial.closedNow,
@@ -107,8 +154,8 @@ export function OpenClosingEditor({
   const [closesAtEdit, setClosesAt] = useState<string | null>(null);
   const closesAt =
     closesAtEdit ??
-    (isClient && initial.closesAt && !initial.closedNow
-      ? toLocalInput(initial.closesAt)
+    (isClient && zone && initial.closesAt && !initial.closedNow
+      ? toLocalInput(initial.closesAt, zone)
       : "");
   // "Accept responses" turned back on while closed: saved with the rest.
   const [reopen, setReopen] = useState(false);
@@ -129,18 +176,45 @@ export function OpenClosingEditor({
   const capNumber = capOn && /^\d+$/.test(cap) ? Number(cap) : null;
   const capInvalid =
     capOn && (capNumber === null || capNumber < 1 || capNumber > MAX_RESPONSE_CAP);
-  const closesTime = closesOn && closesAt ? new Date(closesAt) : null;
-  const closesInvalid = closesOn && (!closesTime || Number.isNaN(closesTime.getTime()));
+  const closesTime = closesOn && closesAt && zone ? fromLocalInput(closesAt, zone) : null;
+  const closesInvalid = closesOn && !closesTime;
+  const opensTime = opensOn && opensAt && zone ? fromLocalInput(opensAt, zone) : null;
+  const dirtyOpens =
+    opensOn !== opensWasOn || opensAtEdit !== null || (opensOn && zoneEdit !== null);
+  const opensProblem = !opensOn
+    ? null
+    : !opensTime
+      ? "Pick the date and time it opens."
+      : dirtyOpens && isPast(opensTime)
+        ? "Pick an opening time in the future."
+        : closesTime && opensTime.getTime() >= closesTime.getTime()
+          ? "It has to open before it closes."
+          : null;
+  const notOpenButtonInvalid =
+    opensOn &&
+    notOpenButtonOn &&
+    (!notOpenLabel.trim() || !URL_RE.test(notOpenUrl.trim()));
   const buttonInvalid =
     buttonOn && (!buttonLabel.trim() || !URL_RE.test(buttonUrl.trim()));
   const slugClean = slug.trim().toLowerCase();
   const slugInvalid = !SLUG.test(slugClean);
 
   const changes: string[] = [];
+  if (dirtyOpens) changes.push("Opens");
+  const dirtyNotOpen =
+    notOpenTitle !== (initial.notOpen.title ?? "") ||
+    notOpenMessage !== (initial.notOpen.message ?? "") ||
+    countdownOn !== initial.notOpen.showCountdown ||
+    notOpenButtonOn !== (initial.notOpen.button !== null) ||
+    (notOpenButtonOn &&
+      (notOpenLabel !== (initial.notOpen.button?.label ?? "") ||
+        notOpenUrl !== (initial.notOpen.button?.url ?? "")));
+  if (dirtyNotOpen) changes.push("Before it opens");
   const dirtyCloses =
     reopen ||
     closesOn !== (initial.closesAt !== null && !initial.closedNow) ||
-    closesAtEdit !== null;
+    closesAtEdit !== null ||
+    (closesOn && zoneEdit !== null);
   if (reopen) changes.push("Accept responses");
   else if (dirtyCloses) changes.push("Close on a date");
   const dirtyCap =
@@ -163,6 +237,15 @@ export function OpenClosingEditor({
   const leaveDialog = useLeaveGuard(changes.length > 0);
 
   const discard = () => {
+    setZone(null);
+    setOpensOn(opensWasOn);
+    setOpensAt(null);
+    setNotOpenTitle(initial.notOpen.title ?? "");
+    setNotOpenMessage(initial.notOpen.message ?? "");
+    setNotOpenButtonOn(initial.notOpen.button !== null);
+    setNotOpenLabel(initial.notOpen.button?.label ?? "");
+    setNotOpenUrl(initial.notOpen.button?.url ?? "");
+    setCountdownOn(initial.notOpen.showCountdown);
     setReopen(false);
     setClosesOn(initial.closesAt !== null && !initial.closedNow);
     setClosesAt(null);
@@ -195,6 +278,16 @@ export function OpenClosingEditor({
           closedButton: buttonOn
             ? { label: buttonLabel.trim(), url: buttonUrl.trim() }
             : null,
+          schedule: {
+            opensAt: opensOn && opensTime ? opensTime.toISOString() : null,
+            timeZone: zone || null,
+            title: notOpenTitle.trim() || null,
+            message: notOpenMessage.trim() || null,
+            button: notOpenButtonOn
+              ? { label: notOpenLabel.trim(), url: notOpenUrl.trim() }
+              : null,
+            showCountdown: countdownOn,
+          },
         });
         if (!result.ok) {
           toast.error("Couldn't save that.", { description: result.message });
@@ -233,16 +326,25 @@ export function OpenClosingEditor({
   const left = capNumber === null ? null : Math.max(0, capNumber - initial.accepted);
   const status = initial.archived
     ? "Archived"
-    : !accepting
-      ? "Closed"
-      : initial.responseCap !== null && initial.accepted >= initial.responseCap
-        ? "Full"
-        : "Open";
+    : opensWasOn && !dirtyOpens
+      ? "Scheduled"
+      : !accepting
+        ? "Closed"
+        : initial.responseCap !== null && initial.accepted >= initial.responseCap
+          ? "Full"
+          : "Open";
 
   return (
     <div className="flex flex-col gap-6">
-      <dl className="border-ink bg-card grid grid-cols-2 overflow-hidden rounded-lg border sm:grid-cols-4">
+      <dl className="border-ink bg-card grid grid-cols-2 overflow-hidden rounded-lg border sm:grid-cols-5">
         <SummaryCell label="Status">{status}</SummaryCell>
+        <SummaryCell label="Opens" unsaved={dirtyOpens}>
+          {initial.opensAt && opensWasOn ? (
+            <LocalTime iso={initial.opensAt} variant="day" />
+          ) : (
+            "Now"
+          )}
+        </SummaryCell>
         <SummaryCell label="Closes" unsaved={dirtyCloses}>
           {initial.closesAt && !initial.closedNow ? (
             <LocalTime iso={initial.closesAt} variant="day" />
@@ -270,7 +372,7 @@ export function OpenClosingEditor({
             </h2>
             <p className="text-muted-foreground mt-1.5 text-sm">
               {canManage
-                ? "Close the form now, on a date, or after a number of responses. Changes apply to the live link and embeds without republishing."
+                ? "Open the form on a date, close it now, on a date, or after a number of responses. Changes apply to the live link and embeds without republishing."
                 : "Only people who can publish this form can change these."}
             </p>
           </div>
@@ -299,11 +401,65 @@ export function OpenClosingEditor({
             />
           </label>
 
+          <div className="grid gap-1.5 sm:max-w-sm">
+            <Label htmlFor="schedule-tz">Time zone</Label>
+            <select
+              id="schedule-tz"
+              value={zone}
+              disabled={disabled}
+              onChange={(e) => setZone(e.target.value)}
+              className="border-input bg-field h-11 rounded-sm border px-3 text-base sm:text-sm"
+            >
+              {zone &&
+                zoneList(zone).map((tz) => (
+                  <option key={tz} value={tz}>
+                    {tz.replaceAll("_", " ")} ({zoneOffsetLabel(new Date(), tz)})
+                  </option>
+                ))}
+            </select>
+            <p className={hint}>Opening and closing times are in this time zone.</p>
+          </div>
+
+          <label className={row}>
+            <span className="flex flex-col gap-0.5">
+              <b className="text-sm">Open on a date</b>
+              <span className={hint}>
+                Publish now and take answers from a set time. Until then, visitors see the
+                message below with a countdown.
+              </span>
+            </span>
+            <Switch
+              checked={opensOn}
+              disabled={disabled || !accepting}
+              onCheckedChange={setOpensOn}
+              aria-label="Open on a date"
+            />
+          </label>
+          {opensOn && (
+            <div className="grid gap-1.5 pl-3 sm:max-w-xs">
+              <Label htmlFor="opens-at">Opens at</Label>
+              <Input
+                id="opens-at"
+                type="datetime-local"
+                value={opensAt}
+                disabled={disabled}
+                aria-invalid={!!opensProblem || undefined}
+                aria-describedby={opensProblem ? "opens-at-error" : undefined}
+                onChange={(e) => setOpensAt(e.target.value)}
+              />
+              {opensProblem && (
+                <p id="opens-at-error" role="alert" className="text-destructive text-xs">
+                  {opensProblem}
+                </p>
+              )}
+            </div>
+          )}
+
           <label className={row}>
             <span className="flex flex-col gap-0.5">
               <b className="text-sm">Close on a date</b>
               <span className={hint}>
-                {zone ? `Uses your time zone (${zone}).` : "Uses your time zone."}
+                {zone ? `In ${zone.replaceAll("_", " ")} time.` : "In your time zone."}
               </span>
             </span>
             <Switch
@@ -330,6 +486,22 @@ export function OpenClosingEditor({
                 </p>
               )}
             </div>
+          )}
+          {zone && (opensTime || closesTime) && !opensProblem && (
+            <p className="text-sm" data-testid="schedule-sentence">
+              {opensTime
+                ? `Opens ${describeInZone(opensTime.toISOString(), zone)}`
+                : "Open now"}
+              {closesTime
+                ? ` and closes ${describeInZone(closesTime.toISOString(), zone)}.`
+                : "."}
+              {opensTime && closesTime && (
+                <b>
+                  {" "}
+                  Open for {openFor(opensTime.toISOString(), closesTime.toISOString())}.
+                </b>
+              )}
+            </p>
           )}
 
           <label className={row}>
@@ -386,6 +558,146 @@ export function OpenClosingEditor({
                   onChange={(e) => setFullMessage(e.target.value)}
                 />
               </div>
+            </div>
+          )}
+
+          {opensOn && (
+            <div className="border-border grid gap-5 border-t pt-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+              <fieldset className="flex min-w-0 flex-col gap-3">
+                <legend className="mb-1">
+                  <b className="text-sm">Before it opens, show</b>
+                  <span className={`${hint} block`}>
+                    Visits before opening aren&apos;t counted as views; they&apos;re shown
+                    apart in Responses.
+                  </span>
+                </legend>
+                <div className="grid gap-1.5">
+                  <Label htmlFor="not-open-title">Title</Label>
+                  <Input
+                    id="not-open-title"
+                    value={notOpenTitle}
+                    maxLength={MAX_CLOSED_TITLE}
+                    placeholder={DEFAULT_NOT_OPEN_TITLE}
+                    disabled={disabled}
+                    onChange={(e) => setNotOpenTitle(e.target.value)}
+                  />
+                </div>
+                <div className="grid gap-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <Label htmlFor="not-open-message">Message</Label>
+                    <button
+                      type="button"
+                      disabled={disabled}
+                      className="text-link text-xs font-semibold underline-offset-2 hover:underline"
+                      onClick={() =>
+                        setNotOpenMessage(
+                          (m) =>
+                            `${m}${m && !m.endsWith(" ") ? " " : ""}${OPENS_AT_TOKEN}`,
+                        )
+                      }
+                    >
+                      Insert the opening time
+                    </button>
+                  </div>
+                  <Textarea
+                    id="not-open-message"
+                    value={notOpenMessage}
+                    maxLength={MAX_MESSAGE_LENGTH}
+                    placeholder={DEFAULT_NOT_OPEN_MESSAGE}
+                    disabled={disabled}
+                    aria-describedby="not-open-message-hint"
+                    onChange={(e) => setNotOpenMessage(e.target.value)}
+                  />
+                  <p id="not-open-message-hint" className={hint}>
+                    {OPENS_AT_TOKEN} shows the opening time in each visitor&apos;s own
+                    time zone, with yours in brackets.
+                  </p>
+                </div>
+                <label className={row}>
+                  <b className="text-sm">Show a button to your website</b>
+                  <Switch
+                    checked={notOpenButtonOn}
+                    disabled={disabled}
+                    onCheckedChange={setNotOpenButtonOn}
+                    aria-label="Show a button before it opens"
+                  />
+                </label>
+                {notOpenButtonOn && (
+                  <div className="grid gap-3 pl-3 sm:grid-cols-[160px_minmax(0,1fr)]">
+                    <div className="grid gap-1.5">
+                      <Label htmlFor="not-open-button-label">Button text</Label>
+                      <Input
+                        id="not-open-button-label"
+                        value={notOpenLabel}
+                        maxLength={MAX_BUTTON_LABEL}
+                        placeholder="Back to our website"
+                        disabled={disabled}
+                        onChange={(e) => setNotOpenLabel(e.target.value)}
+                      />
+                    </div>
+                    <div className="grid gap-1.5">
+                      <Label htmlFor="not-open-button-url">Web address</Label>
+                      <Input
+                        id="not-open-button-url"
+                        type="url"
+                        value={notOpenUrl}
+                        placeholder="https://yourcompany.com"
+                        disabled={disabled}
+                        onChange={(e) => setNotOpenUrl(e.target.value)}
+                      />
+                    </div>
+                    {notOpenButtonInvalid && (
+                      <p role="alert" className="text-destructive text-xs sm:col-span-2">
+                        Add the button text and a web address starting with https://.
+                      </p>
+                    )}
+                  </div>
+                )}
+                <label className={row}>
+                  <span className="flex flex-col gap-0.5">
+                    <b className="text-sm">Show a countdown</b>
+                    <span className={hint}>
+                      Days, hours and minutes, then minutes and seconds in the last hour.
+                    </span>
+                  </span>
+                  <Switch
+                    checked={countdownOn}
+                    disabled={disabled}
+                    onCheckedChange={setCountdownOn}
+                    aria-label="Show a countdown"
+                  />
+                </label>
+              </fieldset>
+              <figure className="flex flex-col gap-1.5">
+                <figcaption className="text-muted-foreground text-[12px] font-bold tracking-[0.06em] uppercase">
+                  Preview
+                </figcaption>
+                <div
+                  aria-label="Preview of the page before opening"
+                  className="border-ink bg-background flex min-h-[220px] flex-col items-center justify-center gap-2.5 rounded-lg border p-5 text-center"
+                >
+                  <CalendarClock aria-hidden className="text-muted-foreground size-7" />
+                  <b className="font-heading text-lg leading-tight">
+                    {notOpenTitle.trim() || DEFAULT_NOT_OPEN_TITLE}
+                  </b>
+                  <p className="text-muted-foreground text-[13px] whitespace-pre-line">
+                    {fillOpensAt(
+                      notOpenMessage.trim() || DEFAULT_NOT_OPEN_MESSAGE,
+                      opensTime && zone
+                        ? describeInZone(opensTime.toISOString(), zone, {
+                            weekday: "short",
+                            year: false,
+                          })
+                        : "the opening time",
+                    )}
+                  </p>
+                  {notOpenButtonOn && notOpenLabel.trim() && (
+                    <span className="bg-primary text-primary-foreground mt-1 rounded-md px-3.5 py-1.5 text-[13px] font-semibold">
+                      {notOpenLabel.trim()}
+                    </span>
+                  )}
+                </div>
+              </figure>
             </div>
           )}
 
@@ -552,6 +864,8 @@ export function OpenClosingEditor({
           canManage &&
           !capInvalid &&
           !closesInvalid &&
+          !opensProblem &&
+          !notOpenButtonInvalid &&
           !buttonInvalid &&
           (!dirtySlug || !slugInvalid)
         }

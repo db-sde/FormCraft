@@ -3,6 +3,8 @@ import { isUnlocked, unlockCookieName } from "@/domains/forms/access";
 import type { NextRequest } from "next/server";
 import { NextResponse, after } from "next/server";
 import { claimView, recordView, viewerKey } from "@/domains/analytics/view-count";
+import { recordAnalyticsEvent } from "@/domains/analytics";
+import { checkAvailability } from "@/domains/forms/availability";
 import { hitRateLimit } from "@/domains/abuse";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isLikelyBot } from "@/lib/http/bots";
@@ -83,6 +85,27 @@ export async function POST(request: NextRequest) {
     ip,
     request.headers.get("user-agent"),
   );
+  // Before it opens, a visit isn't a view (P1 spec 5): it's kept apart,
+  // once per visitor every 30 minutes, and doesn't use up their view.
+  const availability = await checkAvailability(admin, formId);
+  if (!availability.open && availability.reason === "scheduled") {
+    const fresh = await hitRateLimit(
+      admin,
+      `scheduled-view:${who}:${formId}`,
+      1,
+      30 * 60 * 1000,
+    );
+    if (fresh.allowed) {
+      after(() =>
+        recordAnalyticsEvent(admin, {
+          formId,
+          eventType: "scheduled_view",
+          metadata: { embedded: parsed.data.embedded ?? false },
+        }).catch(() => undefined),
+      );
+    }
+    return new NextResponse(null, { status: 204 });
+  }
   if (!(await claimView(admin, who, formId))) {
     return new NextResponse(null, { status: 204 });
   }

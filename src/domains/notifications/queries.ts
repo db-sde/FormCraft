@@ -41,3 +41,28 @@ export async function getEmailRecipientIds(
     .maybeSingle();
   return data?.member_ids ?? [];
 }
+
+/** "Email me when it opens" (P1 spec 5); on unless turned off. */
+export async function getOpeningEmailEnabled(
+  supabase: Client,
+  formId: string,
+): Promise<boolean> {
+  const { data, error } = await supabase
+    .from("notification_settings")
+    .select("opening_email")
+    .eq("form_id", formId)
+    .maybeSingle();
+  if (error) throw error;
+  return data?.opening_email ?? true;
+}
+
+export async function setOpeningEmailEnabled(
+  supabase: Client,
+  formId: string,
+  enabled: boolean,
+): Promise<void> {
+  const { error } = await supabase
+    .from("notification_settings")
+    .upsert({ form_id: formId, opening_email: enabled }, { onConflict: "form_id" });
+  if (error) throw error;
+}

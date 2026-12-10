@@ -1,4 +1,7 @@
 import { publishedVersionNumber } from "@/domains/forms/versions/history";
+import { audit } from "@/domains/audit/log";
+import { checkAvailability, type Availability } from "@/domains/forms/availability";
+import { scheduleProblem } from "@/domains/forms/schedule";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { apiError, withApiKey, methodNotAllowed } from "../../shared";
@@ -16,7 +19,7 @@ export async function GET(
       return apiError("not_found", "Form not found.", 404);
     const { data: form } = await admin
       .from("forms")
-      .select("id, title, slug, created_at, updated_at")
+      .select("id, title, slug, created_at, updated_at, opens_at, closes_at, archived_at")
       .eq("id", id)
       .eq("workspace_id", caller.workspaceId)
       .is("deleted_at", null)
@@ -28,8 +31,14 @@ export async function GET(
       .eq("form_id", id)
       .eq("status", "published")
       .maybeSingle();
+    const { archived_at: archivedAt, ...fields } = form;
     return NextResponse.json({
-      ...form,
+      ...fields,
+      status: statusOf(
+        Boolean(version),
+        Boolean(archivedAt),
+        version ? await checkAvailability(admin, id) : null,
+      ),
       published: version
         ? {
             // Numbered as Version history does: the first publish is 1.
@@ -44,9 +53,109 @@ export async function GET(
   });
 }
 
+/** draft, scheduled, closed, paused, archived or open (P1 spec 5). */
+function statusOf(
+  published: boolean,
+  archived: boolean,
+  availability: Availability | null,
+): "draft" | "scheduled" | "closed" | "paused" | "archived" | "open" {
+  if (archived) return "archived";
+  if (!published || !availability) return "draft";
+  if (availability.open) return "open";
+  if (availability.reason === "scheduled") return "scheduled";
+  if (availability.reason === "closed" && availability.unavailable) return "paused";
+  return "closed";
+}
+
+const PatchBody = z
+  .object({
+    opens_at: z.string().datetime({ offset: true }).nullable().optional(),
+    closes_at: z.string().datetime({ offset: true }).nullable().optional(),
+  })
+  .strict();
+
+/** Sets when a form opens and closes (P1 spec 5). Body: {"opens_at":
+ * ISO or null, "closes_at": ISO or null}; a field left out stays as it
+ * is. Needs the forms:write permission. */
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const { id } = await params;
+  const raw: unknown = await request.json().catch(() => undefined);
+  return withApiKey(request, "forms:write", async (caller, admin) => {
+    if (!z.string().uuid().safeParse(id).success)
+      return apiError("not_found", "Form not found.", 404);
+    const parsed = PatchBody.safeParse(raw);
+    if (!parsed.success || Object.keys(parsed.data).length === 0) {
+      return apiError(
+        "invalid_request",
+        'Send a JSON body with "opens_at" and/or "closes_at": an ISO 8601 time with its offset, or null.',
+        400,
+      );
+    }
+    const { data: form } = await admin
+      .from("forms")
+      .select("id, opens_at, closes_at")
+      .eq("id", id)
+      .eq("workspace_id", caller.workspaceId)
+      .is("deleted_at", null)
+      .maybeSingle();
+    if (!form) return apiError("not_found", "Form not found.", 404);
+
+    const iso = (v: string | null) => (v ? new Date(v).toISOString() : null);
+    const storedOpens = iso(form.opens_at);
+    const storedCloses = iso(form.closes_at);
+    const opensAt =
+      parsed.data.opens_at === undefined ? storedOpens : iso(parsed.data.opens_at);
+    const closesAt =
+      parsed.data.closes_at === undefined ? storedCloses : iso(parsed.data.closes_at);
+    const problem =
+      scheduleProblem(opensAt, closesAt, storedOpens) ??
+      (closesAt && closesAt !== storedCloses && Date.parse(closesAt) <= Date.now()
+        ? "Pick a closing time in the future."
+        : null);
+    if (problem) return apiError("invalid_schedule", problem, 422);
+
+    const { error } = await admin
+      .from("forms")
+      .update({ opens_at: opensAt, closes_at: closesAt })
+      .eq("id", id)
+      .eq("workspace_id", caller.workspaceId);
+    if (error) {
+      if (error.code === "23514")
+        return apiError("invalid_schedule", "It has to open before it closes.", 422);
+      throw error;
+    }
+    await audit(admin, {
+      workspaceId: caller.workspaceId,
+      actorId: null,
+      action: "form.availability_changed",
+      target: { type: "form", id },
+      metadata: {
+        via: "api",
+        keyId: caller.keyId,
+        opens_at: opensAt,
+        closes_at: closesAt,
+      },
+    });
+    const availability = await checkAvailability(admin, id);
+    const { count } = await admin
+      .from("form_versions")
+      .select("id", { count: "exact", head: true })
+      .eq("form_id", id)
+      .eq("status", "published");
+    return NextResponse.json({
+      id,
+      opens_at: opensAt,
+      closes_at: closesAt,
+      status: statusOf((count ?? 0) > 0, false, availability),
+    });
+  });
+}
+
 // Other methods: 405 with Allow and the rate-limit headers (QA FC15-04).
-const notAllowed = methodNotAllowed(["GET"]);
+const notAllowed = methodNotAllowed(["GET", "PATCH"]);
 export const POST = notAllowed;
 export const PUT = notAllowed;
-export const PATCH = notAllowed;
 export const DELETE = notAllowed;

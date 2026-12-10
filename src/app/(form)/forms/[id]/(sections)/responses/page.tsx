@@ -786,13 +786,20 @@ export default async function ResponsesPage({
               <StatCard
                 label="Views"
                 value={funnel.views.toLocaleString()}
-                hint="People who opened the form"
+                hint={
+                  funnel.scheduledViews
+                    ? `${funnel.scheduledViews.toLocaleString()} ${
+                        funnel.scheduledViews === 1 ? "visit" : "visits"
+                      } before opening, not counted`
+                    : "People who opened the form"
+                }
                 info={{
                   label: "What counts as a view",
                   text: (
                     <>
                       <b>View</b>: one visit that loaded the form. Counted once per
-                      visitor session, so a refresh doesn&apos;t add a view.
+                      visitor session, so a refresh doesn&apos;t add a view. Visits before
+                      a set opening time are counted apart.
                     </>
                   ),
                 }}
