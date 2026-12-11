@@ -98,7 +98,8 @@ createServer((req, res) => {
         createdAt: new Date().toISOString(),
       };
       domains.set(d.id, d);
-      const { object: _o, ...created } = domainBody(d);
+      const created = domainBody(d);
+      delete created.object;
       return res.end(JSON.stringify(created));
     }
     const control = /^\/__domains\/([^/]+)\/verified$/.exec(path);

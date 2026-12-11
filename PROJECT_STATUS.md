@@ -43,16 +43,16 @@ Last updated: 2026-12-11
   integration `white-label`, e2e `white-label` (the crawl and the
   settings tab) with `custom-domain`, `embed`, `phase3`,
   `client-workspaces` and `payments` on a local production build.
-- **Spec 3 phase B (emails from the agency's domain): built, not yet
-  deployed.** Migration 118 (`email_domains`, `email_domain_days`,
-  `email_domain_event`) applied locally only. White-label → "Send emails
+- **Spec 3 phase B (emails from the agency's domain): deployed.**
+  Migration 118 (`email_domains`, `email_domain_days`,
+  `email_domain_event`) applied to production on 11 Dec 2026. White-label → "Send emails
   from your own domain": Resend's Domains API, DNS records with Copy,
   Check records, scheduled checks in the ops job, sending health and a
   pause at 3+ bounces over 5% a day. Every email of a white-labelled
   workspace goes from `{name} <forms@agency-domain>` once verified.
   Checked: `npm run check`, unit `white-label-email`, integration
   `white-label-email`, e2e `white-label` on a local production build.
-- Next: deploy phase B (migration 118 needs the owner's OK), then phase C
+- Next: phase C
   (client sign-in on the agency's domain), then specs 15, 16, 14, 10, 8,
   9, 11, 7, 13, 17, 12.
 
