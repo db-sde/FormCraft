@@ -21,6 +21,7 @@ import {
   QUESTION_TYPE_META,
   questionTypeLabel,
   TypeTile,
+  addKindOf,
 } from "./question-meta";
 import {
   ChipToggles,
@@ -69,6 +70,13 @@ import {
   MediaSettingsPanel,
 } from "./signature-products-settings";
 import { DEFAULT_LONG_TEXT_MAX } from "@/domains/logic/validate-answer";
+import { MAX_CHOICE_OPTIONS, MAX_DROPDOWN_OPTIONS } from "@/domains/forms/schema/v1";
+import { isSwitch } from "@/domains/forms/toggles";
+import {
+  CheckboxSettings,
+  MultiDropdownSettings,
+  SwitchSettings,
+} from "./toggle-settings";
 
 /** Accepted-file chips → the MIME patterns uploads are checked against.
  * Only types the server can verify from the file's bytes are offered. */
@@ -144,7 +152,7 @@ export function SettingsPanel({
               {/* The name the panel's title uses: "Picture choice", not
                   its stored type "Multiple choice" (QA FC24-23). */}
               <SelectValue>
-                <TypeTile type={question.type} size={22} />
+                <TypeTile type={addKindOf(question)} size={22} />
                 {questionTypeLabel(question)}
               </SelectValue>
             </SelectTrigger>
@@ -242,39 +250,41 @@ export function SettingsPanel({
         />
       )}
 
-      {AUTO_ADVANCE_TYPES.has(question.type) && layout !== "classic" && (
-        <PanelField
-          label="After choosing"
-          hint="Moving on by itself saves a step. Checkboxes and typed answers always wait for OK."
-        >
-          <Select
-            value={
-              question.autoAdvance === undefined
-                ? "form"
-                : question.autoAdvance
-                  ? "advance"
-                  : "wait"
-            }
-            onValueChange={(value) =>
-              onChange({
-                ...question,
-                autoAdvance: value === "form" ? undefined : value === "advance",
-              })
-            }
+      {AUTO_ADVANCE_TYPES.has(question.type) &&
+        !isSwitch(question) &&
+        layout !== "classic" && (
+          <PanelField
+            label="After choosing"
+            hint="Moving on by itself saves a step. Checkboxes and typed answers always wait for OK."
           >
-            <SelectTrigger className="h-[38px] w-full" aria-label="After choosing">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="form">
-                Form default ({formAutoAdvance === false ? "wait for OK" : "move on"})
-              </SelectItem>
-              <SelectItem value="advance">Move on</SelectItem>
-              <SelectItem value="wait">Wait for OK</SelectItem>
-            </SelectContent>
-          </Select>
-        </PanelField>
-      )}
+            <Select
+              value={
+                question.autoAdvance === undefined
+                  ? "form"
+                  : question.autoAdvance
+                    ? "advance"
+                    : "wait"
+              }
+              onValueChange={(value) =>
+                onChange({
+                  ...question,
+                  autoAdvance: value === "form" ? undefined : value === "advance",
+                })
+              }
+            >
+              <SelectTrigger className="h-[38px] w-full" aria-label="After choosing">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="form">
+                  Form default ({formAutoAdvance === false ? "wait for OK" : "move on"})
+                </SelectItem>
+                <SelectItem value="advance">Move on</SelectItem>
+                <SelectItem value="wait">Wait for OK</SelectItem>
+              </SelectContent>
+            </Select>
+          </PanelField>
+        )}
 
       {question.type === "page_break" && (
         <PanelNote>
@@ -645,6 +655,14 @@ export function SettingsPanel({
             <PanelField label="Options">
               <OptionsEditor
                 options={question.settings.options}
+                maxCount={
+                  question.type === "multi_select" &&
+                  question.settings.layout === "dropdown"
+                    ? MAX_DROPDOWN_OPTIONS
+                    : question.type === "dropdown"
+                      ? 200
+                      : MAX_CHOICE_OPTIONS
+                }
                 onChange={(options) =>
                   onChange({
                     ...question,
@@ -659,30 +677,66 @@ export function SettingsPanel({
               )}
             </PanelField>
           )}
-          <SwitchRow
-            label="Shuffle options"
-            hint="Each respondent sees them in a different order"
-            checked={!!question.settings.randomizeOptions}
-            onCheckedChange={(randomizeOptions) =>
-              onChange({
-                ...question,
-                settings: { ...question.settings, randomizeOptions },
-              } as QuestionV1)
-            }
-          />
-          {question.type !== "dropdown" && (
+          {question.type === "multi_select" && question.settings.layout === "dropdown" ? (
+            <MultiDropdownSettings question={question} onChange={onChange} />
+          ) : (
             <SwitchRow
-              label="Show as pictures"
-              hint="Picture choice: each option is a card with an image"
-              checked={question.settings.layout === "pictures"}
-              onCheckedChange={(on) =>
+              label="Shuffle options"
+              hint="Each respondent sees them in a different order"
+              checked={!!question.settings.randomizeOptions}
+              onCheckedChange={(randomizeOptions) =>
                 onChange({
                   ...question,
-                  settings: { ...question.settings, layout: on ? "pictures" : undefined },
+                  settings: { ...question.settings, randomizeOptions },
                 } as QuestionV1)
               }
             />
           )}
+          {question.type === "multi_select" &&
+            question.settings.layout !== "pictures" && (
+              <SwitchRow
+                label="Show as a dropdown"
+                hint={
+                  question.settings.layout === "dropdown" &&
+                  question.settings.options.length > MAX_CHOICE_OPTIONS
+                    ? `A list shows up to ${MAX_CHOICE_OPTIONS} options; remove some to turn this off.`
+                    : "A compact box with a searchable list, for long lists"
+                }
+                checked={question.settings.layout === "dropdown"}
+                disabled={
+                  question.settings.layout === "dropdown" &&
+                  question.settings.options.length > MAX_CHOICE_OPTIONS
+                }
+                onCheckedChange={(on) =>
+                  onChange({
+                    ...question,
+                    settings: {
+                      ...question.settings,
+                      layout: on ? "dropdown" : undefined,
+                    },
+                  })
+                }
+              />
+            )}
+          {question.type !== "dropdown" &&
+            !(
+              question.type === "multi_select" && question.settings.layout === "dropdown"
+            ) && (
+              <SwitchRow
+                label="Show as pictures"
+                hint="Picture choice: each option is a card with an image"
+                checked={question.settings.layout === "pictures"}
+                onCheckedChange={(on) =>
+                  onChange({
+                    ...question,
+                    settings: {
+                      ...question.settings,
+                      layout: on ? "pictures" : undefined,
+                    },
+                  } as QuestionV1)
+                }
+              />
+            )}
           {question.type !== "dropdown" &&
             question.settings.layout === "pictures" &&
             !question.settings.optionsFrom && (
@@ -779,6 +833,14 @@ export function SettingsPanel({
       )}
 
       {question.type === "yes_no" && (
+        <SwitchSettings question={question} onChange={onChange} />
+      )}
+
+      {question.type === "checkbox" && (
+        <CheckboxSettings question={question} onChange={onChange} />
+      )}
+
+      {question.type === "yes_no" && question.settings.display !== "switch" && (
         <>
           <SectionHead>Labels</SectionHead>
           <PanelField label="Yes label" half>

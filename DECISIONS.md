@@ -5418,3 +5418,41 @@ domain. This entry covers A.
   row, where the panel shows it); the canvas shows a saved default.
 - **Duplicate blocking (spec 8)** isn't built yet; when it is, a
   question with a default can't be its match question.
+
+## 2026-12-12 — P1 features, spec 16: switch, checkbox and multi-select dropdown
+
+- **Two of the three reuse existing types.** The spec's first check
+  assumes Dropdown already takes several answers; it doesn't, but
+  multiple choice does. So the multi-select dropdown is `multi_select`
+  with `layout: "dropdown"`, and the switch is `yes_no` with
+  `display: "switch"`. Logic, calculations (on = 1), exports, analytics,
+  link values and the API come with them; the API type stays
+  `multi_select` / `yes_no` rather than the spec's `multi_dropdown` /
+  `switch`, so existing integrations keep working. This replaces spec
+  15's note that a checkbox maps to yes/no.
+- **The checkbox is its own type** (`checkbox`), because its stored
+  answer differs: the server writes `{ value: true, agreed_text,
+agreed_at }`, taking the text from the form version and its own clock,
+  never the browser's (an earlier tick keeps its time if it isn't in
+  the future). The form version is already on the response. Unticked is
+  no answer; a required one says "Please tick this box to go on" or the
+  creator's message. It has no default and no link value.
+- **Switch**: untouched saves `false`, done as a built-in save default,
+  so logic sees "is off" from the start and the server stores false for
+  older pages and the API. "Starts on" is a save default of true.
+  Required means on ("Turn this on to go on."). It never moves on by
+  itself, since people flip it twice.
+- **Names kept**: multiple choice stays "Multiple choice" and
+  "Checkboxes" in the builder; the new kinds are "Switch", "Checkbox"
+  and "Multi-select dropdown", each with a "New" tag for 30 days from
+  12 Dec 2026 (no lower bound, so it shows west of UTC too).
+- **Phone**: the dropdown's list is a bottom sheet inside the form's
+  stage (like the date picker), so it keeps the form's theme.
+- **Not built**: the export option of one column per choice (there's
+  no export dialog; choices stay joined by "; "), "number picked more
+  or less than" logic (`count()` in a calculation covers it), and the
+  fields-01 picker grid (the tags and count went into the existing
+  menu). Multi-column rows wait for spec 7.
+- **Imports**: Typeform yes/no → switch; legal → a required checkbox
+  ("I accept"); Google Forms checkboxes with more than 8 options → the
+  dropdown.

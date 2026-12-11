@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import { OTHER_PREFIX } from "@/domains/logic/validate-answer";
+import { yesNoLabels } from "@/domains/forms/toggles";
 
 type Client = SupabaseClient<Database>;
 
@@ -51,9 +52,10 @@ const OTHER = "__other";
 
 function choicesOf(question: QuestionV1): { id: string; label: string }[] {
   if (question.type === "yes_no") {
+    const words = yesNoLabels(question);
     return [
-      { id: "true", label: "Yes" },
-      { id: "false", label: "No" },
+      { id: "true", label: words.yes },
+      { id: "false", label: words.no },
     ];
   }
   const options =

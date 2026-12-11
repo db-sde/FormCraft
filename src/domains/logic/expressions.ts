@@ -1,4 +1,5 @@
 import type { Expr, Value } from "@/domains/forms/schema/logic-model";
+import { isTicked } from "@/domains/forms/toggles";
 
 /** What an expression can read. Answers are raw stored values. */
 export type ExprContext = {
@@ -69,6 +70,8 @@ export function toValue(raw: unknown, field?: string): Value {
   }
   if (typeof raw === "string" || typeof raw === "boolean") return raw;
   if (typeof raw === "number") return finite(raw);
+  // A ticked checkbox's record (P1 spec 16) reads as true.
+  if (isTicked(raw)) return true;
   if (Array.isArray(raw)) {
     return raw.filter(
       (x): x is string | number => typeof x === "string" || typeof x === "number",

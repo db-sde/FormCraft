@@ -13,6 +13,7 @@ import {
   isBlankEntry,
 } from "@/domains/forms/repeat-group";
 import { normalizeConsent } from "@/domains/forms/consent-record";
+import { normalizeCheckbox } from "@/domains/forms/toggles";
 import { validVariantTag } from "@/domains/forms/variant-tests";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
@@ -358,6 +359,9 @@ export function normalizeAnswer(question: QuestionV1, value: unknown): unknown {
   if (question.type === "date_range") return normalizeDateRange(question, value);
   // Which notice and when come from the server (F-62).
   if (question.type === "consent") return normalizeConsent(question, value);
+  // The text as shown and when, from the server (P1 spec 16). Unticked
+  // is no answer.
+  if (question.type === "checkbox") return normalizeCheckbox(question, value);
   if (question.type !== "contact_info") return value;
   if (!value || typeof value !== "object" || Array.isArray(value)) return value;
   const record = value as Record<string, unknown>;

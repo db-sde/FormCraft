@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/select";
 import { cn } from "cn";
 import {
-  OPERATOR_LABEL,
+  operatorLabel,
   defaultCompare,
   defaultValue,
   exprKind,
@@ -294,7 +294,7 @@ function CompareRow({
         <SelectContent position="popper">
           {ops.map((o) => (
             <SelectItem key={o} value={o}>
-              {OPERATOR_LABEL[o]}
+              {operatorLabel(kind, o)}
             </SelectItem>
           ))}
         </SelectContent>

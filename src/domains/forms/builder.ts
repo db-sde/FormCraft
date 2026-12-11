@@ -48,6 +48,7 @@ const DEFAULT_LABEL: Record<QuestionType, string> = {
   consent: "Before you start",
   repeat_group: "Who's coming?",
   slider: "What's your budget?",
+  checkbox: "Before you go on",
 };
 
 /** Type-appropriate default `settings`, matching each type's Zod
@@ -155,6 +156,8 @@ function defaultSettings(type: QuestionType): QuestionV1["settings"] {
         maxEntries: 10,
         entryLabel: "Guest",
       };
+    case "checkbox":
+      return { text: "I agree to the terms." };
     case "consent":
       return {
         content:
@@ -215,6 +218,38 @@ export function npsQuestion(order: number): QuestionV1 {
   };
 }
 
+/** "Switch" in the Add question menu (P1 spec 16): a yes/no shown as
+ * one on/off switch, starting off. */
+export function switchQuestion(order: number): QuestionV1 {
+  const question = createQuestion("yes_no", order) as Extract<
+    QuestionV1,
+    { type: "yes_no" }
+  >;
+  return {
+    ...question,
+    label: "Add this to your booking?",
+    settings: { ...question.settings, display: "switch" },
+  };
+}
+
+/** "Multi-select dropdown" in the Add question menu (P1 spec 16):
+ * multiple choice shown as a compact box with a searchable list. */
+export function multiDropdownQuestion(order: number): QuestionV1 {
+  const question = createQuestion("multi_select", order) as Extract<
+    QuestionV1,
+    { type: "multi_select" }
+  >;
+  return {
+    ...question,
+    label: "Pick any that apply",
+    settings: {
+      ...question.settings,
+      options: [createOption(""), createOption(""), createOption("")],
+      layout: "dropdown",
+    },
+  };
+}
+
 export function createQuestion(type: QuestionType, order: number): QuestionV1 {
   return {
     id: newId("q"),
@@ -223,7 +258,8 @@ export function createQuestion(type: QuestionType, order: number): QuestionV1 {
     label: DEFAULT_LABEL[type],
     // New questions start optional; the creator switches Required on where
     // it matters (QA FC17-08, the product owner's call on 30 Nov 2026).
-    required: false,
+    // A checkbox is usually an agreement, so it starts required (P1 spec 16).
+    required: type === "checkbox",
     settings: defaultSettings(type),
   } as QuestionV1;
 }
@@ -447,6 +483,7 @@ export function availableOperators(type: QuestionType): LogicOperator[] {
     type === "datetime" ||
     type === "date_range" ||
     type === "consent" ||
+    type === "checkbox" ||
     type === "repeat_group"
   )
     return answered;

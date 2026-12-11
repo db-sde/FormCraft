@@ -2,6 +2,7 @@ import type { FormSchemaV1, QuestionV1 } from "./schema/v1";
 import { todayIso } from "./date-question";
 import { hasAnswer, validateAnswer } from "@/domains/logic/validate-answer";
 import { hasRecall } from "@/domains/logic/recall-pattern";
+import { isSwitch } from "./toggles";
 
 /**
  * Default answers (P1 spec 15): a question can start with an answer in
@@ -45,10 +46,17 @@ function isToday(value: DefaultValue["value"]): value is { kind: "today" } {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+/** A question's default, including the one a switch has without being
+ * given one: off, kept as the answer (P1 spec 16). */
+export function effectiveDefault(question: QuestionV1): DefaultValue | undefined {
+  if (question.default) return question.default;
+  return isSwitch(question) ? { value: false, mode: "save" } : undefined;
+}
+
 /** The default as an answer: "today" becomes the date `today` (the
  * respondent's, in the browser). Undefined when there's none. */
 export function defaultAnswer(question: QuestionV1, today: string = todayIso()): unknown {
-  const d = question.default;
+  const d = effectiveDefault(question);
   if (!d || !supportsDefault(question)) return undefined;
   if (isToday(d.value)) return today;
   // An empty default (being typed in the builder) is no default.
@@ -85,7 +93,7 @@ export function withSavedDefaults(
 ): Record<string, unknown> {
   let next: Record<string, unknown> | null = null;
   for (const q of questions) {
-    if (q.default?.mode !== "save" || answers[q.id] !== undefined) continue;
+    if (effectiveDefault(q)?.mode !== "save" || answers[q.id] !== undefined) continue;
     const value = defaultAnswer(q, today);
     if (value === undefined) continue;
     next ??= { ...answers };
@@ -99,7 +107,7 @@ export function suggestedAnswer(
   question: QuestionV1,
   today: string = todayIso(),
 ): unknown {
-  return question.default?.mode === "suggest"
+  return effectiveDefault(question)?.mode === "suggest"
     ? defaultAnswer(question, today)
     : undefined;
 }
@@ -165,6 +173,7 @@ export function defaultTagText(question: QuestionV1): string | null {
   const d = question.default;
   if (!d || !supportsDefault(question)) return null;
   const v = d.value;
+  if (isSwitch(question)) return v === true ? "starts on" : null;
   if (typeof v === "object" && !Array.isArray(v)) return "default today";
   const options =
     "options" in question.settings

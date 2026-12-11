@@ -4,6 +4,7 @@ import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import { formatAnswerValue } from "@/domains/responses/format";
 import { evaluateCalculations, formatCalculation, type CalcValues } from "./calculations";
 import { hasRecall, RECALL_PATTERN } from "./recall-pattern";
+import { isTicked } from "@/domains/forms/toggles";
 
 export { hasRecall, readableRecall, RECALL_PATTERN } from "./recall-pattern";
 
@@ -58,7 +59,11 @@ function lookup(token: string, source: RecallSource): string {
   if (token.startsWith("answer:")) {
     const questionId = token.slice("answer:".length);
     const question = source.schema.questions.find((q) => q.id === questionId);
-    return question ? formatAnswerValue(question, source.answers[questionId]) : "";
+    if (!question) return "";
+    // A ticked checkbox reads as "Yes" in text (P1 spec 16).
+    if (question.type === "checkbox")
+      return isTicked(source.answers[questionId]) ? "Yes" : "";
+    return formatAnswerValue(question, source.answers[questionId]);
   }
   const name = token.startsWith("calc:") ? token.slice("calc:".length) : token;
   const calc = (source.schema.calculations ?? []).find((c) => c.name === name);

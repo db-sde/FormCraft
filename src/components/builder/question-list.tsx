@@ -6,7 +6,7 @@ import { useState } from "react";
 import { questionNumbers } from "@/domains/forms/question-numbers";
 import { ChevronUp, ChevronDown, Copy, GripVertical, Trash2 } from "lucide-react";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
-import { QUESTION_TYPE_META, TypeTile } from "./question-meta";
+import { QUESTION_TYPE_META, TypeTile, addKindOf } from "./question-meta";
 import { cn } from "cn";
 import { DRAGGED_CARD, DROP_SLOT, passesMiddle, previewOrder } from "./drag-order";
 
@@ -276,7 +276,7 @@ export function QuestionList({
               <span className="w-[18px] shrink-0 text-right text-xs font-bold tabular-nums">
                 {number ?? ""}
               </span>
-              <TypeTile type={question.type} size={24} />
+              <TypeTile type={addKindOf(question)} size={24} />
               <span
                 className={cn(
                   "truncate text-[13.5px]",

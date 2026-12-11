@@ -197,6 +197,10 @@ export function parseGoogleForm(data: Raw): ImportedForm {
           settings: {
             options,
             ...(qtype !== "dropdown" ? { allowOther: other } : {}),
+            // Long checkbox lists become a multi-select dropdown (P1 spec 16).
+            ...(qtype === "multi_select" && options.length > 8
+              ? { layout: "dropdown" }
+              : {}),
           },
           status: otherInDropdown ? "converted" : "imported",
           ...(otherInDropdown ? { note: "Its “Other” choice was left out." } : {}),

@@ -23,6 +23,8 @@ import {
   CONTACT_FIELD_LABELS,
   type ContactField,
 } from "@/domains/forms/schema/question-types";
+import { CheckboxInput, SwitchInput } from "./toggle-inputs";
+import { MultiDropdownInput } from "./multi-dropdown-input";
 
 /** Radio item value for the "Other" choice only — never stored. */
 const OTHER_OPTION_ID = "__other__";
@@ -412,6 +414,17 @@ export function RuntimeQuestionInput({
         return <SingleSelect question={question} value={value} onChange={onChange} />;
 
       case "multi_select":
+        // The multi-select dropdown (P1 spec 16).
+        if (question.settings.layout === "dropdown")
+          return (
+            <MultiDropdownInput
+              question={question}
+              value={value}
+              onChange={onChange}
+              autoFocus={focus}
+              invalid={invalid}
+            />
+          );
         return <MultiSelect question={question} value={value} onChange={onChange} />;
 
       case "dropdown":
@@ -427,7 +440,30 @@ export function RuntimeQuestionInput({
         );
 
       case "yes_no":
+        // One on/off switch (P1 spec 16).
+        if (question.settings.display === "switch")
+          return (
+            <SwitchInput
+              question={question}
+              value={value}
+              onChange={onChange}
+              autoFocus={focus}
+              invalid={invalid}
+            />
+          );
         return <YesNo question={question} value={value} onChange={onChange} />;
+
+      case "checkbox":
+        return (
+          <CheckboxInput
+            question={question}
+            value={value}
+            onChange={onChange}
+            idPrefix={ids}
+            autoFocus={focus}
+            invalid={invalid}
+          />
+        );
 
       case "rating":
         return (

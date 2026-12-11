@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { GripVertical } from "lucide-react";
 import { questionNumbers } from "@/domains/forms/question-numbers";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
-import { questionTypeLabel, TypeTile } from "./question-meta";
+import { questionTypeLabel, TypeTile, addKindOf } from "./question-meta";
 import { DRAGGED_CARD, DROP_SLOT, passesMiddle, previewOrder } from "./drag-order";
 import type { QuestionLogicMarks } from "./question-list";
 import { cn } from "cn";
@@ -266,7 +266,7 @@ export function PhoneQuestionList({
                       {number}
                     </span>
                   ) : (
-                    <TypeTile type={question.type} size={30} bordered={false} />
+                    <TypeTile type={addKindOf(question)} size={30} bordered={false} />
                   )}
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="truncate text-[15px] leading-snug font-medium">

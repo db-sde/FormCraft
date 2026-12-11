@@ -33,6 +33,9 @@ import {
   Calculator,
   type LucideIcon,
   SlidersHorizontal,
+  SquareCheck,
+  ToggleLeft,
+  ListChecks,
 } from "lucide-react";
 import { QUESTION_TYPES, type QuestionType } from "@/domains/forms/schema/question-types";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
@@ -275,12 +278,20 @@ export const QUESTION_TYPE_META: Record<QuestionType, TypeMeta> = {
     tint: "Screens",
     description: "A notice to read and accept",
   },
+  checkbox: {
+    label: "Checkbox",
+    icon: SquareCheck,
+    group: "answer",
+    tint: "Choice",
+    description: "One box to tick, such as agreeing to rules",
+  },
 };
 
 /** What the Add question menu can add: every type, plus "Picture
  * choice" — a multiple-choice question shown as image cards (F-12) —
  * and "Net Promoter Score", a 0–10 scale reported as NPS. */
-export type AddKind = QuestionType | "picture_choice" | "nps" | "summary";
+export type AddKind =
+  QuestionType | "picture_choice" | "nps" | "summary" | "switch" | "multi_dropdown";
 
 export const ADD_KIND_META: Record<AddKind, TypeMeta> = {
   ...QUESTION_TYPE_META,
@@ -297,6 +308,20 @@ export const ADD_KIND_META: Record<AddKind, TypeMeta> = {
     group: "answer",
     tint: "Scale",
     description: "How likely they are to recommend you, 0–10",
+  },
+  switch: {
+    label: "Switch",
+    icon: ToggleLeft,
+    group: "answer",
+    tint: "Choice",
+    description: "Yes or no in one tap, for add-ons",
+  },
+  multi_dropdown: {
+    label: "Multi-select dropdown",
+    icon: ListChecks,
+    group: "answer",
+    tint: "Choice",
+    description: "Several picks from a long list, compactly",
   },
   summary: {
     label: "Summary",
@@ -338,7 +363,10 @@ export const ADD_GROUPS: { name: string; types: AddKind[] }[] = [
       "multi_select",
       "picture_choice",
       "dropdown",
+      "multi_dropdown",
       "yes_no",
+      "switch",
+      "checkbox",
       "ranking",
       "matrix",
     ],
@@ -397,6 +425,23 @@ export function TypeTile({
   );
 }
 
+/** The Add question kind a question was made as: "switch" for a yes/no
+ * shown as a switch, "picture_choice" for pictures… (its icon and name). */
+export function addKindOf(question: QuestionV1): AddKind {
+  if (
+    (question.type === "single_select" || question.type === "multi_select") &&
+    question.settings.layout === "pictures"
+  )
+    return "picture_choice";
+  if (question.type === "multi_select" && question.settings.layout === "dropdown")
+    return "multi_dropdown";
+  if (question.type === "yes_no" && question.settings.display === "switch")
+    return "switch";
+  if (question.type === "opinion_scale" && question.settings.nps === true) return "nps";
+  if (question.type === "statement" && question.settings.summary) return "summary";
+  return question.type;
+}
+
 /** The name a question goes by in the builder: "Picture choice" for a
  * multiple-choice question shown as pictures (QA FC4-26), otherwise its
  * type's label. */
@@ -407,9 +452,32 @@ export function questionTypeLabel(question: QuestionV1): string {
   ) {
     return ADD_KIND_META.picture_choice.label;
   }
+  if (question.type === "multi_select" && question.settings.layout === "dropdown")
+    return ADD_KIND_META.multi_dropdown.label;
+  if (question.type === "yes_no" && question.settings.display === "switch")
+    return ADD_KIND_META.switch.label;
   if (question.type === "opinion_scale" && question.settings.nps === true)
     return ADD_KIND_META.nps.label;
   if (question.type === "statement" && question.settings.summary)
     return ADD_KIND_META.summary.label;
   return QUESTION_TYPE_META[question.type].label;
 }
+
+/** Types added on a date, tagged "New" in the Add question menu for 30
+ * days (P1 spec 16). */
+const ADDED_ON: Partial<Record<AddKind, string>> = {
+  switch: "2026-12-12",
+  checkbox: "2026-12-12",
+  multi_dropdown: "2026-12-12",
+};
+
+export function isNewKind(kind: AddKind, now: Date = new Date()): boolean {
+  const added = ADDED_ON[kind];
+  if (!added) return false;
+  const age = now.getTime() - new Date(`${added}T00:00:00Z`).getTime();
+  // No lower bound: west of UTC the release day is still the day before.
+  return age < 30 * 24 * 60 * 60 * 1000;
+}
+
+/** How many kinds the Add question menu offers, for its search box. */
+export const ADD_KIND_COUNT = new Set(ADD_GROUPS.flatMap((g) => g.types)).size;

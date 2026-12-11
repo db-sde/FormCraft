@@ -138,8 +138,15 @@ const OptionsFrom = z.object({
   include: z.enum(["selected", "not_selected"]),
 });
 
-/** "pictures" shows options as image cards (picture choice, F-12). */
-const ChoiceLayout = z.enum(["list", "pictures"]);
+/** "pictures" shows options as image cards (picture choice, F-12).
+ * "dropdown" (multiple choice only, P1 spec 16): the multi-select
+ * dropdown, picks as chips in a box with a searchable list. */
+const ChoiceLayout = z.enum(["list", "pictures", "dropdown"]);
+
+/** Most options a multiple-choice question can have: 100 as a list,
+ * 1,000 as a multi-select dropdown (P1 spec 16). */
+export const MAX_CHOICE_OPTIONS = 100;
+export const MAX_DROPDOWN_OPTIONS = 1000;
 
 /** "Give options a value": calculations read each option's `value`. */
 const optionValueSettings = {
@@ -158,9 +165,17 @@ const SingleSelectSettings = z.object({
 
 const MultiSelectSettings = z
   .object({
-    options: z.array(OptionV1).min(1).max(100),
+    options: z.array(OptionV1).min(1).max(MAX_DROPDOWN_OPTIONS),
     allowOther: z.boolean().default(false),
     layout: ChoiceLayout.optional(),
+    /** Multi-select dropdown: a search box in the list. Unset: on when
+     * there are more than 8 options. */
+    search: z.boolean().optional(),
+    /** Multi-select dropdown: A to Z instead of as entered (random is
+     * `randomizeOptions`). */
+    sort: z.enum(["az"]).optional(),
+    /** Multi-select dropdown: the box's text before anything's picked. */
+    placeholder: optionalSafeText(200),
     randomizeOptions: z.boolean().optional(),
     optionsFrom: OptionsFrom.optional(),
     minSelections: z.number().int().min(0).optional(),
@@ -176,6 +191,10 @@ const MultiSelectSettings = z
       v.maxSelections === undefined ||
       v.minSelections <= v.maxSelections,
     "min selections can't be greater than max selections",
+  )
+  .refine(
+    (v) => v.layout === "dropdown" || v.options.length <= MAX_CHOICE_OPTIONS,
+    `at most ${MAX_CHOICE_OPTIONS} options, or ${MAX_DROPDOWN_OPTIONS} as a dropdown`,
   );
 
 const DropdownSettings = z.object({
@@ -190,6 +209,23 @@ const DropdownSettings = z.object({
 const YesNoSettings = z.object({
   yesLabel: optionalSafeText(50),
   noLabel: optionalSafeText(50),
+  /** "switch" (P1 spec 16): one on/off switch instead of two buttons.
+   * Off is a real answer: left untouched it saves false, and a required
+   * one must be on. */
+  display: z.enum(["buttons", "switch"]).optional(),
+  /** The switch's own label ("Yes, ₹149 per person"); unset: the
+   * question's title. */
+  switchLabel: optionalSafeText(80),
+});
+
+/** Checkbox (P1 spec 16): one box to tick, usually an agreement. The
+ * answer is the server's record of the tick: the text as shown and when. */
+const CheckboxSettings = z.object({
+  /** Next to the box. Light formatting: **bold**, *italic* and
+   * [links](https://…). Unset: the question's title. */
+  text: optionalSafeText(500),
+  /** Shown when a required box isn't ticked. */
+  requiredMessage: optionalSafeText(120),
 });
 
 /** Question types §6. Answers stay ISO `YYYY-MM-DD` whatever is shown. */
@@ -761,6 +797,11 @@ export const QuestionV1 = z.discriminatedUnion("type", [
     settings: DropdownSettings,
   }),
   z.object({ ...baseQuestionFields, type: z.literal("yes_no"), settings: YesNoSettings }),
+  z.object({
+    ...baseQuestionFields,
+    type: z.literal("checkbox"),
+    settings: CheckboxSettings,
+  }),
   z.object({ ...baseQuestionFields, type: z.literal("date"), settings: DateSettings }),
   z.object({
     ...baseQuestionFields,

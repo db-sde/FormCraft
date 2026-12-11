@@ -62,7 +62,7 @@ Last updated: 2026-12-12
   `white-label-app-host`, the full integration suite, e2e `white-label`,
   `auth`, `password-reset`, `team`, `client-workspaces`, `phone-home` on
   a local production build.
-- **Spec 15 (default values): built, not yet pushed.** No migration.
+- **Spec 15 (default values): deployed** (12 Dec 2026). No migration.
   "Default answer" on most single-answer questions: save (kept as the
   answer, stored by the server when nothing's sent) or suggest (shown
   with a "Default" tag; a required one asks to be checked). Link values
@@ -71,7 +71,18 @@ Last updated: 2026-12-12
   "N% kept the default", `default` in the API. Checked: `npm run check`,
   unit and integration `default-values`, e2e `default-values` and
   `slider` on a local production build.
-- Next: specs 16, 14, 10, 8, 9, 11, 7, 13, 17, 12.
+- **Spec 16 (switch, checkbox, multi-select dropdown): built, not yet
+  pushed.** No migration. Three new kinds in Add question (tagged "New"
+  for 30 days; search says how many types there are). The switch is a
+  yes/no shown as one switch (untouched saves false); the checkbox is a
+  new type whose response keeps the text as shown and the time; the
+  multi-select dropdown is multiple choice shown as chips and a
+  searchable list (a bottom sheet on phones), up to 1,000 choices.
+  Imports: Typeform yes/no → switch, legal → checkbox; Google Forms
+  checkboxes over 8 options → dropdown. Checked: `npm run check`, unit
+  and integration `toggle-fields`, e2e `toggle-fields` on a local
+  production build.
+- Next: specs 14, 10, 8, 9, 11, 7, 13, 17, 12.
 
 ## Previous milestone (tech issues of 9 Dec)
 

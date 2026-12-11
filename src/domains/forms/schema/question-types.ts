@@ -36,6 +36,8 @@ export const QUESTION_TYPES = [
   "media",
   // P1 pack, spec 4 (2026-12-11).
   "slider",
+  // P1 pack, spec 16 (2026-12-12).
+  "checkbox",
 ] as const;
 
 export type QuestionType = (typeof QUESTION_TYPES)[number];

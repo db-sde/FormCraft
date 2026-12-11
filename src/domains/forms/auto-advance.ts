@@ -1,4 +1,5 @@
 import type { FormSchemaV1, QuestionV1 } from "./schema/v1";
+import { isSwitch } from "./toggles";
 
 /**
  * Configurable auto-advance (F-63). Choosing one of these is a complete
@@ -21,5 +22,7 @@ export function autoAdvances(
   meta: Pick<FormSchemaV1["meta"], "autoAdvance">,
 ): boolean {
   if (!AUTO_ADVANCE_TYPES.has(question.type)) return false;
+  // A switch is flipped, maybe twice: it waits for OK (P1 spec 16).
+  if (isSwitch(question)) return false;
   return question.autoAdvance ?? meta.autoAdvance ?? true;
 }

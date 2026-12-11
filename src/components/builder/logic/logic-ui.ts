@@ -23,6 +23,7 @@ export type OperandKind =
   | "text"
   | "boolean"
   | "list"
+  | "checkbox"
   | "unknown";
 
 export const OPERATOR_LABEL: Record<CompareOperator, string> = {
@@ -67,6 +68,8 @@ const OPERATORS: Record<OperandKind, CompareOperator[]> = {
     "is_empty",
   ],
   yes_no: ["eq", "is_not_empty", "is_empty"],
+  // P1 spec 16: ticked is true; unticked is no answer.
+  checkbox: ["is_true", "is_empty"],
   number: [
     "eq",
     "neq",
@@ -132,6 +135,8 @@ export function questionKind(q: QuestionV1 | undefined, field?: string): Operand
       return "multi";
     case "yes_no":
       return "yes_no";
+    case "checkbox":
+      return "checkbox";
     case "number":
     case "rating":
     case "opinion_scale":
@@ -381,4 +386,14 @@ export function answerChoices(
   if (q.type === "matrix") return field ? q.settings.columns : undefined;
   if (field) return undefined;
   return (q.settings as { options?: { id: string; label: string }[] }).options;
+}
+
+/** An operator's words for this kind of answer: a checkbox "is ticked"
+ * or "is not ticked" (P1 spec 16). */
+export function operatorLabel(kind: OperandKind, op: CompareOperator): string {
+  if (kind === "checkbox") {
+    if (op === "is_true") return "is ticked";
+    if (op === "is_empty") return "is not ticked";
+  }
+  return OPERATOR_LABEL[op];
 }

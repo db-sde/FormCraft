@@ -205,6 +205,12 @@ export function NoticeText({ text }: { text: string }) {
 const INLINE =
   /\*\*([^*]+)\*\*|\*([^*]+)\*|\[([^\]]+)\]\(((?:https?:\/\/|mailto:)[^\s)]+)\)/g;
 
+/** One line of light formatting: **bold**, *italic* and links (a
+ * checkbox's text, P1 spec 16). */
+export function InlineText({ text }: { text: string }) {
+  return <>{inline(text)}</>;
+}
+
 function inline(text: string): ReactNode[] {
   const out: ReactNode[] = [];
   let last = 0;

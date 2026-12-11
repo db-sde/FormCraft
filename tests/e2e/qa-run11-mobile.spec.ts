@@ -178,7 +178,7 @@ test.describe("QA run 11: a touch phone", () => {
     const tabs = page.getByRole("navigation", { name: "Builder" });
     await tabs.getByRole("button", { name: "Questions" }).tap();
     await page.getByRole("button", { name: "Add question" }).tap();
-    const search = page.getByPlaceholder("Search question types");
+    const search = page.getByLabel("Search question types");
     await expect(search).toBeVisible();
     await expect(search).not.toBeFocused();
     await page.locator("button[data-type]", { hasText: "Email" }).first().tap();

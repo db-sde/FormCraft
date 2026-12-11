@@ -10,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { yesNoLabels } from "@/domains/forms/toggles";
 
 /** The value editor for a logic rule's right-hand side, shaped by the
  * source question's type so the creator picks from real options
@@ -60,8 +61,8 @@ export function LogicValueControl({
           <SelectValue placeholder="Choose" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="yes">{question.settings.yesLabel || "Yes"}</SelectItem>
-          <SelectItem value="no">{question.settings.noLabel || "No"}</SelectItem>
+          <SelectItem value="yes">{yesNoLabels(question).yes}</SelectItem>
+          <SelectItem value="no">{yesNoLabels(question).no}</SelectItem>
         </SelectContent>
       </Select>
     );

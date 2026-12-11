@@ -25,6 +25,12 @@ import {
   orderFromAnswer,
   quantities,
 } from "@/domains/forms/products";
+import {
+  checkboxRecord,
+  checkboxText,
+  isSwitch,
+  isTicked,
+} from "@/domains/forms/toggles";
 
 /**
  * Dates as people read them on screen (phone fixes P3): "15 Jun 1990",
@@ -133,6 +139,12 @@ export function formatAnswerValue(
 
     case "consent":
       return formatConsent(value);
+
+    // "Ticked: I've read the trek safety rules…" (P1 spec 16).
+    case "checkbox":
+      return isTicked(value)
+        ? `Ticked: ${checkboxRecord(value)?.agreed_text || checkboxText(question)}`
+        : "";
 
     // One line per entry, in the order entered (F-56).
     case "repeat_group":
@@ -326,6 +338,12 @@ export function answerCells(
   if (columnsFrom.type === "slider") {
     return [typeof value === "number" && Number.isFinite(value) ? String(value) : ""];
   }
+  // P1 spec 16: a checkbox is TRUE or empty; a switch TRUE or FALSE, so a
+  // spreadsheet reads them as booleans.
+  if (columnsFrom.type === "checkbox") return [isTicked(value) ? "TRUE" : ""];
+  if (isSwitch(columnsFrom) && isSwitch(question)) {
+    return [typeof value === "boolean" ? (value ? "TRUE" : "FALSE") : ""];
+  }
   if (columnsFrom.type === "contact_info" || columnsFrom.type === "address") {
     const record = contactRecord(value);
     return columnsFrom.settings.fields.map((field: string) => {
@@ -467,6 +485,8 @@ export function previewAnswerValue(
     const count = `${entries.length} ${entries.length === 1 ? word : /[^aeiou]y$/.test(word) ? `${word.slice(0, -1)}ies` : `${word}s`}`;
     return names.length ? `${count}: ${names.join(", ")}` : count;
   }
+  // When is added by the table in the viewer's own time (consentTime).
+  if (question.type === "checkbox") return isTicked(value) ? "Ticked" : "";
   if (question.type === "consent") {
     const parts = contactRecord(value);
     if (typeof parts.acknowledged !== "boolean") return "";
@@ -501,6 +521,11 @@ export function previewAnswerValue(
 /** When a consent answer was recorded (ISO), for the table to show in
  * the viewer's own time zone (QA run 14). */
 export function consentTime(question: QuestionV1, value: unknown): string | null {
+  // A checkbox's tick has its time too (P1 spec 16).
+  if (question.type === "checkbox") {
+    const at = checkboxRecord(value)?.agreed_at;
+    return at && !Number.isNaN(Date.parse(at)) ? at : null;
+  }
   if (question.type !== "consent") return null;
   const at = contactRecord(value).acceptedAt;
   return typeof at === "string" && !Number.isNaN(Date.parse(at)) ? at : null;
@@ -522,6 +547,14 @@ export function answerDetailValue(
       .filter((field) => typeof record[field] === "string" && record[field] !== "")
       .map((field) => `${ADDRESS_FIELD_LABELS[field]}: ${record[field] as string}`)
       .join("\n");
+  }
+  // What they agreed to, word for word, and when (P1 spec 16).
+  if (question.type === "checkbox") {
+    if (!isTicked(value)) return "";
+    const record = checkboxRecord(value);
+    const lines = ["Ticked", `Text: ${record?.agreed_text || checkboxText(question)}`];
+    if (record?.agreed_at) lines.push(`Recorded: ${readableInstant(record.agreed_at)}`);
+    return lines.join("\n");
   }
   if (question.type === "consent") {
     const parts = contactRecord(value);

@@ -40,6 +40,7 @@ import {
   Segmented,
   SwitchRow,
 } from "./panel-ui";
+import { isSwitch } from "@/domains/forms/toggles";
 
 type Change = (next: QuestionV1) => void;
 
@@ -587,7 +588,8 @@ export function DefaultAnswerSetting({
   question: QuestionV1;
   onChange: Change;
 }) {
-  if (!supportsDefault(question)) return null;
+  // A switch's default is its "Starts: Off / On" (P1 spec 16).
+  if (!supportsDefault(question) || isSwitch(question)) return null;
   const d = question.default;
   const set = (next: DefaultValue | undefined) =>
     onChange({ ...question, default: next } as QuestionV1);

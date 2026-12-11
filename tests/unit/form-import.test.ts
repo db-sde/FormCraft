@@ -179,7 +179,8 @@ describe("Typeform", () => {
       type: "number",
       settings: { min: 0, max: 120 },
     });
-    expect(byLabel("Agree?")?.type).toBe("yes_no");
+    // A legal question is one box to tick (P1 spec 16).
+    expect(byLabel("Agree?")?.type).toBe("checkbox");
     // The default thank-you screen is the default ending.
     expect(schema.endings.map((e) => [e.title, e.isDefault])).toEqual([
       ["Thanks", true],

@@ -217,7 +217,7 @@ export async function addQuestion(page: Page, type: string) {
   await page.getByRole("button", { name: "Add question" }).click();
   // Search first: the list is long, and types near the end are scrolled
   // out of the menu.
-  await page.getByPlaceholder("Search question types").fill(type);
+  await page.getByLabel("Search question types").fill(type);
   await page
     .getByRole("button", { name: new RegExp(`^${type}`) })
     .first()

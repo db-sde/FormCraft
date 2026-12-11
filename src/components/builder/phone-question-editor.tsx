@@ -30,7 +30,12 @@ import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { editsOptionsOnCanvas } from "./canvas-options";
 import { OptionsEditor } from "./options-editor";
-import { ADDABLE_QUESTION_TYPES, QUESTION_TYPE_META, TypeTile } from "./question-meta";
+import {
+  ADDABLE_QUESTION_TYPES,
+  QUESTION_TYPE_META,
+  TypeTile,
+  addKindOf,
+} from "./question-meta";
 
 /** Types with nothing to answer, so nothing to require. */
 const NOT_REQUIRABLE = new Set<QuestionType>([
@@ -122,7 +127,7 @@ export function PhoneQuestionEditor({
             {number}
           </span>
         ) : (
-          <TypeTile type={question.type} size={30} bordered={false} />
+          <TypeTile type={addKindOf(question)} size={30} bordered={false} />
         )}
         {pinned ? (
           <span className="text-[13px] font-semibold">Welcome screen</span>

@@ -68,6 +68,8 @@ import {
   questionsWithPlaceholders,
   pictureChoiceQuestion,
   npsQuestion,
+  switchQuestion,
+  multiDropdownQuestion,
   summaryQuestion,
   welcomeTakesNewName,
 } from "@/domains/forms/builder";
@@ -93,6 +95,7 @@ import {
   TypeTile,
   questionTypeLabel,
   type AddKind,
+  addKindOf,
 } from "./question-meta";
 import { AddQuestionMenu } from "./add-question-menu";
 import { BlockNotice, SaveBlockDialog, type BlockStatus } from "./block-controls";
@@ -996,9 +999,13 @@ export function FormBuilder({
         ? pictureChoiceQuestion(schema.questions.length)
         : kind === "nps"
           ? npsQuestion(schema.questions.length)
-          : kind === "summary"
-            ? summaryQuestion(schema.questions.length, schema.calculations ?? [])
-            : createQuestion(kind, schema.questions.length);
+          : kind === "switch"
+            ? switchQuestion(schema.questions.length)
+            : kind === "multi_dropdown"
+              ? multiDropdownQuestion(schema.questions.length)
+              : kind === "summary"
+                ? summaryQuestion(schema.questions.length, schema.calculations ?? [])
+                : createQuestion(kind, schema.questions.length);
     // New questions go after the selected one, or at the end when nothing
     // is selected or it's the welcome screen, which isn't a question (QA
     // FC18-06, the product owner's call on 30 Nov 2026).
@@ -2865,7 +2872,7 @@ export function FormBuilder({
                   )}
                   {panelQuestion && (
                     <PanelHeader
-                      tile={<TypeTile type={panelQuestion.type} size={34} />}
+                      tile={<TypeTile type={addKindOf(panelQuestion)} size={34} />}
                       title={questionTypeLabel(panelQuestion)}
                       subtitle={
                         panelQuestion.type === "welcome_screen"

@@ -42,12 +42,32 @@ const TYPES = [
   "Signature",
   "Products",
   "Picture choice",
+  // P1 spec 16 (picked by kind: "Switch" and "Checkbox" are also the
+  // start of other buttons' names).
+  "Switch",
+  "Checkbox",
+  "Multi-select dropdown",
 ];
+const BY_KIND: Record<string, string> = {
+  Switch: "switch",
+  Checkbox: "checkbox",
+  "Multi-select dropdown": "multi_dropdown",
+};
 // (Page break is offered only in the classic layout: see QA FC4-27.)
 
 function watch(page: Page, problems: string[], who: string) {
+  // Step analytics allow 30 batches a session a minute; this walk answers
+  // ~30 questions at robot speed, so a batch may be turned away. The form
+  // never waits on them, so that one is not a problem.
+  let stepsThrottled = false;
   page.on("console", (m) => {
-    if (m.type() === "error") problems.push(`${who} console: ${m.text().slice(0, 200)}`);
+    if (m.type() !== "error") return;
+    if (stepsThrottled && m.text().includes("status of 429")) return;
+    problems.push(`${who} console: ${m.text().slice(0, 200)}`);
+  });
+  page.on("response", (r) => {
+    if (r.status() === 429 && r.url().includes("/api/responses/steps"))
+      stepsThrottled = true;
   });
   page.on("pageerror", (e) =>
     problems.push(`${who} page error: ${e.message.slice(0, 200)}`),
@@ -70,7 +90,13 @@ test("every question type can be added, saved, published and answered", async ({
     await startFromScratch(page);
 
     for (const type of TYPES) {
-      await addQuestion(page, type);
+      if (BY_KIND[type]) {
+        await page.getByRole("button", { name: "Add question" }).click();
+        await page.getByLabel("Search question types").fill(type);
+        await page.locator(`button[data-type="${BY_KIND[type]}"]`).first().click();
+      } else {
+        await addQuestion(page, type);
+      }
       await waitForSaved(page);
     }
 

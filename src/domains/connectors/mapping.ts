@@ -8,6 +8,7 @@ import {
 } from "@/domains/forms/schema/question-types";
 import { formatAnswerValue } from "@/domains/responses/format";
 import type { ResponseContext } from "@/domains/responses/context";
+import { isTicked } from "@/domains/forms/toggles";
 
 /**
  * Field mapping for connectors (master spec §5.3, Phase 6): each row says
@@ -51,6 +52,8 @@ function answerValue(q: QuestionV1, raw: unknown): MappingValue {
   if (PRIVATE.has(q.type)) return null;
   if (NUMERIC.has(q.type) && typeof raw === "number") return raw;
   if (q.type === "yes_no" && typeof raw === "boolean") return raw;
+  // A checkbox goes to a CRM as a true/false field (P1 spec 16).
+  if (q.type === "checkbox") return isTicked(raw) ? true : null;
   const text = formatAnswerValue(q, raw);
   return text === "" ? null : text;
 }

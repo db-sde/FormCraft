@@ -19,6 +19,7 @@ import {
   type ResponseFilters,
   withSource,
 } from "./dashboard";
+import { yesNoLabels } from "@/domains/forms/toggles";
 
 type Client = SupabaseClient<Database>;
 
@@ -245,7 +246,21 @@ export function summarizeAnswers(
       ).length;
       base.keptDefault = Math.round((kept / answered.length) * 100);
     }
-    const summary = summarizeQuestion(question, values, base, answered);
+    // A checkbox (P1 spec 16): how many ticked it, of every response.
+    const summary: QuestionSummary =
+      question.type === "checkbox"
+        ? {
+            ...base,
+            kind: "choice",
+            bars: [
+              {
+                label: "Ticked",
+                count: values.length,
+                percent: percent(values.length, answers.length),
+              },
+            ],
+          }
+        : summarizeQuestion(question, values, base, answered);
     if (summary.kind === "scale" && summary.nps) {
       summary.nps.trend = npsTrend(
         answers.flatMap((a, i) => {
@@ -302,17 +317,19 @@ function summarizeQuestion(
     case "yes_no": {
       const yes = values.filter((v) => v === true).length;
       const no = values.filter((v) => v === false).length;
+      // A switch reads "On" and "Off" (P1 spec 16).
+      const words = yesNoLabels(question);
       return {
         ...base,
         kind: "choice",
         bars: [
           {
-            label: question.settings.yesLabel || "Yes",
+            label: words.yes,
             count: yes,
             percent: percent(yes, values.length),
           },
           {
-            label: question.settings.noLabel || "No",
+            label: words.no,
             count: no,
             percent: percent(no, values.length),
           },

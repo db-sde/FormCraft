@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/select";
 import { cn } from "cn";
 import { answerChoices, exprKind, numberedQuestions } from "./logic-ui";
+import { yesNoLabels } from "@/domains/forms/toggles";
 
 /** Encodes an operand for a Select value. */
 export function operandKey(expr: Expr | undefined): string {
@@ -324,7 +325,7 @@ export function ValueInput({
       );
     }
   } else if (kind === "yes_no") {
-    const s = (question?.settings ?? {}) as { yesLabel?: string; noLabel?: string };
+    const s = question ? yesNoLabels(question) : { yes: "Yes", no: "No" };
     control = (
       <Select
         value={literal === true ? "yes" : literal === false ? "no" : ""}
@@ -334,8 +335,8 @@ export function ValueInput({
           <SelectValue placeholder="Choose" />
         </SelectTrigger>
         <SelectContent position="popper">
-          <SelectItem value="yes">{s.yesLabel || "Yes"}</SelectItem>
-          <SelectItem value="no">{s.noLabel || "No"}</SelectItem>
+          <SelectItem value="yes">{s.yes}</SelectItem>
+          <SelectItem value="no">{s.no}</SelectItem>
         </SelectContent>
       </Select>
     );

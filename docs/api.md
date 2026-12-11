@@ -393,7 +393,15 @@ limits: { per_minute, burst, per_day } }` (connection test; any scope).
   is `save` (kept as the answer when left untouched; a completed
   response stores it) or `suggest` (shown only; nothing stored unless
   the respondent sends it). A slider's old `settings.start` reads as a
-  `suggest` default.
+  `suggest` default. Added 12 Dec 2026 (P1 spec 16): a `checkbox`
+  question (`settings.text`, `settings.requiredMessage`); a `yes_no`
+  with `settings.display: "switch"` and `switchLabel`; a `multi_select`
+  with `settings.layout: "dropdown"` (up to 1,000 options), `search`,
+  `sort` and `placeholder`. In responses and webhooks a checkbox answer
+  is `{ "value": true, "agreed_text": "…", "agreed_at": "…" }` (the
+  text as shown and when it was ticked); a switch is `true`/`false`, a
+  multi-select dropdown an array of option ids, as for yes/no and
+  multiple choice.
 - `PATCH /api/v1/forms/:id` (`forms:write`) `{ opens_at?, closes_at? }`,
   each an ISO 8601 time with its offset, or `null` to clear it; a field
   left out stays as it is. `422 invalid_schedule` when it would open

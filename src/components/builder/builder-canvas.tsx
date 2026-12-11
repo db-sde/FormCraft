@@ -28,7 +28,7 @@ import {
   stageLabelClass,
   stageTitleClass,
 } from "@/components/runtime/stage";
-import { TypeTile, questionTypeLabel } from "./question-meta";
+import { TypeTile, questionTypeLabel, addKindOf } from "./question-meta";
 import { useRecallMenu, type RecallChoice } from "./recall-menu";
 import { cn } from "cn";
 import { TapWord } from "@/components/shared/tap-word";
@@ -158,7 +158,7 @@ export function BuilderCanvas({
 
   if (item.kind === "question") {
     const q = item.question;
-    chip = <TypeTile type={q.type} size={20} bordered={false} />;
+    chip = <TypeTile type={addKindOf(q)} size={20} bordered={false} />;
     typeLabel = questionTypeLabel(q);
     // Tap on a touch screen, and no Enter key to mention (phone fixes P3).
     hint = (

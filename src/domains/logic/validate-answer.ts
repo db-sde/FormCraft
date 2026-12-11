@@ -1,4 +1,10 @@
 import { isOnStep } from "@/domains/forms/slider";
+import {
+  CHECKBOX_REQUIRED_MESSAGE,
+  SWITCH_REQUIRED_MESSAGE,
+  isSwitch,
+  isTicked,
+} from "@/domains/forms/toggles";
 import { orderProblem } from "@/domains/forms/products";
 import { dateProblem, todayIso } from "@/domains/forms/date-question";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
@@ -105,6 +111,7 @@ export function hasAnswer(question: QuestionV1, value: unknown): boolean {
     return consentParts(value)?.acknowledged === true;
   }
   if (question.type === "repeat_group") return groupHasAnswer(value);
+  if (question.type === "checkbox") return isTicked(value);
   if (question.type === "matrix") {
     return (
       typeof value === "object" &&
@@ -379,6 +386,15 @@ export function validateAnswer(question: QuestionV1, value: unknown): AnswerVali
   if (question.type === "address") {
     return validateAddress(question.settings, value, question.required);
   }
+  // A checkbox (P1 spec 16): ticked, or no answer.
+  if (question.type === "checkbox") {
+    if (isTicked(value)) return OK;
+    if (value !== undefined && value !== null && value !== false)
+      return fail("Tick the box or leave it.");
+    return question.required
+      ? fail(question.settings.requiredMessage?.trim() || CHECKBOX_REQUIRED_MESSAGE)
+      : OK;
+  }
   // Required means the box is ticked; the optional opt-in never is.
   if (question.type === "consent") {
     const problem = consentProblem(question, value);
@@ -489,7 +505,11 @@ export function validateAnswer(question: QuestionV1, value: unknown): AnswerVali
     }
 
     case "yes_no":
-      return typeof value === "boolean" ? OK : fail("Choose yes or no.");
+      if (typeof value !== "boolean") return fail("Choose yes or no.");
+      // A required switch has to be on (P1 spec 16).
+      if (value === false && question.required && isSwitch(question))
+        return fail(SWITCH_REQUIRED_MESSAGE);
+      return OK;
 
     case "date": {
       if (typeof value !== "string") return fail("Enter the day, month and year.");

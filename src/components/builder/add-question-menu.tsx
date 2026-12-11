@@ -3,7 +3,14 @@
 import { useMediaQuery } from "@/lib/use-media-query";
 import { useRef, useState } from "react";
 import { Library, Plus, Search } from "lucide-react";
-import { ADD_GROUPS, ADD_KIND_META, TypeTile, type AddKind } from "./question-meta";
+import {
+  ADD_GROUPS,
+  ADD_KIND_COUNT,
+  ADD_KIND_META,
+  TypeTile,
+  isNewKind,
+  type AddKind,
+} from "./question-meta";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import {
@@ -227,7 +234,15 @@ export function AddQuestionMenu({
                 >
                   <TypeTile type={type} size={30} />
                   <span className="flex flex-col leading-tight">
-                    <b className="text-[13.5px]">{meta.label}</b>
+                    <span className="flex items-center gap-1.5">
+                      <b className="text-[13.5px]">{meta.label}</b>
+                      {isNewKind(type) && (
+                        // P1 spec 16: "New" for 30 days.
+                        <span className="bg-primary/12 text-primary rounded-full px-1.5 py-px text-[10.5px] font-bold">
+                          New
+                        </span>
+                      )}
+                    </span>
                     <span className="text-muted-foreground text-xs">
                       {unavailable
                         ? "Classic layout only. Switch the layout in Design to add pages."
@@ -359,7 +374,7 @@ export function AddQuestionMenu({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search question types"
+              placeholder={`Search ${ADD_KIND_COUNT} types`}
               aria-label="Search question types"
               className="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-base outline-none"
             />
@@ -476,7 +491,7 @@ export function AddQuestionMenu({
                 pick(first);
               }
             }}
-            placeholder="Search question types"
+            placeholder={`Search ${ADD_KIND_COUNT} types`}
             aria-label="Search question types"
             className="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-sm outline-none"
           />

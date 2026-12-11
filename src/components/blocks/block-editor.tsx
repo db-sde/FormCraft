@@ -8,6 +8,8 @@ import { QuestionV1 as QuestionSchema } from "@/domains/forms/schema/v1";
 import {
   createQuestion,
   npsQuestion,
+  switchQuestion,
+  multiDropdownQuestion,
   pictureChoiceQuestion,
 } from "@/domains/forms/builder";
 import { publishBlockVersionAction } from "@/app/(dashboard)/blocks/actions";
@@ -194,11 +196,15 @@ export function BlockEditor({
                   ? pictureChoiceQuestion(questions.length)
                   : kind === "nps"
                     ? npsQuestion(questions.length)
-                    : // A block has no calculations: a summary is a statement.
-                      createQuestion(
-                        kind === "summary" ? "statement" : kind,
-                        questions.length,
-                      );
+                    : kind === "switch"
+                      ? switchQuestion(questions.length)
+                      : kind === "multi_dropdown"
+                        ? multiDropdownQuestion(questions.length)
+                        : // A block has no calculations: a summary is a statement.
+                          createQuestion(
+                            kind === "summary" ? "statement" : kind,
+                            questions.length,
+                          );
               setQuestions((qs) => [...qs, q]);
               setOpen(q.id);
             }}

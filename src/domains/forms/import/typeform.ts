@@ -209,6 +209,8 @@ export function parseTypeform(definition: Obj): ImportedForm {
         }
         q.settings = { options: choices };
       }
+      // A Typeform yes/no is a switch here (P1 spec 16).
+      if (type === "yes_no") q.settings = { display: "switch" };
       if (type === "short_text" && typeof v.max_length === "number") {
         q.settings = { maxLength: Math.min(5000, Math.max(1, v.max_length)) };
       }
@@ -251,13 +253,13 @@ export function parseTypeform(definition: Obj): ImportedForm {
         });
         return;
       }
+      // One box to tick (P1 spec 16), required as Typeform's is.
       case "legal":
         form.items.push({
           ...base,
-          type: "yes_no",
-          settings: { yesLabel: "I accept", noLabel: "I don't accept" },
-          status: "converted",
-          note: "A legal question became Yes / No.",
+          type: "checkbox",
+          settings: { text: "I accept" },
+          status: "imported",
         });
         return;
       case "rating": {

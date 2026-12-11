@@ -47,6 +47,8 @@ export function editsOptionsOnCanvas(q: QuestionV1): q is ChoiceQuestion {
   return (
     (q.type === "single_select" || q.type === "multi_select") &&
     q.settings.layout !== "pictures" &&
+    // The multi-select dropdown shows as respondents see it (P1 spec 16).
+    q.settings.layout !== "dropdown" &&
     !q.settings.optionsFrom &&
     !q.block
   );

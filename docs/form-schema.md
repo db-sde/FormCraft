@@ -256,6 +256,25 @@ holdUntilEnded (YouTube and Vimeo only), transcript?, layout }`
   replaces the older `image` (questions) and `settings.imageUrl`
   (welcome screens and statements), which still show when it isn't.
 
+- Switch, checkbox and multi-select dropdown (P1 spec 16, 2026-12-12):
+  - **Switch** is a `yes_no` with `settings.display: "switch"` and
+    `switchLabel?` (≤80; unset shows the question's title). The answer is
+    `true`/`false`; one left untouched saves `false` (its built-in default),
+    and "Starts on" is `default: { value: true, mode: "save" }`. Required
+    means it has to be on. Calculations read on = 1, off = 0.
+  - **`checkbox`** is a new type: `settings { text? (≤500, **bold**,
+*italic* and [links]), requiredMessage? (≤120) }`, required by
+    default. The browser sends `true`; the server stores
+    `{ value: true, agreed_text, agreed_at }` with the text as the form
+    showed it and the server's time (an earlier tick keeps its time).
+    Unticked is no answer. No default, no link value (`?agree=true` is
+    ignored). Logic: `is_true` ("is ticked") and `is_empty`.
+  - **Multi-select dropdown** is a `multi_select` with
+    `settings.layout: "dropdown"`, which allows up to 1,000 options (a
+    list stays at 100), plus `search?` (unset: on above 8 options),
+    `sort?: "az"` and `placeholder?`. The answer, logic, exports and
+    link values are multiple choice's.
+
 ### Calculations (Formflow features, stage 2, still schemaVersion 1)
 
 - `calculations?: { id, name, expr?, format, store }[]` (at most 50, ids
