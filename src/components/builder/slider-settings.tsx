@@ -56,7 +56,7 @@ function NumberBox({
 
 /**
  * Slider settings (P1 spec 4, screen slider-01): range and step, the
- * number's look, labels at the ends, where the handle starts, and the
+ * number's look, labels at the ends, and the
  * extras. The line under the range says how many positions there are
  * and how a value is shown and exported.
  */
@@ -76,7 +76,6 @@ export function SliderSettingsPanel({
   const format = s.format ?? { kind: "plain", decimals: 0 };
   const choice: FormatChoice =
     format.kind === "currency" ? (format.currency ?? "INR") : "plain";
-  const startOn = s.start !== null && s.start !== undefined;
 
   return (
     <>
@@ -190,30 +189,9 @@ export function SliderSettingsPanel({
         />
       </PanelField>
 
-      <SectionHead>Starting position</SectionHead>
-      <Segmented<"none" | "value">
-        label="Handle starts"
-        value={startOn ? "value" : "none"}
-        options={[
-          { value: "none", label: "None, they must move it" },
-          { value: "value", label: "At a value" },
-        ]}
-        onChange={(next) =>
-          set({ start: next === "none" ? null : problem ? s.min : (sample ?? s.min) })
-        }
-      />
-      {startOn && (
-        <PanelField label="Starts at" half>
-          <NumberBox
-            label="Starts at"
-            value={s.start as number}
-            onChange={(n) => set({ start: problem ? n : snap(s, n) })}
-          />
-        </PanelField>
-      )}
       <PanelNote>
-        Required means moved: a slider nobody touched has no answer, even with a starting
-        position.
+        Where the handle starts is its Default answer, below. As a suggestion, required
+        means moved: a slider nobody touched has no answer.
       </PanelNote>
 
       <SectionHead>Options</SectionHead>

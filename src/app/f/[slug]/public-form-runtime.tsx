@@ -394,7 +394,7 @@ export function PublicFormRuntime({
   );
 
   // Answers the link fills in (F-28): read once, validated, still
-  // editable. Ignored when resuming (the saved answers win).
+  // editable. They win over saved answers when resuming (P1 spec 15).
   const [prefilled] = useState<AnswerMap>(() =>
     typeof window === "undefined"
       ? {}
@@ -1197,9 +1197,14 @@ export function PublicFormRuntime({
             <FormRenderer
               compiled={shown}
               language={language}
+              // A value from the link wins over a saved partial answer, which
+              // wins over a default (P1 spec 15).
               initialAnswers={
-                resumed?.answers ??
-                (Object.keys(prefilled).length ? prefilled : undefined)
+                resumed
+                  ? { ...resumed.answers, ...prefilled }
+                  : Object.keys(prefilled).length
+                    ? prefilled
+                    : undefined
               }
               initialQuestionId={resumed?.lastQuestionId}
               initialHistory={resumed?.history}

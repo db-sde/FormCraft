@@ -1,5 +1,6 @@
 import { analyzeLogic } from "./analyze";
 import { upgradeDefaultTheme } from "@/domains/themes/presets";
+import { defaultProblem, migrateSliderStarts } from "@/domains/forms/defaults";
 import {
   FormSchemaV1,
   OPTION_BEARING_TYPES,
@@ -88,7 +89,10 @@ export function parseFormSchema(raw: unknown): FormSchemaV1Type {
       "structural_invalid",
     );
   }
-  return { ...result.data, theme: upgradeDefaultTheme(result.data.theme) };
+  return migrateSliderStarts({
+    ...result.data,
+    theme: upgradeDefaultTheme(result.data.theme),
+  });
 }
 
 /**
@@ -109,6 +113,19 @@ const PUBLISH_ONLY_CODES = new Set([
 export function validateSemantics(schema: FormSchemaV1Type): void {
   const questionIds = new Set<string>();
   for (const q of schema.questions) {
+    // A default must be a valid answer (P1 spec 15): within min and max,
+    // a listed choice, a valid email…
+    const badDefault = defaultProblem(q);
+    if (badDefault) {
+      throw new FormSchemaError(
+        `question ${q.id} has an invalid default`,
+        "invalid_default",
+        {
+          message: `Question ${questionNumber(schema, q.id)}: ${badDefault}`,
+          questionId: q.id,
+        },
+      );
+    }
     if (questionIds.has(q.id)) {
       throw new FormSchemaError(
         `duplicate question id: ${q.id}`,

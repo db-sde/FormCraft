@@ -387,7 +387,13 @@ limits: { per_minute, burst, per_day } }` (connection test; any scope).
   version's schema (`published.schema`), or `published: null`, plus
   `opens_at`, `closes_at` and `status`: `draft`, `scheduled` (published,
   not open yet), `closed` (past the close date or full), `paused`,
-  `archived` or `open`.
+  `archived` or `open`. Added 12 Dec 2026 (P1 spec 15): a question
+  may have `default: { value, mode }`, where `value` is an answer in
+  the question's own shape or `{ "kind": "today" }` (dates), and `mode`
+  is `save` (kept as the answer when left untouched; a completed
+  response stores it) or `suggest` (shown only; nothing stored unless
+  the respondent sends it). A slider's old `settings.start` reads as a
+  `suggest` default.
 - `PATCH /api/v1/forms/:id` (`forms:write`) `{ opens_at?, closes_at? }`,
   each an ISO 8601 time with its offset, or `null` to clear it; a field
   left out stays as it is. `422 invalid_schedule` when it would open

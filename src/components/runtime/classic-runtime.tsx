@@ -33,6 +33,7 @@ import { usePendingSaves } from "./pending-saves";
 import { RuntimeStringsContext } from "./runtime-strings";
 import { UploadNamesContext } from "./upload-names";
 import { RuntimeQuestionInput } from "./runtime-question-input";
+import { suggestedAnswer, withSavedDefaults } from "@/domains/forms/defaults";
 import { ReviewScreen } from "./review-screen";
 import { SummaryCard } from "./summary-card";
 import { calculationsOnPath } from "@/domains/logic/calculations";
@@ -117,7 +118,11 @@ export function ClassicFormRuntime({
       const question = byId.get(id);
       if (question && validateAnswer(question, value).ok) filled[id] = value;
     }
-    return { ...filled, ...(initialAnswers ?? {}) };
+    // "Save" defaults (P1 spec 15) under everything else.
+    return withSavedDefaults(compiled.schema.questions, {
+      ...filled,
+      ...(initialAnswers ?? {}),
+    });
   });
   const walk = useMemo(
     () => walkForm(compiled, answers, engineOptions),
@@ -359,6 +364,25 @@ export function ClassicFormRuntime({
     if (submitting || thinking) return;
     if (pendingSaves > 0) {
       advanceWhenSavedRef.current = true;
+      return;
+    }
+    // Required questions left at a suggested default (P1 spec 15) take it
+    // as their answer, and ask to be checked first.
+    const confirm: Record<string, string> = {};
+    const confirmed: AnswerMap = {};
+    for (const id of shown) {
+      const question = byId.get(id);
+      if (!question?.required || answers[id] !== undefined || question.type === "slider")
+        continue;
+      const suggestion = suggestedAnswer(question);
+      if (suggestion === undefined) continue;
+      confirmed[id] = suggestion;
+      confirm[id] = t.checkDefault;
+    }
+    if (Object.keys(confirm).length > 0) {
+      setAnswers({ ...answers, ...confirmed });
+      setErrors(confirm);
+      focusQuestion(shown.find((id) => confirm[id])!);
       return;
     }
     const found = pageErrors();

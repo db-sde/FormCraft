@@ -57,6 +57,7 @@ import {
   AddressSettingsPanel,
   MatrixSettingsPanel,
   PictureOptionsEditor,
+  DefaultAnswerSetting,
   PrefillSetting,
   RankingSettingsPanel,
   TimeSettingsPanel,
@@ -229,6 +230,7 @@ export function SettingsPanel({
         </>
       )}
 
+      <DefaultAnswerSetting question={question} onChange={onChange} />
       <PrefillSetting question={question} onChange={onChange} />
 
       {!NON_ANSWERABLE_TYPES.has(question.type) && question.type !== "consent" && (

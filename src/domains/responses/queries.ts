@@ -21,6 +21,7 @@ import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import { SEED_PATTERN } from "@/domains/logic/random";
 import { storedCalculations } from "@/domains/logic/calculations";
 import { answerUsesAvailableOptions } from "@/domains/forms/options";
+import { withSavedDefaults } from "@/domains/forms/defaults";
 import {
   stateAt,
   walkForm,
@@ -570,7 +571,13 @@ export async function completeResponse(
     .single();
   if (versionError) throw versionError;
   const compiled = compileFormSchema(parseFormSchema(versionRow.schema));
-  const knownAnswers = filterAnswersToKnownQuestions(compiled.schema, answers);
+  // A "save" default (P1 spec 15) with nothing sent is their answer: an
+  // older page or the API may not send it. "Today" is the server's date
+  // here; the form itself sends the respondent's.
+  const knownAnswers = withSavedDefaults(
+    compiled.schema.questions,
+    filterAnswersToKnownQuestions(compiled.schema, answers),
+  );
 
   // Said before any answer is checked: fixing answers can't help once
   // the form has closed. complete_response_atomic decides for certain.

@@ -103,6 +103,10 @@ function SummaryCard({
               q.domains > 0 &&
               ` · ${q.domains.toLocaleString()} unique domain${q.domains === 1 ? "" : "s"}`}
           </span>
+          {q.keptDefault !== undefined && (
+            // P1 spec 15.
+            <span data-testid="kept-default">{q.keptDefault}% kept the default</span>
+          )}
           {editHref && (
             <Link
               href={editHref}

@@ -5374,3 +5374,47 @@ domain. This entry covers A.
   Haikuform's own pages.
 - **Agency team members** can use either address. Staff portal and API
   are unchanged.
+
+## 2026-12-12 — P1 features, spec 15: default values
+
+- **Shape**: `question.default = { value, mode: "save" | "suggest" }`
+  on short/long answer, number, email, phone, link, date, choices,
+  dropdown, yes/no, rating, opinion scale and slider. `value` is an
+  answer in the question's own shape, or `{ kind: "today" }` on a date.
+  The spec's "multi-select dropdown", "switch" and "checkbox" map to
+  our multiple choice and yes/no; there's no separate type for them.
+- **Checked on save**: an invalid default (outside min/max, an option
+  that isn't listed, a bad email, pipes, "today" off a date) refuses
+  the draft with `invalid_default` and the question's id, like any other
+  invalid setting; the builder says why under the value. An empty
+  default (being typed) is no default rather than an error.
+- **Save mode**: put into the answers when the form opens, under
+  anything resumed or from the link, so logic and calculations see it
+  from the first step. The server fills it in on submit when nothing
+  was sent for that question (an older page, the API). "Today" there is
+  the server's date; the form itself sends the respondent's.
+- **Suggest mode**: shown as the answer with a "Default" tag until
+  touched. A required one, pressed OK untouched, becomes the answer and
+  asks "Check this answer and press OK" without moving on; the next OK
+  goes on. The OK button isn't dimmed for it, since pressing OK is how
+  it's checked. An optional one left alone saves nothing.
+- **Sliders**: "Starting position" is now the slider's default.
+  `settings.start` on saved forms reads as a suggest default when the
+  form is parsed (published versions stay as stored); a link value that
+  only places the handle is a suggest default too, so it still beats
+  the form's. Required still means moved.
+- **Precedence**: typed > link value > saved partial answer > default.
+  Link values now also win over a resumed partial answer (before, the
+  saved answers won).
+- **Reporting**: completed-response exports get a "(kept the default)"
+  yes/no column per question with a default, after the calculation
+  columns, whenever the form has one. There's no export dialog to make
+  it optional, so it's simply there only for forms that use defaults.
+  Analytics shows "N% kept the default" on those questions. A "today"
+  default compares with the day the response was started (UTC).
+- **Builder**: "Default answer" in the right panel (value, "If they
+  leave it as it is", and a note when the question also has a link
+  key); a "default 2" tag on the question list (not on the selected
+  row, where the panel shows it); the canvas shows a saved default.
+- **Duplicate blocking (spec 8)** isn't built yet; when it is, a
+  question with a default can't be its match question.

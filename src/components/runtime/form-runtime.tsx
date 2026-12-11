@@ -34,6 +34,7 @@ import {
   type RecallSource,
 } from "@/domains/logic";
 import { RuntimeQuestionInput } from "./runtime-question-input";
+import { suggestedAnswer, withSavedDefaults } from "@/domains/forms/defaults";
 import { ReviewScreen } from "./review-screen";
 import {
   Stage,
@@ -342,6 +343,12 @@ export function FormRuntime({
   // Where the form opens. A fresh visit starts at the first question —
   // past any the visitor has answered before; a resumed one where it was.
   const [opening] = useState(() => {
+    // "Save" defaults (P1 spec 15) are answers from the start, under
+    // anything resumed or from the link.
+    const startAnswers = withSavedDefaults(
+      compiled.schema.questions,
+      initialAnswers ?? {},
+    );
     const resumedAt =
       initialQuestionId && compiled.orderedQuestionIds.includes(initialQuestionId)
         ? initialQuestionId
@@ -349,9 +356,9 @@ export function FormRuntime({
     const start = {
       id:
         resumedAt ??
-        firstQuestionId(compiled, initialAnswers ?? {}, { hidden, seed }) ??
+        firstQuestionId(compiled, startAnswers, { hidden, seed }) ??
         compiled.orderedQuestionIds[0],
-      answers: initialAnswers ?? {},
+      answers: startAnswers,
       history: initialHistory ?? [],
       filled: [] as string[],
     };
@@ -630,6 +637,19 @@ export function FormRuntime({
       return;
     }
 
+    // A required question left at its suggested default (P1 spec 15):
+    // it becomes their answer, and they're asked to check it first.
+    const suggestion =
+      question.required && currentAnswers[question.id] === undefined
+        ? question.type === "slider"
+          ? undefined
+          : suggestedAnswer(question)
+        : undefined;
+    if (suggestion !== undefined) {
+      setAnswers({ ...currentAnswers, [question.id]: suggestion });
+      setError(t.checkDefault);
+      return;
+    }
     const validation = validateAnswer(question, currentAnswers[question.id]);
     if (!validation.ok) {
       setError(validation.message);
@@ -1405,7 +1425,11 @@ export function FormRuntime({
                       // Lead capture checks each detail as it goes.
                       question.required &&
                       question.type !== "contact_info" &&
-                      !validateAnswer(question, answers[question.id]).ok
+                      !validateAnswer(question, answers[question.id]).ok &&
+                      // A suggested default: pressing OK is how it's checked.
+                      (question.type === "slider" ||
+                        suggestedAnswer(question) === undefined ||
+                        answers[question.id] !== undefined)
                     }
                     enterHint={enterHint}
                     hold={holdShare}

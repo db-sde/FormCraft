@@ -167,7 +167,9 @@ export function withSliderStarts<T extends { questions: QuestionV1[] }>(
     ...schema,
     questions: schema.questions.map((q) =>
       q.type === "slider" && starts[q.id] !== undefined
-        ? { ...q, settings: { ...q.settings, start: starts[q.id] } }
+        ? // A link value beats the default (P1 spec 15); here it only
+          // places the handle, so it's a suggestion.
+          { ...q, default: { value: starts[q.id], mode: "suggest" as const } }
         : q,
     ),
   };

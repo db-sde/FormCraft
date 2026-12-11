@@ -685,6 +685,24 @@ const baseQuestionFields = {
     .string()
     .regex(/^[a-z][a-z0-9_]{0,39}$/)
     .optional(),
+  /** Default answer (P1 spec 15): the question starts with it filled in.
+   * "save": kept as their answer when left as it is (logic sees it from
+   * the start; the server stores it if nothing is sent). "suggest": shown
+   * but saves nothing until touched. A date can default to "today" (the
+   * respondent's date). Checked against the question when the draft is
+   * saved (src/domains/forms/defaults.ts). */
+  default: z
+    .object({
+      value: z.union([
+        z.object({ kind: z.literal("today") }).strict(),
+        z.string().max(5000),
+        z.number().finite(),
+        z.boolean(),
+        z.array(z.string().max(200)).max(100),
+      ]),
+      mode: z.enum(["save", "suggest"]),
+    })
+    .optional(),
   /** A copy of a shared question block (F-09): which block, the version
    * copied, which insertion it belongs to, and the block's own id for
    * this question. Its content is locked; detaching removes this. */

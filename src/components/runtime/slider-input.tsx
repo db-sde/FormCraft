@@ -12,6 +12,7 @@ import {
   valueAt,
 } from "@/domains/forms/slider";
 import { cn } from "cn";
+import { sliderRestingValue } from "@/domains/forms/defaults";
 
 type SliderQuestion = Extract<QuestionV1, { type: "slider" }>;
 
@@ -42,8 +43,9 @@ export function SliderInput({
 }) {
   const s = question.settings;
   const answered = typeof value === "number" && Number.isFinite(value);
-  const resting =
-    s.start !== null && s.start !== undefined ? s.start : snap(s, (s.min + s.max) / 2);
+  // A "suggest" default (spec 15; the starting position of spec 4).
+  const start = sliderRestingValue(question);
+  const resting = start !== null ? start : snap(s, (s.min + s.max) / 2);
   const current = answered ? (value as number) : resting;
   const steps = stepCount(s) ?? 1;
   const percent = s.max > s.min ? ((current - s.min) / (s.max - s.min)) * 100 : 0;
@@ -72,9 +74,7 @@ export function SliderInput({
                 transform: `translateX(-${percent}%)`,
               }}
             >
-              {answered || (s.start !== null && s.start !== undefined)
-                ? shown
-                : "Drag to choose"}
+              {answered || start !== null ? shown : "Drag to choose"}
             </span>
           )}
           <input

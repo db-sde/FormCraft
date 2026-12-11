@@ -16,6 +16,8 @@ import {
   supportsPrefill,
 } from "@/domains/forms/prefill";
 import { profileKeyFromLabel } from "@/domains/responses/profile";
+import { defaultProblem, supportsDefault } from "@/domains/forms/defaults";
+import { snap as snapSlider } from "@/domains/forms/slider";
 import { Input } from "@/components/ui/input";
 import { useBuilderCapabilities } from "./builder-capabilities";
 import { Switch } from "@/components/ui/switch";
@@ -543,6 +545,211 @@ export function PrefillSetting({
             }}
           />
         </PanelField>
+      )}
+    </>
+  );
+}
+
+// --- default answer (P1 spec 15) ----------------------------------------------------------------
+
+type DefaultValue = NonNullable<QuestionV1["default"]>;
+
+/** Where a new default starts: something valid to edit from. */
+function startingDefault(question: QuestionV1): DefaultValue["value"] {
+  switch (question.type) {
+    case "date":
+      return { kind: "today" };
+    case "yes_no":
+      return true;
+    case "single_select":
+    case "dropdown":
+      return question.settings.options[0]?.id ?? "";
+    case "multi_select":
+      return question.settings.options[0] ? [question.settings.options[0].id] : [];
+    case "slider":
+      return snapSlider(
+        question.settings,
+        (question.settings.min + question.settings.max) / 2,
+      );
+    case "rating":
+      return 1;
+    default:
+      return "";
+  }
+}
+
+const NUMERIC_DEFAULT_TYPES = new Set(["number", "rating", "opinion_scale", "slider"]);
+
+export function DefaultAnswerSetting({
+  question,
+  onChange,
+}: {
+  question: QuestionV1;
+  onChange: Change;
+}) {
+  if (!supportsDefault(question)) return null;
+  const d = question.default;
+  const set = (next: DefaultValue | undefined) =>
+    onChange({ ...question, default: next } as QuestionV1);
+  const setValue = (value: DefaultValue["value"]) =>
+    set({ value, mode: d?.mode ?? (question.type === "slider" ? "suggest" : "save") });
+  const problem = defaultProblem(question);
+  const options =
+    question.type === "single_select" ||
+    question.type === "dropdown" ||
+    question.type === "multi_select"
+      ? question.settings.options
+      : [];
+
+  let editor: React.ReactNode = null;
+  if (d) {
+    const v = d.value;
+    if (question.type === "date") {
+      const today = typeof v === "object" && !Array.isArray(v);
+      editor = (
+        <>
+          <Segmented<"today" | "date">
+            label="Starts at"
+            value={today ? "today" : "date"}
+            options={[
+              { value: "today", label: "Today" },
+              { value: "date", label: "A date" },
+            ]}
+            onChange={(next) => setValue(next === "today" ? { kind: "today" } : "")}
+          />
+          {!today && (
+            <PanelField label="Date">
+              <Input
+                type="date"
+                className={PANEL_INPUT}
+                aria-label="Default date"
+                value={typeof v === "string" ? v : ""}
+                onChange={(e) => setValue(e.target.value)}
+              />
+            </PanelField>
+          )}
+        </>
+      );
+    } else if (question.type === "yes_no") {
+      editor = (
+        <Segmented<"yes" | "no">
+          label="Default answer"
+          value={v === false ? "no" : "yes"}
+          options={[
+            { value: "yes", label: question.settings.yesLabel || "Yes" },
+            { value: "no", label: question.settings.noLabel || "No" },
+          ]}
+          onChange={(next) => setValue(next === "yes")}
+        />
+      );
+    } else if (question.type === "multi_select") {
+      const picked = Array.isArray(v) ? v : [];
+      editor = (
+        <fieldset className="col-span-full flex flex-col gap-1.5">
+          <legend className="mb-1 text-[13.5px] font-semibold">Default answer</legend>
+          {options.map((o) => (
+            <label key={o.id} className="flex min-h-9 items-center gap-2 text-sm">
+              <Checkbox
+                checked={picked.includes(o.id)}
+                onCheckedChange={(on) =>
+                  setValue(on ? [...picked, o.id] : picked.filter((id) => id !== o.id))
+                }
+              />
+              {o.label || "Untitled option"}
+            </label>
+          ))}
+        </fieldset>
+      );
+    } else if (options.length > 0) {
+      editor = (
+        <PanelField label="Default answer">
+          <Select value={typeof v === "string" ? v : ""} onValueChange={setValue}>
+            <SelectTrigger className={PANEL_INPUT} aria-label="Default answer">
+              <SelectValue placeholder="Choose an option" />
+            </SelectTrigger>
+            <SelectContent>
+              {options.map((o) => (
+                <SelectItem key={o.id} value={o.id}>
+                  {o.label || "Untitled option"}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </PanelField>
+      );
+    } else if (NUMERIC_DEFAULT_TYPES.has(question.type)) {
+      editor = (
+        <PanelField label="Default answer" half>
+          <Input
+            type="number"
+            inputMode="decimal"
+            className={PANEL_INPUT}
+            aria-label="Default answer"
+            value={typeof v === "number" ? String(v) : ""}
+            onChange={(e) =>
+              setValue(e.target.value.trim() === "" ? "" : Number(e.target.value))
+            }
+          />
+        </PanelField>
+      );
+    } else {
+      editor = (
+        <PanelField label="Default answer">
+          <Input
+            className={PANEL_INPUT}
+            aria-label="Default answer"
+            value={typeof v === "string" ? v : ""}
+            maxLength={question.type === "long_text" ? 5000 : 500}
+            onChange={(e) => setValue(e.target.value)}
+          />
+        </PanelField>
+      );
+    }
+  }
+
+  return (
+    <>
+      <SwitchRow
+        label="Default answer"
+        hint="The question starts with this answer. They can keep it or change it."
+        checked={!!d}
+        onCheckedChange={(on) =>
+          set(
+            on
+              ? {
+                  value: startingDefault(question),
+                  // A slider's untouched handle was always a suggestion.
+                  mode: question.type === "slider" ? "suggest" : "save",
+                }
+              : undefined,
+          )
+        }
+      />
+      {d && (
+        <>
+          {editor}
+          {problem && (
+            <p role="alert" className="text-destructive col-span-full text-[12.5px]">
+              {problem}
+            </p>
+          )}
+          <Segmented<"save" | "suggest">
+            label="If they leave it as it is"
+            value={d.mode}
+            options={[
+              { value: "save", label: "Save the default as their answer" },
+              { value: "suggest", label: "Treat it as a suggestion, save nothing" },
+            ]}
+            onChange={(mode) => set({ ...d, mode })}
+          />
+          {question.prefillKey && (
+            <PanelNote>
+              A prefilled link wins over the default:{" "}
+              <code className="font-mono">?{question.prefillKey}=…</code> starts the
+              question at that value.
+            </PanelNote>
+          )}
+        </>
       )}
     </>
   );

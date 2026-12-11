@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { parseFormSchema } from "@/domains/forms/schema";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
+import { keptDefault } from "@/domains/forms/defaults";
 import {
   previewAnswerValue,
   consentTime,
@@ -965,6 +966,12 @@ export async function buildResponsesTable(
     view === "completed"
       ? (latestSchema?.calculations ?? []).filter((c) => c.store).map((c) => c.name)
       : [];
+  // "Kept the default" (P1 spec 15): yes/no for each question with a
+  // default, completed responses only.
+  const defaultQuestions =
+    view === "completed" ? referenceQuestions.filter((q) => q.default) : [];
+  const keptColumn = (q: QuestionV1) =>
+    `${exportColumnLabels(q)[0] ?? q.label} (kept the default)`;
   const questionLabels = new Set(referenceQuestions.flatMap(questionColumnLabels));
   // Named after the variable; marked only if a question has that label.
   const variableColumn = (name: string) =>
@@ -977,6 +984,7 @@ export async function buildResponsesTable(
     id: string;
     completed_at: string | null;
     last_active_at: string;
+    started_at: string;
     ending_id: string | null;
     form_version_id: string;
     referrer: string | null;
@@ -995,7 +1003,7 @@ export async function buildResponsesTable(
       formId,
       view,
       filters,
-      "id, completed_at, last_active_at, ending_id, form_version_id, referrer, utm_source, utm_medium, utm_campaign, utm_term, utm_content, hidden_fields, random_seed, calculations",
+      "id, completed_at, last_active_at, started_at, ending_id, form_version_id, referrer, utm_source, utm_medium, utm_campaign, utm_term, utm_content, hidden_fields, random_seed, calculations",
       undefined,
     )
       .order(view === "completed" ? "completed_at" : "last_active_at", {
@@ -1109,6 +1117,16 @@ export async function buildResponsesTable(
       });
     }
 
+    for (const q of defaultQuestions) {
+      const own = schema?.questions.find((x) => x.id === q.id) ?? q;
+      const value = answersByQuestion?.get(q.id);
+      const kept =
+        value === undefined
+          ? null
+          : keptDefault(own, value, response.started_at.slice(0, 10));
+      row[keptColumn(q)] = kept === null ? "" : kept ? "yes" : "no";
+    }
+
     if (calcColumns.length > 0) {
       const stored = (response.calculations ?? {}) as Record<string, unknown>;
       for (const name of calcColumns) {
@@ -1135,6 +1153,7 @@ export async function buildResponsesTable(
     ...deletedColumns,
     ...variableNames.map(variableColumn),
     ...calcColumns.map((name) => `calc:${name}`),
+    ...defaultQuestions.map(keptColumn),
     ...ATTRIBUTION_COLUMNS,
   ];
   if (rows.length > MAX_SYNCHRONOUS_EXPORT_ROWS) {

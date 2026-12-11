@@ -154,6 +154,17 @@ Full model and evaluation order: `docs/logic-engine.md`. In short:
 - Options gain `imageUrl?`/`imageAlt?`; single/multi choice gain
   `layout?: "list" | "pictures"` (picture choice).
 - `questions[].prefillKey?` — fill from `?key=` on the link.
+- `questions[].default?` (P1 spec 15) — `{ value, mode: "save" |
+"suggest" }`. `value` is a valid answer in the question's shape (no
+  `{{…}}` pipes), or `{ kind: "today" }` on a date (the respondent's
+  date; the server's when it fills one in). Only on short/long answer,
+  number, email, phone, link, date, single/multiple choice, dropdown,
+  yes/no, rating, opinion scale and slider; an invalid one is refused
+  on save (`invalid_default`, with `questionId`). `save`: an answer
+  from the start (logic and calculations see it) and stored on submit
+  when nothing is sent. `suggest`: shown with a "Default" tag; a
+  required one asks to be checked once, an optional one saves nothing.
+  Precedence: typed > link value > saved partial answer > default.
 - `questions[].block?` — `{ id, version, instance, source }` for a copy
   of a shared question block (content locked; see DECISIONS 2026-10-30).
 - `theme.customCss?` — the creator's CSS, scoped when rendered; unsafe
@@ -222,9 +233,10 @@ currency?: "INR" | "USD", decimals: 0 | 1 | 2 }, leftLabel? (≤30),
 rightLabel? (≤30), showValue (true), start?: number | null, typeable
 (false), topIsOrMore (false), prefillCounts?: boolean, mode?: "single" }`.
   `max > min`, and `step` divides the range into whole steps, at most
-  1,000. `start`, when set, is on a step. The answer is a number
+  1,000. `start` (older forms) is read as a `suggest` default (below)
+  and dropped when the form is parsed. The answer is a number
   `min + k × step`; the server refuses anything else. An untouched slider
-  has no answer, even with a `start` (required means moved). A link
+  has no answer, even with a suggested default (required means moved). A link
   value (`prefillKey`) only places the handle unless `prefillCounts`.
   `mode` is kept for a two-handle range slider later.
 - `media` on a question (any type, welcome screen and statement included)

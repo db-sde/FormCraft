@@ -1,4 +1,5 @@
 import { formatSliderValue, histogram, sliderStats, snap } from "@/domains/forms/slider";
+import { keptDefault } from "@/domains/forms/defaults";
 import { questionNumbers } from "@/domains/forms/question-numbers";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
@@ -28,7 +29,15 @@ const FETCH_PAGE = 1000;
 const ID_BATCH = 100;
 const QUOTE_COUNT = 3;
 
-type Base = { questionId: string; number: number; label: string; answered: number };
+type Base = {
+  questionId: string;
+  number: number;
+  label: string;
+  answered: number;
+  /** Questions with a default (P1 spec 15): the share of answers that
+   * are the default, 0–100. */
+  keptDefault?: number;
+};
 
 export type QuestionSummary =
   | (Base & { kind: "choice"; bars: { label: string; count: number; percent: number }[] })
@@ -230,6 +239,12 @@ export function summarizeAnswers(
       label: questionColumnLabel(question, schema.questions),
       answered: values.length,
     };
+    if (question.default && answered.length > 0) {
+      const kept = answered.filter(
+        (a) => keptDefault(question, a.value, a.at?.slice(0, 10)) === true,
+      ).length;
+      base.keptDefault = Math.round((kept / answered.length) * 100);
+    }
     const summary = summarizeQuestion(question, values, base, answered);
     if (summary.kind === "scale" && summary.nps) {
       summary.nps.trend = npsTrend(

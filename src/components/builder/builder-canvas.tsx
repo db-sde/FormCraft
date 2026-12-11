@@ -18,6 +18,7 @@ import { ShowConditionDialog } from "./logic/question-logic-panel";
 import { CONTACT_FIELD_LABELS } from "@/domains/forms/schema/question-types";
 import type { EndingV1, QuestionV1, ThemeV1 } from "@/domains/forms/schema/v1";
 import { RuntimeQuestionInput } from "@/components/runtime/runtime-question-input";
+import { defaultAnswer } from "@/domains/forms/defaults";
 import {
   Stage,
   StageActions,
@@ -634,7 +635,11 @@ function QuestionStage({
             key={`${question.id}:${contactFields ? contactFields[screen] : ""}`}
             question={question}
             contactField={contactFields ? contactFields[screen] : undefined}
-            value={undefined}
+            // A saved default shows as the answer (P1 spec 15); a suggested
+            // one shows with its tag.
+            value={
+              question.default?.mode === "save" ? defaultAnswer(question) : undefined
+            }
             onChange={() => undefined}
             preview
           />

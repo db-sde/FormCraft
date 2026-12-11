@@ -50,6 +50,10 @@ export type UiStrings = {
   followUpHint: string;
   thinking: string;
   skippedKnown: string;
+  /** Next to a suggested default answer until it's touched (spec 15). */
+  defaultTag: string;
+  /** A required question left at its suggested default. */
+  checkDefault: string;
   answerAgain: string;
   /** The review before submitting (F-60). */
   reviewAnswers: string;
@@ -91,6 +95,8 @@ const EN: UiStrings = {
   followUpHint: "Optional. Leave it blank to skip.",
   thinking: "One moment…",
   skippedKnown: "We skipped what you've answered before.",
+  defaultTag: "Default",
+  checkDefault: "Check this answer and press OK",
   answerAgain: "Answer again",
   reviewAnswers: "Review answers",
   reviewTitle: "Check your answers",

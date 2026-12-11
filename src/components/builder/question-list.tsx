@@ -1,5 +1,6 @@
 "use client";
 
+import { defaultTagText } from "@/domains/forms/defaults";
 import { readableRecall } from "@/domains/logic/recall-pattern";
 import { useState } from "react";
 import { questionNumbers } from "@/domains/forms/question-numbers";
@@ -291,6 +292,12 @@ export function QuestionList({
                     {question.media.kind === "gif" ? "GIF" : "video"}
                   </span>
                 )}
+              {!selected && defaultTagText(question) && (
+                // P1 spec 15: "default 2". Gives way to the question's name.
+                <span className="text-muted-foreground border-border max-w-28 min-w-0 shrink-[4] truncate rounded-full border px-1.5 text-[10.5px] font-semibold">
+                  {defaultTagText(question)}
+                </span>
+              )}
               <LogicBadges
                 number={number ?? undefined}
                 marks={logic?.get(question.id)}

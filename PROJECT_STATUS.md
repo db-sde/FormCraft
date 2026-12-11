@@ -62,7 +62,16 @@ Last updated: 2026-12-12
   `white-label-app-host`, the full integration suite, e2e `white-label`,
   `auth`, `password-reset`, `team`, `client-workspaces`, `phone-home` on
   a local production build.
-- Next: specs 15, 16, 14, 10, 8, 9, 11, 7, 13, 17, 12.
+- **Spec 15 (default values): built, not yet pushed.** No migration.
+  "Default answer" on most single-answer questions: save (kept as the
+  answer, stored by the server when nothing's sent) or suggest (shown
+  with a "Default" tag; a required one asks to be checked). Link values
+  win over saved answers and defaults; slider starting positions are
+  suggest defaults. Export column "(kept the default)", analytics
+  "N% kept the default", `default` in the API. Checked: `npm run check`,
+  unit and integration `default-values`, e2e `default-values` and
+  `slider` on a local production build.
+- Next: specs 16, 14, 10, 8, 9, 11, 7, 13, 17, 12.
 
 ## Previous milestone (tech issues of 9 Dec)
 

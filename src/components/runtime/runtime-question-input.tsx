@@ -1,6 +1,7 @@
 "use client";
 
 import { SliderInput } from "./slider-input";
+import { suggestedAnswer } from "@/domains/forms/defaults";
 import { EmailVerifyInput } from "./email-verify-input";
 import { MediaInput } from "./media-input";
 import { ConsentInput, DateRangeInput } from "./range-consent-inputs";
@@ -107,7 +108,7 @@ function useBeat(): [string | null, (id: string) => void] {
  * `preview` — the builder canvas, so all three always match. */
 export function RuntimeQuestionInput({
   question,
-  value,
+  value: given,
   onChange,
   getResponseId,
   preview = false,
@@ -140,7 +141,28 @@ export function RuntimeQuestionInput({
   const strings = useRuntimeStrings();
   const focus = autoFocus ?? !preview;
   const ids = idPrefix ?? `fc-${question.id}`;
-  const control = renderControl();
+  // A suggested default (P1 spec 15) shows as the answer, in the normal
+  // text colour, with a "Default" tag, until it's touched. A slider shows
+  // its own way (the resting handle).
+  const suggestion =
+    given === undefined && question.type !== "slider"
+      ? suggestedAnswer(question)
+      : undefined;
+  const value = suggestion !== undefined ? suggestion : given;
+  const control =
+    suggestion !== undefined ? (
+      <div className="flex flex-col gap-1.5">
+        {renderControl()}
+        <span
+          data-testid="default-tag"
+          className="w-fit rounded-full border border-(--st-line) px-2 py-0.5 text-xs font-semibold text-(--st-muted)"
+        >
+          {strings.defaultTag}
+        </span>
+      </div>
+    ) : (
+      renderControl()
+    );
   if (!preview) return control;
   return (
     <div aria-hidden inert className="pointer-events-none select-none">
