@@ -34,10 +34,10 @@ Last updated: 2026-12-11
   `npm run check`, integration `client-workspaces` (11) and the full
   integration suite, e2e `client-workspaces`, smoke and regression
   specs on a local production build.
-- **Spec 3, full white-label: phase A (respondent side) done locally.**
+- **Spec 3, full white-label: phase A (respondent side) deployed.**
   Migration 117 (`workspaces.white_label`, server-only writes; the
-  `white_label` plan feature on Agency) applied locally, not yet to
-  production. Settings → White-label for the agency's team admins;
+  `white_label` plan feature on Agency) applied to production on
+  11 Dec 2026. Settings → White-label for the agency's team admins;
   no Haikuform on any respondent page on the agency's domain; `/embed.js`
   with no brand; PDFs name the agency. Checked: `npm run check`, unit and
   integration `white-label`, e2e `white-label` (the crawl and the
