@@ -25,10 +25,10 @@ Last updated: 2026-12-11
   script on custom domains and a look-only preview. Checked: unit
   `wordpress-embed`, e2e `wordpress` (on the test WordPress), Plugin
   Check, the Elementor widget in Elementor 4.4.3. Pushed 11 Dec 2026; not yet submitted to WordPress.org (see DECISIONS.md).
-- **Spec 1, client workspaces and the Agency plan: done locally.**
+- **Spec 1, client workspaces and the Agency plan: deployed.**
   Migration 116 (agencies, team sync, pooled limits, slots, archive,
-  delete, handover, templates for all clients, staff views) is applied
-  locally only. The Clients page, New client, handover page, workspace
+  delete, handover, templates for all clients, staff views) applied to
+  production on 11 Dec 2026. The Clients page, New client, handover page, workspace
   switcher (desktop and phone), managed Plan page, extra slot billing
   (Stripe item, Razorpay plan swap), `/api/v1/workspaces`. Checked:
   `npm run check`, integration `client-workspaces` (11) and the full

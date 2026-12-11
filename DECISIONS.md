@@ -5201,3 +5201,9 @@ it (skipped when it isn't running).
   and shows slots; Plans lists every agency.
 - **Deferred**: white-label, client logins and client logo (spec 3);
   moving forms between workspaces (spec 12).
+- **Production database network access** (11 Dec 2026, at the team's
+  request): direct connections are no longer limited to listed
+  addresses, because the addresses running migrations change. SSL stays
+  required and the database password is the protection; keep it long,
+  rotate it if it may have leaked, and restore the address list if a
+  fixed address (a CI runner or office) becomes available.
