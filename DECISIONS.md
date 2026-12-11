@@ -5116,8 +5116,10 @@ it (skipped when it isn't running).
 - **The API's forms list** gained `name`, `slug`, `status`, `url` and
   `updated_at`, `?search=` and `?limit=`; `title` stays. `status`
   doesn't count response caps (it would need every form's responses).
-- **Elementor widget**: written to the same options; run in Elementor
-  only once its download is approved.
+- **Elementor widget**: tested in Elementor 4.4.3 (container layout):
+  a visitor gets the same embed as from the block, and the editor
+  shows a still, look-only preview (the editor doesn't run page
+  scripts). The e2e test skips it when Elementor isn't installed.
 - **White-label (spec 3)**: its settings help should say the plugin is
   called Haikuform in WP admin and visitors never see it.
 - **Release** (not done here): check the `haikuform` slug and trademark

@@ -24,7 +24,7 @@ Last updated: 2026-12-11
   WordPress, `/api/oembed`, more in the API's forms list, the embed
   script on custom domains and a look-only preview. Checked: unit
   `wordpress-embed`, e2e `wordpress` (on the test WordPress), Plugin
-  Check. Not yet submitted to WordPress.org (see DECISIONS.md).
+  Check, the Elementor widget in Elementor 4.4.3. Pushed 11 Dec 2026; not yet submitted to WordPress.org (see DECISIONS.md).
 - Next: client workspaces and the Agency plan, white-label, then specs
   7–17.
 

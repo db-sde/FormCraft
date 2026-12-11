@@ -609,6 +609,123 @@ test.describe("the WordPress plugin", () => {
     await phone.close();
   });
 
+  test("the Elementor widget draws the same embed, and a still preview in the editor", async ({
+    browser,
+  }) => {
+    test.skip(
+      !wp("plugin", "list", "--status=active", "--field=name")
+        .split("\n")
+        .includes("elementor"),
+      "Elementor isn't active on the test WordPress",
+    );
+    test.setTimeout(120_000);
+    const widget = (settings: Record<string, string>) =>
+      JSON.stringify([
+        {
+          id: "a1b2c3d",
+          elType: "container",
+          isInner: false,
+          settings: {},
+          elements: [
+            {
+              id: "e4f5a6b",
+              elType: "widget",
+              widgetType: "haikuform",
+              settings,
+              elements: [],
+            },
+          ],
+        },
+      ]);
+    const id = wp(
+      "post",
+      "create",
+      "--post_type=page",
+      "--post_status=publish",
+      "--post_title=Elementor visit",
+      "--porcelain",
+    );
+    posts.push(id);
+    wp("post", "meta", "update", id, "_elementor_edit_mode", "builder");
+    wp("post", "meta", "update", id, "_elementor_version", "4.4.3");
+    wp(
+      "post",
+      "meta",
+      "update",
+      id,
+      "_elementor_data",
+      widget({
+        form: `${APP}/f/${slug}`,
+        type: "popup",
+        button_text: "Book a visit",
+        button_color: "#2f6f4e",
+      }),
+    );
+
+    // A visitor gets the embed, as from the block.
+    const visitor = await browser.newContext();
+    const v = await visitor.newPage();
+    await v.goto(`${WP}/?page_id=${id}`);
+    const holder = v.locator(`.elementor-widget-haikuform div[data-haikuform="${slug}"]`);
+    await expect(holder).toHaveAttribute("data-mode", "popup");
+    await expect(holder).toHaveAttribute("data-source", "wordpress");
+    const button = v.getByRole("button", { name: "Book a visit" });
+    expect(await button.evaluate((b) => getComputedStyle(b).backgroundColor)).toBe(
+      "rgb(47, 111, 78)",
+    );
+    await button.click();
+    await expect(v.getByRole("dialog").locator("iframe")).toHaveAttribute(
+      "src",
+      new RegExp(`^${APP}/f/${slug}\\?embed=1`),
+    );
+    await visitor.close();
+
+    // In Elementor's editor: listed under its name, and an inline form
+    // shows as a look-only preview.
+    wp(
+      "post",
+      "meta",
+      "update",
+      id,
+      "_elementor_data",
+      widget({ form: `${APP}/f/${slug}`, type: "inline" }),
+    );
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const a = await wpLogin(context);
+    const errors: string[] = [];
+    a.on("pageerror", (e) => errors.push(e.message));
+    await a.goto(`${WP}/wp-admin/post.php?post=${id}&action=elementor`);
+    const preview = a.frameLocator("#elementor-preview-iframe");
+    await expect(preview.locator(".elementor-widget-haikuform iframe")).toHaveAttribute(
+      "src",
+      `${APP}/f/${slug}?embed=1&preview=1`,
+      { timeout: 60_000 },
+    );
+    await expect(
+      preview.locator(".elementor-widget-haikuform div[data-haikuform]"),
+    ).toHaveCount(0);
+    await a.locator("#elementor-panel-elements-search-input").fill("Haikuform");
+    await expect(
+      a.locator(".elementor-element").filter({ hasText: "Haikuform form" }),
+    ).toBeVisible();
+    const controls = await a.evaluate(() =>
+      Object.keys(
+        (
+          window as unknown as {
+            elementor: {
+              widgetsCache: Record<string, { controls: Record<string, unknown> }>;
+            };
+          }
+        ).elementor.widgetsCache.haikuform.controls,
+      ),
+    );
+    expect(controls).toEqual(
+      expect.arrayContaining(["form", "type", "trigger", "page_details", "button_color"]),
+    );
+    expect(errors.filter((e) => /haikuform/i.test(e))).toEqual([]);
+    await context.close();
+  });
+
   test("uninstalling removes every haikuform_ option and transient", async () => {
     wp("option", "update", "haikuform_defaults", '{"type":"popup"}', "--format=json");
     wp("transient", "set", "haikuform_forms", "x", "300");

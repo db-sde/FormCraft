@@ -21,6 +21,9 @@ running:
 WP_ADMIN_PASSWORD_FILE=/path/to/that-file npx playwright test wordpress.spec.ts --project=chromium
 ```
 
+The Elementor test runs only when Elementor is active there
+(`wp plugin install elementor --activate`).
+
 Plugin Check, on the test site:
 
 ```bash
