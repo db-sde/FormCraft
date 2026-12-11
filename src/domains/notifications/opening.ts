@@ -5,6 +5,7 @@ import { takeQuota } from "@/domains/billing/quotas";
 import { describeInZone } from "@/domains/forms/schedule";
 import { workspaceEmailBrand } from "./branding";
 import { customDomainOf } from "@/domains/domains/custom-domains";
+import { appBaseUrlFor } from "@/domains/white-label/app-host";
 import { renderEmailHtml, type EmailBrand } from "./email-layout";
 import { defaultSender, type Send } from "./mailer";
 import { ownerEmailRecipients } from "./owner-queue";
@@ -118,6 +119,7 @@ export async function sendOpeningEmails(
       admin,
       form.workspace_id,
     );
+    const dashboard = await appBaseUrlFor(admin, form.workspace_id);
     const customHost = whiteLabel
       ? await customDomainOf(admin, form.workspace_id).catch(() => null)
       : null;
@@ -130,8 +132,8 @@ export async function sendOpeningEmails(
         whiteLabel && customHost
           ? `https://${customHost}/${form.slug}`
           : `${appUrl}/f/${form.slug}`,
-      responsesUrl: `${appUrl}/forms/${form.id}/responses`,
-      settingsUrl: `${appUrl}/forms/${form.id}/integrations?section=email`,
+      responsesUrl: `${dashboard}/forms/${form.id}/responses`,
+      settingsUrl: `${dashboard}/forms/${form.id}/integrations?section=email`,
       brand,
     });
     const result = await send({

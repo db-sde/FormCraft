@@ -8,6 +8,7 @@ import {
   createPublishedForm,
   deleteUser,
   loginViaUI,
+  skipWelcomeDialog,
 } from "./helpers";
 
 /**
@@ -439,5 +440,269 @@ test.describe("white-label: the settings tab", () => {
           : null;
       })
       .toEqual({ from: `Acme Forms <forms@${domain}>`, haikuform: false });
+  });
+});
+
+/**
+ * Phase C (P1 spec 3, screens wl-02, wl-m1, wl-m2): clients sign in on the
+ * agency's own address and see only its product and their workspace.
+ * "wl-app-….localhost" stands in for forms.acme.agency (Chrome sends
+ * *.localhost to this machine); DNS can't be checked here, so the test
+ * marks the address verified in the database once the card shows the
+ * records.
+ */
+test.describe("white-label: client login on the agency's address", () => {
+  test.describe.configure({ mode: "serial" });
+  const users: Awaited<ReturnType<typeof createConfirmedUser>>[] = [];
+  const homes: string[] = [];
+  let agencyId = "";
+  let clientId = "";
+  let appHost = "";
+  let client: Awaited<ReturnType<typeof createConfirmedUser>>;
+  const port = () =>
+    new URL(process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000").port;
+  const on = (path: string) => `http://${appHost}:${port()}${path}`;
+
+  async function agencyHome(prefix: string, enabled: boolean) {
+    const admin = adminClient();
+    const owner = await createConfirmedUser(prefix);
+    users.push(owner);
+    const form = await createPublishedForm(owner, schema("Agency form"));
+    const { data: ws } = await admin
+      .from("forms")
+      .select("workspace_id")
+      .eq("id", form.formId)
+      .single();
+    const homeId = ws!.workspace_id;
+    homes.push(homeId);
+    const { error } = await admin.rpc("billing_apply_subscription", {
+      p_workspace_id: homeId,
+      p_provider: "stripe",
+      p_subscription_id: `sub_wlc_${homeId.slice(0, 8)}`,
+      p_customer_id: "cus_wlc",
+      p_plan_id: "agency",
+      p_interval: "month",
+      p_currency: "usd",
+      p_status: "active",
+      p_current_period_end: new Date(Date.now() + 20 * 86_400_000).toISOString(),
+      p_cancel_at_period_end: false,
+      p_extra_slots: 0,
+    });
+    if (error) throw error;
+    await admin
+      .from("workspaces")
+      .update({
+        name: "Acme Digital",
+        white_label: {
+          enabled,
+          productName: "Acme Forms",
+          colours: { primary: "#0F6E6A", primaryText: "#FFFFFF" },
+          supportEmail: "help@acme.example",
+        },
+      })
+      .eq("id", homeId);
+    await admin
+      .from("agencies")
+      .update({ name: "Acme Digital" })
+      .eq("home_workspace_id", homeId);
+    const { data: row } = await admin
+      .from("workspaces")
+      .select("agency_id")
+      .eq("id", homeId)
+      .single();
+    return { owner, homeId, agencyId: row!.agency_id! };
+  }
+
+  test.beforeAll(async () => {
+    const admin = adminClient();
+    const home = await agencyHome("e2e-wlc-agency", true);
+    agencyId = home.agencyId;
+    appHost = `wl-app-${home.homeId.slice(0, 8)}.localhost`;
+    const { data: created, error } = await admin.rpc("agency_create_client", {
+      p_agency_id: agencyId,
+      p_actor: home.owner.userId,
+      p_name: "Kiran Realty",
+      p_slug: `wlc-kr-${home.homeId.slice(0, 8)}`,
+    });
+    if (error) throw error;
+    clientId = created!;
+    client = await createConfirmedUser("e2e-wlc-client");
+    users.push(client);
+    await admin
+      .from("workspace_members")
+      .insert({ workspace_id: clientId, user_id: client.userId, role: "admin" });
+  });
+
+  test.afterAll(async () => {
+    const admin = adminClient();
+    await admin
+      .from("app_hosts")
+      .delete()
+      .in(
+        "agency_id",
+        (
+          await admin.from("agencies").select("id").in("home_workspace_id", homes)
+        ).data?.map((a) => a.id) ?? [],
+      );
+    if (clientId) await admin.from("workspaces").delete().eq("id", clientId);
+    for (const u of users.reverse()) await deleteUser(u.userId);
+  });
+
+  test("the agency adds its address in settings", async ({ page }) => {
+    const owner = users[0]!;
+    await loginViaUI(page, owner.email, owner.password);
+    await page.goto("/settings?tab=white-label");
+    await expect(page.getByRole("heading", { name: "Client login" })).toBeVisible();
+    // A real-looking address (".localhost" isn't accepted), switched to the
+    // test's stand-in once the records show.
+    const typed = `forms-${agencyId.slice(0, 8)}.acme.example.com`;
+    await page.getByLabel("Sign-in address").fill(typed);
+    await page.getByRole("button", { name: "Add address" }).click();
+    const records = page.getByRole("list", { name: "Sign-in DNS records" });
+    await expect(records.getByText(`_haikuform-challenge.${typed}`)).toBeVisible();
+    await expect(
+      page.getByText(/Until it's verified, clients sign in on our address/),
+    ).toBeVisible();
+    // The TXT record is found (DNS can't be reached from a test).
+    await adminClient()
+      .from("app_hosts")
+      .update({
+        host: appHost,
+        status: "verified",
+        verified_at: new Date().toISOString(),
+      })
+      .eq("agency_id", agencyId);
+    await page.reload();
+    await expect(
+      page.getByText(
+        `Verified. Clients sign in at ${appHost}, and invitations link there.`,
+      ),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("listitem").filter({ hasText: `Client sign-in at ${appHost}` }),
+    ).toContainText("Verified");
+  });
+
+  test("a client signs in there and sees only the agency's product and workspace", async ({
+    page,
+  }) => {
+    await skipWelcomeDialog(page);
+    // Haikuform's own pages aren't there, even by URL.
+    for (const path of ["/pricing", "/legal/terms", "/developers"]) {
+      const res = await page.goto(on(path));
+      expect(res!.status(), path).toBe(404);
+    }
+    const res = await page.goto(on("/"));
+    await expect(page).toHaveURL(/\/login/);
+    expect(await leaks(page, await res!.text(), await res!.allHeaders())).toEqual([]);
+    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+    await expect(
+      page.getByText("Your forms and responses, managed by Acme Digital."),
+    ).toBeVisible();
+    await expect(page.getByText(/Continue with Google/)).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Sign up" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "help@acme.example" })).toBeVisible();
+    await expect(page).toHaveTitle(/Acme Forms/);
+    // The agency's colour on the button.
+    const button = page.getByRole("button", { name: "Sign in" });
+    expect(await button.evaluate((b) => getComputedStyle(b).backgroundColor)).toBe(
+      "rgb(15, 110, 106)",
+    );
+    // Sign-up only for an invitation.
+    await page.goto(on("/signup"));
+    await expect(page).toHaveURL(/\/login$/);
+
+    await page.goto(on("/login"));
+    await page.getByLabel("Email").fill(client.email);
+    await page.getByLabel("Password", { exact: true }).fill(client.password);
+    await button.click();
+    await page.waitForURL(/\/dashboard/);
+    await expect(page.getByText("Kiran Realty").first()).toBeVisible();
+    // Still the agency's after the sign-in redirect (rendered by an
+    // internal request, see src/lib/http/app-host.ts).
+    expect(
+      await page.evaluate(() =>
+        getComputedStyle(document.documentElement).getPropertyValue("--primary").trim(),
+      ),
+    ).toBe("#0F6E6A");
+    const dashboard = await page.goto(on("/dashboard"));
+    expect(
+      await leaks(page, await dashboard!.text(), await dashboard!.allHeaders()),
+    ).toEqual([]);
+    // Their own empty workspace wasn't made, and the plan says who runs it.
+    await page.goto(on("/settings?tab=plan"));
+    await expect(page.getByText(/managed by Acme Digital/i).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: /pricing|compare plans/i })).toHaveCount(
+      0,
+    );
+    const { count } = await adminClient()
+      .from("workspaces")
+      .select("id", { count: "exact", head: true })
+      .eq("owner_id", client.userId);
+    expect(count).toBe(0);
+
+    // The session is the agency address's alone.
+    await page.goto("/dashboard");
+    await expect(page).toHaveURL(/\/login/);
+  });
+
+  test("a session from Haikuform's address isn't accepted on the agency's", async ({
+    page,
+  }) => {
+    await loginViaUI(page, client.email, client.password);
+    await page.goto(on("/dashboard"));
+    await expect(page).toHaveURL(new RegExp(`${appHost.replace(/\./g, "\\.")}.*/login`));
+  });
+
+  test("with white-label off, the address is not in use", async ({ page }) => {
+    const other = await agencyHome("e2e-wlc-off", false);
+    const offHost = `wl-off-${other.homeId.slice(0, 8)}.localhost`;
+    const { error } = await adminClient()
+      .from("app_hosts")
+      .insert({
+        agency_id: other.agencyId,
+        host: offHost,
+        status: "verified",
+        verification_token: "c".repeat(32),
+        verified_at: new Date().toISOString(),
+      });
+    if (error) throw error;
+    const res = await page.goto(`http://${offHost}:${port()}/login`);
+    expect(res!.status()).toBe(404);
+    await expect(
+      page.getByRole("heading", { name: "This address is not in use" }),
+    ).toBeVisible();
+    expect(await res!.text()).not.toMatch(BRAND);
+  });
+
+  test("phone: sign-in and the dashboard at 390 px", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await skipWelcomeDialog(page);
+    await page.goto(on("/login"));
+    for (const target of [
+      page.getByRole("button", { name: "Sign in" }),
+      page.getByRole("link", { name: /Email me a sign-in link/ }),
+      page.getByRole("link", { name: "Forgot password?" }),
+    ]) {
+      const box = await target.boundingBox();
+      expect(box!.height).toBeGreaterThanOrEqual(44);
+    }
+    expect(
+      await page.getByLabel("Email").evaluate((i) => getComputedStyle(i).fontSize),
+    ).toBe("16px");
+    if (process.env.WL_SHOTS)
+      await page.screenshot({ path: `${process.env.WL_SHOTS}/c-m2.png` });
+    await page.getByLabel("Email").fill(client.email);
+    await page.getByLabel("Password", { exact: true }).fill(client.password);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.waitForURL(/\/dashboard/);
+    const width = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(width).toBeLessThanOrEqual(390);
+    if (process.env.WL_SHOTS)
+      await page.screenshot({ path: `${process.env.WL_SHOTS}/c-m1.png` });
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await expect(page.getByText("Your plan is managed by Acme Digital.")).toBeVisible();
+    if (process.env.WL_SHOTS)
+      await page.screenshot({ path: `${process.env.WL_SHOTS}/c-m1-menu.png` });
   });
 });

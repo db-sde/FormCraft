@@ -6,6 +6,7 @@ import { listWorkspacesForCurrentUser } from "@/domains/workspaces";
 import { logOutAction } from "../actions";
 import { AuthActions, AuthCard } from "@/components/auth/auth-ui";
 import { Button } from "@/components/ui/button";
+import { currentAppHost } from "@/lib/white-label/current-app-host";
 
 export const metadata: Metadata = { title: "Switch account", robots: { index: false } };
 
@@ -21,10 +22,28 @@ export default async function SwitchAccountPage() {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const workspaces = await listWorkspacesForCurrentUser(supabase, user.id).catch(
-    () => [],
-  );
+  const all = await listWorkspacesForCurrentUser(supabase, user.id).catch(() => []);
+  // On an agency's own sign-in address, only that agency's workspaces
+  // count (white-label phase C).
+  const { brand } = await currentAppHost();
+  const workspaces = brand ? all.filter((w) => w.agencyId === brand.agencyId) : all;
   const hasWorkspace = workspaces.length > 0;
+  if (brand && !hasWorkspace) {
+    return (
+      <AuthCard
+        title="No access here"
+        subtitle={`You're signed in as ${user.email ?? "an account"}, which doesn't have access to ${brand.whiteLabel.productName}. Ask the person who invited you, or sign in with another account.`}
+      >
+        <AuthActions>
+          <form action={logOutAction} className="w-full">
+            <Button type="submit" size="auth" className="h-[52px] w-full sm:h-[46px]">
+              Sign in with another account
+            </Button>
+          </form>
+        </AuthActions>
+      </AuthCard>
+    );
+  }
 
   return (
     <AuthCard

@@ -34,7 +34,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Brand, LogoMark } from "./brand";
+import { Brand, ProductMark } from "./brand";
+import { useProductBrand, type ProductBrand } from "./product-brand";
 import {
   PhoneWorkspaceSheet,
   WorkspaceSwitcher,
@@ -172,6 +173,28 @@ function GettingStarted({ steps }: { steps: OnboardingStep[] }) {
         <X className="size-3.5" />
       </button>
     </div>
+  );
+}
+
+/** On an agency's own sign-in address (white-label phase C): who runs the
+ * plan and how to reach them, in place of plan and upgrade links. */
+function ManagedNote({ product }: { product: ProductBrand }) {
+  if (!product.agencyName && !product.supportEmail) return null;
+  return (
+    <p className="border-border text-muted-foreground mb-1.5 rounded-[8px] border p-3 text-[13.5px]">
+      {product.agencyName && <>Your plan is managed by {product.agencyName}. </>}
+      {product.supportEmail && (
+        <>
+          Questions?{" "}
+          <a
+            className="fc-focus text-foreground font-semibold underline"
+            href={`mailto:${product.supportEmail}`}
+          >
+            {product.supportEmail}
+          </a>
+        </>
+      )}
+    </p>
   );
 }
 
@@ -401,6 +424,7 @@ export function AppShell({
   userEmail: string;
   children: React.ReactNode;
 }) {
+  const product = useProductBrand();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [switchOpen, setSwitchOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -503,7 +527,11 @@ export function AppShell({
             {/* The plan and this month's responses, with the way up
                 (phone fixes P2-14). The sheet closes from its scrim,
                 Escape or a link, so no close button in the account row. */}
-            {plan && <MenuPlan plan={plan} onNavigate={() => setMobileOpen(false)} />}
+            {product.whiteLabel ? (
+              <ManagedNote product={product} />
+            ) : (
+              plan && <MenuPlan plan={plan} onNavigate={() => setMobileOpen(false)} />
+            )}
             {/* Starting a form from a phone (F-52). */}
             {canEdit && <NewFormButton className="mb-1.5" aiLocked={plan?.aiLocked} />}
             {nav.map((item) => {
@@ -562,10 +590,10 @@ export function AppShell({
             <>
               <Link
                 href="/dashboard"
-                aria-label="Haikuform home"
+                aria-label="Home"
                 className="fc-focus shrink-0 rounded-xs"
               >
-                <LogoMark size={26} />
+                <ProductMark size={26} />
               </Link>
               <span className="min-w-0 truncate text-[20px] leading-tight font-bold">
                 {phoneTitle}
@@ -575,7 +603,7 @@ export function AppShell({
             <Brand href="/dashboard" size="sm" />
           )}
           <div className="flex-1" />
-          {plan && (
+          {plan && !product.whiteLabel && (
             <Link
               href="/settings?tab=plan"
               className="fc-focus border-input flex h-8 shrink-0 items-center rounded-full border px-3 text-[13px] font-medium"

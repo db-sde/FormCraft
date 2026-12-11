@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { cn } from "cn";
+import { useProductBrand } from "./product-brand";
 
 /**
  * The Haikuform seal: a vermilion square holding three lines in a 5, 7, 5
@@ -41,6 +44,8 @@ export function Logo({
   height?: number;
   className?: string;
 }) {
+  const brand = useProductBrand();
+  if (brand.whiteLabel) return <AgencyLogo height={height} className={className} />;
   const width = Math.round((height * 579.2) / 110);
   return (
     <span className={cn("inline-flex shrink-0", className)}>
@@ -65,6 +70,75 @@ export function Logo({
         loading="lazy"
         className="hidden dark:block"
       />
+    </span>
+  );
+}
+
+/** The agency's logo, else its mark and name (white-label phase C). */
+function AgencyLogo({ height, className }: { height: number; className?: string }) {
+  const brand = useProductBrand();
+  if (brand.logoUrl) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- the agency's own upload
+      <img
+        src={brand.logoUrl}
+        alt={brand.name}
+        height={height}
+        style={{ height, width: "auto" }}
+        className={cn("shrink-0", className)}
+      />
+    );
+  }
+  return (
+    <span
+      className={cn("inline-flex shrink-0 items-center gap-2 font-bold", className)}
+      style={{ fontSize: Math.round(height * 0.62) }}
+    >
+      <ProductMark size={height} />
+      {brand.name}
+    </span>
+  );
+}
+
+/** The product's square mark: Haikuform's seal, or on an agency's host its
+ * mark (else its initial on its colour). Not for the "Made with
+ * Haikuform" badge, which is always Haikuform's. */
+export function ProductMark({
+  size = 22,
+  className,
+}: {
+  size?: number;
+  className?: string;
+}) {
+  const brand = useProductBrand();
+  if (!brand.whiteLabel) return <LogoMark size={size} className={className} />;
+  if (brand.markUrl) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- the agency's own upload
+      <img
+        src={brand.markUrl}
+        alt=""
+        width={size}
+        height={size}
+        className={cn("inline-block shrink-0 rounded-[22%]", className)}
+      />
+    );
+  }
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "inline-grid shrink-0 place-items-center rounded-[22%] font-bold text-white",
+        className,
+      )}
+      style={{
+        width: size,
+        height: size,
+        fontSize: Math.round(size * 0.5),
+        background: brand.primary ?? "#17181c",
+      }}
+    >
+      {brand.name.slice(0, 1).toUpperCase()}
     </span>
   );
 }
@@ -100,7 +174,7 @@ export function PageSpinner({ label = "Loading" }: { label?: string }) {
   return (
     <div role="status" className="grid min-h-[50vh] place-items-center">
       <span className="relative grid size-12 place-items-center">
-        <LogoMark size={36} />
+        <ProductMark size={36} />
         <span className="border-primary absolute inset-0 animate-spin rounded-full border-2 border-t-transparent opacity-60" />
       </span>
       <span className="sr-only">{label}</span>

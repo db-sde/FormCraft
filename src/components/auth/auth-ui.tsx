@@ -111,14 +111,15 @@ export function AuthField({
   const describedBy = error ? `${id}-error` : helper ? `${id}-help` : undefined;
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="flex items-baseline justify-between">
+      <div className="flex items-center justify-between">
         <Label htmlFor={id} className="text-sm sm:text-[13.5px]">
           {label}
         </Label>
         {link && (
+          // A 44 px target on phones, without moving the field down.
           <Link
             href={link.href}
-            className="fc-focus decoration-primary rounded-xs text-[13.5px] font-semibold underline decoration-2 underline-offset-[3px] sm:text-[13px]"
+            className="fc-focus decoration-primary -my-3 flex min-h-11 items-center rounded-xs text-[13.5px] font-semibold underline decoration-2 underline-offset-[3px] sm:text-[13px]"
           >
             {link.label}
           </Link>

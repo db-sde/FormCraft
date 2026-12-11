@@ -21,6 +21,12 @@ import {
   removeEmailDomain,
   resendDomains,
 } from "@/domains/white-label/email-domains";
+import {
+  addAppHost,
+  appHostForAgency,
+  removeAppHost,
+  verifyAppHost,
+} from "@/domains/white-label/app-host";
 import { DomainError } from "@/domains/domains/custom-domains";
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -253,4 +259,81 @@ export async function resumeEmailDomainAction(domainId: unknown): Promise<Domain
   });
   revalidatePath("/settings");
   return { ok: true, message: `Sending from ${row.domain} again.` };
+}
+
+// --- Client login on the agency's own address (phase C) ---------------------
+
+/** The agency's own workspace only: one sign-in address per agency. */
+async function appHostContext() {
+  const ctx = await emailDomainContext();
+  return ctx && ctx.workspace.kind === "agency_home" ? ctx : null;
+}
+
+const HOME_ONLY =
+  "Only the agency's admins can change this, in the agency's own workspace.";
+
+export async function addAppHostAction(input: { host?: unknown }): Promise<DomainResult> {
+  const ctx = await appHostContext();
+  if (!ctx) return { ok: false, message: HOME_ONLY };
+  if (
+    !(await hitRateLimit(ctx.admin, `app-host:${ctx.user.id}`, 10, 3_600_000)).allowed
+  ) {
+    return { ok: false, message: "That's a lot of addresses. Try again in a while." };
+  }
+  try {
+    const added = await addAppHost(
+      ctx.admin,
+      ctx.agencyId,
+      typeof input.host === "string" ? input.host : "",
+    );
+    await audit(ctx.admin, {
+      workspaceId: ctx.workspace.id,
+      actorId: ctx.user.id,
+      action: "workspace.app_host_added",
+      target: { type: "workspace", id: ctx.workspace.id },
+      metadata: { host: added.host },
+    });
+  } catch (error) {
+    if (error instanceof DomainError) return { ok: false, message: error.message };
+    return { ok: false, message: "Couldn't add the address. Please try again." };
+  }
+  revalidatePath("/settings");
+  return { ok: true, message: "Added. Now add the two records at your DNS provider." };
+}
+
+export async function checkAppHostAction(): Promise<DomainResult> {
+  const ctx = await appHostContext();
+  if (!ctx) return { ok: false, message: HOME_ONLY };
+  const host = await appHostForAgency(ctx.admin, ctx.agencyId);
+  if (!host) return { ok: false, message: "That address isn't here any more." };
+  if (
+    !(await hitRateLimit(ctx.admin, `app-host-check:${host.id}`, 30, 3_600_000)).allowed
+  ) {
+    return { ok: false, message: "Checked a lot already. We keep checking every hour." };
+  }
+  const checked = await verifyAppHost(ctx.admin, host.id);
+  revalidatePath("/settings");
+  return checked.status === "verified"
+    ? { ok: true, message: `Verified. Your clients can sign in at ${checked.host}.` }
+    : {
+        ok: false,
+        message: checked.lastError ?? "Not verified yet. DNS changes can take a while.",
+      };
+}
+
+export async function removeAppHostAction(): Promise<DomainResult> {
+  const ctx = await appHostContext();
+  if (!ctx) return { ok: false, message: HOME_ONLY };
+  const host = await appHostForAgency(ctx.admin, ctx.agencyId);
+  if (!host) return { ok: true };
+  await removeAppHost(ctx.admin, host.id);
+  await audit(ctx.admin, {
+    workspaceId: ctx.workspace.id,
+    actorId: ctx.user.id,
+    action: "workspace.app_host_removed",
+    target: { type: "workspace", id: ctx.workspace.id },
+    metadata: { host: host.host },
+  });
+  revalidatePath("/settings");
+  return { ok: true, message: "Removed. Clients sign in on our address again." };
 }

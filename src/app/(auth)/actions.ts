@@ -4,6 +4,7 @@ import { rateLimit } from "@/domains/abuse/limit";
 import { trackAccountEvent } from "@/lib/analytics/account-events";
 
 import { redirect, RedirectType } from "next/navigation";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
 import {
   SignupInput,
   LoginInput,
@@ -16,6 +17,7 @@ import { getClientIpFromHeaders } from "@/lib/http/client-ip";
 import { safeNextPath } from "@/lib/http/safe-next-path";
 import { needsSecondFactor } from "@/domains/identity/mfa";
 import { emailDomain } from "@/domains/identity/sso";
+import { appHostAuthEmail } from "@/lib/white-label/app-host-auth";
 
 export type ActionResult = {
   error?: string;
@@ -72,6 +74,24 @@ export async function signUpAction(
   // get a fresh budget for every address they try.
   if (!(await rateLimit(`signup:${ip}`, 10, 60 * 60 * 1000)).allowed) {
     return { error: SIGNUP_RATE_LIMITED_MESSAGE, errorTone: "warn", values };
+  }
+
+  // On an agency's own sign-in address (white-label phase C): the
+  // confirmation comes from the agency and links back to its address.
+  const next = safeNextPath(formData.get("next"));
+  try {
+    const onAppHost = await appHostAuthEmail({
+      kind: "signup",
+      email: parsed.data.email,
+      password: parsed.data.password,
+      fullName: parsed.data.fullName,
+      next,
+    });
+    if (onAppHost) redirect("/signup/check-email");
+  } catch (error) {
+    if (isRedirectError(error)) throw error;
+    const message = error instanceof Error ? error.message : String(error);
+    return { error: mapAuthError(message).message, values };
   }
 
   const supabase = await createServerSupabaseClient();
@@ -177,6 +197,17 @@ export async function requestPasswordResetAction(
     // Same "always redirect to check-email" behavior as success —
     // rate-limit state must not leak account-enumeration signal
     // either (see the no-op-on-purpose comment below).
+    redirect("/forgot-password/check-email");
+  }
+
+  // An agency's own sign-in address: the agency's email, its address.
+  if (
+    await appHostAuthEmail({
+      kind: "recovery",
+      email: parsed.data.email,
+      next: "/reset-password",
+    }).catch(() => ({ sent: false }))
+  ) {
     redirect("/forgot-password/check-email");
   }
 
@@ -326,6 +357,15 @@ export async function magicLinkAction(
   const sent = `/login/link?sent=1${next !== "/dashboard" ? `&next=${encodeURIComponent(next)}` : ""}`;
   const ip = await getClientIpFromHeaders();
   if (!(await rateLimit(`magic-link:${ip}`, 5, 60 * 60 * 1000)).allowed) redirect(sent);
+
+  // An agency's own sign-in address: the agency's email, its address.
+  if (
+    await appHostAuthEmail({ kind: "magiclink", email: parsed.data.email, next }).catch(
+      () => ({ sent: false }),
+    )
+  ) {
+    redirect(sent);
+  }
 
   const supabase = await createServerSupabaseClient();
   await supabase.auth.signInWithOtp({

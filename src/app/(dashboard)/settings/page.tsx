@@ -37,6 +37,7 @@ import {
 import { ManagedPlan } from "@/components/agency/managed-plan";
 import { remainingRecoveryCodes, verifiedTotpFactor } from "@/domains/identity/mfa";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { currentAppHost } from "@/lib/white-label/current-app-host";
 import { billingProviders, gstPercent } from "@/domains/billing/checkout/config";
 import { requestCurrency } from "@/lib/http/visitor-currency";
 import { parseBilling } from "@/domains/billing/currency";
@@ -53,6 +54,8 @@ import {
 import { EmailBrandingSettings } from "@/components/dashboard/email-branding-settings";
 import { WhiteLabelSettings } from "@/components/dashboard/white-label-settings";
 import { WhiteLabelEmailDomain } from "@/components/dashboard/white-label-email-domain";
+import { WhiteLabelClientLogin } from "@/components/dashboard/white-label-client-login";
+import { appHostForAgency, appHostRecords } from "@/domains/white-label/app-host";
 import { emailDomainsFor, sendingHealth } from "@/domains/white-label/email-domains";
 import { canManageWhiteLabel, whiteLabelSettings } from "@/domains/white-label";
 import { customDomainOf } from "@/domains/domains/custom-domains";
@@ -188,17 +191,19 @@ export default async function SettingsPage({
     tab === "white-label" && showWhiteLabel
       ? await (async () => {
           const admin = createAdminClient();
-          const [settings, customHost, found, domains, branding] = await Promise.all([
-            whiteLabelSettings(admin, workspace.id),
-            customDomainOf(supabase, workspace.id).catch(() => null),
-            agencyOf(admin, workspace.id),
-            emailDomainsFor(admin, workspace.id, workspace.agencyId!),
-            admin
-              .from("workspaces")
-              .select("email_branding")
-              .eq("id", workspace.id)
-              .maybeSingle(),
-          ]);
+          const [settings, customHost, found, domains, branding, login] =
+            await Promise.all([
+              whiteLabelSettings(admin, workspace.id),
+              customDomainOf(supabase, workspace.id).catch(() => null),
+              agencyOf(admin, workspace.id),
+              emailDomainsFor(admin, workspace.id, workspace.agencyId!),
+              admin
+                .from("workspaces")
+                .select("email_branding")
+                .eq("id", workspace.id)
+                .maybeSingle(),
+              appHostForAgency(admin, workspace.agencyId!),
+            ]);
           // The agency's own workspace manages the shared domain; a client
           // workspace its own, with the shared one shown alongside.
           const isHome = workspace.kind === "agency_home";
@@ -216,6 +221,20 @@ export default async function SettingsPage({
               readEmailBranding(branding.data?.email_branding).fromName ||
               settings?.productName ||
               workspace.name,
+            login: login
+              ? {
+                  host: login.host,
+                  status: login.status,
+                  lastError: login.lastError,
+                  records: (() => {
+                    const r = appHostRecords(login);
+                    return [
+                      { type: "CNAME", purpose: "Points the address at us", ...r.cname },
+                      { type: "TXT", purpose: "Proves it's yours", ...r.txt },
+                    ];
+                  })(),
+                }
+              : null,
             emailFrom: sending
               ? {
                   address: sending.fromAddress,
@@ -349,8 +368,12 @@ export default async function SettingsPage({
       : [];
   const currency = tab === "plan" ? await requestCurrency(wantedCurrency) : "USD";
   const gst = gstPercent();
+  // On an agency's own sign-in address (white-label phase C) there's no
+  // checkout, upgrade or pricing: the agency runs the plan.
+  const onAppHost = (await currentAppHost()).onAppHost;
   const checkout =
     planData &&
+    !onAppHost &&
     canAdmin(workspace.role) &&
     providers.length > 0 &&
     planData[0].planId !== "enterprise"
@@ -564,7 +587,9 @@ export default async function SettingsPage({
             initialPlan={wantedPlan}
             initialInterval={wantedInterval as "month" | "year"}
             justPaid={checkoutReturn === "stripe" && planData[0].planId !== "free"}
+            onAppHost={onAppHost}
             upgradeOptions={
+              !onAppHost &&
               canAdmin(workspace.role) &&
               PUBLIC_PLAN_IDS.includes(planData[0].planId as never)
                 ? PUBLIC_PLAN_IDS.slice(
@@ -623,6 +648,18 @@ export default async function SettingsPage({
             customHost={whiteLabelData.customHost}
             appHost={appHostName()}
             emailFrom={whiteLabelData.emailFrom}
+            clientLogin={whiteLabelData.login}
+          />
+        )}
+        {tab === "white-label" && whiteLabelData && (
+          <WhiteLabelClientLogin
+            login={whiteLabelData.login}
+            isHome={workspace.kind === "agency_home"}
+            productName={
+              whiteLabelData.settings?.productName ?? `${whiteLabelData.agencyName} Forms`
+            }
+            agencyName={whiteLabelData.agencyName}
+            enabled={!!whiteLabelData.settings?.enabled}
           />
         )}
         {tab === "white-label" && whiteLabelData && (

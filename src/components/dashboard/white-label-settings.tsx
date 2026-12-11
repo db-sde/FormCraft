@@ -54,7 +54,10 @@ export function WhiteLabelSettings({
   customHost,
   appHost,
   emailFrom,
+  clientLogin,
 }: {
+  /** The agency's client sign-in address (phase C), or null. */
+  clientLogin?: { host: string; status: "pending" | "verified" | "error" } | null;
   initial: WhiteLabelValue | null;
   workspaceId: string;
   workspaceName: string;
@@ -398,9 +401,27 @@ export function WhiteLabelSettings({
             </li>
             <li className="flex items-center gap-2.5 py-3">
               <Lock className="size-4 shrink-0" />
-              <span className="text-muted-foreground flex-1">
-                Client sign-in on your domain comes next.
+              <span className="min-w-0 flex-1">
+                Client sign-in at{" "}
+                <code className="font-mono text-[13px] break-all">
+                  {clientLogin?.status === "verified" ? clientLogin.host : "our address"}
+                </code>
               </span>
+              {clientLogin?.status === "verified" ? (
+                <Status on label="Verified" />
+              ) : clientLogin ? (
+                <Status
+                  on={false}
+                  label={clientLogin.status === "error" ? "Error" : "Pending"}
+                />
+              ) : isHome ? (
+                <a
+                  href="#wl-login"
+                  className="text-primary shrink-0 text-[13px] font-bold"
+                >
+                  Add an address
+                </a>
+              ) : null}
             </li>
           </ul>
           {!customHost && (

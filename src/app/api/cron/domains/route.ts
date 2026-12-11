@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { recheckDomains } from "@/domains/domains";
+import { recheckAppHosts } from "@/domains/white-label/app-host";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { rejectUnlessCron } from "@/lib/http/cron-auth";
 
@@ -14,7 +15,11 @@ export const maxDuration = 60;
 async function run(request: NextRequest) {
   const rejected = rejectUnlessCron(request);
   if (rejected) return rejected;
-  return NextResponse.json(await recheckDomains(createAdminClient()));
+  const admin = createAdminClient();
+  const domains = await recheckDomains(admin);
+  // Agencies' client sign-in addresses (white-label phase C), the same way.
+  const appHosts = await recheckAppHosts(admin).catch(() => null);
+  return NextResponse.json({ ...domains, appHosts });
 }
 
 export const GET = run;

@@ -176,6 +176,10 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "white-label (P1 spec 3): writes workspaces.white_label, which members can't, after checking the user is an agency team admin and the plan includes white-label",
   "src/app/f/[slug]/white-label-here.ts":
     "public: whether the custom domain this request came in on belongs to a white-label workspace, to leave out Haikuform's name; reads no form content",
+  "src/lib/white-label/app-host-auth.ts":
+    "white-label phase C: sign-in, password-reset and sign-up links on an agency's own address, made with the Auth admin API (generateLink sends nothing) and emailed in the agency's name; only to people in that agency's workspaces",
+  "src/lib/white-label/current-app-host.ts":
+    "white-label phase C: the brand of the agency app host this request came in on (agency name, its own workspace's white-label settings), before anyone is signed in; reads no tenant content",
   "src/domains/audit/record.ts": "narrow helper that holds the key itself",
   "src/lib/analytics/track.ts": "analytics events (written by the server only)",
 };

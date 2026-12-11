@@ -155,7 +155,8 @@ import { FormTitleInput } from "./form-title-input";
 import { BuilderCanvas } from "./builder-canvas";
 import { NotSavedAlert, PanelHeader } from "./panel-ui";
 import { FormTabs } from "@/components/forms/form-tabs";
-import { LogoMark } from "@/components/app-shell/brand";
+import { ProductMark } from "@/components/app-shell/brand";
+import { useProductBrand } from "@/components/app-shell/product-brand";
 import { opensIn } from "@/domains/forms/schedule";
 import { SharePopover } from "@/components/forms/share-popover";
 import { publicFormUrl } from "@/components/forms/live-link-actions";
@@ -396,6 +397,7 @@ export function FormBuilder({
 }) {
   // Arriving via "Add lead capture" inserts the block straight away (it
   // autosaves like any other edit) and selects it.
+  const productName = useProductBrand().name;
   const [opening] = useState(() => {
     if (addLeadCaptureOnOpen && !hasLeadCapture(initialSchema.questions)) {
       const { questions, id } = insertLeadCapture(initialSchema.questions);
@@ -1632,8 +1634,8 @@ export function FormBuilder({
     saveState === "error" ||
     saveState === "invalid";
   useEffect(() => {
-    document.title = `${dirty ? "• " : ""}${currentTitle} · Build · Haikuform`;
-  }, [dirty, currentTitle]);
+    document.title = `${dirty ? "• " : ""}${currentTitle} · Build · ${productName}`;
+  }, [dirty, currentTitle, productName]);
 
   const panelTile = (children: React.ReactNode, tint: string) => (
     <span
@@ -1888,7 +1890,7 @@ export function FormBuilder({
                   aria-label="Back to forms"
                   className="fc-focus hover:bg-silk grid size-11 shrink-0 place-items-center rounded-full dark:hover:bg-white/10"
                 >
-                  <LogoMark size={30} />
+                  <ProductMark size={30} />
                 </Link>
               </TooltipTrigger>
               <TooltipContent>Back to forms</TooltipContent>

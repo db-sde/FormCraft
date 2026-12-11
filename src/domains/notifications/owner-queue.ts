@@ -11,6 +11,7 @@ import { renderForSend } from "@/domains/email-templates/send";
 import { answerLines, loadResponseContext } from "@/domains/responses/context";
 import { assignableMembers } from "@/domains/responses/records";
 import { workspaceEmailBrand } from "./branding";
+import { appBaseUrlFor } from "@/domains/white-label/app-host";
 import { cleanAddress, defaultSender, type Send } from "./mailer";
 import { buildOwnerResponseEmail, type OwnerEmailAnswer } from "./template";
 import {
@@ -343,7 +344,8 @@ async function composeOwnerEmail(admin: Client, row: LogRow) {
   if (!row.response_id) return null;
   const ctx = await loadResponseContext(admin, row.response_id);
   if (!ctx) return null;
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "";
+  // The agency's own sign-in address, when it has one (white-label C).
+  const appUrl = await appBaseUrlFor(admin, row.workspace_id);
   const responseUrl = `${appUrl}/forms/${row.form_id}/responses/${row.response_id}`;
   const settingsUrl = `${appUrl}/forms/${row.form_id}/integrations?section=email`;
   const { brand, fromName, from } = await workspaceEmailBrand(admin, row.workspace_id);

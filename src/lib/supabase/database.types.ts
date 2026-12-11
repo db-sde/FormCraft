@@ -373,6 +373,51 @@ export type Database = {
           },
         ];
       };
+      app_hosts: {
+        Row: {
+          agency_id: string;
+          created_at: string;
+          host: string;
+          id: string;
+          last_checked_at: string | null;
+          last_error: string | null;
+          status: string;
+          verification_token: string;
+          verified_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          agency_id: string;
+          created_at?: string;
+          host: string;
+          id?: string;
+          last_checked_at?: string | null;
+          last_error?: string | null;
+          status?: string;
+          verification_token: string;
+          verified_at?: string | null;
+        };
+        Update: {
+          agency_id?: string;
+          created_at?: string;
+          host?: string;
+          id?: string;
+          last_checked_at?: string | null;
+          last_error?: string | null;
+          status?: string;
+          verification_token?: string;
+          verified_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "app_hosts_agency_id_fkey";
+            columns: ["agency_id"];
+            isOneToOne: true;
+            referencedRelation: "agencies";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       audit_logs: {
         Row: {
           action: string;
@@ -5500,6 +5545,13 @@ export type Database = {
       request_plan_upgrade: {
         Args: { p_note: string; p_plan_id: string; p_workspace_id: string };
         Returns: Json;
+      };
+      resolve_app_host: {
+        Args: { p_host: string };
+        Returns: {
+          agency_id: string;
+          white_label_on: boolean;
+        }[];
       };
       resolve_custom_domain: {
         Args: { p_hostname: string };

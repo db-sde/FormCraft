@@ -1,7 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { isValidTimeZone, zoneOffsetMinutes } from "@/domains/logic/datetime";
-import { renderEmailHtml } from "./email-layout";
+import { renderEmailHtml, type EmailBrand } from "./email-layout";
+import { workspaceEmailBrand } from "./branding";
+import { appBaseUrlFor } from "@/domains/white-label/app-host";
 import { defaultSender, type Send } from "./mailer";
 import { ruleRecipients } from "./rules";
 import { getWorkspacePlan } from "@/domains/billing/entitlements";
@@ -93,6 +95,8 @@ export function digestEmail(input: {
   nps?: { label: string; score: number; responses: number } | null;
   responsesUrl: string;
   settingsUrl: string;
+  /** White-label: the agency's name, logo and colour. */
+  brand?: EmailBrand;
 }) {
   const title = input.formTitle || "Untitled form";
   const weekly = Boolean(input.firstDay && input.firstDay !== input.day);
@@ -105,6 +109,7 @@ export function digestEmail(input: {
     ? `${input.nps.score > 0 ? "+" : ""}${input.nps.score} from ${input.nps.responses} answers`
     : null;
   const html = renderEmailHtml({
+    brand: input.brand,
     tag: kind,
     tagColor: "#e3eaf3",
     title: subject,
@@ -144,7 +149,6 @@ export async function sendDueDigests(
 ): Promise<{ sent: number; skipped: number }> {
   const now = (options.now ?? new Date()).getTime();
   const send = options.send === undefined ? defaultSender() : options.send;
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "";
   let sent = 0;
   let skipped = 0;
   const { data: digests } = await admin
@@ -217,6 +221,11 @@ export async function sendDueDigests(
       continue;
     }
     const nps = await periodNps(admin, digest.form_id, window);
+    // White-label: the agency's sender, and its own sign-in address.
+    const [sender, base] = await Promise.all([
+      workspaceEmailBrand(admin, form.workspace_id),
+      appBaseUrlFor(admin, form.workspace_id),
+    ]);
     const email = digestEmail({
       formTitle: form.title,
       day,
@@ -225,10 +234,15 @@ export async function sendDueDigests(
       timeZone: digest.time_zone,
       completed,
       started,
-      responsesUrl: `${appUrl}/forms/${digest.form_id}/responses`,
-      settingsUrl: `${appUrl}/forms/${digest.form_id}/integrations?section=email`,
+      responsesUrl: `${base}/forms/${digest.form_id}/responses`,
+      settingsUrl: `${base}/forms/${digest.form_id}/integrations?section=email`,
+      ...(sender.whiteLabel ? { brand: sender.brand } : {}),
     });
-    const result = await send({ ...email, to });
+    const result = await send({
+      ...email,
+      to,
+      ...(sender.whiteLabel ? { fromName: sender.fromName, from: sender.from } : {}),
+    });
     if (result.ok) sent += 1;
     else {
       // Let the next run try that day again.

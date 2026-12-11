@@ -13,6 +13,7 @@ import {
   AuthNotice,
 } from "@/components/auth/auth-ui";
 import { GoogleSignIn } from "@/components/auth/auth-providers";
+import { useProductBrand } from "@/components/app-shell/product-brand";
 import { PasswordField } from "@/components/auth/password-field";
 
 const initialState: ActionResult = {};
@@ -64,9 +65,19 @@ function LinkNotice() {
 
 export default function LoginPage() {
   const [state, formAction, pending] = useActionState(logInAction, initialState);
+  // An agency's own sign-in address (white-label phase C): its words, no
+  // sign-up or SSO (client users are invited).
+  const brand = useProductBrand();
 
   return (
-    <AuthCard title="Log in" subtitle="Welcome back.">
+    <AuthCard
+      title={brand.whiteLabel ? "Sign in" : "Log in"}
+      subtitle={
+        brand.whiteLabel
+          ? `Your forms and responses${brand.agencyName ? `, managed by ${brand.agencyName}` : ""}.`
+          : "Welcome back."
+      }
+    >
       <Suspense>
         <Google />
       </Suspense>
@@ -113,16 +124,26 @@ export default function LoginPage() {
             data-loading={pending || undefined}
           >
             {pending && <ButtonSpinner />}
-            {pending ? "Logging in…" : "Log in"}
+            {brand.whiteLabel
+              ? pending
+                ? "Signing in…"
+                : "Sign in"
+              : pending
+                ? "Logging in…"
+                : "Log in"}
           </Button>
-          <AuthFooter
-            text="Don't have an account?"
-            link={{ href: "/signup", label: "Sign up" }}
-          />
-          <AuthFooter
-            text="Company account?"
-            link={{ href: "/login/sso", label: "Log in with SSO" }}
-          />
+          {!brand.whiteLabel && (
+            <>
+              <AuthFooter
+                text="Don't have an account?"
+                link={{ href: "/signup", label: "Sign up" }}
+              />
+              <AuthFooter
+                text="Company account?"
+                link={{ href: "/login/sso", label: "Log in with SSO" }}
+              />
+            </>
+          )}
         </AuthActions>
       </form>
     </AuthCard>

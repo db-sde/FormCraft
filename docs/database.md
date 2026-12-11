@@ -141,6 +141,21 @@ this doc needs fixing.
   and pauses the domain at 3+ hard bounces and over 5% of the day's emails;
   returns whether this event paused it.
 
+## Client sign-in addresses (migration 119)
+
+- **`app_hosts`** — an agency's own address for the app (white-label
+  phase C, e.g. `forms.acme.agency`): `agency_id` (unique: one per
+  agency), `host` (unique, lowercase), `status` (pending / verified /
+  error), `verification_token` (the TXT record's value, as for form
+  domains), `last_checked_at`, `verified_at`, `last_error`. RLS on, no
+  policies: the server only. Triggers keep a host from being both an app
+  host and a form domain (`custom_domains.hostname`), either way round
+  (error 23505).
+- **`resolve_app_host(host)`** — callable without a session: for a
+  _verified_ host, `(agency_id, white_label_on)`, where `white_label_on`
+  is the agency being active and its own workspace's white-label being on.
+  Used by `src/proxy.ts`.
+
 ## Outbound integrations (migration 30)
 
 - **`webhook_endpoints.kind`** (`webhook` / `slack` / `zapier` / `make`),

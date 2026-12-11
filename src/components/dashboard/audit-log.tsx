@@ -95,6 +95,8 @@ const LABEL: Record<string, string> = {
   "workspace.email_domain_added": "Added an email sending domain",
   "workspace.email_domain_removed": "Removed an email sending domain",
   "workspace.email_domain_resumed": "Resumed sending from an email domain",
+  "workspace.app_host_added": "Added a client sign-in address",
+  "workspace.app_host_removed": "Removed the client sign-in address",
 };
 
 function details(record: AuditRecord): string {

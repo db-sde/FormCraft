@@ -10,6 +10,12 @@ import { updateSession } from "@/lib/supabase/middleware";
 import { supabaseEnv } from "@/lib/supabase/env";
 import { CUSTOM_DOMAIN_HEADER } from "@/lib/http/custom-domain";
 import {
+  APP_HOST_HEADER,
+  blockedOnAppHost,
+  signAppHostHeader,
+  verifyAppHostHeader,
+} from "@/lib/http/app-host";
+import {
   CURRENCY_COOKIE,
   parseCurrency,
   visitorCurrency,
@@ -155,6 +161,48 @@ async function resolveDomain(host: string): Promise<Resolved> {
   cache.set(host, { value, until: Date.now() + (value ? 60_000 : 15_000) });
   return value;
 }
+
+type AppHostHit = { agencyId: string; on: boolean } | null;
+const appHostCache = new Map<string, { value: AppHostHit; until: number }>();
+
+/** An agency's verified app host (white-label phase C) → its agency and
+ * whether white-label is on, cached for a minute like form domains. */
+async function resolveAppHost(host: string): Promise<AppHostHit> {
+  const hit = appHostCache.get(host);
+  if (hit && hit.until > Date.now()) return hit.value;
+  let value: AppHostHit = null;
+  try {
+    const res = await fetch(`${supabaseEnv.url}/rest/v1/rpc/resolve_app_host`, {
+      method: "POST",
+      headers: restHeaders(),
+      body: JSON.stringify({ p_host: host }),
+    });
+    const rows = res.ok
+      ? ((await res.json()) as { agency_id: string; white_label_on: boolean }[])
+      : [];
+    value = rows[0] ? { agencyId: rows[0].agency_id, on: rows[0].white_label_on } : null;
+  } catch {
+    value = null;
+  }
+  if (appHostCache.size > 5000) appHostCache.clear();
+  appHostCache.set(host, { value, until: Date.now() + 60_000 });
+  return value;
+}
+
+/** An app host while the agency's white-label is off: nothing, and no
+ * brand either way. */
+const notInUsePage = () =>
+  new NextResponse(
+    '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Not in use</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#ffffff;color:#17181c"><main style="max-width:420px;padding:2rem;text-align:center"><h1 style="font-size:1.6rem;margin:0 0 .5rem">This address is not in use</h1><p style="margin:0;color:#5e626b">There\'s nothing to sign in to here at the moment.</p></main></body></html>',
+    {
+      status: 404,
+      headers: {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-store",
+        "x-robots-tag": "noindex, nofollow",
+      },
+    },
+  );
 
 const embedCache = new Map<string, { value: string[] | null; until: number }>();
 
@@ -311,6 +359,12 @@ export async function proxy(incoming: NextRequest) {
   const requestId = newRequestId(incoming.headers);
   const headers = new Headers(incoming.headers);
   headers.set(REQUEST_ID_HEADER, requestId);
+  // Only the proxy says a request is on an agency's app host: a copy it
+  // signed survives (a server action's redirect, rendered by an internal
+  // request), any other is dropped.
+  if (!(await verifyAppHostHeader(headers.get(APP_HOST_HEADER)))) {
+    headers.delete(APP_HOST_HEADER);
+  }
   const request = new NextRequest(incoming, { headers });
   const response = await route(request);
   response.headers.set(REQUEST_ID_HEADER, requestId);
@@ -320,7 +374,8 @@ export async function proxy(incoming: NextRequest) {
   return response;
 }
 
-async function route(request: NextRequest) {
+async function route(incoming: NextRequest) {
+  let request = incoming;
   const path = request.nextUrl.pathname;
   // The Super Admin portal (docs/super-admin-design.md §3.1): the admin
   // deployment serves it and nothing else; with ADMIN_SURFACE=shared the
@@ -337,7 +392,35 @@ async function route(request: NextRequest) {
   if (path.startsWith("/fonts/")) return NextResponse.next();
   // Browser error reports (src/app/monitoring): no session, any host.
   if (path === "/monitoring") return NextResponse.next();
-  if (!isAppHost(host)) return customDomain(request, host);
+  if (isAppHost(host) && request.headers.has(APP_HOST_HEADER) && blockedOnAppHost(path)) {
+    return new NextResponse("Not found", { status: 404 });
+  }
+  if (!isAppHost(host)) {
+    // An agency's own sign-in address (white-label phase C): the app,
+    // in the agency's brand. Otherwise a form domain.
+    const app = await resolveAppHost(host);
+    if (!app) return customDomain(request, host);
+    if (!app.on) return notInUsePage();
+    if (blockedOnAppHost(path)) {
+      return new NextResponse("Not found", {
+        status: 404,
+        headers: { "x-robots-tag": "noindex, nofollow" },
+      });
+    }
+    if (path === "/") return NextResponse.redirect(new URL("/dashboard", request.url));
+    // Client users are invited: sign-up only to accept an invitation, and
+    // no SSO (it's set up with Haikuform).
+    const next = request.nextUrl.searchParams.get("next") ?? "";
+    if (
+      path.startsWith("/login/sso") ||
+      ((path === "/signup" || path === "/signup/") && !next.startsWith("/invite/"))
+    ) {
+      return NextResponse.redirect(new URL("/login", request.url));
+    }
+    const withAgency = new Headers(request.headers);
+    withAgency.set(APP_HOST_HEADER, await signAppHostHeader(app.agencyId));
+    request = new NextRequest(request, { headers: withAgency });
+  }
 
   if (path.startsWith("/api/")) {
     // No session work here; just make sure nobody can send the

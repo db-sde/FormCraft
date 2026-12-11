@@ -18,6 +18,7 @@ import { canAdmin, createInvitation, TeamError } from "@/domains/workspaces";
 import { createFormWithDraft, getDraftForEdit } from "@/domains/forms/queries";
 import { sendInvitationEmail } from "@/domains/notifications/invite";
 import { workspaceEmailBrand } from "@/domains/notifications/branding";
+import { appBaseUrlFor } from "@/domains/white-label/app-host";
 import { defaultSender } from "@/domains/notifications/mailer";
 import { renderEmailHtml } from "@/domains/notifications/email-layout";
 import { hitRateLimit } from "@/domains/abuse/shared-rate-limit";
@@ -214,7 +215,8 @@ export async function createClientAction(input: unknown): Promise<ClientResult> 
         role: invite.role,
         invitedBy: ctx.userId,
       });
-      const link = `${process.env.NEXT_PUBLIC_APP_URL ?? ""}${path}`;
+      // The agency's own sign-in address, when it has one (phase C).
+      const link = `${await appBaseUrlFor(ctx.admin, workspaceId)}${path}`;
       const sent = await sendInvitationEmail({
         to: invite.email.toLowerCase(),
         workspaceName: v.name,

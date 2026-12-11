@@ -99,7 +99,9 @@ export type AuditAction =
   | "workspace.white_label_changed"
   | "workspace.email_domain_added"
   | "workspace.email_domain_removed"
-  | "workspace.email_domain_resumed";
+  | "workspace.email_domain_resumed"
+  | "workspace.app_host_added"
+  | "workspace.app_host_removed";
 
 export type AuditEntry = {
   workspaceId: string;

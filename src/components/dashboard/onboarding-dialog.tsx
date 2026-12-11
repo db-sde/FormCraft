@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useProductBrand } from "@/components/app-shell/product-brand";
 import { useStoredValue } from "@/lib/hooks/use-stored-value";
 import { useRouter } from "next/navigation";
 import { ArrowRight, LayoutTemplate, Plus, Sparkles } from "lucide-react";
@@ -58,6 +59,7 @@ const CHOICES: {
  */
 export function OnboardingDialog({ firstName }: { firstName: string }) {
   const router = useRouter();
+  const productName = useProductBrand().name;
   // Closed on the server pass; opens once the browser says it is unseen.
   const [seen, markSeen] = useStoredValue(SEEN_KEY, "1");
   const [closed, setClosed] = useState(false);
@@ -91,7 +93,8 @@ export function OnboardingDialog({ firstName }: { firstName: string }) {
       <DialogContent showCloseButton={false} className="gap-[22px] p-8 sm:max-w-[720px]">
         <div className="flex flex-col gap-2">
           <span className="dark:text-primary text-[11.5px] font-bold tracking-[0.1em] text-[var(--chip-draft-fg)] uppercase">
-            Welcome to Haikuform{firstName ? `, ${firstName}` : ""}
+            Welcome to {productName}
+            {firstName ? `, ${firstName}` : ""}
           </span>
           <DialogTitle className="text-[34px] leading-[1.05] tracking-[-0.015em]">
             How do you want to start?

@@ -63,7 +63,10 @@ export function PlanUsage({
   initialPlan,
   initialInterval,
   justPaid = false,
+  onAppHost = false,
 }: {
+  /** On an agency's own sign-in address: no pricing page to point at. */
+  onAppHost?: boolean;
   upgradeCurrency?: "INR" | "USD";
   initialPlan?: string;
   initialInterval?: "month" | "year";
@@ -95,7 +98,11 @@ export function PlanUsage({
     <>
       <SettingsSection
         title="Plan"
-        description="What this workspace can use. Compare plans on the pricing page."
+        description={
+          onAppHost
+            ? "What this workspace can use."
+            : "What this workspace can use. Compare plans on the pricing page."
+        }
       >
         <p className="font-heading text-[28px] leading-none font-bold">
           {plan.planName}

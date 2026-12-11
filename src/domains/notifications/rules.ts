@@ -26,6 +26,7 @@ import {
 import { renderDocumentPdf } from "@/domains/documents/pdf";
 import { renderEmailHtml, type EmailBrand } from "./email-layout";
 import { workspaceEmailBrand } from "./branding";
+import { appBaseUrlFor } from "@/domains/white-label/app-host";
 import { getWorkspacePlan } from "@/domains/billing/entitlements";
 import { takeQuota } from "@/domains/billing/quotas";
 import {
@@ -215,7 +216,8 @@ export async function sendRuleEmails(
     );
     if (rules.length === 0) return out;
     const send = options.send === undefined ? defaultSender() : options.send;
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "";
+    // The agency's own sign-in address, when it has one (white-label C).
+    const appUrl = await appBaseUrlFor(admin, ctx.form.workspaceId);
     const { entitlements } = await getWorkspacePlan(admin, ctx.form.workspaceId);
     const { brand, fromName, from } = await workspaceEmailBrand(
       admin,

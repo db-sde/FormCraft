@@ -119,7 +119,10 @@ export function StepsView({
   locked = false,
   detail,
   exportHref,
+  onAppHost = false,
 }: {
+  /** On an agency's own sign-in address: no upgrade or pricing links. */
+  onAppHost?: boolean;
   formId: string;
   base: string;
   state: StepsState;
@@ -529,14 +532,17 @@ export function StepsView({
         </p>
       </div>
       <PlanBadge plan="Pro" />
-      <div className="flex flex-wrap gap-2">
-        <Button asChild size="sm">
-          <Link href="/settings?tab=plan">Upgrade to Pro</Link>
-        </Button>
-        <Button asChild size="sm" variant="ghost">
-          <Link href="/pricing">Compare plans</Link>
-        </Button>
-      </div>
+      {/* No upgrade or pricing links on an agency's own address. */}
+      {!onAppHost && (
+        <div className="flex flex-wrap gap-2">
+          <Button asChild size="sm">
+            <Link href="/settings?tab=plan">Upgrade to Pro</Link>
+          </Button>
+          <Button asChild size="sm" variant="ghost">
+            <Link href="/pricing">Compare plans</Link>
+          </Button>
+        </div>
+      )}
     </section>
   );
 

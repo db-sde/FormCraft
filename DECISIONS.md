@@ -5316,3 +5316,61 @@ domain. This entry covers A.
 - **Tests** never call Resend: unit tests pass a stand-in fetch,
   integration tests an in-memory provider, and e2e the stand-in email
   server, which now also answers the Domains API.
+
+## 2026-12-12 — P1 features, spec 3: full white-label, phase C, client sign-in on the agency's address (migration 119)
+
+- **Setting it up**: Settings → White-label → "Client login", on the
+  agency's own workspace only (one address per agency). The admin enters
+  a subdomain they own, adds the same two records as for a form domain
+  (CNAME to us, TXT `_haikuform-challenge.{host}`), and presses Check
+  records; the hourly domains job checks it too. Once the TXT record is
+  found the host is added to the Vercel project for its certificate, as
+  form domains are. An address can't also be a form domain. Client
+  workspaces see where their people sign in.
+- **Routing**: the proxy looks the host up (`resolve_app_host`, cached a
+  minute like form domains). A verified host serves the app with a
+  request header naming the agency; `/` goes to the dashboard. White-label
+  off (or the agency's plan lapsed) shows "This address is not in use".
+  Never served there: pricing, developers, security, legal, gallery and
+  the handover page (404), SSO sign-in, and sign-up except to accept an
+  invitation.
+- **The marker is signed**: Next.js renders a server action's redirect
+  target (signing in, a new form) with an internal request to the
+  server's own address, carrying the action's request headers. So the
+  proxy signs the agency header (HMAC with a server secret) and keeps a
+  correctly signed copy on such a request; any other copy is dropped.
+  Browsers never see it. Found by the e2e test: without it the dashboard
+  after signing in was in Haikuform's colours.
+- **Sign-in**: the agency's name, mark and colour, "Sign in" with "managed
+  by {agency}", its support email and legal links in the footer. Email and
+  password, emailed link and two-factor work; Google is hidden (its
+  consent screen names Haikuform's app). The emailed sign-in link,
+  password reset and invitation sign-up confirmation are not Supabase's
+  emails: the server makes the link with the Auth admin API
+  (`generateLink`, which sends nothing) and emails it from the agency's
+  sender (its verified domain from phase B), linking to `/auth/confirm` on
+  the agency's address with a one-time token hash. So no redirect URLs
+  need adding to Supabase, and the session cookie is that host's alone.
+  Sign-in links and resets go only to people in the agency's workspaces;
+  the page says the same either way.
+- **Sessions**: cookies were already host-only, so a session on
+  Haikuform's address isn't one on the agency's, and the other way round
+  (tested both ways).
+- **Inside the app**: only the agency's workspaces (its own and its
+  clients'); someone with none there gets "No access here" and no new
+  personal workspace is made. The agency's product name in titles and the
+  builder, its mark or initial in the shell, its colour as `--primary` in
+  both themes (with the hover computed). No upgrade links, plan chip,
+  checkout, pricing links or "Compare plans"; the phone menu says "Your
+  plan is managed by {agency}. Questions? {support email}". There's no
+  "What's new", referral or marketing banner in the app today, so nothing
+  to hide there; the help link has no place in the app yet either.
+- **Links in emails**: invitations, owner notifications, digests and the
+  form-opened email link to the agency's address when it has one and
+  white-label is on.
+- **Haikuform's link-preview image** moved from the `app/opengraph-image`
+  file to the root metadata: a file is added to every page on every host,
+  including the agency's sign-in page. Same image and alt text on
+  Haikuform's own pages.
+- **Agency team members** can use either address. Staff portal and API
+  are unchanged.

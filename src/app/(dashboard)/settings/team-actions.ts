@@ -20,6 +20,7 @@ import {
 } from "@/domains/workspaces";
 import { sendInvitationEmail } from "@/domains/notifications/invite";
 import { workspaceEmailBrand } from "@/domains/notifications/branding";
+import { appBaseUrlFor } from "@/domains/white-label/app-host";
 import { getCurrentWorkspace, WORKSPACE_COOKIE } from "@/lib/auth/current-workspace";
 import { requireUser } from "@/lib/auth/require-user";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -56,7 +57,8 @@ export async function inviteMemberAction(
       role,
       invitedBy: user.id,
     });
-    const link = `${process.env.NEXT_PUBLIC_APP_URL ?? ""}${path}`;
+    // The agency's own sign-in address, when it has one (white-label C).
+    const link = `${await appBaseUrlFor(admin, workspace.id)}${path}`;
     await audit(admin, {
       workspaceId: workspace.id,
       actorId: user.id,

@@ -14,6 +14,7 @@ import {
   AuthNotice,
 } from "@/components/auth/auth-ui";
 import { GoogleSignIn } from "@/components/auth/auth-providers";
+import { useProductBrand } from "@/components/app-shell/product-brand";
 import { PasswordField } from "@/components/auth/password-field";
 
 const initialState: ActionResult = {};
@@ -77,6 +78,7 @@ function LoginLink() {
 
 export default function SignupPage() {
   const [state, formAction, pending] = useActionState(signUpAction, initialState);
+  const brand = useProductBrand();
 
   return (
     <AuthCard title="Create your account" subtitle="Start building forms in minutes.">
@@ -133,17 +135,49 @@ export default function SignupPage() {
             {pending && <ButtonSpinner />}
             {pending ? "Creating account…" : "Create account"}
           </Button>
-          <p className="text-muted-foreground text-center text-[12.5px]">
-            By creating an account you agree to the{" "}
-            <Link href="/legal/terms" className="underline underline-offset-2">
-              terms
-            </Link>{" "}
-            and{" "}
-            <Link href="/legal/privacy" className="underline underline-offset-2">
-              privacy policy
-            </Link>
-            .
-          </p>
+          {brand.whiteLabel ? (
+            (brand.termsUrl || brand.privacyUrl) && (
+              <p className="text-muted-foreground text-center text-[12.5px]">
+                By creating an account you agree to {brand.agencyName ?? brand.name}
+                &apos;s{" "}
+                {[
+                  brand.termsUrl && (
+                    <a
+                      key="t"
+                      href={brand.termsUrl}
+                      className="underline underline-offset-2"
+                    >
+                      terms
+                    </a>
+                  ),
+                  brand.privacyUrl && (
+                    <a
+                      key="p"
+                      href={brand.privacyUrl}
+                      className="underline underline-offset-2"
+                    >
+                      privacy policy
+                    </a>
+                  ),
+                ]
+                  .filter(Boolean)
+                  .flatMap((link, i) => (i ? [" and ", link] : [link]))}
+                .
+              </p>
+            )
+          ) : (
+            <p className="text-muted-foreground text-center text-[12.5px]">
+              By creating an account you agree to the{" "}
+              <Link href="/legal/terms" className="underline underline-offset-2">
+                terms
+              </Link>{" "}
+              and{" "}
+              <Link href="/legal/privacy" className="underline underline-offset-2">
+                privacy policy
+              </Link>
+              .
+            </p>
+          )}
           <Suspense
             fallback={
               <AuthFooter

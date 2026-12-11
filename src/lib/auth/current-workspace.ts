@@ -8,6 +8,7 @@ import {
 import { redirect } from "next/navigation";
 import { workspacesNeedingSso } from "@/domains/identity/sso";
 import { requireUser } from "./require-user";
+import { currentAppHost } from "@/lib/white-label/current-app-host";
 
 /** Which of the user's workspaces they're working in (set by the
  * workspace switcher). Only a preference: membership is re-checked on
@@ -19,7 +20,12 @@ export const WORKSPACE_COOKIE = "fc_workspace";
 export const getCurrentWorkspace = cache(async () => {
   const { supabase, user } = await requireUser();
   const fullName = (user.user_metadata?.full_name as string | undefined) ?? null;
-  const workspaces = await listWorkspacesForCurrentUser(supabase, user.id);
+  const all = await listWorkspacesForCurrentUser(supabase, user.id);
+  // On an agency's own sign-in address (white-label phase C) the app is
+  // that agency's: only its workspaces, and never a new personal one.
+  const { brand } = await currentAppHost();
+  const workspaces = brand ? all.filter((w) => w.agencyId === brand.agencyId) : all;
+  if (brand && workspaces.length === 0) redirect("/switch-account");
   // Their only workspaces require SSO (P3.12) and this isn't an SSO
   // session: send them to sign in that way instead of quietly creating
   // an empty personal workspace.

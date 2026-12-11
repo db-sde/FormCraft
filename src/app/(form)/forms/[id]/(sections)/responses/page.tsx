@@ -75,6 +75,7 @@ import { ExportMenu } from "@/components/shared/export-menu";
 import { SearchBox } from "@/components/shared/search-box";
 import { StatCard } from "@/components/shared/stat-card";
 import { StepsView } from "@/components/responses/steps-view";
+import { currentAppHost } from "@/lib/white-label/current-app-host";
 import { STEP_RANGES, loadStepsData } from "./steps-data";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Pagination } from "@/components/shared/pagination";
@@ -1058,6 +1059,7 @@ export default async function ResponsesPage({
           )}
           {tab === "steps" && steps && (
             <StepsView
+              onAppHost={(await currentAppHost()).onAppHost}
               formId={formId}
               base={base}
               state={{
