@@ -52,9 +52,9 @@ Last updated: 2026-12-12
   workspace goes from `{name} <forms@agency-domain>` once verified.
   Checked: `npm run check`, unit `white-label-email`, integration
   `white-label-email`, e2e `white-label` on a local production build.
-- **Spec 3 phase C (client sign-in on the agency's address): done
-  locally.** Migration 119 (`app_hosts`, `resolve_app_host`) applied
-  locally, **not yet to production**. White-label → "Client login";
+- **Spec 3 phase C (client sign-in on the agency's address): deployed.**
+  Migration 119 (`app_hosts`, `resolve_app_host`) applied to production
+  on 12 Dec 2026. White-label → "Client login";
   the proxy serves a verified address in the agency's brand, with only
   its workspaces, no pricing or upgrade, sign-in emails from the agency
   linking back there, and "This address is not in use" while
@@ -62,8 +62,7 @@ Last updated: 2026-12-12
   `white-label-app-host`, the full integration suite, e2e `white-label`,
   `auth`, `password-reset`, `team`, `client-workspaces`, `phone-home` on
   a local production build.
-- Next: apply migration 119 and push (owner's OK), then specs 15, 16,
-  14, 10, 8, 9, 11, 7, 13, 17, 12.
+- Next: specs 15, 16, 14, 10, 8, 9, 11, 7, 13, 17, 12.
 
 ## Previous milestone (tech issues of 9 Dec)
 
