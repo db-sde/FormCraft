@@ -92,6 +92,9 @@ const LABEL: Record<string, string> = {
   "agency.access_changed": "Changed agency team access",
   "agency.settings_changed": "Changed agency settings",
   "workspace.white_label_changed": "Changed white-label settings",
+  "workspace.email_domain_added": "Added an email sending domain",
+  "workspace.email_domain_removed": "Removed an email sending domain",
+  "workspace.email_domain_resumed": "Resumed sending from an email domain",
 };
 
 function details(record: AuditRecord): string {

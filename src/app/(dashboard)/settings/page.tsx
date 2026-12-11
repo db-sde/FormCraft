@@ -52,6 +52,8 @@ import {
 } from "@/domains/billing/catalog";
 import { EmailBrandingSettings } from "@/components/dashboard/email-branding-settings";
 import { WhiteLabelSettings } from "@/components/dashboard/white-label-settings";
+import { WhiteLabelEmailDomain } from "@/components/dashboard/white-label-email-domain";
+import { emailDomainsFor, sendingHealth } from "@/domains/white-label/email-domains";
 import { canManageWhiteLabel, whiteLabelSettings } from "@/domains/white-label";
 import { customDomainOf } from "@/domains/domains/custom-domains";
 import { readEmailBranding } from "@/domains/notifications/branding";
@@ -186,15 +188,40 @@ export default async function SettingsPage({
     tab === "white-label" && showWhiteLabel
       ? await (async () => {
           const admin = createAdminClient();
-          const [settings, customHost, found] = await Promise.all([
+          const [settings, customHost, found, domains, branding] = await Promise.all([
             whiteLabelSettings(admin, workspace.id),
             customDomainOf(supabase, workspace.id).catch(() => null),
             agencyOf(admin, workspace.id),
+            emailDomainsFor(admin, workspace.id, workspace.agencyId!),
+            admin
+              .from("workspaces")
+              .select("email_branding")
+              .eq("id", workspace.id)
+              .maybeSingle(),
           ]);
+          // The agency's own workspace manages the shared domain; a client
+          // workspace its own, with the shared one shown alongside.
+          const isHome = workspace.kind === "agency_home";
+          const own = isHome ? domains.shared : domains.own;
+          const shared = isHome ? null : domains.shared;
+          const sending = own ?? shared;
           return {
             settings,
             customHost,
             agencyName: found?.agency.name ?? workspace.name,
+            own,
+            shared,
+            health: own ? await sendingHealth(admin, own.id) : null,
+            senderName:
+              readEmailBranding(branding.data?.email_branding).fromName ||
+              settings?.productName ||
+              workspace.name,
+            emailFrom: sending
+              ? {
+                  address: sending.fromAddress,
+                  status: sending.pausedAt ? ("paused" as const) : sending.status,
+                }
+              : null,
           };
         })()
       : null;
@@ -595,6 +622,18 @@ export default async function SettingsPage({
             isHome={workspace.kind === "agency_home"}
             customHost={whiteLabelData.customHost}
             appHost={appHostName()}
+            emailFrom={whiteLabelData.emailFrom}
+          />
+        )}
+        {tab === "white-label" && whiteLabelData && (
+          <WhiteLabelEmailDomain
+            own={whiteLabelData.own}
+            shared={whiteLabelData.shared}
+            isHome={workspace.kind === "agency_home"}
+            senderName={whiteLabelData.senderName}
+            agencyName={whiteLabelData.agencyName}
+            health={whiteLabelData.health}
+            configured={!!process.env.RESEND_API_KEY}
           />
         )}
 

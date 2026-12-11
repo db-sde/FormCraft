@@ -17,6 +17,7 @@ import { toJson, whiteLabelSettings } from "@/domains/white-label";
 import { canAdmin, createInvitation, TeamError } from "@/domains/workspaces";
 import { createFormWithDraft, getDraftForEdit } from "@/domains/forms/queries";
 import { sendInvitationEmail } from "@/domains/notifications/invite";
+import { workspaceEmailBrand } from "@/domains/notifications/branding";
 import { defaultSender } from "@/domains/notifications/mailer";
 import { renderEmailHtml } from "@/domains/notifications/email-layout";
 import { hitRateLimit } from "@/domains/abuse/shared-rate-limit";
@@ -200,8 +201,11 @@ export async function createClientAction(input: unknown): Promise<ClientResult> 
     }
   }
 
-  // Client users.
+  // Client users. With white-label copied in, invites come from the agency.
   const links: string[] = [];
+  const sender = v.invites.length
+    ? await workspaceEmailBrand(ctx.admin, workspaceId)
+    : undefined;
   for (const invite of v.invites) {
     try {
       const { path } = await createInvitation(ctx.admin, {
@@ -217,6 +221,7 @@ export async function createClientAction(input: unknown): Promise<ClientResult> 
         inviterName: ctx.userName,
         role: invite.role,
         link,
+        sender,
       });
       if (!sent) links.push(`${invite.email}: ${link}`);
     } catch (error) {

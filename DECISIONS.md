@@ -5259,3 +5259,60 @@ domain. This entry covers A.
   resume link) has no "haikuform" in its HTML, headers, title, icons,
   link preview or window globals, and loads scripts only from that
   domain.
+
+## 2026-12-11 — P1 features, spec 3: full white-label, phase B, emails from the agency's domain (migration 118)
+
+- **Adding a domain**: in Settings → White-label, an agency admin enters a
+  domain they own (we suggest `mail.theirdomain`) and the part before the
+  @ (default `forms`). The server registers it with Resend's Domains API
+  and shows the records Resend returns, each with a Copy button, exactly
+  as Resend names them (relative to the domain, as Resend's own dashboard
+  shows them), plus an optional DMARC record we check ourselves in DNS.
+- **Shared or per client**: a domain added on the agency's own workspace
+  is shared by all its workspaces (`workspace_id` null). One added on a
+  client workspace is that client's alone and wins over the shared one
+  (an agency that resells under a client's brand gives that client its own
+  domain). One domain belongs to one agency only, and each workspace (or
+  the agency's shared slot) has at most one.
+- **When emails switch**: only when Resend reports the domain `verified`.
+  Partly verified, not started, pending, or a record that went missing
+  (`temporary_failure`) all count as pending and send from Haikuform's
+  address. Checks: the "Check records" button (30 per domain per hour),
+  and the ops job (every 5 minutes from the database scheduler), which
+  checks each domain every 10 minutes for 72 hours after it was added,
+  then every 6 hours, verified ones too.
+- **Which emails**: everything a white-labelled workspace sends goes
+  through `workspaceEmailBrand`, which now returns a whole From header:
+  respondent receipts (confirmations, custom templates, PDF documents,
+  bookings), owner and teammate notifications, the form-opened email,
+  and invitations to the workspace (including client users invited when a
+  client is created). Before the domain verifies, or while it's paused,
+  these go from Haikuform's address with the agency's sender name, and
+  with white-label on that name is no longer followed by "via Haikuform".
+  The handover email stays from Haikuform: it hands the client to
+  Haikuform. Password resets and sign-in links for client users come with
+  phase C.
+- **Email bodies**: with white-label on, the standard layout shows the
+  agency's product name, logo and colour (the workspace's own email
+  branding still wins field by field), and custom templates' footer reads
+  "Sent by {workspace}." without "via Haikuform". The form-opened email
+  links to the form on the workspace's custom domain. Links into the
+  dashboard stay on Haikuform's host until phase C gives the agency an
+  app domain.
+- **Sending health**: Resend's delivery webhook (already set up for
+  bounces) now also counts delivered, hard-bounced and complaint events
+  per sending domain and day, by the event's From address. Sending pauses
+  when a day has **at least 3 hard bounces and more than 5%** of that
+  day's emails (delivered + bounced): the spec's 5%, with a minimum so
+  one bad address in a handful of emails doesn't stop a client's
+  receipts. While paused, emails fall back to Haikuform's address (they
+  aren't held back: receipts still matter), the agency owner gets one
+  email, and an agency admin resumes sending from the settings card.
+  The card shows the last 30 days. Recipients that bounce are suppressed
+  as before.
+- **Turning white-label off** sends from Haikuform's address at once; the
+  domain stays, so turning it back on needs no new DNS. "Remove domain"
+  removes it at Resend and here.
+- **Tests** never call Resend: unit tests pass a stand-in fetch,
+  integration tests an in-memory provider, and e2e the stand-in email
+  server, which now also answers the Domains API.

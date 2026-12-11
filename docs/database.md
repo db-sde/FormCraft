@@ -125,6 +125,22 @@ this doc needs fixing.
   without a session: returns `(domain_id, default_slug)` for a
   _verified_ domain only. Used by `src/proxy.ts`.
 
+## Email sending domains (migration 118)
+
+- **`email_domains`** — an agency's own sending domain (white-label phase
+  B): `agency_id`, `workspace_id` (null = shared by every workspace of the
+  agency), `domain` (unique, lowercase), `from_local` (default `forms`),
+  `resend_domain_id`, `status` (pending / verified / failed), `records`
+  (the provider's DNS records with their status), `last_error`,
+  `last_checked_at`, `next_check_at`, `verified_at`, `paused_at`,
+  `paused_reason`. One per workspace and one shared per agency. RLS on,
+  no policies: the server only.
+- **`email_domain_days`** — `(domain_id, day)`: delivered, bounced and
+  complained counts from the provider's delivery events.
+- **`email_domain_event(domain, kind)`** — service role: counts one event
+  and pauses the domain at 3+ hard bounces and over 5% of the day's emails;
+  returns whether this event paused it.
+
 ## Outbound integrations (migration 30)
 
 - **`webhook_endpoints.kind`** (`webhook` / `slack` / `zapier` / `make`),

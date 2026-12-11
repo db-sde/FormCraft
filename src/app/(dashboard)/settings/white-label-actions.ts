@@ -15,6 +15,13 @@ import {
   WhiteLabelInput,
   type WhiteLabel,
 } from "@/domains/white-label";
+import {
+  addEmailDomain,
+  checkEmailDomain,
+  removeEmailDomain,
+  resendDomains,
+} from "@/domains/white-label/email-domains";
+import { DomainError } from "@/domains/domains/custom-domains";
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -103,4 +110,147 @@ export async function saveWhiteLabelAction(input: unknown): Promise<Result> {
   });
   revalidatePath("/settings");
   return { ok: true };
+}
+
+// --- Email from the agency's domain (phase B) -------------------------------
+
+type DomainResult = { ok: true; message?: string } | { ok: false; message: string };
+
+/** The caller may manage white-label here, on a plan that has it. */
+async function emailDomainContext() {
+  const { user, workspace } = await getCurrentWorkspace();
+  if (!canManageWhiteLabel(workspace) || !workspace.agencyId) return null;
+  const admin = createAdminClient();
+  const plan = await getWorkspacePlan(admin, workspace.id);
+  if (!plan.entitlements.white_label) return null;
+  return { user, workspace, admin, agencyId: workspace.agencyId };
+}
+
+/** A domain this workspace's settings may change: its own, or (on the
+ * agency's own workspace) the agency's shared one. */
+async function ownedDomain(
+  ctx: NonNullable<Awaited<ReturnType<typeof emailDomainContext>>>,
+  domainId: unknown,
+) {
+  if (typeof domainId !== "string" || !/^[0-9a-f-]{36}$/i.test(domainId)) return null;
+  const { data } = await ctx.admin
+    .from("email_domains")
+    .select("id, domain, agency_id, workspace_id")
+    .eq("id", domainId)
+    .maybeSingle();
+  if (!data || data.agency_id !== ctx.agencyId) return null;
+  const mine =
+    data.workspace_id === ctx.workspace.id ||
+    (data.workspace_id === null && ctx.workspace.kind === "agency_home");
+  return mine ? data : null;
+}
+
+const NOT_ALLOWED = "Only the agency's admins can change white-label.";
+
+export async function addEmailDomainAction(input: {
+  domain?: unknown;
+  fromLocal?: unknown;
+}): Promise<DomainResult> {
+  const ctx = await emailDomainContext();
+  if (!ctx) return { ok: false, message: NOT_ALLOWED };
+  const provider = resendDomains();
+  if (!provider) return { ok: false, message: "Email isn't set up on this server yet." };
+  if (
+    !(await hitRateLimit(ctx.admin, `email-domain:${ctx.user.id}`, 10, 3_600_000)).allowed
+  ) {
+    return { ok: false, message: "That's a lot of domains. Try again in a while." };
+  }
+  try {
+    const added = await addEmailDomain(ctx.admin, provider, {
+      agencyId: ctx.agencyId,
+      // The agency's own workspace adds the domain all its workspaces share.
+      workspaceId: ctx.workspace.kind === "agency_home" ? null : ctx.workspace.id,
+      domain: typeof input.domain === "string" ? input.domain : "",
+      fromLocal: typeof input.fromLocal === "string" ? input.fromLocal : undefined,
+    });
+    await audit(ctx.admin, {
+      workspaceId: ctx.workspace.id,
+      actorId: ctx.user.id,
+      action: "workspace.email_domain_added",
+      target: { type: "workspace", id: ctx.workspace.id },
+      metadata: { domain: added.domain, shared: added.workspaceId === null },
+    });
+  } catch (error) {
+    if (error instanceof DomainError) return { ok: false, message: error.message };
+    return { ok: false, message: "Couldn't add the domain. Please try again." };
+  }
+  revalidatePath("/settings");
+  return { ok: true, message: "Added. Now add the records at your DNS provider." };
+}
+
+export async function checkEmailDomainAction(domainId: unknown): Promise<DomainResult> {
+  const ctx = await emailDomainContext();
+  if (!ctx) return { ok: false, message: NOT_ALLOWED };
+  const row = await ownedDomain(ctx, domainId);
+  if (!row) return { ok: false, message: "That domain isn't here any more." };
+  const provider = resendDomains();
+  if (!provider) return { ok: false, message: "Email isn't set up on this server yet." };
+  if (
+    !(await hitRateLimit(ctx.admin, `email-domain-check:${row.id}`, 30, 3_600_000))
+      .allowed
+  ) {
+    return {
+      ok: false,
+      message: "Checked a lot already. We keep checking every 10 minutes.",
+    };
+  }
+  const checked = await checkEmailDomain(ctx.admin, provider, row.id);
+  revalidatePath("/settings");
+  return {
+    ok: true,
+    message:
+      checked.status === "verified"
+        ? `Verified. Emails now come from ${checked.fromAddress}.`
+        : (checked.lastError ?? "Not verified yet. DNS changes can take a while."),
+  };
+}
+
+export async function removeEmailDomainAction(domainId: unknown): Promise<DomainResult> {
+  const ctx = await emailDomainContext();
+  if (!ctx) return { ok: false, message: NOT_ALLOWED };
+  const row = await ownedDomain(ctx, domainId);
+  if (!row) return { ok: false, message: "That domain isn't here any more." };
+  try {
+    await removeEmailDomain(ctx.admin, resendDomains(), row.id);
+  } catch {
+    return {
+      ok: false,
+      message: "Couldn't remove it from the email provider. Try again.",
+    };
+  }
+  await audit(ctx.admin, {
+    workspaceId: ctx.workspace.id,
+    actorId: ctx.user.id,
+    action: "workspace.email_domain_removed",
+    target: { type: "workspace", id: ctx.workspace.id },
+    metadata: { domain: row.domain },
+  });
+  revalidatePath("/settings");
+  return { ok: true, message: "Removed. Emails go from our address again." };
+}
+
+export async function resumeEmailDomainAction(domainId: unknown): Promise<DomainResult> {
+  const ctx = await emailDomainContext();
+  if (!ctx) return { ok: false, message: NOT_ALLOWED };
+  const row = await ownedDomain(ctx, domainId);
+  if (!row) return { ok: false, message: "That domain isn't here any more." };
+  const { error } = await ctx.admin
+    .from("email_domains")
+    .update({ paused_at: null, paused_reason: null })
+    .eq("id", row.id);
+  if (error) return { ok: false, message: "Couldn't resume. Please try again." };
+  await audit(ctx.admin, {
+    workspaceId: ctx.workspace.id,
+    actorId: ctx.user.id,
+    action: "workspace.email_domain_resumed",
+    target: { type: "workspace", id: ctx.workspace.id },
+    metadata: { domain: row.domain },
+  });
+  revalidatePath("/settings");
+  return { ok: true, message: `Sending from ${row.domain} again.` };
 }

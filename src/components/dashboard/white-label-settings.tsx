@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, FileText, Globe, Info, Lock, TriangleAlert } from "lucide-react";
+import { Check, FileText, Globe, Info, Lock, Mail, TriangleAlert } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { Button, ButtonSpinner } from "@/components/ui/button";
@@ -53,6 +53,7 @@ export function WhiteLabelSettings({
   isHome,
   customHost,
   appHost,
+  emailFrom,
 }: {
   initial: WhiteLabelValue | null;
   workspaceId: string;
@@ -64,6 +65,11 @@ export function WhiteLabelSettings({
   customHost: string | null;
   /** Haikuform's own host, where forms live without a custom domain. */
   appHost: string;
+  /** The domain emails go from (phase B), or null for Haikuform's. */
+  emailFrom?: {
+    address: string;
+    status: "pending" | "verified" | "failed" | "paused";
+  } | null;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -361,9 +367,39 @@ export function WhiteLabelSettings({
               )}
             </li>
             <li className="flex items-center gap-2.5 py-3">
+              <Mail className="size-4 shrink-0" />
+              <span className="min-w-0 flex-1">
+                Emails from{" "}
+                <code className="font-mono text-[13px] break-all">
+                  {emailFrom?.status === "verified" ? emailFrom.address : "our address"}
+                </code>
+              </span>
+              {emailFrom?.status === "verified" ? (
+                <Status on label="Verified" />
+              ) : emailFrom ? (
+                <Status
+                  on={false}
+                  label={
+                    emailFrom.status === "paused"
+                      ? "Paused"
+                      : emailFrom.status === "failed"
+                        ? "Failed"
+                        : "Pending"
+                  }
+                />
+              ) : (
+                <a
+                  href="#wl-email"
+                  className="text-primary shrink-0 text-[13px] font-bold"
+                >
+                  Add a domain
+                </a>
+              )}
+            </li>
+            <li className="flex items-center gap-2.5 py-3">
               <Lock className="size-4 shrink-0" />
               <span className="text-muted-foreground flex-1">
-                Emails from your domain and client sign-in on your domain come next.
+                Client sign-in on your domain comes next.
               </span>
             </li>
           </ul>

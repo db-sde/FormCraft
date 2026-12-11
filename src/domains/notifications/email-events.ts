@@ -30,11 +30,19 @@ export function verifyEmailEvent(
   });
 }
 
+/** `from` is the email's From header, for sending health per domain
+ * (white-label phase B). */
 export type EmailEvent =
-  | { kind: "hard_bounce"; messageId: string; to: string[]; message: string | null }
-  | { kind: "soft_bounce"; messageId: string; message: string | null }
-  | { kind: "complaint"; messageId: string; to: string[] }
-  | { kind: "delivered"; messageId: string }
+  | {
+      kind: "hard_bounce";
+      messageId: string;
+      to: string[];
+      message: string | null;
+      from?: string;
+    }
+  | { kind: "soft_bounce"; messageId: string; message: string | null; from?: string }
+  | { kind: "complaint"; messageId: string; to: string[]; from?: string }
+  | { kind: "delivered"; messageId: string; from?: string }
   | { kind: "ignored" };
 
 /** What one provider event means for the log. */
@@ -45,10 +53,12 @@ export function readEmailEvent(payload: unknown): EmailEvent {
   const d = data as {
     email_id?: unknown;
     to?: unknown;
+    from?: unknown;
     bounce?: { type?: unknown; message?: unknown };
   };
   const messageId = typeof d.email_id === "string" ? d.email_id : null;
   if (!messageId) return { kind: "ignored" };
+  const from = typeof d.from === "string" ? { from: d.from.slice(0, 320) } : {};
   const to = (Array.isArray(d.to) ? d.to : [d.to])
     .filter((a): a is string => typeof a === "string")
     .map((a) => a.trim().toLowerCase())
@@ -60,13 +70,13 @@ export function readEmailEvent(payload: unknown): EmailEvent {
       // "Permanent" is a hard bounce; "Transient" (mailbox full, greylisted)
       // isn't a reason to stop sending.
       return d.bounce?.type === "Transient"
-        ? { kind: "soft_bounce", messageId, message }
-        : { kind: "hard_bounce", messageId, to, message };
+        ? { kind: "soft_bounce", messageId, message, ...from }
+        : { kind: "hard_bounce", messageId, to, message, ...from };
     }
     case "email.complained":
-      return { kind: "complaint", messageId, to };
+      return { kind: "complaint", messageId, to, ...from };
     case "email.delivered":
-      return { kind: "delivered", messageId };
+      return { kind: "delivered", messageId, ...from };
     default:
       return { kind: "ignored" };
   }

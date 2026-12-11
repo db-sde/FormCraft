@@ -7,6 +7,7 @@ import { renderEmailHtml } from "@/domains/notifications/email-layout";
 import { hitRateLimit } from "@/domains/abuse/shared-rate-limit";
 import { removeQueuedFiles, sendQueuedNotices } from "@/domains/ops/background";
 import { sendAgencyEndingEmails } from "@/domains/agencies/ending";
+import { checkDueEmailDomains, resendDomains } from "@/domains/white-label/email-domains";
 
 export const maxDuration = 60;
 
@@ -57,6 +58,15 @@ async function run(request: NextRequest) {
     work.agency_ending_emails = await sendAgencyEndingEmails(admin, send);
   } catch (error) {
     console.error(JSON.stringify({ event: "ops_agency_failed", error: String(error) }));
+  }
+  // White-label email domains (P1 spec 3, phase B): each is checked with
+  // the provider every 10 minutes for 72 hours, then every 6 hours.
+  try {
+    work.email_domains = await checkDueEmailDomains(admin, resendDomains());
+  } catch (error) {
+    console.error(
+      JSON.stringify({ event: "ops_email_domains_failed", error: String(error) }),
+    );
   }
 
   // New-response emails (P0-8 §7): the provider's key, and the delivery

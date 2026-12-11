@@ -4,6 +4,7 @@ import type { Database } from "@/lib/supabase/database.types";
 import { takeQuota } from "@/domains/billing/quotas";
 import { describeInZone } from "@/domains/forms/schedule";
 import { workspaceEmailBrand } from "./branding";
+import { customDomainOf } from "@/domains/domains/custom-domains";
 import { renderEmailHtml, type EmailBrand } from "./email-layout";
 import { defaultSender, type Send } from "./mailer";
 import { ownerEmailRecipients } from "./owner-queue";
@@ -113,12 +114,22 @@ export async function sendOpeningEmails(
       skipped += 1;
       continue;
     }
-    const { brand, fromName } = await workspaceEmailBrand(admin, form.workspace_id);
+    const { brand, fromName, from, whiteLabel } = await workspaceEmailBrand(
+      admin,
+      form.workspace_id,
+    );
+    const customHost = whiteLabel
+      ? await customDomainOf(admin, form.workspace_id).catch(() => null)
+      : null;
     const email = openingEmail({
       formTitle: form.title,
       opensAt: form.opens_at,
       timeZone: form.schedule_tz || "UTC",
-      formUrl: `${appUrl}/f/${form.slug}`,
+      // White-label: the form's link on the workspace's own domain.
+      formUrl:
+        whiteLabel && customHost
+          ? `https://${customHost}/${form.slug}`
+          : `${appUrl}/f/${form.slug}`,
       responsesUrl: `${appUrl}/forms/${form.id}/responses`,
       settingsUrl: `${appUrl}/forms/${form.id}/integrations?section=email`,
       brand,
@@ -129,6 +140,7 @@ export async function sendOpeningEmails(
       html: email.html,
       text: email.text,
       fromName,
+      from,
       idempotencyKey: `form-opened/${form.id}/${form.opens_at}`,
     });
     if (result.ok) sent += 1;

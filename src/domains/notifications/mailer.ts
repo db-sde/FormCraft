@@ -18,6 +18,9 @@ export type OutgoingEmail = {
   fromName?: string;
   /** Where replies go (custom email templates). */
   replyTo?: string;
+  /** A whole From header, set for white-labelled workspaces (P1 spec 3,
+   * phase B): the agency's own domain once verified. Wins over fromName. */
+  from?: string;
 };
 
 /** The From header: the configured sender, or "<name> via Haikuform" at
@@ -28,6 +31,19 @@ export function fromHeader(fromName?: string): string {
   if (!name) return base;
   const address = /<([^>]+)>/.exec(base)?.[1] ?? base;
   return `${name} via Haikuform <${address}>`;
+}
+
+/** The address part of Haikuform's own sender (EMAIL_FROM). */
+export function ownFromAddress(): string {
+  const base = process.env.EMAIL_FROM ?? "Haikuform <notifications@haikuform.local>";
+  return /<([^>]+)>/.exec(base)?.[1] ?? base;
+}
+
+/** "Acme Forms <forms@mail.acme.agency>": a white-labelled sender, with no
+ * "via Haikuform". The name is cleaned the way fromHeader cleans it. */
+export function whiteLabelFrom(name: string, address: string): string {
+  const clean = name.replace(/[<>"@,;\r\n]/g, "").trim();
+  return clean ? `${clean} <${address}>` : address;
 }
 
 export type Send = (
@@ -42,7 +58,7 @@ export function defaultSender(): Send | null {
     try {
       const { data, error } = await new Resend(key).emails.send(
         {
-          from: fromHeader(email.fromName),
+          from: email.from ?? fromHeader(email.fromName),
           to: email.to,
           subject: email.subject,
           html: email.html,

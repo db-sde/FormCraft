@@ -194,6 +194,7 @@ export async function sendConfirmationEmail(
       html: string;
       text: string;
       fromName?: string;
+      from?: string;
       replyTo?: string;
     }) => Promise<boolean>;
   } = {},
@@ -243,11 +244,12 @@ export async function sendConfirmationEmail(
             html: string;
             text: string;
             fromName?: string;
+            from?: string;
             replyTo?: string;
           }) => {
-            const { fromName: name, ...rest } = message;
+            const { fromName: name, from, ...rest } = message;
             const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
-              from: fromHeader(name),
+              from: from ?? fromHeader(name),
               ...rest,
             });
             return !error;
@@ -284,7 +286,7 @@ export async function sendConfirmationEmail(
       seed: response.random_seed ?? undefined,
       now: response.completed_at ? new Date(response.completed_at) : undefined,
     });
-    const { brand, fromName } = await workspaceEmailBrand(admin, workspaceId);
+    const { brand, fromName, from } = await workspaceEmailBrand(admin, workspaceId);
     // The creator's own template (Starter and up), else the standard one.
     const stored = await templateForSend(
       admin,
@@ -313,6 +315,7 @@ export async function sendConfirmationEmail(
               to,
             }),
             fromName,
+            from,
           };
     const ok = await send({ to, ...email });
     await admin

@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { readEmailEvent, verifyEmailEvent } from "@/domains/notifications/email-events";
 import { suppressedMessage } from "@/domains/notifications/owner-rules";
+import { defaultSender } from "@/domains/notifications/mailer";
+import { recordDomainEvent } from "@/domains/white-label/email-domains";
 
 /**
  * Bounces and complaints from the email provider (OWNER-EMAILS.md §8).
@@ -42,6 +44,21 @@ export async function POST(request: NextRequest) {
   if (event.kind === "ignored") return NextResponse.json({ ok: true });
 
   const admin = createAdminClient();
+  // Sending health of an agency's own domain (white-label phase B): more
+  // than 5% bounces in a day pauses it. Never stops the rest.
+  if (event.kind !== "soft_bounce") {
+    const kind =
+      event.kind === "delivered"
+        ? "delivered"
+        : event.kind === "hard_bounce"
+          ? "bounced"
+          : "complained";
+    await recordDomainEvent(admin, defaultSender(), event.from, kind).catch((error) =>
+      console.error(
+        JSON.stringify({ event: "email_domain_event_failed", error: String(error) }),
+      ),
+    );
+  }
   const { data: row } = await admin
     .from("owner_email_log")
     .select("id, recipient")

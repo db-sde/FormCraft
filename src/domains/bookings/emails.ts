@@ -122,7 +122,7 @@ export async function sendBookingEmails(
     sequence: kind === "rescheduled" ? 1 : 0,
   });
 
-  const { brand, fromName } = await workspaceEmailBrand(admin, type.workspace_id);
+  const { brand, fromName, from } = await workspaceEmailBrand(admin, type.workspace_id);
   const attendee = cleanAddress(b.attendee_email);
   // Each email counts against the workspace's monthly allowance. The
   // attendee's own confirmation, change and cancellation always go (they
@@ -200,6 +200,7 @@ export async function sendBookingEmails(
         to: [attendee],
         subject: `${SUBJECT[kind]}: ${type.name}`.slice(0, 200),
         fromName,
+        from,
         html: renderEmailHtml({
           brand,
           tag: SUBJECT[kind],
@@ -240,6 +241,7 @@ export async function sendBookingEmails(
       to: [hostEmail],
       subject: `${SUBJECT[kind]}: ${type.name} with ${who}`.slice(0, 200),
       fromName,
+      from,
       html: renderEmailHtml({
         brand,
         tag: SUBJECT[kind],

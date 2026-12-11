@@ -1,7 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import type { ThemeV1 } from "@/domains/forms/schema/v1";
-import { readEmailBranding } from "@/domains/notifications/branding";
+import { readEmailBranding, workspaceEmailBrand } from "@/domains/notifications/branding";
+import { whiteLabelFrom } from "@/domains/notifications/mailer";
 import { renderTemplate, replyToAddress, type MergeContext } from "./render";
 import type { StoredTemplate } from "./queries";
 
@@ -27,6 +28,7 @@ export async function renderForSend(
   html: string;
   text: string;
   fromName?: string;
+  from?: string;
   replyTo?: string;
 }> {
   const { data: ws } = await admin
@@ -35,14 +37,21 @@ export async function renderForSend(
     .eq("id", input.workspaceId)
     .maybeSingle();
   const branding = readEmailBranding(ws?.email_branding);
+  const sender = await workspaceEmailBrand(admin, input.workspaceId);
   const ownerEmail = (ws?.owner as { email: string | null } | null)?.email ?? null;
   const rendered = renderTemplate(input.stored.template, input.merge, {
     accent: branding.accentColor ?? input.theme?.primaryColor ?? "#c93a23",
-    logoUrl: input.theme?.logoUrl ?? branding.logoUrl,
+    logoUrl: input.theme?.logoUrl ?? branding.logoUrl ?? sender.brand?.logoUrl,
     ownerName: ws?.name ?? "the form's owner",
     footerReason: input.footerReason,
+    whiteLabel: sender.whiteLabel,
   });
-  const fromName = (input.stored.template.senderName || branding.fromName || "")
+  const fromName = (
+    input.stored.template.senderName ||
+    branding.fromName ||
+    (sender.whiteLabel ? sender.fromName : "") ||
+    ""
+  )
     .replace(/[\r\n]+/g, " ")
     .trim();
   return {
@@ -50,6 +59,11 @@ export async function renderForSend(
     html: rendered.html,
     text: rendered.text,
     fromName: fromName || undefined,
+    // White-label: the agency's own domain once verified (phase B).
+    from:
+      sender.whiteLabel && sender.fromAddress
+        ? whiteLabelFrom(fromName, sender.fromAddress)
+        : undefined,
     replyTo: replyToAddress(input.stored.template, input.merge, ownerEmail) ?? undefined,
   };
 }

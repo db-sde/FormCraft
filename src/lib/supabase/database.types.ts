@@ -1162,6 +1162,109 @@ export type Database = {
           },
         ];
       };
+      email_domain_days: {
+        Row: {
+          bounced: number;
+          complained: number;
+          day: string;
+          delivered: number;
+          domain_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          bounced?: number;
+          complained?: number;
+          day: string;
+          delivered?: number;
+          domain_id: string;
+        };
+        Update: {
+          bounced?: number;
+          complained?: number;
+          day?: string;
+          delivered?: number;
+          domain_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "email_domain_days_domain_id_fkey";
+            columns: ["domain_id"];
+            isOneToOne: false;
+            referencedRelation: "email_domains";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      email_domains: {
+        Row: {
+          agency_id: string;
+          created_at: string;
+          domain: string;
+          from_local: string;
+          id: string;
+          last_checked_at: string | null;
+          last_error: string | null;
+          next_check_at: string;
+          paused_at: string | null;
+          paused_reason: string | null;
+          records: Json;
+          resend_domain_id: string;
+          status: string;
+          verified_at: string | null;
+          workspace_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          agency_id: string;
+          created_at?: string;
+          domain: string;
+          from_local?: string;
+          id?: string;
+          last_checked_at?: string | null;
+          last_error?: string | null;
+          next_check_at?: string;
+          paused_at?: string | null;
+          paused_reason?: string | null;
+          records?: Json;
+          resend_domain_id: string;
+          status?: string;
+          verified_at?: string | null;
+          workspace_id?: string | null;
+        };
+        Update: {
+          agency_id?: string;
+          created_at?: string;
+          domain?: string;
+          from_local?: string;
+          id?: string;
+          last_checked_at?: string | null;
+          last_error?: string | null;
+          next_check_at?: string;
+          paused_at?: string | null;
+          paused_reason?: string | null;
+          records?: Json;
+          resend_domain_id?: string;
+          status?: string;
+          verified_at?: string | null;
+          workspace_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "email_domains_agency_id_fkey";
+            columns: ["agency_id"];
+            isOneToOne: false;
+            referencedRelation: "agencies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "email_domains_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       email_suppressions: {
         Row: {
           created_at: string;
@@ -5076,6 +5179,13 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      email_domain_event: {
+        Args: { p_domain: string; p_kind: string };
+        Returns: {
+          domain_id: string;
+          paused: boolean;
+        }[];
       };
       email_verification_attempt: {
         Args: { p_question_id: string; p_response_id: string };

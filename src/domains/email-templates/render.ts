@@ -155,6 +155,8 @@ export function renderTemplate(
     /** Who's sending, for the required footer line. */
     ownerName: string;
     footerReason: string;
+    /** White-label (P1 spec 3): no "via Haikuform" in the footer. */
+    whiteLabel?: boolean;
   },
 ): Rendered {
   const accent = template.brand.accentColor ?? options.accent;
@@ -221,7 +223,7 @@ export function renderTemplate(
       }
     }
   }
-  const footer = `Sent by ${options.ownerName} via Haikuform. ${options.footerReason}`;
+  const footer = `Sent by ${options.ownerName}${options.whiteLabel ? "" : " via Haikuform"}. ${options.footerReason}`;
   text.push("—", footer);
   const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="x-apple-disable-message-reformatting"><title>${esc(subject)}</title></head><body style="margin:0;padding:0;background:#f4f1ea">${
     preheader

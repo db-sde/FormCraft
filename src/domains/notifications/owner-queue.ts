@@ -311,6 +311,7 @@ async function deliver(
       html: email.html,
       text: email.text,
       fromName: email.fromName,
+      from: email.from,
       replyTo: email.replyTo,
       // The provider ignores a repeat of the same key: a retry after a
       // crash never sends twice.
@@ -345,7 +346,7 @@ async function composeOwnerEmail(admin: Client, row: LogRow) {
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "";
   const responseUrl = `${appUrl}/forms/${row.form_id}/responses/${row.response_id}`;
   const settingsUrl = `${appUrl}/forms/${row.form_id}/integrations?section=email`;
-  const { brand, fromName } = await workspaceEmailBrand(admin, row.workspace_id);
+  const { brand, fromName, from } = await workspaceEmailBrand(admin, row.workspace_id);
   const { entitlements } = await getWorkspacePlan(admin, row.workspace_id);
   const stored = await templateForSend(
     admin,
@@ -391,6 +392,7 @@ async function composeOwnerEmail(admin: Client, row: LogRow) {
       answers,
     }),
     fromName,
+    from,
     replyTo: process.env.EMAIL_REPLY_TO || undefined,
   };
 }

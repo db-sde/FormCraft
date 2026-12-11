@@ -388,4 +388,56 @@ test.describe("white-label: the settings tab", () => {
     ).toHaveCount(0);
     await other.close();
   });
+
+  test("phase B: emails go from the agency's own domain once it's verified", async ({
+    page,
+  }) => {
+    test.skip(!process.env.RESEND_BASE_URL, "needs the stand-in email API");
+    const fakeEmail = process.env.RESEND_BASE_URL!;
+    const owner = users[0]!;
+    const domain = `mail-${homeId.slice(0, 8)}.acme.example.com`;
+    await loginViaUI(page, owner.email, owner.password);
+    await page.goto("/settings?tab=white-label");
+    await expect(
+      page.getByRole("heading", { name: "Send emails from your own domain" }),
+    ).toBeVisible();
+    await page.getByLabel("Sending domain").fill(domain);
+    await page.getByRole("button", { name: "Add domain" }).click();
+    const records = page.getByRole("list", { name: "DNS records" });
+    await expect(records.getByText("resend._domainkey")).toBeVisible();
+    await expect(records.getByText("Not found yet").first()).toBeVisible();
+    await expect(page.getByText(/Until all required records are found/)).toBeVisible();
+
+    // The agency adds the records; the provider (a stand-in) finds them.
+    await fetch(`${fakeEmail}/__domains/${encodeURIComponent(domain)}/verified`, {
+      method: "POST",
+    });
+    await page.getByRole("button", { name: "Check records" }).click();
+    await expect(
+      page.getByText(`Verified. Emails now go from Acme Forms <forms@${domain}>.`),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("listitem").filter({ hasText: `Emails from forms@${domain}` }),
+    ).toContainText("Verified");
+
+    // An invitation now comes from the agency, with no Haikuform in it.
+    const invitee = `e2e-wl-invite-${homeId.slice(0, 8)}@example.com`;
+    await page.goto("/settings?tab=members");
+    await page.getByLabel("Email").fill(invitee);
+    await page.getByRole("button", { name: "Invite", exact: true }).click();
+    await expect(page.getByText(/^Invitation sent to /)).toBeVisible();
+    await expect
+      .poll(async () => {
+        const sent = (await (await fetch(`${fakeEmail}/sent`)).json()) as {
+          from?: string;
+          to: string[] | string;
+          subject: string;
+        }[];
+        const mail = sent.findLast((m) => [m.to].flat().includes(invitee));
+        return mail
+          ? { from: mail.from, haikuform: /haikuform/i.test(mail.subject) }
+          : null;
+      })
+      .toEqual({ from: `Acme Forms <forms@${domain}>`, haikuform: false });
+  });
 });

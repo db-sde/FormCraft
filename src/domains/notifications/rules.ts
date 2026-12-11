@@ -217,7 +217,10 @@ export async function sendRuleEmails(
     const send = options.send === undefined ? defaultSender() : options.send;
     const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "";
     const { entitlements } = await getWorkspacePlan(admin, ctx.form.workspaceId);
-    const { brand, fromName } = await workspaceEmailBrand(admin, ctx.form.workspaceId);
+    const { brand, fromName, from } = await workspaceEmailBrand(
+      admin,
+      ctx.form.workspaceId,
+    );
     const documents = rules.some((r) => r.attachDocument)
       ? await listFormDocuments(admin, ctx.form.id)
       : [];
@@ -283,6 +286,7 @@ export async function sendRuleEmails(
               brand,
             ),
             fromName,
+            from,
           };
       const attachments: OutgoingEmail["attachments"] = [];
       const doc = documents.find((d) => d.kind === rule.attachDocument && d.enabled);

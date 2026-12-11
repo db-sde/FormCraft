@@ -19,6 +19,7 @@ import {
   type InvitableRole,
 } from "@/domains/workspaces";
 import { sendInvitationEmail } from "@/domains/notifications/invite";
+import { workspaceEmailBrand } from "@/domains/notifications/branding";
 import { getCurrentWorkspace, WORKSPACE_COOKIE } from "@/lib/auth/current-workspace";
 import { requireUser } from "@/lib/auth/require-user";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -69,6 +70,7 @@ export async function inviteMemberAction(
         (user.user_metadata?.full_name as string | undefined) || user.email || "",
       role,
       link,
+      sender: await workspaceEmailBrand(admin, workspace.id),
     });
     revalidatePath("/settings");
     return {

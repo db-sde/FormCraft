@@ -96,7 +96,10 @@ export type AuditAction =
   | "agency.slots_changed"
   | "agency.access_changed"
   | "agency.settings_changed"
-  | "workspace.white_label_changed";
+  | "workspace.white_label_changed"
+  | "workspace.email_domain_added"
+  | "workspace.email_domain_removed"
+  | "workspace.email_domain_resumed";
 
 export type AuditEntry = {
   workspaceId: string;

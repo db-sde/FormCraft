@@ -9,6 +9,7 @@ import {
 } from "@/domains/responses/context";
 import { logResponseEvent } from "@/domains/responses/timeline";
 import { renderEmailHtml } from "@/domains/notifications/email-layout";
+import { workspaceEmailBrand } from "@/domains/notifications/branding";
 import { cleanAddress, defaultSender, type Send } from "@/domains/notifications/mailer";
 import { renderDocumentPdf, type DocumentContent } from "./pdf";
 import { effectiveWhiteLabel } from "@/domains/white-label";
@@ -404,10 +405,14 @@ async function emailDocument(
   const pdf = await renderDocumentPdf(content);
   const title = `${content.heading} · ${content.numberLabel}`;
   const body = `Attached: ${label.toLowerCase()} ${content.numberLabel} for “${ctx.form.title}”.`;
+  // White-label (P1 spec 3): the agency's name, look and sending domain.
+  const sender = await workspaceEmailBrand(admin, ctx.form.workspaceId);
   const result = await send({
     to,
     subject: `${content.heading}: ${ctx.form.title}`.slice(0, 200),
+    ...(sender.whiteLabel ? { fromName: sender.fromName, from: sender.from } : {}),
     html: renderEmailHtml({
+      ...(sender.whiteLabel ? { brand: sender.brand } : {}),
       tag: label,
       tagColor: "#e3eaf3",
       title,
