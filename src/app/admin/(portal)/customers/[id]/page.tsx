@@ -64,6 +64,20 @@ type Profile = {
   };
 };
 
+type AgencyInfo = {
+  kind?: string;
+  archived_at?: string | null;
+  agency: {
+    id: string;
+    name: string;
+    status: string;
+    home_workspace_id: string;
+    extra_slots: number;
+    used: number;
+    allowed: number;
+  } | null;
+};
+
 type Trial = {
   paying: boolean;
   trial: {
@@ -127,7 +141,7 @@ export default async function CustomerPage({
   if (!UUID.test(id)) notFound();
   const can = (p: Parameters<typeof staff.permissions.includes>[0]) =>
     staff.permissions.includes(p);
-  const [profile, plans, history, activity, trialInfo] = await Promise.all([
+  const [profile, plans, history, activity, trialInfo, agencyInfo] = await Promise.all([
     adminCall<Profile>("admin_customer_profile", { p_workspace_id: id }),
     can("plans.read") ? adminCall<{ plans: PlanOption[] }>("admin_list_plans") : null,
     adminCall<{ requests: WorkspaceRequest[] }>("admin_workspace_requests", {
@@ -138,7 +152,9 @@ export default async function CustomerPage({
       p_limit: 40,
     }),
     adminCall<Trial>("admin_workspace_trial", { p_workspace_id: id }),
+    adminCall<AgencyInfo>("admin_workspace_agency", { p_workspace_id: id }),
   ]);
+  const agency = agencyInfo.ok ? agencyInfo : null;
   if (!profile.ok) notFound();
   const tab = TABS.some((t) => t.id === rawTab) ? rawTab! : "overview";
   const { workspace: w, counts, integrations } = profile;
@@ -245,6 +261,37 @@ export default async function CustomerPage({
             </>
           )}
           .{w.status_message && <> Told the customer: “{w.status_message}”</>}
+        </div>
+      )}
+
+      {agency?.agency && (
+        <div
+          role="note"
+          className="rounded-[12px] border border-[#1E3A5F] bg-[#EEF3F9] px-[18px] py-3.5 text-sm"
+        >
+          {agency.kind === "agency_home" ? (
+            <>
+              <b>Agency: {agency.agency.name}</b> ({agency.agency.status}).{" "}
+              {agency.agency.used} of {agency.agency.allowed} client workspaces used
+              {agency.agency.extra_slots > 0
+                ? `, ${agency.agency.extra_slots} extra bought`
+                : ""}
+              . Limits are shared across its workspaces. More slots: a plan override of
+              &ldquo;Client workspaces included&rdquo;.
+            </>
+          ) : (
+            <>
+              <b>Client workspace</b> of{" "}
+              <a
+                href={`/admin/customers/${agency.agency.home_workspace_id}`}
+                className="underline underline-offset-2"
+              >
+                {agency.agency.name}
+              </a>
+              {agency.archived_at ? " (archived: read-only, forms closed)" : ""}. It runs
+              on the agency&apos;s plan and shares its limits.
+            </>
+          )}
         </div>
       )}
 

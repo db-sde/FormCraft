@@ -84,6 +84,18 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
   "src/app/api/cron/webhooks/dispatch/route.ts": "scheduled worker: no user, CRON_SECRET",
   "src/app/api/embed/events/route.ts":
     "anonymous respondent: authorised by the response id or token, not a session",
+  "src/app/(dashboard)/clients/actions.ts":
+    "client workspaces (P1 spec 1): agency functions are service-only and re-check the actor is the agency's owner or admin; billing calls",
+  "src/app/(dashboard)/clients/page.tsx":
+    "the agency's usage, slots and team across its workspaces, after checking the viewer is in its own workspace",
+  "src/app/handover/[token]/page.tsx":
+    "a handover link: authorised by its token (stored hashed), shown only to the address it was sent to",
+  "src/app/handover/actions.ts":
+    "taking a handed-over workspace: the token and the signed-in address decide, then service-only functions and checkout",
+  "src/app/handover/complete/page.tsx":
+    "back from paying for a handed-over workspace: only the person who claimed it, and Stripe's own answer",
+  "src/components/app-shell/workspace-shell.tsx":
+    "agency names and slots for the switcher, and an agency's shared usage, for workspaces the user is in",
   "src/app/api/oembed/route.ts":
     "public oEmbed (WordPress, P1 spec 6): reads one form's title by its public link, no session",
   "src/app/api/forms/[id]/responses/delete/route.ts":

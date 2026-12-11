@@ -209,6 +209,9 @@ test.describe("smoke: every page renders cleanly", () => {
       signedIn["/bookings"] = "/bookings";
       signedIn["/blocks"] = "/blocks";
       signedIn["/blocks/[id]"] = `/blocks/${block!.id}`;
+      // Not an agency: the page says what the Agency plan adds.
+      signedIn["/clients"] = "/clients";
+      signedIn["/handover/complete"] = "/handover/complete";
       for (const [route, path] of Object.entries(signedIn)) {
         await expectHealthy(page, path, problems);
         visited.add(route);
@@ -240,6 +243,11 @@ test.describe("smoke: every page renders cleanly", () => {
       await expectHealthy(page, `/invite/${"x".repeat(43)}`, problems);
       await expect(page.getByText("This invitation doesn't work")).toBeVisible();
       visited.add("/invite/[token]");
+
+      // A handover link that doesn't work explains itself (P1 spec 1).
+      await expectHealthy(page, `/handover/${"x".repeat(43)}`, problems);
+      await expect(page.getByText("This link doesn't work")).toBeVisible();
+      visited.add("/handover/[token]");
 
       // An attendee's booking page, from their manage link.
       const { data: bookingType } = await adminClient()

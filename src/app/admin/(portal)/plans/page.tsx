@@ -15,6 +15,18 @@ import { cn } from "cn";
 
 export const metadata: Metadata = { title: "Plans" };
 
+type AgencyRow = {
+  id: string;
+  name: string;
+  status: string;
+  home_workspace_id: string;
+  plan_id: string;
+  trial_ends_at: string | null;
+  extra_slots: number;
+  used: number;
+  allowed: number;
+};
+
 type Plan = {
   id: string;
   name: string;
@@ -28,7 +40,11 @@ type Plan = {
  * words, side by side, and a typed editor instead of JSON. */
 export default async function PlansPage() {
   const { staff } = await requireStaff("plans.read");
-  const result = await adminCall<{ plans: Plan[] }>("admin_list_plans");
+  const [result, agencyResult] = await Promise.all([
+    adminCall<{ plans: Plan[] }>("admin_list_plans"),
+    adminCall<{ agencies: AgencyRow[] }>("admin_list_agencies"),
+  ]);
+  const agencies = agencyResult.ok ? agencyResult.agencies : [];
   const plans = result.ok ? result.plans : [];
   const keys = ENTITLEMENT_KEYS;
   const limits = keys.filter((k) => ENTITLEMENTS[k]!.kind === "limit");
@@ -123,6 +139,54 @@ export default async function PlansPage() {
               </summary>
               {table(features, "Feature")}
             </details>
+          </Card>
+          <Card as="section" aria-labelledby="agencies" className="overflow-hidden">
+            <SectionTitle id="agencies" className="px-5 pt-5 pb-2">
+              Agencies
+            </SectionTitle>
+            {agencies.length === 0 ? (
+              <Empty>No agencies yet.</Empty>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[640px] border-collapse">
+                  <caption className="sr-only">Agencies</caption>
+                  <thead>
+                    <tr>
+                      <th className={th}>Agency</th>
+                      <th className={th}>Plan</th>
+                      <th className={th}>Client workspaces</th>
+                      <th className={th}>Extra slots</th>
+                      <th className={th}>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {agencies.map((a) => (
+                      <tr key={a.id}>
+                        <th scope="row" className={cn(td, "text-left font-medium")}>
+                          <a
+                            href={`/admin/customers/${a.home_workspace_id}`}
+                            className="underline underline-offset-2"
+                          >
+                            {a.name}
+                          </a>
+                        </th>
+                        <td className={td}>
+                          {a.plan_id}
+                          {a.trial_ends_at ? " (trial)" : ""}
+                        </td>
+                        <td className={cn(td, "tabular-nums")}>
+                          {count(a.used)} of {count(a.allowed)}
+                        </td>
+                        <td className={cn(td, "tabular-nums")}>{count(a.extra_slots)}</td>
+                        <td className={td}>
+                          {a.status === "active" ? "Active" : "Ended"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </Card>
           {staff.permissions.includes("plans.change") && plans.length > 0 && (
             <PlanEditor plans={plans} />

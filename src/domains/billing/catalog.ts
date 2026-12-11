@@ -10,7 +10,7 @@ import { ENTITLEMENT_DEFAULTS, type Entitlements, type Feature } from "./entitle
  * Prices are US dollars per month. `annual` is the per-month price when
  * paid yearly.
  */
-export const PUBLIC_PLAN_IDS = ["free", "starter", "pro", "business"] as const;
+export const PUBLIC_PLAN_IDS = ["free", "starter", "pro", "business", "agency"] as const;
 export type PublicPlanId = (typeof PUBLIC_PLAN_IDS)[number];
 /** Enterprise is for custom contracts only (never listed). */
 export type PlanId = PublicPlanId | "enterprise";
@@ -20,6 +20,8 @@ export const PLAN_PRICES: Record<PublicPlanId, { monthly: number; annual: number
   starter: { monthly: 19, annual: 15 },
   pro: { monthly: 49, annual: 39 },
   business: { monthly: 89, annual: 69 },
+  // Agency (P1 spec 1, approved 9 Dec 2026).
+  agency: { monthly: 149, annual: 119 },
 };
 
 /** Prices in Indian rupees for checkout through Razorpay (26 Nov 2026:
@@ -31,13 +33,28 @@ export const PLAN_PRICES_INR: Record<PublicPlanId, { monthly: number; annual: nu
     starter: { monthly: 1_599, annual: 1_299 },
     pro: { monthly: 4_199, annual: 3_299 },
     business: { monthly: 7_599, annual: 5_899 },
+    agency: { monthly: 12_499, annual: 9_999 },
   };
+
+/** An extra client workspace on Agency, a month (P1 spec 1). Yearly
+ * plans pay 12 × this a year (owner's answer, 10 Dec 2026). */
+export const CLIENT_WORKSPACE_ADDON = { usd: 9, inr: 799 } as const;
+
+/** The add-on's price for a billing period, in the currency's major
+ * unit: a month, or 12 months on a yearly plan. */
+export function clientWorkspaceAddonPrice(
+  currency: "usd" | "inr",
+  interval: "month" | "year",
+): number {
+  return CLIENT_WORKSPACE_ADDON[currency] * (interval === "year" ? 12 : 1);
+}
 
 export const PLAN_NAMES: Record<PlanId, string> = {
   free: "Free",
   starter: "Starter",
   pro: "Pro",
   business: "Business",
+  agency: "Agency",
   enterprise: "Enterprise",
 };
 
@@ -46,6 +63,7 @@ export const PLAN_TAGLINES: Record<PublicPlanId, string> = {
   starter: "Creators, freelancers, small businesses",
   pro: "Growing teams, marketers, agencies",
   business: "Larger teams, IT-managed companies",
+  agency: "Agencies running forms for clients",
 };
 
 const STARTER_FEATURES: Feature[] = [
@@ -95,6 +113,8 @@ const BUSINESS_FEATURES: Feature[] = [
   "scim",
 ];
 
+const AGENCY_FEATURES: Feature[] = [...BUSINESS_FEATURES, "client_workspaces"];
+
 function plan(features: Feature[], limits: Partial<Entitlements>): Entitlements {
   const result = { ...ENTITLEMENT_DEFAULTS, ...limits } as Record<string, unknown>;
   for (const f of features) result[f] = true;
@@ -111,7 +131,7 @@ export const PLAN_ENTITLEMENTS: Record<PlanId, Entitlements> = {
     custom_domains: 1,
     ai_credits_per_month: 100,
     emails_per_month: 2_000,
-    address_lookups_per_month: 500,
+    address_lookups_per_month: 250,
     recording_seconds: 180,
     booking_types: null,
     api_requests_per_minute: 150,
@@ -127,7 +147,7 @@ export const PLAN_ENTITLEMENTS: Record<PlanId, Entitlements> = {
     custom_domains: 3,
     ai_credits_per_month: 1_000,
     emails_per_month: 10_000,
-    address_lookups_per_month: 2_000,
+    address_lookups_per_month: 500,
     recording_seconds: 600,
     booking_types: null,
     api_requests_per_minute: 300,
@@ -145,13 +165,34 @@ export const PLAN_ENTITLEMENTS: Record<PlanId, Entitlements> = {
     custom_domains: null,
     ai_credits_per_month: 2_000,
     emails_per_month: 25_000,
-    address_lookups_per_month: 2_500,
+    address_lookups_per_month: 750,
     recording_seconds: 600,
     booking_types: null,
     api_requests_per_minute: 1_000,
     api_burst: 50_000,
     api_requests_per_day: null,
     api_keys: null,
+  }),
+  // P1 spec 1: the agency's own workspace and 10 client workspaces, with
+  // these limits shared across all of them (domains/billing pooling).
+  // API limits, keys and recording length are Business's, per workspace
+  // (owner's answer, 10 Dec 2026).
+  agency: plan(AGENCY_FEATURES, {
+    responses_per_month: 150_000,
+    members: null,
+    upload_mb: 100,
+    storage_mb: 500_000,
+    custom_domains: null,
+    ai_credits_per_month: 4_000,
+    emails_per_month: 60_000,
+    address_lookups_per_month: 1_000,
+    recording_seconds: 600,
+    booking_types: null,
+    api_requests_per_minute: 1_000,
+    api_burst: 50_000,
+    api_requests_per_day: null,
+    api_keys: null,
+    client_workspace_slots: 10,
   }),
   // Custom contracts: Business, with limits set per deal by overrides.
   enterprise: plan(BUSINESS_FEATURES, {
@@ -177,14 +218,14 @@ export const PLAN_ENTITLEMENTS: Record<PlanId, Entitlements> = {
 /** The cheapest public plan that includes a feature (for "Available on
  * Starter and up"). */
 export function minimumPlanFor(feature: Feature): PublicPlanId {
-  return PUBLIC_PLAN_IDS.find((id) => PLAN_ENTITLEMENTS[id][feature]) ?? "business";
+  return PUBLIC_PLAN_IDS.find((id) => PLAN_ENTITLEMENTS[id][feature]) ?? "agency";
 }
 
 /** "Available on Pro and up." */
 export function upgradeHint(feature: Feature): string {
   const plan = minimumPlanFor(feature);
-  return plan === "business"
-    ? "Available on the Business plan."
+  return plan === "agency"
+    ? "Available on the Agency plan."
     : `Available on ${PLAN_NAMES[plan]} and up.`;
 }
 
@@ -244,5 +285,6 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       "granular_permissions",
     ],
   },
-  { title: "Business", features: ["audit_log", "auto_deletion", "sso", "scim"] },
+  { title: "Business and up", features: ["audit_log", "auto_deletion", "sso", "scim"] },
+  { title: "Agency", features: ["client_workspaces"] },
 ];

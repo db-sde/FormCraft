@@ -21,11 +21,14 @@ export function ApiKeySettings({
   allowed,
   isAdmin,
   appUrl,
+  agencyHome = false,
 }: {
   keys: ApiKeySummary[];
   allowed: boolean;
   isAdmin: boolean;
   appUrl: string;
+  /** An agency's own workspace: keys may list its workspaces (P1 spec 1). */
+  agencyHome?: boolean;
 }) {
   const [name, setName] = useState("");
   const [scopes, setScopes] = useState<string[]>([
@@ -90,6 +93,7 @@ export function ApiKeySettings({
                 ["responses:read", "Read responses"],
                 ["hooks:write", "Subscribe to responses"],
                 ["forms:write", "Archive and restore forms"],
+                ...(agencyHome ? [["agency:read", "Read agency workspaces"]] : []),
               ].map(([scope, label]) => (
                 <label key={scope} className="flex items-center gap-1.5">
                   <input

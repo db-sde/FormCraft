@@ -16,7 +16,9 @@ type Client = SupabaseClient<Database>;
  * (migration 62); these functions run as the signed-in member.
  */
 
-export const TEMPLATE_VISIBILITIES = ["private", "workspace"] as const;
+/** "clients": an agency's own workspace shares it with every client
+ * workspace too (P1 spec 1). */
+export const TEMPLATE_VISIBILITIES = ["private", "workspace", "clients"] as const;
 export type TemplateVisibility = (typeof TEMPLATE_VISIBILITIES)[number];
 
 export type WorkspaceTemplateCard = {
@@ -119,6 +121,35 @@ export async function listWorkspaceTemplates(
       ).length,
     };
   });
+}
+
+/** An agency's templates for all its clients (P1 spec 1), as a client
+ * workspace's library shows them. Row-level security lets members of
+ * the agency's client workspaces read just these. */
+export async function listAgencyTemplates(
+  supabase: Client,
+  homeWorkspaceId: string,
+  userId: string,
+): Promise<WorkspaceTemplateCard[]> {
+  const all = await listWorkspaceTemplates(supabase, homeWorkspaceId, userId);
+  return all.filter((t) => t.visibility === "clients");
+}
+
+/** A new form's schema from one of the agency's shared templates. */
+export async function schemaFromAgencyTemplate(
+  supabase: Client,
+  homeWorkspaceId: string,
+  templateId: string,
+): Promise<{ title: string; schema: FormSchemaV1 } | null> {
+  const { data, error } = await supabase
+    .from("workspace_templates")
+    .select("id")
+    .eq("id", templateId)
+    .eq("workspace_id", homeWorkspaceId)
+    .eq("visibility", "clients")
+    .maybeSingle();
+  if (error) throw error;
+  return data ? schemaFromWorkspaceTemplate(supabase, homeWorkspaceId, templateId) : null;
 }
 
 /** The schema for a new form from a template: checked again, with fresh

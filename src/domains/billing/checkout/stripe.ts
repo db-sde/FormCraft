@@ -16,16 +16,28 @@ type StripeSubscription = {
   items?: {
     data: {
       id: string;
+      quantity?: number;
       current_period_end?: number;
+      metadata?: Record<string, string>;
       price?: { product?: string; recurring?: { interval?: string } };
     }[];
   };
 };
 
+/** The subscription item for extra client workspaces (P1 spec 1): its
+ * quantity is the number of slots bought. */
+const SLOT_ITEM = "client_workspace_slots";
+function slotItem(sub: StripeSubscription) {
+  return sub.items?.data.find((i) => i.metadata?.kind === SLOT_ITEM);
+}
+function planItem(sub: StripeSubscription) {
+  return sub.items?.data.find((i) => i.metadata?.kind !== SLOT_ITEM);
+}
+
 async function stripe<T>(
   path: string,
   params?: Record<string, string>,
-  method: "GET" | "POST" = params ? "POST" : "GET",
+  method: "GET" | "POST" | "DELETE" = params ? "POST" : "GET",
   fetchImpl: typeof fetch = fetch,
 ): Promise<T | null> {
   const keys = stripeBilling();
@@ -107,7 +119,7 @@ const STATUS: Record<string, SubscriptionState["status"]> = {
 export function stripeState(sub: StripeSubscription): SubscriptionState | null {
   const m = sub.metadata ?? {};
   if (!m.workspace_id || !m.plan_id) return null;
-  const end = sub.current_period_end ?? sub.items?.data[0]?.current_period_end;
+  const end = sub.current_period_end ?? planItem(sub)?.current_period_end;
   return {
     workspaceId: m.workspace_id,
     provider: "stripe",
@@ -119,6 +131,7 @@ export function stripeState(sub: StripeSubscription): SubscriptionState | null {
     status: STATUS[sub.status] ?? "pending",
     currentPeriodEnd: end ? new Date(end * 1000).toISOString() : null,
     cancelAtPeriodEnd: Boolean(sub.cancel_at_period_end),
+    ...(m.plan_id === "agency" ? { extraSlots: slotItem(sub)?.quantity ?? 0 } : {}),
   };
 }
 
@@ -195,6 +208,9 @@ export async function changeStripePlan(
     planName: string;
     interval: BillingInterval;
     amountMinor: number;
+    /** Agency's extra client workspaces, per slot for the new interval
+     * (P1 spec 1): kept on Agency, dropped when leaving it. */
+    slotUnitAmountMinor?: number;
   },
   fetchImpl: typeof fetch = fetch,
 ): Promise<StripeSubscription | null> {
@@ -204,7 +220,20 @@ export async function changeStripePlan(
     "GET",
     fetchImpl,
   );
-  const item = sub?.items?.data[0];
+  const item = sub ? planItem(sub) : undefined;
+  const slots = sub ? slotItem(sub) : undefined;
+  // Every item of a subscription shares one interval.
+  const slotParams: Record<string, string> = !slots
+    ? {}
+    : input.planId !== "agency"
+      ? { "items[1][id]": slots.id, "items[1][deleted]": "true" }
+      : {
+          "items[1][id]": slots.id,
+          "items[1][price_data][currency]": "usd",
+          "items[1][price_data][product]": String(slots.price?.product ?? ""),
+          "items[1][price_data][unit_amount]": String(input.slotUnitAmountMinor ?? 0),
+          "items[1][price_data][recurring][interval]": input.interval,
+        };
   if (!sub || !item) return null;
   const product = await stripe<{ id: string }>(
     "/v1/products",
@@ -225,6 +254,7 @@ export async function changeStripePlan(
       cancel_at_period_end: "false",
       "metadata[plan_id]": input.planId,
       "metadata[interval]": input.interval,
+      ...slotParams,
     },
     "POST",
     fetchImpl,
@@ -258,6 +288,96 @@ export async function stripePortalUrl(
     fetchImpl,
   );
   return session?.url ?? null;
+}
+
+/**
+ * Sets how many extra client workspaces an Agency subscription pays for
+ * (P1 spec 1). More: charged at once, prorated, and applied only if the
+ * payment goes through (Stripe keeps the change pending otherwise). Fewer:
+ * from the next invoice, with nothing refunded.
+ */
+export async function setStripeSlots(
+  input: {
+    subscriptionId: string;
+    slots: number;
+    interval: BillingInterval;
+    unitAmountMinor: number;
+  },
+  fetchImpl: typeof fetch = fetch,
+): Promise<StripeSubscription | null> {
+  const sub = await stripe<StripeSubscription>(
+    `/v1/subscriptions/${input.subscriptionId}`,
+    undefined,
+    "GET",
+    fetchImpl,
+  );
+  if (!sub) return null;
+  const current = slotItem(sub);
+  const more = input.slots > (current?.quantity ?? 0);
+  const timing: Record<string, string> = more
+    ? { proration_behavior: "always_invoice", payment_behavior: "pending_if_incomplete" }
+    : { proration_behavior: "none" };
+  if (current && input.slots === 0) {
+    const deleted = await stripe<{ deleted?: boolean }>(
+      `/v1/subscription_items/${current.id}?proration_behavior=none`,
+      undefined,
+      "DELETE",
+      fetchImpl,
+    );
+    if (!deleted) return null;
+  } else if (current) {
+    const updated = await stripe<{ id: string }>(
+      `/v1/subscription_items/${current.id}`,
+      { quantity: String(input.slots), ...timing },
+      "POST",
+      fetchImpl,
+    );
+    if (!updated) return null;
+  } else if (input.slots > 0) {
+    const product = await stripe<{ id: string }>(
+      "/v1/products",
+      { name: "Haikuform extra client workspace" },
+      "POST",
+      fetchImpl,
+    );
+    if (!product) return null;
+    const added = await stripe<{ id: string }>(
+      "/v1/subscription_items",
+      {
+        subscription: input.subscriptionId,
+        quantity: String(input.slots),
+        "price_data[currency]": "usd",
+        "price_data[product]": product.id,
+        "price_data[unit_amount]": String(input.unitAmountMinor),
+        "price_data[recurring][interval]": input.interval,
+        "metadata[kind]": SLOT_ITEM,
+        ...timing,
+      },
+      "POST",
+      fetchImpl,
+    );
+    if (!added) return null;
+  }
+  return stripe<StripeSubscription>(
+    `/v1/subscriptions/${input.subscriptionId}`,
+    undefined,
+    "GET",
+    fetchImpl,
+  );
+}
+
+/** Cancels a workspace's own subscription now, with prorated credit (a
+ * workspace brought into an agency, P1 spec 1). */
+export async function cancelStripeNow(
+  subscriptionId: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<StripeSubscription | null> {
+  return stripe<StripeSubscription>(
+    `/v1/subscriptions/${subscriptionId}?prorate=true&invoice_now=true`,
+    undefined,
+    "DELETE",
+    fetchImpl,
+  );
 }
 
 export type { StripeSubscription };

@@ -8,6 +8,7 @@ import { Copy, Lock, PencilLine, Search, Trash2, Users } from "lucide-react";
 import { toast } from "@/lib/toast";
 import type { WorkspaceTemplateCard as Card } from "@/domains/templates";
 import {
+  createFormFromAgencyTemplateAction,
   createFormFromWorkspaceTemplateAction,
   deleteWorkspaceTemplateAction,
   duplicateWorkspaceTemplateAction,
@@ -34,10 +35,17 @@ export function WorkspaceTemplates({
   templates,
   canEdit,
   canAdmin,
+  agencyHome = false,
+  fromAgency = null,
 }: {
   templates: Card[];
   canEdit: boolean;
   canAdmin: boolean;
+  /** An agency's own workspace: templates can be shared with every
+   * client workspace too (P1 spec 1). */
+  agencyHome?: boolean;
+  /** The agency's shared templates, in one of its client workspaces. */
+  fromAgency?: string | null;
 }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
@@ -89,7 +97,9 @@ export function WorkspaceTemplates({
               key={template.id}
               template={template}
               canEdit={canEdit}
-              canAdmin={canAdmin}
+              canAdmin={fromAgency ? false : canAdmin}
+              agencyHome={agencyHome}
+              fromAgency={fromAgency}
             />
           ))}
         </div>
@@ -102,10 +112,14 @@ export function WorkspaceTemplateCard({
   template,
   canEdit,
   canAdmin,
+  agencyHome = false,
+  fromAgency = null,
 }: {
   template: Card;
   canEdit: boolean;
   canAdmin: boolean;
+  agencyHome?: boolean;
+  fromAgency?: string | null;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -132,7 +146,25 @@ export function WorkspaceTemplateCard({
   const [renaming, setRenaming] = useState(false);
   const [title, setTitle] = useState(template.title);
   const [category, setCategory] = useState(template.category);
-  const shared = template.visibility === "workspace";
+  const shared = template.visibility !== "private";
+  const forClients = template.visibility === "clients";
+  const mine = template.mine && !fromAgency;
+
+  function toggleClients() {
+    start(async () => {
+      const result = await updateWorkspaceTemplateAction(template.id, {
+        visibility: forClients ? "workspace" : "clients",
+      });
+      if (result.ok) {
+        toast.success(
+          forClients
+            ? "Clients no longer see it."
+            : "Every client workspace can start a form from it now.",
+        );
+        router.refresh();
+      } else toast.error(result.message, { duration: 8000 });
+    });
+  }
 
   function toggleShared() {
     start(async () => {
@@ -201,10 +233,16 @@ export function WorkspaceTemplateCard({
         </h3>
         <p className="text-muted-foreground flex flex-wrap items-center gap-1.5 text-[12.5px]">
           {shared ? <Users className="size-3.5" /> : <Lock className="size-3.5" />}
-          {shared ? "Workspace" : "Only you"}
+          {fromAgency
+            ? `From ${fromAgency}`
+            : forClients
+              ? "Workspace and all clients"
+              : shared
+                ? "Workspace"
+                : "Only you"}
           {" · "}
           {template.category}
-          {template.createdByName && !template.mine
+          {template.createdByName && !template.mine && !fromAgency
             ? ` · by ${template.createdByName}`
             : ""}
           {" · "}
@@ -212,7 +250,10 @@ export function WorkspaceTemplateCard({
         </p>
         {canEdit && (
           <form
-            action={createFormFromWorkspaceTemplateAction.bind(null, template.id)}
+            action={(fromAgency
+              ? createFormFromAgencyTemplateAction
+              : createFormFromWorkspaceTemplateAction
+            ).bind(null, template.id)}
             className="mt-2.5"
           >
             <SubmitButton
@@ -225,7 +266,7 @@ export function WorkspaceTemplateCard({
           </form>
         )}
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
-          {template.mine && (
+          {mine && (
             <>
               <button
                 type="button"
@@ -248,9 +289,19 @@ export function WorkspaceTemplateCard({
               >
                 {shared ? "Make private" : "Share with workspace"}
               </button>
+              {agencyHome && (
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={toggleClients}
+                  className="font-semibold underline-offset-2 hover:underline disabled:opacity-50"
+                >
+                  {forClients ? "Stop sharing with clients" : "Share with all clients"}
+                </button>
+              )}
             </>
           )}
-          {canEdit && (
+          {canEdit && !fromAgency && (
             <button
               type="button"
               disabled={pending}
@@ -261,7 +312,7 @@ export function WorkspaceTemplateCard({
               <Copy className="size-3.5" /> Duplicate
             </button>
           )}
-          {(template.mine || canAdmin) && (
+          {(mine || canAdmin) && (
             <button
               type="button"
               disabled={pending}

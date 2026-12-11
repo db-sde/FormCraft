@@ -13,6 +13,8 @@ const PROTECTED_PREFIXES = [
   "/bookings",
   // Shared blocks: back here after signing in (QA FC15-10).
   "/blocks",
+  // An agency's clients (P1 spec 1).
+  "/clients",
 ];
 // Exact paths, not prefixes: `/signup` and `/forgot-password` each have
 // a "check your email" sub-page (`/signup/check-email`,

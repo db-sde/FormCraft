@@ -1,7 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { getWorkspacePlan, type Entitlements } from "./entitlements";
-import { currentPeriodStart } from "./usage";
 
 type Client = SupabaseClient<Database>;
 
@@ -49,20 +48,18 @@ export async function takeQuota(
   return data !== null;
 }
 
-/** How much of a quota is used this month. */
+/** How much of a quota is used this month: the workspace's own, or its
+ * agency's total when it shares an agency's limits (P1 spec 1). */
 export async function quotaUsed(
   admin: Client,
   workspaceId: string,
   metric: QuotaMetric,
 ): Promise<number> {
-  const { data } = await admin
-    .from("usage_counters")
-    .select("value")
-    .eq("workspace_id", workspaceId)
-    .eq("metric", metric)
-    .eq("period_start", currentPeriodStart())
-    .maybeSingle();
-  return Number(data?.value ?? 0);
+  const { data } = await admin.rpc("pooled_usage", {
+    p_workspace_id: workspaceId,
+    p_metric: metric,
+  });
+  return Number(data ?? 0);
 }
 
 /**

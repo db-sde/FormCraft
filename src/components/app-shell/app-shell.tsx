@@ -1,12 +1,13 @@
 "use client";
 
-import { Suspense, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { Suspense, useRef, useState, useSyncExternalStore } from "react";
 import { BlockedCreateNotice } from "@/components/dashboard/blocked-create-notice";
 import { useStoredValue } from "@/lib/hooks/use-stored-value";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import {
+  Building2,
   Check,
   ChevronsUpDown,
   EllipsisVertical,
@@ -23,7 +24,6 @@ import {
 } from "lucide-react";
 import { cn } from "cn";
 import { Dialog } from "radix-ui";
-import { switchWorkspaceAction } from "@/app/(dashboard)/actions";
 import { NewFormButton } from "@/components/dashboard/new-form-dialog";
 import { logOutAction } from "@/app/(auth)/actions";
 import type { OnboardingStep } from "@/domains/workspaces";
@@ -31,11 +31,16 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Brand, LogoMark } from "./brand";
+import {
+  PhoneWorkspaceSheet,
+  WorkspaceSwitcher,
+  type AgencyChoice,
+  type WorkspaceChoice,
+} from "./workspace-switcher";
 import { AppPhoneTabs, phoneTitleFor } from "./app-phone-tabs";
 
 type NavItem = {
@@ -170,8 +175,6 @@ function GettingStarted({ steps }: { steps: OnboardingStep[] }) {
   );
 }
 
-type WorkspaceChoice = { id: string; name: string; role: string };
-
 function MenuPlan({
   plan,
   onNavigate,
@@ -217,84 +220,6 @@ function MenuPlan({
         </>
       )}
     </div>
-  );
-}
-
-function WorkspaceSwitcher({
-  name,
-  memberCount,
-  workspaceId,
-  workspaces,
-}: {
-  name: string;
-  memberCount: number;
-  workspaceId: string;
-  workspaces: WorkspaceChoice[];
-}) {
-  const [switching, startSwitching] = useTransition();
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          aria-label="Workspace menu"
-          className="fc-focus border-border bg-background aria-expanded:border-ink flex w-full items-center gap-2.5 rounded-sm border px-2.5 py-2 text-left"
-        >
-          <span className="border-ink bg-primary font-heading text-primary-foreground grid size-[30px] shrink-0 place-items-center rounded-[8px] border text-[13px] leading-none font-bold">
-            {(name.trim()[0] ?? "W").toUpperCase()}
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col leading-tight">
-            <span className="truncate text-sm font-semibold">{name}</span>
-            <span className="text-muted-foreground text-xs">
-              {memberCount} member{memberCount === 1 ? "" : "s"}
-            </span>
-          </span>
-          <ChevronsUpDown className="text-muted-foreground size-4 shrink-0" />
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-[260px]">
-        <DropdownMenuLabel className="fc-caption pt-1.5 pb-1 text-[11px]">
-          Workspaces
-        </DropdownMenuLabel>
-        {workspaces.map((w) => {
-          const current = w.id === workspaceId;
-          return (
-            <DropdownMenuItem
-              key={w.id}
-              disabled={switching}
-              className={cn("min-h-[42px]", current && "bg-accent")}
-              onSelect={() => {
-                if (!current) startSwitching(() => switchWorkspaceAction(w.id));
-              }}
-            >
-              <span className="border-ink bg-primary font-heading text-primary-foreground grid size-6 place-items-center rounded-[6px] border text-[11px] font-bold">
-                {(w.name.trim()[0] ?? "W").toUpperCase()}
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col leading-tight">
-                <span className="truncate font-semibold">{w.name}</span>
-                {w.role !== "owner" && (
-                  <span className="text-muted-foreground text-xs capitalize">
-                    {w.role}
-                  </span>
-                )}
-              </span>
-              {current && <Check />}
-            </DropdownMenuItem>
-          );
-        })}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link href="/settings?tab=workspace">
-            <Settings /> Workspace settings
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link href="/settings?tab=members">
-            <UsersRound /> Members
-          </Link>
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
   );
 }
 
@@ -360,6 +285,7 @@ function Sidebar({
   workspaceName,
   workspaceId,
   workspaces,
+  agencies,
   canEdit,
   memberCount,
   userName,
@@ -371,6 +297,7 @@ function Sidebar({
   workspaceName: string;
   workspaceId: string;
   workspaces: WorkspaceChoice[];
+  agencies: AgencyChoice[];
   canEdit: boolean;
   memberCount: number;
   userName: string;
@@ -389,6 +316,7 @@ function Sidebar({
         memberCount={memberCount}
         workspaceId={workspaceId}
         workspaces={workspaces}
+        agencies={agencies}
       />
       {canEdit && <NewFormButton />}
       <nav aria-label="Main" className="flex flex-col gap-1">
@@ -430,6 +358,8 @@ export function AppShell({
   workspaceName,
   workspaceId,
   workspaces,
+  agencies = [],
+  isAgencyHome = false,
   canEdit,
   memberCount,
   formCount,
@@ -458,6 +388,10 @@ export function AppShell({
   workspaceName: string;
   workspaceId: string;
   workspaces: WorkspaceChoice[];
+  /** The agencies behind the workspaces listed (P1 spec 1). */
+  agencies?: AgencyChoice[];
+  /** The agency's own workspace: the menu gets Clients. */
+  isAgencyHome?: boolean;
   /** Editors and up can create forms; viewers only look. */
   canEdit: boolean;
   memberCount: number;
@@ -468,6 +402,7 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [switchOpen, setSwitchOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const isActive = useIsActive();
   const pathname = usePathname();
@@ -482,6 +417,9 @@ export function AppShell({
       match: ["/dashboard", "/forms"],
       count: formCount,
     },
+    ...(isAgencyHome
+      ? [{ href: "/clients", label: "Clients", icon: Building2, match: ["/clients"] }]
+      : []),
     { href: "/leads", label: "Leads", icon: UsersRound, match: ["/leads"] },
     {
       href: "/templates",
@@ -508,6 +446,7 @@ export function AppShell({
           workspaceName={workspaceName}
           workspaceId={workspaceId}
           workspaces={workspaces}
+          agencies={agencies}
           canEdit={canEdit}
           memberCount={memberCount}
           userName={userName}
@@ -537,7 +476,17 @@ export function AppShell({
               aria-hidden
               className="bg-input mb-2.5 h-1 w-10 self-center rounded-full"
             />
-            <div className="border-border bg-background mb-1.5 flex items-center gap-3 rounded-[8px] border p-2.5">
+            {/* The account row; with more than one workspace it opens
+                "Switch workspace" (P1 spec 1, screen agency-m1). */}
+            <button
+              type="button"
+              disabled={workspaces.length < 2}
+              onClick={() => setSwitchOpen(true)}
+              aria-label={
+                workspaces.length < 2 ? undefined : `Switch workspace: ${workspaceName}`
+              }
+              className="fc-focus border-border bg-background mb-1.5 flex min-h-14 items-center gap-3 rounded-[8px] border p-2.5 text-left disabled:cursor-default"
+            >
               <span className="border-ink bg-primary text-primary-foreground grid size-9 shrink-0 place-items-center rounded-full border text-xs font-bold">
                 {initials(userName || userEmail)}
               </span>
@@ -547,7 +496,10 @@ export function AppShell({
                   {userEmail}
                 </span>
               </span>
-            </div>
+              {workspaces.length > 1 && (
+                <ChevronsUpDown className="text-muted-foreground size-4 shrink-0" />
+              )}
+            </button>
             {/* The plan and this month's responses, with the way up
                 (phone fixes P2-14). The sheet closes from its scrim,
                 Escape or a link, so no close button in the account row. */}
@@ -587,6 +539,14 @@ export function AppShell({
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
+
+      <PhoneWorkspaceSheet
+        open={switchOpen}
+        onOpenChange={setSwitchOpen}
+        workspaceId={workspaceId}
+        workspaces={workspaces}
+        agencies={agencies}
+      />
 
       <div className="flex min-w-0 flex-1 flex-col">
         {phoneHeader && <div className="sticky top-0 z-30 md:hidden">{phoneHeader}</div>}
@@ -661,7 +621,11 @@ export function AppShell({
             {children}
           </div>
         </main>
-        {phoneFooter ? <div className="md:hidden">{phoneFooter}</div> : <AppPhoneTabs />}
+        {phoneFooter ? (
+          <div className="md:hidden">{phoneFooter}</div>
+        ) : (
+          <AppPhoneTabs clients={isAgencyHome} />
+        )}
       </div>
     </div>
   );

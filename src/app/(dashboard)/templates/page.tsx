@@ -4,12 +4,14 @@ import { ArrowLeft, FilePlus, LayoutTemplate, Plus } from "lucide-react";
 import {
   galleryCategories,
   listTemplates,
+  listAgencyTemplates,
   listWorkspaceTemplates,
   readTemplateFilters,
 } from "@/domains/templates";
 import { canAdmin, canEdit } from "@/domains/workspaces";
 import { WorkspaceTemplates } from "@/components/dashboard/workspace-template-card";
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
+import { workspaceManager } from "@/domains/agencies";
 import { getWorkspacePlan } from "@/domains/billing";
 import { notOnPlanMessage } from "@/domains/billing/entitlements";
 import {
@@ -38,11 +40,16 @@ export default async function TemplatesPage({
 }) {
   const params = await searchParams;
   const { supabase, user, workspace } = await getCurrentWorkspace();
-  const [templates, own, plan] = await Promise.all([
+  const [templates, own, plan, manager] = await Promise.all([
     listTemplates(supabase),
     listWorkspaceTemplates(supabase, workspace.id, user.id),
     getWorkspacePlan(supabase, workspace.id),
+    workspace.kind === "client" ? workspaceManager(supabase, workspace.id) : null,
   ]);
+  // A client workspace also offers its agency's shared templates (P1 spec 1).
+  const fromAgency = manager
+    ? await listAgencyTemplates(supabase, manager.homeWorkspaceId, user.id)
+    : [];
   const filters = readTemplateFilters(
     params,
     galleryCategories(templates).map((c) => c.id),
@@ -124,6 +131,29 @@ export default async function TemplatesPage({
             templates={own}
             canEdit={canEdit(workspace.role)}
             canAdmin={canAdmin(workspace.role)}
+            agencyHome={workspace.kind === "agency_home"}
+          />
+        </section>
+      )}
+
+      {manager && fromAgency.length > 0 && (
+        <section
+          className="mt-3 flex flex-col gap-3.5 max-md:order-last"
+          aria-label={`Templates from ${manager.agencyName}`}
+        >
+          <div className="flex items-baseline gap-2.5">
+            <h2 className="font-heading text-[26px] leading-[1.1] font-bold tracking-[-0.02em]">
+              From {manager.agencyName}
+            </h2>
+            <span className="text-muted-foreground text-[13px]">
+              {fromAgency.length} template{fromAgency.length === 1 ? "" : "s"}
+            </span>
+          </div>
+          <WorkspaceTemplates
+            templates={fromAgency}
+            canEdit={canEdit(workspace.role)}
+            canAdmin={false}
+            fromAgency={manager.agencyName}
           />
         </section>
       )}

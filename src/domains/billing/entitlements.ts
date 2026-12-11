@@ -31,6 +31,9 @@ export const ENTITLEMENT_DEFAULTS = {
   api_burst: 100 as number | null,
   api_requests_per_day: 5000 as number | null,
   api_keys: 2 as number | null,
+  /** Client workspaces an agency may run at once (P1 spec 1), before
+   * extra slots it buys. */
+  client_workspace_slots: 0 as number | null,
   // Features on every plan.
   popup_embeds: true,
   multilingual: true,
@@ -82,6 +85,10 @@ export const ENTITLEMENT_DEFAULTS = {
   auto_deletion: false,
   sso: false,
   scim: false,
+  // Agency.
+  /** Client workspaces, client logins and handing a workspace over (P1
+   * spec 1). */
+  client_workspaces: false,
 };
 
 export type Entitlements = typeof ENTITLEMENT_DEFAULTS;
@@ -211,6 +218,7 @@ const FEATURE_NAMES: Record<Feature, string> = {
   auto_deletion: "Automatic deletion of old responses",
   sso: "Single sign-on",
   scim: "SCIM provisioning",
+  client_workspaces: "Client workspaces",
 };
 
 /** Throws when the workspace's plan doesn't include a feature. */
@@ -305,10 +313,11 @@ export const MINIMUM_PLAN_HINT: Record<Feature, string> = {
   email_otp: "Available on Pro and up.",
   multiple_workspaces: "Available on Pro and up.",
   granular_permissions: "Available on Pro and up.",
-  audit_log: "Available on the Business plan.",
-  auto_deletion: "Available on the Business plan.",
-  sso: "Available on the Business plan.",
-  scim: "Available on the Business plan.",
+  audit_log: "Available on Business and up.",
+  auto_deletion: "Available on Business and up.",
+  sso: "Available on Business and up.",
+  scim: "Available on Business and up.",
+  client_workspaces: "Available on the Agency plan.",
 };
 
 /** "Starter", "Pro" or "Business": the plan a feature starts on, for a

@@ -53,6 +53,9 @@ export type TeamMember = {
   email: string;
   /** Per-member overrides of the role's permissions (P3.15). */
   permissions: Record<string, boolean>;
+  /** Here as part of an agency's team: the agency manages their access
+   * (P1 spec 1). */
+  viaAgency: boolean;
 };
 
 export type PendingInvitation = {
@@ -71,7 +74,7 @@ export async function listTeam(
   const [members, invitations] = await Promise.all([
     supabase
       .from("workspace_members")
-      .select("user_id, role, permissions, profiles(full_name, email)")
+      .select("user_id, role, permissions, via_agency_id, profiles(full_name, email)")
       .eq("workspace_id", workspaceId)
       .order("created_at", { ascending: true }),
     supabase
@@ -93,6 +96,7 @@ export async function listTeam(
         name: profile?.full_name ?? "",
         email: profile?.email ?? "",
         permissions: (m.permissions ?? {}) as Record<string, boolean>,
+        viaAgency: m.via_agency_id !== null,
       };
     }),
     invitations: (invitations.data ?? []).map((i) => ({

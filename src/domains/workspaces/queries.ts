@@ -17,6 +17,15 @@ export type WorkspaceSummary = {
   status: "active" | "restricted" | "suspended";
   /** What Haikuform told this workspace about it, if anything. */
   statusMessage: string | null;
+  /** P1 spec 1: an agency's own workspace, one of its clients, or neither. */
+  kind: "standard" | "agency_home" | "client";
+  agencyId: string | null;
+  /** An archived client workspace: read-only, its forms closed (the
+   * database treats it as suspended). */
+  archived: boolean;
+  /** This person is here as part of the agency team (the agency keeps
+   * their access), not as one of the client's own people. */
+  viaAgency: boolean;
 };
 
 /** Returns the user's workspaces, oldest membership first — so the
@@ -40,7 +49,9 @@ export async function listWorkspacesForCurrentUser(
 
   const { data, error } = await supabase
     .from("workspace_members")
-    .select("role, workspaces(id, name, slug, status, status_message)")
+    .select(
+      "role, via_agency_id, workspaces(id, name, slug, status, status_message, kind, agency_id, archived_at)",
+    )
     .eq("user_id", userId)
     .order("created_at", { ascending: true });
 
@@ -58,8 +69,15 @@ export async function listWorkspacesForCurrentUser(
       name: row.workspaces.name,
       slug: row.workspaces.slug,
       role: row.role,
-      status: row.workspaces.status as WorkspaceSummary["status"],
+      // Archived reads as suspended, as the database's own rules do.
+      status: (row.workspaces.archived_at
+        ? "suspended"
+        : row.workspaces.status) as WorkspaceSummary["status"],
       statusMessage: row.workspaces.status_message,
+      kind: row.workspaces.kind as WorkspaceSummary["kind"],
+      agencyId: row.workspaces.agency_id,
+      archived: row.workspaces.archived_at !== null,
+      viaAgency: row.via_agency_id !== null,
     }));
 }
 
@@ -95,6 +113,10 @@ export async function ensureDefaultWorkspace(
         role: "owner",
         status: "active",
         statusMessage: null,
+        kind: "standard",
+        agencyId: null,
+        archived: false,
+        viaAgency: false,
       };
     }
     if (error && !error.message.includes("duplicate key")) {

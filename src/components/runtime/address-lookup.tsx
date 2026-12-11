@@ -33,6 +33,9 @@ export function useAddressSuggestions(questionId: string, enabled: boolean) {
   const session = useRef<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latest = useRef(0);
+  // Searches in this billing session, sent with the pick so the real
+  // cost per address can be checked (P1 spec 1).
+  const searches = useRef(0);
 
   useEffect(
     () => () => {
@@ -69,23 +72,30 @@ export function useAddressSuggestions(questionId: string, enabled: boolean) {
       return;
     }
     const call = ++latest.current;
+    // After 3 characters and a 300 ms pause in typing (P1 spec 1).
     timer.current = setTimeout(async () => {
+      searches.current++;
       const data = (await post({ action: "suggest", text }).catch(() => null)) as {
         suggestions?: Suggestion[];
       } | null;
       if (call === latest.current) setSuggestions(data?.suggestions ?? []);
-    }, 250);
+    }, 300);
   }
 
   async function pick(
     placeId: string,
   ): Promise<Partial<Record<AddressField, string>> | null> {
     setSuggestions([]);
-    const data = (await post({ action: "details", placeId }).catch(() => null)) as {
+    const data = (await post({
+      action: "details",
+      placeId,
+      searches: Math.min(searches.current, 500),
+    }).catch(() => null)) as {
       address?: Partial<Record<AddressField, string>>;
     } | null;
     // The next search is a new billing session.
     session.current = null;
+    searches.current = 0;
     return data?.address ?? null;
   }
 

@@ -9,9 +9,13 @@ import type { WorkspaceSummary } from "./queries";
  * - suspended: read-only, and its forms take no responses. Data can still
  *   be seen and exported.
  */
-type Status = Pick<WorkspaceSummary, "status" | "statusMessage">;
+type Status = Pick<WorkspaceSummary, "status" | "statusMessage"> & {
+  archived?: boolean;
+};
 
 export function statusNotice(workspace: Status): string | null {
+  if (workspace.archived)
+    return "This client workspace is archived: its forms are closed and nothing can be changed. You can still see and export its data. The agency can restore it from Clients.";
   if (workspace.status === "active") return null;
   const extra = workspace.statusMessage ? ` ${workspace.statusMessage}` : "";
   return workspace.status === "suspended"
@@ -21,6 +25,8 @@ export function statusNotice(workspace: Status): string | null {
 
 /** Why this workspace can't create or publish forms, or null. */
 export function cannotCreate(workspace: Status): string | null {
+  if (workspace.archived)
+    return "This client workspace is archived, so nothing can be created.";
   return workspace.status === "active"
     ? null
     : workspace.status === "suspended"
@@ -30,6 +36,8 @@ export function cannotCreate(workspace: Status): string | null {
 
 /** Why this workspace can't be changed at all, or null. */
 export function cannotEdit(workspace: Status): string | null {
+  if (workspace.archived)
+    return "This client workspace is archived, so nothing can be changed.";
   return workspace.status === "suspended"
     ? "This workspace is suspended, so nothing can be changed."
     : null;

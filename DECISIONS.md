@@ -5128,3 +5128,76 @@ it (skipped when it isn't running).
   `SVN_USERNAME`/`SVN_PASSWORD` secrets, then push a `wordpress-v1.0.0`
   tag (`.github/workflows/wordpress-plugin.yml` deploys it with the 10up
   action). Someone must watch the WordPress.org support forum.
+
+## 2026-12-11 — P1 features, spec 1: client workspaces and the Agency plan (migration 116)
+
+- **The agency is its owner's workspace** ("agency home", `workspaces.kind
+= 'agency_home'`). Putting a workspace on the Agency plan starts the
+  agency (`agencies`, status `active`); the plan ending, or moving off
+  Agency, ends it. Client workspaces are ordinary workspaces with
+  `kind = 'client'` and `agency_id`; they carry plan `agency`, and a
+  trigger keeps them on whatever plan the home has.
+- **The agency team is the home's members**, copied into each client
+  workspace as `workspace_members` rows marked `via_agency_id`. A
+  trigger keeps them in step; only the database may write those rows
+  (`guard_agency_memberships`). Members can be limited to chosen
+  clients (`agency_members`, `agency_member_workspaces`). The owner,
+  admins and members with "all clients" always have access, so "chosen
+  people" in the New client dialog only affects members limited to
+  chosen clients. Client users (invited into one client workspace) see
+  only that workspace: the agency, its other clients and its usage are
+  invisible to them (checked table by table in the integration test).
+- **Slots**: the plan includes 10 client workspaces (3 during a trial
+  that isn't paid for yet). Extra slots cost $9 / ₹799 a month each,
+  12 × that yearly. Staff give more with the plan override "Client
+  workspaces included". Archived and handed-over clients free their
+  slot. Creating, restoring and attaching take a slot under a lock, so
+  two quick clicks never overshoot.
+- **Slot billing.** Stripe: a second subscription item; more slots are
+  invoiced at once (`always_invoice`, `pending_if_incomplete`), fewer
+  take effect at once with no proration or refund. Leaving Agency drops
+  the item; changing monthly/yearly reprices it. Razorpay can't add an
+  item, so it's an "Agency + N" plan swapped with a PATCH (more: now;
+  fewer: at the cycle's end). When that fails (UPI and some e-mandates
+  can't change amount) the screen says to ask support.
+- **Shared limits.** Responses, emails, AI credits, address suggestions
+  and storage are pooled across the agency (`pooled_usage`,
+  `pooled_storage_bytes`), counted per workspace for the Clients page's
+  meters. Warnings go to the agency's owner. Client users' Plan page
+  says "Managed by <agency>" with its support email instead of plans.
+- **Archive** makes the workspace suspended: read-only, its forms say
+  they're no longer available, data kept. **Delete** only 30 days after
+  archiving, by typing the exact name; files are queued for deletion.
+- **Handover**: a link for one email address, 14 days, stored hashed.
+  The client picks Free or a paid plan and pays for it; when the plan
+  starts the workspace becomes theirs (`kind = 'standard'`), the slot is
+  freed and the agency team leaves, unless "keep the team as editors"
+  was ticked. Nothing changes until then; the agency can cancel.
+- **When the agency ends**, clients become Free workspaces owned by the
+  agency's owner; the team stays as editors. 14 days before a cancelled
+  Agency plan ends, the owner gets one email listing the clients.
+- **Attach an existing workspace**: only one the agency's owner owns,
+  on its own plan. Its old subscription is cancelled (Stripe now with
+  proration; Razorpay at the cycle's end).
+- **Templates for all clients**: a template in the agency's own
+  workspace can be shared with every client workspace
+  (`visibility = 'clients'`); clients start forms from it but can't
+  change it. The global gallery is already everyone's.
+- **New client "start from"**: blank, a brand theme (copied), or forms
+  (drafts copied, nothing else). No workspace slug field: the app has
+  no workspace URLs. No client logo yet.
+- **Address suggestions** start after 3 characters and a 300 ms pause,
+  with a session token; each picked address logs how many searches it
+  took (`places_session`), to check the real cost. Quotas: new sign-ups
+  at once, existing paid workspaces keep the old allowance until their
+  renewal (or 30 days).
+- **API**: `GET /api/v1/workspaces` with the new `agency:read` scope,
+  only for keys of an agency's own workspace. Agency API limits are the
+  Business values.
+- **Phone**: the account row in the menu opens "Switch workspace"
+  (56 px rows, search from 8 workspaces); Clients replaces Templates in
+  the bottom tabs of an agency's own workspace.
+- **Staff**: the workspace page says whether it's an agency or a client
+  and shows slots; Plans lists every agency.
+- **Deferred**: white-label, client logins and client logo (spec 3);
+  moving forms between workspaces (spec 12).

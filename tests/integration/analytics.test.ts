@@ -142,6 +142,8 @@ describe("analytics events (integration)", () => {
     const funnel = await getFunnelSummaryForForm(supabase, formId);
     expect(funnel).toEqual({
       views: 2,
+      // Visits before a scheduled opening (P1 spec 5), kept apart.
+      scheduledViews: 0,
       starts: 1,
       completions: 1,
       completionRate: 100,

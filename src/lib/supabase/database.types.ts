@@ -29,6 +29,135 @@ export type Database = {
   };
   public: {
     Tables: {
+      agencies: {
+        Row: {
+          created_at: string;
+          ended_at: string | null;
+          ending_notice_for: string | null;
+          extra_slots: number;
+          home_workspace_id: string;
+          id: string;
+          name: string;
+          owner_user_id: string;
+          status: string;
+          support_email: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          ended_at?: string | null;
+          ending_notice_for?: string | null;
+          extra_slots?: number;
+          home_workspace_id: string;
+          id?: string;
+          name: string;
+          owner_user_id: string;
+          status?: string;
+          support_email?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          ended_at?: string | null;
+          ending_notice_for?: string | null;
+          extra_slots?: number;
+          home_workspace_id?: string;
+          id?: string;
+          name?: string;
+          owner_user_id?: string;
+          status?: string;
+          support_email?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "agencies_home_workspace_id_fkey";
+            columns: ["home_workspace_id"];
+            isOneToOne: true;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "agencies_owner_user_id_fkey";
+            columns: ["owner_user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      agency_member_workspaces: {
+        Row: {
+          agency_id: string;
+          role: string;
+          user_id: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          agency_id: string;
+          role: string;
+          user_id: string;
+          workspace_id: string;
+        };
+        Update: {
+          agency_id?: string;
+          role?: string;
+          user_id?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "agency_member_workspaces_agency_id_user_id_fkey";
+            columns: ["agency_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "agency_members";
+            referencedColumns: ["agency_id", "user_id"];
+          },
+          {
+            foreignKeyName: "agency_member_workspaces_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      agency_members: {
+        Row: {
+          agency_id: string;
+          all_clients: boolean;
+          default_workspace_role: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          agency_id: string;
+          all_clients?: boolean;
+          default_workspace_role?: string;
+          user_id: string;
+        };
+        Update: {
+          agency_id?: string;
+          all_clients?: boolean;
+          default_workspace_role?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "agency_members_agency_id_fkey";
+            columns: ["agency_id"];
+            isOneToOne: false;
+            referencedRelation: "agencies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "agency_members_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       analytics_daily: {
         Row: {
           count: number;
@@ -3904,6 +4033,81 @@ export type Database = {
           },
         ];
       };
+      workspace_handovers: {
+        Row: {
+          accepted_at: string | null;
+          agency_id: string;
+          claimed_by: string | null;
+          created_at: string;
+          created_by: string;
+          expires_at: string;
+          id: string;
+          keep_agency_access: boolean;
+          status: string;
+          to_email: string;
+          token_hash: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          accepted_at?: string | null;
+          agency_id: string;
+          claimed_by?: string | null;
+          created_at?: string;
+          created_by: string;
+          expires_at: string;
+          id?: string;
+          keep_agency_access?: boolean;
+          status?: string;
+          to_email: string;
+          token_hash: string;
+          workspace_id: string;
+        };
+        Update: {
+          accepted_at?: string | null;
+          agency_id?: string;
+          claimed_by?: string | null;
+          created_at?: string;
+          created_by?: string;
+          expires_at?: string;
+          id?: string;
+          keep_agency_access?: boolean;
+          status?: string;
+          to_email?: string;
+          token_hash?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "workspace_handovers_agency_id_fkey";
+            columns: ["agency_id"];
+            isOneToOne: false;
+            referencedRelation: "agencies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "workspace_handovers_claimed_by_fkey";
+            columns: ["claimed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "workspace_handovers_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "workspace_handovers_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       workspace_invitations: {
         Row: {
           accepted_at: string | null;
@@ -3966,6 +4170,7 @@ export type Database = {
           permissions: Json;
           role: Database["public"]["Enums"]["workspace_role"];
           user_id: string;
+          via_agency_id: string | null;
           workspace_id: string;
         };
         ComputedFields: never;
@@ -3975,6 +4180,7 @@ export type Database = {
           permissions?: Json;
           role?: Database["public"]["Enums"]["workspace_role"];
           user_id: string;
+          via_agency_id?: string | null;
           workspace_id: string;
         };
         Update: {
@@ -3983,6 +4189,7 @@ export type Database = {
           permissions?: Json;
           role?: Database["public"]["Enums"]["workspace_role"];
           user_id?: string;
+          via_agency_id?: string | null;
           workspace_id?: string;
         };
         Relationships: [
@@ -3991,6 +4198,13 @@ export type Database = {
             columns: ["user_id"];
             isOneToOne: false;
             referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "workspace_members_via_agency_id_fkey";
+            columns: ["via_agency_id"];
+            isOneToOne: false;
+            referencedRelation: "agencies";
             referencedColumns: ["id"];
           },
           {
@@ -4105,10 +4319,13 @@ export type Database = {
       };
       workspaces: {
         Row: {
+          agency_id: string | null;
+          archived_at: string | null;
           created_at: string;
           email_branding: Json;
           entitlement_overrides: Json;
           id: string;
+          kind: string;
           name: string;
           owner_id: string;
           plan_id: string;
@@ -4124,10 +4341,13 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          agency_id?: string | null;
+          archived_at?: string | null;
           created_at?: string;
           email_branding?: Json;
           entitlement_overrides?: Json;
           id?: string;
+          kind?: string;
           name: string;
           owner_id: string;
           plan_id?: string;
@@ -4142,10 +4362,13 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          agency_id?: string | null;
+          archived_at?: string | null;
           created_at?: string;
           email_branding?: Json;
           entitlement_overrides?: Json;
           id?: string;
+          kind?: string;
           name?: string;
           owner_id?: string;
           plan_id?: string;
@@ -4160,6 +4383,13 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "workspaces_agency_id_fkey";
+            columns: ["agency_id"];
+            isOneToOne: false;
+            referencedRelation: "agencies";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "workspaces_owner_id_fkey";
             columns: ["owner_id"];
@@ -4260,6 +4490,7 @@ export type Database = {
       };
       admin_form_preview: { Args: { p_form_id: string }; Returns: Json };
       admin_home: { Args: { p_tz?: string }; Returns: Json };
+      admin_list_agencies: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_list_change_requests: { Args: { p_status?: string }; Returns: Json };
       admin_list_customers: {
         Args: {
@@ -4399,8 +4630,69 @@ export type Database = {
       };
       admin_whoami: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_withdraw_change: { Args: { p_id: string }; Returns: Json };
+      admin_workspace_agency: { Args: { p_workspace_id: string }; Returns: Json };
       admin_workspace_requests: { Args: { p_workspace_id: string }; Returns: Json };
       admin_workspace_trial: { Args: { p_workspace_id: string }; Returns: Json };
+      agency_accept_handover_free: {
+        Args: { p_actor: string; p_handover_id: string };
+        Returns: undefined;
+      };
+      agency_attach_workspace: {
+        Args: { p_actor: string; p_agency_id: string; p_workspace_id: string };
+        Returns: undefined;
+      };
+      agency_create_client: {
+        Args: { p_actor: string; p_agency_id: string; p_name: string; p_slug: string };
+        Returns: string;
+      };
+      agency_delete_client: {
+        Args: {
+          p_actor: string;
+          p_agency_id: string;
+          p_typed_name: string;
+          p_workspace_id: string;
+        };
+        Returns: undefined;
+      };
+      agency_ending_noticed: {
+        Args: { p_agency_id: string; p_ends_at: string };
+        Returns: undefined;
+      };
+      agency_set_archived: {
+        Args: {
+          p_actor: string;
+          p_agency_id: string;
+          p_archived: boolean;
+          p_workspace_id: string;
+        };
+        Returns: undefined;
+      };
+      agency_slots: {
+        Args: { p_agency_id: string };
+        Returns: {
+          allowed: number;
+          extra: number;
+          used: number;
+        }[];
+      };
+      agency_usage: {
+        Args: { p_agency_id: string };
+        Returns: {
+          address_lookups: number;
+          ai_credits: number;
+          archived_at: string;
+          custom_domain: string;
+          emails: number;
+          forms: number;
+          handover_pending: boolean;
+          kind: string;
+          last_activity: string;
+          name: string;
+          responses: number;
+          storage_bytes: number;
+          workspace_id: string;
+        }[];
+      };
       ai_begin: {
         Args: { p_credit_limit: number; p_feature: string; p_workspace_id: string };
         Returns: Json;
@@ -4443,6 +4735,7 @@ export type Database = {
           p_currency: string;
           p_current_period_end: string;
           p_customer_id: string;
+          p_extra_slots?: number;
           p_interval: string;
           p_plan_id: string;
           p_provider: string;
@@ -4460,6 +4753,7 @@ export type Database = {
         Args: { p_provider: string; p_provider_plan_id: string };
         Returns: {
           billing_interval: string;
+          extra_slots: number;
           plan_id: string;
         }[];
       };
@@ -4477,6 +4771,18 @@ export type Database = {
         Args: {
           p_amount: number;
           p_currency: string;
+          p_interval: string;
+          p_plan_id: string;
+          p_provider: string;
+          p_provider_plan_id: string;
+        };
+        Returns: undefined;
+      };
+      billing_remember_provider_plan_slots: {
+        Args: {
+          p_amount: number;
+          p_currency: string;
+          p_extra_slots: number;
           p_interval: string;
           p_plan_id: string;
           p_provider: string;
@@ -4740,10 +5046,13 @@ export type Database = {
       create_workspace_with_owner: {
         Args: { workspace_name: string; workspace_slug: string };
         Returns: {
+          agency_id: string | null;
+          archived_at: string | null;
           created_at: string;
           email_branding: Json;
           entitlement_overrides: Json;
           id: string;
+          kind: string;
           name: string;
           owner_id: string;
           plan_id: string;
@@ -4844,6 +5153,16 @@ export type Database = {
         }[];
       };
       mfa_satisfied: { Args: Record<PropertyKey, never>; Returns: boolean };
+      ops_agencies_ending: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          agency_id: string;
+          agency_name: string;
+          clients: string[];
+          ends_at: string;
+          owner_email: string;
+        }[];
+      };
       ops_alert_recipients: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -4874,8 +5193,13 @@ export type Database = {
         Returns: undefined;
       };
       ops_email_delivery: { Args: Record<PropertyKey, never>; Returns: Json };
+      ops_end_address_grandfathering: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       ops_end_trials: { Args: Record<PropertyKey, never>; Returns: number };
       ops_expire_change_requests: { Args: Record<PropertyKey, never>; Returns: number };
+      ops_expire_handovers: { Args: Record<PropertyKey, never>; Returns: number };
       ops_mark_notified: { Args: { p_ids: number[] }; Returns: undefined };
       ops_message_claim: {
         Args: { p_limit?: number };
@@ -4944,6 +5268,11 @@ export type Database = {
           question_id: string;
           votes: number;
         }[];
+      };
+      pooled_storage_bytes: { Args: { p_workspace_id: string }; Returns: number };
+      pooled_usage: {
+        Args: { p_metric: string; p_workspace_id: string };
+        Returns: number;
       };
       prune_operational_data: { Args: { p_batch?: number }; Returns: Json };
       prune_step_stats: { Args: Record<PropertyKey, never>; Returns: number };
@@ -5033,6 +5362,7 @@ export type Database = {
         Args: { p_block_id: string; p_questions: Json };
         Returns: number;
       };
+      reads_agency_templates: { Args: { p_home: string }; Returns: boolean };
       record_payment_paid: {
         Args: { p_provider_payment_id: string; p_provider_ref: string };
         Returns: string;
@@ -5263,6 +5593,15 @@ export type Database = {
       webhook_endpoint_wants: {
         Args: { p_config: Json; p_event: string };
         Returns: boolean;
+      };
+      workspace_manager: {
+        Args: { p_workspace_id: string };
+        Returns: {
+          agency_name: string;
+          home_workspace_id: string;
+          owner_email: string;
+          support_email: string;
+        }[];
       };
       workspace_role_for: {
         Args: { target_workspace_id: string };

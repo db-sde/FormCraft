@@ -3,7 +3,10 @@ import { cannotEdit, statusNotice } from "@/domains/workspaces/status";
 import { canEdit, getWorkspaceOverview } from "@/domains/workspaces";
 import { isGoogleOAuthConfigured } from "@/domains/sheets/oauth";
 import { getWorkspacePlan, responsesThisMonth } from "@/domains/billing";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { agencySlots, pooledUsageNumbers } from "@/domains/agencies";
 import { AppShell } from "./app-shell";
+import type { AgencyChoice } from "./workspace-switcher";
 
 /** The signed-in app frame (sidebar + content) with the current
  * workspace's data — shared by the dashboard pages and a form's
@@ -19,19 +22,33 @@ export async function WorkspaceShell({
   phoneFooter?: React.ReactNode;
 }) {
   const { supabase, workspace, workspaces, user } = await getCurrentWorkspace();
-  const [overview, plan, responses] = await Promise.all([
+  const [overview, plan, responses, agencies, pooled] = await Promise.all([
     getWorkspaceOverview(supabase, workspace.id, {
       sheetsAvailable: isGoogleOAuthConfigured(),
     }),
     getWorkspacePlan(supabase, workspace.id),
     responsesThisMonth(supabase, workspace.id),
+    agenciesFor(workspaces),
+    workspace.agencyId ? pooledUsageNumbers(createAdminClient(), workspace.id) : null,
   ]);
+  // Client users see who manages their plan, not the plan (P1 spec 1).
+  const clientUser = workspace.kind === "client" && !workspace.viaAgency;
 
   return (
     <AppShell
       workspaceName={workspace.name}
       workspaceId={workspace.id}
-      workspaces={workspaces.map((w) => ({ id: w.id, name: w.name, role: w.role }))}
+      workspaces={workspaces.map((w) => ({
+        id: w.id,
+        name: w.name,
+        role: w.role,
+        kind: w.kind,
+        agencyId: w.agencyId,
+        archived: w.archived,
+        viaAgency: w.viaAgency,
+      }))}
+      agencies={agencies}
+      isAgencyHome={workspace.kind === "agency_home"}
       // Suspended by Haikuform: read-only (the database enforces it too).
       canEdit={canEdit(workspace.role) && !cannotEdit(workspace)}
       memberCount={overview.memberCount}
@@ -41,13 +58,18 @@ export async function WorkspaceShell({
       userEmail={user.email ?? ""}
       phoneHeader={phoneHeader}
       phoneFooter={phoneFooter}
-      plan={{
-        name: plan.planName,
-        free: plan.planId === "free",
-        aiLocked: !plan.entitlements.ai_form_tools,
-        responses,
-        responseLimit: plan.entitlements.responses_per_month,
-      }}
+      plan={
+        clientUser
+          ? undefined
+          : {
+              name: plan.planName,
+              free: plan.planId === "free",
+              aiLocked: !plan.entitlements.ai_form_tools,
+              // An agency's workspaces share one count.
+              responses: pooled?.completedResponses ?? responses,
+              responseLimit: plan.entitlements.responses_per_month,
+            }
+      }
     >
       {statusNotice(workspace) && (
         <div
@@ -59,5 +81,31 @@ export async function WorkspaceShell({
       )}
       {children}
     </AppShell>
+  );
+}
+
+/** The agencies behind the listed workspaces: names for "Managed by",
+ * and slots for the agency team's "Clients · 7 of 10". */
+async function agenciesFor(
+  workspaces: { agencyId: string | null; kind: string }[],
+): Promise<AgencyChoice[]> {
+  const ids = [...new Set(workspaces.map((w) => w.agencyId).filter(Boolean))] as string[];
+  if (ids.length === 0) return [];
+  const admin = createAdminClient();
+  const { data } = await admin.from("agencies").select("id, name, status").in("id", ids);
+  const team = new Set(
+    workspaces.filter((w) => w.kind === "agency_home").map((w) => w.agencyId),
+  );
+  return Promise.all(
+    (data ?? []).map(async (a) => ({
+      id: a.id,
+      name: a.name,
+      slots:
+        team.has(a.id) && a.status === "active"
+          ? await agencySlots(admin, a.id)
+              .then((s) => ({ used: s.used, allowed: s.allowed }))
+              .catch(() => null)
+          : null,
+    })),
   );
 }

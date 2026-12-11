@@ -34,6 +34,11 @@ export const ENTITLEMENTS: Record<string, Entitlement> = {
   },
   api_burst: { kind: "limit", label: "API burst", unit: "count" },
   api_requests_per_day: { kind: "limit", label: "API requests a day", unit: "per_day" },
+  client_workspace_slots: {
+    kind: "limit",
+    label: "Client workspaces included",
+    unit: "count",
+  },
   remove_branding: { kind: "feature", label: "Remove Haikuform branding" },
   ai_form_tools: { kind: "feature", label: "AI form tools" },
   ai_insights: { kind: "feature", label: "AI insights" },
@@ -76,6 +81,7 @@ export const ENTITLEMENTS: Record<string, Entitlement> = {
   auto_deletion: { kind: "feature", label: "Automatic deletion" },
   sso: { kind: "feature", label: "Single sign-on" },
   scim: { kind: "feature", label: "SCIM provisioning" },
+  client_workspaces: { kind: "feature", label: "Client workspaces" },
 };
 
 export const ENTITLEMENT_KEYS = Object.keys(ENTITLEMENTS);

@@ -87,13 +87,19 @@ describeLocal("pricing plans and quotas", () => {
     for (const p of [owner, stranger]) if (p) await admin.auth.admin.deleteUser(p.id);
   });
 
-  it("publishes the four public plans and their prices to anyone", async () => {
+  it("publishes the five public plans and their prices to anyone", async () => {
     const anon = createClient<Database>(url, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
       auth: { persistSession: false },
     });
     const { data, error } = await anon.rpc("public_plans");
     expect(error).toBeNull();
-    expect(data!.map((p) => p.id)).toEqual(["free", "starter", "pro", "business"]);
+    expect(data!.map((p) => p.id)).toEqual([
+      "free",
+      "starter",
+      "pro",
+      "business",
+      "agency",
+    ]);
     for (const p of data!) {
       const price = PLAN_PRICES[p.id as keyof typeof PLAN_PRICES];
       expect(Number(p.monthly_usd)).toBe(price.monthly);

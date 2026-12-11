@@ -32,12 +32,14 @@ import {
   duplicateWorkspaceTemplate,
   getTemplateById,
   saveFormAsTemplate,
+  schemaFromAgencyTemplate,
   schemaFromWorkspaceTemplate,
   TEMPLATE_VISIBILITIES,
   TemplateError,
   updateWorkspaceTemplate,
 } from "@/domains/templates";
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
+import { workspaceManager } from "@/domains/agencies";
 import { trackEvent } from "@/lib/analytics/track";
 import Anthropic from "@anthropic-ai/sdk";
 import { aiConfigured, MAX_FORM_PROMPT_LENGTH } from "@/domains/ai/config";
@@ -703,6 +705,39 @@ export async function createFormFromWorkspaceTemplateAction(
   redirect(`/forms/${id}`);
 }
 
+/** A new form in a client workspace from one of its agency's shared
+ * templates (P1 spec 1). */
+export async function createFormFromAgencyTemplateAction(
+  templateId: string,
+): Promise<void> {
+  if (!FormId.safeParse(templateId).success) redirect("/templates");
+  const { supabase, user, workspace } = await getCurrentWorkspace();
+  if (!canEdit(workspace.role)) redirect("/dashboard");
+  if (cannotCreate(workspace)) redirect("/dashboard?blocked=create");
+  const manager = await workspaceManager(supabase, workspace.id);
+  if (!manager) redirect("/templates");
+  const template = await schemaFromAgencyTemplate(
+    supabase,
+    manager.homeWorkspaceId,
+    templateId,
+  );
+  if (!template) redirect("/templates");
+  const { id } = await createFormWithDraft(
+    supabase,
+    workspace.id,
+    user.id,
+    template.title,
+    template.schema,
+  );
+  trackEvent({
+    formId: id,
+    eventType: "form_created",
+    actorId: user.id,
+    metadata: { source: "agency_template", templateId },
+  });
+  redirect(`/forms/${id}`);
+}
+
 export async function duplicateWorkspaceTemplateAction(
   templateId: string,
 ): Promise<{ ok: true; id: string } | { ok: false; message: string }> {
@@ -737,7 +772,11 @@ export async function duplicateWorkspaceTemplateAction(
 
 export async function updateWorkspaceTemplateAction(
   templateId: string,
-  patch: { title?: string; category?: string; visibility?: "private" | "workspace" },
+  patch: {
+    title?: string;
+    category?: string;
+    visibility?: (typeof TEMPLATE_VISIBILITIES)[number];
+  },
 ): Promise<{ ok: true } | { ok: false; message: string }> {
   if (!FormId.safeParse(templateId).success) {
     return { ok: false, message: "Template not found." };

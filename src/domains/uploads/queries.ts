@@ -143,7 +143,8 @@ export async function prepareUpload(
     : null;
   let storageLeft = HARD_MAX_BYTES;
   if (workspaceId && entitlements?.storage_mb != null) {
-    const { data: used } = await admin.rpc("workspace_storage_bytes", {
+    // An agency's workspaces share one allowance (P1 spec 1).
+    const { data: used } = await admin.rpc("pooled_storage_bytes", {
       p_workspace_id: workspaceId,
     });
     storageLeft = entitlements.storage_mb * 1024 * 1024 - Number(used ?? 0);
@@ -207,7 +208,7 @@ export async function warnIfStorageHigh(
   try {
     const limitMb = entitlements.storage_mb;
     if (limitMb === null) return;
-    const { data: used } = await admin.rpc("workspace_storage_bytes", {
+    const { data: used } = await admin.rpc("pooled_storage_bytes", {
       p_workspace_id: workspaceId,
     });
     const share = Number(used ?? 0) / (limitMb * 1024 * 1024);
@@ -215,10 +216,13 @@ export async function warnIfStorageHigh(
     if (!level) return;
     if (!(await firstTimeThisMonth(admin, workspaceId, `storage_${level}`))) return;
     const send = defaultSender();
+    // In an agency the warning is the agency's, sent to its owner, never
+    // to a client's own people (P1 spec 1).
+    const warnAbout = await warningWorkspace(admin, workspaceId);
     const { data: ws } = await admin
       .from("workspaces")
       .select("name, owner:profiles!workspaces_owner_id_fkey(email)")
-      .eq("id", workspaceId)
+      .eq("id", warnAbout)
       .maybeSingle();
     const to = (ws?.owner as { email: string | null } | null)?.email;
     if (!send || !ws || !to) return;
@@ -356,4 +360,19 @@ export async function getUploadSignedUrl(
     .createSignedUrl(storagePath, expiresInSeconds, { download: downloadName });
   if (error) return null;
   return data.signedUrl;
+}
+
+/** Where a limit warning goes: the workspace itself, or its agency's
+ * own workspace when the limit is shared (P1 spec 1). */
+export async function warningWorkspace(
+  admin: Client,
+  workspaceId: string,
+): Promise<string> {
+  const { data } = await admin
+    .from("workspaces")
+    .select("agency_id, agencies!workspaces_agency_id_fkey(home_workspace_id, status)")
+    .eq("id", workspaceId)
+    .maybeSingle();
+  const agency = data?.agencies as { home_workspace_id: string; status: string } | null;
+  return agency?.status === "active" ? agency.home_workspace_id : workspaceId;
 }

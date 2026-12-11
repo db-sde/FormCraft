@@ -37,6 +37,8 @@ const Body = z.discriminatedUnion("action", [
     questionId: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
     sessionToken: z.string().regex(/^[A-Za-z0-9_-]{16,64}$/),
     placeId: z.string().regex(/^[A-Za-z0-9_-]{10,300}$/),
+    /** Searches the browser made in this session (cost check only). */
+    searches: z.number().int().min(0).max(500).optional(),
     language: z
       .string()
       .regex(/^[a-z]{2}$/)
@@ -122,6 +124,17 @@ export async function POST(request: NextRequest) {
       sessionToken: input.sessionToken,
       language: input.language,
     });
+    // One line per finished address: how many searches it took, so the
+    // real cost per address can be checked (Google bills the first 12).
+    console.info(
+      JSON.stringify({
+        event: "places_session",
+        workspace_id: form.workspace_id,
+        searches: input.searches ?? null,
+        billed_searches:
+          input.searches === undefined ? null : Math.min(input.searches, 12),
+      }),
+    );
     // Only the parts this question asks for.
     return NextResponse.json({
       address: Object.fromEntries(

@@ -21,6 +21,8 @@ export const API_SCOPES = [
   "forms:write",
   "responses:read",
   "hooks:write",
+  // P1 spec 1: list the agency's workspaces (keys made in its own workspace).
+  "agency:read",
 ] as const;
 export type ApiScope = (typeof API_SCOPES)[number];
 /** A new key's permissions when none are chosen: changing forms is opt-in. */
@@ -77,6 +79,17 @@ export async function createApiKey(
     (API_SCOPES as readonly string[]).includes(s),
   );
   if (scopes.length === 0) throw new ApiKeyError("Give the key at least one permission.");
+  if (scopes.includes("agency:read")) {
+    const { data: ws } = await admin
+      .from("workspaces")
+      .select("kind")
+      .eq("id", input.workspaceId)
+      .single();
+    if (ws?.kind !== "agency_home")
+      throw new ApiKeyError(
+        "Only keys made in an agency's own workspace can read its workspaces.",
+      );
+  }
   const name = input.name.trim().slice(0, 80);
   if (!name) throw new ApiKeyError("Name the key, e.g. “Zapier”.");
   const { entitlements } = await getWorkspacePlan(admin, input.workspaceId);

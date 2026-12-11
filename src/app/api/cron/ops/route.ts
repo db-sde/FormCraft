@@ -6,6 +6,7 @@ import { defaultSender } from "@/domains/notifications/mailer";
 import { renderEmailHtml } from "@/domains/notifications/email-layout";
 import { hitRateLimit } from "@/domains/abuse/shared-rate-limit";
 import { removeQueuedFiles, sendQueuedNotices } from "@/domains/ops/background";
+import { sendAgencyEndingEmails } from "@/domains/agencies/ending";
 
 export const maxDuration = 60;
 
@@ -45,6 +46,17 @@ async function run(request: NextRequest) {
     work.notices = await sendQueuedNotices(admin, send);
   } catch (error) {
     console.error(JSON.stringify({ event: "ops_notices_failed", error: String(error) }));
+  }
+  // Client workspaces (P1 spec 1): handover links that ran out, address
+  // quotas grandfathered until renewal, and the 14-day "Agency is
+  // ending" email to agency owners.
+  try {
+    work.handovers_expired = (await admin.rpc("ops_expire_handovers")).data ?? 0;
+    work.address_quotas_ended =
+      (await admin.rpc("ops_end_address_grandfathering")).data ?? 0;
+    work.agency_ending_emails = await sendAgencyEndingEmails(admin, send);
+  } catch (error) {
+    console.error(JSON.stringify({ event: "ops_agency_failed", error: String(error) }));
   }
 
   // New-response emails (P0-8 §7): the provider's key, and the delivery

@@ -160,7 +160,7 @@ export async function getAvailabilitySettings(
   const { data, error } = await admin
     .from("forms")
     .select(
-      "opens_at, schedule_tz, not_open_title, not_open_message, not_open_button_label, not_open_button_url, not_open_countdown, closes_at, closed_message, closed_title, closed_button_label, closed_button_url, response_cap, full_message, archived_at, staff_paused_at, workspaces(status)",
+      "opens_at, schedule_tz, not_open_title, not_open_message, not_open_button_label, not_open_button_url, not_open_countdown, closes_at, closed_message, closed_title, closed_button_label, closed_button_url, response_cap, full_message, archived_at, staff_paused_at, workspaces(status, archived_at)",
     )
     .eq("id", formId)
     .maybeSingle();
@@ -170,7 +170,11 @@ export async function getAvailabilitySettings(
         workspaceSuspended:
           (data.workspaces as { status: string } | null)?.status === "suspended",
         pausedByStaff: data.staff_paused_at !== null,
-        archived: data.archived_at !== null,
+        // An archived client workspace (P1 spec 1) closes its forms as
+        // archiving a form does: "no longer available".
+        archived:
+          data.archived_at !== null ||
+          (data.workspaces as { archived_at: string | null } | null)?.archived_at != null,
         opensAt: data.opens_at,
         scheduleTz: data.schedule_tz,
         notOpen: {

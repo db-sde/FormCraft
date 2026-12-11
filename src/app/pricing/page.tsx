@@ -166,6 +166,11 @@ export default async function PricingPage({
       name: p.name,
       ...prices(p),
       bullets: [
+        ...((p.e.client_workspace_slots ?? 0) > 0
+          ? [
+              `Your workspace + ${p.e.client_workspace_slots} client workspaces, limits shared`,
+            ]
+          : []),
         "Unlimited forms and responses",
         `${n(p.e.members)} ${p.e.members === 1 ? "seat" : "seats"}, ${gb(p.e.storage_mb)} file storage`,
         p.e.remove_branding
@@ -269,7 +274,7 @@ export default async function PricingPage({
         </div>
 
         <section
-          className="grid gap-4 max-md:hidden sm:grid-cols-2 lg:grid-cols-4"
+          className="grid gap-4 max-md:hidden sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
           aria-label="Plans"
         >
           {plans.map((p) => {
@@ -312,6 +317,12 @@ export default async function PricingPage({
                   )}
                 </p>
                 <ul className="flex flex-col gap-1.5 text-sm">
+                  {(p.e.client_workspace_slots ?? 0) > 0 && (
+                    <li className="font-semibold">
+                      Your workspace + {p.e.client_workspace_slots} client workspaces,
+                      limits shared
+                    </li>
+                  )}
                   <li>
                     {n(p.e.members)} {p.e.members === 1 ? "seat" : "seats"}
                   </li>

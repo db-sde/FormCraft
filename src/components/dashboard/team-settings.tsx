@@ -203,12 +203,19 @@ export function TeamSettings({
                   {(display.trim()[0] ?? "?").toUpperCase()}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col leading-[1.3]">
-                  <b className="truncate text-sm">{display}</b>
+                  <b className="truncate text-sm">
+                    {display}
+                    {m.viaAgency && (
+                      <span className="bg-muted text-muted-foreground ml-2 rounded-full px-2 py-0.5 text-[11.5px] font-semibold">
+                        Agency
+                      </span>
+                    )}
+                  </b>
                   <span className="text-muted-foreground truncate text-[12.5px]">
                     {m.email}
                   </span>
                 </span>
-                {isAdmin && m.role !== "owner" && !isYou ? (
+                {isAdmin && m.role !== "owner" && !isYou && !m.viaAgency ? (
                   <>
                     <RoleSelect
                       value={m.role as InvitableRole}

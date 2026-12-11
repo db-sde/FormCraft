@@ -82,7 +82,20 @@ export type AuditAction =
   | "privacy.data_deleted"
   | "security.mfa_enabled"
   | "security.mfa_disabled"
-  | "security.recovery_code_used";
+  | "security.recovery_code_used"
+  // P1 spec 1: client workspaces (written in the agency's own workspace,
+  // with the agency's and the client's names).
+  | "agency.client_created"
+  | "agency.client_archived"
+  | "agency.client_restored"
+  | "agency.client_deleted"
+  | "agency.client_attached"
+  | "agency.handover_started"
+  | "agency.handover_cancelled"
+  | "agency.handover_accepted"
+  | "agency.slots_changed"
+  | "agency.access_changed"
+  | "agency.settings_changed";
 
 export type AuditEntry = {
   workspaceId: string;

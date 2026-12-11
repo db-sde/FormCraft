@@ -28,6 +28,13 @@ import { AuditLog } from "@/components/dashboard/audit-log";
 import { listAuditLog } from "@/domains/audit";
 import { listApiKeys } from "@/domains/api";
 import { getUsage, getWorkspacePlan } from "@/domains/billing";
+import {
+  agencyOf,
+  agencySlots,
+  pooledUsageNumbers,
+  workspaceManager,
+} from "@/domains/agencies";
+import { ManagedPlan } from "@/components/agency/managed-plan";
 import { remainingRecoveryCodes, verifiedTotpFactor } from "@/domains/identity/mfa";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { billingProviders, gstPercent } from "@/domains/billing/checkout/config";
@@ -138,6 +145,12 @@ export default async function SettingsPage({
         getUsage(supabase, workspace.id),
         listDomains(supabase, workspace.id),
         supabase.rpc("integration_status", { p_workspace_id: workspace.id }),
+        workspace.kind === "client"
+          ? workspaceManager(supabase, workspace.id)
+          : Promise.resolve(null),
+        workspace.agencyId
+          ? pooledUsageNumbers(createAdminClient(), workspace.id)
+          : Promise.resolve(null),
       ]);
 
   const team =
@@ -236,8 +249,26 @@ export default async function SettingsPage({
       () => false,
     );
   }
+  // P1 spec 1: a client workspace's plan is its agency's; an agency's
+  // usage is the total across its workspaces.
+  const agencyFound =
+    tab === "plan" && workspace.agencyId
+      ? await agencyOf(createAdminClient(), workspace.id)
+      : null;
+  const managedBy =
+    agencyFound?.kind === "client" && agencyFound.agency.status === "active"
+      ? await workspaceManager(supabase, workspace.id)
+      : null;
+  const pooledUsage =
+    agencyFound?.agency.status === "active"
+      ? await pooledUsageNumbers(createAdminClient(), workspace.id)
+      : null;
+  const homeSlots =
+    agencyFound?.kind === "agency_home" && agencyFound.agency.status === "active"
+      ? await agencySlots(createAdminClient(), agencyFound.agency.id)
+      : null;
   const planData =
-    tab === "plan"
+    tab === "plan" && !managedBy
       ? await Promise.all([
           getWorkspacePlan(supabase, workspace.id),
           getUsage(supabase, workspace.id),
@@ -340,7 +371,8 @@ export default async function SettingsPage({
           plan={{
             name: phoneList[0].planName,
             free: phoneList[0].planId === "free",
-            responses: phoneList[1].completedResponses,
+            responses:
+              phoneList[5]?.completedResponses ?? phoneList[1].completedResponses,
             responseLimit: phoneList[0].entitlements.responses_per_month,
             members: phoneList[1].members,
             memberLimit: phoneList[0].entitlements.members,
@@ -351,6 +383,7 @@ export default async function SettingsPage({
             (phoneList[3].data ?? []).filter((c) => c.status !== "invalid").length
           }
           showAdvanced={canAdmin(workspace.role)}
+          managedBy={phoneList[4]?.agencyName ?? null}
         />
       ) : (
         <SettingsPhoneBack title={PHONE_TITLES[tab]} />
@@ -441,10 +474,33 @@ export default async function SettingsPage({
             </p>
           ))}
 
+        {tab === "plan" && managedBy && (
+          <ManagedPlan
+            agencyName={managedBy.agencyName}
+            supportEmail={managedBy.supportEmail}
+            agencyTeam={workspace.viaAgency}
+          />
+        )}
+        {planData && homeSlots && (
+          <div className="border-border bg-card mb-4 flex flex-wrap items-center gap-3 rounded-lg border p-4">
+            <span className="flex min-w-0 flex-1 flex-col">
+              <b className="text-[15px]">
+                {homeSlots.used} of {homeSlots.allowed} client workspaces used
+              </b>
+              <span className="text-muted-foreground text-[13px]">
+                {homeSlots.extra > 0 ? `${homeSlots.extra} extra bought. ` : ""}
+                The numbers below are shared by all of your workspaces.
+              </span>
+            </span>
+            <Link href="/clients" className="fc-focus text-primary text-[14px] font-bold">
+              Manage clients and slots
+            </Link>
+          </div>
+        )}
         {planData && (
           <PlanUsage
             plan={planData[0]}
-            usage={planData[1]}
+            usage={pooledUsage ? { ...planData[1], ...pooledUsage } : planData[1]}
             aiAvailable={aiConfigured()}
             checkout={checkout}
             upgradeCurrency={currency}
@@ -506,6 +562,7 @@ export default async function SettingsPage({
             allowed={apiData?.[1].entitlements.api_access ?? false}
             isAdmin={canAdmin(workspace.role)}
             appUrl={process.env.NEXT_PUBLIC_APP_URL ?? ""}
+            agencyHome={workspace.kind === "agency_home"}
           />
         )}
         {tab === "api" && apiData && (

@@ -16,6 +16,9 @@ export type SubscriptionState = {
   status: "pending" | "active" | "past_due" | "cancelled" | "ended";
   currentPeriodEnd: string | null;
   cancelAtPeriodEnd: boolean;
+  /** Agency (P1 spec 1): extra client slots the provider has confirmed.
+   * Undefined leaves them as they are. */
+  extraSlots?: number;
 };
 
 /** Applies what the provider says about a subscription: the database
@@ -35,6 +38,7 @@ export async function applySubscription(
     p_status: s.status,
     p_current_period_end: s.currentPeriodEnd as string,
     p_cancel_at_period_end: s.cancelAtPeriodEnd,
+    ...(s.extraSlots === undefined ? {} : { p_extra_slots: s.extraSlots }),
   });
   if (error) throw error;
   const result = data as { plan_changed: boolean; from: string; to: string } | null;

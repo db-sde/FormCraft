@@ -92,7 +92,10 @@ export function SettingsPhoneList({
   domains,
   connections,
   showAdvanced,
+  managedBy,
 }: {
+  /** A client workspace (P1 spec 1): its agency, in place of the plan. */
+  managedBy?: string | null;
   name: string;
   email: string;
   plan: {
@@ -132,29 +135,47 @@ export function SettingsPhoneList({
         />
       </Link>
 
-      <Link
-        href="/settings?tab=plan"
-        className="fc-focus border-border bg-card hover:bg-hover-wash flex flex-col gap-3 rounded-[14px] border p-4"
-      >
-        <span className="flex items-baseline justify-between gap-3">
-          <span className="text-[16px] font-bold">Plan and billing</span>
-          <span className="text-muted-foreground text-[14px]">{plan.name}</span>
-        </span>
-        <Bar
-          label="Responses this month"
-          used={plan.responses}
-          limit={plan.responseLimit}
-        />
-        <Bar label="Members" used={plan.members} limit={plan.memberLimit} />
-        <span
-          className={cn(
-            "text-[14px] font-bold",
-            plan.free ? "text-primary" : "text-muted-foreground",
-          )}
+      {managedBy ? (
+        <Link
+          href="/settings?tab=plan"
+          className="fc-focus border-border bg-card hover:bg-hover-wash flex min-h-[72px] items-center gap-3 rounded-[14px] border px-4"
         >
-          {plan.free ? "See upgrade options" : "Manage plan and invoices"}
-        </span>
-      </Link>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-[16px] font-bold">Plan and billing</span>
+            <span className="text-muted-foreground text-[13px]">
+              Managed by {managedBy}
+            </span>
+          </span>
+          <ChevronRight
+            className="text-muted-foreground size-[18px] shrink-0"
+            aria-hidden
+          />
+        </Link>
+      ) : (
+        <Link
+          href="/settings?tab=plan"
+          className="fc-focus border-border bg-card hover:bg-hover-wash flex flex-col gap-3 rounded-[14px] border p-4"
+        >
+          <span className="flex items-baseline justify-between gap-3">
+            <span className="text-[16px] font-bold">Plan and billing</span>
+            <span className="text-muted-foreground text-[14px]">{plan.name}</span>
+          </span>
+          <Bar
+            label="Responses this month"
+            used={plan.responses}
+            limit={plan.responseLimit}
+          />
+          <Bar label="Members" used={plan.members} limit={plan.memberLimit} />
+          <span
+            className={cn(
+              "text-[14px] font-bold",
+              plan.free ? "text-primary" : "text-muted-foreground",
+            )}
+          >
+            {plan.free ? "See upgrade options" : "Manage plan and invoices"}
+          </span>
+        </Link>
+      )}
 
       <Group label="Workspace">
         <Row href="/settings?tab=workspace" label="Workspace name and logo" />

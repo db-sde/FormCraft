@@ -80,6 +80,17 @@ const LABEL: Record<string, string> = {
   "support.trial_started": "Started a trial",
   "support.trial_ended": "Ended the trial and returned the plan before it",
   "support.trial_converted": "Ended the trial: the paid plan stays",
+  "agency.client_created": "Made a client workspace",
+  "agency.client_archived": "Archived a client workspace",
+  "agency.client_restored": "Restored a client workspace",
+  "agency.client_deleted": "Deleted a client workspace",
+  "agency.client_attached": "Brought a workspace in as a client",
+  "agency.handover_started": "Started a handover",
+  "agency.handover_cancelled": "Cancelled a handover",
+  "agency.handover_accepted": "Handover accepted",
+  "agency.slots_changed": "Changed extra client slots",
+  "agency.access_changed": "Changed agency team access",
+  "agency.settings_changed": "Changed agency settings",
 };
 
 function details(record: AuditRecord): string {

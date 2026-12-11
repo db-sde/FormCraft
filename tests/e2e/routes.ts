@@ -75,6 +75,9 @@ export const PAGE_ROUTES = [
   "/f/[slug]",
   "/invite/[token]",
   "/f/[slug]/payment",
+  "/clients",
+  "/handover/[token]",
+  "/handover/complete",
 ] as const;
 
 /** API / handler routes → the spec that covers them. */
@@ -97,6 +100,7 @@ export const HANDLER_ROUTES: Record<string, string> = {
   "/api/embed/sdk.js": "phase3.spec.ts",
   "/api/embed/events": "phase3.spec.ts",
   "/api/oembed": "wordpress.spec.ts",
+  "/api/v1/workspaces": "client-workspaces.spec.ts",
   "/api/cron/digests": "api-contract.spec.ts",
   "/api/forms/[id]/responses/[responseId]/documents/[kind]": "phase3.spec.ts",
   "/api/responses/start": "api-contract.spec.ts, form-starts.spec.ts",

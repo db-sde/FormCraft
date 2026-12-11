@@ -7,6 +7,7 @@ import { canAdmin } from "@/domains/workspaces";
 import { recordAudit } from "@/domains/audit/record";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PLAN_NAMES } from "@/domains/billing/catalog";
+import { slotAmountMinor } from "@/domains/agencies";
 import {
   billingProviders,
   periodAmountMinor,
@@ -32,7 +33,7 @@ import { rateLimit } from "@/domains/abuse/limit";
 type Result = { ok: true; url?: string } | { ok: false; message: string };
 
 const Choice = z.object({
-  planId: z.enum(["starter", "pro", "business"]),
+  planId: z.enum(["starter", "pro", "business", "agency"]),
   interval: z.enum(["month", "year"]),
   provider: z.enum(["stripe", "razorpay"]),
 });
@@ -54,6 +55,17 @@ async function currentSubscription(workspaceId: string) {
     .limit(1)
     .maybeSingle();
   return data;
+}
+
+/** Extra client workspaces on the agency this workspace is home to. */
+async function agencyExtraSlots(workspaceId: string): Promise<number> {
+  const { data } = await createAdminClient()
+    .from("agencies")
+    .select("extra_slots")
+    .eq("home_workspace_id", workspaceId)
+    .eq("status", "active")
+    .maybeSingle();
+  return data?.extra_slots ?? 0;
 }
 
 async function price(planId: string, provider: BillingProvider) {
@@ -86,9 +98,13 @@ export async function startCheckoutAction(input: unknown): Promise<Result> {
     return { ok: false, message: "Too many tries. Try again in a little while." };
   const { data: ws } = await ctx.supabase
     .from("workspaces")
-    .select("plan_id")
+    .select("plan_id, kind")
     .eq("id", ctx.workspace.id)
     .single();
+  // A client workspace runs on its agency's plan (P1 spec 1); it gets
+  // its own only through a handover.
+  if (ws?.kind === "client")
+    return { ok: false, message: "This workspace's plan is managed by its agency." };
   if (ws?.plan_id === "enterprise")
     return {
       ok: false,
@@ -148,15 +164,24 @@ export async function changePlanAction(input: unknown): Promise<Result> {
   const provider = sub.provider as BillingProvider;
   const p = await price(parsed.data.planId, provider);
   if (!p) return { ok: false, message: "Choose a plan." };
+  const interval = parsed.data.interval as BillingInterval;
+  // Agency's extra client workspaces stay with a change of billing
+  // period, and go when leaving Agency.
+  const extraSlots =
+    parsed.data.planId === "agency" ? await agencyExtraSlots(ctx.workspace.id) : 0;
+  const slotUnit = slotAmountMinor(provider, interval);
   const change = {
     subscriptionId: sub.provider_subscription_id,
     planId: parsed.data.planId,
     planName: PLAN_NAMES[parsed.data.planId],
-    interval: parsed.data.interval as BillingInterval,
+    interval,
     amountMinor: chargeAmountMinor(
-      periodAmountMinor(p, parsed.data.interval as BillingInterval),
+      periodAmountMinor(p, interval) +
+        (provider === "razorpay" ? extraSlots * slotUnit : 0),
       provider,
     ),
+    slotUnitAmountMinor: slotUnit,
+    extraSlots,
   };
   const admin = createAdminClient();
   if (provider === "stripe") {

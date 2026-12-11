@@ -352,7 +352,8 @@ Business plan; shown once, stored as SHA-256). 120 requests a minute per
 key. Every call re-checks the plan; revoking a key removes its hooks.
 
 **Scopes (P3.11).** Each key has one or more of `forms:read`,
-`responses:read`, `hooks:write`, chosen when it's created. Keys made
+`responses:read`, `hooks:write` (and `forms:write`, `agency:read`),
+chosen when it's created. Keys made
 before scopes existed have all three. A call outside the key's scopes
 gets `403 forbidden`.
 
@@ -406,6 +407,14 @@ limits: { per_minute, burst, per_day } }` (connection test; any scope).
   non-HTTPS URL.
 - `DELETE /api/v1/hooks/:id` → `204`; only the key's workspace's hooks.
   Both hook calls need `hooks:write`.
+- `GET /api/v1/workspaces` (`agency:read`, P1 spec 1) → `{ agency: { id,
+name }, data: [{ id, name, kind, archived, handover_pending,
+custom_domain, last_activity, usage: { forms, responses, emails,
+ai_credits, address_suggestions, storage_bytes } }] }`: the agency's
+  own workspace (`kind: "agency"`) and its client workspaces, with this
+  month's usage. Only a key of an agency's own workspace on the Agency
+  plan can have the scope; otherwise `403 forbidden`. A client
+  workspace's own keys still see only that workspace.
 
 **Errors.** Every error is `{ "error": { "code", "message" } }` with the
 matching status: `unauthorized` 401, `forbidden` 403 (missing scope),
