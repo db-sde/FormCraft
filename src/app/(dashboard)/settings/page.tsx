@@ -51,6 +51,9 @@ import {
   PUBLIC_PLAN_IDS,
 } from "@/domains/billing/catalog";
 import { EmailBrandingSettings } from "@/components/dashboard/email-branding-settings";
+import { WhiteLabelSettings } from "@/components/dashboard/white-label-settings";
+import { canManageWhiteLabel, whiteLabelSettings } from "@/domains/white-label";
+import { customDomainOf } from "@/domains/domains/custom-domains";
 import { readEmailBranding } from "@/domains/notifications/branding";
 import {
   SettingsPhoneBack,
@@ -67,6 +70,7 @@ const TITLES = {
   connections: "Connections",
   audit: "Audit log",
   security: "Security",
+  "white-label": "White-label",
 };
 
 export async function generateMetadata({
@@ -83,6 +87,7 @@ const TABS = [
   ["workspace", "Workspace"],
   ["members", "Members"],
   ["domains", "Domains"],
+  ["white-label", "White-label"],
   ["connections", "Connections"],
   ["api", "API"],
   ["plan", "Plan"],
@@ -97,6 +102,7 @@ const PHONE_TITLES: Record<Tab, string> = {
   workspace: "Workspace name and logo",
   members: "Members",
   domains: "Custom domains",
+  "white-label": "White-label",
   connections: "Connected apps",
   api: "API keys",
   plan: "Plan and billing",
@@ -134,11 +140,14 @@ export default async function SettingsPage({
   } = await searchParams;
   // The plan, billing period and currency picked on Pricing (P0-2, P0-3).
   const wantedInterval = parseBilling(wantedBilling) === "monthly" ? "month" : "year";
-  const tab: Tab = TABS.some(([key]) => key === rawTab) ? (rawTab as Tab) : "account";
   const { supabase, user, workspace } = await getCurrentWorkspace();
+  // White-label (P1 spec 3): only the agency's team admins see the tab.
+  const showWhiteLabel = canManageWhiteLabel(workspace);
+  const tabs = TABS.filter(([key]) => key !== "white-label" || showWhiteLabel);
+  const tab: Tab = tabs.some(([key]) => key === rawTab) ? (rawTab as Tab) : "account";
   const name = (user.user_metadata?.full_name as string | undefined) ?? "";
   // A phone opens on the list of sections (P1-9); a section is ?tab=.
-  const phoneList = TABS.some(([key]) => key === rawTab)
+  const phoneList = tabs.some(([key]) => key === rawTab)
     ? null
     : await Promise.all([
         getWorkspacePlan(supabase, workspace.id),
@@ -150,6 +159,9 @@ export default async function SettingsPage({
           : Promise.resolve(null),
         workspace.agencyId
           ? pooledUsageNumbers(createAdminClient(), workspace.id)
+          : Promise.resolve(null),
+        showWhiteLabel
+          ? whiteLabelSettings(createAdminClient(), workspace.id)
           : Promise.resolve(null),
       ]);
 
@@ -168,6 +180,23 @@ export default async function SettingsPage({
           listFormsForWorkspace(supabase, workspace.id),
           getWorkspacePlan(supabase, workspace.id),
         ])
+      : null;
+
+  const whiteLabelData =
+    tab === "white-label" && showWhiteLabel
+      ? await (async () => {
+          const admin = createAdminClient();
+          const [settings, customHost, found] = await Promise.all([
+            whiteLabelSettings(admin, workspace.id),
+            customDomainOf(supabase, workspace.id).catch(() => null),
+            agencyOf(admin, workspace.id),
+          ]);
+          return {
+            settings,
+            customHost,
+            agencyName: found?.agency.name ?? workspace.name,
+          };
+        })()
       : null;
 
   const apiData =
@@ -336,7 +365,7 @@ export default async function SettingsPage({
         className="bg-silk max-w-full self-start rounded-full p-1 text-[14.5px] whitespace-nowrap max-md:hidden dark:bg-white/10"
       >
         <ScrollStrip className="no-scrollbar flex gap-0.5 overflow-x-auto">
-          {TABS.map(([key, label]) => (
+          {tabs.map(([key, label]) => (
             <Link
               key={key}
               href={key === "account" ? "/settings" : `/settings?tab=${key}`}
@@ -384,6 +413,7 @@ export default async function SettingsPage({
           }
           showAdvanced={canAdmin(workspace.role)}
           managedBy={phoneList[4]?.agencyName ?? null}
+          whiteLabel={showWhiteLabel ? phoneList[6]?.enabled === true : null}
         />
       ) : (
         <SettingsPhoneBack title={PHONE_TITLES[tab]} />
@@ -556,6 +586,18 @@ export default async function SettingsPage({
           />
         )}
 
+        {tab === "white-label" && whiteLabelData && (
+          <WhiteLabelSettings
+            initial={whiteLabelData.settings}
+            workspaceId={workspace.id}
+            workspaceName={workspace.name}
+            agencyName={whiteLabelData.agencyName}
+            isHome={workspace.kind === "agency_home"}
+            customHost={whiteLabelData.customHost}
+            appHost={appHostName()}
+          />
+        )}
+
         {tab === "api" && (
           <ApiKeySettings
             keys={apiData?.[0] ?? []}
@@ -607,4 +649,13 @@ export default async function SettingsPage({
       </div>
     </div>
   );
+}
+
+/** Haikuform's own host, where forms live without a custom domain. */
+function appHostName(): string {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_APP_URL ?? "").host || "haikuform.com";
+  } catch {
+    return "haikuform.com";
+  }
 }

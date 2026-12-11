@@ -82,6 +82,7 @@ export const ENTITLEMENTS: Record<string, Entitlement> = {
   sso: { kind: "feature", label: "Single sign-on" },
   scim: { kind: "feature", label: "SCIM provisioning" },
   client_workspaces: { kind: "feature", label: "Client workspaces" },
+  white_label: { kind: "feature", label: "White-label" },
 };
 
 export const ENTITLEMENT_KEYS = Object.keys(ENTITLEMENTS);

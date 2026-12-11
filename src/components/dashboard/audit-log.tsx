@@ -91,6 +91,7 @@ const LABEL: Record<string, string> = {
   "agency.slots_changed": "Changed extra client slots",
   "agency.access_changed": "Changed agency team access",
   "agency.settings_changed": "Changed agency settings",
+  "workspace.white_label_changed": "Changed white-label settings",
 };
 
 function details(record: AuditRecord): string {

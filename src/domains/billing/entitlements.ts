@@ -89,6 +89,8 @@ export const ENTITLEMENT_DEFAULTS = {
   /** Client workspaces, client logins and handing a workspace over (P1
    * spec 1). */
   client_workspaces: false,
+  /** No Haikuform anywhere a respondent or client user looks (P1 spec 3). */
+  white_label: false,
 };
 
 export type Entitlements = typeof ENTITLEMENT_DEFAULTS;
@@ -219,6 +221,7 @@ const FEATURE_NAMES: Record<Feature, string> = {
   sso: "Single sign-on",
   scim: "SCIM provisioning",
   client_workspaces: "Client workspaces",
+  white_label: "White-label",
 };
 
 /** Throws when the workspace's plan doesn't include a feature. */
@@ -318,6 +321,7 @@ export const MINIMUM_PLAN_HINT: Record<Feature, string> = {
   sso: "Available on Business and up.",
   scim: "Available on Business and up.",
   client_workspaces: "Available on the Agency plan.",
+  white_label: "Available on the Agency plan.",
 };
 
 /** "Starter", "Pro" or "Business": the plan a feature starts on, for a

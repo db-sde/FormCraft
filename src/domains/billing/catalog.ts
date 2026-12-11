@@ -113,7 +113,11 @@ const BUSINESS_FEATURES: Feature[] = [
   "scim",
 ];
 
-const AGENCY_FEATURES: Feature[] = [...BUSINESS_FEATURES, "client_workspaces"];
+const AGENCY_FEATURES: Feature[] = [
+  ...BUSINESS_FEATURES,
+  "client_workspaces",
+  "white_label",
+];
 
 function plan(features: Feature[], limits: Partial<Entitlements>): Entitlements {
   const result = { ...ENTITLEMENT_DEFAULTS, ...limits } as Record<string, unknown>;
@@ -286,5 +290,5 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
     ],
   },
   { title: "Business and up", features: ["audit_log", "auto_deletion", "sso", "scim"] },
-  { title: "Agency", features: ["client_workspaces"] },
+  { title: "Agency", features: ["client_workspaces", "white_label"] },
 ];

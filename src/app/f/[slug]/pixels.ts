@@ -95,16 +95,20 @@ export function pixelSnippets(ids: TrackingIds): Snippet[] {
  * Lead or CompleteRegistration) so Meta counts each event once, or
  * `o.meta === false` when the respondent didn't agree. "purchase" is
  * Meta's alone, with the amount paid. */
-export function trackFunction(ids: TrackingIds): string {
+export function trackFunction(ids: TrackingIds, neutral = false): string {
   const conversion = safeAdIds(ids).linkedinConversion;
+  // White-label forms (P1 spec 3): no brand in the global, the debug line
+  // or the GTM event names ("form_start", "form_submit").
   return (
-    `window.haikuformTrack=function(e,o){try{` +
+    `window.${neutral ? "__formsTrack" : "haikuformTrack"}=function(e,o){try{` +
     `if(e!=='start'&&e!=='submit'&&e!=='purchase')return;var done=window.__fcTracked=window.__fcTracked||{};if(done[e])return;done[e]=1;o=o||{};` +
     `if(e==='purchase'){if(window.fbq&&o.eventId)window.fbq('track','Purchase',{value:o.value,currency:o.currency},{eventID:o.eventId});return;}` +
-    `if(/[?&]fc_pixel_debug=1/.test(location.search))console.info('[Haikuform pixels]',e,{ga:!!window.gtag,gtm:!!window.google_tag_manager||!!window.dataLayer,meta:!!window.fbq,linkedin:!!window.lintrk,tiktok:!!window.ttq});` +
+    `if(/[?&]fc_pixel_debug=1/.test(location.search))console.info('[${neutral ? "form" : "Haikuform"} pixels]',e,{ga:!!window.gtag,gtm:!!window.google_tag_manager||!!window.dataLayer,meta:!!window.fbq,linkedin:!!window.lintrk,tiktok:!!window.ttq});` +
     `if(window.gtag)window.gtag('event',e==='start'?'form_start':'form_submit');` +
     // The old event names too, for GTM triggers set up before the rename.
-    `if(window.dataLayer){window.dataLayer.push({event:'haikuform_'+e});window.dataLayer.push({event:'formcraft_'+e});}` +
+    (neutral
+      ? `if(window.dataLayer)window.dataLayer.push({event:'form_'+e});`
+      : `if(window.dataLayer){window.dataLayer.push({event:'haikuform_'+e});window.dataLayer.push({event:'formcraft_'+e});}`) +
     `if(window.fbq&&e==='submit'&&o.meta!==false){if(o.eventId)window.fbq('track',o.metaEvent==='CompleteRegistration'?'CompleteRegistration':'Lead',{},{eventID:o.eventId});else window.fbq('track','Lead');}` +
     (conversion
       ? `if(window.lintrk&&e==='submit')window.lintrk('track',{conversion_id:${conversion}});`

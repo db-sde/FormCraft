@@ -172,6 +172,10 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "public font catalogue lookup (font_families) and the feature switch; no workspace data",
   "src/app/sitemap.ts":
     "public list of forms whose creators turned indexing on (sitemap_forms), and the published templates' pages",
+  "src/app/(dashboard)/settings/white-label-actions.ts":
+    "white-label (P1 spec 3): writes workspaces.white_label, which members can't, after checking the user is an agency team admin and the plan includes white-label",
+  "src/app/f/[slug]/white-label-here.ts":
+    "public: whether the custom domain this request came in on belongs to a white-label workspace, to leave out Haikuform's name; reads no form content",
   "src/domains/audit/record.ts": "narrow helper that holds the key itself",
   "src/lib/analytics/track.ts": "analytics events (written by the server only)",
 };

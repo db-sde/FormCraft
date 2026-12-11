@@ -28,22 +28,25 @@ export function buildEmbedSnippet(options: {
   title: string;
   /** A link theme's id (F-66). */
   theme?: string;
+  /** White-label (P1 spec 3): no brand in the attribute or messages. */
+  neutral?: boolean;
 }): string {
   const id = JSON.stringify(options.formId);
+  const attr = options.neutral ? "data-form" : "data-haikuform";
   const themeParam =
     options.theme && /^[a-z0-9][a-z0-9-]{0,39}$/.test(options.theme)
       ? `&theme=${options.theme}`
       : "";
-  const selector = JSON.stringify(`iframe[data-haikuform="${options.formId}"]`);
+  const selector = JSON.stringify(`iframe[${attr}="${options.formId}"]`);
   const script =
     `window.addEventListener("message",function(e){var d=e.data;` +
-    `if(!d||d.type!=="haikuform:height"||d.formId!==${id}` +
+    `if(!d||d.type!==${JSON.stringify(options.neutral ? "form:height" : "haikuform:height")}||d.formId!==${id}` +
     `||typeof d.height!=="number"||!isFinite(d.height))return;` +
     `var h=Math.min(Math.max(d.height,${EMBED_MIN_HEIGHT}),${EMBED_MAX_HEIGHT});` +
     `document.querySelectorAll(${selector}).forEach(function(f){` +
     `if(f.contentWindow===e.source)f.style.height=h+"px"})});`;
   return [
-    `<iframe src="${escapeAttribute(options.formUrl)}?embed=1${themeParam}" data-haikuform="${escapeAttribute(options.formId)}" allow="microphone; camera" width="100%" height="600" style="border:0;border-radius:12px;width:100%" title="${escapeAttribute(options.title)}"></iframe>`,
+    `<iframe src="${escapeAttribute(options.formUrl)}?embed=1${themeParam}" ${attr}="${escapeAttribute(options.formId)}" allow="microphone; camera" width="100%" height="600" style="border:0;border-radius:12px;width:100%" title="${escapeAttribute(options.title)}"></iframe>`,
     `<script>${script}</script>`,
   ].join("\n");
 }

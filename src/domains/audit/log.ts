@@ -95,7 +95,8 @@ export type AuditAction =
   | "agency.handover_accepted"
   | "agency.slots_changed"
   | "agency.access_changed"
-  | "agency.settings_changed";
+  | "agency.settings_changed"
+  | "workspace.white_label_changed";
 
 export type AuditEntry = {
   workspaceId: string;

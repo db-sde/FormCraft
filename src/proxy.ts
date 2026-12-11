@@ -252,6 +252,8 @@ async function customDomain(request: NextRequest, host: string) {
     // The embed script and its counts, so a form on a custom domain is
     // embedded from that domain alone (WordPress plugin, P1 spec 6).
     path === "/api/embed/sdk.js" ||
+    // …and with no brand in it, for white-label forms (P1 spec 3).
+    path === "/embed.js" ||
     path === "/api/embed/events" ||
     path === "/favicon.ico"
   ) {

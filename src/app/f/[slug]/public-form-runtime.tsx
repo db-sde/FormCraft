@@ -613,11 +613,12 @@ export function PublicFormRuntime({
   useEffect(() => {
     const frame = frameRef.current;
     if (!embedded || !ready || !frame || window.parent === window) return;
-    // Under both names: snippets pasted before the rename listen for
-    // "formcraft:height".
+    // Under every name: snippets pasted before the rename listen for
+    // "formcraft:height", and the white-label script (P1 spec 3) for
+    // "form:height".
     const report = () => {
       const height = Math.ceil(frame.getBoundingClientRect().height);
-      for (const type of ["haikuform:height", "formcraft:height"]) {
+      for (const type of ["haikuform:height", "formcraft:height", "form:height"]) {
         window.parent.postMessage({ type, formId, height }, "*");
       }
     };
@@ -634,7 +635,9 @@ export function PublicFormRuntime({
     if (!embedded || window.parent === window) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !event.defaultPrevented) {
-        window.parent.postMessage({ type: "haikuform:escape", formId }, "*");
+        for (const type of ["haikuform:escape", "form:escape"]) {
+          window.parent.postMessage({ type, formId }, "*");
+        }
       }
     };
     window.addEventListener("keydown", onKey);
@@ -1255,10 +1258,11 @@ export function PublicFormRuntime({
  * answers. Options carry Meta's shared event id (stage 3). */
 function pixel(event: "start" | "submit" | "purchase", options?: object) {
   try {
-    (window as { haikuformTrack?: (e: string, o?: object) => void }).haikuformTrack?.(
-      event,
-      options,
-    );
+    const w = window as {
+      haikuformTrack?: (e: string, o?: object) => void;
+      __formsTrack?: (e: string, o?: object) => void;
+    };
+    (w.haikuformTrack ?? w.__formsTrack)?.(event, options);
   } catch {
     // Third-party scripts must never affect the form.
   }

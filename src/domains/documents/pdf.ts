@@ -38,6 +38,9 @@ export type DocumentContent = {
     paid: boolean;
   };
   certificate?: { name: string };
+  /** The PDF's "producer": the agency's product name on a white-label
+   * workspace (P1 spec 3), else Haikuform. */
+  producer?: string;
 };
 
 const SUBSETS = [
@@ -274,8 +277,8 @@ export async function renderDocumentPdf(content: DocumentContent): Promise<Uint8
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
   doc.setTitle(`${content.heading} ${content.numberLabel}`);
-  doc.setProducer("Haikuform");
-  doc.setCreator("Haikuform");
+  doc.setProducer(content.producer ?? "Haikuform");
+  doc.setCreator(content.producer ?? "Haikuform");
   const fonts = new FontStack(doc);
   const accent = hex(content.color);
   const logo = content.logo ? await embedImage(doc, content.logo) : null;

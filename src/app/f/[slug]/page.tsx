@@ -17,6 +17,9 @@ import { TrackingScripts } from "./tracking-scripts";
 import { CUSTOM_DOMAIN_HEADER } from "@/lib/http/custom-domain";
 import { resolveResumeToken, RESUME_PARAM } from "@/domains/responses/resume";
 import { getWorkspacePlan } from "@/domains/billing/entitlements";
+import { effectiveWhiteLabel } from "@/domains/white-label";
+import { BLANK_ICON, respondentMetadata } from "./respondent-metadata";
+import { whiteLabelHere } from "./white-label-here";
 import { metaRuntime, metaSetup } from "@/domains/meta/capi";
 import { visitorPlace } from "@/domains/meta/consent";
 import { themeForPlan } from "@/domains/themes/fonts";
@@ -105,10 +108,11 @@ export default async function PublicFormPage({
   // A resume link (P2.8) opens the same unfinished response; a link that
   // no longer works starts fresh, with a note saying why.
   // Plan features are decided here, on the server (P2.1, P2.22).
-  const { entitlements } = await getWorkspacePlan(
-    createAdminClient(),
-    linked.workspaceId,
-  );
+  const [{ entitlements }, whiteLabel] = await Promise.all([
+    getWorkspacePlan(createAdminClient(), linked.workspaceId),
+    // White-label (P1 spec 3): no badge and no brand in the page.
+    effectiveWhiteLabel(createAdminClient(), linked.workspaceId).catch(() => null),
+  ]);
 
   // An A/B test on this link (P3.9) sends some visitors to version B —
   // the same one every time, by their visitor id. Resume links carry
@@ -317,13 +321,17 @@ export default async function PublicFormPage({
     compiled: {
       ...compiled,
       // No codes without an email service: the form asks for none (#8).
-      schema: respondentSchema(
-        capRecordings(
-          emailCodesAvailable()
-            ? compiled.schema
-            : withoutEmailVerification(compiled.schema),
-          entitlements.recording_seconds,
+      schema: withoutBadge(
+        respondentSchema(
+          capRecordings(
+            emailCodesAvailable()
+              ? compiled.schema
+              : withoutEmailVerification(compiled.schema),
+            entitlements.recording_seconds,
+          ),
         ),
+        // White-label: no "Made with" badge, whatever the ending says.
+        whiteLabel !== null,
       ),
     },
     savesProgress: publicForm.savePartialResponses,
@@ -338,7 +346,7 @@ export default async function PublicFormPage({
           },
         }
       : resume,
-    brandingRemovable: entitlements.remove_branding,
+    brandingRemovable: entitlements.remove_branding || whiteLabel !== null,
     serverScores: needsServerScores(compiled.schema),
     languages: offered.map((code) => ({ code, name: LANGUAGES[code] })),
     initialLanguage: language,
@@ -383,6 +391,7 @@ export default async function PublicFormPage({
           }
           formId={publicForm.formId}
           consent={publicForm.pixelConsent}
+          neutral={whiteLabel !== null}
           nonce={requestHeaders.get("x-nonce") ?? undefined}
         />
       )}
@@ -402,11 +411,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const publicForm = await loadPublicForm(slug);
-  if (!publicForm)
-    return {
-      title: { absolute: "This form isn't available" },
-      robots: { index: false, follow: false },
-    };
+  if (!publicForm) {
+    const robots = { index: false, follow: false };
+    const whiteLabel = await whiteLabelHere();
+    return whiteLabel
+      ? respondentMetadata("This form isn't available", whiteLabel, { robots })
+      : { title: { absolute: "This form isn't available" }, robots };
+  }
   return shareMetadata(publicForm);
 }
 
@@ -424,17 +435,19 @@ async function shareMetadata(
 ): Promise<Metadata> {
   const admin = createAdminClient();
   const schema = publicForm.compiled.schema;
-  const [{ entitlements }, passwordHash, { data: domains }, seoOn] = await Promise.all([
-    getWorkspacePlan(admin, publicForm.workspaceId),
-    getPasswordHash(admin, publicForm.formId),
-    admin
-      .from("custom_domains")
-      .select("hostname, default_form_id")
-      .eq("workspace_id", publicForm.workspaceId)
-      .eq("status", "verified")
-      .limit(5),
-    featureEnabled("link_preview_seo", publicForm.workspaceId, admin),
-  ]);
+  const [{ entitlements }, passwordHash, { data: domains }, seoOn, whiteLabel] =
+    await Promise.all([
+      getWorkspacePlan(admin, publicForm.workspaceId),
+      getPasswordHash(admin, publicForm.formId),
+      admin
+        .from("custom_domains")
+        .select("hostname, default_form_id")
+        .eq("workspace_id", publicForm.workspaceId)
+        .eq("status", "verified")
+        .limit(5),
+      featureEnabled("link_preview_seo", publicForm.workspaceId, admin),
+      effectiveWhiteLabel(admin, publicForm.workspaceId).catch(() => null),
+    ]);
   const seo = publicForm.seo;
   const custom = entitlements.custom_seo && seoOn ? seo : {};
   const closed =
@@ -457,11 +470,14 @@ async function shareMetadata(
   const canonical = domain
     ? `https://${domain.hostname}${domain.default_form_id === publicForm.formId ? "/" : `/${publicForm.slug}`}`
     : `${appUrl}/f/${publicForm.slug}`;
+  // White-label (P1 spec 3): the agency's mark, never Haikuform's icon.
   const icon =
     custom.faviconUrl ||
+    whiteLabel?.markUrl ||
     (entitlements.remove_branding && schema.theme.logoUrl
       ? schema.theme.logoUrl
-      : undefined);
+      : undefined) ||
+    (whiteLabel ? BLANK_ICON : undefined);
   const index = !restricted && custom.indexing === true;
 
   return {
@@ -471,6 +487,7 @@ async function shareMetadata(
     openGraph: {
       type: "website",
       url: canonical,
+      ...(whiteLabel ? { siteName: whiteLabel.productName } : {}),
       title: shareTitle,
       description: shareDescription,
       ...(image ? { images: [{ url: image, width: 1200, height: 630 }] } : {}),
@@ -481,9 +498,21 @@ async function shareMetadata(
       description: shareDescription,
       ...(image ? { images: [image] } : {}),
     },
-    ...(icon ? { icons: { icon } } : {}),
+    ...(icon
+      ? { icons: { icon, ...(whiteLabel ? { apple: whiteLabel.markUrl ?? icon } : {}) } }
+      : {}),
     robots: index ? { index: true, follow: true } : { index: false, follow: false },
   };
+}
+
+/** Every ending without the "Made with" badge (white-label, P1 spec 3). */
+function withoutBadge<T extends { endings: { showMadeWith?: boolean }[] }>(
+  schema: T,
+  on: boolean,
+): T {
+  return on
+    ? { ...schema, endings: schema.endings.map((e) => ({ ...e, showMadeWith: false })) }
+    : schema;
 }
 
 /** Recordings no longer than the plan allows (1 / 3 / 10 minutes), so

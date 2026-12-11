@@ -34,8 +34,18 @@ Last updated: 2026-12-11
   `npm run check`, integration `client-workspaces` (11) and the full
   integration suite, e2e `client-workspaces`, smoke and regression
   specs on a local production build.
-- Next: white-label (spec 3), then specs 15, 16, 14, 10, 8, 9, 11, 7,
-  13, 17, 12.
+- **Spec 3, full white-label: phase A (respondent side) done locally.**
+  Migration 117 (`workspaces.white_label`, server-only writes; the
+  `white_label` plan feature on Agency) applied locally, not yet to
+  production. Settings → White-label for the agency's team admins;
+  no Haikuform on any respondent page on the agency's domain; `/embed.js`
+  with no brand; PDFs name the agency. Checked: `npm run check`, unit and
+  integration `white-label`, e2e `white-label` (the crawl and the
+  settings tab) with `custom-domain`, `embed`, `phase3`,
+  `client-workspaces` and `payments` on a local production build.
+- Next: spec 3 phase B (emails from the agency's domain), then phase C
+  (client sign-in on the agency's domain), then specs 15, 16, 14, 10, 8,
+  9, 11, 7, 13, 17, 12.
 
 ## Previous milestone (tech issues of 9 Dec)
 

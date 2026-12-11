@@ -93,7 +93,10 @@ export function SettingsPhoneList({
   connections,
   showAdvanced,
   managedBy,
+  whiteLabel,
 }: {
+  /** The agency's team admins (P1 spec 3): on or off, else no row. */
+  whiteLabel?: boolean | null;
   /** A client workspace (P1 spec 1): its agency, in place of the plan. */
   managedBy?: string | null;
   name: string;
@@ -189,6 +192,13 @@ export function SettingsPhoneList({
           label="Custom domains"
           value={domains === 0 ? "None" : domains.toLocaleString()}
         />
+        {whiteLabel != null && (
+          <Row
+            href="/settings?tab=white-label"
+            label="White-label"
+            value={whiteLabel ? "On" : "Off"}
+          />
+        )}
         <Row
           href="/settings?tab=connections"
           label="Connected apps"

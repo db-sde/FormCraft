@@ -5207,3 +5207,55 @@ it (skipped when it isn't running).
   required and the database password is the protection; keep it long,
   rotate it if it may have leaked, and restore the address list if a
   fixed address (a CI runner or office) becomes available.
+
+## 2026-12-11 — P1 features, spec 3: full white-label, phase A, the respondent side (migration 117)
+
+Spec 3 ships in three phases, as it says: A, the respondent side; B,
+emails from the agency's own domain; C, client sign-in on the agency's
+domain. This entry covers A.
+
+- **Settings live on the workspace** (`workspaces.white_label`, a JSON
+  object: on/off, product name, mark and logo, button colour, support
+  email, help link, terms and privacy links, and on the agency's own
+  workspace "use these settings for new client workspaces"). A trigger
+  drops any write to it from a signed-in user or the anonymous key, so
+  only the server writes it, after checking the person.
+- **Who manages it**: the agency's team admins only. That's an owner or
+  admin of the agency's own workspace, or an admin who is in a client
+  workspace through the agency. A client's own users never see the tab,
+  even an admin of their own workspace (`canManageWhiteLabel`).
+- **In effect** only when it's on and the plan includes the new feature
+  `white_label` (Agency only; staff can grant it with a plan override).
+  Turning it off, or leaving Agency, brings Haikuform's branding back on
+  the next page load. Custom domains keep working either way.
+- **New clients**: when the agency's own settings say so, a new client
+  workspace starts with a copy, its own from then on. Existing clients
+  aren't changed.
+- **Button colour** must give white text 4.5 : 1 (WCAG AA). The server
+  refuses one that doesn't and suggests the nearest darker colour that
+  passes; the settings page shows the ratio as you type.
+- **What respondents no longer see** on a white-label workspace's forms:
+  the "Made with Haikuform" badge, Haikuform in the page title, icon,
+  link preview (`og:site_name` is the product name; the icon is the
+  agency's mark, else blank), the payment and not-found pages, the
+  tracking globals (`window.__formsTrack`, events `form_start` etc.),
+  the iframe messages (`form:height`) and the embed code: Share gives
+  `data-form` and `/embed.js`, a copy of the embed script with no brand
+  in it, served on custom domains too. The old messages keep going for
+  embeds made before.
+- **The root 404 page** is now a client component. Next.js sends the
+  root not-found boundary along with every page, and as a server
+  component its Haikuform logo was in every white-label form's page
+  source.
+- **PDFs** sent to respondents name the agency's product as producer.
+- **What still names Haikuform**, as the settings page says: the
+  respondent's address bar until the agency adds a custom domain; the
+  payment provider's checkout (it shows the client's own business name
+  from their Stripe or Razorpay account); DNS records and response
+  headers; and, until phase B, emails and the links in them.
+- **Checked by a crawl** (e2e `white-label`): every page a respondent
+  can reach on the agency's domain (form, embedded, kiosk, closed, not
+  open yet, paused, password, archived, missing, payment return, expired
+  resume link) has no "haikuform" in its HTML, headers, title, icons,
+  link preview or window globals, and loads scripts only from that
+  domain.

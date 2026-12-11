@@ -558,6 +558,10 @@ takes signature questions: `image/png` only, 512 KB at most.
 - `GET /api/forms/:id/responses/:responseId/documents/:kind` — the PDF
   (`summary`, `order`, `registration`, `certificate`), for members with
   `view_responses`; 404 when the response doesn't qualify.
+- `GET /embed.js` — the same SDK with no brand in it (P1 spec 3,
+  white-label): elements are `data-form`, the global is `window.__forms`,
+  messages are `form:*`. Served on the app and on verified custom
+  domains; Share gives it for white-label workspaces.
 - `GET /api/embed/sdk.js` — the embed SDK (public, cached an hour).
   Also served on verified custom domains (P1 spec 6), so a form there
   is embedded from that domain alone. Element attributes: `data-mode`,

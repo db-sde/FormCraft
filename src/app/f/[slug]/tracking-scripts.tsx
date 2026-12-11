@@ -15,8 +15,11 @@ export function TrackingScripts({
   nonce,
   formId,
   consent = "none",
+  neutral = false,
 }: {
   ids: TrackingIds;
+  /** White-label (P1 spec 3): no brand in the page's scripts. */
+  neutral?: boolean;
   nonce?: string;
   formId: string;
   consent?: "none" | "ask";
@@ -29,7 +32,7 @@ export function TrackingScripts({
       nonce={nonce}
       consent={consent}
       snippets={snippets}
-      track={trackFunction(ids)}
+      track={trackFunction(ids, neutral)}
     />
   );
 }

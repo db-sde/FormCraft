@@ -13,6 +13,7 @@ import {
   type Agency,
 } from "@/domains/agencies";
 import { audit } from "@/domains/audit";
+import { toJson, whiteLabelSettings } from "@/domains/white-label";
 import { canAdmin, createInvitation, TeamError } from "@/domains/workspaces";
 import { createFormWithDraft, getDraftForEdit } from "@/domains/forms/queries";
 import { sendInvitationEmail } from "@/domains/notifications/invite";
@@ -154,6 +155,16 @@ export async function createClientAction(input: unknown): Promise<ClientResult> 
         role: m.default_workspace_role,
       })),
     );
+
+  // White-label (P1 spec 3): a copy of the agency's own settings when it
+  // asked for that. The client's copy is its own from now on.
+  const homeLabel = await whiteLabelSettings(ctx.admin, ctx.homeId);
+  if (homeLabel?.applyToNewClients) {
+    await ctx.admin
+      .from("workspaces")
+      .update({ white_label: toJson({ ...homeLabel, applyToNewClients: undefined }) })
+      .eq("id", workspaceId);
+  }
 
   // Start from the agency's brand themes or forms (copies: the client's
   // own from now on).

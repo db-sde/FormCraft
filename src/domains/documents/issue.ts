@@ -11,6 +11,7 @@ import { logResponseEvent } from "@/domains/responses/timeline";
 import { renderEmailHtml } from "@/domains/notifications/email-layout";
 import { cleanAddress, defaultSender, type Send } from "@/domains/notifications/mailer";
 import { renderDocumentPdf, type DocumentContent } from "./pdf";
+import { effectiveWhiteLabel } from "@/domains/white-label";
 import { formatMoney } from "@/domains/forms/products";
 import {
   certificateHasRule,
@@ -185,8 +186,12 @@ export async function documentContent(
     }
   }
   const payment = paymentLabel(ctx.payment);
+  const whiteLabel = await effectiveWhiteLabel(admin, ctx.form.workspaceId).catch(
+    () => null,
+  );
   return {
     kind: doc.kind,
+    ...(whiteLabel ? { producer: whiteLabel.productName } : {}),
     heading: s.heading?.trim() || DEFAULT_HEADING[doc.kind],
     intro: s.intro?.trim() || undefined,
     footer: s.footer?.trim() || undefined,

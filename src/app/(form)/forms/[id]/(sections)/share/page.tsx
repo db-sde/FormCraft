@@ -23,6 +23,7 @@ import { CopyLinkRow, ShareNow } from "@/components/forms/share-now";
 import { PhoneReveal } from "@/components/shared/phone-reveal";
 import { ShareWordPress } from "@/components/forms/share-wordpress";
 import { customDomainOf } from "@/domains/domains/custom-domains";
+import { effectiveWhiteLabel } from "@/domains/white-label";
 import { canAdmin } from "@/domains/workspaces";
 
 export async function generateMetadata({
@@ -59,9 +60,10 @@ export default async function SharePage({
     savesUnfinished: settings?.savePartialResponses ?? true,
   });
 
-  const [embedStats, customHost] = await Promise.all([
+  const [embedStats, customHost, whiteLabel] = await Promise.all([
     embedStatsFor(supabase, formId),
     customDomainOf(supabase, workspace.id).catch(() => null),
+    effectiveWhiteLabel(supabase, workspace.id).catch(() => null),
   ]);
   const { data: embedAllowed } = await supabase
     .from("forms")
@@ -208,6 +210,14 @@ export default async function SharePage({
                   <span>Last 30 days</span>
                 </div>
                 <ShareEmbed
+                  // White-label (P1 spec 3): the custom domain and code
+                  // with no brand in it.
+                  formUrl={
+                    whiteLabel && customHost
+                      ? `https://${customHost}/${form.slug}`
+                      : undefined
+                  }
+                  neutral={whiteLabel !== null}
                   slug={form.slug}
                   formId={form.id}
                   title={form.title}

@@ -271,10 +271,16 @@ export function ShareEmbed({
   popupEmbeds = true,
   color = "#1f1f1f",
   themes = [],
+  formUrl,
+  neutral = false,
 }: {
   slug: string;
   formId: string;
   title: string;
+  /** The form's address on its custom domain, when embeds should use it. */
+  formUrl?: string;
+  /** White-label (P1 spec 3): code with no brand in it. */
+  neutral?: boolean;
   /** The form's link themes (F-66), to embed in one of them. */
   themes?: { id: string; name: string }[];
   /** The plan includes popup / slide-in / side-tab / button embeds. */
@@ -287,7 +293,7 @@ export function ShareEmbed({
   const [trigger, setTrigger] = useState<EmbedTrigger>({ kind: "click" });
   const [theme, setTheme] = useState("");
   const [copied, copy] = useCopy();
-  const url = publicFormUrl(slug);
+  const url = formUrl ?? publicFormUrl(slug);
   const origin = (() => {
     try {
       return new URL(url).origin;
@@ -297,10 +303,10 @@ export function ShareEmbed({
   })();
   const code =
     mode === "standard"
-      ? buildEmbedSnippet({ formUrl: url, formId, title, theme })
+      ? buildEmbedSnippet({ formUrl: url, formId, title, theme, neutral })
       : mode === "full"
         ? `<iframe src="${url}?embed=1${theme ? `&theme=${theme}` : ""}" title="${title.replace(/"/g, "&quot;")}" allow="microphone; camera" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>`
-        : buildSdkSnippet({ origin, slug, mode, trigger, label, color, theme });
+        : buildSdkSnippet({ origin, slug, mode, trigger, label, color, theme, neutral });
   const sdkModes: EmbedSdkMode[] = popupEmbeds
     ? ["popup", "slide-in", "side-tab", "full-page", "button"]
     : [];

@@ -7,8 +7,22 @@ import { quotePayment } from "@/domains/payments/flow";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { Stage, stageDescClass, stageTitleClass } from "@/components/runtime/stage";
 import { PayNow } from "./pay-now";
+import { effectiveWhiteLabel } from "@/domains/white-label";
+import { respondentMetadata } from "../respondent-metadata";
 
-export const metadata: Metadata = { title: "Payment", robots: { index: false } };
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const admin = createAdminClient();
+  const form = await getPublicFormBySlug(admin, slug).catch(() => null);
+  const whiteLabel = form
+    ? await effectiveWhiteLabel(admin, form.workspaceId).catch(() => null)
+    : null;
+  return respondentMetadata("Payment", whiteLabel, { robots: { index: false } });
+}
 
 /**
  * A response's payment page (P2.17, F-22): where Stripe sends the

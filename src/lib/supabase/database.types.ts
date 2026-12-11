@@ -4338,6 +4338,7 @@ export type Database = {
           trial_return_overrides: Json | null;
           trial_return_plan: string | null;
           updated_at: string;
+          white_label: Json | null;
         };
         ComputedFields: never;
         Insert: {
@@ -4360,6 +4361,7 @@ export type Database = {
           trial_return_overrides?: Json | null;
           trial_return_plan?: string | null;
           updated_at?: string;
+          white_label?: Json | null;
         };
         Update: {
           agency_id?: string | null;
@@ -4381,6 +4383,7 @@ export type Database = {
           trial_return_overrides?: Json | null;
           trial_return_plan?: string | null;
           updated_at?: string;
+          white_label?: Json | null;
         };
         Relationships: [
           {
@@ -5065,6 +5068,7 @@ export type Database = {
           trial_return_overrides: Json | null;
           trial_return_plan: string | null;
           updated_at: string;
+          white_label: Json | null;
         };
         SetofOptions: {
           from: "*";

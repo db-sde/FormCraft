@@ -113,9 +113,11 @@ export function buildSdkSnippet(options: {
   theme?: string;
   /** Where the embed lives, for embed analytics ("wordpress"). */
   source?: string;
+  /** White-label (P1 spec 3): `data-form` and `/embed.js`, no brand. */
+  neutral?: boolean;
 }): string {
   const attrs = [
-    `data-haikuform="${escapeAttribute(options.slug)}"`,
+    `${options.neutral ? "data-form" : "data-haikuform"}="${escapeAttribute(options.slug)}"`,
     `data-mode="${options.mode}"`,
   ];
   if (AUTO_OPEN_MODES.includes(options.mode) && options.trigger) {
@@ -135,7 +137,7 @@ export function buildSdkSnippet(options: {
   }
   return [
     `<div ${attrs.join(" ")}></div>`,
-    `<script src="${escapeAttribute(options.origin)}/api/embed/sdk.js" async></script>`,
+    `<script src="${escapeAttribute(options.origin)}${options.neutral ? "/embed.js" : "/api/embed/sdk.js"}" async></script>`,
   ].join("\n");
 }
 
@@ -394,3 +396,34 @@ export const EMBED_SDK_SOURCE = String.raw`(function () {
   else scan();
 })();
 `;
+
+/** The same script with no brand in it (P1 spec 3), served at /embed.js
+ * for white-label forms: `<div data-form="slug">`, `window.__forms`, and
+ * "form:" messages and storage keys. */
+export const NEUTRAL_EMBED_SDK_SOURCE = (() => {
+  let src = EMBED_SDK_SOURCE;
+  const swaps: [string, string][] = [
+    [
+      "(window.Haikuform && window.Haikuform.__v) || (window.FormCraft && window.FormCraft.__v)",
+      "window.__forms && window.__forms.__v",
+    ],
+    ['d.type.replace(/^formcraft:/, "haikuform:")', "d.type"],
+    [
+      'el.getAttribute("data-haikuform-mounted") || el.getAttribute("data-formcraft-mounted")',
+      'el.getAttribute("data-form-mounted")',
+    ],
+    [
+      'el.getAttribute("data-haikuform") || el.getAttribute("data-formcraft") || ""',
+      'el.getAttribute("data-form") || ""',
+    ],
+    ['"[data-haikuform], [data-formcraft]"', '"[data-form]"'],
+    [' || sessionStorage.getItem("formcraft:auto:" + slug)', ""],
+    ["  window.FormCraft = window.Haikuform;\n", ""],
+    ["window.Haikuform =", "window.__forms ="],
+  ];
+  for (const [from, to] of swaps) {
+    if (!src.includes(from)) throw new Error(`embed SDK changed: ${from}`);
+    src = src.replace(from, to);
+  }
+  return src.replaceAll("data-haikuform", "data-form").replaceAll("haikuform:", "form:");
+})();
