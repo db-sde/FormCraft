@@ -21,6 +21,9 @@ const eslintConfig = defineConfig([
     // trace viewer are minified third-party code.
     "playwright-report/**",
     "test-results/**",
+    // The WordPress plugin follows WordPress's own coding standards
+    // (checked by Plugin Check), not this app's.
+    "wordpress/**",
   ]),
 ]);
 

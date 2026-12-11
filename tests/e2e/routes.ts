@@ -96,6 +96,7 @@ export const HANDLER_ROUTES: Record<string, string> = {
   "/api/responses/media/thumb/[provider]/[id]": "video-media.spec.ts",
   "/api/embed/sdk.js": "phase3.spec.ts",
   "/api/embed/events": "phase3.spec.ts",
+  "/api/oembed": "wordpress.spec.ts",
   "/api/cron/digests": "api-contract.spec.ts",
   "/api/forms/[id]/responses/[responseId]/documents/[kind]": "phase3.spec.ts",
   "/api/responses/start": "api-contract.spec.ts, form-starts.spec.ts",

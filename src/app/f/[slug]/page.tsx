@@ -73,6 +73,8 @@ export default async function PublicFormPage({
     /** A link theme the creator saved (F-66). */
     theme?: string;
     kiosk?: string;
+    /** With embed=1: a look-only preview (the WordPress block editor). */
+    preview?: string;
     [RESUME_PARAM]?: string;
   }>;
 }) {
@@ -342,6 +344,7 @@ export default async function PublicFormPage({
     initialLanguage: language,
     schedulingAllowed: entitlements.scheduling,
     embedded: embedded,
+    lookOnly: embedded && query.preview === "1",
     experimentId: experimentId,
     // A resume link keeps the variant its response was served.
     variant:

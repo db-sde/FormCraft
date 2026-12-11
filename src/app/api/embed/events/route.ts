@@ -14,6 +14,11 @@ const EventBody = z.object({
   mode: z.enum(EMBED_MODES),
   trigger: z.string().max(20),
   pageview: z.string().regex(/^[a-z0-9]{6,40}$/),
+  /** Where the embed lives (`data-source`), e.g. "wordpress" (P1 spec 6). */
+  source: z
+    .string()
+    .regex(/^[a-z]{1,20}$/)
+    .optional(),
 });
 
 /**
@@ -62,7 +67,11 @@ export async function POST(request: NextRequest) {
     formId: form.id,
     eventType,
     sessionId: parsed.data.pageview,
-    metadata: { mode: parsed.data.mode, trigger: parsed.data.trigger },
+    metadata: {
+      mode: parsed.data.mode,
+      trigger: parsed.data.trigger,
+      ...(parsed.data.source ? { embed_source: parsed.data.source } : {}),
+    },
   }).catch(() => undefined);
   return done;
 }

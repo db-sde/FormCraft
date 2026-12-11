@@ -5057,3 +5057,72 @@ Phase 1 (links and GIFs) only; uploaded video files wait for the R2 move.
   left out as before.
 - **Tests** use a stand-in for the providers (`VIDEO_PROVIDER_BASE`) and
   fake players in the browser, so no test reaches YouTube, Vimeo or Loom.
+
+## 2026-12-11 — P1 features, spec 6: WordPress plugin (no migration)
+
+The plugin lives in `wordpress/haikuform/` (WordPress coding standards,
+so outside this app's ESLint and Prettier; checked with Plugin Check,
+which reports no errors or warnings on WordPress 7.2). Its test site is
+`wordpress/test/up.sh`, and `tests/e2e/wordpress.spec.ts` runs against
+it (skipped when it isn't running).
+
+- **Today's names, not the spec's**: forms are at `/f/<slug>` (not
+  `/to/`), the embed script is `/api/embed/sdk.js` with `data-haikuform`
+  attributes (not `/embed.js` and `data-hk-form`), and oEmbed is
+  `/api/oembed` (under `/api/`: no session, no page CSP). The script
+  and its event endpoint now also pass the proxy on custom domains, so a
+  custom-domain form loads from that domain alone.
+- **Which hosts a link may use**: the embed script comes from the
+  form's own host, so a post author could otherwise make a page load a
+  script from anywhere. Haikuform's address always works; a custom
+  domain works once it's under Settings → Haikuform → Form domains, and
+  connecting adds the workspace's domains by itself (from the forms
+  list's links). Until then a visitor sees nothing and an editor sees
+  "… isn't one of your form domains yet".
+- **Haikuform's address in the plugin** is the `HAIKUFORM_APP_URL`
+  constant: today's production address, overridable in wp-config.php.
+  Set it to the final domain before submitting to WordPress.org.
+- **Connect with one click** isn't built: the spec allows shipping
+  with paste-a-key first. Share → WordPress makes the key (read forms
+  only, "WordPress – {site}", owners and admins, the plan's key limit
+  applies: 2 on Free).
+- **Triggers**: click, load (a delay of 0), delay and scroll. The embed
+  script has no exit trigger, so none is offered.
+- **Hidden fields**: page details are `page_url`, `page_title` and
+  `utm_source`/`medium`/`campaign`/`term`/`content`; the logged-in
+  visitor's are `name` and `email` (off unless ticked, and the block,
+  settings and readme say it's personal data). The script puts them on
+  the form's link and the form keeps only the hidden fields it
+  declares (the script can't know them without a request). The form
+  page's own parameters (`embed`, `theme`, `preview`, `lang`, `v`,
+  `fc_*`) can't be set this way.
+- **Editor preview**: `?embed=1&preview=1` is a look-only mode of the
+  live form: no view and no step analytics, and the editor shows it
+  where it can't be clicked. Anyone could add it to skip counting their
+  own view, which costs nothing.
+- **The block's editor script has no build step** (plain JavaScript on
+  WordPress's packages, dependencies in `edit.asset.php`) instead of
+  `@wordpress/scripts`: no second toolchain, and WordPress.org gets
+  readable source.
+- **Analytics**: `embed_source: "wordpress"` is stored on the embed's
+  impression and open events (the "view event" of an embed); the Share
+  page shows the last 30 days' WordPress impressions. oEmbed embeds are
+  tagged too (the plugin adds `source=wordpress` to the oEmbed request).
+- **The overlay's close button** is 44 px for every embed, not only
+  WordPress ones (the spec's phone check).
+- **One host per page**: the first embed script on a page runs and any
+  other is ignored, so a page shouldn't mix forms on Haikuform's
+  address and on a custom domain.
+- **The API's forms list** gained `name`, `slug`, `status`, `url` and
+  `updated_at`, `?search=` and `?limit=`; `title` stays. `status`
+  doesn't count response caps (it would need every form's responses).
+- **Elementor widget**: written to the same options; run in Elementor
+  only once its download is approved.
+- **White-label (spec 3)**: its settings help should say the plugin is
+  called Haikuform in WP admin and visitors never see it.
+- **Release** (not done here): check the `haikuform` slug and trademark
+  advice, set `HAIKUFORM_APP_URL` and the readme's links to the final
+  domain, take the WordPress.org screenshots on production, add the
+  `SVN_USERNAME`/`SVN_PASSWORD` secrets, then push a `wordpress-v1.0.0`
+  tag (`.github/workflows/wordpress-plugin.yml` deploys it with the 10up
+  action). Someone must watch the WordPress.org support forum.

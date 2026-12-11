@@ -20,7 +20,14 @@
  * Analytics: one impression per embed per page load and one open per
  * overlay per page load, sent as beacons with a random page-view id the
  * server dedupes on. Automatic opens (delay, scroll) happen at most once
- * per browser session per form, so visitors aren't nagged.
+ * per browser session per form, so visitors aren't nagged. `data-source`
+ * (the WordPress plugin sends "wordpress", P1 spec 6) tags those events.
+ *
+ * Hidden fields: `data-hidden` (a JSON object of name → value) and
+ * `data-page-details` (this page's address, title and UTM values) go on
+ * the form's link; the form keeps only the hidden fields it declares.
+ * `data-height` fixes an inline form's height in pixels instead of
+ * letting it grow.
  */
 
 export const EMBED_MODES = [
@@ -77,6 +84,23 @@ const escapeAttribute = (value: string) =>
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 
+/** Names the SDK never passes as hidden fields: the form page's own. */
+export const RESERVED_HIDDEN_NAMES = ["embed", "theme", "preview", "lang", "v"];
+
+/** Hidden-field values for `data-hidden`: well-formed names only (as a
+ * form's hidden fields are), strings up to 500 characters, at most 20. */
+export function hiddenAttribute(values: Record<string, string>): string | null {
+  const out: Record<string, string> = {};
+  for (const [name, value] of Object.entries(values)) {
+    if (Object.keys(out).length >= 20) break;
+    if (!/^[a-z][a-z0-9_]{0,39}$/.test(name)) continue;
+    if (RESERVED_HIDDEN_NAMES.includes(name) || name.startsWith("fc_")) continue;
+    if (typeof value !== "string") continue;
+    out[name] = value.slice(0, 500);
+  }
+  return Object.keys(out).length > 0 ? JSON.stringify(out) : null;
+}
+
 /** The HTML a creator pastes for an SDK embed. */
 export function buildSdkSnippet(options: {
   origin: string;
@@ -87,6 +111,8 @@ export function buildSdkSnippet(options: {
   color?: string;
   /** A link theme's id (F-66). */
   theme?: string;
+  /** Where the embed lives, for embed analytics ("wordpress"). */
+  source?: string;
 }): string {
   const attrs = [
     `data-haikuform="${escapeAttribute(options.slug)}"`,
@@ -104,6 +130,9 @@ export function buildSdkSnippet(options: {
   if (options.theme && /^[a-z0-9][a-z0-9-]{0,39}$/.test(options.theme)) {
     attrs.push(`data-theme="${options.theme}"`);
   }
+  if (options.source && /^[a-z]{1,20}$/.test(options.source)) {
+    attrs.push(`data-source="${options.source}"`);
+  }
   return [
     `<div ${attrs.join(" ")}></div>`,
     `<script src="${escapeAttribute(options.origin)}/api/embed/sdk.js" async></script>`,
@@ -119,9 +148,17 @@ export const EMBED_SDK_SOURCE = String.raw`(function () {
   var SLUG = /^[a-z0-9][a-z0-9-]{0,80}$/;
   var COLOR = /^#[0-9a-fA-F]{6}$/;
   var THEME = /^[a-z0-9][a-z0-9-]{0,39}$/;
+  var SOURCE = /^[a-z]{1,20}$/;
+  var HIDDEN_NAME = /^[a-z][a-z0-9_]{0,39}$/;
+  var RESERVED = { embed: 1, theme: 1, preview: 1, lang: 1, v: 1 };
+  var UTM = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"];
   // A link theme per form (data-theme, F-66); only a well-formed id is
   // passed on, and the form decides whether it's one of its own.
   var themes = {};
+  // Per form: where the embed came from (data-source) and the hidden
+  // values its link carries (data-hidden, data-page-details).
+  var sources = {};
+  var extras = {};
   var pageview = Math.random().toString(36).slice(2) + Date.now().toString(36);
   var sent = {};
   var open = null;
@@ -130,7 +167,9 @@ export const EMBED_SDK_SOURCE = String.raw`(function () {
     var key = slug + ":" + event + ":" + mode;
     if (sent[key]) return;
     sent[key] = true;
-    var body = JSON.stringify({ slug: slug, event: event, mode: mode, trigger: trigger, pageview: pageview });
+    var data = { slug: slug, event: event, mode: mode, trigger: trigger, pageview: pageview };
+    if (sources[slug]) data.source = sources[slug];
+    var body = JSON.stringify(data);
     try {
       if (navigator.sendBeacon) navigator.sendBeacon(origin + "/api/embed/events", body);
       else fetch(origin + "/api/embed/events", { method: "POST", body: body, keepalive: true, mode: "no-cors" });
@@ -155,9 +194,35 @@ export const EMBED_SDK_SOURCE = String.raw`(function () {
     }
   }
 
+  // The query string for an embed's hidden values: data-hidden's pairs,
+  // then (data-page-details) this page's address, title and UTM values.
+  function hiddenQuery(el) {
+    var out = "", seen = {}, n = 0;
+    function add(name, value) {
+      if (n >= 20 || seen[name] || !HIDDEN_NAME.test(name) || RESERVED[name] || name.indexOf("fc_") === 0) return;
+      if (typeof value !== "string" || value === "") return;
+      seen[name] = true;
+      n++;
+      out += "&" + name + "=" + encodeURIComponent(value.slice(0, 500));
+    }
+    try {
+      var given = JSON.parse(el.getAttribute("data-hidden") || "{}");
+      if (given && typeof given === "object") for (var k in given) if (Object.prototype.hasOwnProperty.call(given, k)) add(k, given[k]);
+    } catch (e) {}
+    if (el.getAttribute("data-page-details") === "1") {
+      add("page_url", location.href.split("#")[0]);
+      add("page_title", document.title);
+      try {
+        var params = new URLSearchParams(location.search);
+        for (var i = 0; i < UTM.length; i++) add(UTM[i], params.get(UTM[i]) || "");
+      } catch (e) {}
+    }
+    return out;
+  }
+
   function frame(slug, title) {
     var f = document.createElement("iframe");
-    f.src = origin + "/f/" + slug + "?embed=1" + (themes[slug] ? "&theme=" + themes[slug] : "") + metaIds();
+    f.src = origin + "/f/" + slug + "?embed=1" + (themes[slug] ? "&theme=" + themes[slug] : "") + (extras[slug] || "") + metaIds();
     f.title = title || "Form";
     // Video and audio answers (roadmap #21) record inside the frame.
     f.setAttribute("allow", "clipboard-write; microphone; camera");
@@ -174,7 +239,7 @@ export const EMBED_SDK_SOURCE = String.raw`(function () {
       return;
     }
     if (type !== "haikuform:height" || typeof d.height !== "number" || !isFinite(d.height)) return;
-    var frames = document.querySelectorAll("iframe[data-haikuform-inline]");
+    var frames = document.querySelectorAll("iframe[data-haikuform-inline]:not([data-haikuform-fixed])");
     for (var i = 0; i < frames.length; i++) {
       if (frames[i].contentWindow === e.source) {
         frames[i].style.height = Math.min(Math.max(d.height, 200), 20000) + "px";
@@ -227,7 +292,8 @@ export const EMBED_SDK_SOURCE = String.raw`(function () {
     x.type = "button";
     x.setAttribute("aria-label", "Close");
     x.textContent = "×";
-    x.setAttribute("style", "position:absolute;top:8px;right:10px;z-index:1;width:36px;height:36px;border:0;border-radius:999px;background:rgba(0,0,0,.06);font:24px/1 system-ui,sans-serif;cursor:pointer;");
+    // 44px: big enough to tap on a phone (P1 spec 6, wp-m1).
+    x.setAttribute("style", "position:absolute;top:6px;right:8px;z-index:1;width:44px;height:44px;border:0;border-radius:999px;background:rgba(0,0,0,.06);font:26px/1 system-ui,sans-serif;cursor:pointer;");
     x.addEventListener("click", close);
     var f = frame(slug, options.title);
     f.setAttribute("style", "width:100%;height:100%;border:0;");
@@ -293,6 +359,9 @@ export const EMBED_SDK_SOURCE = String.raw`(function () {
     el.setAttribute("data-haikuform-mounted", "1");
     var theme = el.getAttribute("data-theme") || "";
     if (THEME.test(theme)) themes[slug] = theme;
+    var source = el.getAttribute("data-source") || "";
+    if (SOURCE.test(source)) sources[slug] = source;
+    extras[slug] = hiddenQuery(el);
     var mode = el.getAttribute("data-mode") || "inline";
     var label = (el.getAttribute("data-label") || "Open form").slice(0, 40);
     var color = el.getAttribute("data-color");
@@ -301,7 +370,9 @@ export const EMBED_SDK_SOURCE = String.raw`(function () {
     if (mode === "inline") {
       var f = frame(slug, label);
       f.setAttribute("data-haikuform-inline", "1");
-      f.setAttribute("style", "width:100%;height:600px;border:0;border-radius:12px;");
+      var fixed = /^\d{3,4}$/.test(el.getAttribute("data-height") || "") ? Math.min(Math.max(Number(el.getAttribute("data-height")), 200), 4000) : 0;
+      if (fixed) f.setAttribute("data-haikuform-fixed", "1");
+      f.setAttribute("style", "width:100%;max-width:100%;height:" + (fixed || 600) + "px;border:0;border-radius:12px;display:block;");
       el.appendChild(f);
     } else if (mode === "full-page" && trigger === "click") {
       launcher(el, slug, "button", label, color, "full-page");

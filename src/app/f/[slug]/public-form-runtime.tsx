@@ -266,9 +266,14 @@ export function PublicFormRuntime({
   captchaSiteKey,
   ordersCharged = true,
   kiosk = false,
+  lookOnly = false,
   onCompleted,
   meta = null,
 }: {
+  /** A look-only preview (the WordPress block's editor preview, P1 spec
+   * 6): counts no view and sends no step analytics. The editor shows it
+   * where it can't be clicked, so nothing is answered either. */
+  lookOnly?: boolean;
   /** Meta Conversions API (Formflow features, stage 3): the consent line
    * and the events the pixel shares ids with the server for. */
   meta?: MetaRuntime | null;
@@ -528,7 +533,7 @@ export function PublicFormRuntime({
 
   // One view per page load, sent by the page itself (embeds included).
   useEffect(() => {
-    if (viewSentRef.current) return;
+    if (viewSentRef.current || lookOnly) return;
     viewSentRef.current = true;
     const body = JSON.stringify({ formId, embedded });
     try {
@@ -542,7 +547,7 @@ export function PublicFormRuntime({
       keepalive: true,
       body,
     }).catch(() => undefined);
-  }, [formId, embedded]);
+  }, [formId, embedded, lookOnly]);
 
   // Leaving the page (closing the tab, navigating away, switching apps on
   // a phone): send whatever hasn't been saved yet, in a request the
@@ -1079,6 +1084,7 @@ export function PublicFormRuntime({
   }
 
   function sendStepEvent(type: StepEventType, questionId: string) {
+    if (lookOnly) return;
     try {
       trackerRef.current ??= new StepTracker({
         formId,

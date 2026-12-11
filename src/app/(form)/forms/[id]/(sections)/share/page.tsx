@@ -21,6 +21,9 @@ import { Button } from "@/components/ui/button";
 import { loadFormForPage } from "../../load-form";
 import { CopyLinkRow, ShareNow } from "@/components/forms/share-now";
 import { PhoneReveal } from "@/components/shared/phone-reveal";
+import { ShareWordPress } from "@/components/forms/share-wordpress";
+import { customDomainOf } from "@/domains/domains/custom-domains";
+import { canAdmin } from "@/domains/workspaces";
 
 export async function generateMetadata({
   params,
@@ -56,7 +59,10 @@ export default async function SharePage({
     savesUnfinished: settings?.savePartialResponses ?? true,
   });
 
-  const embedStats = await embedStatsFor(supabase, formId);
+  const [embedStats, customHost] = await Promise.all([
+    embedStatsFor(supabase, formId),
+    customDomainOf(supabase, workspace.id).catch(() => null),
+  ]);
   const { data: embedAllowed } = await supabase
     .from("forms")
     .select("embed_origins")
@@ -226,6 +232,22 @@ export default async function SharePage({
               </div>
             </SettingsSection>
           </PhoneReveal>
+
+          <PhoneReveal label="Put it on WordPress" hint="Plugin, key and shortcode">
+            <SettingsSection
+              title="Put this form on WordPress"
+              description="A block, a shortcode and an Elementor widget, in the free Haikuform plugin."
+              wide
+            >
+              <ShareWordPress
+                formUrl={customHost ? `https://${customHost}/${form.slug}` : url}
+                customHost={customHost}
+                allowlist={embedAllowed?.embed_origins ?? null}
+                canMakeKey={canAdmin(workspace.role)}
+                wordpressImpressions={embedStats.wordpress}
+              />
+            </SettingsSection>
+          </PhoneReveal>
         </div>
       )}
 
@@ -273,17 +295,27 @@ async function embedStatsFor(
         .eq("is_preview", false)
         .gte("created_at", since)
     ).count ?? 0;
-  const [impressions, opens, { count: completed }] = await Promise.all([
-    countEvents("embed_impression"),
-    countEvents("embed_opened"),
-    supabase
-      .from("responses")
-      .select("id", { count: "exact", head: true })
-      .eq("form_id", formId)
-      .eq("embedded", true)
-      .eq("status", "completed")
-      .eq("is_preview", false)
-      .gte("completed_at", since),
-  ]);
-  return { impressions, opens, completed: completed ?? 0 };
+  const [impressions, opens, { count: completed }, { count: wordpress }] =
+    await Promise.all([
+      countEvents("embed_impression"),
+      countEvents("embed_opened"),
+      supabase
+        .from("responses")
+        .select("id", { count: "exact", head: true })
+        .eq("form_id", formId)
+        .eq("embedded", true)
+        .eq("status", "completed")
+        .eq("is_preview", false)
+        .gte("completed_at", since),
+      // From the WordPress plugin (P1 spec 6), tagged by the embed script.
+      supabase
+        .from("analytics_events")
+        .select("id", { count: "exact", head: true })
+        .eq("form_id", formId)
+        .eq("event_type", "embed_impression")
+        .eq("is_preview", false)
+        .eq("metadata->>embed_source", "wordpress")
+        .gte("created_at", since),
+    ]);
+  return { impressions, opens, completed: completed ?? 0, wordpress: wordpress ?? 0 };
 }

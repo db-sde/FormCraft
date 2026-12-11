@@ -84,6 +84,8 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
   "src/app/api/cron/webhooks/dispatch/route.ts": "scheduled worker: no user, CRON_SECRET",
   "src/app/api/embed/events/route.ts":
     "anonymous respondent: authorised by the response id or token, not a session",
+  "src/app/api/oembed/route.ts":
+    "public oEmbed (WordPress, P1 spec 6): reads one form's title by its public link, no session",
   "src/app/api/forms/[id]/responses/delete/route.ts":
     "removing deleted responses' stored files (private storage), after the session's own delete",
   "src/app/api/forms/[id]/responses/[responseId]/documents/[kind]/route.ts":

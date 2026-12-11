@@ -371,10 +371,17 @@ limits: { per_minute, burst, per_day } }` (connection test; any scope).
 - `POST /api/v1/hooks` (`hooks:write`) body: `formId`, `url` (https),
   optional `source` (`zapier`, the default, or `make`).
 - `GET /api/v1/forms` (`forms:read`) →
-  `{ forms: [{ id, title, archived, published }] }`, newest first: the
-  workspace's forms, live or not (`published` says which).
-  `?archived=true` lists archived forms instead, `all` both; the
-  default is `false`.
+  `{ forms: [{ id, title, name, slug, archived, published, status, url, updated_at }] }`,
+  most recently changed first: the workspace's forms, live or not
+  (`published` says which). `?archived=true` lists archived forms
+  instead, `all` both; the default is `false`. Added 11 Dec 2026 for
+  pickers such as the WordPress plugin (P1 spec 6): `name` (the same as
+  `title`), `slug`, `status` (`draft`, `live`, `closed`, `scheduled`,
+  `unpublished` or `archived`; a full response cap still says `live`),
+  `url` (on the workspace's first verified custom domain when it has
+  one) and `updated_at`; `?search=` (up to 100 characters, part of the
+  name) and `?limit=` (1–200, default 200). A bad `search` or `limit`
+  is 400 `invalid_request`.
 - `GET /api/v1/forms/:id` (`forms:read`) → the form with its live
   version's schema (`published.schema`), or `published: null`, plus
   `opens_at`, `closes_at` and `status`: `draft`, `scheduled` (published,
@@ -542,10 +549,29 @@ takes signature questions: `image/png` only, 512 KB at most.
 - `GET /api/forms/:id/responses/:responseId/documents/:kind` — the PDF
   (`summary`, `order`, `registration`, `certificate`), for members with
   `view_responses`; 404 when the response doesn't qualify.
-- `GET /api/embed/sdk.js` — the embed SDK (public, cacheable).
+- `GET /api/embed/sdk.js` — the embed SDK (public, cached an hour).
+  Also served on verified custom domains (P1 spec 6), so a form there
+  is embedded from that domain alone. Element attributes: `data-mode`,
+  `data-trigger`, `data-label`, `data-color`, `data-theme`, and (P1
+  spec 6) `data-source`, `data-height` (an inline form's fixed height
+  in pixels), `data-hidden` (a JSON object of hidden-field values) and
+  `data-page-details="1"` (this page's `page_url`, `page_title` and
+  `utm_*` values). Hidden values go on the form's link; the form keeps
+  the hidden fields it declares.
 - `POST /api/embed/events` — `{ slug, event: "impression" | "open",
-mode, trigger, pageview }` as a text body; always 204; deduped per
-  page view.
+mode, trigger, pageview, source? }` as a text body; always 204;
+  deduped per page view. `source` (e.g. `wordpress`) is stored as
+  `metadata.embed_source`. Also served on custom domains.
+- `GET /api/oembed?url=…&maxwidth=…&maxheight=…&source=…` (P1 spec 6) —
+  oEmbed for a form link (`https://<app>/f/<slug>`, or
+  `https://<verified custom domain>/<slug>`): `{ version: "1.0", type:
+"rich", title, width, height, html, provider_name, provider_url,
+cache_age }`, where `html` is the inline embed snippet from the link's
+  own host. Closed, scheduled and archived forms still embed; a form
+  that doesn't exist or was never published is 404; `format` other than
+  `json` is 501. 120 a client address per 10 minutes.
+- `/f/<slug>?embed=1&preview=1` — a look-only preview (the WordPress
+  block editor): counts no view and sends no step analytics.
 - `GET|POST /api/cron/digests` — daily digests (CRON_SECRET).
 
 ## Phase 4

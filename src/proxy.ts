@@ -51,9 +51,9 @@ function withCsp(response: NextResponse, policy: string): NextResponse {
 
 /** API responses: data, never framed or loaded as a page, and never
  * kept by a browser or shared cache (exports and responses are private). */
-/** Video posters (P1 spec 2) are public images, the same for everyone:
- * they keep the week-long cache the route gives them. */
-const CACHEABLE_API = /^\/api\/responses\/media\/thumb\//;
+/** Public files, the same for everyone, that keep the cache their route
+ * gives them: video posters (P1 spec 2) and the embed script. */
+const CACHEABLE_API = /^\/api\/(responses\/media\/thumb\/|embed\/sdk\.js$)/;
 
 function apiResponse(response: NextResponse, path = ""): NextResponse {
   if (!CACHEABLE_API.test(path))
@@ -249,6 +249,10 @@ async function customDomain(request: NextRequest, host: string) {
   if (
     path.startsWith("/_next/") ||
     path.startsWith("/api/responses/") ||
+    // The embed script and its counts, so a form on a custom domain is
+    // embedded from that domain alone (WordPress plugin, P1 spec 6).
+    path === "/api/embed/sdk.js" ||
+    path === "/api/embed/events" ||
     path === "/favicon.ico"
   ) {
     const response = NextResponse.next({ request: { headers } });

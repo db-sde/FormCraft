@@ -19,8 +19,14 @@ Last updated: 2026-12-11
 - **Spec 2, video or GIF on questions (phase 1): deployed.**
   Migration 115 (8 MB GIFs in the builder's image bucket) applied to
   production 11 Dec 2026. Checked: unit `video-media`, e2e `video-media`.
-- Next: WordPress, client workspaces and the Agency plan, white-label,
-  then specs 7–17.
+- **Spec 6, WordPress plugin: done locally** (no migration). The plugin
+  is in `wordpress/haikuform/`; Haikuform's side adds Share →
+  WordPress, `/api/oembed`, more in the API's forms list, the embed
+  script on custom domains and a look-only preview. Checked: unit
+  `wordpress-embed`, e2e `wordpress` (on the test WordPress), Plugin
+  Check. Not yet submitted to WordPress.org (see DECISIONS.md).
+- Next: client workspaces and the Agency plan, white-label, then specs
+  7–17.
 
 ## Previous milestone (tech issues of 9 Dec)
 

@@ -138,6 +138,25 @@ export async function listDomains(
   return (data ?? []).map(fromRow);
 }
 
+/** The hostname a workspace's form links use: its first verified custom
+ * domain, or null for Haikuform's own address. Every verified domain
+ * serves every form at /<slug>. */
+export async function customDomainOf(
+  supabase: Client,
+  workspaceId: string,
+): Promise<string | null> {
+  const { data, error } = await supabase
+    .from("custom_domains")
+    .select("hostname")
+    .eq("workspace_id", workspaceId)
+    .eq("status", "verified")
+    .order("verified_at", { ascending: true })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  return data?.hostname ?? null;
+}
+
 /** Adds a domain (pending). The caller has checked the user is an admin;
  * the plan's limit is checked here. Service-role client. */
 export async function addDomain(

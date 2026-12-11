@@ -102,8 +102,30 @@ test("Zapier/Make: authenticate, list forms, sample, subscribe and unsubscribe",
 
     const forms = await (await request.get("/api/v1/forms", { headers: auth })).json();
     expect(forms.forms).toEqual([
-      { id: formId, title: "API form", archived: false, published: true },
+      {
+        id: formId,
+        title: "API form",
+        archived: false,
+        published: true,
+        // For pickers such as the WordPress plugin (P1 spec 6).
+        name: "API form",
+        slug: expect.stringMatching(/^e2e-form-/),
+        status: "live",
+        url: expect.stringMatching(/^http:\/\/localhost:3007\/f\/e2e-form-/),
+        updated_at: expect.any(String),
+      },
     ]);
+    const found = await (
+      await request.get("/api/v1/forms?search=api%20f&limit=5", { headers: auth })
+    ).json();
+    expect(found.forms.map((f: { id: string }) => f.id)).toEqual([formId]);
+    const none = await (
+      await request.get("/api/v1/forms?search=100%25", { headers: auth })
+    ).json();
+    expect(none.forms).toEqual([]);
+    expect((await request.get("/api/v1/forms?limit=0", { headers: auth })).status()).toBe(
+      400,
+    );
 
     // One completed response, then the sample has it in the delivery shape.
     const start = await request.post("/api/responses/start", { data: { formId } });

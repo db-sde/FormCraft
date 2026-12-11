@@ -133,7 +133,7 @@ export function SharePopover({
   );
 }
 
-function useCopy(): [boolean, (text: string) => Promise<boolean>] {
+export function useCopy(): [boolean, (text: string) => Promise<boolean>] {
   const [copied, setCopied] = useState(false);
   return [
     copied,

@@ -12,3 +12,6 @@ tests/fixtures/import/
 
 # The template library, kept exactly as the handoff delivered it
 content/template-library/
+
+# The WordPress plugin: WordPress's coding standards (tabs), checked by Plugin Check.
+wordpress/

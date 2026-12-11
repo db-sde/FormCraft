@@ -1,0 +1,32 @@
+# Releases the WordPress plugin (P1 spec 6) to WordPress.org: push a tag
+# such as wordpress-v1.0.0 (matching "Stable tag" in readme.txt). Needs
+# the SVN_USERNAME and SVN_PASSWORD secrets of the plugin's WordPress.org
+# account.
+name: WordPress plugin
+
+on:
+  push:
+    tags:
+      - "wordpress-v*"
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the tag matches the plugin's version
+        run: |
+          version="${GITHUB_REF_NAME#wordpress-v}"
+          grep -q "^Stable tag: ${version}$" wordpress/haikuform/readme.txt
+          grep -q "Version:           ${version}$" wordpress/haikuform/haikuform.php
+      - name: Deploy to WordPress.org
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: haikuform
+          BUILD_DIR: wordpress/haikuform
+          ASSETS_DIR: wordpress/assets

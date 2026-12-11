@@ -1,0 +1,33 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "haikuform/form",
+	"version": "1.0.0",
+	"title": "Haikuform form",
+	"category": "embed",
+	"description": "A Haikuform form, inline or as a popup, slide-in, side tab, full page or button.",
+	"keywords": [ "form", "haikuform", "survey", "quote", "lead" ],
+	"textdomain": "haikuform",
+	"attributes": {
+		"form": { "type": "string", "default": "" },
+		"formId": { "type": "string", "default": "" },
+		"formName": { "type": "string", "default": "" },
+		"type": { "type": "string", "default": "" },
+		"height": { "type": "string", "default": "auto" },
+		"buttonText": { "type": "string", "default": "" },
+		"buttonColor": { "type": "string", "default": "" },
+		"trigger": { "type": "string", "default": "click" },
+		"delay": { "type": "number", "default": 5 },
+		"scroll": { "type": "number", "default": 50 },
+		"theme": { "type": "string", "default": "" },
+		"pageDetails": { "type": "boolean", "default": false },
+		"userDetails": { "type": "boolean", "default": false }
+	},
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ]
+	},
+	"editorScript": "file:./edit.js",
+	"editorStyle": "file:./editor.css",
+	"render": "file:./render.php"
+}
