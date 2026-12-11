@@ -54,6 +54,7 @@ import {
   stageTitleClass,
 } from "./stage";
 import type { Value } from "@/domains/forms/schema/logic-model";
+import { PIPE_LABEL_MAX, pipeQuestion } from "@/domains/logic/pipes";
 
 const PAGE_TITLE = cn(
   stageTitleClass,
@@ -214,6 +215,18 @@ export function ClassicFormRuntime({
     // Asked once per page shown.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scores, pageShowsScore, pageIndex]);
+
+  // A page's button takes the text of its last question that has one
+  // (P1 spec 14), answers piped in.
+  const buttonFrom = [...shown]
+    .reverse()
+    .map((id) => byId.get(id))
+    .find((q) => q?.buttonLabel);
+  const pageButtonLabel = buttonFrom
+    ? renderRecall(buttonFrom.buttonLabel, sourceFor(buttonFrom.id), {
+        maxPipe: PIPE_LABEL_MAX,
+      })
+    : "";
 
   /** Recall for an item reads the variables and calculations as they
    * stand before it: from the answers on the way there only. */
@@ -642,7 +655,8 @@ export function ClassicFormRuntime({
               onSubmit={() => void finish(answers, walk.endingId)}
               submitting={submitting}
               error={formError}
-              recall={(text) => text}
+              recall={(text) => recall(text, walk.visitedQuestionIds.at(-1) ?? "")}
+              pipe={(q) => pipeQuestion(q, sourceFor(q.id))}
               submitNote={submitNote}
             />
           ) : (
@@ -670,7 +684,11 @@ export function ClassicFormRuntime({
                     summary={summaryFor(question)}
                     input={
                       <RuntimeQuestionInput
-                        question={withDisplayOrder(question, seed, answers)}
+                        question={withDisplayOrder(
+                          pipeQuestion(question, sourceFor(id)),
+                          seed,
+                          answers,
+                        )}
                         value={answers[id]}
                         onChange={(value) => setAnswer(id, value)}
                         getResponseId={getResponseId}
@@ -715,11 +733,12 @@ export function ClassicFormRuntime({
                       ? t.thinking
                       : editingFromReview
                         ? t.backToReview
-                        : isLastPage
-                          ? compiled.schema.meta.reviewStep
-                            ? t.reviewAnswers
-                            : t.submit
-                          : t.next}
+                        : pageButtonLabel ||
+                          (isLastPage
+                            ? compiled.schema.meta.reviewStep
+                              ? t.reviewAnswers
+                              : t.submit
+                            : t.next)}
                 </StageButton>
                 {contentPages.length > 1 && (
                   <span className="text-[13px] text-(--st-muted)">

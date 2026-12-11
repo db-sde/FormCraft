@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { buildWebhookPayload } from "@/domains/webhooks";
 import { apiError, withApiKey, methodNotAllowed } from "../../../shared";
+import { labelsForResponse } from "@/domains/responses/results";
 
 /**
  * Completed (non-spam) responses, newest first, in the same shape a
@@ -56,7 +57,9 @@ export async function GET(
     }
     let q = admin
       .from("responses")
-      .select("id, completed_at, ending_id, calculations, answers(question_id, value)")
+      .select(
+        "id, completed_at, ending_id, calculations, form_version_id, hidden_fields, random_seed, answers(question_id, value)",
+      )
       .eq("form_id", id)
       .eq("status", "completed")
       .eq("spam_suspected", false)
@@ -72,20 +75,38 @@ export async function GET(
     if (error) throw error;
     const page = (rows ?? []).slice(0, query.data.limit);
     const last = page.at(-1);
+    // Each response's own version, read once, for its choice labels as
+    // shown (P1 spec 14).
+    const versionIds = [...new Set(page.map((r) => r.form_version_id))];
+    const { data: versions } = versionIds.length
+      ? await admin.from("form_versions").select("id, schema").in("id", versionIds)
+      : { data: [] };
+    const schemaOf = new Map((versions ?? []).map((v) => [v.id, v.schema]));
     return NextResponse.json({
-      data: page.map((r) =>
-        buildWebhookPayload({
+      data: page.map((r) => {
+        const answers = Object.fromEntries(
+          (r.answers ?? []).map((a) => [a.question_id, a.value]),
+        );
+        const schema = schemaOf.get(r.form_version_id);
+        return buildWebhookPayload({
           eventId: r.id,
           formId: id,
           responseId: r.id,
           submittedAt: r.completed_at ?? "",
           endingId: r.ending_id,
-          answers: Object.fromEntries(
-            (r.answers ?? []).map((a) => [a.question_id, a.value]),
-          ),
+          answers,
           calculations: r.calculations as Record<string, number>,
-        }),
-      ),
+          shownLabels: schema
+            ? labelsForResponse({
+                schema,
+                answers,
+                hidden: r.hidden_fields,
+                completedAt: r.completed_at,
+                seed: r.random_seed,
+              })
+            : {},
+        });
+      }),
       next_cursor:
         (rows?.length ?? 0) > query.data.limit && last?.completed_at
           ? Buffer.from(`${last.completed_at}|${last.id}`).toString("base64url")

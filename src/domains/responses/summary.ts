@@ -20,6 +20,7 @@ import {
   withSource,
 } from "./dashboard";
 import { yesNoLabels } from "@/domains/forms/toggles";
+import { hasRecall, readableRecall } from "@/domains/logic/recall-pattern";
 
 type Client = SupabaseClient<Database>;
 
@@ -260,7 +261,7 @@ export function summarizeAnswers(
               },
             ],
           }
-        : summarizeQuestion(question, values, base, answered);
+        : summarizeQuestion(asTemplate(question, schema), values, base, answered);
     if (summary.kind === "scale" && summary.nps) {
       summary.nps.trend = npsTrend(
         answers.flatMap((a, i) => {
@@ -762,4 +763,27 @@ function completedQuery(supabase: Client, formId: string, filters: ResponseFilte
   }
   query = withSource(query, filters.source);
   return query.returns<CompletedRow[]>();
+}
+
+/** A choice question with piped labels named rather than filled in
+ * (P1 spec 14): analytics counts by choice id, so a bar reads "New
+ * listings in [Which area?]" — it stands for everyone's answer. */
+function asTemplate(question: QuestionV1, schema: FormSchemaV1): QuestionV1 {
+  if (
+    (question.type !== "single_select" &&
+      question.type !== "multi_select" &&
+      question.type !== "dropdown") ||
+    !question.settings.options.some((o) => hasRecall(o.label))
+  )
+    return question;
+  return {
+    ...question,
+    settings: {
+      ...question.settings,
+      options: question.settings.options.map((o) => ({
+        ...o,
+        label: readableRecall(o.label, schema.questions),
+      })),
+    },
+  } as QuestionV1;
 }

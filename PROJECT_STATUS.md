@@ -71,8 +71,8 @@ Last updated: 2026-12-12
   "N% kept the default", `default` in the API. Checked: `npm run check`,
   unit and integration `default-values`, e2e `default-values` and
   `slider` on a local production build.
-- **Spec 16 (switch, checkbox, multi-select dropdown): built, not yet
-  pushed.** No migration. Three new kinds in Add question (tagged "New"
+- **Spec 16 (switch, checkbox, multi-select dropdown): done and
+  deployed** (c1cc837). No migration. Three new kinds in Add question (tagged "New"
   for 30 days; search says how many types there are). The switch is a
   yes/no shown as one switch (untouched saves false); the checkbox is a
   new type whose response keeps the text as shown and the time; the
@@ -82,7 +82,21 @@ Last updated: 2026-12-12
   checkboxes over 8 options → dropdown. Checked: `npm run check`, unit
   and integration `toggle-fields`, e2e `toggle-fields` on a local
   production build.
-- Next: specs 14, 10, 8, 9, 11, 7, 13, 17, 12.
+- **Spec 14 (answer piping in more places): built, not yet pushed.**
+  No migration. Pipes, each with an optional fallback
+  (`{{answer:id|fallback}}`), work in choice labels, "Other" text and
+  box, placeholders and a new per-question "Button text", besides
+  titles. Builder: "@" in each of those boxes (and in the options on
+  the canvas), pipes shown as indigo chips, a "Piped answers" section
+  with draggable earlier answers and a chip per pipe whose popover sets
+  the fallback; warnings for no fallback and choices that may read the
+  same. Responses, CSV/Excel, PDFs, emails, Sheets, HubSpot and Slack
+  show the label as shown; the API and webhooks add `shownLabels`;
+  `?choice_ids=1` adds the ids to the CSV; analytics show the label
+  template. Typeform recall comes in as pipes. Checked: `npm run check`,
+  unit and integration `answer-piping`, e2e `answer-piping` on a local
+  production build.
+- Next: specs 10, 8, 9, 11, 7, 13, 17, 12.
 
 ## Previous milestone (tech issues of 9 Dec)
 

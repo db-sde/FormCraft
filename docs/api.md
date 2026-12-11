@@ -401,7 +401,13 @@ limits: { per_minute, burst, per_day } }` (connection test; any scope).
   is `{ "value": true, "agreed_text": "…", "agreed_at": "…" }` (the
   text as shown and when it was ticked); a switch is `true`/`false`, a
   multi-select dropdown an array of option ids, as for yes/no and
-  multiple choice.
+  multiple choice. Added 12 Dec 2026 (P1 spec 14): pipes
+  (`{{answer:<id>}}`, `{{<url field>}}`, `{{calc:<name>}}`, each with an
+  optional fallback, `{{answer:<id>|your area}}`) may sit in choice
+  labels, `settings.otherLabel` / `otherPlaceholder`, `settings.placeholder`
+  (short and long text, email, phone, link, number, dropdowns) and a
+  question's `buttonLabel` (≤60, the OK/Submit text), as well as titles,
+  descriptions and endings.
 - `PATCH /api/v1/forms/:id` (`forms:write`) `{ opens_at?, closes_at? }`,
   each an ISO 8601 time with its offset, or `null` to clear it; a field
   left out stays as it is. `422 invalid_schedule` when it would open
@@ -414,6 +420,10 @@ limits: { per_minute, burst, per_day } }` (connection test; any scope).
   last page. Zapier's sample uses `?limit=3`.
 - `GET /api/v1/responses/:id` (`responses:read`) → one completed
   response in the same shape; `404` for another workspace's.
+- Both, and webhooks, carry `shownLabels` (added 12 Dec 2026, P1 spec
+  14): `{ "<question id>": ["New listings in Baner", …] }`, each picked
+  choice's label as the respondent saw it, pipes filled, in answer
+  order ("Other" as typed). `answers` keeps the fixed option ids.
 - `POST /api/v1/hooks` `{ formId, url, source: "zapier" | "make" }` →
   `201 { id }`. Subscribes to "new completed response": an ordinary
   signed webhook endpoint (same queue, retries, HTTPS + public-address
@@ -528,6 +538,11 @@ form's).
 
 Completed responses: each kept calculation is a `calc:<name>` column
 with the raw number (`calc:total` → `24780`), after the variables.
+
+Choices show the label as the respondent saw it, with pipes filled
+("New listings in Baner"). `?choice_ids=1` adds a "(choice ids)" column
+after each choice question with the fixed option ids, joined by "; "
+(P1 spec 14).
 
 Both accept `?format=xlsx` for the same table as an Excel workbook
 (`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`).

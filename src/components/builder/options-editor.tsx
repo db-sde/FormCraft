@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Plus, X, GripVertical } from "lucide-react";
 import { createOption } from "@/domains/forms/builder";
-import { Input } from "@/components/ui/input";
 import { cn } from "cn";
+import { RecallInput } from "./pipe-fields";
+import type { RecallChoice } from "./recall-menu";
 
 const KEYS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
@@ -25,7 +26,10 @@ export function OptionsEditor<T extends { id: string; label: string }>({
   minCount = 1,
   maxCount = 200,
   keys = true,
+  recall = [],
 }: {
+  /** "@" offers earlier answers to pipe into a label (P1 spec 14). */
+  recall?: RecallChoice[];
   options: T[];
   onChange: (options: T[]) => void;
   /** What each item is called ("Option", "Row", "Column"). */
@@ -196,14 +200,16 @@ export function OptionsEditor<T extends { id: string; label: string }>({
               {KEYS[index] ?? "·"}
             </span>
           )}
-          <Input
+          <RecallInput
             ref={(el) => {
               if (el) inputs.current.set(option.id, el);
               else inputs.current.delete(option.id);
             }}
+            recall={recall}
+            wrapperClassName="min-w-0 flex-1"
             data-option-input
             value={option.label}
-            onChange={(e) => updateLabel(option.id, e.target.value)}
+            onValueChange={(next) => updateLabel(option.id, next)}
             onKeyDown={(e) => handleKeyDown(index, e)}
             // Placeholder wording is replaced by typing, not edited.
             onFocus={(e) => {

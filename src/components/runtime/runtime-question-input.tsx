@@ -338,7 +338,7 @@ export function RuntimeQuestionInput({
             aria-invalid={invalid || undefined}
             aria-label={question.label}
             onChange={(e) => onChange(e.target.value)}
-            placeholder="name@example.com"
+            placeholder={question.settings.placeholder || "name@example.com"}
             className={UNDERLINE}
           />
         );
@@ -353,7 +353,10 @@ export function RuntimeQuestionInput({
             aria-invalid={invalid || undefined}
             aria-label={question.label}
             onChange={(e) => onChange(e.target.value)}
-            placeholder={phonePlaceholder(question.settings.defaultCountry)}
+            placeholder={
+              question.settings.placeholder ||
+              phonePlaceholder(question.settings.defaultCountry)
+            }
             className={UNDERLINE}
           />
         );
@@ -367,7 +370,7 @@ export function RuntimeQuestionInput({
             aria-invalid={invalid || undefined}
             aria-label={question.label}
             onChange={(e) => onChange(e.target.value)}
-            placeholder="https://example.com"
+            placeholder={question.settings.placeholder || "https://example.com"}
             className={UNDERLINE}
           />
         );
@@ -388,7 +391,7 @@ export function RuntimeQuestionInput({
             value={typeof value === "number" ? value : ""}
             min={question.settings.min}
             max={question.settings.max}
-            placeholder="Type a number"
+            placeholder={question.settings.placeholder || "Type a number"}
             onChange={(e) =>
               onChange(e.target.value === "" ? undefined : Number(e.target.value))
             }
@@ -578,7 +581,7 @@ function SingleSelect({
       ? [
           {
             id: OTHER_OPTION_ID,
-            label: "Other",
+            label: question.settings.otherLabel || "Other",
             imageUrl: undefined,
             imageAlt: undefined,
           },
@@ -620,7 +623,7 @@ function SingleSelect({
               <input
                 autoFocus
                 aria-label="Your answer"
-                placeholder="Type your answer"
+                placeholder={question.settings.otherPlaceholder || "Type your answer"}
                 className="ml-9 border-0 border-b border-(--st-primary) bg-transparent py-1 outline-none focus-visible:shadow-none"
                 value={selected.slice(OTHER_PREFIX.length)}
                 onClick={(e) => e.stopPropagation()}
@@ -690,7 +693,7 @@ function MultiSelect({
       ? [
           {
             id: OTHER_OPTION_ID,
-            label: "Other",
+            label: question.settings.otherLabel || "Other",
             imageUrl: undefined,
             imageAlt: undefined,
             checked: otherEntry !== undefined,
@@ -736,7 +739,7 @@ function MultiSelect({
               <input
                 autoFocus
                 aria-label="Your answer"
-                placeholder="Type your answer"
+                placeholder={question.settings.otherPlaceholder || "Type your answer"}
                 className="ml-9 border-0 border-b border-(--st-primary) bg-transparent py-1 outline-none focus-visible:shadow-none"
                 value={otherEntry.slice(OTHER_PREFIX.length)}
                 onClick={(e) => e.stopPropagation()}

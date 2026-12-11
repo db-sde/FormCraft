@@ -16,6 +16,7 @@ import { draftPlanWarning } from "@/domains/billing/schema-features";
 import type { Entitlements } from "@/domains/billing/entitlements";
 import { useArchiveForm } from "@/components/forms/use-archive-form";
 import { recallChoices, unknownRecallTokens } from "@/domains/logic/recall";
+import { pipeTexts } from "@/domains/logic/pipes";
 import { BuilderCapabilitiesContext } from "./builder-capabilities";
 import { SaveTemplateDialog } from "@/components/dashboard/save-template-dialog";
 import {
@@ -2931,6 +2932,7 @@ export function FormBuilder({
                           }),
                         )}
                         question={panelQuestion}
+                        recall={recallChoices(schema, panelQuestion.id)}
                         calculations={schema.calculations ?? []}
                         onAddCalculation={handleAddCalculation}
                         invalid={!!selectedProblem}
@@ -3337,8 +3339,10 @@ function structureOf(schema: FormSchemaV1): string {
 function recallWarningFor(schema: FormSchemaV1, question: QuestionV1): string | null {
   const unknown = [
     ...new Set([
-      ...unknownRecallTokens(question.label, schema, question.id),
-      ...unknownRecallTokens(question.description, schema, question.id),
+      // Choices, placeholders and the button too (P1 spec 14).
+      ...pipeTexts(question).flatMap((text) =>
+        unknownRecallTokens(text, schema, question.id),
+      ),
     ]),
   ];
   if (unknown.length === 0) return null;

@@ -1,4 +1,8 @@
-import { computeResponseResults } from "@/domains/responses/results";
+import {
+  computeResponseResults,
+  labelsForResponse,
+  shownSchema,
+} from "@/domains/responses/results";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import type { AnswerMap } from "@/domains/logic";
@@ -18,6 +22,7 @@ import { buildSlackMessage } from "./slack";
 import { sendToHubspot } from "@/domains/integrations/hubspot";
 import { parseFormSchema } from "@/domains/forms/schema";
 import { getWorkspacePlan } from "@/domains/billing/entitlements";
+import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 
 type Client = SupabaseClient<Database>;
 
@@ -238,6 +243,13 @@ async function loadResponseForDelivery(admin: Client, responseId: string) {
       completedAt: response.completed_at,
       seed: response.random_seed,
     }),
+    shownLabels: labelsForResponse({
+      schema: version.schema,
+      answers,
+      hidden: response.hidden_fields,
+      completedAt: response.completed_at,
+      seed: response.random_seed,
+    }),
   };
 }
 
@@ -295,6 +307,7 @@ export async function enqueueWebhookDeliveries(
       variables: response.results.variables,
       hidden: response.results.hidden,
       calculations: response.results.calculations,
+      shownLabels: response.shownLabels,
     });
     return {
       endpoint_id: endpoint.id,
@@ -601,11 +614,21 @@ function signedRequest(
   };
 }
 
+/** The version with choices as the respondent saw them (P1 spec 14). */
+function asShown(schema: FormSchemaV1, payload: WebhookPayload, seed: string | null) {
+  return shownSchema(schema, {
+    answers: payload.answers,
+    hidden: payload.hidden,
+    completedAt: payload.submittedAt,
+    seed,
+  });
+}
+
 /** The response's contact in HubSpot (P2.15), from its own version. */
 async function hubspotDelivery(admin: Client, payload: WebhookPayload, config: Json) {
   const { data: response } = await admin
     .from("responses")
-    .select("form_version_id, forms(workspace_id)")
+    .select("form_version_id, random_seed, forms(workspace_id)")
     .eq("id", payload.responseId)
     .single();
   const { data: version } = await admin
@@ -619,7 +642,7 @@ async function hubspotDelivery(admin: Client, payload: WebhookPayload, config: J
   >;
   return sendToHubspot(admin, {
     workspaceId: (response!.forms as { workspace_id: string }).workspace_id,
-    schema: parseFormSchema(version!.schema),
+    schema: asShown(parseFormSchema(version!.schema), payload, response!.random_seed),
     answers: payload.answers,
     mapping,
   });
@@ -629,7 +652,7 @@ async function hubspotDelivery(admin: Client, payload: WebhookPayload, config: J
 async function slackRequest(admin: Client, payload: WebhookPayload, config: Json) {
   const { data: response } = await admin
     .from("responses")
-    .select("form_version_id, forms(title)")
+    .select("form_version_id, random_seed, forms(title)")
     .eq("id", payload.responseId)
     .single();
   const { data: version } = await admin
@@ -644,7 +667,7 @@ async function slackRequest(admin: Client, payload: WebhookPayload, config: Json
     : [];
   const message = buildSlackMessage({
     formTitle: (response!.forms as { title: string } | null)?.title ?? "your form",
-    schema: parseFormSchema(version!.schema),
+    schema: asShown(parseFormSchema(version!.schema), payload, response!.random_seed),
     answers: payload.answers,
     questionIds,
     responseUrl: `${process.env.NEXT_PUBLIC_APP_URL ?? ""}/forms/${payload.formId}/responses/${payload.responseId}`,

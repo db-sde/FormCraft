@@ -25,6 +25,7 @@ import {
   computeResponseResults,
   NO_RESULTS,
   renderForResponse,
+  shownSchema,
   type ResponseResults,
 } from "./results";
 import { buildInsights, type Insight } from "@/domains/analytics/insights";
@@ -447,8 +448,21 @@ export async function listResponses(
   const schemaCache = new Map<string, FormSchemaV1>();
 
   for (const row of rows) {
-    const schema = await getSchemaForVersion(supabase, row.form_version_id, schemaCache);
+    const versionSchema = await getSchemaForVersion(
+      supabase,
+      row.form_version_id,
+      schemaCache,
+    );
     const answers = answersByResponse.get(row.id);
+    // Choices as this respondent saw them (P1 spec 14).
+    const schema = versionSchema
+      ? shownSchema(versionSchema, {
+          answers: Object.fromEntries(answers ?? new Map()),
+          hidden: row.hidden_fields,
+          completedAt: row.completed_at,
+          seed: row.random_seed,
+        })
+      : versionSchema;
     const rawEnding = row.ending_id
       ? (schema?.endings.find((e) => e.id === row.ending_id)?.title ?? null)
       : null;
@@ -692,8 +706,15 @@ export async function getResponseDetail(
   const answersByQuestion = new Map(
     (answerRows ?? []).map((a) => [a.question_id, a.value]),
   );
+  // Choices as this respondent saw them (P1 spec 14).
+  const shown = shownSchema(schema, {
+    answers: Object.fromEntries(answersByQuestion),
+    hidden: response.hidden_fields,
+    completedAt: response.completed_at,
+    seed: response.random_seed,
+  });
 
-  const answers = schema.questions
+  const answers = shown.questions
     .filter((q) => !NON_ANSWERABLE_TYPES.has(q.type))
     .map((q) => ({
       questionId: q.id,
@@ -942,6 +963,10 @@ export async function buildResponsesTable(
   formId: string,
   view: ResponseView = "completed",
   filters: ResponseFilters = {},
+  /** Also a "(choice ids)" column per choice question: the fixed ids
+   * behind the labels shown (P1 spec 14). Not offered in the app; for
+   * `?choice_ids=1` on the export link. */
+  options: { choiceIds?: boolean } = {},
 ): Promise<{ columns: string[]; rows: Record<string, unknown>[] }> {
   const { data: latestVersion, error: latestVersionError } = await supabase
     .from("form_versions")
@@ -972,6 +997,12 @@ export async function buildResponsesTable(
     view === "completed" ? referenceQuestions.filter((q) => q.default) : [];
   const keptColumn = (q: QuestionV1) =>
     `${exportColumnLabels(q)[0] ?? q.label} (kept the default)`;
+  const choiceIdQuestions = referenceQuestions.filter(
+    (q) =>
+      q.type === "single_select" || q.type === "multi_select" || q.type === "dropdown",
+  );
+  const choiceIdColumn = (q: QuestionV1) =>
+    `${exportColumnLabels(q)[0] ?? q.label} (choice ids)`;
   const questionLabels = new Set(referenceQuestions.flatMap(questionColumnLabels));
   // Named after the variable; marked only if a question has that label.
   const variableColumn = (name: string) =>
@@ -1064,12 +1095,21 @@ export async function buildResponsesTable(
   const deletedColumns = new Set<string>();
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "";
   for (const response of responses) {
-    const schema = await getSchemaForVersion(
+    const versionSchema = await getSchemaForVersion(
       supabase,
       response.form_version_id,
       schemaCache,
     );
     const answersByQuestion = answersByResponse.get(response.id);
+    // Choices as this respondent saw them (P1 spec 14).
+    const schema = versionSchema
+      ? shownSchema(versionSchema, {
+          answers: Object.fromEntries(answersByQuestion ?? new Map()),
+          hidden: response.hidden_fields,
+          completedAt: response.completed_at,
+          seed: response.random_seed,
+        })
+      : versionSchema;
 
     const resultsInput = {
       schema,
@@ -1135,6 +1175,20 @@ export async function buildResponsesTable(
       }
     }
 
+    if (options.choiceIds) {
+      for (const q of choiceIdQuestions) {
+        const value = answersByQuestion?.get(q.id);
+        const ids = Array.isArray(value)
+          ? value
+          : typeof value === "string"
+            ? [value]
+            : [];
+        row[choiceIdColumn(q)] = ids
+          .filter((v): v is string => typeof v === "string" && !v.startsWith("other:"))
+          .join("; ");
+      }
+    }
+
     Object.assign(row, {
       Referrer: response.referrer ?? "",
       "UTM source": response.utm_source ?? "",
@@ -1154,6 +1208,7 @@ export async function buildResponsesTable(
     ...variableNames.map(variableColumn),
     ...calcColumns.map((name) => `calc:${name}`),
     ...defaultQuestions.map(keptColumn),
+    ...(options.choiceIds ? choiceIdQuestions.map(choiceIdColumn) : []),
     ...ATTRIBUTION_COLUMNS,
   ];
   if (rows.length > MAX_SYNCHRONOUS_EXPORT_ROWS) {

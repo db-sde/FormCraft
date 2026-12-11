@@ -181,12 +181,36 @@ export function buildImportedSchema(
     });
   }
 
+  // Typeform's recall ({{field:ref}}) becomes a pipe to an earlier
+  // question's answer, in titles and choices alike (P1 spec 14); one to a
+  // later or missing question is dropped rather than left as braces.
+  const order = new Map(questions.map((q, i) => [q.id, i]));
+  const recall = (text: string, at?: string) => {
+    let dropped = false;
+    const out = text.replace(/\{\{\s*field:([^}\s]+)\s*\}\}/g, (_m, ref: string) => {
+      const id = idBySource.get(ref);
+      if (!id || (at !== undefined && (order.get(id) ?? 0) >= (order.get(at) ?? 0))) {
+        dropped = true;
+        return "";
+      }
+      return `{{answer:${id}}}`;
+    });
+    return dropped ? out.replace(/ {2,}/g, " ").trim() : out;
+  };
+  for (const q of questions) {
+    q.label = recall(q.label, q.id);
+    if (q.description) q.description = recall(q.description, q.id);
+    const settings = q.settings as { options?: { label: string }[] };
+    if (Array.isArray(settings.options))
+      for (const o of settings.options) o.label = recall(o.label, q.id);
+  }
+
   const endings: EndingV1[] =
     form.endings.length > 0
       ? form.endings.slice(0, 20).map((e, i) => ({
           id: `ending_${i + 1}`,
-          title: clip(e.title, 200) || "Thank you!",
-          description: clip(e.description, 2000) || undefined,
+          title: recall(clip(e.title, 200)) || "Thank you!",
+          description: recall(clip(e.description, 2000)) || undefined,
           isDefault: i === 0,
         }))
       : [{ id: "ending_1", title: "Thank you!", isDefault: true }];

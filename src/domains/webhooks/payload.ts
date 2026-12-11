@@ -31,6 +31,10 @@ export type WebhookPayload = {
   /** Kept calculations (Formflow features), by name: `{ total: 24780 }`.
    * Absent on events about unfinished responses. */
   calculations?: Record<string, number>;
+  /** Each choice answer's labels as the respondent saw them, by question
+   * id (P1 spec 14): `{ "q7": ["New listings in Baner"] }`, next to the
+   * choice ids in `answers`. */
+  shownLabels?: Record<string, string[]>;
 };
 
 /** Deterministic key ordering so the same logical event always
@@ -47,6 +51,7 @@ export function buildWebhookPayload(input: {
   variables?: Record<string, unknown>;
   hidden?: Record<string, string>;
   calculations?: Record<string, number>;
+  shownLabels?: Record<string, string[]>;
 }): WebhookPayload {
   return {
     eventId: input.eventId,
@@ -59,6 +64,7 @@ export function buildWebhookPayload(input: {
     variables: input.variables ?? {},
     hidden: input.hidden ?? {},
     calculations: input.calculations ?? {},
+    shownLabels: input.shownLabels ?? {},
   };
 }
 

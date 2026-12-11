@@ -77,6 +77,8 @@ import {
   MultiDropdownSettings,
   SwitchSettings,
 } from "./toggle-settings";
+import { PipeField, PipesSection } from "./pipe-fields";
+import type { RecallChoice } from "./recall-menu";
 
 /** Accepted-file chips → the MIME patterns uploads are checked against.
  * Only types the server can verify from the file's bytes are offered. */
@@ -108,7 +110,11 @@ export function SettingsPanel({
   uploadMaxMb = 100,
   calculations = [],
   onAddCalculation,
+  recall = [],
 }: {
+  /** What "@" offers here (P1 spec 14): answers before this question,
+   * scores and URL values. */
+  recall?: RecallChoice[];
   /** The form's calculations, for a summary screen's lines. */
   calculations?: CalculationV1[];
   /** Adds a calculation and opens it. */
@@ -238,6 +244,19 @@ export function SettingsPanel({
         </>
       )}
 
+      {!NON_ANSWERABLE_TYPES.has(question.type) && (
+        <PipeField
+          label="Button text"
+          hint="On this question's OK or Submit button. Leave empty for the usual."
+          value={question.buttonLabel}
+          placeholder="OK"
+          maxLength={60}
+          recall={recall}
+          onChange={(buttonLabel) => onChange({ ...question, buttonLabel })}
+        />
+      )}
+      <PipesSection question={question} recall={recall} onChange={onChange} />
+
       <DefaultAnswerSetting question={question} onChange={onChange} />
       <PrefillSetting question={question} onChange={onChange} />
 
@@ -338,19 +357,16 @@ export function SettingsPanel({
 
       {(question.type === "welcome_screen" || question.type === "statement") && (
         <>
-          <PanelField label="Button label">
-            <Input
-              className={PANEL_INPUT}
-              value={question.settings.buttonLabel ?? ""}
-              placeholder={question.type === "welcome_screen" ? "Start" : "Continue"}
-              onChange={(e) =>
-                onChange({
-                  ...question,
-                  settings: { ...question.settings, buttonLabel: e.target.value },
-                })
-              }
-            />
-          </PanelField>
+          <PipeField
+            label="Button label"
+            value={question.settings.buttonLabel}
+            placeholder={question.type === "welcome_screen" ? "Start" : "Continue"}
+            maxLength={100}
+            recall={recall}
+            onChange={(buttonLabel) =>
+              onChange({ ...question, settings: { ...question.settings, buttonLabel } })
+            }
+          />
           <MediaSettings
             media={mediaOf(question)}
             onChange={(media) => onChange(withMedia(question, media))}
@@ -372,19 +388,16 @@ export function SettingsPanel({
       {question.type === "short_text" && (
         <>
           <SectionHead>Answer</SectionHead>
-          <PanelField label="Placeholder">
-            <Input
-              className={PANEL_INPUT}
-              value={question.settings.placeholder ?? ""}
-              placeholder="Type your answer here…"
-              onChange={(e) =>
-                onChange({
-                  ...question,
-                  settings: { ...question.settings, placeholder: e.target.value },
-                })
-              }
-            />
-          </PanelField>
+          <PipeField
+            label="Placeholder"
+            value={question.settings.placeholder}
+            placeholder="Type your answer here…"
+            maxLength={200}
+            recall={recall}
+            onChange={(placeholder) =>
+              onChange({ ...question, settings: { ...question.settings, placeholder } })
+            }
+          />
           <PanelField label="Min length" half>
             <Input
               className={cn(PANEL_INPUT, bad)}
@@ -423,19 +436,16 @@ export function SettingsPanel({
       {question.type === "long_text" && (
         <>
           <SectionHead>Answer</SectionHead>
-          <PanelField label="Placeholder">
-            <Input
-              className={PANEL_INPUT}
-              value={question.settings.placeholder ?? ""}
-              placeholder="Type your answer here…"
-              onChange={(e) =>
-                onChange({
-                  ...question,
-                  settings: { ...question.settings, placeholder: e.target.value },
-                })
-              }
-            />
-          </PanelField>
+          <PipeField
+            label="Placeholder"
+            value={question.settings.placeholder}
+            placeholder="Type your answer here…"
+            maxLength={200}
+            recall={recall}
+            onChange={(placeholder) =>
+              onChange({ ...question, settings: { ...question.settings, placeholder } })
+            }
+          />
           <PanelField label="Min length" hint="Characters. Leave empty for none.">
             <Input
               className={PANEL_INPUT}
@@ -494,9 +504,34 @@ export function SettingsPanel({
       )}
 
       {question.type === "email" && (
-        <PanelNote>
-          Answers are checked automatically to make sure they look like an email address.
-        </PanelNote>
+        <>
+          <PipeField
+            label="Placeholder"
+            value={question.settings.placeholder}
+            placeholder="name@example.com"
+            maxLength={200}
+            recall={recall}
+            onChange={(placeholder) =>
+              onChange({ ...question, settings: { ...question.settings, placeholder } })
+            }
+          />
+          <PanelNote>
+            Answers are checked automatically to make sure they look like an email
+            address.
+          </PanelNote>
+        </>
+      )}
+      {question.type === "url" && (
+        <PipeField
+          label="Placeholder"
+          value={question.settings.placeholder}
+          placeholder="https://example.com"
+          maxLength={200}
+          recall={recall}
+          onChange={(placeholder) =>
+            onChange({ ...question, settings: { ...question.settings, placeholder } })
+          }
+        />
       )}
       {question.type === "url" && (
         <PanelNote>
@@ -508,6 +543,16 @@ export function SettingsPanel({
       {question.type === "phone" && (
         <>
           <SectionHead>Answer</SectionHead>
+          <PipeField
+            label="Placeholder"
+            value={question.settings.placeholder}
+            placeholder="Your phone number"
+            maxLength={200}
+            recall={recall}
+            onChange={(placeholder) =>
+              onChange({ ...question, settings: { ...question.settings, placeholder } })
+            }
+          />
           <PanelField
             label="Default country"
             hint="Two-letter code, like US or GB. Numbers typed without a +code are read in this country and saved as +1…; with no country set, they're kept as typed."
@@ -534,6 +579,16 @@ export function SettingsPanel({
       {question.type === "number" && (
         <>
           <SectionHead>Answer</SectionHead>
+          <PipeField
+            label="Placeholder"
+            value={question.settings.placeholder}
+            placeholder="Type a number"
+            maxLength={200}
+            recall={recall}
+            onChange={(placeholder) =>
+              onChange({ ...question, settings: { ...question.settings, placeholder } })
+            }
+          />
           <PanelField label="Min" half>
             <Input
               className={cn(PANEL_INPUT, bad)}
@@ -655,6 +710,7 @@ export function SettingsPanel({
             <PanelField label="Options">
               <OptionsEditor
                 options={question.settings.options}
+                recall={recall}
                 maxCount={
                   question.type === "multi_select" &&
                   question.settings.layout === "dropdown"
@@ -764,6 +820,36 @@ export function SettingsPanel({
               }
             />
           )}
+          {question.type !== "dropdown" && question.settings.allowOther && (
+            <>
+              <PipeField
+                label="“Other” text"
+                value={question.settings.otherLabel}
+                placeholder="Other"
+                maxLength={100}
+                recall={recall}
+                onChange={(otherLabel) =>
+                  onChange({
+                    ...question,
+                    settings: { ...question.settings, otherLabel },
+                  } as QuestionV1)
+                }
+              />
+              <PipeField
+                label="“Other” box placeholder"
+                value={question.settings.otherPlaceholder}
+                placeholder="Type your answer"
+                maxLength={200}
+                recall={recall}
+                onChange={(otherPlaceholder) =>
+                  onChange({
+                    ...question,
+                    settings: { ...question.settings, otherPlaceholder },
+                  } as QuestionV1)
+                }
+              />
+            </>
+          )}
           {!question.settings.optionsFrom && (
             <OptionValuesSettings question={question} onChange={onChange} />
           )}
@@ -807,23 +893,19 @@ export function SettingsPanel({
           )}
           {question.type === "dropdown" && (
             <>
-              <PanelField label="Placeholder">
-                <Input
-                  className={PANEL_INPUT}
-                  value={question.settings.placeholder ?? ""}
-                  placeholder="Choose an option"
-                  maxLength={200}
-                  onChange={(e) =>
-                    onChange({
-                      ...question,
-                      settings: {
-                        ...question.settings,
-                        placeholder: e.target.value || undefined,
-                      },
-                    })
-                  }
-                />
-              </PanelField>
+              <PipeField
+                label="Placeholder"
+                value={question.settings.placeholder}
+                placeholder="Choose an option"
+                maxLength={200}
+                recall={recall}
+                onChange={(placeholder) =>
+                  onChange({
+                    ...question,
+                    settings: { ...question.settings, placeholder },
+                  })
+                }
+              />
               <PanelNote>
                 Tip: paste a list with one option per line to add many at once.
               </PanelNote>

@@ -78,7 +78,9 @@ export async function GET(
   }
 
   try {
-    const { columns, rows } = await buildResponsesTable(supabase, formId, view, filters);
+    const { columns, rows } = await buildResponsesTable(supabase, formId, view, filters, {
+      choiceIds: search.get("choice_ids") === "1",
+    });
     const base = form.title.replace(/[^a-z0-9-]+/gi, "-").toLowerCase() || "form";
     const kind = filters.ids
       ? "selected"

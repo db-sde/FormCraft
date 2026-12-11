@@ -1,9 +1,22 @@
 /**
  * Recall placeholders ({{answer:q1}}, {{calc:total}}, {{score}}), with no
- * imports so the response formatters can use them too.
+ * imports so the response formatters can use them too. A pipe may carry
+ * its own fallback after a bar (P1 spec 14): `{{answer:q5|your
+ * chosen area}}`, shown when there's no answer. Group 1 is the name,
+ * group 2 the fallback (undefined when there's none).
  */
 export const RECALL_PATTERN =
-  /\{\{\s*(answer:[A-Za-z0-9_-]+|calc:[a-z][a-z0-9_]*|[a-z][a-z0-9_]*)\s*\}\}/g;
+  /\{\{\s*(answer:[A-Za-z0-9_-]+|calc:[a-z][a-z0-9_]*|[a-z][a-z0-9_]*)\s*(?:\|([^{}|]{0,60}))?\}\}/g;
+
+/** Longest fallback a pipe can carry. */
+export const PIPE_FALLBACK_MAX = 60;
+
+/** A pipe's token with a new fallback (empty removes it). */
+export function withFallback(token: string, fallback: string): string {
+  const name = token.replace(/^\{\{\s*/, "").replace(/\s*(\|[^}]*)?\}\}$/, "");
+  const clean = fallback.replace(/[{}|]/g, "").slice(0, PIPE_FALLBACK_MAX).trim();
+  return clean ? `{{${name}|${clean}}}` : `{{${name}}}`;
+}
 
 export function hasRecall(text: string | undefined): boolean {
   return !!text && /\{\{/.test(text);

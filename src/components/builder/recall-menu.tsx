@@ -2,7 +2,12 @@
 
 import { useState, type KeyboardEvent, type RefObject } from "react";
 
-export type RecallChoice = { token: string; label: string };
+export type RecallChoice = {
+  token: string;
+  label: string;
+  /** A likely answer (a choice question's first option), for previews. */
+  sample?: string;
+};
 
 /**
  * The recall menu for a builder text field (QA FC15-41): typing "@"

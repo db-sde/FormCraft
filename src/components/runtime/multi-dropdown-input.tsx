@@ -62,9 +62,9 @@ export function MultiDropdownInput({
       list.sort((a, b) =>
         a.label.localeCompare(b.label, undefined, { sensitivity: "base" }),
       );
-    if (s.allowOther) list.push({ id: OTHER_ID, label: "Other" });
+    if (s.allowOther) list.push({ id: OTHER_ID, label: s.otherLabel || "Other" });
     return list;
-  }, [s.options, s.sort, s.allowOther]);
+  }, [s.options, s.sort, s.allowOther, s.otherLabel]);
   const labelOf = (v: string) =>
     v.startsWith(OTHER_PREFIX)
       ? `Other${v.length > OTHER_PREFIX.length ? `: ${v.slice(OTHER_PREFIX.length)}` : ""}`
@@ -353,7 +353,7 @@ export function MultiDropdownInput({
         <input
           ref={otherRef}
           aria-label="Other, please say"
-          placeholder="Other, please say"
+          placeholder={s.otherPlaceholder || "Other, please say"}
           value={otherEntry.slice(OTHER_PREFIX.length)}
           onChange={(e) =>
             onChange(

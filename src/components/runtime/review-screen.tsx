@@ -67,6 +67,9 @@ export const ReviewScreen = forwardRef<
     submitting: boolean;
     error: string | null;
     recall: (text: string | undefined) => string | undefined;
+    /** A question with its choices filled in as they were shown (P1 spec
+     * 14), so a piped choice reads "New listings in Baner". */
+    pipe?: (question: QuestionV1) => QuestionV1;
     /** Above Submit: the Meta consent line (Formflow features, stage 3). */
     submitNote?: ReactNode;
   }
@@ -81,6 +84,7 @@ export const ReviewScreen = forwardRef<
     submitting,
     error,
     recall,
+    pipe,
     submitNote,
   },
   headingRef,
@@ -123,7 +127,7 @@ export const ReviewScreen = forwardRef<
               {section.items.map(({ question }) => {
                 const label = recall(question.label) || question.label;
                 const answer = shownAnswer(
-                  question,
+                  pipe ? pipe(question) : question,
                   answers[question.id],
                   t,
                   uploadNames,

@@ -102,9 +102,14 @@ const EmailSettings = z.object({
   /** The respondent confirms the address with a code emailed to it
    * before the form can be submitted (roadmap #8). */
   verify: z.boolean().optional(),
+  /** The box's text before anything's typed (P1 spec 14); pipes allowed. */
+  placeholder: optionalSafeText(200),
 });
-const PhoneSettings = z.object({ defaultCountry: z.string().length(2).optional() });
-const UrlSettings = z.object({});
+const PhoneSettings = z.object({
+  defaultCountry: z.string().length(2).optional(),
+  placeholder: optionalSafeText(200),
+});
+const UrlSettings = z.object({ placeholder: optionalSafeText(200) });
 
 // Lead capture: one step asking for several contact details at once.
 // Saved like any other answer as soon as the respondent moves on, so
@@ -124,6 +129,7 @@ const NumberSettings = z
     min: z.number().optional(),
     max: z.number().optional(),
     decimals: z.number().int().min(0).max(10).optional(),
+    placeholder: optionalSafeText(200),
   })
   .refine(
     (v) => v.min === undefined || v.max === undefined || v.min <= v.max,
@@ -153,9 +159,17 @@ const optionValueSettings = {
   optionValues: z.boolean().optional(),
 };
 
+/** The "Other" choice's own text and its box's placeholder (P1 spec 14),
+ * pipes allowed. Unset: "Other" and "Type your answer". */
+const otherTextSettings = {
+  otherLabel: optionalSafeText(100),
+  otherPlaceholder: optionalSafeText(200),
+};
+
 const SingleSelectSettings = z.object({
   options: z.array(OptionV1).min(1).max(100),
   allowOther: z.boolean().default(false),
+  ...otherTextSettings,
   ...optionValueSettings,
   layout: ChoiceLayout.optional(),
   /** Shown in a random order per respondent (answers are option ids). */
@@ -167,6 +181,7 @@ const MultiSelectSettings = z
   .object({
     options: z.array(OptionV1).min(1).max(MAX_DROPDOWN_OPTIONS),
     allowOther: z.boolean().default(false),
+    ...otherTextSettings,
     layout: ChoiceLayout.optional(),
     /** Multi-select dropdown: a search box in the list. Unset: on when
      * there are more than 8 options. */
@@ -707,6 +722,10 @@ const baseQuestionFields = {
   /** Moves on as soon as it's answered (F-63). Unset: the form's own
    * setting. Only single-choice questions ever move on by themselves. */
   autoAdvance: z.boolean().optional(),
+  /** The OK / Submit button's text on this question's step (P1 spec 14),
+   * pipes allowed: "Send me homes in {{answer:q5}}". Unset: OK or Submit.
+   * Welcome and statement screens keep theirs in their settings. */
+  buttonLabel: optionalSafeText(60),
   /** Multiplies the option scores this question adds (default 1). */
   weight: z.number().finite().min(0).max(100).optional(),
   /** "Ask once per person" (phase 23): skipped for a visitor who already

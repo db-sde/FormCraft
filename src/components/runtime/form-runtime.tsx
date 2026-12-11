@@ -63,6 +63,7 @@ import {
   useReducedMotion,
 } from "./question-media";
 import type { Value } from "@/domains/forms/schema/logic-model";
+import { PIPE_LABEL_MAX, pipeQuestion } from "@/domains/logic/pipes";
 
 export type CompleteOutcome =
   | {
@@ -1146,11 +1147,13 @@ export function FormRuntime({
   const primaryLabel = entry
     ? recall(question.settings.buttonLabel) ||
       (isLastStep ? t.submit : question.type === "statement" ? t.continue : t.start)
-    : isLastStep
-      ? compiled.schema.meta.reviewStep
-        ? t.reviewAnswers
-        : t.submit
-      : t.ok;
+    : // Its own button text, answers piped in (P1 spec 14).
+      renderRecall(question.buttonLabel, recallSource, { maxPipe: PIPE_LABEL_MAX }) ||
+      (isLastStep
+        ? compiled.schema.meta.reviewStep
+          ? t.reviewAnswers
+          : t.submit
+        : t.ok);
   const enterHint = question.type === "long_text" ? t.newLine : t.pressEnter;
   // Lead capture fills the bar a detail at a time.
   const contactShare = contactFields ? (contactStep + 1) / contactFields.length : 1;
@@ -1239,6 +1242,7 @@ export function FormRuntime({
                 submitting={submitting}
                 error={error}
                 recall={recall}
+                pipe={(q) => pipeQuestion(q, recallSource)}
                 submitNote={submitNote}
               />
             </div>
@@ -1373,7 +1377,11 @@ export function FormRuntime({
                           ? contactFields[contactStep]
                           : undefined
                       }
-                      question={withDisplayOrder(question, seed, answers)}
+                      question={withDisplayOrder(
+                        pipeQuestion(question, recallSource),
+                        seed,
+                        answers,
+                      )}
                       value={answers[question.id]}
                       onChange={setAnswer}
                       getResponseId={getResponseId}

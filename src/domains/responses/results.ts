@@ -4,6 +4,7 @@ import { compileFormSchema, parseFormSchema } from "@/domains/forms/schema";
 import { walkForm } from "@/domains/logic/walk";
 import { hasRecall, renderRecall } from "@/domains/logic/recall";
 import { formatCalculation, storedCalculations } from "@/domains/logic/calculations";
+import { hasPipes, pipeSchema, shownLabels } from "@/domains/logic/pipes";
 
 export type ResponseResults = {
   /** Final variable values, by variable name (scores, totals, segments…). */
@@ -86,4 +87,41 @@ export function renderForResponse(text: string, input: ResultsInput): string {
   if (!hasRecall(text)) return text;
   const { schema, hidden, variables } = replay(input);
   return renderRecall(text, { schema, answers: input.answers, variables, hidden });
+}
+
+/**
+ * The response's own form version with its choices, "Other" and button
+ * labels as this respondent saw them (P1 spec 14): "New listings in
+ * Baner". Versions never change once published, so this re-derives the
+ * label shown exactly, and every view (table, CSV, PDF, emails, API,
+ * webhooks) reads the same one. Choice ids are untouched.
+ */
+export function shownSchema(
+  schema: FormSchemaV1,
+  input: Omit<ResultsInput, "schema">,
+): FormSchemaV1 {
+  if (!schema.questions.some(hasPipes)) return schema;
+  const { hidden, variables } = replay({ ...input, schema });
+  return pipeSchema(schema, { schema, answers: input.answers, variables, hidden });
+}
+
+/** Each choice answer's labels as shown, by question id, for the API
+ * and webhooks (P1 spec 14): `{ "q7": ["New listings in Baner"] }`. */
+export function choiceLabelsAsShown(
+  shown: FormSchemaV1,
+  answers: Record<string, unknown>,
+): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const q of shown.questions) {
+    if (answers[q.id] === undefined) continue;
+    const labels = shownLabels(q, answers[q.id]);
+    if (labels.length > 0) out[q.id] = labels;
+  }
+  return out;
+}
+
+/** The labels as shown for a raw stored version and its answers. */
+export function labelsForResponse(input: ResultsInput): Record<string, string[]> {
+  const schema = parseFormSchema(input.schema);
+  return choiceLabelsAsShown(shownSchema(schema, input), input.answers);
 }

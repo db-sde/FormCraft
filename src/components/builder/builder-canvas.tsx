@@ -11,6 +11,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { showsMadeWith } from "@/domains/forms/branding";
 import { AlertTriangle, Check, Eye, Flag, Palette } from "lucide-react";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
+import { readableRecall } from "@/domains/logic/recall-pattern";
 import { unsetJumps, optionLabel } from "@/domains/forms/answer-jumps";
 import { CanvasOptions, editsOptionsOnCanvas } from "./canvas-options";
 import { describeCondition } from "./logic/logic-ui";
@@ -646,8 +647,18 @@ function QuestionStage({
         )}
         <StageActions
           showBack={false}
-          label={isLast ? "Submit" : "OK"}
-          showCheck={!isLast}
+          // Its own text, pipes named (P1 spec 14).
+          label={
+            (question.buttonLabel &&
+              readableRecall(
+                question.buttonLabel,
+                recall
+                  .filter((c) => c.token.startsWith("{{answer:"))
+                  .map((c) => ({ id: c.token.slice(9, -2), label: c.label })),
+              )) ||
+            (isLast ? "Submit" : "OK")
+          }
+          showCheck={!isLast && !question.buttonLabel}
           inert
           enterHint={
             question.type === "long_text"

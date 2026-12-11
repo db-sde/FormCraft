@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { buildWebhookPayload } from "@/domains/webhooks";
 import { apiError, withApiKey, methodNotAllowed } from "../../shared";
+import { labelsForResponse } from "@/domains/responses/results";
 
 /** One completed response, in the delivery shape. */
 export async function GET(
@@ -16,7 +17,7 @@ export async function GET(
     const { data: r } = await admin
       .from("responses")
       .select(
-        "id, form_id, completed_at, ending_id, status, calculations, answers(question_id, value), forms!inner(workspace_id, confidential)",
+        "id, form_id, completed_at, ending_id, status, calculations, form_version_id, hidden_fields, random_seed, answers(question_id, value), forms!inner(workspace_id, confidential)",
       )
       .eq("id", id)
       .maybeSingle();
@@ -31,6 +32,14 @@ export async function GET(
     if ((r.forms as { confidential: unknown }).confidential) {
       return apiError("confidential", "This form's responses are confidential.", 403);
     }
+    const answers = Object.fromEntries(
+      (r.answers ?? []).map((a) => [a.question_id, a.value]),
+    );
+    const { data: version } = await admin
+      .from("form_versions")
+      .select("schema")
+      .eq("id", r.form_version_id)
+      .single();
     return NextResponse.json(
       buildWebhookPayload({
         eventId: r.id,
@@ -38,10 +47,18 @@ export async function GET(
         responseId: r.id,
         submittedAt: r.completed_at ?? "",
         endingId: r.ending_id,
-        answers: Object.fromEntries(
-          (r.answers ?? []).map((a) => [a.question_id, a.value]),
-        ),
+        answers,
         calculations: r.calculations as Record<string, number>,
+        // Choice labels as shown (P1 spec 14).
+        shownLabels: version
+          ? labelsForResponse({
+              schema: version.schema,
+              answers,
+              hidden: r.hidden_fields,
+              completedAt: r.completed_at,
+              seed: r.random_seed,
+            })
+          : {},
       }),
     );
   });

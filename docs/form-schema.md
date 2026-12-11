@@ -275,6 +275,25 @@ holdUntilEnded (YouTube and Vimeo only), transcript?, layout }`
     `sort?: "az"` and `placeholder?`. The answer, logic, exports and
     link values are multiple choice's.
 
+- Answer piping in more places (P1 spec 14, 2026-12-12):
+  - A pipe is `{{answer:<id>}}`, `{{<url field or variable>}}` or
+    `{{calc:<name>}}`, optionally with a fallback after a bar:
+    `{{answer:q5|your chosen area}}` (≤60 characters, no `{`, `}` or
+    `|`). Pipes now work in choice labels, `otherLabel?` (≤100) and
+    `otherPlaceholder?` (≤200) on single and multiple choice,
+    `placeholder?` (≤200, new on email, phone, link and number), and
+    `buttonLabel?` (≤60) on any question (the OK/Submit text; on a
+    classic page, the last question's). Only earlier questions can be
+    piped; a later one is flagged and shows as empty.
+  - Filling is plain text, in the browser and on the server alike.
+    Several picks read "Baner, Wakad and Aundh"; money, numbers and
+    dates use the question's format (₹85,00,000). In a choice or button
+    a value over 60 characters is cut with "…". An empty pipe uses its
+    fallback; without one it goes and the spaces close up.
+  - Option ids never change with the label. Nothing new is stored:
+    the label as shown is worked out again from the response's own
+    (immutable) version, its answers and URL values.
+
 ### Calculations (Formflow features, stage 2, still schemaVersion 1)
 
 - `calculations?: { id, name, expr?, format, store }[]` (at most 50, ids

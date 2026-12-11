@@ -4,6 +4,9 @@ import { parseFormSchema } from "@/domains/forms/schema";
 import type { AnswerMap } from "@/domains/logic";
 import { answerCells, questionColumnLabels } from "@/domains/responses/format";
 import { NON_ANSWERABLE_TYPES } from "@/domains/forms/schema/question-types";
+import { shownSchema } from "@/domains/responses/results";
+import { hasPipes } from "@/domains/logic/pipes";
+import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 
 type Client = SupabaseClient<Database>;
 
@@ -42,9 +45,29 @@ export async function buildResponseRowForSheet(
 
   const { data: response } = await supabase
     .from("responses")
-    .select("completed_at")
+    .select("completed_at, form_version_id, hidden_fields, random_seed")
     .eq("id", responseId)
     .maybeSingle();
+  // Choices as the respondent saw them (P1 spec 14), from the version
+  // they answered: the columns still come from the latest one.
+  let shown: FormSchemaV1 | null = null;
+  if (response?.form_version_id) {
+    const { data: own } = await supabase
+      .from("form_versions")
+      .select("schema")
+      .eq("id", response.form_version_id)
+      .maybeSingle();
+    if (own) {
+      const ownSchema = parseFormSchema(own.schema);
+      if (ownSchema.questions.some(hasPipes))
+        shown = shownSchema(ownSchema, {
+          answers,
+          hidden: response.hidden_fields,
+          completedAt: response.completed_at,
+          seed: response.random_seed,
+        });
+    }
+  }
 
   const endingTitle = schema?.endings.find((e) => e.id === endingId)?.title ?? "";
 
@@ -71,7 +94,9 @@ export async function buildResponseRowForSheet(
       sheetDateTime(response?.completed_at ?? new Date().toISOString()),
       endingTitle,
       ...referenceQuestions.flatMap((q) =>
-        answerCells(q, q, answers[q.id], { uploadNames }),
+        answerCells(q, shown?.questions.find((x) => x.id === q.id) ?? q, answers[q.id], {
+          uploadNames,
+        }),
       ),
     ],
   };

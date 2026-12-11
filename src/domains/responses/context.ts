@@ -9,6 +9,7 @@ import { evaluateCondition } from "@/domains/logic/conditions";
 import type { Condition } from "@/domains/forms/schema/logic-model";
 import { formatAnswerValue } from "./format";
 import { getOrder, type SavedOrder } from "./orders";
+import { pipeSchema } from "@/domains/logic/pipes";
 
 type Client = SupabaseClient<Database>;
 
@@ -97,7 +98,7 @@ export async function loadResponseContext(
       .maybeSingle(),
   ]);
   if (!version) return null;
-  const schema = parseFormSchema(version.schema);
+  const versionSchema = parseFormSchema(version.schema);
   const answers = Object.fromEntries(
     (answerRows ?? []).map((a) => [a.question_id, a.value]),
   );
@@ -110,10 +111,19 @@ export async function loadResponseContext(
         ) as Record<string, string>)
       : {};
   const now = response.completed_at ? new Date(response.completed_at) : new Date();
-  const walk = walkForm(compileFormSchema(schema), answers, {
+  const walk = walkForm(compileFormSchema(versionSchema), answers, {
     hidden,
     now,
     seed: response.random_seed ?? undefined,
+  });
+  // Choices, "Other" and button labels as this respondent saw them (P1
+  // spec 14): emails, documents and connectors read "New listings in
+  // Baner", never the pipe.
+  const schema = pipeSchema(versionSchema, {
+    schema: versionSchema,
+    answers,
+    variables: walk.variables,
+    hidden,
   });
   const visited = new Set(walk.visitedQuestionIds);
   return {

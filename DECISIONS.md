@@ -5456,3 +5456,36 @@ agreed_at }`, taking the text from the form version and its own clock,
 - **Imports**: Typeform yes/no → switch; legal → a required checkbox
   ("I accept"); Google Forms checkboxes with more than 8 options → the
   dropdown.
+
+## 2026-12-12 — P1 features, spec 14: answer piping in more places
+
+- **The label as shown is worked out again, not stored.** Published
+  versions never change, and the response already keeps its version,
+  answers, URL values and random seed, so filling the version's label
+  template with them always gives what the respondent saw. Responses,
+  exports, PDFs, emails, Sheets and connectors use the response's own
+  version for this. No migration, and nothing derived is kept as truth
+  (as with results and scores).
+- **Payload key `shownLabels`** (the spec says `shown_labels`): the
+  webhook and API payloads are camelCase (`eventId`, `submittedAt`).
+- **New fields the spec needs but the schema lacked**: a question-level
+  `buttonLabel` (≤60; welcome screens and statements keep their own
+  `settings.buttonLabel`), `otherLabel` / `otherPlaceholder` on choice
+  questions, and `placeholder` on email, phone, link and number. On a
+  classic (all-on-one-page) form the page button uses the last shown
+  question's button text.
+- **Fallback syntax**: `{{answer:id|fallback}}`, set from the chip's
+  popover rather than typed. Without one, the pipe and one space go.
+- **The spec's `src/domains/recall/render.ts`** is the existing
+  `src/domains/logic/recall.ts` (filling) plus `pipes.ts` (where pipes
+  sit, chips, warnings); the same code runs in the browser and server.
+- **Builder chips**: a box shows its pipes as chips at rest and as
+  plain `{{…}}` text while it's being edited (no rich-text editor). The
+  canvas title stays as it was. The spec screen's "where pipes now
+  work" list and the "4 pipes" tag in the question list weren't built.
+- **CSV ids** are opt-in with `?choice_ids=1` (there's no export
+  dialog yet for a hidden option); analytics chart by option id and
+  name each bar by its label template ("New listings in [Which area?]").
+- **Imports**: Typeform `{{field:ref}}` becomes `{{answer:<id>}}` in
+  titles, descriptions, choices and endings; one to a later or missing
+  question is dropped. Places from specs 8, 10 and 13 don't exist yet.

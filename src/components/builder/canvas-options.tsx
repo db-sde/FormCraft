@@ -36,6 +36,8 @@ import {
 } from "@/components/ui/select";
 import { toast } from "@/lib/toast";
 import { cn } from "cn";
+import { RecallInput } from "./pipe-fields";
+import { recallChoices } from "@/domains/logic/recall";
 
 const KEYS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const MAX_OPTIONS = 200;
@@ -86,6 +88,8 @@ export function CanvasOptions({
   onOpenLogic: () => void;
 }) {
   const options = question.settings.options;
+  // "@" pipes in an earlier answer (P1 spec 14).
+  const recall = recallChoices(schema, question.id);
   const inputs = useRef(new Map<string, HTMLInputElement>());
   const pendingFocus = useRef<{ id: string; select: boolean } | null>(null);
   const tentative = useRef<string | null>(null);
@@ -252,7 +256,10 @@ export function CanvasOptions({
                 >
                   {KEYS[index] ?? "·"}
                 </span>
-                <input
+                <RecallInput
+                  raw
+                  recall={recall}
+                  wrapperClassName="min-w-0 flex-1"
                   ref={(el) => {
                     if (el) inputs.current.set(option.id, el);
                     else inputs.current.delete(option.id);
@@ -260,11 +267,9 @@ export function CanvasOptions({
                   data-canvas-option
                   value={option.label}
                   aria-label={`Option ${KEYS[index] ?? index + 1}`}
-                  onChange={(e) =>
+                  onValueChange={(label) =>
                     setOptions(
-                      options.map((o) =>
-                        o.id === option.id ? { ...o, label: e.target.value } : o,
-                      ),
+                      options.map((o) => (o.id === option.id ? { ...o, label } : o)),
                     )
                   }
                   onKeyDown={(e) => handleKeyDown(index, e)}
@@ -279,7 +284,7 @@ export function CanvasOptions({
                       setOptions(options.filter((o) => o.id !== option.id));
                     }
                   }}
-                  className="min-w-0 flex-1 border-0 bg-transparent py-1 outline-none focus-visible:shadow-none"
+                  className="w-full min-w-0 border-0 bg-transparent py-1 outline-none focus-visible:shadow-none"
                 />
                 {jump && (
                   <JumpChip

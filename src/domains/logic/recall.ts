@@ -6,7 +6,13 @@ import { evaluateCalculations, formatCalculation, type CalcValues } from "./calc
 import { hasRecall, RECALL_PATTERN } from "./recall-pattern";
 import { isTicked } from "@/domains/forms/toggles";
 
-export { hasRecall, readableRecall, RECALL_PATTERN } from "./recall-pattern";
+export {
+  hasRecall,
+  readableRecall,
+  RECALL_PATTERN,
+  PIPE_FALLBACK_MAX,
+  withFallback,
+} from "./recall-pattern";
 
 /**
  * Recall / dynamic text: `{{score}}` (a variable, calculation or URL
@@ -55,15 +61,46 @@ export function formatValue(value: Value | undefined): string {
   return value;
 }
 
+/** "Baner", "Baner and Wakad", "Baner, Wakad and Aundh" (P1 spec 14). */
+export function listText(parts: string[]): string {
+  const items = parts.map((p) => p.trim()).filter(Boolean);
+  if (items.length <= 1) return items[0] ?? "";
+  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
+/** An option's label as text inside another one: its own pipes dropped. */
+const plainLabel = (label: string) =>
+  label
+    .replace(RECALL_PATTERN, (_m, _t: string, fallback?: string) => fallback ?? "")
+    .trim();
+
 function lookup(token: string, source: RecallSource): string {
   if (token.startsWith("answer:")) {
     const questionId = token.slice("answer:".length);
     const question = source.schema.questions.find((q) => q.id === questionId);
     if (!question) return "";
+    const value = source.answers[questionId];
     // A ticked checkbox reads as "Yes" in text (P1 spec 16).
-    if (question.type === "checkbox")
-      return isTicked(source.answers[questionId]) ? "Yes" : "";
-    return formatAnswerValue(question, source.answers[questionId]);
+    if (question.type === "checkbox") return isTicked(value) ? "Yes" : "";
+    // Several picks read as a list (P1 spec 14).
+    if (question.type === "multi_select" && Array.isArray(value)) {
+      return listText(
+        value.map((v) =>
+          typeof v === "string" && v.startsWith("other:")
+            ? v.slice(6)
+            : plainLabel(question.settings.options.find((o) => o.id === v)?.label ?? ""),
+        ),
+      );
+    }
+    if (
+      (question.type === "single_select" || question.type === "dropdown") &&
+      typeof value === "string" &&
+      !value.startsWith("other:")
+    ) {
+      const option = question.settings.options.find((o) => o.id === value);
+      if (option) return plainLabel(option.label);
+    }
+    return formatAnswerValue(question, value);
   }
   const name = token.startsWith("calc:") ? token.slice("calc:".length) : token;
   const calc = (source.schema.calculations ?? []).find((c) => c.name === name);
@@ -74,14 +111,65 @@ function lookup(token: string, source: RecallSource): string {
   return source.hidden[token] ?? "";
 }
 
-export function renderRecall(text: string, source: RecallSource): string;
+export type RecallOptions = {
+  /** Cut each filled-in value to this many characters, with "…": choice
+   * and button labels use 60 (P1 spec 14). Titles keep the whole value. */
+  maxPipe?: number;
+};
+
+function clip(value: string, max: number | undefined): string {
+  if (!max || value.length <= max) return value;
+  return `${value.slice(0, max - 1).trimEnd()}…`;
+}
+
+/**
+ * Fills each pipe with the answer, or the pipe's fallback when there's
+ * none (P1 spec 14). A pipe with neither disappears and takes the space
+ * before it along: "New listings in {{answer:q5}}" reads "New listings
+ * in", and "Thanks, {{answer:q1}}." reads "Thanks.". Always plain text:
+ * callers render it as text, never as HTML.
+ */
+export function renderRecall(
+  text: string,
+  source: RecallSource,
+  options?: RecallOptions,
+): string;
 export function renderRecall(
   text: string | undefined,
   source: RecallSource,
+  options?: RecallOptions,
 ): string | undefined;
-export function renderRecall(text: string | undefined, source: RecallSource) {
+export function renderRecall(
+  text: string | undefined,
+  source: RecallSource,
+  options: RecallOptions = {},
+) {
   if (!text || !hasRecall(text)) return text;
-  return text.replace(RECALL_PATTERN, (_m, token: string) => lookup(token, source));
+  let out = "";
+  let last = 0;
+  for (const match of text.matchAll(RECALL_PATTERN)) {
+    const start = match.index ?? 0;
+    out += text.slice(last, start);
+    last = start + match[0].length;
+    const filled = lookup(match[1], source).trim() || (match[2] ?? "").trim();
+    if (filled) {
+      out += clip(filled, options.maxPipe);
+      continue;
+    }
+    // Empty: drop one space on the left when the right is a space, a
+    // punctuation mark or the end, so no gap or dangling space is left.
+    const next = text[last];
+    if (/, $/.test(out) && (next === undefined || /[.!?]/.test(next))) {
+      // "Thanks, {{name}}." with no name reads "Thanks."
+      out = out.slice(0, -2);
+    } else if (/ $/.test(out) && (next === undefined || /[\s.,!?;:)]/.test(next))) {
+      out = out.slice(0, -1);
+    } else if (out === "" && next === " ") {
+      last += 1;
+    }
+  }
+  out += text.slice(last);
+  return out;
 }
 
 function hostOf(url: string): string | null {
@@ -99,15 +187,17 @@ function hostOf(url: string): string | null {
 export function renderRecallUrl(url: string, source: RecallSource): string {
   if (!hasRecall(url)) return url;
   const bare = url.replace(RECALL_PATTERN, "");
-  const rendered = url.replace(RECALL_PATTERN, (_m, token: string) =>
-    encodeURIComponent(lookup(token, source)),
+  const rendered = url.replace(RECALL_PATTERN, (_m, token: string, fallback?: string) =>
+    encodeURIComponent(lookup(token, source).trim() || (fallback ?? "").trim()),
   );
   const expected = hostOf(bare);
   return expected !== null && hostOf(rendered) === expected ? rendered : bare;
 }
 
 /** Tokens a creator can insert, for the builder's picker. */
-export function recallTokens(schema: FormSchemaV1): { token: string; label: string }[] {
+export function recallTokens(
+  schema: FormSchemaV1,
+): { token: string; label: string; sample?: string }[] {
   return [
     ...(schema.calculations ?? []).map((c) => ({
       token: `{{calc:${c.name}}}`,
@@ -127,10 +217,15 @@ export function recallTokens(schema: FormSchemaV1): { token: string; label: stri
           q.type !== "page_break" &&
           !UPLOAD_ANSWER_TYPES.has(q.type),
       )
-      .map((q) => ({
-        token: `{{answer:${q.id}}}`,
-        label: q.label || "Untitled question",
-      })),
+      .map((q) => {
+        // A likely answer, for the builder's "Shows as …" (P1 spec 14).
+        const first = (q.settings as { options?: { label: string }[] }).options?.[0];
+        return {
+          token: `{{answer:${q.id}}}`,
+          label: q.label || "Untitled question",
+          ...(first?.label ? { sample: plainLabel(first.label) } : {}),
+        };
+      }),
   ];
 }
 
@@ -174,7 +269,7 @@ export function unknownRecallTokens(
 export function recallChoices(
   schema: FormSchemaV1,
   atQuestionId?: string,
-): { token: string; label: string }[] {
+): { token: string; label: string; sample?: string }[] {
   const ordered = [...schema.questions].sort((a, b) => a.order - b.order);
   const at = atQuestionId ? ordered.findIndex((q) => q.id === atQuestionId) : -1;
   const earlier = new Set(
