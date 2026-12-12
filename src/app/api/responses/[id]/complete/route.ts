@@ -41,6 +41,7 @@ import { dispatchDueMetaEvents, recordMetaSubmit } from "@/domains/meta/capi";
 import { MetaSubmitSignals } from "@/domains/meta/config";
 import { visitorPlace } from "@/domains/meta/consent";
 import "@/domains/connectors/registry";
+import { isWorkspaceMemberVisit } from "@/lib/auth/member-visit";
 
 // Background work (emails, PDFs, deliveries) runs after the reply;
 // this bounds it explicitly (seconds) instead of the platform default.
@@ -200,7 +201,11 @@ async function complete(
         parsed.data.lastQuestionId,
         parsed.data.answers,
         parsed.data.idempotencyKey,
-        { spamSuspected: Boolean(parsed.data.trap) },
+        {
+          spamSuspected: Boolean(parsed.data.trap),
+          ip: getClientIp(request),
+          isMember: (workspaceId) => isWorkspaceMemberVisit(admin, workspaceId),
+        },
       );
     } catch (error) {
       // Nothing completed: free the slots now rather than in 15 minutes.
@@ -225,6 +230,14 @@ async function complete(
     }
     if (!result.ok && result.code === "form_not_open") {
       return notOpenResponse(result.opensAt);
+    }
+    // Duplicate blocking (P1 spec 8): the same person sent it already.
+    // Nothing was saved and nothing goes out.
+    if (!result.ok && result.code === "duplicate") {
+      return NextResponse.json(
+        { error: { code: "duplicate_response", message: result.message } },
+        { status: 409 },
+      );
     }
     if (!result.ok && result.code === "form_closed") {
       return NextResponse.json(

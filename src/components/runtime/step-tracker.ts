@@ -15,7 +15,7 @@ import { stepDevice, type StepDevice } from "@/domains/analytics/steps";
  * fields has focus, so its times are approximate.
  */
 
-type Kind = "open" | "view" | "answer" | "skip" | "end";
+type Kind = "open" | "view" | "answer" | "skip" | "end" | "drop";
 type StepEvent = { k: Kind; q?: string; at: number; ms?: number };
 
 const FLUSH_MS = 5000;
@@ -148,6 +148,19 @@ export class StepTracker {
       sessionStorage.removeItem(storageKey(this.formId, this.versionId));
     } catch {
       // Storage blocked: the session just isn't kept.
+    }
+  }
+
+  /** A blocked repeat (P1 spec 8): the visit isn't counted at all. */
+  discard() {
+    if (this.ended) return;
+    this.push({ k: "drop", at: this.clock() });
+    this.ended = true;
+    this.flush(true);
+    try {
+      sessionStorage.removeItem(storageKey(this.formId, this.versionId));
+    } catch {
+      // Storage blocked: nothing was kept.
     }
   }
 

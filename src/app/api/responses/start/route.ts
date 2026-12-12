@@ -21,6 +21,7 @@ import {
 } from "@/domains/experiments/visitor-signature";
 import { writeSecretCookie } from "@/domains/responses/write-secret";
 import { apiError, getClientIp, notOpenResponse, readJsonBody } from "../shared";
+import { isWorkspaceMemberVisit } from "@/lib/auth/member-visit";
 
 const StartBody = z.object({
   formId: z.string().uuid(),
@@ -141,6 +142,9 @@ export async function POST(request: NextRequest) {
       visitorId: parsed.data.kiosk
         ? undefined
         : request.cookies.get(VISITOR_COOKIE)?.value,
+      ip,
+      kiosk: parsed.data.kiosk,
+      isMember: (workspaceId) => isWorkspaceMemberVisit(admin, workspaceId),
     });
 
     // A response row only gets created here — never on a resumed

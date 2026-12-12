@@ -110,6 +110,18 @@ test("a poll shows its results after voting, and takes one vote per person", asy
   const user = await createConfirmedUser("e2e-poll");
   try {
     const { liveLink, formId } = await createPublishedForm(user, poll);
+    // What migration 120 gives a form that had "one response per
+    // person": duplicate blocking by browser, with the same message.
+    await adminClient()
+      .from("forms")
+      .update({
+        duplicate_blocking: {
+          method: "browser",
+          window: "all",
+          message: "You've already responded to this form. Thank you!",
+        },
+      })
+      .eq("id", formId);
 
     const first = await vote(browser, liveLink, "Pizza place");
     const results = first.page.getByRole("region", { name: "Results so far" });

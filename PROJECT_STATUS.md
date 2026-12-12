@@ -97,8 +97,8 @@ Last updated: 2026-12-12
   template. Typeform recall comes in as pipes. Checked: `npm run check`,
   unit and integration `answer-piping`, e2e `answer-piping` on a local
   production build.
-- **Spec 10 (hide a page or question on the live form): built, not yet
-  pushed.** No migration. An eye button on each question row (and
+- **Spec 10 (hide a page or question on the live form): done and
+  deployed** (cbd0d91). No migration. An eye button on each question row (and
   "Hide on the live form" in the phone menu) sets
   `hiddenFromRespondents`; it applies on the next publish. Hidden
   questions are greyed and struck through, with a banner ("Its N
@@ -112,7 +112,22 @@ Last updated: 2026-12-12
   drop-off for it, and "Hid / Showed again" in version history.
   Checked: `npm run check`, unit and integration `hide-on-live-form`,
   e2e `hide-on-live-form` on a local production build.
-- Next: specs 8, 9, 11, 7, 13, 17, 12.
+- **Spec 8 (duplicate response blocking): built, not yet pushed.**
+  Migration 120 (not yet on production): `forms.duplicate_blocking`,
+  `response_fingerprints`, `blocked_repeats`, `repeat_exists`, and the
+  check inside `complete_response_atomic`. Settings → Duplicate
+  responses: Same answer (required Email, Phone, Short answer, Link or
+  Number question; normalised, E.164 for phones), Same browser or Same
+  IP address; look-back; message with pipes; count partial responses;
+  blocked count and the latest, masked. Checked at load (browser, IP),
+  as they move past the matched question, and at submit inside the
+  transaction (409 `duplicate_response`, nothing kept). Members can
+  always test. Responses filter "Blocked repeats (last 30 days)";
+  retention deletes them after 30 days. "One response per browser"
+  moved to Same browser (migration and template forms). Checked:
+  `npm run check`, unit and integration `duplicate-blocking`, e2e
+  `duplicate-blocking` and `poll-and-quiz` on a local production build.
+- Next: specs 9, 11, 7, 13, 17, 12.
 
 ## Previous milestone (tech issues of 9 Dec)
 

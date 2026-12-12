@@ -8,6 +8,7 @@ export const SETTINGS_SECTIONS = [
   { key: "password", label: "Password", group: "Access" },
   { key: "spam", label: "Spam protection", group: "Access" },
   { key: "unfinished", label: "Unfinished responses", group: "Responses" },
+  { key: "duplicates", label: "Duplicate responses", group: "Responses" },
   { key: "confidential", label: "Confidential feedback", group: "Responses" },
   { key: "seo", label: "Sharing & SEO", group: "Sharing" },
   { key: "kiosk", label: "Kiosk mode", group: "Sharing" },

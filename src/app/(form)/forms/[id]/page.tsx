@@ -23,6 +23,7 @@ import { draftPlanWarning } from "@/domains/billing/schema-features";
 import { OrdersChargedProvider } from "@/components/order-payment";
 import { chargesOrders } from "@/domains/payments/config";
 import { workspaceSetup } from "@/domains/templates/setup";
+import { readDuplicateBlocking } from "@/domains/forms/duplicate-blocking";
 
 // The title and the page both need the draft: load it once per request.
 const loadDraft = cache(async (formId: string) => {
@@ -75,7 +76,7 @@ export default async function FormBuilderPage({
     getWorkspacePlan(supabase, workspace.id),
     supabase
       .from("forms")
-      .select("import_report, payment_config, archived_at, opens_at")
+      .select("import_report, payment_config, archived_at, opens_at, duplicate_blocking")
       .eq("id", id)
       .eq("workspace_id", workspace.id)
       .maybeSingle(),
@@ -106,6 +107,10 @@ export default async function FormBuilderPage({
         draftVersionId={draft.draftVersionId}
         initialRevision={draft.revision}
         archived={Boolean(imported?.archived_at)}
+        repeatQuestionId={(() => {
+          const repeats = readDuplicateBlocking(imported?.duplicate_blocking);
+          return repeats?.method === "answer" ? repeats.questionId : undefined;
+        })()}
         initialSchema={draft.schema}
         initialPlanWarning={draftPlanWarning(draft.schema, entitlements)}
         entitlements={entitlements}

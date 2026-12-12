@@ -5521,3 +5521,57 @@ agreed_at }`, taking the text from the form version and its own clock,
   question" rule goes in with spec 8.
 - **The last shown question** can't be hidden in the builder, and
   publishing is refused (`all_hidden`) if a draft somehow gets there.
+
+## 2026-12-12 — P1 features, spec 8: duplicate response blocking
+
+- **The setting is on the form row** (`forms.duplicate_blocking`), not
+  in the schema, because the spec says changes apply without
+  publishing. The matched question is looked up in the version the
+  response was served from; a question that's missing there, not
+  required, or hidden (spec 10) matches nothing, and the settings panel
+  and the builder say so.
+- **Fingerprints are an HMAC**, keyed per form with a key derived from
+  `APP_SECRET`, rather than `sha256(form_id + value)`: phone numbers
+  and IPv4 addresses are few enough that a plain hash could be reversed
+  by trying them all. The spec's "per-form salt" for IPs is the same
+  key. Changing `APP_SECRET` would make earlier fingerprints stop
+  matching (repeats get through; nothing is wrongly blocked).
+- **The race is closed in the database**: the submit passes the
+  fingerprint to `complete_response_atomic`, which takes an advisory
+  lock on form + kind + fingerprint, checks, and completes in one
+  transaction. Same browser keeps its earlier check by visitor id (as
+  "one response per browser" did).
+- **Nothing of a blocked attempt is kept**: the response row (answers,
+  uploads) is deleted and a masked note goes in `blocked_repeats`. So a
+  blocked attempt never counts as a start, a partial, or a webhook, and
+  the browser discards its per-question visit (a "drop" step event), so
+  it isn't a drop-off either. Its page view still counts as a view: it
+  was one, and views aren't tied to a response.
+- **Choosing a question covers earlier answers at once**: saving the
+  setting fingerprints the latest 20,000 answers to that question.
+  Same IP can't do that (addresses were never kept), so it counts from
+  when it's turned on.
+- **Count partial responses** applies at submit and in the early
+  check, where this visitor's own unfinished response can be left out.
+  At load (Same browser, Same IP) only finished responses block, so
+  someone coming back to finish isn't turned away by their own draft.
+- **The early check** runs when the respondent moves past the matched
+  question, in both layouts (the spec's "leaving page 1" for classic
+  forms; every question is a page in one-at-a-time forms). It sends
+  only that answer.
+- **Members can always test**: a signed-in member of the workspace is
+  never blocked and leaves no fingerprint. There's no "test" mark on
+  responses today, so none is added; Preview never reaches the server.
+- **Kiosk mode** never blocks by browser or IP (many people, one
+  device); Same answer still applies.
+- **The message page** reuses the closed-form screen with a tick, in
+  the form's theme, under the form's title; its text is the owner's
+  message with pipes filled from the answers given so far (fallbacks
+  at load).
+- **"One response per browser"** moved to Same browser by migration
+  120, with its old message kept as the custom message, so nothing
+  changes for those forms. Templates that set it now create the form
+  with Same browser on; the builder's toggle became a link to Settings.
+- **Not built**: several methods at once and "edit your earlier
+  answer" (spec: later); a `response.blocked` webhook event (spec:
+  later). Trash (spec 11) must drop fingerprints when it lands.

@@ -1,8 +1,4 @@
-import {
-  ALREADY_RESPONDED_MESSAGE,
-  alreadyResponded,
-  pollResults,
-} from "@/domains/responses/after-submit";
+import { pollResults } from "@/domains/responses/after-submit";
 import { openVariantTest } from "@/domains/forms/variant-tests";
 import { featureEnabled } from "@/domains/flags";
 import { assignVariant } from "@/domains/forms/variants";
@@ -50,6 +46,20 @@ import { getKioskPinHash } from "@/domains/forms/kiosk";
 import { chargesOrders } from "@/domains/payments/config";
 import { needsServerScores, respondentSchema } from "@/domains/forms/respondent-schema";
 import { writeSecretFor } from "@/domains/responses/write-secret";
+import { isWorkspaceMemberVisit } from "@/lib/auth/member-visit";
+import { resolveClientIp } from "@/lib/http/ip";
+import {
+  matchQuestion,
+  repeatMessage,
+  type DuplicateBlocking,
+} from "@/domains/forms/duplicate-blocking";
+import {
+  browserRepeatExists,
+  recordBlocked,
+  repeatExists,
+  repeatKey,
+} from "@/domains/responses/repeats";
+import { renderRecall } from "@/domains/logic/recall";
 
 /** One lookup per request, shared by the page and its metadata. */
 const loadPublicForm = cache(async (slug: string) => {
@@ -230,14 +240,23 @@ export default async function PublicFormPage({
     );
   }
 
-  // One response per person (template library stage 3): this browser
-  // has sent one. A poll that shows its results right away shows them.
+  // Duplicate blocking (P1 spec 8): "Same browser" and "Same IP
+  // address" are checked as the form loads, and the message shows
+  // instead of the form. Members of the workspace can always test. A
+  // poll that shows its results right away shows them.
+  const repeats = publicForm.duplicateBlocking;
   if (
-    schema.meta.oneResponsePerPerson &&
+    repeats &&
+    repeats.method !== "answer" &&
     query.kiosk !== "1" &&
-    VISITOR_ID_PATTERN.test(visitorId) &&
-    (await alreadyResponded(createAdminClient(), publicForm.formId, visitorId))
+    (await loadTimeRepeat(publicForm, repeats, visitorId))
   ) {
+    const message = renderRecall(repeatMessage(repeats), {
+      schema,
+      answers: {},
+      variables: {},
+      hidden: {},
+    });
     return (
       <FormClosedScreen
         theme={theme}
@@ -245,8 +264,8 @@ export default async function PublicFormPage({
         done
         message={
           schema.meta.liveResults === "after_close"
-            ? `${ALREADY_RESPONDED_MESSAGE} The results will show here once it closes.`
-            : ALREADY_RESPONDED_MESSAGE
+            ? `${message} The results will show here once it closes.`
+            : message
         }
         embedded={embedded}
         results={
@@ -335,6 +354,12 @@ export default async function PublicFormPage({
       ),
     },
     savesProgress: publicForm.savePartialResponses,
+    // "Same answer" (P1 spec 8): checked once they move past the
+    // question too, so they learn early. The submit's check counts.
+    repeatQuestionId: matchQuestion(
+      publicForm.compiled.schema,
+      publicForm.duplicateBlocking,
+    )?.id,
     resumeLinks: publicForm.resumeLinksEnabled && publicForm.savePartialResponses,
     // A valid resume link may write to its response from this browser.
     resume: resume?.ok
@@ -531,4 +556,33 @@ function capRecordings<T extends { questions: { type: string; settings: unknown 
       return { ...q, settings: { ...settings, maxSeconds: planSeconds } };
     }),
   };
+}
+
+/** "Same browser" or "Same IP address": an earlier finished response
+ * from here. (Partial ones count at submit, where this visitor's own
+ * unfinished response can be told apart.) A blocked load is noted. */
+async function loadTimeRepeat(
+  publicForm: NonNullable<Awaited<ReturnType<typeof loadPublicForm>>>,
+  settings: DuplicateBlocking,
+  visitorId: string,
+): Promise<boolean> {
+  const admin = createAdminClient();
+  const finished = { ...settings, countPartial: false };
+  let repeat = false;
+  if (settings.method === "browser") {
+    repeat =
+      VISITOR_ID_PATTERN.test(visitorId) &&
+      (await browserRepeatExists(admin, publicForm.formId, finished, visitorId));
+  } else {
+    const requestHeaders = await headers();
+    const key = repeatKey(publicForm.formId, publicForm.compiled.schema, settings, {
+      ip: resolveClientIp((name) => requestHeaders.get(name)),
+    });
+    repeat = key ? await repeatExists(admin, publicForm.formId, finished, key) : false;
+  }
+  if (!repeat || (await isWorkspaceMemberVisit(admin, publicForm.workspaceId))) {
+    return false;
+  }
+  await recordBlocked(admin, publicForm.formId, settings.method, null).catch(() => {});
+  return true;
 }

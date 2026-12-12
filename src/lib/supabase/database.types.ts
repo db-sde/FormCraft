@@ -540,6 +540,39 @@ export type Database = {
           },
         ];
       };
+      blocked_repeats: {
+        Row: {
+          created_at: string;
+          form_id: string;
+          id: string;
+          masked: string | null;
+          method: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          form_id: string;
+          id?: string;
+          masked?: string | null;
+          method: string;
+        };
+        Update: {
+          created_at?: string;
+          form_id?: string;
+          id?: string;
+          masked?: string | null;
+          method?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "blocked_repeats_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       booking_hosts: {
         Row: {
           added_at: string;
@@ -2074,6 +2107,7 @@ export type Database = {
           created_by: string;
           deleted_at: string | null;
           description: string | null;
+          duplicate_blocking: Json | null;
           embed_origins: string[] | null;
           folder_id: string | null;
           full_message: string | null;
@@ -2126,6 +2160,7 @@ export type Database = {
           created_by: string;
           deleted_at?: string | null;
           description?: string | null;
+          duplicate_blocking?: Json | null;
           embed_origins?: string[] | null;
           folder_id?: string | null;
           full_message?: string | null;
@@ -2177,6 +2212,7 @@ export type Database = {
           created_by?: string;
           deleted_at?: string | null;
           description?: string | null;
+          duplicate_blocking?: Json | null;
           embed_origins?: string[] | null;
           folder_id?: string | null;
           full_message?: string | null;
@@ -3183,6 +3219,46 @@ export type Database = {
           },
           {
             foreignKeyName: "response_events_response_id_fkey";
+            columns: ["response_id"];
+            isOneToOne: false;
+            referencedRelation: "responses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      response_fingerprints: {
+        Row: {
+          created_at: string;
+          fingerprint: string;
+          form_id: string;
+          kind: string;
+          response_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          fingerprint: string;
+          form_id: string;
+          kind: string;
+          response_id: string;
+        };
+        Update: {
+          created_at?: string;
+          fingerprint?: string;
+          form_id?: string;
+          kind?: string;
+          response_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "response_fingerprints_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "response_fingerprints_response_id_fkey";
             columns: ["response_id"];
             isOneToOne: false;
             referencedRelation: "responses";
@@ -5151,6 +5227,12 @@ export type Database = {
           p_ending_id: string;
           p_idempotency_key: string;
           p_last_question_id: string;
+          p_repeat_count_partial?: boolean;
+          p_repeat_fingerprint?: string;
+          p_repeat_kind?: string;
+          p_repeat_masked?: string;
+          p_repeat_method?: string;
+          p_repeat_since?: string;
           p_response_id: string;
           p_revision: number;
           p_spam?: boolean;
@@ -5540,6 +5622,17 @@ export type Database = {
       };
       record_webhook_attempt: {
         Args: { p_endpoint_id: string; p_ok: boolean };
+        Returns: boolean;
+      };
+      repeat_exists: {
+        Args: {
+          p_count_partial: boolean;
+          p_except?: string;
+          p_fingerprint: string;
+          p_form_id: string;
+          p_kind: string;
+          p_since: string;
+        };
         Returns: boolean;
       };
       request_plan_upgrade: {

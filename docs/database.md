@@ -528,6 +528,34 @@ ciphertext }`, bound to their row; older values have no `v`.
   reused for Purchase).
 - `meta_capi` entitlement: Pro and up.
 
+## Duplicate response blocking (migration 120, P1 spec 8)
+
+- `forms.duplicate_blocking jsonb` (null = off; checked shape):
+  `{ method: "answer" | "browser" | "ip", questionId?, window: "all" |
+"24h" | "7d" | "30d", message?, countPartial? }`. On the form row, not
+  in the schema, so a change applies without publishing. Copied with
+  the form. Migration 120 turned it on as `browser` (with the old
+  message) for forms whose live version, or only draft, had
+  `meta.oneResponsePerPerson`.
+- `response_fingerprints`, one row per response and kind (`q:<question
+id>` or `ip`): an HMAC-SHA256 of the normalised value, keyed with a key
+  derived from `APP_SECRET` and the form id; never the value or the IP.
+  Indexed on `(form_id, kind, fingerprint)`. Deleted with the response
+  or the form. RLS on, no policies: server only.
+- `blocked_repeats`: form, method, a masked value (`+91 98•••••345`,
+  null for browser and IP) and the time. Members read their forms'
+  rows; the server writes them. Deleted after 30 days by the retention
+  job.
+- `repeat_exists(form, kind, fingerprint, since, count_partial,
+except)`: an earlier response that counts (completed within the
+  look-back, or saved partial when those count; never previews or
+  suspected spam). Service role only.
+- `complete_response_atomic` takes the fingerprint too
+  (`p_repeat_*`): under an advisory lock on form, kind and fingerprint
+  it checks `repeat_exists`; a repeat deletes the attempt, notes it in
+  `blocked_repeats` and returns `duplicate`; otherwise the fingerprint
+  is kept and the response completes, all in one transaction.
+
 ## Identity & versioning rules encoded in schema
 
 - Question ids are `text` (short nanoid), generated client-side at

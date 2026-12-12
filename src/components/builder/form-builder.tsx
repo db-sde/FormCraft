@@ -304,6 +304,7 @@ export function FormBuilder({
   formTitle,
   workspaceId,
   formId,
+  repeatQuestionId,
   slug,
   draftVersionId,
   initialRevision,
@@ -390,6 +391,9 @@ export function FormBuilder({
   formTitle: string;
   workspaceId: string;
   formId: string;
+  /** Duplicate blocking matches on this question (P1 spec 8): hiding
+   * it is warned about. */
+  repeatQuestionId?: string;
   slug: string;
   appUrl: string;
   draftVersionId: string;
@@ -2996,6 +3000,11 @@ export function FormBuilder({
                       }
                       numberOf={(id) => String(numbers.get(id) ?? "")}
                       onToggle={() => toggleHidden(panelQuestion.id)}
+                      repeatsHref={
+                        panelQuestion.id === repeatQuestionId
+                          ? `/forms/${formId}/settings?section=duplicates`
+                          : undefined
+                      }
                     />
                   )}
                   {panelQuestion && (
@@ -3129,8 +3138,8 @@ export function FormBuilder({
                       }
                       afterSubmit={{
                         liveResults: schema.meta.liveResults,
-                        oneResponsePerPerson: schema.meta.oneResponsePerPerson,
                         answerReview: schema.meta.answerReview,
+                        duplicatesHref: `/forms/${formId}/settings?section=duplicates`,
                         hasChoices: pollQuestions(schema).length > 0,
                         hasRightAnswers: schema.questions.some(
                           (q) =>

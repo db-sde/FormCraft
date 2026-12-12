@@ -124,6 +124,8 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "anonymous respondent: authorised by the response id or token, not a session",
   "src/app/api/responses/[id]/lookup/route.ts":
     "anonymous respondent: authorised by the response id or token, not a session",
+  "src/app/api/responses/[id]/repeat/route.ts":
+    "duplicate blocking's early check (P1 spec 8): an anonymous respondent; fingerprints are server-only, the response must be this browser's",
   "src/app/api/responses/[id]/scores/route.ts":
     "anonymous respondent: authorised by the response id or token, not a session",
   "src/app/api/responses/[id]/resume-link/route.ts":

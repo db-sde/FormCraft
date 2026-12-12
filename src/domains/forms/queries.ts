@@ -21,6 +21,7 @@ import { publishedVersionNumber } from "./versions/history";
 import { getWorkspacePlan } from "@/domains/billing/entitlements";
 import { publishBlockedBy } from "@/domains/billing/schema-features";
 import { TYPE_HELPER_TEXT, welcomeTakesNewName } from "./builder";
+import { readDuplicateBlocking, type DuplicateBlocking } from "./duplicate-blocking";
 
 type Client = SupabaseClient<Database>;
 
@@ -376,6 +377,15 @@ export async function createFormWithDraft(
   // suffix makes collisions vanishingly rare; the loop only covers
   // that rare case.
   const baseSlug = slugify(title).slice(0, 48) || "form";
+  // "One response per browser" in a template (polls) is now duplicate
+  // blocking's "Same browser", a setting on the form (P1 spec 8).
+  const oneEach = initialSchema?.meta.oneResponsePerPerson === true;
+  const schema = initialSchema
+    ? {
+        ...initialSchema,
+        meta: { ...initialSchema.meta, oneResponsePerPerson: undefined },
+      }
+    : undefined;
 
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const slug = `${baseSlug}-${slugSuffix()}`;
@@ -385,13 +395,21 @@ export async function createFormWithDraft(
       p_workspace_id: workspaceId,
       p_title: title,
       p_slug: slug,
-      p_schema: toJson(initialSchema ?? starterFormSchema(title)),
+      p_schema: toJson(schema ?? starterFormSchema(title)),
       p_created_by: userId,
     });
 
     if (error) {
       if (error.code === "23505") continue; // slug taken — try another suffix
       throw error;
+    }
+    if (oneEach) {
+      const { error: settingError } = await supabase
+        .from("forms")
+        .update({ duplicate_blocking: { method: "browser", window: "all" } })
+        .eq("id", formId)
+        .eq("workspace_id", workspaceId);
+      if (settingError) throw settingError;
     }
     return { id: formId };
   }
@@ -758,16 +776,23 @@ export async function duplicateForm(
   }
   // The copy sits next to the original, so a folder view shows it too
   // (QA FC11-14).
+  // Duplicate blocking (P1 spec 8) is a setting too; fingerprints, like
+  // responses, stay with the original.
   const { data: source } = await supabase
     .from("forms")
-    .select("folder_id")
+    .select("folder_id, duplicate_blocking")
     .eq("id", formId)
     .eq("workspace_id", workspaceId)
     .maybeSingle();
-  if (copy && source?.folder_id) {
+  if (copy && (source?.folder_id || source?.duplicate_blocking)) {
     await supabase
       .from("forms")
-      .update({ folder_id: source.folder_id })
+      .update({
+        ...(source.folder_id ? { folder_id: source.folder_id } : {}),
+        ...(source.duplicate_blocking
+          ? { duplicate_blocking: source.duplicate_blocking }
+          : {}),
+      })
       .eq("id", copy.id)
       .eq("workspace_id", workspaceId);
   }
@@ -825,6 +850,8 @@ export type PublicForm = {
   pixelConsent: "none" | "ask";
   /** Creator setting: submitting needs a CAPTCHA (F-26). */
   captchaRequired: boolean;
+  /** Duplicate response blocking (P1 spec 8), or null when off. */
+  duplicateBlocking: DuplicateBlocking | null;
   /** Kiosk mode's settings (F-15); null when it's off. */
   kiosk: KioskConfig | null;
   /** Link preview and SEO as published (custom fields only on a plan
@@ -916,7 +943,7 @@ export async function getPublicFormBySlug(
   const { data: form, error: formError } = await supabase
     .from("forms")
     .select(
-      "id, workspace_id, save_partial_responses, resume_links_enabled, ga_measurement_id, gtm_container_id, meta_pixel_id, linkedin_partner_id, linkedin_conversion_id, tiktok_pixel_id, pixel_consent, captcha_required, kiosk_config, seo_live, slug, closes_at, archived_at",
+      "id, workspace_id, save_partial_responses, resume_links_enabled, ga_measurement_id, gtm_container_id, meta_pixel_id, linkedin_partner_id, linkedin_conversion_id, tiktok_pixel_id, pixel_consent, captcha_required, kiosk_config, seo_live, slug, closes_at, archived_at, duplicate_blocking",
     )
     .eq("slug", slug)
     .is("deleted_at", null)
@@ -956,6 +983,7 @@ export async function getPublicFormBySlug(
     slug: form.slug,
     closesAt: form.closes_at,
     archived: form.archived_at !== null,
+    duplicateBlocking: readDuplicateBlocking(form.duplicate_blocking),
   };
 }
 

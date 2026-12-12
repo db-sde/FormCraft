@@ -39,6 +39,14 @@ import { readConfidential } from "@/domains/responses/feedback-report";
 import { listVariantTests, variantResults } from "@/domains/forms/variant-tests";
 import { hasLogic } from "@/domains/forms/variants";
 import { parseFormSchema } from "@/domains/forms/schema";
+import {
+  DuplicateBlockingPanel,
+  type MatchOption,
+} from "@/components/forms/duplicate-blocking-panel";
+import { matchProblem, readDuplicateBlocking } from "@/domains/forms/duplicate-blocking";
+import { listBlockedRepeats } from "@/domains/responses/repeats";
+import { recallChoices } from "@/domains/logic/recall";
+import type { FormSchemaV1 } from "@/domains/forms/schema";
 
 export async function generateMetadata({
   params,
@@ -99,7 +107,7 @@ export default async function FormSettingsPage({
     supabase
       .from("forms")
       .select(
-        "opens_at, schedule_tz, not_open_title, not_open_message, not_open_button_label, not_open_button_url, not_open_countdown, closes_at, closed_message, closed_title, closed_button_label, closed_button_url, response_cap, full_message, captcha_required, kiosk_config, confidential, seo, archived_at",
+        "duplicate_blocking, opens_at, schedule_tz, not_open_title, not_open_message, not_open_button_label, not_open_button_url, not_open_countdown, closes_at, closed_message, closed_title, closed_button_label, closed_button_url, response_cap, full_message, captcha_required, kiosk_config, confidential, seo, archived_at",
       )
       .eq("id", formId)
       .single(),
@@ -124,6 +132,10 @@ export default async function FormSettingsPage({
   const draftForm = draftSchema ? parseFormSchema(draftSchema.schema) : null;
   const liveForm = publishedSchema ? parseFormSchema(publishedSchema.schema) : null;
   const openTest = variantTests.find((t) => t.status !== "ended") ?? null;
+  const blocked =
+    section === "duplicates"
+      ? await listBlockedRepeats(supabase, formId).catch(() => null)
+      : null;
   const openResults = openTest ? await variantResults(supabase, openTest) : null;
 
   const meta: Partial<Record<SettingsSectionKey, string>> = {
@@ -137,6 +149,7 @@ export default async function FormSettingsPage({
     password: passwordHash !== null ? "On" : undefined,
     spam: access?.captcha_required ? "On" : undefined,
     unfinished: settings.savePartialResponses ? "On" : "Off",
+    duplicates: access?.duplicate_blocking ? "On" : undefined,
     ab: tests.some((t) => t.status === "running") || openTest ? "Running" : undefined,
   };
   // A phone opens on the list of sections (P1-9); a section is ?section=.
@@ -259,6 +272,16 @@ export default async function FormSettingsPage({
           {section === "unfinished" && (
             <FormSettingsPanel formId={formId} initial={settings} />
           )}
+          {section === "duplicates" && access && (draftForm || liveForm) && (
+            <DuplicateBlockingPanel
+              formId={formId}
+              initial={readDuplicateBlocking(access.duplicate_blocking)}
+              questions={matchOptions((liveForm ?? draftForm)!, draftForm)}
+              recall={recallChoices((draftForm ?? liveForm)!)}
+              blocked={blocked ?? { total: 0, latest: [] }}
+              canManage={canPublish}
+            />
+          )}
           {section === "confidential" && access && draftForm && (
             <ConfidentialPanel
               formId={formId}
@@ -338,4 +361,19 @@ export default async function FormSettingsPage({
       </div>
     </div>
   );
+}
+
+/** Questions for "Question to match": the draft's, in order, each with
+ * why it can't be matched (P1 spec 8). One that's only live still shows. */
+function matchOptions(live: FormSchemaV1, draft: FormSchemaV1 | null): MatchOption[] {
+  const source = draft ?? live;
+  return [...source.questions]
+    .filter((q) => q.type !== "welcome_screen" && q.type !== "page_break")
+    .sort((a, b) => a.order - b.order)
+    .map((q) => ({
+      id: q.id,
+      label: q.label.replace(/\{\{[^}]*\}\}/g, "…").trim() || "Untitled",
+      type: q.type,
+      problem: matchProblem(q),
+    }));
 }

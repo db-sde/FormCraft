@@ -9,6 +9,13 @@ import { VariantV1 } from "@/domains/forms/schema/v1";
 import { parseFormSchema } from "@/domains/forms/schema";
 import { applyVariant, ORIGINAL, variantProblems } from "@/domains/forms/variants";
 import { ConfidentialSettings } from "@/domains/responses/feedback-report";
+import {
+  DuplicateBlockingSettings,
+  matchProblem,
+  type DuplicateBlocking,
+} from "@/domains/forms/duplicate-blocking";
+import { backfillAnswerFingerprints } from "@/domains/responses/repeats";
+import type { QuestionV1 } from "@/domains/forms/schema";
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -863,5 +870,74 @@ export async function saveSeoAction(
     metadata: { indexing: seo.indexing === true, image: Boolean(seo.imageUrl) },
   });
   revalidatePath(`/forms/${formId}/settings`);
+  return { ok: true };
+}
+
+/**
+ * Duplicate response blocking (P1 spec 8, every plan). Applies at once,
+ * without publishing. Choosing a question fingerprints the answers it
+ * already has, so earlier responses count straight away. Null turns it
+ * off.
+ */
+export async function setDuplicateBlockingAction(
+  formId: string,
+  input: DuplicateBlocking | null,
+): Promise<SettingsResult> {
+  const parsed = input === null ? null : DuplicateBlockingSettings.safeParse(input);
+  if (parsed && !parsed.success) {
+    return { ok: false, message: "Check the message: up to 300 characters." };
+  }
+  const settings = parsed ? parsed.data : null;
+  const ctx = await publisherOrFail(formId);
+  if (!ctx) return { ok: false, message: "You don't have permission to change this." };
+
+  let question: QuestionV1 | null = null;
+  if (settings?.method === "answer") {
+    if (!settings.questionId)
+      return { ok: false, message: "Choose the question to match." };
+    // The draft and the live form: a question added but not published
+    // yet still matches once it's live.
+    const { data: versions } = await ctx.supabase
+      .from("form_versions")
+      .select("status, schema")
+      .eq("form_id", formId)
+      .in("status", ["published", "draft"]);
+    const schemas = (versions ?? [])
+      .sort((a) => (a.status === "published" ? -1 : 1))
+      .map((v) => parseFormSchema(v.schema));
+    question =
+      schemas
+        .map((schema) => schema.questions.find((q) => q.id === settings.questionId))
+        .find((q) => q !== undefined) ?? null;
+    const problem = question ? matchProblem(question) : "That question isn't on the form";
+    if (problem)
+      return { ok: false, message: `Choose another question: ${problem.toLowerCase()}.` };
+  }
+
+  const { error } = await ctx.supabase
+    .from("forms")
+    .update({
+      duplicate_blocking: settings
+        ? {
+            method: settings.method,
+            window: settings.window,
+            ...(settings.method === "answer" ? { questionId: settings.questionId } : {}),
+            ...(settings.message?.trim() ? { message: settings.message.trim() } : {}),
+            ...(settings.countPartial ? { countPartial: true } : {}),
+          }
+        : null,
+    })
+    .eq("id", formId)
+    .eq("workspace_id", ctx.workspace.id);
+  if (error) return { ok: false, message: "Couldn't save that." };
+  if (question) await backfillAnswerFingerprints(createAdminClient(), formId, question);
+  await recordAudit({
+    workspaceId: ctx.workspace.id,
+    actorId: ctx.userId,
+    action: "form.duplicate_blocking_changed",
+    target: { type: "form", id: formId },
+    metadata: { method: settings?.method ?? "off" },
+  });
+  revalidatePath(`/forms/${formId}`, "layout");
   return { ok: true };
 }

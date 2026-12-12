@@ -7,6 +7,7 @@ import { hiddenQuestionUses, type HiddenUse } from "@/domains/forms/hidden";
 import { questionAnswerCountAction } from "@/app/(form)/forms/[id]/actions";
 import { Switch } from "@/components/ui/switch";
 import { SectionHead } from "./panel-ui";
+import Link from "next/link";
 
 /**
  * Hiding a question or page on the live form (P1 spec 10, screen
@@ -148,9 +149,13 @@ export function HiddenSection({
   onPage,
   numberOf,
   onToggle,
+  repeatsHref,
 }: {
   schema: FormSchemaV1;
   question: QuestionV1;
+  /** Duplicate blocking matches on this question (P1 spec 8): where to
+   * pick another. */
+  repeatsHref?: string;
   /** Hidden with its page, not by itself. */
   onPage: boolean;
   numberOf: (id: string) => string;
@@ -159,6 +164,7 @@ export function HiddenSection({
   const hidden = question.hiddenFromRespondents === true || onPage;
   const uses = hidden ? hiddenQuestionUses(schema, question.id, numberOf) : [];
   const listed = uses.filter((u) => u.kind !== "required");
+  const repeats = hidden && repeatsHref !== undefined;
   const page = question.type === "page_break";
   return (
     <div className="col-span-full flex flex-col gap-2 border-b pb-3.5">
@@ -181,10 +187,23 @@ export function HiddenSection({
             ? "Turn off to take every question on this page off the form without deleting them. Turn back on any time."
             : "Turn off to take it off the form without deleting it. Turn back on any time."}
       </p>
-      {listed.length > 0 && (
+      {(listed.length > 0 || repeats) && (
         <>
           <SectionHead>Used elsewhere</SectionHead>
           <ul className="flex flex-col gap-2" data-testid="hidden-uses">
+            {repeats && (
+              <li className="flex gap-2 rounded-md bg-[#FDF3D7] px-3 py-2.5 text-[12.5px] leading-snug text-[#6B4E00]">
+                <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                <span>
+                  <b>Duplicate blocking</b> matches on this question, so nobody is checked
+                  while it&apos;s hidden.{" "}
+                  <Link href={repeatsHref} className="underline underline-offset-2">
+                    Pick another question
+                  </Link>
+                  .
+                </span>
+              </li>
+            )}
             {listed.map((use, i) => {
               const Icon = ICONS[use.kind];
               const warn = use.kind === "rule" || use.kind === "condition";

@@ -25,7 +25,9 @@ export const StepBatch = z.object({
   events: z
     .array(
       z.object({
-        k: z.enum(["open", "view", "answer", "skip", "end"]),
+        // "drop": this visit was a blocked repeat (P1 spec 8) and isn't
+        // counted at all.
+        k: z.enum(["open", "view", "answer", "skip", "end", "drop"]),
         q: z
           .string()
           .regex(/^[A-Za-z0-9_-]{1,64}$/)

@@ -294,6 +294,12 @@ holdUntilEnded (YouTube and Vimeo only), transcript?, layout }`
     the label as shown is worked out again from the response's own
     (immutable) version, its answers and URL values.
 
+- `meta.oneResponsePerPerson` is no longer read (P1 spec 8,
+  2026-12-12): one response per person is the form's duplicate
+  blocking setting (`forms.duplicate_blocking`, see database.md), which
+  applies without publishing. A template that sets it creates the form
+  with "Same browser" on.
+
 - Hide on the live form (P1 spec 10, 2026-12-12): any question may have
   `hiddenFromRespondents?: boolean`. A hidden page break hides every
   question up to the next page break. Hidden questions keep their id,

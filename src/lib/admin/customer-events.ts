@@ -24,6 +24,7 @@ const FORM_VERBS: Record<string, string> = {
   "form.version_restored": "restored an earlier version of",
   "form.availability_changed": "changed when people can answer",
   "form.kiosk_changed": "changed kiosk mode on",
+  "form.duplicate_blocking_changed": "changed duplicate blocking on",
   "form.seo_changed": "changed the link preview of",
   "form.captcha_changed": "changed spam protection on",
   "export.responses": "exported the responses of",

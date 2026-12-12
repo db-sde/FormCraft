@@ -252,6 +252,7 @@ export function PublicFormRuntime({
   compiled: baseCompiled,
   variant,
   savesProgress = true,
+  repeatQuestionId,
   embedded = false,
   resumeLinks = false,
   resume = null,
@@ -319,6 +320,9 @@ export function PublicFormRuntime({
   compiled: CompiledFormV1;
   /** Creator setting: keep answers from respondents who don't finish. */
   savesProgress?: boolean;
+  /** Duplicate blocking, "Same answer" (P1 spec 8): the matched
+   * question, checked once they move past it. */
+  repeatQuestionId?: string;
 }) {
   // In-form variant (F-29): the assigned arm, until a resumed response
   // says which arm it was served.
@@ -334,6 +338,8 @@ export function PublicFormRuntime({
   const [resumed, setResumed] = useState<StoredResponse | null | undefined>(undefined);
   // The form closed or filled up while open: the message to show.
   const [closedMessage, setClosedMessage] = useState<string | null>(null);
+  // Sent before (P1 spec 8): the form's message, styled like an ending.
+  const [repeatMessage, setRepeatMessage] = useState<string | null>(null);
   const turnstileRef = useRef<TurnstileHandle>(null);
   const sessionRef = useRef<StoredResponse | null>(null);
   // This browser's copy of an unfinished response, for picking up after
@@ -1022,6 +1028,12 @@ export function PublicFormRuntime({
           responseId: current.responseId,
         };
       }
+      // The same person sent it before (P1 spec 8): nothing was saved.
+      if (res.status === 409 && body?.error?.code === "duplicate_response") {
+        const message = body.error.message ?? "";
+        showRepeat(message);
+        return { ok: false, message };
+      }
       if (res.status === 429) {
         return {
           ok: false,
@@ -1086,8 +1098,40 @@ export function PublicFormRuntime({
     }
   }
 
+  /** "Same answer": a repeat learns as soon as they've given it. */
+  async function checkRepeat(questionId: string) {
+    const value = progressRef.current.answers[questionId];
+    if (typeof value !== "string" && typeof value !== "number") return;
+    try {
+      const session = await ensureSession();
+      const res = await fetch(`/api/responses/${session.responseId}/repeat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ value }),
+      });
+      if (res.status !== 409) return;
+      const body = (await res.json().catch(() => null)) as {
+        error?: { message?: string };
+      } | null;
+      showRepeat(body?.error?.message ?? "");
+    } catch {
+      // The submit checks again.
+    }
+  }
+
+  function showRepeat(message: string) {
+    submittedRef.current = true;
+    trackerRef.current?.discard();
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    store.clear(formId);
+    setRepeatMessage(message || "We already have your response. Thank you!");
+  }
+
   function sendStepEvent(type: StepEventType, questionId: string) {
     if (lookOnly) return;
+    if (type === "question_answered" && questionId === repeatQuestionId) {
+      void checkRepeat(questionId);
+    }
     try {
       trackerRef.current ??= new StepTracker({
         formId,
@@ -1107,6 +1151,18 @@ export function PublicFormRuntime({
     } catch {
       // Analytics never affects respondents.
     }
+  }
+
+  if (repeatMessage !== null) {
+    return (
+      <FormClosedScreen
+        theme={theme}
+        title={shown.schema.meta.title}
+        message={repeatMessage}
+        embedded={embedded}
+        done
+      />
+    );
   }
 
   if (closedMessage !== null) {

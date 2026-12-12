@@ -182,32 +182,3 @@ export async function endingExtras(
   }
   return extras;
 }
-
-/**
- * Whether this browser (its visitor id) has already sent a response to
- * the form, for "one response per person". Previews and suspected spam
- * don't count; `except` leaves out the response being submitted.
- */
-export async function alreadyResponded(
-  admin: Client,
-  formId: string,
-  visitorId: string,
-  except?: string,
-): Promise<boolean> {
-  let query = admin
-    .from("responses")
-    .select("id")
-    .eq("form_id", formId)
-    .eq("visitor_id", visitorId)
-    .eq("status", "completed")
-    .eq("is_preview", false)
-    .eq("spam_suspected", false)
-    .limit(1);
-  if (except) query = query.neq("id", except);
-  const { data, error } = await query;
-  if (error) throw error;
-  return (data?.length ?? 0) > 0;
-}
-
-export const ALREADY_RESPONDED_MESSAGE =
-  "You've already responded to this form. Thank you!";

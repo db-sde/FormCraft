@@ -16,6 +16,7 @@ import {
   Globe,
   Grid3x3,
   ListOrdered,
+  ShieldBan,
 } from "lucide-react";
 import {
   getConversionInsights,
@@ -87,6 +88,8 @@ import { cn } from "cn";
 import { TapWord } from "@/components/shared/tap-word";
 import { hasPermission } from "@/domains/workspaces/permissions";
 import { getWorkspacePlan } from "@/domains/billing/entitlements";
+import { listBlockedRepeats } from "@/domains/responses/repeats";
+import { BlockedRepeatsList } from "@/components/responses/blocked-repeats-list";
 
 const PAGE_SIZE = 25;
 
@@ -108,6 +111,8 @@ type Params = {
   y?: string;
   /** The phone inbox's chips (P1-7): "new" or "starred". */
   show?: string;
+  /** "1": blocked repeat attempts instead of responses (P1 spec 8). */
+  blocked?: string;
   /** Question by question (Formflow features, stage 1). */
   range?: string;
   device?: string;
@@ -435,6 +440,13 @@ export default async function ResponsesPage({
     source: fromUrl.source,
   };
 
+  // Duplicate blocking (P1 spec 8): attempts, not responses, under
+  // their own filter; the chip shows once there are any.
+  const blockedView = tab === "table" && sp.blocked === "1";
+  const blocked =
+    tab === "table"
+      ? await listBlockedRepeats(supabase, formId, blockedView ? 20 : 1).catch(() => null)
+      : null;
   const [responses, counts, funnel, dropoff, summary, insights, ai, reach] =
     await Promise.all([
       tab === "table"
@@ -500,6 +512,7 @@ export default async function ResponsesPage({
     x: tab === "crosstab" ? crossRow : undefined,
     y: tab === "crosstab" ? crossColumn : undefined,
     show: inbox,
+    blocked: blockedView ? "1" : undefined,
   };
   const href = (
     patch: Partial<Record<keyof typeof current | "page", string | undefined>>,
@@ -902,6 +915,22 @@ export default async function ResponsesPage({
                   label="Search responses"
                   className="w-full sm:w-56"
                 />
+                {tab === "table" && blocked && blocked.total > 0 && (
+                  <FilterChip
+                    icon={<ShieldBan />}
+                    label="Blocked repeats"
+                    active={blockedView}
+                    clearHref={href({ blocked: undefined, page: undefined })}
+                    clearLabel="Show responses"
+                    options={[
+                      {
+                        label: "Blocked repeats (last 30 days)",
+                        href: href({ blocked: "1", page: undefined }),
+                        selected: blockedView,
+                      },
+                    ]}
+                  />
+                )}
                 <FilterChip
                   icon={<Globe />}
                   label={
@@ -1144,7 +1173,14 @@ export default async function ResponsesPage({
             />
           )}
 
-          {responses &&
+          {blockedView && blocked ? (
+            <BlockedRepeatsList
+              total={blocked.total}
+              items={blocked.latest}
+              settingsHref={`/forms/${formId}/settings?section=duplicates`}
+            />
+          ) : (
+            responses &&
             (responses.items.length === 0 ? (
               <EmptyState
                 icon={Inbox}
@@ -1245,7 +1281,8 @@ export default async function ResponsesPage({
                   ).toLocaleString()} of ${responses.totalCount.toLocaleString()}`}
                 />
               </>
-            ))}
+            ))
+          )}
 
           {tab === "table" && !entitlements.partial_responses && counts.partial > 0 && (
             <InboxTip

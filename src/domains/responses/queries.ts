@@ -1,4 +1,3 @@
-import { ALREADY_RESPONDED_MESSAGE, alreadyResponded } from "./after-submit";
 import {
   emailCodesAvailable,
   needsVerification,
@@ -44,6 +43,22 @@ import {
 } from "@/domains/forms/availability";
 import { parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js/max";
 import { keptHiddenAnswers, storableAnswers } from "@/domains/forms/hidden";
+import {
+  readDuplicateBlocking,
+  repeatMessage,
+  repeatSince,
+} from "@/domains/forms/duplicate-blocking";
+import {
+  browserRepeatExists,
+  discardResponse,
+  recordBlocked,
+  removeUploadFiles,
+  uploadPathsOf,
+  repeatExists,
+  repeatKey,
+  saveFingerprint,
+} from "./repeats";
+import { renderRecall } from "@/domains/logic/recall";
 
 type Client = SupabaseClient<Database>;
 
@@ -90,6 +105,16 @@ export class FormClosedError extends Error {
   ) {
     super(`form is ${reason}`);
     this.name = "FormClosedError";
+  }
+}
+
+/** Duplicate blocking (P1 spec 8): this person already sent the form.
+ * A kind of closed form for the start route; the submit route answers
+ * 409 duplicate_response. */
+export class RepeatResponseError extends FormClosedError {
+  constructor(respondentMessage: string) {
+    super("closed", respondentMessage);
+    this.name = "RepeatResponseError";
   }
 }
 
@@ -147,8 +172,16 @@ export type StartAttribution = {
   variantTestId?: string;
   variant?: string;
   /** The browser's visitor id; kept only for forms with "ask once"
-   * questions (progressive profiling). */
+   * questions (progressive profiling) and "Same browser" blocking. */
   visitorId?: string;
+  /** The sender's address, for "Same IP" blocking (only a fingerprint
+   * of it is kept). */
+  ip?: string;
+  /** A kiosk: many people on one device, so never blocked as repeats. */
+  kiosk?: boolean;
+  /** Whether the sender is a signed-in member of this workspace (asked
+   * only when it matters): members can always test (P1 spec 8). */
+  isMember?: (workspaceId: string) => Promise<boolean>;
 };
 
 /** Only the hidden fields the published form declares, as short strings —
@@ -191,7 +224,7 @@ export async function startResponse(
   // explicitly here too.
   const { data: form, error: formError } = await admin
     .from("forms")
-    .select("id")
+    .select("id, workspace_id, duplicate_blocking")
     .eq("id", formId)
     .is("deleted_at", null)
     .maybeSingle();
@@ -212,15 +245,35 @@ export async function startResponse(
     attribution.visitorId && VISITOR_ID_PATTERN.test(attribution.visitorId)
       ? attribution.visitorId
       : null;
-  // One response per person (template library stage 3): this browser
-  // has sent one already. Without a visitor cookie (blocked in some
-  // embeds) there's no telling, and the form isn't refused.
+  // Duplicate blocking (P1 spec 8): "Same browser" or "Same IP" that
+  // already sent it. Without a visitor cookie (blocked in some embeds)
+  // there's no telling, and the form isn't refused. Members can test.
+  const repeats = attribution.kiosk
+    ? null
+    : readDuplicateBlocking(form.duplicate_blocking);
+  const member =
+    repeats?.method === "ip" && (await attribution.isMember?.(form.workspace_id));
+  const ipKey =
+    repeats?.method === "ip" && !member
+      ? repeatKey(formId, schema, repeats, { ip: attribution.ip })
+      : null;
+  const finished = repeats ? { ...repeats, countPartial: false } : null;
   if (
-    schema.meta.oneResponsePerPerson &&
-    visitorId &&
-    (await alreadyResponded(admin, formId, visitorId))
+    finished &&
+    ((finished.method === "browser" &&
+      visitorId &&
+      (await browserRepeatExists(admin, formId, finished, visitorId)) &&
+      !(await attribution.isMember?.(form.workspace_id))) ||
+      (ipKey && (await repeatExists(admin, formId, finished, ipKey))))
   ) {
-    throw new FormClosedError("closed", ALREADY_RESPONDED_MESSAGE);
+    throw new RepeatResponseError(
+      renderRecall(repeatMessage(finished), {
+        schema,
+        answers: {},
+        variables: {},
+        hidden: {},
+      }),
+    );
   }
   const hidden = attribution.hidden ? pickHiddenFields(schema, attribution.hidden) : {};
   // Fields a data lookup fills come from the creator's API, never from
@@ -248,10 +301,10 @@ export async function startResponse(
       experiment_id: experimentId,
       variant_test_id: variantTag?.testId ?? null,
       variant: variantTag?.variant ?? null,
-      // Kept only where it's needed: "ask once" questions, and one
-      // response per person.
+      // Kept only where it's needed: "ask once" questions, and "Same
+      // browser" duplicate blocking.
       visitor_id:
-        visitorId && (usesProfiles(schema) || schema.meta.oneResponsePerPerson)
+        visitorId && (usesProfiles(schema) || repeats?.method === "browser")
           ? visitorId
           : null,
       form_id: formId,
@@ -275,6 +328,9 @@ export async function startResponse(
     .single();
   if (isNotOpenRefusal(error)) throw new FormNotOpenError(await opensAtOf(admin, formId));
   if (error) throw error;
+  // "Same IP" with partial responses counted: the address is kept (as a
+  // fingerprint) from the start.
+  if (ipKey) await saveFingerprint(admin, response.id, formId, ipKey);
 
   return { responseId: response.id, formVersionId: response.form_version_id };
 }
@@ -440,13 +496,20 @@ export async function saveResponseAnswers(
 
   const { data: versionRow, error: versionError } = await admin
     .from("form_versions")
-    .select("schema")
+    .select("schema, forms!inner(duplicate_blocking)")
     .eq("id", response.form_version_id)
     .single();
   if (versionError) throw versionError;
   const version = parseFormSchema(versionRow.schema);
   // Hidden on the live form (P1 spec 10): only a link value is kept.
   const known = storableAnswers(version, filterAnswersToKnownQuestions(version, answers));
+  // "Same answer" counting partial responses (P1 spec 8): a saved
+  // answer to the matched question is kept as a fingerprint now.
+  const repeats = readDuplicateBlocking(versionRow.forms.duplicate_blocking);
+  const partialKey =
+    repeats?.method === "answer" && repeats.countPartial
+      ? repeatKey(response.form_id, version, repeats, { answers: known })
+      : null;
 
   const { data, error } = await admin.rpc("save_response_progress", {
     p_response_id: responseId,
@@ -461,6 +524,9 @@ export async function saveResponseAnswers(
   if (!result || result.outcome === "not_found") throw new ResponseNotFoundError();
   if (result.outcome === "stale") {
     throw new StaleResponseWriteError(Number(result.client_revision));
+  }
+  if (partialKey && result.outcome === "ok") {
+    await saveFingerprint(admin, responseId, response.form_id, partialKey);
   }
   // "ok" or "completed" (a late autosave after submit is a harmless no-op).
   return {
@@ -501,6 +567,13 @@ export type CompleteResult =
     }
   | {
       ok: false;
+      /** The same person sent it already (P1 spec 8). Nothing of this
+       * attempt is kept. */
+      code: "duplicate";
+      message: string;
+    }
+  | {
+      ok: false;
       /** Completed already, by a different submission (QA FC4-04). */
       code: "already_submitted";
       endingId: string;
@@ -533,7 +606,14 @@ export async function completeResponse(
   lastQuestionId: string,
   answers: AnswerMap,
   idempotencyKey: string,
-  options: { spamSuspected?: boolean } = {},
+  options: {
+    spamSuspected?: boolean;
+    /** For "Same IP" duplicate blocking. */
+    ip?: string;
+    /** Members of the workspace are never blocked as repeats, and their
+     * tests don't block anyone (P1 spec 8). */
+    isMember?: (workspaceId: string) => Promise<boolean>;
+  } = {},
 ): Promise<CompleteResult> {
   const { data: response, error } = await admin
     .from("responses")
@@ -570,11 +650,16 @@ export async function completeResponse(
 
   const { data: versionRow, error: versionError } = await admin
     .from("form_versions")
-    .select("schema")
+    .select("schema, forms!inner(workspace_id, duplicate_blocking)")
     .eq("id", response.form_version_id)
     .single();
   if (versionError) throw versionError;
   const compiled = compileFormSchema(parseFormSchema(versionRow.schema));
+  const repeatSettings = readDuplicateBlocking(versionRow.forms.duplicate_blocking);
+  const repeats =
+    repeatSettings && !(await options.isMember?.(versionRow.forms.workspace_id))
+      ? repeatSettings
+      : null;
   // A "save" default (P1 spec 15) with nothing sent is their answer: an
   // older page or the API may not send it. "Today" is the server's date
   // here; the form itself sends the respondent's.
@@ -597,18 +682,29 @@ export async function completeResponse(
       message: availability.message,
     };
   }
-  // Two tabs started before either was sent: only the first counts.
+  const repeatText = () =>
+    renderRecall(repeatMessage(repeats!), {
+      schema: compiled.schema,
+      answers: knownAnswers,
+      variables: {},
+      hidden: storedHidden(response.hidden_fields),
+    });
+  // "Same browser" (P1 spec 8): two tabs started before either was sent,
+  // or an earlier partial response when those count.
   if (
-    compiled.schema.meta.oneResponsePerPerson &&
+    repeats?.method === "browser" &&
     response.visitor_id &&
-    (await alreadyResponded(admin, response.form_id, response.visitor_id, responseId))
+    (await browserRepeatExists(
+      admin,
+      response.form_id,
+      repeats,
+      response.visitor_id,
+      responseId,
+    ))
   ) {
-    return {
-      ok: false,
-      code: "form_closed",
-      reason: "closed",
-      message: ALREADY_RESPONDED_MESSAGE,
-    };
+    await recordBlocked(admin, response.form_id, "browser", null);
+    await discardResponse(admin, responseId);
+    return { ok: false, code: "duplicate", message: repeatText() };
   }
 
   const walk = walkForm(compiled, knownAnswers, {
@@ -710,6 +806,17 @@ export async function completeResponse(
       filterAnswersToKnownQuestions(compiled.schema, answers),
     ),
   };
+  // "Same answer" and "Same IP" (P1 spec 8) are decided inside the
+  // completing transaction, so two quick submits can't both pass.
+  const repeat =
+    repeats && !options.spamSuspected
+      ? repeatKey(response.form_id, compiled.schema, repeats, {
+          answers: pathAnswers,
+          ip: options.ip,
+        })
+      : null;
+  const repeatUploads =
+    repeat && fileQuestions.length > 0 ? await uploadPathsOf(admin, responseId) : [];
   const { data, error: completeError } = await admin.rpc("complete_response_atomic", {
     p_response_id: responseId,
     p_revision: expectedRevision,
@@ -718,7 +825,18 @@ export async function completeResponse(
     p_ending_id: walk.endingId,
     p_idempotency_key: idempotencyKey,
     p_spam: options.spamSuspected ?? false,
+    ...(repeat && repeats
+      ? {
+          p_repeat_kind: repeat.kind,
+          p_repeat_fingerprint: repeat.fingerprint,
+          p_repeat_since: repeatSince(repeats.window) ?? undefined,
+          p_repeat_count_partial: repeats.countPartial ?? false,
+          p_repeat_masked: repeat.masked ?? undefined,
+          p_repeat_method: repeat.method,
+        }
+      : {}),
   });
+
   // Paused by staff or suspended while this person was answering: the
   // database refused it, so say the form isn't available, not "error".
   if (
@@ -743,6 +861,11 @@ export async function completeResponse(
 
   const result = data?.[0];
   if (!result || result.outcome === "not_found") throw new ResponseNotFoundError();
+  if (result.outcome === "duplicate" && repeats) {
+    // The database removed the attempt; its files go too.
+    await removeUploadFiles(admin, repeatUploads).catch(() => {});
+    return { ok: false, code: "duplicate", message: repeatText() };
+  }
   if (result.outcome === "closed" || result.outcome === "full") {
     const settings = await getAvailabilitySettings(admin, response.form_id);
     return {
@@ -816,4 +939,50 @@ export async function runningScores(
       seed: response.random_seed ?? undefined,
     },
   ).variables;
+}
+
+/**
+ * "Same answer" checked as the respondent moves past the matched
+ * question (P1 spec 8), so they learn early. Not the final word: the
+ * submit checks again inside its transaction. A repeat ends the attempt
+ * here: it's noted (masked) and nothing of it is kept.
+ */
+export async function checkRepeatEarly(
+  admin: Client,
+  responseId: string,
+  value: unknown,
+  isMember?: (workspaceId: string) => Promise<boolean>,
+): Promise<{ duplicate: false } | { duplicate: true; message: string }> {
+  const { data: response, error } = await admin
+    .from("responses")
+    .select(
+      "form_id, status, hidden_fields, form_versions!inner(schema), forms!inner(workspace_id, duplicate_blocking)",
+    )
+    .eq("id", responseId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!response || response.status === "completed") return { duplicate: false };
+  const settings = readDuplicateBlocking(response.forms.duplicate_blocking);
+  if (settings?.method !== "answer" || !settings.questionId) return { duplicate: false };
+  const schema = parseFormSchema(response.form_versions.schema);
+  const answers = { [settings.questionId]: value } as AnswerMap;
+  const key = repeatKey(response.form_id, schema, settings, { answers });
+  if (
+    !key ||
+    !(await repeatExists(admin, response.form_id, settings, key, responseId)) ||
+    (await isMember?.(response.forms.workspace_id))
+  ) {
+    return { duplicate: false };
+  }
+  await recordBlocked(admin, response.form_id, "answer", key.masked);
+  await discardResponse(admin, responseId);
+  return {
+    duplicate: true,
+    message: renderRecall(repeatMessage(settings), {
+      schema,
+      answers,
+      variables: {},
+      hidden: storedHidden(response.hidden_fields),
+    }),
+  };
 }

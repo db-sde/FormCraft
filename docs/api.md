@@ -64,6 +64,19 @@ answers: Record<questionId, value> }`
   nothing more is saved.
 - a form with "save unfinished answers" off stores nothing here.
 
+`POST /api/responses/:id/repeat` (P1 spec 8)
+
+- body: `{ value }`, the answer to the question duplicate blocking
+  matches on, sent once the respondent moves past it. `200 {
+duplicate: false }`, or `409 duplicate_response` with the message:
+  the attempt is then ended (deleted, and noted masked). Only the
+  browser that started the response may ask; 20 a response every 10
+  minutes. The submit checks again and is the one that counts.
+- `POST /api/responses/start` refuses with `410 form_closed` and the
+  message when "Same browser" or "Same IP address" finds an earlier
+  finished response (the form page shows the message instead of the
+  form for those too).
+
 `POST /api/responses/:id/complete`
 
 - body: `{ clientRevision, lastQuestionId, answers, idempotencyKey (uuid),
@@ -77,6 +90,13 @@ trap?, captchaToken?, meta? }`
   (`lead_<responseId>`, the id the browser pixel used) and sends it.
   Nothing is sent to Meta inside the request. A malformed `meta` is
   ignored, never a `400`.
+- `409 duplicate_response` with the form's message when duplicate
+  blocking (P1 spec 8) finds an earlier response from the same person:
+  the same answer to the matched question (normalised; decided inside
+  the completing transaction), the same browser or the same IP address.
+  Nothing of the attempt is kept, and nothing is sent on (no email,
+  webhook or Sheets row). Signed-in members of the workspace are never
+  blocked, and their tests block nobody.
 - before anything else, for a response that isn't completed yet:
   `403 locked` if the form has a password and the unlock cookie is
   missing, expired or from an earlier password; and, on a form that

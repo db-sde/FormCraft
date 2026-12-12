@@ -24,6 +24,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
+import Link from "next/link";
 
 const HEX_RE = /^#[0-9a-fA-F]{6}$/;
 /** WCAG AA for body text. */
@@ -51,15 +52,16 @@ export function ThemeSettingsPanel({
    * (template library stage 3). */
   afterSubmit?: {
     liveResults?: "after_submit" | "after_close";
-    oneResponsePerPerson?: boolean;
     answerReview?: boolean;
+    /** Settings → Duplicate responses (P1 spec 8), where "one response
+     * per person" now lives. */
+    duplicatesHref?: string;
     /** The form has choice questions to total. */
     hasChoices: boolean;
     /** Some option is marked as the right answer. */
     hasRightAnswers: boolean;
     onChange: (patch: {
       liveResults?: "after_submit" | "after_close";
-      oneResponsePerPerson?: boolean;
       answerReview?: boolean;
     }) => void;
   };
@@ -485,25 +487,16 @@ export function ThemeSettingsPanel({
               </PanelNote>
             </>
           )}
-          <div className="col-span-full">
-            <Segmented
-              label="Responses per person"
-              value={afterSubmit.oneResponsePerPerson ? "one" : "any"}
-              options={[
-                { value: "any", label: "Any number" },
-                { value: "one", label: "Just one" },
-              ]}
-              onChange={(value) =>
-                afterSubmit.onChange({
-                  oneResponsePerPerson: value === "one" || undefined,
-                })
-              }
-            />
-          </div>
-          {afterSubmit.oneResponsePerPerson && (
+          {afterSubmit.duplicatesHref && (
             <PanelNote>
-              One per browser: someone who has sent it sees a thank-you instead of the
-              form. A different browser or device can still answer.
+              One response per person:{" "}
+              <Link
+                href={afterSubmit.duplicatesHref}
+                className="text-foreground underline underline-offset-2"
+              >
+                Settings → Duplicate responses
+              </Link>{" "}
+              blocks repeats by answer, browser or IP address.
             </PanelNote>
           )}
           {afterSubmit.hasRightAnswers && (

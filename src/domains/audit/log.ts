@@ -32,6 +32,7 @@ export type AuditAction =
   | "form.password_removed"
   | "form.captcha_changed"
   | "form.kiosk_changed"
+  | "form.duplicate_blocking_changed"
   | "response.deleted"
   | "support.status_changed"
   | "support.plan_changed"

@@ -9,6 +9,7 @@ import { purgeStaleProfiles } from "@/domains/responses/profile";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { rejectUnlessCron } from "@/lib/http/cron-auth";
 import type { Json } from "@/lib/supabase/database.types";
+import { purgeOldBlockedRepeats } from "@/domains/responses/repeats";
 
 // A batch of background work: bounded explicitly (seconds).
 export const maxDuration = 60;
@@ -65,6 +66,10 @@ async function run(request: NextRequest) {
       purgeExpiredCompletedResponses(admin),
     ),
     deleted_forms: await job(admin, "deleted_forms", () => purgeDeletedForms(admin)),
+    // Blocked repeat attempts (P1 spec 8) are kept for 30 days.
+    blocked_repeats: await job(admin, "blocked_repeats", async () => ({
+      deleted: await purgeOldBlockedRepeats(admin),
+    })),
     rate_limits: await job(admin, "rate_limits", async () => {
       await pruneRateLimits(admin);
       return {};

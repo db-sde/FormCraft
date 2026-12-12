@@ -8,7 +8,7 @@ import {
 } from "@/domains/analytics/steps-ingest";
 import { NON_ANSWERABLE_TYPES } from "@/domains/forms/schema/question-types";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { isWorkspaceMemberVisit } from "@/lib/auth/member-visit";
 import { isLikelyBot } from "@/lib/http/bots";
 import { apiError, getClientIp, readJsonBody } from "../shared";
 
@@ -51,25 +51,6 @@ async function versionInfo(admin: Admin, versionId: string): Promise<VersionInfo
   if (versionCache.size > 500) versionCache.clear();
   versionCache.set(versionId, { info, expires: Date.now() + VERSION_CACHE_MS });
   return info;
-}
-
-/** A signed-in member of the form's workspace looking at their own form:
- * not counted (only checked when the browser has a session cookie). */
-async function isOwnVisit(request: NextRequest, admin: Admin, workspaceId: string) {
-  if (!request.cookies.getAll().some((c) => /^sb-.*-auth-token/.test(c.name)))
-    return false;
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return false;
-  const { data } = await admin
-    .from("workspace_members")
-    .select("id")
-    .eq("workspace_id", workspaceId)
-    .eq("user_id", user.id)
-    .maybeSingle();
-  return !!data;
 }
 
 /**
@@ -141,7 +122,19 @@ export async function POST(request: NextRequest) {
   if (!info || info.formId !== batch.formId) {
     return apiError("not_found", "Form not found.", 404);
   }
-  if (await isOwnVisit(request, admin, info.workspaceId)) {
+  if (await isWorkspaceMemberVisit(admin, info.workspaceId)) {
+    return new NextResponse(null, { status: 204 });
+  }
+  // A blocked repeat (P1 spec 8) isn't a drop-off: the visit is
+  // forgotten. Only this browser knows its session id.
+  if (batch.events.some((e) => e.k === "drop")) {
+    after(async () => {
+      await admin
+        .from("step_sessions")
+        .delete()
+        .eq("id", batch.sessionId)
+        .eq("form_id", batch.formId);
+    });
     return new NextResponse(null, { status: 204 });
   }
   const { startedAt, events } = placeStepEvents(batch, info.questionIds);
