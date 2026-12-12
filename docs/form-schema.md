@@ -323,6 +323,27 @@ holdUntilEnded (YouTube and Vimeo only), transcript?, layout }`
   link value (the question has a `prefillKey`). Publishing is refused
   (`all_hidden`) when no question is left to see.
 
+- Rows (P1 spec 7, 2026-12-12): `rows?: { id, items, widths, phone,
+minColumnPx }[]`, the classic layout's questions side by side.
+  `items` is 2 or 3 question ids (the schema accepts 1 to 3; a row of
+  one is dropped), `widths` `equal | wide-left | wide-right` (2:1, 1:2;
+  three are always equal), `phone` `fit | stack`, `minColumnPx` 100 to
+  240 (default 140). Only rows of two or three are stored; every other
+  question is a row of its own, so forms made before rows need no
+  migration. A row's questions sit next to each other in the form's
+  order on one page, so the order is the reading order (left to right,
+  then down) for the one-at-a-time layout, logic, exports and screen
+  readers. Only short answers can share a row: short text, email,
+  phone, number, date, time, dropdown, slider, the switch, the
+  multi-select dropdown, and choice lists of up to 6 (not pictures).
+  `parseFormSchema` keeps only rows that hold (domains/forms/rows.ts):
+  a question deleted, moved off its row's page or between other
+  questions, or changed to a long answer, leaves its row. The respondent
+  page is a container (`fc-page`); a row goes side by side when the
+  card fits every column at its smallest width (and, for `stack`, is
+  wider than 560 px), with its titles, inputs and errors on a subgrid so
+  the inputs line up and an error doesn't move the next column.
+
 ### Calculations (Formflow features, stage 2, still schemaVersion 1)
 
 - `calculations?: { id, name, expr?, format, store }[]` (at most 50, ids

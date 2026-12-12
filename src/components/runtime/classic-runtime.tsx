@@ -12,7 +12,13 @@ import {
   shownOnPage,
   splitPages,
 } from "@/domains/forms/pages";
-import type { EndingV1, QuestionV1 } from "@/domains/forms/schema/v1";
+import type { EndingV1, QuestionV1, RowV1 } from "@/domains/forms/schema/v1";
+import {
+  gridColumns,
+  groupIntoRows,
+  ROW_GAP_PX,
+  sideBySideFromPx,
+} from "@/domains/forms/rows";
 import { NON_ANSWERABLE_TYPES } from "@/domains/forms/schema/question-types";
 import {
   engineInputs,
@@ -683,37 +689,40 @@ export function ClassicFormRuntime({
                   )}
                 </header>
               )}
-              {shown.map((id, i) => {
-                const question = byId.get(id);
-                if (!question) return null;
-                return (
-                  <ClassicItem
-                    key={id}
-                    question={question}
-                    requiredByRule={question.required && !formById.get(id)?.required}
-                    headingRef={!heading && i === 0 ? pageHeadingRef : undefined}
-                    label={recall(question.label, id) ?? ""}
-                    description={recall(question.description, id)}
-                    summary={summaryFor(question)}
-                    input={
-                      <RuntimeQuestionInput
-                        question={withDisplayOrder(
-                          pipeQuestion(question, sourceFor(id)),
-                          seed,
-                          answers,
-                        )}
-                        value={answers[id]}
-                        onChange={(value) => setAnswer(id, value)}
-                        getResponseId={getResponseId}
-                        invalid={!!errors[id]}
-                        autoFocus={false}
-                        idPrefix={`fc-${id}`}
-                      />
-                    }
-                    error={errors[id]}
-                  />
-                );
-              })}
+              <ClassicRows rows={compiled.schema.rows} shown={shown}>
+                {(id, i, inRow) => {
+                  const question = byId.get(id);
+                  if (!question) return null;
+                  return (
+                    <ClassicItem
+                      key={id}
+                      inRow={inRow}
+                      question={question}
+                      requiredByRule={question.required && !formById.get(id)?.required}
+                      headingRef={!heading && i === 0 ? pageHeadingRef : undefined}
+                      label={recall(question.label, id) ?? ""}
+                      description={recall(question.description, id)}
+                      summary={summaryFor(question)}
+                      input={
+                        <RuntimeQuestionInput
+                          question={withDisplayOrder(
+                            pipeQuestion(question, sourceFor(id)),
+                            seed,
+                            answers,
+                          )}
+                          value={answers[id]}
+                          onChange={(value) => setAnswer(id, value)}
+                          getResponseId={getResponseId}
+                          invalid={!!errors[id]}
+                          autoFocus={false}
+                          idPrefix={`fc-${id}`}
+                        />
+                      }
+                      error={errors[id]}
+                    />
+                  );
+                }}
+              </ClassicRows>
 
               {formError && <StageError>{formError}</StageError>}
               {isLastPage &&
@@ -786,7 +795,12 @@ function ClassicItem({
   error,
   headingRef,
   requiredByRule,
+  inRow,
 }: {
+  /** Side by side with others (P1 spec 7): its title block, input and
+   * error are the row's three grid tracks, so the inputs line up and an
+   * error under one doesn't move the others. */
+  inRow?: boolean;
   question: QuestionV1;
   label: string;
   description?: string;
@@ -821,12 +835,8 @@ function ClassicItem({
       </header>
     );
   }
-  return (
-    <section
-      aria-labelledby={`fc-q-${question.id}`}
-      data-step-question={screen ? undefined : question.id}
-      className={cn("fc-question flex flex-col gap-3", screen && "fc-statement")}
-    >
+  const head = (
+    <>
       {image}
       <h2
         id={`fc-q-${question.id}`}
@@ -856,9 +866,76 @@ function ClassicItem({
         </p>
       )}
       {summary}
-      {input}
-      {error && <StageError>{error}</StageError>}
+    </>
+  );
+  return (
+    <section
+      aria-labelledby={`fc-q-${question.id}`}
+      data-step-question={screen ? undefined : question.id}
+      className={cn("fc-question flex flex-col gap-3", screen && "fc-statement")}
+    >
+      {inRow ? (
+        <>
+          <div className="fc-question-head flex min-w-0 flex-col gap-3">{head}</div>
+          <div className="min-w-0">{input}</div>
+          <div className="fc-row-error empty:hidden">
+            {error && <StageError>{error}</StageError>}
+          </div>
+        </>
+      ) : (
+        <>
+          {head}
+          {input}
+          {error && <StageError>{error}</StageError>}
+        </>
+      )}
     </section>
+  );
+}
+
+/**
+ * A page's questions, side by side where the form puts them in a row
+ * (P1 spec 7). The page is a container: each row goes side by side once
+ * the form card (not the window, so embeds behave the same) is wide
+ * enough for every column's smallest width, and stacks below that.
+ * Tab and screen readers go in the page's order: left to right, then
+ * down.
+ */
+function ClassicRows({
+  rows,
+  shown,
+  children,
+}: {
+  rows: RowV1[] | undefined;
+  shown: string[];
+  children: (id: string, index: number, inRow: boolean) => React.ReactNode;
+}) {
+  const grouped = groupIntoRows(shown, rows);
+  if (!grouped.some((r) => r.row)) {
+    return <>{shown.map((id, i) => children(id, i, false))}</>;
+  }
+  let index = 0;
+  const css: string[] = [];
+  const out = grouped.map(({ row, ids }) => {
+    if (!row) return children(ids[0], index++, false);
+    const key = `${row.id}-${ids.length}`;
+    css.push(
+      `@container fc-page (min-width:${sideBySideFromPx(row, ids.length)}px){` +
+        `[data-fc-row="${key}"]{display:grid;grid-template-columns:${gridColumns(row.widths, ids.length)};column-gap:${ROW_GAP_PX}px;row-gap:12px}` +
+        `[data-fc-row="${key}"]>.fc-question{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:12px}` +
+        `[data-fc-row="${key}"] .fc-question-head{align-self:end}}`,
+    );
+    return (
+      <div key={key} data-fc-row={key} className="fc-row flex flex-col gap-8">
+        {ids.map((id) => children(id, index++, true))}
+      </div>
+    );
+  });
+  return (
+    <div className="fc-page flex flex-col gap-8 [container:fc-page/inline-size]">
+      <style>{css.join("")}</style>
+      {out}
+    </div>
   );
 }
 

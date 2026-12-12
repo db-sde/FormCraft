@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";
-import { List, Workflow } from "lucide-react";
+import { Columns3, List, Workflow } from "lucide-react";
 import { cn } from "cn";
 
 /** The Build tab's List or Map choice (Formflow features, stage 4),
  * remembered per form in this browser's local storage. */
 
-export type BuildView = "list" | "map";
+/** "page" (P1 spec 7): the classic layout's page as rows. */
+export type BuildView = "list" | "map" | "page";
 
 const key = (formId: string) => `hf-build-view:${formId}`;
 const listeners = new Set<() => void>();
@@ -23,7 +24,8 @@ function subscribe(listener: () => void) {
 
 function read(formId: string): BuildView {
   try {
-    return localStorage.getItem(key(formId)) === "map" ? "map" : "list";
+    const stored = localStorage.getItem(key(formId));
+    return stored === "map" || stored === "page" ? stored : "list";
   } catch {
     return "list";
   }
@@ -38,7 +40,7 @@ export function useBuildView(formId: string): [BuildView, (view: BuildView) => v
   const set = useCallback(
     (next: BuildView) => {
       try {
-        if (next === "map") localStorage.setItem(key(formId), "map");
+        if (next !== "list") localStorage.setItem(key(formId), next);
         else localStorage.removeItem(key(formId));
       } catch {
         /* private mode: it just isn't remembered */
@@ -54,10 +56,13 @@ export function BuildViewSwitch({
   view,
   onChange,
   className,
+  pageAvailable,
 }: {
   view: BuildView;
   onChange: (view: BuildView) => void;
   className?: string;
+  /** The classic layout: its pages can be laid out in rows. */
+  pageAvailable?: boolean;
 }) {
   return (
     <div
@@ -72,25 +77,28 @@ export function BuildViewSwitch({
         [
           ["list", "List", List],
           ["map", "Map", Workflow],
+          ["page", "Page", Columns3],
         ] as const
-      ).map(([id, label, Icon]) => (
-        <button
-          key={id}
-          type="button"
-          role="radio"
-          aria-checked={view === id}
-          onClick={() => onChange(id)}
-          className={cn(
-            "fc-focus flex h-full items-center gap-1.5 rounded-[7px] px-3 text-[13.5px] font-semibold",
-            view === id
-              ? "bg-secondary text-secondary-foreground"
-              : "hover:bg-hover-wash",
-          )}
-        >
-          <Icon className="size-4" aria-hidden />
-          {label}
-        </button>
-      ))}
+      )
+        .filter(([id]) => id !== "page" || pageAvailable)
+        .map(([id, label, Icon]) => (
+          <button
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={view === id}
+            onClick={() => onChange(id)}
+            className={cn(
+              "fc-focus flex h-full items-center gap-1.5 rounded-[7px] px-3 text-[13.5px] font-semibold",
+              view === id
+                ? "bg-secondary text-secondary-foreground"
+                : "hover:bg-hover-wash",
+            )}
+          >
+            <Icon className="size-4" aria-hidden />
+            {label}
+          </button>
+        ))}
     </div>
   );
 }

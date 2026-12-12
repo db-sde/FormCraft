@@ -1,6 +1,7 @@
 import { analyzeLogic } from "./analyze";
 import { upgradeDefaultTheme } from "@/domains/themes/presets";
 import { defaultProblem, migrateSliderStarts } from "@/domains/forms/defaults";
+import { withNormalizedRows } from "@/domains/forms/rows";
 import {
   FormSchemaV1,
   OPTION_BEARING_TYPES,
@@ -90,10 +91,14 @@ export function parseFormSchema(raw: unknown): FormSchemaV1Type {
       "structural_invalid",
     );
   }
-  return migrateSliderStarts({
-    ...result.data,
-    theme: upgradeDefaultTheme(result.data.theme),
-  });
+  // Only rows that hold are kept (P1 spec 7): a question moved to another
+  // page, deleted or changed to a long answer leaves its row.
+  return withNormalizedRows(
+    migrateSliderStarts({
+      ...result.data,
+      theme: upgradeDefaultTheme(result.data.theme),
+    }),
+  );
 }
 
 /**

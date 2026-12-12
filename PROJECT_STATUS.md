@@ -156,7 +156,18 @@ Last updated: 2026-12-12
   full integration suite, e2e `trash` with folders, responses-table,
   phone-responses, public-api, qa-run24 and others on a local
   production build.
-- Next: specs 7, 13, 17, 12.
+- **Spec 7 (multi-column layouts): done locally.** No migration
+  (`schema.rows`, only rows of two or three). Classic pages show up to
+  three questions side by side, titles aligned to their inputs, errors
+  that don't move a neighbour, stacking on phones by container width
+  ("fit" or "Always stack", smallest width 100–240 px); one at a time
+  ignores rows. Builder: a Page view (drag onto an edge or into a gap,
+  Row settings from the row's handle), "row 2" tags in the list, and
+  Put beside the question above / Move to its own row in the settings
+  and the phone menu. `layout.rows` in the API. Checked: `npm run
+check`, unit `multi-column`, e2e `multi-column` on a local production
+  build.
+- Next: specs 13, 17, 12.
 
 ## Previous milestone (tech issues of 9 Dec)
 

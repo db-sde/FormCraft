@@ -27,8 +27,10 @@ const ID_KEYS = new Set([
   // A compared value may be an option id ("is Paris").
   "value",
 ]);
-/** Arrays of ids: a variant's question order, a pool's questions. */
-const ID_ARRAY_KEYS = new Set(["order", "questionIds"]);
+/** Arrays of ids: a variant's question order, a pool's questions, a
+ * row's questions (P1 spec 7). Arrays of objects under these keys (a
+ * product's items) are walked as usual. */
+const ID_ARRAY_KEYS = new Set(["order", "questionIds", "items"]);
 
 /** Ids that belong to the form itself, not to the workspace. A shared
  * block's own ids and a booking type are the workspace's, and stay. */

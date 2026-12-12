@@ -259,6 +259,13 @@ conditions are true; see docs/form-schema.md. The public form's submit
 now answers `422` (was `400`) for answers that don't pass the form's
 checks.
 
+**Changelog, 12 Dec 2026 (P1 spec 7).** `GET /api/v1/forms/:id`'s
+`published` adds `layout: { rows: [{ id, items, widths, phone,
+minColumnPx }] }`: every page's rows in reading order, rows of one
+included, so `layout.rows` lists every question once. The schema
+carries only rows of two or three, as `schema.rows`. Clients that
+ignore both still get every question in `schema.questions`.
+
 **Changelog, 12 Dec 2026 (P1 spec 11).** `DELETE /api/v1/forms/:id` and
 `DELETE /api/v1/responses/:id` (new scope `responses:write`) go to
 Trash, `?permanent=true` deletes for good. Webhook events

@@ -1129,6 +1129,21 @@ export const VariantV1 = z.object({
 });
 export type VariantV1 = z.infer<typeof VariantV1>;
 
+/** Questions side by side in the classic layout (P1 spec 7): two or
+ * three questions next to each other in the form's order, on one page.
+ * Every other question is a row of its own and isn't stored. The server
+ * keeps only rows that hold (see domains/forms/rows.ts). */
+export const RowV1 = z.object({
+  id: stableId,
+  items: z.array(stableId).min(1).max(3),
+  widths: z.enum(["equal", "wide-left", "wide-right"]).default("equal"),
+  /** Phones: side by side while each column fits, or always stacked. */
+  phone: z.enum(["fit", "stack"]).default("fit"),
+  /** Smallest column width before the row stacks. */
+  minColumnPx: z.number().int().min(100).max(240).default(140),
+});
+export type RowV1 = z.infer<typeof RowV1>;
+
 export const FormSchemaV1 = z.object({
   schemaVersion: z.literal(1),
   meta: z.object({
@@ -1165,6 +1180,8 @@ export const FormSchemaV1 = z.object({
   theme: ThemeV1,
   endings: z.array(EndingV1).min(1).max(20),
   questions: z.array(QuestionV1).min(1).max(200),
+  /** Rows of the classic layout (P1 spec 7). */
+  rows: z.array(RowV1).max(100).optional(),
   /** Legacy single-question rules; still evaluated (as rules) forever. */
   logic: z.array(LogicRuleV1).max(500),
   variables: z.array(VariableV1).max(100).optional(),

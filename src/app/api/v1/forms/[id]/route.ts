@@ -1,4 +1,6 @@
 import { publishedVersionNumber } from "@/domains/forms/versions/history";
+import { fullRows, type ApiRow } from "@/domains/forms/rows";
+import { parseFormSchema } from "@/domains/forms/schema";
 import { audit } from "@/domains/audit/log";
 import { checkAvailability, type Availability } from "@/domains/forms/availability";
 import { scheduleProblem } from "@/domains/forms/schedule";
@@ -49,6 +51,9 @@ export async function GET(
               version.version_number,
             published_at: version.published_at,
             schema: version.schema,
+            // Every page's rows in reading order, rows of one included
+            // (P1 spec 7); clients that ignore it still get every question.
+            layout: layoutOf(version.schema),
           }
         : null,
     });
@@ -216,3 +221,11 @@ export async function DELETE(
 const notAllowed = methodNotAllowed(["GET", "PATCH", "DELETE"]);
 export const POST = notAllowed;
 export const PUT = notAllowed;
+
+function layoutOf(raw: unknown): { rows: ApiRow[] } {
+  try {
+    return { rows: fullRows(parseFormSchema(raw)) };
+  } catch {
+    return { rows: [] };
+  }
+}

@@ -209,6 +209,17 @@ import {
   LAST_SHOWN_MESSAGE,
 } from "@/domains/forms/hidden-ids";
 import { draftChangeCount } from "@/domains/forms/changes";
+import {
+  moveToOwnRow,
+  normalizeRows,
+  putBeside,
+  questionAbove,
+  rowOf,
+  rowTags,
+  withNormalizedRows,
+} from "@/domains/forms/rows";
+import { PageBoard } from "./page-board";
+import { QuestionRowSection, RowLayoutPanel } from "./row-settings";
 
 type Selection =
   | { kind: "question"; id: string }
@@ -438,8 +449,12 @@ export function FormBuilder({
   // match the question they come from (domains/forms/options.ts).
   const setSchema = useCallback(
     (update: FormSchemaV1 | ((current: FormSchemaV1) => FormSchemaV1)) => {
+      // Rows that no longer hold go (P1 spec 7): a question moved off its
+      // row's page or between its neighbours leaves it.
       setRawSchema((current) =>
-        syncCarriedOptions(typeof update === "function" ? update(current) : update),
+        withNormalizedRows(
+          syncCarriedOptions(typeof update === "function" ? update(current) : update),
+        ),
       );
       // Not "Saved" while an edit waits to be sent (QA FC18-04): Publish
       // pressed then looked safe when it wasn't.
@@ -546,6 +561,9 @@ export function FormBuilder({
   // What the map's right panel shows: the selected question or ending
   // ("item"), a rule, or nothing.
   const [mapPanel, setMapPanel] = useState<null | "item" | { rule: string }>(null);
+  // The page view's Row settings, open for the selected question's row
+  // (P1 spec 7).
+  const [rowPanelOpen, setRowPanelOpen] = useState(false);
   const [mapIssuesOpen, setMapIssuesOpen] = useState(false);
   const [mapFocus, setMapFocus] = useState<{ id: string; tick: number } | null>(null);
   const [mapSheetNode, setMapSheetNode] = useState<string | null>(null);
@@ -1131,6 +1149,35 @@ export function FormBuilder({
     announceWithUndo(`${what} deleted`, before, after);
   }
 
+  /** The phone menu's "Put beside the question above" and "Move to its
+   * own row" (P1 spec 7), in the classic layout. */
+  function phoneRowActions(id: string) {
+    if (schema.meta.layout !== "classic") return undefined;
+    const above = questionAbove(schema, id);
+    const inRow = rowOf(normalizeRows(schema.questions, schema.rows), id);
+    if (!above && !inRow) return undefined;
+    const label = (qid: string) =>
+      schema.questions.find((q) => q.id === qid)?.label.trim() || "Untitled";
+    return {
+      besideAbove: above
+        ? () => {
+            const next = putBeside(schema, id, above, "right");
+            if (next) {
+              setSchema(next);
+              announceWithUndo(`Put beside “${label(above)}”.`, schema, next);
+            }
+          }
+        : undefined,
+      ownRow: inRow
+        ? () => {
+            const next = moveToOwnRow(schema, id);
+            setSchema(next);
+            announceWithUndo("Moved to its own row.", schema, next);
+          }
+        : undefined,
+    };
+  }
+
   function announceWithUndo(message: string, before: FormSchemaV1, after: FormSchemaV1) {
     const selectionBefore = selection;
     toast(message, {
@@ -1535,7 +1582,17 @@ export function FormBuilder({
   // setup checklist, until a question is added or the welcome screen is
   // opened from the list.
   const starter = stepCount === 0 && !welcomeOpened && selection.kind === "question";
-  const panelQuestion = starter ? undefined : selectedQuestion;
+  // The page view (P1 spec 7): the classic layout, on a wide screen.
+  const pageAvailable = schema.meta.layout === "classic" && !narrow;
+  const pageMode =
+    buildView === "page" &&
+    pageAvailable &&
+    !starter &&
+    (selection.kind === "question" ||
+      selection.kind === "ending" ||
+      selection.kind === "theme");
+  const rowPanelShown = pageMode && rowPanelOpen && !!selectedQuestion;
+  const panelQuestion = starter || rowPanelShown ? undefined : selectedQuestion;
   // Jumps with nowhere to go (builder fixes §8): counted in the header,
   // marked in the list, confirmed before publishing.
   const logicIssues = unsetJumps(schema);
@@ -1555,6 +1612,8 @@ export function FormBuilder({
       selection.kind === "ending" ||
       selection.kind === "theme");
   const mapMode = buildView === "map" && canvasShown;
+  /** The switch shows List when the page view isn't available here. */
+  const shownView = buildView === "page" && !pageAvailable ? "list" : buildView;
   const mapRule =
     mapPanel &&
     typeof mapPanel === "object" &&
@@ -2257,7 +2316,11 @@ export function FormBuilder({
           >
             {narrow && canvasShown && !keyboardOpen && (
               <div className="flex shrink-0 px-4 pt-3">
-                <BuildViewSwitch view={buildView} onChange={setBuildView} />
+                <BuildViewSwitch
+                  view={shownView}
+                  onChange={setBuildView}
+                  pageAvailable={pageAvailable}
+                />
               </div>
             )}
             {narrow && mapMode ? (
@@ -2336,6 +2399,7 @@ export function FormBuilder({
                             canMoveDown={index < schema.questions.length - 1}
                             onDuplicate={() => handleDuplicate(question.id)}
                             onToggleHidden={() => toggleHidden(question.id)}
+                            rows={phoneRowActions(question.id)}
                             onPage={
                               !question.hiddenFromRespondents &&
                               hiddenIds.has(question.id)
@@ -2368,6 +2432,9 @@ export function FormBuilder({
                       onDelete={requestDeleteQuestion}
                       onToggleHidden={toggleHidden}
                       logic={logicMarks}
+                      rowTags={
+                        schema.meta.layout === "classic" ? rowTags(schema) : undefined
+                      }
                     />
                   )}
                   {stepCount === 0 && (
@@ -2721,7 +2788,13 @@ export function FormBuilder({
                 selected={mapSelection}
                 onSelect={selectOnMap}
                 onSchema={setSchema}
-                viewSwitch={<BuildViewSwitch view={buildView} onChange={setBuildView} />}
+                viewSwitch={
+                  <BuildViewSwitch
+                    view={shownView}
+                    onChange={setBuildView}
+                    pageAvailable={pageAvailable}
+                  />
+                }
                 addQuestion={
                   <AddQuestionMenu
                     compact
@@ -2805,6 +2878,34 @@ export function FormBuilder({
                     : undefined
                 }
               />
+            ) : pageMode ? (
+              <div className="relative min-h-0 overflow-y-auto">
+                <div className="bg-background/90 sticky top-0 z-20 flex justify-end px-5 pt-4 pb-2 backdrop-blur-sm">
+                  <BuildViewSwitch
+                    view={shownView}
+                    pageAvailable={pageAvailable}
+                    onChange={setBuildView}
+                  />
+                </div>
+                <PageBoard
+                  schema={schema}
+                  selectedId={selectedQuestion?.id ?? null}
+                  rowSelected={rowPanelShown}
+                  onSelectQuestion={(id) => {
+                    setSelection({ kind: "question", id });
+                    setRowPanelOpen(false);
+                  }}
+                  onSelectRow={(id) => {
+                    setSelection({ kind: "question", id });
+                    setRowPanelOpen(true);
+                  }}
+                  onChange={(next, message) => {
+                    const before = schema;
+                    setSchema(next);
+                    if (message) announceWithUndo(message, before, next);
+                  }}
+                />
+              </div>
             ) : (
               <BuilderCanvas
                 brandingRemovable={brandingRemovable}
@@ -2838,7 +2939,8 @@ export function FormBuilder({
                 toolbar={
                   narrow ? undefined : (
                     <BuildViewSwitch
-                      view={buildView}
+                      view={shownView}
+                      pageAvailable={pageAvailable}
                       onChange={setBuildView}
                       className="shrink-0"
                     />
@@ -2949,6 +3051,18 @@ export function FormBuilder({
                       published={isLive}
                     />
                   )}
+                  {rowPanelShown && selectedQuestion && (
+                    <RowLayoutPanel
+                      schema={schema}
+                      questionId={selectedQuestion.id}
+                      onClose={() => setRowPanelOpen(false)}
+                      onChange={(next, message) => {
+                        const before = schema;
+                        setSchema(next);
+                        if (message) announceWithUndo(message, before, next);
+                      }}
+                    />
+                  )}
                   {panelQuestion && (
                     <PanelHeader
                       tile={<TypeTile type={addKindOf(panelQuestion)} size={34} />}
@@ -3046,6 +3160,17 @@ export function FormBuilder({
                           }))}
                       />
                     </fieldset>
+                  )}
+                  {panelQuestion && (
+                    <QuestionRowSection
+                      schema={schema}
+                      question={panelQuestion}
+                      onChange={(next, message) => {
+                        const before = schema;
+                        setSchema(next);
+                        if (message) announceWithUndo(message, before, next);
+                      }}
+                    />
                   )}
                   {panelQuestion &&
                     !panelQuestion.block &&

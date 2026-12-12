@@ -117,7 +117,10 @@ export function QuestionList({
   onDelete,
   onToggleHidden,
   logic,
+  rowTags,
 }: {
+  /** "row 2" beside questions that share a row (P1 spec 7). */
+  rowTags?: Map<string, string>;
   /** Hide from respondents / show again (P1 spec 10). */
   onToggleHidden?: (id: string) => void;
   /** Logic marks per question (builder fixes §3, §8): jumps after it,
@@ -319,6 +322,11 @@ export function QuestionList({
                 // P1 spec 15: "default 2". Gives way to the question's name.
                 <span className="text-muted-foreground border-border max-w-28 min-w-0 shrink-[4] truncate rounded-full border px-1.5 text-[10.5px] font-semibold">
                   {defaultTagText(question)}
+                </span>
+              )}
+              {!selected && rowTags?.get(question.id) && (
+                <span className="text-muted-foreground ml-auto shrink-0 text-[11px] font-semibold">
+                  {rowTags.get(question.id)}
                 </span>
               )}
               <LogicBadges

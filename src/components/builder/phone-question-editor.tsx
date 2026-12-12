@@ -4,10 +4,12 @@ import { useEffect, useRef } from "react";
 import {
   ArrowDown,
   ArrowUp,
+  Columns2,
   Copy,
   Ellipsis,
   Eye,
   EyeOff,
+  Rows2,
   SlidersHorizontal,
   Trash2,
 } from "lucide-react";
@@ -64,6 +66,7 @@ export function PhoneQuestionEditor({
   canMoveDown,
   onDuplicate,
   onToggleHidden,
+  rows,
   onPage = false,
   onDelete,
   canDelete,
@@ -85,6 +88,9 @@ export function PhoneQuestionEditor({
   onDuplicate: () => void;
   /** Hide on the live form, or show again (P1 spec 10, screen hide-m1). */
   onToggleHidden?: () => void;
+  /** Side by side in the classic layout (P1 spec 7): set when either
+   * is possible for this question. */
+  rows?: { besideAbove?: () => void; ownRow?: () => void };
   /** Hidden with its page. */
   onPage?: boolean;
   onDelete: () => void;
@@ -208,6 +214,16 @@ export function PhoneQuestionEditor({
                       : "Answers are kept."}
                   </span>
                 </span>
+              </DropdownMenuItem>
+            )}
+            {rows?.besideAbove && (
+              <DropdownMenuItem className="min-h-11" onSelect={rows.besideAbove}>
+                <Columns2 /> Put beside the question above
+              </DropdownMenuItem>
+            )}
+            {rows?.ownRow && (
+              <DropdownMenuItem className="min-h-11" onSelect={rows.ownRow}>
+                <Rows2 /> Move to its own row
               </DropdownMenuItem>
             )}
             <DropdownMenuItem className="min-h-11" onSelect={onOpenStage}>

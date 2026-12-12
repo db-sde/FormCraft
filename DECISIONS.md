@@ -5663,3 +5663,47 @@ agreed_at }`, taking the text from the form version and its own clock,
   storage, and count, while in Trash.
 - **Forms deleted before Trash** (in the last 30 days) are listed by the
   migration; older ones were already being purged.
+
+## 2026-12-12 — P1 features, spec 7: multi-column layouts
+
+- **Only rows of two or three are stored** (`schema.rows`), not one row
+  per question: a question in no row is a row of its own. The spec's
+  migration ("every page becomes rows of one item") is then a no-op,
+  and existing forms can't change. The API's `layout.rows` lists every
+  row, rows of one included, as the spec asks.
+- **Rows live beside the questions, not on them**, and a row's
+  questions must be next to each other in the form's order on one page.
+  So the form's order stays the reading order for the one-at-a-time
+  layout, logic, CSV, PDFs, emails and screen readers, with nothing
+  else changed. Every save goes through `parseFormSchema`, which keeps
+  only rows that hold (instead of refusing the save): a question moved
+  to another page or between others, deleted, or changed to a long
+  answer leaves its row; deleting the middle one of three leaves the
+  other two side by side. The builder does the same on every edit.
+- **Which questions can share a row**: the spec's list, plus single and
+  multiple choice lists of up to 6 options shown as a list (the spec
+  rules out "choice lists with more than 6 options"). There is no
+  calculator question type: calculations show on statement screens,
+  which are full width. Checkboxes (spec 16) are long text, so full
+  width.
+- **The page view**: the builder's canvas edits one question at a
+  time, so the spec's page screen (cols-01) is a third Build view,
+  "Page", beside List and Map, offered in the classic layout on a wide
+  screen. It shows a page as rows, drags onto a question's left or
+  right edge, or into a gap between rows ("its own row"), and a row's
+  handle opens Row settings. Each question's settings get a "Side by
+  side" section with **Put beside the question above** and **Move to
+  its own row** (the keyboard way) and the row's settings; the phone
+  builder has both in the question's menu.
+- **Phones**: "Always stack" stacks while the form card is narrower
+  than 560 px (phones; a 768 px tablet card is wider). "Side by side if
+  they fit" works out the width each row needs from its columns,
+  widths and smallest width. Both are container queries on the form's
+  page, so embeds (WordPress included) behave the same.
+- **Errors**: instead of reserving an empty error line under every
+  input, a row's questions share a CSS subgrid (title, input, error):
+  an error under one column grows only the error track, so the other
+  column's input doesn't move, and there's no blank line when nothing
+  is wrong.
+- **Templates and copies** keep rows (the id refresh now maps a row's
+  `items`). Imports stay one per row, as specified.
