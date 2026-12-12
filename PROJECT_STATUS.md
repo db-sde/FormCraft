@@ -167,9 +167,11 @@ Last updated: 2026-12-12
   and the phone menu. `layout.rows` in the API. Checked: `npm run
 check`, unit `multi-column`, e2e `multi-column` on a local production
   build.
-- **Spec 13 (media embeds and content blocks): built, not yet
-  deployed.** Migration 122 (`embed_checks`, `ending_media` on Pro and
-  up) is applied locally only. Up to 6 blocks (text, picture, media
+- **Spec 13 (media embeds and content blocks): done and deployed**
+  (804a133). Migration 122 (`embed_checks`, `ending_media` on Pro and
+  up) applied to production first, on 12 Dec 2026, with the owner's OK.
+  `META_OEMBED_TOKEN` isn't set in production yet: Instagram, Facebook
+  and Threads facades show the service's name until it is. Up to 6 blocks (text, picture, media
   from a link to one of 17 services, divider) under a question's or an
   ending's title; facades that load nothing from the service until a
   tap, pictures from our own host, "This post isn't available" from the
