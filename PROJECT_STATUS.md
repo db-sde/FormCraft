@@ -178,16 +178,16 @@ check`, unit `multi-column`, e2e `multi-column` on a local production
   add-time and daily checks, "Answer below", Pro for media on endings.
   Checked: `npm run check`, unit `media-embeds`, e2e `media-embeds` and
   the builder/runtime regression set on a local production build.
-- **Spec 17 (ending page touches): built, not yet deployed.** No
-  migration. Each ending has a Celebration (Confetti, Tick, Icon or
+- **Spec 17 (ending page touches): done and deployed** (e15991e), 13
+  Dec 2026. No migration; the template library was re-imported into
+  production with the owner's OK (420 published, 27 with confetti). Each ending has a Celebration (Confetti, Tick, Icon or
   None; the tick by default), up to 6 blocks from spec 13, a Button
   (40 characters, https link) and "Redirect there by itself after N
   seconds" with "Stay here". Confetti is a small canvas loaded only on
   the ending, behind the text, gone after about 2 seconds; reduced
   motion shows a still tick. Embedded forms ask the embed script to
   move the page. Booking and sign-up templates' first endings use
-  confetti (27 templates; production needs `npm run templates:import`
-  re-run with the owner's OK). Checked: `npm run check`, unit
+  confetti (27 templates). Checked: `npm run check`, unit
   `ending-touches`, e2e `ending-touches` on a local production build.
 - Next: spec 12.
 
