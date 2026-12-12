@@ -112,8 +112,9 @@ Last updated: 2026-12-12
   drop-off for it, and "Hid / Showed again" in version history.
   Checked: `npm run check`, unit and integration `hide-on-live-form`,
   e2e `hide-on-live-form` on a local production build.
-- **Spec 8 (duplicate response blocking): built, not yet pushed.**
-  Migration 120 (not yet on production): `forms.duplicate_blocking`,
+- **Spec 8 (duplicate response blocking): done and deployed**
+  (c645cc8). Migration 120 applied to production first, on 12 Dec 2026,
+  with the owner's OK: `forms.duplicate_blocking`,
   `response_fingerprints`, `blocked_repeats`, `repeat_exists`, and the
   check inside `complete_response_atomic`. Settings → Duplicate
   responses: Same answer (required Email, Phone, Short answer, Link or
