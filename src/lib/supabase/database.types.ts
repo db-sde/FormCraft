@@ -789,6 +789,86 @@ export type Database = {
           },
         ];
       };
+      brand_item_shares: {
+        Row: {
+          brand_item_id: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          brand_item_id: string;
+          workspace_id: string;
+        };
+        Update: {
+          brand_item_id?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "brand_item_shares_brand_item_id_fkey";
+            columns: ["brand_item_id"];
+            isOneToOne: false;
+            referencedRelation: "brand_items";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "brand_item_shares_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      brand_items: {
+        Row: {
+          agency_id: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          kind: string;
+          ref_id: string;
+          share_scope: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          agency_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          kind: string;
+          ref_id: string;
+          share_scope?: string;
+          updated_at?: string;
+        };
+        Update: {
+          agency_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          kind?: string;
+          ref_id?: string;
+          share_scope?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "brand_items_agency_id_fkey";
+            columns: ["agency_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "brand_items_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       brand_themes: {
         Row: {
           created_at: string;
@@ -2173,6 +2253,7 @@ export type Database = {
           title: string;
           updated_at: string;
           workspace_id: string;
+          workspace_template_id: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -2228,6 +2309,7 @@ export type Database = {
           title: string;
           updated_at?: string;
           workspace_id: string;
+          workspace_template_id?: string | null;
         };
         Update: {
           ai_lead_criteria?: string | null;
@@ -2282,6 +2364,7 @@ export type Database = {
           title?: string;
           updated_at?: string;
           workspace_id?: string;
+          workspace_template_id?: string | null;
         };
         Relationships: [
           {
@@ -2310,6 +2393,13 @@ export type Database = {
             columns: ["workspace_id"];
             isOneToOne: false;
             referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "forms_workspace_template_id_fkey";
+            columns: ["workspace_template_id"];
+            isOneToOne: false;
+            referencedRelation: "workspace_templates";
             referencedColumns: ["id"];
           },
         ];
@@ -2346,6 +2436,70 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "integration_credentials_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      media_files: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          height: number | null;
+          id: string;
+          kind: string;
+          mime_type: string;
+          name: string;
+          size_bytes: number;
+          storage_path: string;
+          updated_at: string;
+          url: string;
+          width: number | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          height?: number | null;
+          id?: string;
+          kind?: string;
+          mime_type: string;
+          name: string;
+          size_bytes: number;
+          storage_path: string;
+          updated_at?: string;
+          url: string;
+          width?: number | null;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          height?: number | null;
+          id?: string;
+          kind?: string;
+          mime_type?: string;
+          name?: string;
+          size_bytes?: number;
+          storage_path?: string;
+          updated_at?: string;
+          url?: string;
+          width?: number | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "media_files_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "media_files_workspace_id_fkey";
             columns: ["workspace_id"];
             isOneToOne: false;
             referencedRelation: "workspaces";
@@ -5182,9 +5336,46 @@ export type Database = {
           starts_at: string;
         }[];
       };
+      brand_forms_using: {
+        Args: { p_home: string; p_url: string };
+        Returns: {
+          draft: Json;
+          form_id: string;
+          published: Json;
+          title: string;
+          workspace_id: string;
+          workspace_name: string;
+        }[];
+      };
+      brand_item_for: { Args: { p_kind: string; p_ref: string }; Returns: string };
+      brand_items_in: {
+        Args: { p_workspace: string };
+        Returns: {
+          agency_id: string;
+          agency_name: string;
+          id: string;
+          kind: string;
+          own: boolean;
+          ref_id: string;
+          share_scope: string;
+        }[];
+      };
+      brand_kit_usage: {
+        Args: { p_home: string };
+        Returns: {
+          form_count: number;
+          item_id: string;
+          workspace_names: string[];
+        }[];
+      };
+      brand_replace_url: {
+        Args: { p_home: string; p_new: string; p_old: string };
+        Returns: number;
+      };
       call_cron_endpoint: { Args: { p_path: string }; Returns: undefined };
       can_admin_workspace: { Args: { target_workspace_id: string }; Returns: boolean };
       can_edit_workspace: { Args: { target_workspace_id: string }; Returns: boolean };
+      can_see_brand_item: { Args: { p_item: string }; Returns: boolean };
       claim_connector_jobs: {
         Args: { p_lease_seconds: number; p_limit: number };
         Returns: {
@@ -5748,7 +5939,6 @@ export type Database = {
         Args: { p_block_id: string; p_questions: Json };
         Returns: number;
       };
-      reads_agency_templates: { Args: { p_home: string }; Returns: boolean };
       record_payment_paid: {
         Args: { p_provider_payment_id: string; p_provider_ref: string };
         Returns: string;

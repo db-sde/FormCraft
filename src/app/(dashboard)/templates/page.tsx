@@ -48,7 +48,7 @@ export default async function TemplatesPage({
   ]);
   // A client workspace also offers its agency's shared templates (P1 spec 1).
   const fromAgency = manager
-    ? await listAgencyTemplates(supabase, manager.homeWorkspaceId, user.id)
+    ? await listAgencyTemplates(supabase, workspace.id, manager.homeWorkspaceId, user.id)
     : [];
   const filters = readTemplateFilters(
     params,

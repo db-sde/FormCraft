@@ -15,6 +15,8 @@ const PROTECTED_PREFIXES = [
   "/blocks",
   // An agency's clients (P1 spec 1).
   "/clients",
+  // The shared brand kit (P1 spec 12).
+  "/brand-kit",
   // Trash (P1 spec 11).
   "/trash",
 ];

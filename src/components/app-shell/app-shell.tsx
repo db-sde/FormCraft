@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import {
   Building2,
+  Palette,
   Check,
   ChevronsUpDown,
   EllipsisVertical,
@@ -446,7 +447,16 @@ export function AppShell({
       count: formCount,
     },
     ...(isAgencyHome
-      ? [{ href: "/clients", label: "Clients", icon: Building2, match: ["/clients"] }]
+      ? [
+          { href: "/clients", label: "Clients", icon: Building2, match: ["/clients"] },
+          // The shared brand kit (P1 spec 12).
+          {
+            href: "/brand-kit",
+            label: "Brand kit",
+            icon: Palette,
+            match: ["/brand-kit"],
+          },
+        ]
       : []),
     { href: "/leads", label: "Leads", icon: UsersRound, match: ["/leads"] },
     {

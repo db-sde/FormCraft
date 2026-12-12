@@ -26,6 +26,8 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "AI credit accounting and its rate limit (server-only tables); moving a form or folder to Trash once the caller is checked as an editor (P1 spec 11: trashed rows are hidden from members)",
   "src/app/(form)/forms/[id]/asset-actions.ts":
     "media blocks (P1 spec 13): whether a public post a signed-in editor linked is still there (embed_checks, a server-only table with no tenant data)",
+  "src/app/(dashboard)/brand-kit/actions.ts":
+    "the shared brand kit (P1 spec 12): an agency admin's writes to its kit, reading an uploaded picture to check it, and what an agency shares with a client workspace (brand items are written by the server only)",
   "src/app/(dashboard)/trash/actions.ts":
     "Trash (P1 spec 11): restoring and deleting for good what row-level security has just shown the caller (trashed rows are hidden from members; trashed responses are service-role only)",
   "src/app/(dashboard)/bookings/actions.ts":

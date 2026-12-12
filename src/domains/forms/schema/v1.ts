@@ -1084,6 +1084,9 @@ export const ThemeV1 = z.object({
   logoUrl: webUrl.optional(),
   backgroundImageUrl: webUrl.optional(),
   preset: z.string().max(50).optional(),
+  /** The brand theme this look came from (P1 spec 12: the brand kit's
+   * "used in 31 forms"). Cleared when a preset is picked. */
+  brandThemeId: z.string().uuid().optional(),
   /** The creator's own CSS (F-14), scoped to the form when rendered. */
   customCss: z
     .string()

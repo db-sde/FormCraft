@@ -180,6 +180,9 @@ Full model and evaluation order: `docs/logic-engine.md`. In short:
   of a shared question block (content locked; see DECISIONS 2026-10-30).
 - `theme.customCss?` — the creator's CSS, scoped when rendered; unsafe
   input is a schema error.
+- `theme.brandThemeId?` (uuid) — the brand theme this look came from, for
+  the brand kit's usage counts (P1 spec 12). Picking a preset clears it;
+  it never changes how the form looks.
 - Logic can read parts: `answer:<id>.<field>` for contact and address
   parts, matrix rows (the chosen column(s)) and ranking options (the
   option's place, 1 = first).

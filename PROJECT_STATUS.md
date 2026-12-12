@@ -189,7 +189,16 @@ check`, unit `multi-column`, e2e `multi-column` on a local production
   move the page. Booking and sign-up templates' first endings use
   confetti (27 templates). Checked: `npm run check`, unit
   `ending-touches`, e2e `ending-touches` on a local production build.
-- Next: spec 12.
+- **Spec 12 (shared brand kit and moving forms): in progress.**
+  Part A, the brand kit (migration 123, local only): the Brand kit page
+  in an agency's own workspace (upload, Share with, usage, Replace file
+  everywhere with "Publish them all now"), "Choose from library" in the
+  builder for agencies and their clients, shared brand themes and
+  templates with a Shared badge, library files counted toward storage
+  once. Spec 1's templates for all clients moved into the kit. Checked:
+  integration `brand-kit` and `client-workspaces`, unit `brand-kit`,
+  e2e `brand-kit` on a local production build. Part B (moving forms)
+  next.
 
 ## Previous milestone (tech issues of 9 Dec)
 

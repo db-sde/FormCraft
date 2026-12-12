@@ -218,26 +218,37 @@ export function ThemeGallery({
               <Swatch
                 name={b.name}
                 theme={b.theme}
-                on={false}
                 onPeek={() => setPeek({ ...theme, ...b.theme })}
-                onPick={() => onApply({ ...theme, ...b.theme, preset: undefined })}
+                onPick={() =>
+                  onApply({ ...theme, ...b.theme, preset: undefined, brandThemeId: b.id })
+                }
+                on={theme.brandThemeId === b.id}
               />
-              {canSave && (
-                <button
-                  type="button"
-                  aria-label={`Delete ${b.name}`}
-                  className="text-muted-foreground hover:text-foreground absolute top-2 right-2 rounded-xs bg-white/80 p-0.5"
-                  onClick={() =>
-                    start(async () => {
-                      const result = await deleteBrandThemeAction(b.id);
-                      if (result.ok)
-                        setBrand((rows) => rows.filter((r) => r.id !== b.id));
-                      else toast.error(result.message);
-                    })
-                  }
+              {b.agencyName ? (
+                <span
+                  title={`Shared by ${b.agencyName}`}
+                  className="bg-background/90 border-input pointer-events-none absolute top-2 right-2 rounded-[4px] border px-1.5 py-px text-[10.5px] font-semibold"
                 >
-                  <Trash2 className="size-3.5" />
-                </button>
+                  Shared
+                </span>
+              ) : (
+                canSave && (
+                  <button
+                    type="button"
+                    aria-label={`Delete ${b.name}`}
+                    className="text-muted-foreground hover:text-foreground absolute top-2 right-2 rounded-xs bg-white/80 p-0.5"
+                    onClick={() =>
+                      start(async () => {
+                        const result = await deleteBrandThemeAction(b.id);
+                        if (result.ok)
+                          setBrand((rows) => rows.filter((r) => r.id !== b.id));
+                        else toast.error(result.message);
+                      })
+                    }
+                  >
+                    <Trash2 className="size-3.5" />
+                  </button>
+                )
               )}
             </div>
           ))}

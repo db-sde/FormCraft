@@ -1241,6 +1241,7 @@ export function applyPreset(theme: ThemeV1, preset: ThemePreset): ThemeV1 {
     backgroundGradient: undefined,
     cornerRadius: undefined,
     spacing: undefined,
+    brandThemeId: undefined,
     ...preset.theme,
     preset: preset.id,
   };

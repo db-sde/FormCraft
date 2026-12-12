@@ -275,6 +275,11 @@ Trash, `?permanent=true` deletes for good. Webhook events
 (`422 too_many_for_trash` above that) and takes `permanent: true` from
 an admin.
 
+**Changelog, 13 Dec 2026 (P1 spec 12).** A form's theme in
+`GET /api/v1/forms/:id` may carry `brandThemeId` (see
+docs/form-schema.md). Nothing else in the API changes for the brand
+kit.
+
 **Changelog, 13 Dec 2026 (P1 spec 17).** Endings in
 `GET /api/v1/forms/:id` may carry `celebration` and `autoRedirect` (see
 docs/form-schema.md). The embed script (`/api/embed/sdk.js` and

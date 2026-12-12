@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Copy, Lock, PencilLine, Search, Trash2, Users } from "lucide-react";
 import { toast } from "@/lib/toast";
 import type { WorkspaceTemplateCard as Card } from "@/domains/templates";
+import { shareTemplateAction } from "@/app/(dashboard)/brand-kit/actions";
 import {
   createFormFromAgencyTemplateAction,
   createFormFromWorkspaceTemplateAction,
@@ -147,14 +148,13 @@ export function WorkspaceTemplateCard({
   const [title, setTitle] = useState(template.title);
   const [category, setCategory] = useState(template.category);
   const shared = template.visibility !== "private";
-  const forClients = template.visibility === "clients";
+  // Shared with clients through the brand kit (P1 spec 12).
+  const forClients = template.clientShare === "all" || template.clientShare === "chosen";
   const mine = template.mine && !fromAgency;
 
   function toggleClients() {
     start(async () => {
-      const result = await updateWorkspaceTemplateAction(template.id, {
-        visibility: forClients ? "workspace" : "clients",
-      });
+      const result = await shareTemplateAction(template.id, !forClients);
       if (result.ok) {
         toast.success(
           forClients
@@ -236,7 +236,9 @@ export function WorkspaceTemplateCard({
           {fromAgency
             ? `From ${fromAgency}`
             : forClients
-              ? "Workspace and all clients"
+              ? template.clientShare === "all"
+                ? "Workspace and all clients"
+                : "Workspace and chosen clients"
               : shared
                 ? "Workspace"
                 : "Only you"}
@@ -289,7 +291,7 @@ export function WorkspaceTemplateCard({
               >
                 {shared ? "Make private" : "Share with workspace"}
               </button>
-              {agencyHome && (
+              {agencyHome && shared && (
                 <button
                   type="button"
                   disabled={pending}

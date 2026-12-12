@@ -6,23 +6,36 @@ import { canEdit } from "@/domains/workspaces";
 import { recordAudit } from "@/domains/audit/record";
 import { ThemeV1 } from "@/domains/forms/schema/v1";
 import type { Json } from "@/lib/supabase/database.types";
+import { sharedThemesIn } from "@/domains/brand-kit";
 
-export type BrandTheme = { id: string; name: string; theme: ThemeV1 };
+/** `agencyName`: shared by the workspace's agency through its brand kit
+ * (P1 spec 12), so it can be used here but not changed or deleted. */
+export type BrandTheme = {
+  id: string;
+  name: string;
+  theme: ThemeV1;
+  agencyName?: string;
+};
 
 /** The workspace's saved brand themes (developer spec item 3), newest
- * first. Any member may see them. */
+ * first, then the ones its agency shares with it (P1 spec 12). Any
+ * member may see them. */
 export async function listBrandThemesAction(): Promise<BrandTheme[]> {
   const { supabase, workspace } = await getCurrentWorkspace();
-  const { data } = await supabase
-    .from("brand_themes")
-    .select("id, name, theme")
-    .eq("workspace_id", workspace.id)
-    .order("created_at", { ascending: false })
-    .limit(50);
-  return (data ?? []).flatMap((row) => {
+  const [{ data }, shared] = await Promise.all([
+    supabase
+      .from("brand_themes")
+      .select("id, name, theme")
+      .eq("workspace_id", workspace.id)
+      .order("created_at", { ascending: false })
+      .limit(50),
+    workspace.kind === "client" ? sharedThemesIn(supabase, workspace.id) : [],
+  ]);
+  const own = (data ?? []).flatMap((row) => {
     const parsed = ThemeV1.safeParse(row.theme);
     return parsed.success ? [{ id: row.id, name: row.name, theme: parsed.data }] : [];
   });
+  return [...own, ...shared];
 }
 
 /** Saves the current look as a brand theme (owners, admins, editors).
@@ -40,7 +53,7 @@ export async function saveBrandThemeAction(
   if (!canEdit(workspace.role))
     return { ok: false, message: "You have view-only access." };
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { customCss, customFont, preset, ...look } = parsedTheme.data;
+  const { customCss, customFont, preset, brandThemeId, ...look } = parsedTheme.data;
   const { data, error } = await supabase
     .from("brand_themes")
     .insert({

@@ -77,6 +77,7 @@ export const PAGE_ROUTES = [
   "/invite/[token]",
   "/f/[slug]/payment",
   "/clients",
+  "/brand-kit",
   "/handover/[token]",
   "/handover/complete",
 ] as const;

@@ -722,6 +722,8 @@ export async function createFormFromWorkspaceTemplateAction(
     template.title,
     schema,
   );
+  // Which template it started from: the brand kit's "18 uses" (spec 12).
+  await supabase.from("forms").update({ workspace_template_id: templateId }).eq("id", id);
   trackEvent({
     formId: id,
     eventType: "form_created",
@@ -744,6 +746,7 @@ export async function createFormFromAgencyTemplateAction(
   if (!manager) redirect("/templates");
   const template = await schemaFromAgencyTemplate(
     supabase,
+    workspace.id,
     manager.homeWorkspaceId,
     templateId,
   );
@@ -755,6 +758,8 @@ export async function createFormFromAgencyTemplateAction(
     template.title,
     template.schema,
   );
+  // Which template it started from: the brand kit's "18 uses" (spec 12).
+  await supabase.from("forms").update({ workspace_template_id: templateId }).eq("id", id);
   trackEvent({
     formId: id,
     eventType: "form_created",

@@ -588,6 +588,36 @@ except)`: an earlier response that counts (completed within the
   Pro, Business, Agency, Enterprise), and `private.entitlement_kinds()`
   lists it.
 
+## Shared brand kit (migration 123, P1 spec 12)
+
+- `media_files (workspace_id, name, kind, storage_path, url, mime_type,
+size_bytes, width, height)`: a workspace's picture library in the
+  theme-assets bucket (`<workspace>/library/…`, or a builder upload's
+  `<workspace>/<form>/…`). Members read their own; client workspaces
+  read what their agency shares. Counted in `workspace_storage_bytes`,
+  `pooled_storage_bytes` and `agency_usage`.
+- `brand_items (agency_id, kind file|theme|template, ref_id,
+share_scope all|chosen|none)`, unique per `(kind, ref_id)`, and
+  `brand_item_shares (brand_item_id, workspace_id)`. Guard triggers:
+  the item names a row of the agency's own workspace (templates not
+  private); a share names one of its client workspaces. Pictures in the
+  library folder and brand themes saved in an agency's own workspace
+  are added (shared with all); a deleted row, or a template made
+  private, removes its item. Service role writes only.
+- `private.brand_item_visible_in(item, workspace)`,
+  `public.can_see_brand_item(item)` and `public.brand_item_for(kind,
+ref)` back the read policies on `media_files`, `brand_themes` and
+  `workspace_templates`. `public.brand_items_in(workspace)` lists what
+  shows in a workspace (members or the server).
+- `public.brand_kit_usage(home)` (the agency's team or the server),
+  `public.brand_forms_using(home, url)` and
+  `public.brand_replace_url(home, old, new)` (server only; drafts,
+  brand themes and templates, never published versions).
+- `workspace_templates.visibility` is `private` or `workspace`; spec
+  1's `clients` rows became brand items shared with all.
+- `forms.workspace_template_id`: the saved template a form started from
+  (set null when the template goes).
+
 ## Identity & versioning rules encoded in schema
 
 - Question ids are `text` (short nanoid), generated client-side at

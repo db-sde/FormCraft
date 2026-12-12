@@ -4,6 +4,8 @@ import { useState } from "react";
 import { ImagePlus, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { themeAssetUploadAction } from "@/app/(form)/forms/[id]/asset-actions";
+import { registerUploadAction } from "@/app/(dashboard)/brand-kit/actions";
+import { ChooseFromLibrary, useMediaLibrary } from "./media-library";
 
 const EXTENSIONS: Record<string, string> = {
   "image/png": "png",
@@ -47,6 +49,7 @@ export function ImageUploadField({
 }) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const library = useMediaLibrary();
 
   async function handleFile(file: File | undefined) {
     if (!file) return;
@@ -88,6 +91,9 @@ export function ImageUploadField({
         return;
       }
       onChange(target.publicUrl);
+      // In an agency's workspaces the picture joins the library too
+      // (P1 spec 12); elsewhere this does nothing.
+      if (library) void registerUploadAction(target.path, file.name).catch(() => {});
     } finally {
       setUploading(false);
     }
@@ -138,6 +144,9 @@ export function ImageUploadField({
             onChange={(e) => void handleFile(e.target.files?.[0])}
           />
         </label>
+      )}
+      {!value && library && (
+        <ChooseFromLibrary noun={noun} onPick={(url) => onChange(url)} />
       )}
       {error && (
         <p role="alert" className="text-destructive text-xs">

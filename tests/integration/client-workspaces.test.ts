@@ -454,7 +454,7 @@ describeLocal("client workspaces and the Agency plan (migration 116)", () => {
     expect(stray).toMatchObject({ plan_changed: false });
   });
 
-  it("shares templates with every client, and only from the agency's own workspace", async () => {
+  it("shares templates with clients through the brand kit, and only the agency's own", async () => {
     const insert = (workspaceId: string, visibility: string, by: Person) =>
       by.client
         .from("workspace_templates")
@@ -467,25 +467,63 @@ describeLocal("client workspaces and the Agency plan (migration 116)", () => {
         })
         .select("id")
         .single();
-    const shared = await insert(home, "clients", owner);
+    const shared = await insert(home, "workspace", owner);
     expect(shared.error).toBeNull();
     expect((await insert(home, "workspace", owner)).error).toBeNull();
-    // A client workspace can't share "with its clients".
+    // "clients" is gone (P1 spec 12): sharing is the brand kit's job.
+    expect((await insert(home, "clients", owner)).error).not.toBeNull();
+    // A brand item names the agency's own workspace only.
+    const { data: lotusTemplate } = await insert(
+      clients["Lotus Dental"],
+      "workspace",
+      lotusUser,
+    );
     expect(
-      (await insert(clients["Lotus Dental"], "clients", lotusUser)).error,
+      (
+        await admin.from("brand_items").insert({
+          agency_id: clients["Lotus Dental"],
+          kind: "template",
+          ref_id: lotusTemplate!.id,
+        })
+      ).error,
     ).not.toBeNull();
+    // Members can't write brand items themselves.
+    expect(
+      (
+        await owner.client
+          .from("brand_items")
+          .insert({ agency_id: home, kind: "template", ref_id: shared.data!.id })
+      ).error,
+    ).not.toBeNull();
+    expect(
+      (
+        await admin
+          .from("brand_items")
+          .insert({ agency_id: home, kind: "template", ref_id: shared.data!.id })
+      ).error,
+    ).toBeNull();
     // Lotus's people see the shared one only, and can't change it.
     const { data: seen } = await lotusUser.client
       .from("workspace_templates")
-      .select("id, visibility")
+      .select("id")
       .eq("workspace_id", home);
-    expect(seen).toEqual([{ id: shared.data!.id, visibility: "clients" }]);
+    expect(seen).toEqual([{ id: shared.data!.id }]);
     const { data: changed } = await lotusUser.client
       .from("workspace_templates")
       .update({ title: "Mine now" })
       .eq("id", shared.data!.id)
       .select("id");
     expect(changed).toEqual([]);
+    // Made private, it leaves the kit and the clients' view.
+    await owner.client
+      .from("workspace_templates")
+      .update({ visibility: "private" })
+      .eq("id", shared.data!.id);
+    const { data: gone } = await lotusUser.client
+      .from("workspace_templates")
+      .select("id")
+      .eq("workspace_id", home);
+    expect(gone).toEqual([]);
   });
 
   it("deletes a client only 30 days after archiving, with its exact name", async () => {

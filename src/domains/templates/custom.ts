@@ -16,9 +16,9 @@ type Client = SupabaseClient<Database>;
  * (migration 62); these functions run as the signed-in member.
  */
 
-/** "clients": an agency's own workspace shares it with every client
- * workspace too (P1 spec 1). */
-export const TEMPLATE_VISIBILITIES = ["private", "workspace", "clients"] as const;
+/** Sharing with an agency's clients (P1 spec 1) is the brand kit's job
+ * now (spec 12): see `clientShare`. */
+export const TEMPLATE_VISIBILITIES = ["private", "workspace"] as const;
 export type TemplateVisibility = (typeof TEMPLATE_VISIBILITIES)[number];
 
 export type WorkspaceTemplateCard = {
@@ -31,6 +31,9 @@ export type WorkspaceTemplateCard = {
   createdByName: string | null;
   /** Whether the signed-in member made it (and so may share or rename it). */
   mine: boolean;
+  /** In an agency's own workspace: who among its clients sees it (the
+   * brand kit, P1 spec 12). Null elsewhere or when not in the kit. */
+  clientShare: "all" | "chosen" | "none" | null;
   createdAt: string;
   preview: FormPreview;
   questionCount: number;
@@ -96,6 +99,16 @@ export async function listWorkspaceTemplates(
     .order("created_at", { ascending: false })
     .limit(200);
   if (error) throw error;
+  const ids = (data ?? []).map((row) => row.id);
+  const { data: items } = ids.length
+    ? await supabase
+        .from("brand_items")
+        .select("ref_id, share_scope")
+        .eq("kind", "template")
+        .eq("agency_id", workspaceId)
+        .in("ref_id", ids)
+    : { data: [] };
+  const scopes = new Map((items ?? []).map((i) => [i.ref_id, i.share_scope]));
   return (data ?? []).map((row) => {
     const questions =
       (row.schema as { questions?: { type?: string }[] } | null)?.questions ?? [];
@@ -112,6 +125,8 @@ export async function listWorkspaceTemplates(
       createdBy: row.created_by,
       createdByName: profile?.full_name || profile?.email || null,
       mine: row.created_by === userId,
+      clientShare:
+        (scopes.get(row.id) as WorkspaceTemplateCard["clientShare"] | undefined) ?? null,
       createdAt: row.created_at,
       preview: previewFromSchema(row.schema),
       // Counted as the builder numbers them: statements too, not the
@@ -123,33 +138,46 @@ export async function listWorkspaceTemplates(
   });
 }
 
-/** An agency's templates for all its clients (P1 spec 1), as a client
- * workspace's library shows them. Row-level security lets members of
- * the agency's client workspaces read just these. */
+/** The templates an agency's brand kit shares with this client
+ * workspace (P1 specs 1 and 12). */
+async function agencyTemplateIds(
+  supabase: Client,
+  workspaceId: string,
+): Promise<Set<string>> {
+  const { data, error } = await supabase.rpc("brand_items_in", {
+    p_workspace: workspaceId,
+  });
+  if (error) throw error;
+  return new Set(
+    (data ?? []).filter((i) => i.kind === "template" && !i.own).map((i) => i.ref_id),
+  );
+}
+
+/** An agency's shared templates, as a client workspace's library shows
+ * them. */
 export async function listAgencyTemplates(
   supabase: Client,
+  workspaceId: string,
   homeWorkspaceId: string,
   userId: string,
 ): Promise<WorkspaceTemplateCard[]> {
+  const shared = await agencyTemplateIds(supabase, workspaceId);
+  if (!shared.size) return [];
   const all = await listWorkspaceTemplates(supabase, homeWorkspaceId, userId);
-  return all.filter((t) => t.visibility === "clients");
+  return all.filter((t) => shared.has(t.id)).map((t) => ({ ...t, clientShare: null }));
 }
 
 /** A new form's schema from one of the agency's shared templates. */
 export async function schemaFromAgencyTemplate(
   supabase: Client,
+  workspaceId: string,
   homeWorkspaceId: string,
   templateId: string,
 ): Promise<{ title: string; schema: FormSchemaV1 } | null> {
-  const { data, error } = await supabase
-    .from("workspace_templates")
-    .select("id")
-    .eq("id", templateId)
-    .eq("workspace_id", homeWorkspaceId)
-    .eq("visibility", "clients")
-    .maybeSingle();
-  if (error) throw error;
-  return data ? schemaFromWorkspaceTemplate(supabase, homeWorkspaceId, templateId) : null;
+  const shared = await agencyTemplateIds(supabase, workspaceId);
+  return shared.has(templateId)
+    ? schemaFromWorkspaceTemplate(supabase, homeWorkspaceId, templateId)
+    : null;
 }
 
 /** The schema for a new form from a template: checked again, with fresh

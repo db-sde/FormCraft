@@ -6,6 +6,7 @@ import { notFound, redirect } from "next/navigation";
 import { canEdit } from "@/domains/workspaces";
 import { getDraftForEdit, getPublishInfo } from "@/domains/forms";
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
+import { MediaLibraryProvider } from "@/components/builder/media-library";
 import { FormBuilder } from "@/components/builder/form-builder";
 import {
   publishAction,
@@ -95,51 +96,56 @@ export default async function FormBuilderPage({
     <OrdersChargedProvider
       value={chargesOrders(imported?.payment_config ?? null, entitlements.payments)}
     >
-      <FormBuilder
-        addLeadCaptureOnOpen={leadCapture === "1"}
-        openPreviewOnLoad={preview === "1"}
-        selectQuestionOnOpen={question}
-        formTitle={draft.formTitle}
-        workspaceId={workspace.id}
-        formId={draft.formId}
-        slug={publishInfo?.slug ?? ""}
-        appUrl={process.env.NEXT_PUBLIC_APP_URL ?? ""}
-        draftVersionId={draft.draftVersionId}
-        initialRevision={draft.revision}
-        archived={Boolean(imported?.archived_at)}
-        repeatQuestionId={(() => {
-          const repeats = readDuplicateBlocking(imported?.duplicate_blocking);
-          return repeats?.method === "answer" ? repeats.questionId : undefined;
-        })()}
-        initialSchema={draft.schema}
-        initialPlanWarning={draftPlanWarning(draft.schema, entitlements)}
-        entitlements={entitlements}
-        initialPublishInfo={{
-          isPublished: publishInfo?.isPublished ?? false,
-          publishedAt: publishInfo?.publishedAt ?? null,
-          publishedVersionNumber: publishInfo?.publishedVersionNumber ?? null,
-          hasUnpublishedChanges: publishInfo?.hasUnpublishedChanges ?? false,
-        }}
-        publishedSchema={publishInfo?.publishedSchema ?? null}
-        onPublish={publishAction}
-        onUnpublish={unpublishAction}
-        onRename={renameFormAction}
-        aiEnabled={aiConfigured()}
-        placesAvailable={placesConfigured()}
-        emailCodesAvailable={emailCodesAvailable()}
-        brandingRemovable={entitlements.remove_branding}
-        customFonts={entitlements.custom_fonts}
-        multilingual={entitlements.multilingual}
-        onProposeRule={proposeRuleAction}
-        onReviewForm={reviewFormAction}
-        importReport={importReport.success ? importReport.data : null}
-        onDismissImportReport={dismissImportReportAction}
-        onProposeEdit={proposeFormEditAction}
-        responseCount={responseCount ?? 0}
-        initialPane={pane}
-        workspaceSetup={setup}
-        opensAt={imported?.opens_at ?? null}
-      />
+      {/* The picture library: agencies and their clients (P1 spec 12). */}
+      <MediaLibraryProvider
+        available={workspace.kind !== "standard" && Boolean(workspace.agencyId)}
+      >
+        <FormBuilder
+          addLeadCaptureOnOpen={leadCapture === "1"}
+          openPreviewOnLoad={preview === "1"}
+          selectQuestionOnOpen={question}
+          formTitle={draft.formTitle}
+          workspaceId={workspace.id}
+          formId={draft.formId}
+          slug={publishInfo?.slug ?? ""}
+          appUrl={process.env.NEXT_PUBLIC_APP_URL ?? ""}
+          draftVersionId={draft.draftVersionId}
+          initialRevision={draft.revision}
+          archived={Boolean(imported?.archived_at)}
+          repeatQuestionId={(() => {
+            const repeats = readDuplicateBlocking(imported?.duplicate_blocking);
+            return repeats?.method === "answer" ? repeats.questionId : undefined;
+          })()}
+          initialSchema={draft.schema}
+          initialPlanWarning={draftPlanWarning(draft.schema, entitlements)}
+          entitlements={entitlements}
+          initialPublishInfo={{
+            isPublished: publishInfo?.isPublished ?? false,
+            publishedAt: publishInfo?.publishedAt ?? null,
+            publishedVersionNumber: publishInfo?.publishedVersionNumber ?? null,
+            hasUnpublishedChanges: publishInfo?.hasUnpublishedChanges ?? false,
+          }}
+          publishedSchema={publishInfo?.publishedSchema ?? null}
+          onPublish={publishAction}
+          onUnpublish={unpublishAction}
+          onRename={renameFormAction}
+          aiEnabled={aiConfigured()}
+          placesAvailable={placesConfigured()}
+          emailCodesAvailable={emailCodesAvailable()}
+          brandingRemovable={entitlements.remove_branding}
+          customFonts={entitlements.custom_fonts}
+          multilingual={entitlements.multilingual}
+          onProposeRule={proposeRuleAction}
+          onReviewForm={reviewFormAction}
+          importReport={importReport.success ? importReport.data : null}
+          onDismissImportReport={dismissImportReportAction}
+          onProposeEdit={proposeFormEditAction}
+          responseCount={responseCount ?? 0}
+          initialPane={pane}
+          workspaceSetup={setup}
+          opensAt={imported?.opens_at ?? null}
+        />
+      </MediaLibraryProvider>
     </OrdersChargedProvider>
   );
 }

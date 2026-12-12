@@ -5822,3 +5822,58 @@ agreed_at }`, taking the text from the form version and its own clock,
 run templates:import` re-run (owner's OK). Saved templates keep
   whatever their endings had.
 - **Analytics**: no change.
+
+## 2026-12-13 — P1 features, spec 12: shared brand kit and moving forms
+
+Part A, the brand kit (migration 123):
+
+- **What's in it.** A new picture library, `media_files` (logo,
+  favicon, background or picture; PNG, JPEG, WebP or GIF up to 5 MB,
+  checked on the server by reading the file). SVG and ICO aren't
+  accepted, as everywhere else in the builder. Brand themes and saved
+  templates were already there; the kit points at all three through
+  `brand_items (agency_id, kind, ref_id, share_scope)` and
+  `brand_item_shares`, as the spec's data model has it. `agency_id` is
+  the agency's own workspace.
+- **Who has it.** Only agencies (spec 1): the Brand kit page is in the
+  agency's own workspace, next to Clients. Its team's owners and admins
+  change it; other team members see it. Client workspaces and the
+  agency's own workspace get "Choose from library" on every picture
+  field in the builder, with "This workspace · N" and "Shared by
+  {agency} · M" tabs. Pictures uploaded in the builder join that
+  workspace's library. Other plans keep per-form files and see no
+  change.
+- **Sharing.** New pictures and brand themes saved in the agency's own
+  workspace are shared with every client workspace (the spec's
+  default). Brand themes that existed before this start as "Only this
+  workspace", so nothing is shown to clients without being asked.
+  "Chosen clients" lists the agency's live client workspaces; archived
+  clients stop seeing shared items. Clients read shared items through
+  row-level security and can't change or delete them (no write
+  policies; storage only lets a workspace write its own folder). Only
+  the server writes the kit, after checking the person.
+- **Templates.** Spec 1's "templates for all my clients" (visibility
+  `clients`) moved into the kit: each became a brand item shared with
+  all, with visibility `workspace`. The `clients` value, its guard
+  trigger and its policy are gone. "Share with all clients" on the
+  Templates page now adds the template to the kit. Making a template
+  private takes it out. New forms remember the template they started
+  from (`forms.workspace_template_id`), which gives "Template · 18
+  uses".
+- **Usage.** A file is used by a form whose draft has its address; a
+  theme by a form whose theme came from it (new `theme.brandThemeId`,
+  set when a brand theme is applied and cleared by a preset); a
+  template by forms started from it. Forms in the trash don't count.
+- **Stop sharing / remove.** Forms keep working: they point at the
+  file's address, which stays. Removing a picture from the kit leaves
+  the file in storage for that reason.
+- **Replace file everywhere.** The new picture replaces the old address
+  in every draft, brand theme and template across the agency and its
+  clients; published versions never change (rule 2). "Publish them all
+  now" publishes only forms whose draft was the live version apart
+  from this file, and only where the person may publish; the rest show
+  the new file from their next publish. The old file stays for the
+  live versions still using it and stops counting toward storage.
+- **Storage.** Library files count toward the workspace's storage and
+  the agency's pooled limit once, wherever they're used (shared
+  storage is still counted from respondent uploads plus these).
