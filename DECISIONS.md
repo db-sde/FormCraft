@@ -5489,3 +5489,35 @@ agreed_at }`, taking the text from the form version and its own clock,
 - **Imports**: Typeform `{{field:ref}}` becomes `{{answer:<id>}}` in
   titles, descriptions, choices and endings; one to a later or missing
   question is dropped. Places from specs 8, 10 and 13 don't exist yet.
+
+## 2026-12-12 — P1 features, spec 10: hide a page or question on the live form
+
+- **Pages are page breaks.** The builder has no page tabs; a page is
+  the questions after a page break. Hiding the break hides that page;
+  the first page (before any break) is hidden question by question.
+  The schema gets the spec's one field, `hiddenFromRespondents`.
+- **One place decides.** The logic engine skips hidden questions as it
+  does questions logic hides, so the one-at-a-time and classic layouts,
+  the server's walk, progress and the review screen all agree. Answers
+  to hidden questions are left out of what rules, calculations and
+  pipes read, and a rule whose condition reads one is skipped (its
+  conditions count as not met, as the spec says), so a link value
+  can't trigger logic the owner thought was off.
+- **"Unless it came from prefill"** can't be proven: link values are
+  read in the browser. The server keeps a value for a hidden question
+  only when the question takes link values and the value is a valid
+  one; anything else is dropped. A crafted request can do no more than
+  a crafted link.
+- **"Hidden since"** is worked out from the published versions (the
+  first version of the latest run that hides it), not stored, so the
+  draft and the live version never differ by a date.
+- **"N changes to publish"** counts questions and endings added,
+  removed or edited, plus one for anything else (logic, design,
+  settings). There was no change count before; it shows whenever the
+  draft differs from the live form.
+- **Answer counts** for the banner are fetched for the hidden question
+  only, as the signed-in member (RLS).
+- **Duplicate blocking (spec 8)** isn't built yet; its "pick another
+  question" rule goes in with spec 8.
+- **The last shown question** can't be hidden in the builder, and
+  publishing is refused (`all_hidden`) if a draft somehow gets there.

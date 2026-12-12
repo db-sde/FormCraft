@@ -407,7 +407,11 @@ limits: { per_minute, burst, per_day } }` (connection test; any scope).
   labels, `settings.otherLabel` / `otherPlaceholder`, `settings.placeholder`
   (short and long text, email, phone, link, number, dropdowns) and a
   question's `buttonLabel` (≤60, the OK/Submit text), as well as titles,
-  descriptions and endings.
+  descriptions and endings. Added 12 Dec 2026 (P1 spec 10): a question
+  (or a `page_break`, for its whole page) may have
+  `hiddenFromRespondents: true`: it's off the live form but keeps its
+  id and answers. Earlier answers still come in responses; new
+  responses leave it empty unless a link value filled it.
 - `PATCH /api/v1/forms/:id` (`forms:write`) `{ opens_at?, closes_at? }`,
   each an ISO 8601 time with its offset, or `null` to clear it; a field
   left out stays as it is. `422 invalid_schedule` when it would open

@@ -21,6 +21,7 @@ import {
 } from "./dashboard";
 import { yesNoLabels } from "@/domains/forms/toggles";
 import { hasRecall, readableRecall } from "@/domains/logic/recall-pattern";
+import { hiddenSince } from "@/domains/forms/hidden";
 
 type Client = SupabaseClient<Database>;
 
@@ -39,6 +40,8 @@ type Base = {
   /** Questions with a default (P1 spec 15): the share of answers that
    * are the default, 0–100. */
   keptDefault?: number;
+  /** Hidden on the live form since this time (P1 spec 10). */
+  hiddenSince?: string;
 };
 
 export type QuestionSummary =
@@ -222,6 +225,8 @@ export function summarizeAnswers(
   answers: Map<string, unknown>[],
   /** When each response was submitted (same order), for trends. */
   completedAt: (string | null)[] = [],
+  /** Questions hidden on the live form, and since when (P1 spec 10). */
+  hiddenSinceById: ReadonlyMap<string, string> = new Map(),
 ): QuestionSummary[] {
   const summaries: QuestionSummary[] = [];
   const numbers = questionNumbers(schema.questions);
@@ -240,6 +245,9 @@ export function summarizeAnswers(
       number,
       label: questionColumnLabel(question, schema.questions),
       answered: values.length,
+      ...(hiddenSinceById.has(question.id)
+        ? { hiddenSince: hiddenSinceById.get(question.id) }
+        : {}),
     };
     if (question.default && answered.length > 0) {
       const kept = answered.filter(
@@ -599,6 +607,36 @@ function storedHidden(value: unknown): Record<string, string> {
   );
 }
 
+/** Since when each question hidden on the live form has been hidden
+ * (P1 spec 10), from the published versions. */
+async function loadHiddenSince(
+  supabase: Client,
+  formId: string,
+): Promise<Map<string, string>> {
+  const { data, error } = await supabase
+    .from("form_versions")
+    .select("published_at, questions:schema->questions")
+    .eq("form_id", formId)
+    .in("status", ["published", "archived"])
+    .not("published_at", "is", null)
+    .order("published_at", { ascending: false })
+    .limit(50);
+  if (error) throw error;
+  const versions = (data ?? []).flatMap((v) =>
+    Array.isArray(v.questions)
+      ? [
+          {
+            publishedAt: v.published_at,
+            questions: v.questions as unknown as Parameters<
+              typeof hiddenSince
+            >[0][number]["questions"],
+          },
+        ]
+      : [],
+  );
+  return hiddenSince(versions);
+}
+
 /** Summary of a form's completed responses, with the table's filters. */
 export async function getResponseSummary(
   supabase: Client,
@@ -622,11 +660,10 @@ export async function getResponseSummary(
     };
   }
   const schema = parseFormSchema(latest.schema);
-  const { total, rows, ids, byResponse } = await loadCompletedAnswers(
-    supabase,
-    formId,
-    filters,
-  );
+  const [{ total, rows, ids, byResponse }, hidden] = await Promise.all([
+    loadCompletedAnswers(supabase, formId, filters),
+    loadHiddenSince(supabase, formId),
+  ]);
 
   return {
     total,
@@ -635,6 +672,7 @@ export async function getResponseSummary(
       schema,
       ids.map((id) => byResponse.get(id) ?? new Map()),
       rows.map((r) => r.completed_at),
+      hidden,
     ),
     outcomes: summarizeOutcomes(
       schema,

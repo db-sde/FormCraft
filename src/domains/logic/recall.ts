@@ -5,6 +5,7 @@ import { formatAnswerValue } from "@/domains/responses/format";
 import { evaluateCalculations, formatCalculation, type CalcValues } from "./calculations";
 import { hasRecall, RECALL_PATTERN } from "./recall-pattern";
 import { isTicked } from "@/domains/forms/toggles";
+import { isHiddenQuestion } from "@/domains/forms/hidden-ids";
 
 export {
   hasRecall,
@@ -78,7 +79,8 @@ function lookup(token: string, source: RecallSource): string {
   if (token.startsWith("answer:")) {
     const questionId = token.slice("answer:".length);
     const question = source.schema.questions.find((q) => q.id === questionId);
-    if (!question) return "";
+    // Hidden on the live form (P1 spec 10): its fallback shows.
+    if (!question || isHiddenQuestion(source.schema, questionId)) return "";
     const value = source.answers[questionId];
     // A ticked checkbox reads as "Yes" in text (P1 spec 16).
     if (question.type === "checkbox") return isTicked(value) ? "Yes" : "";

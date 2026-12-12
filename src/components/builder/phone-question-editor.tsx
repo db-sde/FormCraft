@@ -7,6 +7,7 @@ import {
   Copy,
   Ellipsis,
   Eye,
+  EyeOff,
   SlidersHorizontal,
   Trash2,
 } from "lucide-react";
@@ -62,6 +63,8 @@ export function PhoneQuestionEditor({
   canMoveUp,
   canMoveDown,
   onDuplicate,
+  onToggleHidden,
+  onPage = false,
   onDelete,
   canDelete,
   onOpenSettings,
@@ -80,6 +83,10 @@ export function PhoneQuestionEditor({
   canMoveUp: boolean;
   canMoveDown: boolean;
   onDuplicate: () => void;
+  /** Hide on the live form, or show again (P1 spec 10, screen hide-m1). */
+  onToggleHidden?: () => void;
+  /** Hidden with its page. */
+  onPage?: boolean;
   onDelete: () => void;
   canDelete: boolean;
   onOpenSettings: () => void;
@@ -184,6 +191,24 @@ export function PhoneQuestionEditor({
                   <Copy /> Duplicate
                 </DropdownMenuItem>
               </>
+            )}
+            {onToggleHidden && !pinned && !onPage && (
+              <DropdownMenuItem
+                className="min-h-11 items-start"
+                onSelect={onToggleHidden}
+              >
+                {question.hiddenFromRespondents ? <Eye /> : <EyeOff />}
+                <span className="flex flex-col">
+                  {question.hiddenFromRespondents
+                    ? "Show on the live form"
+                    : "Hide on the live form"}
+                  <span className="text-muted-foreground text-[12px]">
+                    {question.hiddenFromRespondents
+                      ? "Back from your next publish."
+                      : "Answers are kept."}
+                  </span>
+                </span>
+              </DropdownMenuItem>
             )}
             <DropdownMenuItem className="min-h-11" onSelect={onOpenStage}>
               <Eye /> Edit as respondents see it

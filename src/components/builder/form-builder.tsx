@@ -202,6 +202,13 @@ import {
   FormPhoneTabs,
   type FormPhoneStatus,
 } from "@/components/forms/form-phone-nav";
+import { HiddenBanner, HiddenSection } from "./hidden-question";
+import {
+  hiddenQuestionIds,
+  hidingLeavesNothing,
+  LAST_SHOWN_MESSAGE,
+} from "@/domains/forms/hidden-ids";
+import { draftChangeCount } from "@/domains/forms/changes";
 
 type Selection =
   | { kind: "question"; id: string }
@@ -283,6 +290,14 @@ function pageBreakPlace(
     if (n !== undefined) return `Page break after question ${n}`;
   }
   return "Page break at the start";
+}
+
+/** What the live version hides, from its stored schema. */
+function liveHidden(published: unknown): ReadonlySet<string> {
+  const questions = (published as { questions?: unknown } | null)?.questions;
+  return Array.isArray(questions)
+    ? hiddenQuestionIds({ questions: questions as QuestionV1[] })
+    : new Set();
 }
 
 export function FormBuilder({
@@ -487,6 +502,8 @@ export function FormBuilder({
   // The live version, so an edit undone (a setting turned on and back
   // off) doesn't leave "Publish changes" asking for a publish (QA FC11-06).
   const publishedSchemaRef = useRef<unknown>(publishedSchema ?? null);
+  // The same, for rendering: what the live form hides (P1 spec 10).
+  const [liveSchema, setLiveSchema] = useState<unknown>(publishedSchema ?? null);
   const [publishing, setPublishing] = useState(false);
   // Publish waits for the editor to be ready: a click before the page
   // has hydrated did nothing at all (QA FC4-24).
@@ -1247,6 +1264,20 @@ export function FormBuilder({
     });
   }
 
+  /** Hide from respondents, or show again (P1 spec 10). Applies on the
+   * next publish, like any edit. The form keeps one question shown. */
+  function toggleHidden(id: string) {
+    const question = schema.questions.find((q) => q.id === id);
+    if (!question) return;
+    const hide = !question.hiddenFromRespondents;
+    if (hide && hidingLeavesNothing(schema, [id])) {
+      toast.error(LAST_SHOWN_MESSAGE);
+      return;
+    }
+    // Not a content edit: a shared block's question can be hidden too.
+    updateQuestion({ ...question, hiddenFromRespondents: hide || undefined });
+  }
+
   function handleMove(id: string, direction: "up" | "down") {
     const moved = moveQuestionAt(schema.questions, id, direction);
     // A rule may only jump forward. If this move would turn one into a
@@ -1331,6 +1362,7 @@ export function FormBuilder({
 
     if (result.ok) {
       publishedSchemaRef.current = savedSchemaRef.current;
+      setLiveSchema(savedSchemaRef.current);
       setPublishInfo({
         isPublished: true,
         publishedAt: new Date().toISOString(),
@@ -1460,6 +1492,13 @@ export function FormBuilder({
   // One label per state: there's nothing to publish when the live form
   // is already up to date.
   const upToDate = isLive && !hasChanges && !publishing;
+  const changeCount = useMemo(
+    () =>
+      isLive && publishInfo.hasUnpublishedChanges
+        ? draftChangeCount(liveSchema, schema)
+        : 0,
+    [isLive, publishInfo.hasUnpublishedChanges, liveSchema, schema],
+  );
   const publishLabel = publishing
     ? "Publishing…"
     : !isLive
@@ -1476,6 +1515,13 @@ export function FormBuilder({
       numbers.set(q.id, numbers.size + 1);
   }
   const stepCount = numbers.size;
+  // Hidden on the live form (P1 spec 10): in the draft, and in the live
+  // version (which is what respondents get until the next publish).
+  const hiddenIds = hiddenQuestionIds(schema);
+  const hiddenCount = schema.questions.filter(
+    (q) => q.type !== "page_break" && q.type !== "welcome_screen" && hiddenIds.has(q.id),
+  ).length;
+  const liveHiddenIds = liveHidden(liveSchema);
   const previewQuestion =
     schema.questions.find((q) => q.id === previewQuestionId && numbers.has(q.id)) ??
     schema.questions.find((q) => numbers.has(q.id)) ??
@@ -1935,6 +1981,16 @@ export function FormBuilder({
                 onProblemClick={showProblem}
               />
             )}
+            {!narrow && changeCount > 0 && (
+              // P1 spec 10: what the next publish will change.
+              <span
+                data-testid="changes-to-publish"
+                className="shrink-0 rounded-full bg-[#FDF3D7] px-2.5 py-0.5 text-[12px] font-bold text-[#6B4E00]"
+              >
+                {changeCount} change{changeCount === 1 ? "" : "s"}
+                <span className="max-2xl:hidden"> to publish</span>
+              </span>
+            )}
             {saveState === "stale" && (
               <Button
                 size="sm"
@@ -2234,6 +2290,7 @@ export function FormBuilder({
                   <div className="flex items-center justify-between px-2 pb-1.5 max-lg:hidden">
                     <span className="text-muted-foreground text-[11.5px] font-bold tracking-[0.1em] uppercase">
                       Questions · {stepCount}
+                      {hiddenCount > 0 && ` · ${hiddenCount} hidden`}
                     </span>
                     <span className="text-muted-foreground text-[11.5px]">
                       Drag to reorder
@@ -2274,6 +2331,11 @@ export function FormBuilder({
                             canMoveUp={index > firstMovable}
                             canMoveDown={index < schema.questions.length - 1}
                             onDuplicate={() => handleDuplicate(question.id)}
+                            onToggleHidden={() => toggleHidden(question.id)}
+                            onPage={
+                              !question.hiddenFromRespondents &&
+                              hiddenIds.has(question.id)
+                            }
                             onDelete={() => requestDeleteQuestion(question.id)}
                             canDelete={schema.questions.length > 1}
                             onOpenSettings={() => setMobilePane("settings")}
@@ -2300,6 +2362,7 @@ export function FormBuilder({
                       onReorder={handleReorder}
                       onDuplicate={handleDuplicate}
                       onDelete={requestDeleteQuestion}
+                      onToggleHidden={toggleHidden}
                       logic={logicMarks}
                     />
                   )}
@@ -2783,6 +2846,17 @@ export function FormBuilder({
                 }
                 focusLabelId={focusLabelId}
                 onLabelFocused={clearFocusLabel}
+                banner={
+                  selectedQuestion && hiddenIds.has(selectedQuestion.id) ? (
+                    <HiddenBanner
+                      formId={formId}
+                      question={selectedQuestion}
+                      live={liveHiddenIds.has(selectedQuestion.id)}
+                      onPage={!selectedQuestion.hiddenFromRespondents}
+                      onShow={() => toggleHidden(selectedQuestion.id)}
+                    />
+                  ) : undefined
+                }
               />
             )}
           </main>
@@ -2910,6 +2984,18 @@ export function FormBuilder({
                       status={blockStatus.get(panelQuestion.block.id)}
                       schema={schema}
                       onSchema={setSchema}
+                    />
+                  )}
+                  {panelQuestion && panelQuestion.type !== "welcome_screen" && (
+                    <HiddenSection
+                      schema={schema}
+                      question={panelQuestion}
+                      onPage={
+                        !panelQuestion.hiddenFromRespondents &&
+                        hiddenIds.has(panelQuestion.id)
+                      }
+                      numberOf={(id) => String(numbers.get(id) ?? "")}
+                      onToggle={() => toggleHidden(panelQuestion.id)}
                     />
                   )}
                   {panelQuestion && (

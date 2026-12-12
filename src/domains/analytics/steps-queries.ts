@@ -10,6 +10,7 @@ import {
   type StepQuestionInfo,
   type StepReport,
 } from "./steps";
+import { hiddenQuestionIds } from "@/domains/forms/hidden-ids";
 
 type Client = SupabaseClient<Database>;
 
@@ -63,19 +64,24 @@ export function stepQuestions(
 ): StepQuestionInfo[] {
   const ordered = [...schema.questions].sort((a, b) => a.order - b.order);
   const numbers = questionNumbers(ordered);
-  return ordered
-    .filter((q) => !NON_ANSWERABLE_TYPES.has(q.type))
-    .map((q) => {
-      const note = describe?.(q);
-      return {
-        id: q.id,
-        number: numbers.get(q.id) ?? 0,
-        label: q.label,
-        type: q.type,
-        required: q.required,
-        ...(note ? { branchNote: note } : {}),
-      };
-    });
+  const hidden = hiddenQuestionIds(schema);
+  return (
+    ordered
+      // Hidden on the live form (P1 spec 10): nobody sees it, so it has
+      // no drop-off.
+      .filter((q) => !NON_ANSWERABLE_TYPES.has(q.type) && !hidden.has(q.id))
+      .map((q) => {
+        const note = describe?.(q);
+        return {
+          id: q.id,
+          number: numbers.get(q.id) ?? 0,
+          label: q.label,
+          type: q.type,
+          required: q.required,
+          ...(note ? { branchNote: note } : {}),
+        };
+      })
+  );
 }
 
 /** The report for a version and date range (UTC days, inclusive). */

@@ -43,6 +43,7 @@ import {
   refusalMessage,
 } from "@/domains/forms/availability";
 import { parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js/max";
+import { keptHiddenAnswers, storableAnswers } from "@/domains/forms/hidden";
 
 type Client = SupabaseClient<Database>;
 
@@ -443,10 +444,9 @@ export async function saveResponseAnswers(
     .eq("id", response.form_version_id)
     .single();
   if (versionError) throw versionError;
-  const known = filterAnswersToKnownQuestions(
-    parseFormSchema(versionRow.schema),
-    answers,
-  );
+  const version = parseFormSchema(versionRow.schema);
+  // Hidden on the live form (P1 spec 10): only a link value is kept.
+  const known = storableAnswers(version, filterAnswersToKnownQuestions(version, answers));
 
   const { data, error } = await admin.rpc("save_response_progress", {
     p_response_id: responseId,
@@ -698,9 +698,18 @@ export async function completeResponse(
     };
   }
 
-  const pathAnswers = Object.fromEntries(
-    Object.entries(knownAnswers).filter(([questionId]) => reached.has(questionId)),
-  );
+  const pathAnswers = {
+    ...Object.fromEntries(
+      Object.entries(knownAnswers).filter(([questionId]) => reached.has(questionId)),
+    ),
+    // A hidden question is never on the path, but a link value for it is
+    // still saved: owners pass data through that way (P1 spec 10).
+    // (What was sent, not a default filled in for it.)
+    ...keptHiddenAnswers(
+      compiled.schema,
+      filterAnswersToKnownQuestions(compiled.schema, answers),
+    ),
+  };
   const { data, error: completeError } = await admin.rpc("complete_response_atomic", {
     p_response_id: responseId,
     p_revision: expectedRevision,

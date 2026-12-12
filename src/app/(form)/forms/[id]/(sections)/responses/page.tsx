@@ -1336,6 +1336,7 @@ function buildTable(
       key: `q:${c.questionId}`,
       label: c.label,
       number: c.number,
+      hiddenOnForm: c.hiddenOnForm,
       width: 200,
       hiddenByDefault:
         i > 0 &&

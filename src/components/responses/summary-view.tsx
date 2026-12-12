@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BarChart3, Star } from "lucide-react";
+import { BarChart3, EyeOff, Star } from "lucide-react";
 import type {
   OutcomeSummary,
   QuestionSummary,
@@ -103,6 +103,17 @@ function SummaryCard({
               q.domains > 0 &&
               ` · ${q.domains.toLocaleString()} unique domain${q.domains === 1 ? "" : "s"}`}
           </span>
+          {q.hiddenSince && (
+            // P1 spec 10.
+            <span className="inline-flex items-center gap-1" data-testid="hidden-since">
+              <EyeOff className="size-3.5" aria-hidden />
+              Hidden since{" "}
+              {new Date(q.hiddenSince).toLocaleDateString("en-GB", {
+                day: "numeric",
+                month: "short",
+              })}
+            </span>
+          )}
           {q.keptDefault !== undefined && (
             // P1 spec 15.
             <span data-testid="kept-default">{q.keptDefault}% kept the default</span>

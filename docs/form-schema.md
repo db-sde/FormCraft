@@ -294,6 +294,18 @@ holdUntilEnded (YouTube and Vimeo only), transcript?, layout }`
     the label as shown is worked out again from the response's own
     (immutable) version, its answers and URL values.
 
+- Hide on the live form (P1 spec 10, 2026-12-12): any question may have
+  `hiddenFromRespondents?: boolean`. A hidden page break hides every
+  question up to the next page break. Hidden questions keep their id,
+  settings and answers, and are part of the published version. The
+  engine treats one like a question logic hides: never shown or
+  required, its answer read as empty by show conditions, checks,
+  calculations (0) and pipes (fallback), and any rule whose condition
+  reads it is skipped. A jump to it lands on the next question shown.
+  The server drops anything sent for a hidden question, except a valid
+  link value (the question has a `prefillKey`). Publishing is refused
+  (`all_hidden`) when no question is left to see.
+
 ### Calculations (Formflow features, stage 2, still schemaVersion 1)
 
 - `calculations?: { id, name, expr?, format, store }[]` (at most 50, ids

@@ -8,6 +8,7 @@ import {
   type LogicRuleV1,
   type QuestionV1,
 } from "./v1";
+import { LAST_SHOWN_MESSAGE, shownQuestionCount } from "../hidden-ids";
 
 export interface SchemaProblem {
   /** Creator-facing explanation, prefixed with where the problem is. */
@@ -305,6 +306,15 @@ export function validateSemantics(schema: FormSchemaV1Type): void {
  */
 export function validateForPublish(schema: FormSchemaV1Type): void {
   validateSemantics(schema);
+  // Hiding (P1 spec 10) must leave something to answer.
+  if (
+    schema.questions.some((q) => q.hiddenFromRespondents) &&
+    shownQuestionCount(schema) === 0
+  ) {
+    throw new FormSchemaError("every question is hidden", "all_hidden", {
+      message: LAST_SHOWN_MESSAGE,
+    });
+  }
   // A question every path skips (QA FC15-43) is a flow-map issue, not
   // a reason to refuse publishing: issues never block it (NF26-14).
   const unfinished = analyzeLogic(schema).find(

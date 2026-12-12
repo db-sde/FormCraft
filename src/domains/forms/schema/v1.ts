@@ -726,6 +726,11 @@ const baseQuestionFields = {
    * pipes allowed: "Send me homes in {{answer:q5}}". Unset: OK or Submit.
    * Welcome and statement screens keep theirs in their settings. */
   buttonLabel: optionalSafeText(60),
+  /** Taken off the live form for now (P1 spec 10): kept in the builder,
+   * with its answers, but never shown, never required, and its answer
+   * read as empty. On a page break, hides the whole page after it. A
+   * link value for it is still saved. */
+  hiddenFromRespondents: z.boolean().optional(),
   /** Multiplies the option scores this question adds (default 1). */
   weight: z.number().finite().min(0).max(100).optional(),
   /** "Ask once per person" (phase 23): skipped for a visitor who already

@@ -14,6 +14,11 @@ import { availableOptionIds } from "@/domains/forms/options";
 import { evaluateCondition } from "./conditions";
 import { asDate, asNumber, evaluateExpr, todayIn, type ExprContext } from "./expressions";
 import { evaluateCalculations, type CalcValues } from "./calculations";
+import {
+  hiddenQuestionIds,
+  readsAnswerOf,
+  withoutHiddenAnswers,
+} from "@/domains/forms/hidden-ids";
 
 /**
  * The logic engine (docs/logic-engine.md §2). One deterministic,
@@ -30,7 +35,11 @@ export type NextStep =
 
 export type TraceEntry =
   | { kind: "question_shown"; questionId: string }
-  | { kind: "question_skipped"; questionId: string; reason?: "condition" | "pool" }
+  | {
+      kind: "question_skipped";
+      questionId: string;
+      reason?: "condition" | "pool" | "hidden";
+    }
   | { kind: "rule_matched"; ruleId: string }
   | { kind: "rule_not_matched"; ruleId: string }
   | {
@@ -81,6 +90,8 @@ type Run = {
   ctxBase: Omit<ExprContext, "variables">;
   /** Pool questions this response isn't asked. */
   leftOut: Set<string>;
+  /** Hidden on the live form (P1 spec 10): never shown, answers unread. */
+  hidden: ReadonlySet<string>;
   /** Adaptive groups: for each member question, its group and where the
    * group starts in the form's order. */
   adaptive: Map<string, AdaptiveGroup>;
@@ -166,6 +177,9 @@ function createRun(
   options: EngineOptions,
 ): Run {
   const schema = compiled.schema;
+  // A hidden question's answer (a link value may still be saved) is
+  // read by nothing: rules, calculations and checks see it as empty.
+  answers = withoutHiddenAnswers(schema, answers);
   const adaptive = new Map<string, AdaptiveGroup>();
   for (const pool of schema.pools ?? []) {
     if (!pool.adaptive) continue;
@@ -190,6 +204,7 @@ function createRun(
     leftOut: schema.pools?.length
       ? questionsLeftOut(schema, options.seed ?? "")
       : new Set(),
+    hidden: hiddenQuestionIds(schema),
     variables: new Map((schema.variables ?? []).map((v) => [v.id, v])),
     questions: new Map(schema.questions.map((q) => [q.id, q])),
     calcCache: new WeakMap(),
@@ -384,7 +399,12 @@ function runRules(
 ): (NextStep & { ruleId: string }) | null {
   let navigation: (NextStep & { ruleId: string }) | null = null;
   for (const rule of rules) {
-    const matched = !rule.when || evaluateCondition(rule.when, ctxOf(run, state));
+    // A rule that reads a hidden question is skipped while it's hidden:
+    // its conditions count as not met (P1 spec 10).
+    const matched =
+      !rule.when ||
+      (!readsAnswerOf(rule.when, run.hidden) &&
+        evaluateCondition(rule.when, ctxOf(run, state)));
     if (!matched) {
       trace(state, { kind: "rule_not_matched", ruleId: rule.id });
       continue;
@@ -467,7 +487,7 @@ function sequenceOf(run: Run, group: AdaptiveGroup) {
 }
 
 function isQuestionVisible(run: Run, state: EngineState, question: QuestionV1): boolean {
-  if (run.leftOut.has(question.id)) return false;
+  if (run.leftOut.has(question.id) || run.hidden.has(question.id)) return false;
   const group = run.adaptive.get(question.id);
   if (group && !sequenceOf(run, group).asked.includes(question.id)) return false;
   // Carried-forward options with nothing left to choose from: skip it.
@@ -511,7 +531,11 @@ function nextVisible(
     trace(state, {
       kind: "question_skipped",
       questionId: id,
-      reason: run.leftOut.has(id) || group ? "pool" : "condition",
+      reason: run.hidden.has(id)
+        ? "hidden"
+        : run.leftOut.has(id) || group
+          ? "pool"
+          : "condition",
     });
     // Its "after this question" rules still decide where to go, as if
     // the respondent had passed it (FC4-07: an ending rule on a pool

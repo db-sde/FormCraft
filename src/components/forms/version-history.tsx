@@ -58,6 +58,11 @@ export function VersionHistory({
                   {v.publishedBy ? ` · ${v.publishedBy}` : ""} · {v.responseCount}{" "}
                   response
                   {v.responseCount === 1 ? "" : "s"}
+                  {v.changes.map((c) => (
+                    <span key={`${c.label}-${c.hidden}`} className="block">
+                      {c.hidden ? "Hid" : "Showed again"} “{c.label}”
+                    </span>
+                  ))}
                 </span>
                 <Button
                   variant="outline"

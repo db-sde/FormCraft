@@ -82,7 +82,8 @@ Last updated: 2026-12-12
   checkboxes over 8 options → dropdown. Checked: `npm run check`, unit
   and integration `toggle-fields`, e2e `toggle-fields` on a local
   production build.
-- **Spec 14 (answer piping in more places): built, not yet pushed.**
+- **Spec 14 (answer piping in more places): done and deployed**
+  (fdaaecf).
   No migration. Pipes, each with an optional fallback
   (`{{answer:id|fallback}}`), work in choice labels, "Other" text and
   box, placeholders and a new per-question "Button text", besides
@@ -96,7 +97,22 @@ Last updated: 2026-12-12
   template. Typeform recall comes in as pipes. Checked: `npm run check`,
   unit and integration `answer-piping`, e2e `answer-piping` on a local
   production build.
-- Next: specs 10, 8, 9, 11, 7, 13, 17, 12.
+- **Spec 10 (hide a page or question on the live form): built, not yet
+  pushed.** No migration. An eye button on each question row (and
+  "Hide on the live form" in the phone menu) sets
+  `hiddenFromRespondents`; it applies on the next publish. Hidden
+  questions are greyed and struck through, with a banner ("Its N
+  answers stay in Responses and CSV", Show again) and a "Show on the
+  live form" switch listing the rules, show conditions, calculations,
+  pipes, link value and Required it affects. A "N changes to publish"
+  chip sits by the save status. Engine: never shown or required,
+  answer read as empty, rules reading it skipped; the server keeps only
+  a valid link value for it; the last shown question can't be hidden.
+  Responses table eye icon, "Hidden since" on analytics cards, no
+  drop-off for it, and "Hid / Showed again" in version history.
+  Checked: `npm run check`, unit and integration `hide-on-live-form`,
+  e2e `hide-on-live-form` on a local production build.
+- Next: specs 8, 9, 11, 7, 13, 17, 12.
 
 ## Previous milestone (tech issues of 9 Dec)
 

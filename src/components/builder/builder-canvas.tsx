@@ -116,7 +116,10 @@ export function BuilderCanvas({
   onCommit,
   onOpenLogic,
   toolbar,
+  banner,
 }: {
+  /** Above the stage: "Hidden on the live form" (P1 spec 10). */
+  banner?: React.ReactNode;
   /** At the start of the row above the stage: the List / Map switch. */
   toolbar?: React.ReactNode;
   /** The whole form, for answer jumps and show conditions on the canvas
@@ -226,6 +229,7 @@ export function BuilderCanvas({
         )}
       </div>
 
+      {banner}
       {item.kind === "question" && schema && item.question.visibleIf && (
         <div className="bg-card border-ink flex w-full max-w-[860px] items-center gap-2.5 rounded-md border px-3.5 py-2.5 text-[13.5px]">
           <Eye className="text-muted-foreground size-4 shrink-0" />
@@ -287,7 +291,13 @@ export function BuilderCanvas({
         />
       )}
 
-      <div className="border-ink shadow-lift aspect-[4/3] max-h-[calc(100dvh-190px)] min-h-[460px] w-full max-w-[860px] overflow-hidden rounded-lg border bg-white">
+      <div
+        className={cn(
+          "border-ink shadow-lift aspect-[4/3] max-h-[calc(100dvh-190px)] min-h-[460px] w-full max-w-[860px] overflow-hidden rounded-lg border bg-white",
+          // Hidden on the live form: greyed, still editable.
+          banner && "opacity-50 focus-within:opacity-100",
+        )}
+      >
         {item.kind === "question" && (
           <QuestionStage
             theme={theme}

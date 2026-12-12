@@ -35,6 +35,7 @@ import {
   MAX_SYNCHRONOUS_EXPORT_ROWS,
 } from "@/domains/exports";
 import { NON_ANSWERABLE_TYPES } from "@/domains/forms/schema/question-types";
+import { isHiddenQuestion } from "@/domains/forms/hidden-ids";
 
 type Client = SupabaseClient<Database>;
 
@@ -240,7 +241,13 @@ export type ResponseListPage = {
   totalCount: number;
   page: number;
   pageCount: number;
-  previewColumns: { questionId: string; number: number | null; label: string }[];
+  previewColumns: {
+    questionId: string;
+    number: number | null;
+    label: string;
+    /** Hidden on the form (P1 spec 10). */
+    hiddenOnForm?: boolean;
+  }[];
   /** The form's scores and results (variables), a column each, so the
    * creator sees why someone got their ending (QA FC4-12). */
   resultColumns: string[];
@@ -568,6 +575,7 @@ export async function listResponses(
       questionId: q.id,
       number: numbers.get(q.id) ?? null,
       label: questionColumnLabel(q),
+      hiddenOnForm: latest ? isHiddenQuestion(latest, q.id) : false,
     })),
     resultColumns,
   };

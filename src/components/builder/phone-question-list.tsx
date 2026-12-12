@@ -9,6 +9,7 @@ import { questionTypeLabel, TypeTile, addKindOf } from "./question-meta";
 import { DRAGGED_CARD, DROP_SLOT, passesMiddle, previewOrder } from "./drag-order";
 import type { QuestionLogicMarks } from "./question-list";
 import { cn } from "cn";
+import { hiddenQuestionIds } from "@/domains/forms/hidden-ids";
 
 /** How long a finger rests on a card before it lifts for dragging. */
 const LONG_PRESS_MS = 420;
@@ -218,6 +219,8 @@ export function PhoneQuestionList({
   return (
     <ol ref={listRef} className="flex flex-col gap-2.5" aria-label="Questions">
       {order.map((index, position) => {
+        // P1 spec 10.
+        const hiddenIds = hiddenQuestionIds({ questions });
         const question = questions[index];
         const selected = question.id === selectedId;
         const pinned = question.type === "welcome_screen";
@@ -269,7 +272,12 @@ export function PhoneQuestionList({
                     <TypeTile type={addKindOf(question)} size={30} bordered={false} />
                   )}
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="truncate text-[15px] leading-snug font-medium">
+                    <span
+                      className={cn(
+                        "truncate text-[15px] leading-snug font-medium",
+                        hiddenIds.has(question.id) && "line-through opacity-60",
+                      )}
+                    >
                       {label}
                     </span>
                     <span
@@ -278,7 +286,9 @@ export function PhoneQuestionList({
                         marks?.toFix ? "text-destructive" : "text-muted-foreground",
                       )}
                     >
-                      {subtitle(question, marks)}
+                      {hiddenIds.has(question.id)
+                        ? "Hidden from respondents"
+                        : subtitle(question, marks)}
                     </span>
                   </span>
                   {invalidId === question.id && (

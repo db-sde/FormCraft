@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Download, Eye, Link2, Mail, MoreHorizontal, Trash2 } from "lucide-react";
+import { Download, Eye, EyeOff, Link2, Mail, MoreHorizontal, Trash2 } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import {
@@ -337,6 +337,13 @@ export function ResponsesTable({
                     </span>
                   )}
                   {c.number != null && " "}
+                  {c.hiddenOnForm && (
+                    // P1 spec 10: kept, with its earlier answers.
+                    <EyeOff
+                      className="mr-1 inline size-3.5 align-[-2px]"
+                      aria-label="Hidden from respondents"
+                    />
+                  )}
                   {c.label}
                   {c.key === sortedColumn && <span aria-hidden> ↓</span>}
                 </th>

@@ -11,7 +11,7 @@ import { legacyToRule } from "@/domains/logic/engine";
  * rules are covered by the same code.
  */
 
-function exprUsesQuestion(expr: Expr, questionId: string): boolean {
+export function exprUsesQuestion(expr: Expr, questionId: string): boolean {
   switch (expr.type) {
     case "answer":
       return expr.questionId === questionId;

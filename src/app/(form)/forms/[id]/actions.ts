@@ -544,3 +544,27 @@ export async function proposeFormEditAction(
     };
   }
 }
+
+/**
+ * How many answers a question has collected, for the builder's "412
+ * earlier answers are kept" when it's hidden (P1 spec 10). Read as the
+ * signed-in member, so RLS limits it to their own workspace's forms.
+ */
+export async function questionAnswerCountAction(
+  formId: string,
+  questionId: string,
+): Promise<number | null> {
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(questionId)) return null;
+  const { supabase, workspace } = await getCurrentWorkspace();
+  const { count, error } = await supabase
+    .from("answers")
+    .select("id, responses!inner(form_id, forms!inner(workspace_id))", {
+      count: "exact",
+      head: true,
+    })
+    .eq("question_id", questionId)
+    .eq("responses.form_id", formId)
+    .eq("responses.forms.workspace_id", workspace.id);
+  if (error) return null;
+  return count ?? 0;
+}

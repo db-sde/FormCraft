@@ -4,11 +4,20 @@ import { defaultTagText } from "@/domains/forms/defaults";
 import { readableRecall } from "@/domains/logic/recall-pattern";
 import { useState } from "react";
 import { questionNumbers } from "@/domains/forms/question-numbers";
-import { ChevronUp, ChevronDown, Copy, GripVertical, Trash2 } from "lucide-react";
+import {
+  ChevronUp,
+  ChevronDown,
+  Copy,
+  Eye,
+  EyeOff,
+  GripVertical,
+  Trash2,
+} from "lucide-react";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
 import { QUESTION_TYPE_META, TypeTile, addKindOf } from "./question-meta";
 import { cn } from "cn";
 import { DRAGGED_CARD, DROP_SLOT, passesMiddle, previewOrder } from "./drag-order";
+import { hiddenQuestionIds } from "@/domains/forms/hidden-ids";
 
 const ROW_ACTION =
   "fc-focus grid size-6 place-items-center rounded-xs hover:bg-hover-wash-strong disabled:opacity-30 max-lg:size-8";
@@ -106,8 +115,11 @@ export function QuestionList({
   onReorder,
   onDuplicate,
   onDelete,
+  onToggleHidden,
   logic,
 }: {
+  /** Hide from respondents / show again (P1 spec 10). */
+  onToggleHidden?: (id: string) => void;
   /** Logic marks per question (builder fixes §3, §8): jumps after it,
    * "shown only when", and jumps that need fixing. */
   logic?: Map<string, QuestionLogicMarks>;
@@ -134,6 +146,8 @@ export function QuestionList({
   const order = previewOrder(questions.length, dragIndex, overIndex);
   // Respondent-facing numbers: the welcome screen and page breaks have none.
   const numbers = questionNumbers(questions);
+  // Hidden on the live form, by itself or with its page (P1 spec 10).
+  const hiddenIds = hiddenQuestionIds({ questions });
   const moveTo = (at: number, y: number, row: HTMLElement) => {
     if (
       dragIndex === null ||
@@ -162,6 +176,8 @@ export function QuestionList({
         const pinned = question.type === "welcome_screen";
         const number = numbers.get(question.id);
         const pageBreak = question.type === "page_break";
+        const hidden = hiddenIds.has(question.id);
+        const ownHidden = question.hiddenFromRespondents === true;
         const label = pageBreak
           ? question.label.trim()
             ? `Page · ${question.label.trim()}`
@@ -281,10 +297,17 @@ export function QuestionList({
                 className={cn(
                   "truncate text-[13.5px]",
                   selected ? "font-bold" : "font-medium",
+                  hidden && "line-through opacity-60",
                 )}
               >
                 {label}
               </span>
+              {hidden && !selected && (
+                <EyeOff
+                  className="text-muted-foreground ml-auto size-3.5 shrink-0"
+                  aria-label={ownHidden ? "Hidden from respondents" : "On a hidden page"}
+                />
+              )}
               {!selected &&
                 (question.media?.kind === "video_link" ||
                   question.media?.kind === "gif") && (
@@ -323,7 +346,7 @@ export function QuestionList({
                 !selected &&
                   // Phones and touch screens have no hover: always shown there,
                   // the way to reorder without dragging (F-52).
-                  "max-w-0 overflow-hidden opacity-0 group-focus-within:max-w-28 group-focus-within:opacity-100 group-hover:max-w-28 group-hover:opacity-100 max-lg:max-w-28 max-lg:opacity-100 [@media(hover:none)]:max-w-28 [@media(hover:none)]:opacity-100",
+                  "max-w-0 overflow-hidden opacity-0 group-focus-within:max-w-36 group-focus-within:opacity-100 group-hover:max-w-36 group-hover:opacity-100 max-lg:max-w-36 max-lg:opacity-100 [@media(hover:none)]:max-w-36 [@media(hover:none)]:opacity-100",
               )}
             >
               {!pinned && (
@@ -358,6 +381,26 @@ export function QuestionList({
                     <Copy className="size-[13px]" />
                   </button>
                 </>
+              )}
+              {onToggleHidden && (
+                <button
+                  type="button"
+                  className={ROW_ACTION}
+                  aria-pressed={ownHidden}
+                  aria-label={
+                    ownHidden
+                      ? `Show "${label}" to respondents again`
+                      : `Hide "${label}" from respondents`
+                  }
+                  title={ownHidden ? "Show again" : "Hide from respondents"}
+                  onClick={() => onToggleHidden(question.id)}
+                >
+                  {ownHidden ? (
+                    <Eye className="size-[13px]" />
+                  ) : (
+                    <EyeOff className="size-[13px]" />
+                  )}
+                </button>
               )}
               {questions.length > 1 && (
                 <button

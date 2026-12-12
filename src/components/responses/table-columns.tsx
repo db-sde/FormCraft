@@ -21,6 +21,8 @@ export type TableColumn = {
   width: number;
   /** Shown until someone changes it. */
   hiddenByDefault?: boolean;
+  /** Its question is hidden on the live form (P1 spec 10). */
+  hiddenOnForm?: boolean;
 };
 
 type Stored = { order: string[]; hidden: string[] };
