@@ -5707,3 +5707,72 @@ agreed_at }`, taking the text from the form version and its own clock,
   is wrong.
 - **Templates and copies** keep rows (the id refresh now maps a row's
   `items`). Imports stay one per row, as specified.
+
+## 2026-12-12 — P1 features, spec 13: media embeds and content blocks (migration 122)
+
+- **A block stores a provider and an id, never the pasted URL** (the
+  spec's data model has `url`). The schema checks each id against the
+  service's own id form, and the player address is built from it, so a
+  form can only ever frame each service's official embed page. Short
+  links (vm.tiktok.com, spoti.fi, spotify.link, on.soundcloud.com,
+  pin.it, fb.watch) and Bluesky handles are followed on the server when
+  the link is added, only ever onto the same service's domains, at most
+  five hops; what's stored is the id they lead to.
+- **The 17 services' embed pages**: YouTube (no-cookie), Vimeo (dnt),
+  Loom, TikTok `embed/v2`, Twitch (player and clips, `parent` is the
+  form's own host), Spotify, SoundCloud's widget, Apple Music and
+  Podcasts' embed hosts, X `platform.twitter.com` (dnt), Instagram
+  `/embed/captioned`, Facebook's post and video plugins, LinkedIn
+  `embed/feed/update`, Threads `/embed`, Bluesky `embed.bsky.app`,
+  Reddit `embed.reddit.com`, Pinterest's `ext/embed.html`. Only form
+  pages allow these in `frame-src`; the builder's policy is unchanged,
+  so its Preview shows the facade and says the player loads on the live
+  form.
+- **Previews and pictures** come from each service's official oEmbed
+  endpoint when the link is added (account, title or a text post's
+  first line, and whether there's a picture), and the picture is served
+  by `/api/responses/media/thumb/{provider}/embed?id=…` (ids can hold
+  "/", so the id is in the query), cached a week. Twitch, Apple and
+  LinkedIn have no open oEmbed: their facade shows the service's name
+  and, where the link has one, the account. Instagram, Facebook and
+  Threads need a Meta app token (`META_OEMBED_TOKEN`, server only);
+  without it they fall back the same way. A page is never scraped.
+- **"This post isn't available"**: the oEmbed answer 400/401/403/404/
+  410 means gone; anything else (slow, rate limited) proves nothing and
+  changes nothing. The result is kept in `embed_checks` (provider, id,
+  available, checked_at), a fact about a public post with no workspace
+  in it, service role only. Checked when the link is added and daily in
+  the retention cron for every published form (oldest first, 300 a run,
+  5 at a time); checks for posts no form uses are dropped after 30 days.
+  The live form shows the message; the builder flags the block.
+- **Unfinished blocks save in a draft** (a media block with no link, a
+  picture with no file, an empty text) so the builder can autosave while
+  someone fills them in. The live form skips them, and publishing is
+  refused with "Question 2 has a media block with no link. Finish it or
+  remove it, then publish." A picture's alt text is required to publish.
+- **Pictures**: uploaded like question media (theme-assets bucket),
+  stored as the file's address. The brand kit (spec 12) isn't built
+  yet; it can add a picker later without a schema change.
+- **Text** uses the same light formatting as notices (bold, italic,
+  links, "- " lists, paragraphs) and pipes answers (`{{answer:id}}`).
+  Translations don't cover block text yet: a translated form shows the
+  default language's blocks.
+- **Plans**: blocks under questions are every plan. A media block on an
+  ending needs Pro (`ending_media`, migration 122 adds it to the plans
+  table); text, pictures and dividers on endings are every plan. As with
+  other plan features, it's checked at publish, and a form published
+  before a downgrade keeps working as published.
+- **Respondents**: blocks sit between the description and the answers,
+  16 px apart, in the one-at-a-time and classic layouts and on endings.
+  Tall posts are capped at 70% of the screen and scroll inside; the
+  facade's picture at 420 px. In the one-at-a-time layout, when blocks
+  push the answer below the fold an "Answer below" button scrolls to it
+  (translated into the 11 languages). The iframe has the spec's sandbox
+  and referrer policy, plus an "Open on {service}" link.
+- **Builder**: "Under the title" in the right panel for questions,
+  welcome and statement screens, and endings: the list (drag, or
+  Alt+arrows, to reorder), an "Add under the title" menu, and the
+  selected block's settings (Link with the 17 services, Size, or Text,
+  or Image with alt text and fit). Up to 6. The question list shows
+  "3 blocks". An Instagram (or other non-video) link in the Video box
+  offers "Add it as a content block instead".

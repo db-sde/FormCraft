@@ -575,6 +575,19 @@ except)`: an earlier response that counts (completed within the
 - The retention cron deletes items older than 30 days, with their files.
   `admin_apply_privacy_erasure` also erases matching responses in Trash.
 
+## Linked posts (migration 122, P1 spec 13)
+
+- `embed_checks (provider, embed_id, available, checked_at)`: whether a
+  public post a form links to is still there, from the service's oEmbed
+  answer. Written when a builder adds the link and by the retention
+  cron's daily `embed_checks` job (published forms only); rows for
+  posts no form uses are dropped after 30 days. No tenant data, no
+  policies: service role only (the restrictive MFA policy as on every
+  table).
+- `plans.entitlements` gains `ending_media` (media blocks on endings:
+  Pro, Business, Agency, Enterprise), and `private.entitlement_kinds()`
+  lists it.
+
 ## Identity & versioning rules encoded in schema
 
 - Question ids are `text` (short nanoid), generated client-side at

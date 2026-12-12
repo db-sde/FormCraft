@@ -17,6 +17,7 @@ import {
 } from "@/domains/forms/media";
 import { createClient } from "@/lib/supabase/client";
 import {
+  embedLinkAction,
   gifPosterAction,
   themeAssetUploadAction,
   videoLinkAction,
@@ -33,6 +34,8 @@ import {
   Segmented,
   SwitchRow,
 } from "./panel-ui";
+import { EMBED_SPECS, parseEmbedUrl } from "@/domains/forms/embeds";
+import type { ContentBlockV1 } from "@/domains/forms/schema/v1";
 
 type Tab = "image" | "gif" | "video";
 type VideoMedia = Extract<ResolvedMedia, { kind: "video_link" }>;
@@ -74,7 +77,11 @@ export function MediaSettings({
   workspaceId,
   formId,
   allowSide = true,
+  onAddBlock,
 }: {
+  /** A link from another service (an Instagram post…) can go under the
+   * title instead (P1 spec 13). Absent when there's no room. */
+  onAddBlock?: (block: ContentBlockV1) => void;
   media: ResolvedMedia | null;
   onChange: (media: ResolvedMedia | undefined) => void;
   workspaceId: string;
@@ -221,6 +228,7 @@ export function MediaSettings({
           media={media?.kind === "video_link" ? media : null}
           onChange={onChange}
           allowSide={allowSide}
+          onAddBlock={onAddBlock}
         />
       )}
     </>
@@ -361,7 +369,9 @@ function VideoFields({
   media,
   onChange,
   allowSide,
+  onAddBlock,
 }: {
+  onAddBlock?: (block: ContentBlockV1) => void;
   media: VideoMedia | null;
   onChange: (media: ResolvedMedia | undefined) => void;
   allowSide: boolean;
@@ -372,6 +382,34 @@ function VideoFields({
   const [warning, setWarning] = useState<string | null>(null);
   const [startDraft, setStartDraft] = useState<string | null>(null);
   const shown = draft ?? (media ? shownLink(media) : "");
+  // A post or track from one of the other services (P1 spec 13).
+  const other = draft !== null && !parseVideoUrl(draft) ? parseEmbedUrl(draft) : null;
+  const elsewhere =
+    other && !["youtube", "vimeo", "loom"].includes(other.provider) ? other : null;
+
+  async function addAsBlock(text: string) {
+    if (!onAddBlock) return;
+    setChecking(true);
+    try {
+      const result = await embedLinkAction(text).catch(() => null);
+      if (!result?.ok) {
+        setError(result?.message ?? "Couldn't add the link. Try again.");
+        return;
+      }
+      onAddBlock({
+        id: `blk_${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}`,
+        kind: "embed",
+        provider: result.provider,
+        embedId: result.embedId,
+        size: "width",
+        preview: result.preview,
+      });
+      setDraft(null);
+      setError(null);
+    } finally {
+      setChecking(false);
+    }
+  }
 
   async function applyLink(text: string) {
     const parsed = parseVideoUrl(text);
@@ -452,8 +490,19 @@ function VideoFields({
       </PanelField>
       {error && (
         <p role="alert" className="text-destructive col-span-full -mt-1 text-xs">
-          {error}
+          {elsewhere
+            ? `${EMBED_SPECS[elsewhere.provider].name} links can't be the main video.`
+            : error}
         </p>
+      )}
+      {error && elsewhere && onAddBlock && draft !== null && (
+        <button
+          type="button"
+          onClick={() => void addAsBlock(draft)}
+          className="fc-focus border-input hover:bg-hover-wash col-span-full -mt-1 h-[34px] rounded-[8px] border text-[13px] font-semibold max-md:h-11"
+        >
+          Add it as a content block instead
+        </button>
       )}
       {checking && (
         <p className="text-muted-foreground col-span-full -mt-1 text-xs">

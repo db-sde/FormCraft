@@ -275,6 +275,14 @@ Trash, `?permanent=true` deletes for good. Webhook events
 (`422 too_many_for_trash` above that) and takes `permanent: true` from
 an admin.
 
+**Changelog, 12 Dec 2026 (P1 spec 13).** Questions and endings in
+`GET /api/v1/forms/:id` may carry `blocks` (text, image, embed, divider;
+see docs/form-schema.md). An embed is a `provider` and an `embedId`,
+not a URL. `GET /api/responses/media/thumb/:provider/embed?id=…` serves
+a linked post's preview picture (public, cached a week; 404 for an id
+the service can't have). Blocks are not answers and don't appear in
+responses or exports.
+
 ## Webhooks (creator-configured, outbound)
 
 Endpoints have a `kind`: `webhook` (signed JSON, below), `slack` (a

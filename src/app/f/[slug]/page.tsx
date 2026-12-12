@@ -60,6 +60,7 @@ import {
   repeatKey,
 } from "@/domains/responses/repeats";
 import { renderRecall } from "@/domains/logic/recall";
+import { unavailableEmbeds } from "@/domains/forms/embeds-server";
 
 /** One lookup per request, shared by the page and its metadata. */
 const loadPublicForm = cache(async (slug: string) => {
@@ -394,6 +395,8 @@ export default async function PublicFormPage({
       : undefined,
     // Who's asked is decided here, from where the visitor is.
     meta: meta ? metaRuntime(meta, visitorPlace(requestHeaders)) : null,
+    // Linked posts the checks found gone (P1 spec 13).
+    unavailableEmbeds: await unavailableEmbeds(createAdminClient(), compiled.schema),
   };
 
   return (

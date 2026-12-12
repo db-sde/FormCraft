@@ -220,6 +220,8 @@ import {
 } from "@/domains/forms/rows";
 import { PageBoard } from "./page-board";
 import { QuestionRowSection, RowLayoutPanel } from "./row-settings";
+import { embedKey, embedsIn } from "@/domains/forms/embeds";
+import { embedStatusAction } from "@/app/(form)/forms/[id]/asset-actions";
 
 type Selection =
   | { kind: "question"; id: string }
@@ -721,6 +723,32 @@ export function FormBuilder({
     [entitlements, schema],
   );
   const planWarning = livePlanWarning === undefined ? savedPlanWarning : livePlanWarning;
+  // Linked posts the checks found gone (P1 spec 13): flagged in the
+  // panel. Asked again whenever the form's links change.
+  const embedList = useMemo(
+    () => embedsIn(schema).filter((e) => e.embedId !== ""),
+    [schema],
+  );
+  const embedSignature = embedList.map((e) => embedKey(e.provider, e.embedId)).join(" ");
+  const [unavailableEmbeds, setUnavailableEmbeds] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
+  useEffect(() => {
+    if (!embedSignature) return;
+    let cancelled = false;
+    const items = embedSignature.split(" ").map((key) => {
+      const i = key.indexOf(":");
+      return { provider: key.slice(0, i), embedId: key.slice(i + 1) };
+    });
+    embedStatusAction(items)
+      .then((keys) => {
+        if (!cancelled) setUnavailableEmbeds(new Set(keys));
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [embedSignature]);
 
   useEffect(() => () => clearTimeout(retryTimerRef.current), []);
   // Back online (a phone leaving a tunnel, F-52): save what's waiting now
@@ -3130,6 +3158,7 @@ export function FormBuilder({
                       <SettingsPanel
                         workspaceId={workspaceId}
                         uploadMaxMb={Math.min(entitlements?.upload_mb ?? 100, 100)}
+                        unavailableEmbeds={unavailableEmbeds}
                         formId={formId}
                         layout={schema.meta.layout ?? "conversational"}
                         formAutoAdvance={schema.meta.autoAdvance}
@@ -3212,6 +3241,8 @@ export function FormBuilder({
                       brandingRemovable={brandingRemovable}
                       workspaceId={workspaceId}
                       formId={formId}
+                      endingMediaAllowed={entitlements?.ending_media ?? true}
+                      unavailableEmbeds={unavailableEmbeds}
                     />
                   )}
                   {selection.kind === "theme" && (

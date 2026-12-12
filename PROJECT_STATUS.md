@@ -167,7 +167,16 @@ Last updated: 2026-12-12
   and the phone menu. `layout.rows` in the API. Checked: `npm run
 check`, unit `multi-column`, e2e `multi-column` on a local production
   build.
-- Next: specs 13, 17, 12.
+- **Spec 13 (media embeds and content blocks): built, not yet
+  deployed.** Migration 122 (`embed_checks`, `ending_media` on Pro and
+  up) is applied locally only. Up to 6 blocks (text, picture, media
+  from a link to one of 17 services, divider) under a question's or an
+  ending's title; facades that load nothing from the service until a
+  tap, pictures from our own host, "This post isn't available" from the
+  add-time and daily checks, "Answer below", Pro for media on endings.
+  Checked: `npm run check`, unit `media-embeds`, e2e `media-embeds` and
+  the builder/runtime regression set on a local production build.
+- Next: specs 17, 12.
 
 ## Previous milestone (tech issues of 9 Dec)
 

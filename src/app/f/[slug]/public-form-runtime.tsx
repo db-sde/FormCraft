@@ -38,6 +38,7 @@ import {
   uiStrings,
   type LanguageCode,
 } from "@/domains/forms/i18n";
+import { EmbedStateContext } from "@/components/runtime/content-blocks";
 
 const RESUME_NOTICE: Record<Exclude<ResumeResult, { ok: true }>["reason"], string> = {
   invalid: "That link doesn't work, so you're starting fresh.",
@@ -270,6 +271,7 @@ export function PublicFormRuntime({
   lookOnly = false,
   onCompleted,
   meta = null,
+  unavailableEmbeds = [],
 }: {
   /** A look-only preview (the WordPress block's editor preview, P1 spec
    * 6): counts no view and sends no step analytics. The editor shows it
@@ -278,6 +280,8 @@ export function PublicFormRuntime({
   /** Meta Conversions API (Formflow features, stage 3): the consent line
    * and the events the pixel shares ids with the server for. */
   meta?: MetaRuntime | null;
+  /** Linked posts that aren't there any more (P1 spec 13). */
+  unavailableEmbeds?: string[];
   /** False when the form's Products orders aren't charged (FC4-08). */
   ordersCharged?: boolean;
   /** Kiosk mode (F-15): nothing is kept in this browser between people
@@ -324,6 +328,14 @@ export function PublicFormRuntime({
    * question, checked once they move past it. */
   repeatQuestionId?: string;
 }) {
+  const unavailableKey = unavailableEmbeds.join(" ");
+  const embedState = useMemo(
+    () => ({
+      unavailable: new Set(unavailableKey ? unavailableKey.split(" ") : []),
+      live: true,
+    }),
+    [unavailableKey],
+  );
   // In-form variant (F-29): the assigned arm, until a resumed response
   // says which arm it was served.
   const [activeVariant, setActiveVariant] = useState(variant);
@@ -1201,119 +1213,121 @@ export function PublicFormRuntime({
 
   return (
     <OrdersChargedProvider value={ordersCharged}>
-      {/* Radix controls (radio groups, menus) follow the language's
+      <EmbedStateContext.Provider value={embedState}>
+        {/* Radix controls (radio groups, menus) follow the language's
           direction too; on their own they say ltr (QA FC15-50). */}
-      <Direction.Provider
-        dir={RTL_LANGUAGES.has(language as LanguageCode) ? "rtl" : "ltr"}
-      >
-        <div
-          ref={frameRef}
-          dir={RTL_LANGUAGES.has(language as LanguageCode) ? "rtl" : undefined}
-          // No sideways scrolling in a right-to-left form.
-          className="fc-custom-scope relative overflow-x-clip"
+        <Direction.Provider
+          dir={RTL_LANGUAGES.has(language as LanguageCode) ? "rtl" : "ltr"}
         >
-          <FormCustomCss css={compiled.schema.theme.customCss} />
-          {languages.length > 1 && (
-            <label className="absolute end-3 top-3 z-10 flex items-center gap-1.5 rounded-full bg-white/85 px-2.5 py-1 text-[12.5px] shadow-sm">
-              <span className="sr-only">{uiStrings(language).language}</span>
-              <select
-                value={language}
-                onChange={(e) => setLanguage(e.target.value)}
-                className="bg-transparent font-semibold outline-none"
-                aria-label={uiStrings(language).language}
-              >
-                {languages.map((l) => (
-                  <option key={l.code} value={l.code}>
-                    {l.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          {captchaSiteKey && <Turnstile siteKey={captchaSiteKey} ref={turnstileRef} />}
-          {paying && (
-            <PaymentStep
-              theme={theme}
-              embedded={embedded}
-              responseId={paying.responseId}
-              initialQuote={paying.quote}
-              payLaterUrl={kiosk ? null : paying.payLater}
-              onPaid={(paid) => {
-                if (meta?.purchase && metaAllowed) {
-                  pixel("purchase", {
-                    eventId: `pay_${paying.responseId}`,
-                    value:
-                      paid.amount / (paid.currency.toLowerCase() === "jpy" ? 1 : 100),
-                    currency: paid.currency.toUpperCase(),
-                  });
+          <div
+            ref={frameRef}
+            dir={RTL_LANGUAGES.has(language as LanguageCode) ? "rtl" : undefined}
+            // No sideways scrolling in a right-to-left form.
+            className="fc-custom-scope relative overflow-x-clip"
+          >
+            <FormCustomCss css={compiled.schema.theme.customCss} />
+            {languages.length > 1 && (
+              <label className="absolute end-3 top-3 z-10 flex items-center gap-1.5 rounded-full bg-white/85 px-2.5 py-1 text-[12.5px] shadow-sm">
+                <span className="sr-only">{uiStrings(language).language}</span>
+                <select
+                  value={language}
+                  onChange={(e) => setLanguage(e.target.value)}
+                  className="bg-transparent font-semibold outline-none"
+                  aria-label={uiStrings(language).language}
+                >
+                  {languages.map((l) => (
+                    <option key={l.code} value={l.code}>
+                      {l.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {captchaSiteKey && <Turnstile siteKey={captchaSiteKey} ref={turnstileRef} />}
+            {paying && (
+              <PaymentStep
+                theme={theme}
+                embedded={embedded}
+                responseId={paying.responseId}
+                initialQuote={paying.quote}
+                payLaterUrl={kiosk ? null : paying.payLater}
+                onPaid={(paid) => {
+                  if (meta?.purchase && metaAllowed) {
+                    pixel("purchase", {
+                      eventId: `pay_${paying.responseId}`,
+                      value:
+                        paid.amount / (paid.currency.toLowerCase() === "jpy" ? 1 : 100),
+                      currency: paid.currency.toUpperCase(),
+                    });
+                  }
+                  paying.resolve("paid");
+                }}
+                onLater={() => paying.resolve("later")}
+                onRedirect={(url) => paying.resolve({ redirect: url })}
+              />
+            )}
+            <AddressLookupContext.Provider value={{ formId, language }}>
+              <FormRenderer
+                compiled={shown}
+                language={language}
+                // A value from the link wins over a saved partial answer, which
+                // wins over a default (P1 spec 15).
+                initialAnswers={
+                  resumed
+                    ? { ...resumed.answers, ...prefilled }
+                    : Object.keys(prefilled).length
+                      ? prefilled
+                      : undefined
                 }
-                paying.resolve("paid");
-              }}
-              onLater={() => paying.resolve("later")}
-              onRedirect={(url) => paying.resolve({ redirect: url })}
-            />
-          )}
-          <AddressLookupContext.Provider value={{ formId, language }}>
-            <FormRenderer
-              compiled={shown}
-              language={language}
-              // A value from the link wins over a saved partial answer, which
-              // wins over a default (P1 spec 15).
-              initialAnswers={
-                resumed
-                  ? { ...resumed.answers, ...prefilled }
-                  : Object.keys(prefilled).length
-                    ? prefilled
-                    : undefined
-              }
-              initialQuestionId={resumed?.lastQuestionId}
-              initialHistory={resumed?.history}
-              welcomeBack={!!resumed && !!resumed.lastQuestionId}
-              // Not for a resume link: that reopens the same answers anyway.
-              onStartOver={
-                resume
-                  ? undefined
-                  : () => {
-                      store.clear(formId);
-                      window.location.reload();
-                    }
-              }
-              hidden={shownHidden}
-              seed={resumed?.seed ?? freshSeed}
-              brandingRemovable={brandingRemovable}
-              schedulingAllowed={schedulingAllowed}
-              redirectOnEnding
-              onAnswerChange={handleAnswerChange}
-              onComplete={handleComplete}
-              getResponseId={() => ensureSession().then((s) => s.responseId)}
-              savesProgress={savesProgress}
-              onStepEvent={sendStepEvent}
-              followUps={followUps}
-              known={resumed ? known : knownForRuntime}
-              lookups={lookups}
-              scores={scores}
-              onFinishLater={
-                resumeLinks && savesProgress && !kiosk ? finishLater : undefined
-              }
-              notice={resume && !resume.ok ? RESUME_NOTICE[resume.reason] : undefined}
-              submitNote={
-                meta?.askConsent ? (
-                  <MetaConsentLine
-                    text={meta.consentText}
-                    privacyUrl={meta.privacyUrl}
-                    checked={metaConsent}
-                    onChange={setMetaConsent}
-                  />
-                ) : undefined
-              }
-              // Embedded: natural height, reported to the host page so its
-              // iframe grows/shrinks to fit (full-viewport height would pin the
-              // iframe at whatever size it started with).
-              className={embedded ? "min-h-[480px]" : "min-h-dvh"}
-            />
-          </AddressLookupContext.Provider>
-        </div>
-      </Direction.Provider>
+                initialQuestionId={resumed?.lastQuestionId}
+                initialHistory={resumed?.history}
+                welcomeBack={!!resumed && !!resumed.lastQuestionId}
+                // Not for a resume link: that reopens the same answers anyway.
+                onStartOver={
+                  resume
+                    ? undefined
+                    : () => {
+                        store.clear(formId);
+                        window.location.reload();
+                      }
+                }
+                hidden={shownHidden}
+                seed={resumed?.seed ?? freshSeed}
+                brandingRemovable={brandingRemovable}
+                schedulingAllowed={schedulingAllowed}
+                redirectOnEnding
+                onAnswerChange={handleAnswerChange}
+                onComplete={handleComplete}
+                getResponseId={() => ensureSession().then((s) => s.responseId)}
+                savesProgress={savesProgress}
+                onStepEvent={sendStepEvent}
+                followUps={followUps}
+                known={resumed ? known : knownForRuntime}
+                lookups={lookups}
+                scores={scores}
+                onFinishLater={
+                  resumeLinks && savesProgress && !kiosk ? finishLater : undefined
+                }
+                notice={resume && !resume.ok ? RESUME_NOTICE[resume.reason] : undefined}
+                submitNote={
+                  meta?.askConsent ? (
+                    <MetaConsentLine
+                      text={meta.consentText}
+                      privacyUrl={meta.privacyUrl}
+                      checked={metaConsent}
+                      onChange={setMetaConsent}
+                    />
+                  ) : undefined
+                }
+                // Embedded: natural height, reported to the host page so its
+                // iframe grows/shrinks to fit (full-viewport height would pin the
+                // iframe at whatever size it started with).
+                className={embedded ? "min-h-[480px]" : "min-h-dvh"}
+              />
+            </AddressLookupContext.Provider>
+          </div>
+        </Direction.Provider>
+      </EmbedStateContext.Provider>
     </OrdersChargedProvider>
   );
 }

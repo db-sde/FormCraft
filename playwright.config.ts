@@ -55,6 +55,13 @@ process.env.META_GRAPH_BASE = `http://127.0.0.1:${FAKE_META_PORT}`;
 // a stand-in video-media.spec.ts serves, so a test never reaches them.
 export const FAKE_VIDEO_PORT = 4607;
 process.env.VIDEO_PROVIDER_BASE = `http://127.0.0.1:${FAKE_VIDEO_PORT}`;
+// The 17 services media blocks link to (P1 spec 13): a stand-in
+// media-embeds.spec.ts serves.
+export const FAKE_EMBED_PORT = 4608;
+process.env.EMBED_PROVIDER_BASE = `http://127.0.0.1:${FAKE_EMBED_PORT}`;
+// Instagram, Facebook and Threads previews (P1 spec 13) need a Meta app
+// token; a made-up one, sent only to the stand-in above.
+process.env.META_OEMBED_TOKEN ??= "e2e-meta-app|e2e-client-token";
 
 export default defineConfig({
   testDir: "./tests/e2e",

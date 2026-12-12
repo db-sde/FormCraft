@@ -6,6 +6,7 @@ import {
   sliderProblem,
 } from "../slider";
 import { canHold, VIDEO_ID_PATTERNS, VIMEO_HASH_PATTERN } from "../media";
+import { EMBED_PROVIDERS, EMBED_UNSUPPORTED, validEmbedId } from "../embeds";
 import { z } from "zod";
 import {
   ADDRESS_FIELDS,
@@ -694,6 +695,66 @@ export const QuestionMediaV1 = z
   });
 export type QuestionMediaV1 = z.infer<typeof QuestionMediaV1>;
 
+// --- content blocks under the title (P1 spec 13) --------------------------
+
+export const MAX_CONTENT_BLOCKS = 6;
+export const MAX_BLOCK_TEXT = 2000;
+
+/**
+ * Supporting content between a question's (or an ending's) title and
+ * its answers: light-formatted text (**bold**, *italic*, [links](…) and
+ * "- " lists, pipes allowed), a picture with its alt text, media from a
+ * link on one of 17 services (a provider and an id, never the URL; see
+ * domains/forms/embeds.ts), or a divider. Never an answer.
+ */
+export const ContentBlockV1 = z.discriminatedUnion("kind", [
+  z.object({
+    id: stableId,
+    kind: z.literal("text"),
+    text: safeText(MAX_BLOCK_TEXT),
+  }),
+  z.object({
+    id: stableId,
+    kind: z.literal("image"),
+    /** Empty while the draft has no picture yet (publishing refuses it). */
+    url: z.union([z.literal(""), webUrl]),
+    /** Required to publish. */
+    alt: safeText(300),
+    fit: z.enum(["width", "original"]).default("width"),
+  }),
+  z
+    .object({
+      id: stableId,
+      kind: z.literal("embed"),
+      provider: z.enum(EMBED_PROVIDERS),
+      /** Empty while the draft has no link yet (publishing refuses it). */
+      embedId: z.string().max(300),
+      size: z.enum(["width", "small"]).default("width"),
+      /** Fetched when the link was added: shown on the facade. */
+      preview: z
+        .object({
+          title: optionalSafeText(200),
+          author: optionalSafeText(100),
+          /** A picture is served from our own server. */
+          thumb: z.boolean().optional(),
+        })
+        .default({}),
+    })
+    .refine((b) => b.embedId === "" || validEmbedId(b.provider, b.embedId), {
+      message: EMBED_UNSUPPORTED,
+      path: ["embedId"],
+    }),
+  z.object({ id: stableId, kind: z.literal("divider") }),
+]);
+export type ContentBlockV1 = z.infer<typeof ContentBlockV1>;
+
+const contentBlocks = z
+  .array(ContentBlockV1)
+  .max(MAX_CONTENT_BLOCKS, `At most ${MAX_CONTENT_BLOCKS} blocks.`)
+  .refine((list) => new Set(list.map((b) => b.id)).size === list.length, {
+    message: "Two blocks share the same id.",
+  });
+
 // --- discriminated question union --------------------------------------
 
 const baseQuestionFields = {
@@ -711,6 +772,8 @@ const baseQuestionFields = {
   /** A picture, GIF or video link (P1 spec 2). When set it replaces
    * `image` (and a welcome screen's or statement's own picture). */
   media: QuestionMediaV1.optional(),
+  /** Text, pictures, media and dividers under the title (P1 spec 13). */
+  blocks: contentBlocks.optional(),
   required: z.boolean().default(false),
   /** Shown only when this holds; otherwise skipped (never required). */
   visibleIf: Condition.optional(),
@@ -933,6 +996,8 @@ export const EndingV1 = z.object({
   scheduler: z.object({ provider: z.enum(["calendly", "cal"]), url: webUrl }).optional(),
   /** A picture, GIF or video link above the title (P1 spec 2). */
   media: QuestionMediaV1.optional(),
+  /** Under the title (P1 spec 13). Media from a link here needs Pro. */
+  blocks: contentBlocks.optional(),
 });
 export type EndingV1 = z.infer<typeof EndingV1>;
 

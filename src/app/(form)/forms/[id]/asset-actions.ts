@@ -4,6 +4,21 @@ import { z } from "zod";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { parseVideoUrl, VIDEO_LINK_HELP, type ParsedVideo } from "@/domains/forms/media";
 import { fetchVideoDetails } from "@/domains/forms/media-server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { rateLimit } from "@/domains/abuse/limit";
+import {
+  EMBED_PROVIDERS,
+  EMBED_UNSUPPORTED,
+  embedKey,
+  validEmbedId,
+  type EmbedProvider,
+} from "@/domains/forms/embeds";
+import {
+  checkEmbed,
+  recordEmbedCheck,
+  resolveEmbedLink,
+  type EmbedPreview,
+} from "@/domains/forms/embeds-server";
 
 const EXTENSIONS: Record<string, string> = {
   "image/png": "png",
@@ -131,4 +146,85 @@ export async function gifPosterAction(
   } catch {
     return { ok: false };
   }
+}
+
+export type EmbedLinkResult =
+  | {
+      ok: true;
+      provider: EmbedProvider;
+      embedId: string;
+      preview: EmbedPreview;
+      /** The service says it's private, deleted or age-restricted. */
+      unavailable: boolean;
+    }
+  | { ok: false; message: string };
+
+/**
+ * A link pasted into "Media from a link" (P1 spec 13): short links and
+ * Bluesky handles followed, the post checked once with the service's
+ * oEmbed, and its preview (account, first line, whether there's a
+ * picture) for the facade. What the check found is kept for the live
+ * form and the builder's flags.
+ */
+export async function embedLinkAction(link: string): Promise<EmbedLinkResult> {
+  const supabase = await createServerSupabaseClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, message: "Sign in again to add media." };
+  if (typeof link !== "string" || link.length > 2000) {
+    return { ok: false, message: EMBED_UNSUPPORTED };
+  }
+  const limited = await rateLimit(`embed-link:${user.id}`, 60, 60_000);
+  if (!limited.allowed)
+    return { ok: false, message: "Too many links at once. Try again in a minute." };
+  const parsed = await resolveEmbedLink(link);
+  if (!parsed) return { ok: false, message: EMBED_UNSUPPORTED };
+  const check = await checkEmbed(parsed.provider, parsed.embedId);
+  await recordEmbedCheck(
+    createAdminClient(),
+    parsed.provider,
+    parsed.embedId,
+    check,
+  ).catch(() => undefined);
+  return {
+    ok: true,
+    provider: parsed.provider,
+    embedId: parsed.embedId,
+    preview: check.state === "unavailable" ? {} : check.preview,
+    unavailable: check.state === "unavailable",
+  };
+}
+
+/** Which of the builder's linked posts the checks found gone (keys from
+ * embedKey), for its "isn't available" flags. */
+export async function embedStatusAction(
+  items: { provider: string; embedId: string }[],
+): Promise<string[]> {
+  const supabase = await createServerSupabaseClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user || !Array.isArray(items)) return [];
+  const valid = items
+    .slice(0, 200)
+    .filter(
+      (i): i is { provider: EmbedProvider; embedId: string } =>
+        typeof i?.embedId === "string" &&
+        (EMBED_PROVIDERS as readonly string[]).includes(i.provider) &&
+        validEmbedId(i.provider as EmbedProvider, i.embedId),
+    );
+  if (valid.length === 0) return [];
+  const { data } = await createAdminClient()
+    .from("embed_checks")
+    .select("provider, embed_id")
+    .eq("available", false)
+    .in(
+      "embed_id",
+      valid.map((i) => i.embedId),
+    );
+  const wanted = new Set(valid.map((i) => embedKey(i.provider, i.embedId)));
+  return (data ?? [])
+    .map((row) => `${row.provider}:${row.embed_id}`)
+    .filter((key) => wanted.has(key));
 }

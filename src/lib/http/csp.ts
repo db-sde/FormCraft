@@ -1,3 +1,4 @@
+import { EMBED_FRAME_ORIGINS } from "@/domains/forms/embeds";
 import { VIDEO_FRAME_ORIGINS } from "@/domains/forms/media";
 
 /**
@@ -147,7 +148,8 @@ export function buildCsp({
       // Video links on questions (P1 spec 2): these players only. The
       // builder's Preview plays them too.
       ...VIDEO_FRAME_ORIGINS,
-      ...(publicForm ? [CAPTCHA_HOST, ...RAZORPAY_FRAMES] : []),
+      // Media blocks (P1 spec 13): on form pages only, after a tap.
+      ...(publicForm ? [CAPTCHA_HOST, ...RAZORPAY_FRAMES, ...EMBED_FRAME_ORIGINS] : []),
     ],
     "worker-src": ["'self'", "blob:"],
     "manifest-src": ["'self'"],

@@ -73,6 +73,7 @@ export const ENTITLEMENTS: Record<string, Entitlement> = {
   data_lookups: { kind: "feature", label: "Data lookups" },
   dynamic_themes: { kind: "feature", label: "Dynamic themes" },
   embed_controls: { kind: "feature", label: "Embed controls" },
+  ending_media: { kind: "feature", label: "Media blocks on endings" },
   ab_testing: { kind: "feature", label: "A/B testing" },
   email_otp: { kind: "feature", label: "Email codes for respondents" },
   multiple_workspaces: { kind: "feature", label: "Multiple workspaces" },

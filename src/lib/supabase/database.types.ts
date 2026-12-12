@@ -1550,6 +1550,28 @@ export type Database = {
           },
         ];
       };
+      embed_checks: {
+        Row: {
+          available: boolean;
+          checked_at: string;
+          embed_id: string;
+          provider: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          available: boolean;
+          checked_at?: string;
+          embed_id: string;
+          provider: string;
+        };
+        Update: {
+          available?: boolean;
+          checked_at?: string;
+          embed_id?: string;
+          provider?: string;
+        };
+        Relationships: [];
+      };
       experiments: {
         Row: {
           created_by: string | null;

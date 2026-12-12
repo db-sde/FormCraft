@@ -62,6 +62,7 @@ import {
 } from "./stage";
 import type { Value } from "@/domains/forms/schema/logic-model";
 import { PIPE_LABEL_MAX, pipeQuestion } from "@/domains/logic/pipes";
+import { ContentBlocks } from "./content-blocks";
 
 const PAGE_TITLE = cn(
   stageTitleClass,
@@ -702,6 +703,14 @@ export function ClassicFormRuntime({
                       headingRef={!heading && i === 0 ? pageHeadingRef : undefined}
                       label={recall(question.label, id) ?? ""}
                       description={recall(question.description, id)}
+                      blocks={
+                        question.blocks?.length ? (
+                          <ContentBlocks
+                            blocks={question.blocks}
+                            recall={(text) => recall(text, id) ?? ""}
+                          />
+                        ) : null
+                      }
                       summary={summaryFor(question)}
                       input={
                         <RuntimeQuestionInput
@@ -790,6 +799,7 @@ function ClassicItem({
   question,
   label,
   description,
+  blocks,
   summary,
   input,
   error,
@@ -804,6 +814,8 @@ function ClassicItem({
   question: QuestionV1;
   label: string;
   description?: string;
+  /** Text, pictures and media under the title (P1 spec 13). */
+  blocks?: React.ReactNode;
   summary?: React.ReactNode;
   input: React.ReactNode;
   error?: string;
@@ -832,6 +844,7 @@ function ClassicItem({
           {label}
         </h1>
         {description && <p className={stageDescClass}>{description}</p>}
+        {blocks}
       </header>
     );
   }
@@ -865,6 +878,7 @@ function ClassicItem({
           {description}
         </p>
       )}
+      {blocks}
       {summary}
     </>
   );

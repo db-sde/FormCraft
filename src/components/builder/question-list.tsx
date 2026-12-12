@@ -324,6 +324,16 @@ export function QuestionList({
                   {defaultTagText(question)}
                 </span>
               )}
+              {question.blocks?.length ? (
+                // P1 spec 13: "3 blocks" under the title.
+                <span
+                  data-testid="blocks-tag"
+                  className="text-muted-foreground shrink-0 text-[11px] leading-tight font-semibold"
+                >
+                  {question.blocks.length}{" "}
+                  {question.blocks.length === 1 ? "block" : "blocks"}
+                </span>
+              ) : null}
               {!selected && rowTags?.get(question.id) && (
                 <span className="text-muted-foreground ml-auto shrink-0 text-[11px] font-semibold">
                   {rowTags.get(question.id)}

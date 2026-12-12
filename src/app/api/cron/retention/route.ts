@@ -108,6 +108,11 @@ async function run(request: NextRequest) {
     remembered_answers: await job(admin, "remembered_answers", async () => ({
       deleted: await purgeStaleProfiles(admin),
     })),
+    // Linked posts in published forms (P1 spec 13): still there?
+    embed_checks: await job(admin, "embed_checks", async () => {
+      const { recheckPublishedEmbeds } = await import("@/domains/forms/embeds-server");
+      return recheckPublishedEmbeds(admin);
+    }),
     // The font library's catalogue, from Google once a month.
     font_families: await job(admin, "font_families", async () => {
       const { refreshFontFamilies } = await import("@/domains/themes/font-refresh");

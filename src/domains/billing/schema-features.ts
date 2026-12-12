@@ -64,6 +64,10 @@ function featureUses(schema: FormSchemaV1): Use[] {
   }
   if (schema.themeVariants?.length) uses.push({ feature: "dynamic_themes" });
   if (schema.variants?.length) uses.push({ feature: "ab_testing" });
+  // Text, pictures and dividers on endings are every plan (P1 spec 13).
+  if (schema.endings.some((e) => e.blocks?.some((b) => b.kind === "embed"))) {
+    uses.push({ feature: "ending_media" });
+  }
   // Name only what's used (QA FC15-49).
   const theme = schema.theme as { customCss?: string; customFont?: unknown };
   if (theme.customCss?.trim()) {

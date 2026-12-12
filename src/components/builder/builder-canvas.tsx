@@ -33,6 +33,8 @@ import { TypeTile, questionTypeLabel, addKindOf } from "./question-meta";
 import { useRecallMenu, type RecallChoice } from "./recall-menu";
 import { cn } from "cn";
 import { TapWord } from "@/components/shared/tap-word";
+import { ContentBlocks } from "@/components/runtime/content-blocks";
+import { BLOCKS_SECTION_ID } from "./content-blocks-settings";
 
 /** Text edited in place on the stage: the full width, growing taller as
  * it wraps with no inner scrollbar (phone fixes P2-6), no chrome until
@@ -514,6 +516,20 @@ function QuestionStage({
         className={cn(EDITABLE, stageDescClass, "max-w-[520px]")}
       />
       {descriptionRecall.menu}
+      {question.blocks?.length ? (
+        // Under the title (P1 spec 13): drawn as respondents see it; a
+        // click opens its settings.
+        <div
+          className="mt-3 cursor-pointer"
+          onClick={() =>
+            document
+              .getElementById(BLOCKS_SECTION_ID)
+              ?.scrollIntoView({ block: "start", behavior: "smooth" })
+          }
+        >
+          <ContentBlocks blocks={question.blocks} preview />
+        </div>
+      ) : null}
     </div>
   );
 
@@ -797,6 +813,18 @@ function EndingStage({
             />
             {descriptionRecall.menu}
           </div>
+          {ending.blocks?.length ? (
+            <div
+              className="w-full max-w-[560px] cursor-pointer"
+              onClick={() =>
+                document
+                  .getElementById(BLOCKS_SECTION_ID)
+                  ?.scrollIntoView({ block: "start", behavior: "smooth" })
+              }
+            >
+              <ContentBlocks blocks={ending.blocks} preview />
+            </div>
+          ) : null}
           {ending.redirectUrl && (
             <StageButton
               tabIndex={-1}

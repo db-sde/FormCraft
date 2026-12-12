@@ -8,7 +8,7 @@ import { useBuilderCapabilities } from "./builder-capabilities";
 import { AUTO_ADVANCE_TYPES } from "@/domains/forms/auto-advance";
 import { isNpsQuestion } from "@/domains/responses/nps";
 import { NON_ANSWERABLE_TYPES } from "@/domains/forms/schema/question-types";
-import type { QuestionV1 } from "@/domains/forms/schema/v1";
+import type { ContentBlockV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import { OptionsEditor } from "./options-editor";
 import { OptionValuesSettings, SummarySettings } from "./calculation-settings";
 import type { CalculationV1 } from "@/domains/forms/schema/logic-model";
@@ -70,7 +70,11 @@ import {
   MediaSettingsPanel,
 } from "./signature-products-settings";
 import { DEFAULT_LONG_TEXT_MAX } from "@/domains/logic/validate-answer";
-import { MAX_CHOICE_OPTIONS, MAX_DROPDOWN_OPTIONS } from "@/domains/forms/schema/v1";
+import {
+  MAX_CHOICE_OPTIONS,
+  MAX_CONTENT_BLOCKS,
+  MAX_DROPDOWN_OPTIONS,
+} from "@/domains/forms/schema/v1";
 import { isSwitch } from "@/domains/forms/toggles";
 import {
   CheckboxSettings,
@@ -79,6 +83,7 @@ import {
 } from "./toggle-settings";
 import { PipeField, PipesSection } from "./pipe-fields";
 import type { RecallChoice } from "./recall-menu";
+import { ContentBlocksSettings } from "./content-blocks-settings";
 
 /** Accepted-file chips → the MIME patterns uploads are checked against.
  * Only types the server can verify from the file's bytes are offered. */
@@ -111,7 +116,10 @@ export function SettingsPanel({
   calculations = [],
   onAddCalculation,
   recall = [],
+  unavailableEmbeds,
 }: {
+  /** Linked posts the checks found gone (P1 spec 13), for flags. */
+  unavailableEmbeds?: ReadonlySet<string>;
   /** What "@" offers here (P1 spec 14): answers before this question,
    * scores and URL values. */
   recall?: RecallChoice[];
@@ -145,6 +153,12 @@ export function SettingsPanel({
   const [cappedFrom, setCappedFrom] = useState<number | null>(null);
   const bad = invalid ? "border-destructive" : "";
   const capabilities = useBuilderCapabilities();
+  // "Add it as a content block instead" from the Video box (P1 spec 13).
+  const addBlock =
+    (question.blocks?.length ?? 0) < MAX_CONTENT_BLOCKS
+      ? (block: ContentBlockV1) =>
+          onChange({ ...question, blocks: [...(question.blocks ?? []), block] })
+      : undefined;
 
   return (
     <div className="grid grid-cols-2 gap-x-3 gap-y-4">
@@ -367,11 +381,19 @@ export function SettingsPanel({
               onChange({ ...question, settings: { ...question.settings, buttonLabel } })
             }
           />
+          <ContentBlocksSettings
+            blocks={question.blocks}
+            onChange={(blocks) => onChange({ ...question, blocks })}
+            workspaceId={workspaceId}
+            formId={formId}
+            unavailable={unavailableEmbeds}
+          />
           <MediaSettings
             media={mediaOf(question)}
             onChange={(media) => onChange(withMedia(question, media))}
             workspaceId={workspaceId}
             formId={formId}
+            onAddBlock={addBlock}
           />
         </>
       )}
@@ -1144,12 +1166,21 @@ export function SettingsPanel({
         question.type !== "statement" &&
         question.type !== "page_break" && (
           <>
+            {/* Text, pictures and media under the title (P1 spec 13). */}
+            <ContentBlocksSettings
+              blocks={question.blocks}
+              onChange={(blocks) => onChange({ ...question, blocks })}
+              workspaceId={workspaceId}
+              formId={formId}
+              unavailable={unavailableEmbeds}
+            />
             {/* A picture, GIF or video (QA FC15-34, P1 spec 2). */}
             <MediaSettings
               media={mediaOf(question)}
               onChange={(media) => onChange(withMedia(question, media))}
               workspaceId={workspaceId}
               formId={formId}
+              onAddBlock={addBlock}
             />
           </>
         )}

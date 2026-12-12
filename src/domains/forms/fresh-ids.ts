@@ -45,12 +45,14 @@ function collectIds(schema: FormSchemaV1): Set<string> {
   add(schema.calculations);
   add(schema.pools);
   add(schema.variants);
+  for (const e of schema.endings) add(e.blocks);
   for (const q of schema.questions) {
     const s = q.settings as Record<string, unknown>;
     for (const key of ["options", "rows", "columns", "items", "fields"]) {
       if (Array.isArray(s[key])) add(s[key] as { id: string }[]);
     }
     add(q.validations);
+    add(q.blocks);
     const summary = (
       s as { summary?: { lines: { id: string }[]; total?: { id: string } } }
     ).summary;

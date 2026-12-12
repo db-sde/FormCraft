@@ -344,6 +344,23 @@ minColumnPx }[]`, the classic layout's questions side by side.
   wider than 560 px), with its titles, inputs and errors on a subgrid so
   the inputs line up and an error doesn't move the next column.
 
+- Content blocks (P1 spec 13, 2026-12-12): questions and endings gain
+  `blocks?: ContentBlock[]` (at most 6, ids unique), shown in order
+  between the title (and description) and the answers:
+  `{ id, kind: "text", text }` (up to 2,000 characters, light
+  formatting, pipes), `{ id, kind: "image", url, alt, fit: "width" |
+"original" }`, `{ id, kind: "embed", provider, embedId, size: "width"
+| "small", preview: { title?, author?, thumb? } }` and `{ id, kind:
+"divider" }`. `provider` is one of 17 services and `embedId` must have
+  that service's id form (domains/forms/embeds.ts), for example
+  `instagram` `p/C9xT2kLq8Zr`, `spotify` `track:<22 chars>`, `x`
+  `user/<status id>`; the URL is never stored. A draft may hold an
+  unfinished block (empty `embedId`, `url` or `text`); the live form
+  skips it and publishing is refused (`unfinished_block`), as it is for
+  a picture without alt text. Blocks are never answers: responses,
+  exports, PDFs and emails don't include them. A media block on an
+  ending needs the `ending_media` entitlement (Pro and up) to publish.
+
 ### Calculations (Formflow features, stage 2, still schemaVersion 1)
 
 - `calculations?: { id, name, expr?, format, store }[]` (at most 50, ids

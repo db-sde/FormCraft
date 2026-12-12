@@ -16,6 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { PANEL_INPUT, PanelField, SectionHead, SwitchRow } from "./panel-ui";
+import { ContentBlocksSettings } from "./content-blocks-settings";
 
 const DELAYS = [0, 3, 5, 10, 30];
 
@@ -56,7 +57,13 @@ export function EndingSettingsPanel({
   brandingRemovable = true,
   workspaceId,
   formId,
+  endingMediaAllowed = true,
+  unavailableEmbeds,
 }: {
+  /** Media blocks on endings need Pro (P1 spec 13). */
+  endingMediaAllowed?: boolean;
+  /** Linked posts the checks found gone, for flags. */
+  unavailableEmbeds?: ReadonlySet<string>;
   brandingRemovable?: boolean;
   /** For uploading a picture or GIF (P1 spec 2); no Media section
    * without them. */
@@ -113,6 +120,18 @@ export function EndingSettingsPanel({
         />
       </PanelField>
       <SchedulerField ending={ending} onChange={onChange} />
+      <ContentBlocksSettings
+        blocks={ending.blocks}
+        onChange={(blocks) => onChange({ ...ending, blocks })}
+        workspaceId={workspaceId}
+        formId={formId}
+        unavailable={unavailableEmbeds}
+        mediaNote={
+          endingMediaAllowed
+            ? undefined
+            : "Media on endings is on Pro and up. Text, pictures and dividers are on every plan."
+        }
+      />
       {workspaceId && formId && (
         <MediaSettings
           media={mediaOf(ending)}

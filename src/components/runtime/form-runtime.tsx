@@ -66,6 +66,7 @@ import {
 } from "./question-media";
 import type { Value } from "@/domains/forms/schema/logic-model";
 import { PIPE_LABEL_MAX, pipeQuestion } from "@/domains/logic/pipes";
+import { AnswerBelow, ContentBlocks } from "./content-blocks";
 
 export type CompleteOutcome =
   | {
@@ -1302,6 +1303,11 @@ export function FormRuntime({
                         {recall(question.description)}
                       </p>
                     )}
+                    <ContentBlocks
+                      key={`blocks-${question.id}`}
+                      blocks={question.blocks}
+                      recall={(text) => recall(text) ?? ""}
+                    />
                     {question.type === "statement" && question.settings.summary && (
                       <SummaryCard
                         summary={question.settings.summary}
@@ -1388,7 +1394,21 @@ export function FormRuntime({
                         {recall(question.description)}
                       </p>
                     )}
+                    {/* Under the title (P1 spec 13). */}
+                    <ContentBlocks
+                      key={`blocks-${question.id}`}
+                      blocks={question.blocks}
+                      recall={(text) => recall(text) ?? ""}
+                      className="mt-1"
+                    />
                   </div>
+                  {question.blocks?.length ? (
+                    <AnswerBelow
+                      stepId={question.id}
+                      label={t.answerBelow}
+                      target={answerTarget}
+                    />
+                  ) : null}
 
                   <div data-slot="question-body" className="contents">
                     <RuntimeQuestionInput
@@ -1689,6 +1709,11 @@ export function EndingScreen({
           <p className={cn(stageDescClass, "max-w-[460px]")}>
             {ending.description ? recall(ending.description) : sentLine}
           </p>
+          <ContentBlocks
+            blocks={ending.blocks}
+            recall={(text) => recall(text) ?? ""}
+            className="max-w-[560px]"
+          />
           {extras && recallSource && (
             <EndingExtrasView
               extras={extras}
@@ -1730,6 +1755,11 @@ export function EndingScreen({
       </div>
     </Stage>
   );
+}
+
+/** The answer area's first element: "Answer below" scrolls to it. */
+function answerTarget(): Element | null {
+  return document.querySelector('[data-slot="question-body"] > *');
 }
 
 function safeHost(url: string): string {

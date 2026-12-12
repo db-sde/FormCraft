@@ -331,6 +331,15 @@ export function validateForPublish(schema: FormSchemaV1Type): void {
       questionId: unfinished.questionId,
     });
   }
+  // Blocks under the title (P1 spec 13) are finished before going live.
+  const unfinishedBlock = blockProblem(schema);
+  if (unfinishedBlock) {
+    throw new FormSchemaError(
+      unfinishedBlock.message,
+      "unfinished_block",
+      unfinishedBlock,
+    );
+  }
   for (const rule of schema.logic) {
     if (!OPERATORS_NEEDING_VALUE.has(rule.operator)) continue;
     if (rule.value === undefined || rule.value === null || rule.value === "") {
@@ -452,4 +461,50 @@ export function sameFormSchema(a: unknown, b: unknown): boolean {
   } catch {
     return false;
   }
+}
+
+/** The first block under a title that isn't ready to publish. */
+export function blockProblem(schema: FormSchemaV1Type): SchemaProblem | null {
+  const holders: {
+    blocks?: FormSchemaV1Type["questions"][number]["blocks"];
+    where: string;
+    questionId?: string;
+    endingId?: string;
+  }[] = [
+    ...schema.questions.map((q) => ({
+      blocks: q.blocks,
+      where:
+        q.type === "welcome_screen"
+          ? "The welcome screen"
+          : `Question ${questionNumber(schema, q.id)}`,
+      questionId: q.id,
+    })),
+    ...schema.endings.map((e) => ({
+      blocks: e.blocks,
+      where: `The ending "${e.title.trim() || "Untitled"}"`,
+      endingId: e.id,
+    })),
+  ];
+  for (const holder of holders) {
+    for (const block of holder.blocks ?? []) {
+      const problem =
+        block.kind === "image" && !block.url
+          ? "has an image block with no picture"
+          : block.kind === "image" && !block.alt.trim()
+            ? "has a picture with no alt text"
+            : block.kind === "embed" && !block.embedId
+              ? "has a media block with no link"
+              : block.kind === "text" && !block.text.trim()
+                ? "has an empty text block"
+                : null;
+      if (problem) {
+        return {
+          message: `${holder.where} ${problem}. Finish it or remove it, then publish.`,
+          questionId: holder.questionId,
+          endingId: holder.endingId,
+        };
+      }
+    }
+  }
+  return null;
 }

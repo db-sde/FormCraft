@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { cn } from "cn";
+import { EmbedStateContext } from "@/components/runtime/content-blocks";
 
 /**
  * Previews the current in-memory draft (including unsaved edits) so
@@ -43,6 +44,10 @@ import { cn } from "cn";
  * this is what "isolated from production analytics" means for a
  * client-only preview.
  */
+/** The builder's page doesn't allow the services' players: facades
+ * say they play on the live form (P1 spec 13). */
+const PREVIEW_EMBEDS = { unavailable: new Set<string>(), live: false };
+
 export function PreviewDialog({
   schema,
   open,
@@ -207,34 +212,38 @@ export function PreviewDialog({
             ) : device === "desktop" ? (
               <div className="fc-custom-scope border-ink size-full max-w-[1100px] overflow-hidden rounded-lg border bg-white max-sm:rounded-none max-sm:border-0">
                 <FormCustomCss css={result.compiled.schema.theme.customCss} />
-                <BookingPreviewContext.Provider value={true}>
-                  <FormRenderer
-                    key={`d-${run}-${JSON.stringify(hidden)}`}
-                    compiled={result.compiled}
-                    hidden={hidden}
-                    seed={seed}
-                    brandingRemovable={brandingRemovable}
-                    onAnswerChange={(next) => setAnswers(next)}
-                    mode="desktop"
-                    className="h-full"
-                  />
-                </BookingPreviewContext.Provider>
+                <EmbedStateContext.Provider value={PREVIEW_EMBEDS}>
+                  <BookingPreviewContext.Provider value={true}>
+                    <FormRenderer
+                      key={`d-${run}-${JSON.stringify(hidden)}`}
+                      compiled={result.compiled}
+                      hidden={hidden}
+                      seed={seed}
+                      brandingRemovable={brandingRemovable}
+                      onAnswerChange={(next) => setAnswers(next)}
+                      mode="desktop"
+                      className="h-full"
+                    />
+                  </BookingPreviewContext.Provider>
+                </EmbedStateContext.Provider>
               </div>
             ) : (
               <div className="fc-custom-scope border-ink shadow-lift h-full max-h-[700px] w-[375px] max-w-full overflow-hidden rounded-[32px] border bg-white max-sm:max-h-none max-sm:w-full max-sm:rounded-none max-sm:border-0 max-sm:shadow-none">
                 <FormCustomCss css={result.compiled.schema.theme.customCss} />
-                <BookingPreviewContext.Provider value={true}>
-                  <FormRenderer
-                    key={`p-${run}-${JSON.stringify(hidden)}`}
-                    compiled={result.compiled}
-                    hidden={hidden}
-                    seed={seed}
-                    brandingRemovable={brandingRemovable}
-                    onAnswerChange={(next) => setAnswers(next)}
-                    mode="phone"
-                    className="h-full"
-                  />
-                </BookingPreviewContext.Provider>
+                <EmbedStateContext.Provider value={PREVIEW_EMBEDS}>
+                  <BookingPreviewContext.Provider value={true}>
+                    <FormRenderer
+                      key={`p-${run}-${JSON.stringify(hidden)}`}
+                      compiled={result.compiled}
+                      hidden={hidden}
+                      seed={seed}
+                      brandingRemovable={brandingRemovable}
+                      onAnswerChange={(next) => setAnswers(next)}
+                      mode="phone"
+                      className="h-full"
+                    />
+                  </BookingPreviewContext.Provider>
+                </EmbedStateContext.Provider>
               </div>
             )}
           </div>

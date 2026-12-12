@@ -73,6 +73,8 @@ export type UiStrings = {
   /** Video on a question (P1 spec 2): OK while Next waits for the end. */
   watchToContinue: string;
   videoWatched: string;
+  /** Content blocks pushed the answer below the fold (P1 spec 13). */
+  answerBelow: string;
   showTranscript: string;
 };
 
@@ -113,11 +115,13 @@ const EN: UiStrings = {
   responseSent: "Your response has been sent.",
   watchToContinue: "Watch to continue",
   videoWatched: "Video watched. You can go on.",
+  answerBelow: "Answer below",
   showTranscript: "Show transcript",
 };
 
 const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
   es: {
+    answerBelow: "Responde abajo",
     watchToContinue: "Mira el vídeo para continuar",
     videoWatched: "Vídeo visto. Puedes continuar.",
     showTranscript: "Mostrar transcripción",
@@ -147,6 +151,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "Idioma",
   },
   fr: {
+    answerBelow: "Répondez plus bas",
     watchToContinue: "Regardez pour continuer",
     videoWatched: "Vidéo regardée. Vous pouvez continuer.",
     showTranscript: "Afficher la transcription",
@@ -177,6 +182,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "Langue",
   },
   de: {
+    answerBelow: "Antwort weiter unten",
     watchToContinue: "Zum Fortfahren ansehen",
     videoWatched: "Video angesehen. Du kannst weitermachen.",
     showTranscript: "Transkript anzeigen",
@@ -207,6 +213,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "Sprache",
   },
   pt: {
+    answerBelow: "Responda abaixo",
     watchToContinue: "Assista para continuar",
     videoWatched: "Vídeo assistido. Você pode continuar.",
     showTranscript: "Mostrar transcrição",
@@ -231,6 +238,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "Idioma",
   },
   it: {
+    answerBelow: "Rispondi qui sotto",
     watchToContinue: "Guarda per continuare",
     videoWatched: "Video guardato. Puoi proseguire.",
     showTranscript: "Mostra trascrizione",
@@ -251,6 +259,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "Lingua",
   },
   nl: {
+    answerBelow: "Antwoord hieronder",
     watchToContinue: "Bekijk om verder te gaan",
     videoWatched: "Video bekeken. Je kunt verder.",
     showTranscript: "Transcript tonen",
@@ -271,6 +280,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "Taal",
   },
   hi: {
+    answerBelow: "जवाब नीचे दें",
     watchToContinue: "आगे बढ़ने के लिए देखें",
     videoWatched: "वीडियो देख लिया। आप आगे बढ़ सकते हैं।",
     showTranscript: "ट्रांसक्रिप्ट दिखाएँ",
@@ -291,6 +301,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "भाषा",
   },
   ja: {
+    answerBelow: "回答は下へ",
     watchToContinue: "視聴して続ける",
     videoWatched: "動画を視聴しました。次に進めます。",
     showTranscript: "文字起こしを表示",
@@ -311,6 +322,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "言語",
   },
   zh: {
+    answerBelow: "在下方作答",
     watchToContinue: "观看后继续",
     videoWatched: "视频已看完，可以继续。",
     showTranscript: "显示文字稿",
@@ -331,6 +343,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "语言",
   },
   ar: {
+    answerBelow: "أجب في الأسفل",
     watchToContinue: "شاهد للمتابعة",
     videoWatched: "تمت مشاهدة الفيديو. يمكنك المتابعة.",
     showTranscript: "عرض النص",
