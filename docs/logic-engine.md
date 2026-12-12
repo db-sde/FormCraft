@@ -92,7 +92,15 @@ evaluation time, so there is exactly one engine.
    actions, then first navigation action picks the ending); an ending
    chosen earlier by a question rule stands. Otherwise the default
    ending.
-5. Variables are never stored as truth: they are recomputed by
+5. State rules (P1 spec 9: `require_question`, `optional_question`,
+   `show_page`, `hide_page`) aren't steps: at any point every enabled
+   rule with one of these is checked in list order against the answers
+   (and variables) as they are, the later rule winning. Questions on a
+   page they hide are skipped like a false `visibleIf` (trace reason
+   `page`); `walkForm` returns `required` and `hiddenPages` with the
+   final answers, which the server validates against. Rules read
+   answers, never each other's results, so this can't loop.
+6. Variables are never stored as truth: they are recomputed by
    replaying the answers along the path, on the client while answering,
    and on the server at submission (authoritative). "Today" is pinned to
    the evaluation time (submission time on the server) in the form's

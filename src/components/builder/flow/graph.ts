@@ -2,7 +2,7 @@ import type { ActionV1, Condition, RuleV1 } from "@/domains/forms/schema/logic-m
 import { readableRecall } from "@/domains/logic/recall-pattern";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import { allRules } from "@/domains/forms/references";
-import { describeCondition, numberedQuestions } from "../logic/logic-ui";
+import { describeCondition, formPages, numberedQuestions } from "../logic/logic-ui";
 
 /**
  * The Build tab's flow map (Formflow features, stage 4), drawn from the
@@ -24,6 +24,8 @@ export type MapNode =
       /** It has a "show only if" condition. */
       shownSometimes: boolean;
       shownWhen: string | null;
+      /** On a page a rule shows or hides (P1 spec 9): "Page 4 · rule 3". */
+      pageRule: string | null;
       unreachable: boolean;
       /** Rules after it that jump nowhere. */
       broken: number;
@@ -343,8 +345,37 @@ export function buildFlowGraph(schema: FormSchemaV1): FlowGraph {
   );
   const hasNext = new Set(edges.filter((e) => e.kind === "next").map((e) => e.from));
 
+  // Pages rules show or hide (P1 spec 9), drawn dashed with the rules.
+  const allOrdered = allRules(schema);
+  const pageRules = new Map<string, number[]>();
+  for (const rule of rules) {
+    for (const a of rule.then) {
+      if (a.type !== "show_page" && a.type !== "hide_page") continue;
+      const list = pageRules.get(a.pageId) ?? [];
+      const n = allOrdered.indexOf(rule) + 1;
+      if (!list.includes(n)) list.push(n);
+      pageRules.set(a.pageId, list);
+    }
+  }
+  const pageNumber = new Map(formPages(schema).map((p) => [p.id, p.number]));
+  const pageOf = new Map<string, string>();
+  {
+    let page: string | null = null;
+    for (const q of ordered) {
+      if (q.type === "page_break") page = q.id;
+      else if (page) pageOf.set(q.id, page);
+    }
+  }
+  const pageRuleOf = (id: string) => {
+    const page = pageOf.get(id);
+    const numbers = page ? pageRules.get(page) : undefined;
+    if (!page || !numbers) return null;
+    return `Page ${pageNumber.get(page)} · rule${numbers.length === 1 ? "" : "s"} ${numbers.join(", ")}`;
+  };
+
   const nodes: MapNode[] = [{ kind: "start", id: START_ID }];
   for (const { question: q, number } of steps) {
+    const pageRule = pageRuleOf(q.id);
     nodes.push({
       kind: "question",
       id: q.id,
@@ -352,8 +383,9 @@ export function buildFlowGraph(schema: FormSchemaV1): FlowGraph {
       type: q.type,
       title: questionTitle(q, schema),
       ruleCount: after(q.id).length,
-      shownSometimes: !!q.visibleIf,
+      shownSometimes: !!q.visibleIf || pageRule !== null,
       shownWhen: q.visibleIf ? describeCondition(q.visibleIf, schema) : null,
+      pageRule,
       unreachable: !reached.has(q.id),
       broken: brokenRules.filter((b) => b.from === q.id).length,
     });

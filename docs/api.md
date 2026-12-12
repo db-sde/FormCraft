@@ -90,6 +90,12 @@ trap?, captchaToken?, meta? }`
   (`lead_<responseId>`, the id the browser pixel used) and sends it.
   Nothing is sent to Meta inside the request. A malformed `meta` is
   ignored, never a `400`.
+- `422 missing_required` / `422 invalid_answer` (was `400` before P1
+  spec 9) when answers don't pass: `{ error: { code, message,
+missingQuestionIds, errors }, question_id }`, `question_id` being the
+  first question to fix. The server works out the path, the pages logic
+  hides and which questions rules make required from the submitted
+  answers itself; only questions on the path are checked or kept.
 - `409 duplicate_response` with the form's message when duplicate
   blocking (P1 spec 8) finds an earlier response from the same person:
   the same answer to the matched question (normalised; decided inside
@@ -240,8 +246,18 @@ the raw value. A `slider` question (P1 spec 4, 11 Dec 2026, new type)
 sends its number, such as `2500000`; the form's schema (`GET
 /api/v1/forms/:id`) has `"type": "slider"` and its format, for showing it
 as "₹25,00,000". An untouched slider has no answer. A submit with a
-value off the slider's step or range is refused with `400
+value off the slider's step or range is refused with `422
 invalid_answer` and the question in `errors`.
+
+**Changelog, 12 Dec 2026 (P1 spec 9).** Logic in `GET /api/v1/forms/:id`
+(`rules[].then[]`) can hold four more action types:
+`{ "type": "require_question", "questionId" }`,
+`{ "type": "optional_question", "questionId" }`,
+`{ "type": "show_page", "pageId" }` and `{ "type": "hide_page", "pageId" }`
+(`pageId` is the page break's question id). They hold while the rule's
+conditions are true; see docs/form-schema.md. The public form's submit
+now answers `422` (was `400`) for answers that don't pass the form's
+checks.
 
 ## Webhooks (creator-configured, outbound)
 

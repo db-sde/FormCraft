@@ -1,7 +1,7 @@
 import type { CompiledFormV1 } from "@/domains/forms/schema/compile";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
 import { NON_ANSWERABLE_TYPES } from "@/domains/forms/schema/question-types";
-import { walkForm, type AnswerMap, type EngineOptions } from "./engine";
+import { walkForm, withRuleRequired, type AnswerMap, type EngineOptions } from "./engine";
 import { validateAnswer } from "./validate-answer";
 
 /**
@@ -38,8 +38,10 @@ export function afterReviewEdit(
   const byId = new Map(compiled.schema.questions.map((q) => [q.id, q]));
   const path = walk.visitedQuestionIds;
   for (let i = 0; i < path.length; i += 1) {
-    const question = byId.get(path[i]);
-    if (!question) continue;
+    const formQuestion = byId.get(path[i]);
+    if (!formQuestion) continue;
+    // Required as the rules say with these answers (P1 spec 9).
+    const question = withRuleRequired(formQuestion, walk.required);
     const asked = shown.has(question.id);
     // A screen (welcome, statement) never shown before is on the way now:
     // it's shown, like any new question.

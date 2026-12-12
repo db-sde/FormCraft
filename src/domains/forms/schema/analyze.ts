@@ -4,6 +4,9 @@ import { variantProblems } from "@/domains/forms/variants";
 import { optionsFromOf } from "../options";
 import type { FormSchemaV1, QuestionV1 } from "./v1";
 import {
+  MAX_RULE_ACTIONS,
+  MAX_RULE_CONDITIONS,
+  MAX_RULES,
   NAVIGATION_ACTIONS,
   RANGE_COMPARE_OPERATORS,
   UNARY_COMPARE_OPERATORS,
@@ -100,6 +103,19 @@ function conditionExprs(condition: Condition, out: Expr[] = []): Expr[] {
       break;
   }
   return out;
+}
+
+/** The comparisons in a condition, however they're grouped. */
+export function conditionCount(condition: Condition): number {
+  switch (condition.type) {
+    case "all":
+    case "any":
+      return condition.conditions.reduce((n, c) => n + conditionCount(c), 0);
+    case "not":
+      return conditionCount(condition.condition);
+    case "compare":
+      return 1;
+  }
 }
 
 function depthOf(node: Expr | Condition): number {
@@ -414,6 +430,26 @@ function checkAction(ctx: Ctx, rule: RuleV1, action: ActionV1, label: string) {
         }
       }
       break;
+    case "require_question":
+    case "optional_question": {
+      const target = ctx.questions.get(action.questionId);
+      if (!target) {
+        error("missing_target", "the question it changes was deleted. Pick another.");
+      } else if (NON_ANSWERABLE_TYPES.has(target.type)) {
+        error(
+          "not_answerable",
+          `question ${number(ctx, target.id)} isn't answered, so it can't be required or optional.`,
+        );
+      }
+      break;
+    }
+    case "show_page":
+    case "hide_page": {
+      if (ctx.questions.get(action.pageId)?.type !== "page_break") {
+        error("missing_target", "the page it shows or hides was deleted. Pick another.");
+      }
+      break;
+    }
     case "set_variable": {
       const variable = ctx.variables.get(action.variableId);
       if (!variable) {
@@ -745,11 +781,73 @@ export function analyzeLogic(schema: FormSchemaV1): LogicIssue[] {
     }
   }
 
+  // Limits (P1 spec 9), checked whenever the form is saved.
+  const ruleCount = schema.logic.length + (schema.rules ?? []).length;
+  if (ruleCount > MAX_RULES) {
+    push({
+      severity: "error",
+      code: "too_many_rules",
+      message: `A form can have up to ${MAX_RULES} logic rules. This one has ${ruleCount}: remove ${ruleCount - MAX_RULES}.`,
+    });
+  }
+  for (const rule of schema.rules ?? []) {
+    const label = ruleLabel(ctx, rule);
+    const conditions = rule.when ? conditionCount(rule.when) : 0;
+    if (conditions > MAX_RULE_CONDITIONS) {
+      push({
+        severity: "error",
+        code: "too_many_conditions",
+        message: `${label}: a rule can check up to ${MAX_RULE_CONDITIONS} conditions. It has ${conditions}.`,
+        ruleId: rule.id,
+      });
+    }
+    if (rule.then.length > MAX_RULE_ACTIONS) {
+      push({
+        severity: "error",
+        code: "too_many_actions",
+        message: `${label}: a rule can do up to ${MAX_RULE_ACTIONS} things. It has ${rule.then.length}.`,
+        ruleId: rule.id,
+      });
+    }
+  }
+
+  // Pages a rule can hide (P1 spec 9): a jump into one goes on to the
+  // next page that's shown, which may not be what was meant.
+  const hidable = new Set<string>();
+  for (const rule of schema.rules ?? []) {
+    if (rule.disabled) continue;
+    for (const a of rule.then) {
+      if (a.type === "show_page" || a.type === "hide_page") hidable.add(a.pageId);
+    }
+  }
+  const pageOf = new Map<string, string>();
+  {
+    let page: string | null = null;
+    for (const q of ordered) {
+      if (q.type === "page_break") page = q.id;
+      else if (page) pageOf.set(q.id, page);
+    }
+  }
+
   // Rules.
   const unconditionalNav = new Map<string, string>();
   for (const rule of schema.rules ?? []) {
     if (rule.disabled) continue;
     const label = ruleLabel(ctx, rule);
+    for (const a of rule.then) {
+      if (a.type !== "jump_to_question") continue;
+      const page = pageOf.get(a.questionId);
+      if (page && hidable.has(page)) {
+        push({
+          severity: "warning",
+          code: "jump_to_hidable_page",
+          message: `${label}: it goes to question ${number(ctx, a.questionId)}, on a page a rule can hide. When that page is hidden, people go on to the next page that's shown.`,
+          ruleId: rule.id,
+          questionId:
+            rule.on.event === "question_answered" ? rule.on.questionId : undefined,
+        });
+      }
+    }
     const triggerKey =
       rule.on.event === "question_answered" ? `q:${rule.on.questionId}` : rule.on.event;
     if (rule.on.event === "question_answered" && !ctx.questions.has(rule.on.questionId)) {

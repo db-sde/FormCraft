@@ -41,6 +41,18 @@ export function shortTarget(schema: FormSchemaV1, action: ActionV1): string {
   }
   if (action.type === "jump_unset") return "go nowhere";
   if (action.type === "go_to_highest") return "end with the top score";
+  if (action.type === "require_question" || action.type === "optional_question") {
+    const n = numberOf(schema, action.questionId);
+    const verb = action.type === "require_question" ? "require" : "make optional";
+    return n ? `${verb} ${n}` : verb;
+  }
+  if (action.type === "show_page" || action.type === "hide_page") {
+    const pages = schema.questions
+      .filter((q) => q.type === "page_break")
+      .sort((a, b) => a.order - b.order);
+    const n = pages.findIndex((p) => p.id === action.pageId) + 2;
+    return `${action.type === "show_page" ? "show" : "hide"} page ${n > 1 ? n : ""}`.trim();
+  }
   return "change a score";
 }
 

@@ -66,6 +66,8 @@ export type UiStrings = {
   signed: string;
   /** Read out after a required question's title (QA FC15-50). */
   required: string;
+  /** Read out when a logic rule makes the question required (P1 spec 9). */
+  nowRequired: string;
   /** Under an ending's title when it has no text of its own (P2-1). */
   responseSent: string;
   /** Video on a question (P1 spec 2): OK while Next waits for the end. */
@@ -107,6 +109,7 @@ const EN: UiStrings = {
   fileUploaded: "File uploaded",
   signed: "Signed",
   required: "(required)",
+  nowRequired: "This question is now required.",
   responseSent: "Your response has been sent.",
   watchToContinue: "Watch to continue",
   videoWatched: "Video watched. You can go on.",
@@ -121,6 +124,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     responseSent: "Tu respuesta se ha enviado.",
     startOver: "Empezar de nuevo",
     required: "(obligatoria)",
+    nowRequired: "Esta pregunta ahora es obligatoria.",
     reviewAnswers: "Revisar respuestas",
     reviewTitle: "Revisa tus respuestas",
     edit: "Editar",
@@ -149,6 +153,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     responseSent: "Votre réponse a bien été envoyée.",
     startOver: "Recommencer",
     required: "(obligatoire)",
+    nowRequired: "Cette question est maintenant obligatoire.",
     reviewAnswers: "Vérifier mes réponses",
     reviewTitle: "Vérifiez vos réponses",
     edit: "Modifier",
@@ -178,6 +183,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     responseSent: "Deine Antwort wurde gesendet.",
     startOver: "Neu beginnen",
     required: "(Pflichtfeld)",
+    nowRequired: "Diese Frage ist jetzt ein Pflichtfeld.",
     reviewAnswers: "Antworten prüfen",
     reviewTitle: "Prüfe deine Antworten",
     edit: "Bearbeiten",
@@ -207,6 +213,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     responseSent: "A sua resposta foi enviada.",
     startOver: "Recomeçar",
     required: "(obrigatória)",
+    nowRequired: "Esta pergunta agora é obrigatória.",
     next: "Seguinte",
     ok: "OK",
     submit: "Enviar",
@@ -229,6 +236,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     showTranscript: "Mostra trascrizione",
     responseSent: "La tua risposta è stata inviata.",
     required: "(obbligatoria)",
+    nowRequired: "Questa domanda ora è obbligatoria.",
     next: "Avanti",
     ok: "OK",
     submit: "Invia",
@@ -248,6 +256,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     showTranscript: "Transcript tonen",
     responseSent: "Je antwoord is verzonden.",
     required: "(verplicht)",
+    nowRequired: "Deze vraag is nu verplicht.",
     next: "Volgende",
     ok: "OK",
     submit: "Versturen",
@@ -267,6 +276,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     showTranscript: "ट्रांसक्रिप्ट दिखाएँ",
     responseSent: "आपका जवाब भेज दिया गया है।",
     required: "(आवश्यक)",
+    nowRequired: "यह प्रश्न अब आवश्यक है।",
     next: "आगे",
     ok: "ठीक है",
     submit: "जमा करें",
@@ -286,6 +296,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     showTranscript: "文字起こしを表示",
     responseSent: "回答を送信しました。",
     required: "(必須)",
+    nowRequired: "この質問は必須になりました。",
     next: "次へ",
     ok: "OK",
     submit: "送信",
@@ -305,6 +316,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     showTranscript: "显示文字稿",
     responseSent: "你的回答已提交。",
     required: "（必填）",
+    nowRequired: "此问题现在为必填。",
     next: "下一页",
     ok: "确定",
     submit: "提交",
@@ -324,6 +336,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     showTranscript: "عرض النص",
     responseSent: "تم إرسال ردك.",
     required: "(مطلوب)",
+    nowRequired: "هذا السؤال مطلوب الآن.",
     next: "التالي",
     ok: "موافق",
     submit: "إرسال",

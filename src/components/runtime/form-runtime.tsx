@@ -21,7 +21,9 @@ import {
   questionLogicError,
   renderRecall,
   renderRecallUrl,
+  ruleStatesAt,
   stateAt,
+  withRuleRequired,
   validateAnswer,
   validateContactField,
   walkForm,
@@ -438,7 +440,21 @@ export function FormRuntime({
   // Strict Mode's repeat effect run) never grabs focus on page load.
   const focusedStepRef = useRef(currentId);
 
-  const question = compiled.schema.questions.find((q) => q.id === currentId);
+  // Logic rules can make a question required or optional while their
+  // conditions hold (P1 spec 9): the star and the checks follow them.
+  const ruleRequired = useMemo(
+    () =>
+      ruleStatesAt(
+        compiled,
+        answers,
+        currentId ? [...history, currentId] : history,
+        engineOptions,
+      ).required,
+    [compiled, answers, history, currentId, engineOptions],
+  );
+  const formQuestion = compiled.schema.questions.find((q) => q.id === currentId);
+  const question = formQuestion && withRuleRequired(formQuestion, ruleRequired);
+  const requiredByRule = !!question?.required && !formQuestion?.required;
   // Video or GIF on the question (P1 spec 2). "Hold Next until the video
   // ends" is a nudge: watched once (or a player that never answers),
   // it stays released, going back included.
@@ -1362,6 +1378,11 @@ export function FormRuntime({
                         </>
                       )}
                     </h2>
+                    {/* Said as it happens: an answer just made this one
+                        required (P1 spec 9). */}
+                    <span aria-live="polite" className="sr-only">
+                      {requiredByRule ? t.nowRequired : ""}
+                    </span>
                     {question.description && (
                       <p className={cn(stageDescClass, "fc-question-description")}>
                         {recall(question.description)}

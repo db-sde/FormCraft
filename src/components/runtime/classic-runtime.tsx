@@ -23,6 +23,7 @@ import {
   stateAt,
   validateAnswer,
   walkForm,
+  withRuleRequired,
   afterReviewEdit,
   type AnswerMap,
   type RecallSource,
@@ -106,7 +107,7 @@ export function ClassicFormRuntime({
   const engineOptions = useMemo(() => ({ hidden, seed }), [hidden, seed]);
   const t = useMemo(() => uiStrings(language), [language]);
   const pages = useMemo(() => splitPages(compiled), [compiled]);
-  const byId = useMemo(
+  const formById = useMemo(
     () => new Map(compiled.schema.questions.map((q) => [q.id, q])),
     [compiled],
   );
@@ -116,7 +117,7 @@ export function ClassicFormRuntime({
   const [answers, setAnswers] = useState<AnswerMap>(() => {
     const filled: AnswerMap = {};
     for (const [id, value] of Object.entries(known ?? {})) {
-      const question = byId.get(id);
+      const question = formById.get(id);
       if (question && validateAnswer(question, value).ok) filled[id] = value;
     }
     // "Save" defaults (P1 spec 15) under everything else.
@@ -130,6 +131,17 @@ export function ClassicFormRuntime({
     [compiled, answers, engineOptions],
   );
   const onPath = useMemo(() => new Set(walk.visitedQuestionIds), [walk]);
+  // Questions as the logic rules say right now: a rule can make one
+  // required or optional while its conditions hold (P1 spec 9).
+  const byId = useMemo(
+    () =>
+      Object.keys(walk.required).length === 0
+        ? formById
+        : new Map(
+            [...formById].map(([id, q]) => [id, withRuleRequired(q, walk.required)]),
+          ),
+    [formById, walk],
+  );
 
   // Resumed: back on the page they were on, with the pages before it to
   // go back to. Fresh: the first page with something to show.
@@ -678,6 +690,7 @@ export function ClassicFormRuntime({
                   <ClassicItem
                     key={id}
                     question={question}
+                    requiredByRule={question.required && !formById.get(id)?.required}
                     headingRef={!heading && i === 0 ? pageHeadingRef : undefined}
                     label={recall(question.label, id) ?? ""}
                     description={recall(question.description, id)}
@@ -772,6 +785,7 @@ function ClassicItem({
   input,
   error,
   headingRef,
+  requiredByRule,
 }: {
   question: QuestionV1;
   label: string;
@@ -780,6 +794,7 @@ function ClassicItem({
   input: React.ReactNode;
   error?: string;
   headingRef?: React.RefObject<HTMLHeadingElement | null>;
+  requiredByRule?: boolean;
 }) {
   const t = useRuntimeStrings();
   const screen = question.type === "welcome_screen" || question.type === "statement";
@@ -830,6 +845,11 @@ function ClassicItem({
           </>
         )}
       </h2>
+      {/* Said as it happens: an answer just made this one required (P1
+          spec 9). */}
+      <span aria-live="polite" className="sr-only">
+        {requiredByRule ? t.nowRequired : ""}
+      </span>
       {description && (
         <p className={cn(stageDescClass, "fc-question-description -mt-1")}>
           {description}

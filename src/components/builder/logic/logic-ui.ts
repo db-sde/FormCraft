@@ -1,11 +1,12 @@
-import type {
-  ActionV1,
-  CompareOperator,
-  Condition,
-  Expr,
-  RuleV1,
-  Value,
-  VariableV1,
+import {
+  STATE_ACTIONS,
+  type ActionV1,
+  type CompareOperator,
+  type Condition,
+  type Expr,
+  type RuleV1,
+  type Value,
+  type VariableV1,
 } from "@/domains/forms/schema/logic-model";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import { CONTACT_FIELD_LABELS } from "@/domains/forms/schema/question-types";
@@ -348,6 +349,14 @@ export function describeAction(action: ActionV1, schema: FormSchemaV1): string {
         : "go to… (pick a place)";
     case "go_to_highest":
       return "end with the highest-scoring outcome";
+    case "require_question":
+      return `require ${questionName(schema, action.questionId)}`;
+    case "optional_question":
+      return `make ${questionName(schema, action.questionId)} optional`;
+    case "show_page":
+      return `show ${pageName(schema, action.pageId)}`;
+    case "hide_page":
+      return `hide ${pageName(schema, action.pageId)}`;
     case "set_variable": {
       const name =
         (schema.variables ?? []).find((v) => v.id === action.variableId)?.name ??
@@ -369,7 +378,34 @@ export function describeTrigger(rule: RuleV1, schema: FormSchemaV1): string {
   return `After ${questionName(schema, rule.on.questionId)}`;
 }
 
+/** Pages a rule can show or hide (P1 spec 9): every page break, as the
+ * page it starts. The first page has no break, so it's always shown. */
+export function formPages(schema: FormSchemaV1) {
+  return [...schema.questions]
+    .sort((a, b) => a.order - b.order)
+    .filter((q) => q.type === "page_break")
+    .map((q, i) => ({ id: q.id, number: i + 2, title: q.label.trim() }));
+}
+
+export function pageName(schema: FormSchemaV1, pageId: string): string {
+  const page = formPages(schema).find((p) => p.id === pageId);
+  if (!page) return "a deleted page";
+  return page.title ? `page ${page.number} (“${page.title}”)` : `page ${page.number}`;
+}
+
+/** A rule that only requires, makes optional, shows or hides holds
+ * while its conditions do, wherever it's listed (P1 spec 9). */
+export function isStateRule(rule: RuleV1): boolean {
+  return rule.then.length > 0 && rule.then.every((a) => STATE_ACTIONS.has(a.type));
+}
+
 export function describeRule(rule: RuleV1, schema: FormSchemaV1): string {
+  if (isStateRule(rule)) {
+    const actions = rule.then.map((a) => describeAction(a, schema)).join(", and ");
+    return rule.when
+      ? `While ${describeCondition(rule.when, schema)}: ${actions}`
+      : `Always: ${actions}`;
+  }
   const when = rule.when ? `if ${describeCondition(rule.when, schema)}, ` : "";
   return `${describeTrigger(rule, schema)}: ${when}${rule.then
     .map((a) => describeAction(a, schema))

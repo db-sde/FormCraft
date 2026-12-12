@@ -33,7 +33,11 @@ function describeEntry(
         text: `Skipped ${questionName(schema, entry.questionId)}: ${
           entry.reason === "pool"
             ? "not picked from its random group this time"
-            : "its show condition isn't met"
+            : entry.reason === "page"
+              ? "a rule hides its page"
+              : entry.reason === "hidden"
+                ? "it's hidden from respondents"
+                : "its show condition isn't met"
         }`,
       };
     case "rule_matched": {

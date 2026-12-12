@@ -259,8 +259,11 @@ async function complete(
             missingQuestionIds: result.missingQuestionIds,
             errors: result.errors,
           },
+          // The first question to fix (P1 spec 9).
+          question_id: result.missingQuestionIds[0],
         },
-        { status: 400 },
+        // Answers that don't pass the form's rules (P1 spec 9: 422).
+        { status: 422 },
       );
     }
 

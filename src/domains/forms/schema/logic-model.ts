@@ -291,8 +291,31 @@ export const ActionV1 = z.discriminatedUnion("type", [
       .min(1)
       .max(20),
   }),
+  /** P1 spec 9: while the rule's conditions are true, a question must be
+   * answered, or may be skipped even if it's set as required. */
+  z.object({ type: z.literal("require_question"), questionId: stableId }),
+  z.object({ type: z.literal("optional_question"), questionId: stableId }),
+  /** P1 spec 9: while the conditions are true, a page (by its page
+   * break's id) is shown or skipped. A page some rule shows starts
+   * hidden, unless a rule can also hide it. */
+  z.object({ type: z.literal("show_page"), pageId: stableId }),
+  z.object({ type: z.literal("hide_page"), pageId: stableId }),
 ]);
 export type ActionV1 = z.infer<typeof ActionV1>;
+
+/** Actions that describe a state, worked out again from every rule each
+ * time an answer changes (P1 spec 9), not steps that run once. */
+export const STATE_ACTIONS = new Set<ActionV1["type"]>([
+  "require_question",
+  "optional_question",
+  "show_page",
+  "hide_page",
+]);
+
+/** P1 spec 9: checked when a form is saved. */
+export const MAX_RULES = 100;
+export const MAX_RULE_CONDITIONS = 20;
+export const MAX_RULE_ACTIONS = 20;
 
 export const NAVIGATION_ACTIONS = new Set<ActionV1["type"]>([
   "jump_to_question",

@@ -101,7 +101,18 @@ Full model and evaluation order: `docs/logic-engine.md`. In short:
   Nothing is ever evaluated as code.
 - **Actions**: `jump_to_question` (forward only), `jump_to_ending`,
   `set_variable` (set/add/subtract/multiply/divide/append/remove),
-  `go_to_highest` (outcome quizzes).
+  `go_to_highest` (outcome quizzes), and (P1 spec 9) `require_question`
+  / `optional_question` (`questionId`) and `show_page` / `hide_page`
+  (`pageId`: a page break's id; the first page has none, so it's always
+  shown). These four describe a state, not a step: whatever the
+  trigger, they hold while the rule's conditions are true, worked out
+  again from every enabled rule, top to bottom, whenever an answer
+  changes; the later rule wins. A page some rule shows starts hidden
+  unless a rule can also hide it. A hidden page's questions are skipped
+  (never required, never stored); a jump into it goes on to the next
+  shown question. Up to 100 rules per form, 20 conditions (comparisons,
+  however grouped) and 20 actions per rule, checked when the form is
+  saved.
 - **Triggers**: `question_answered`, `form_started`, `form_completed`.
 - Variables are derived, never stored: replayed from answers on the
   server at completion, for webhooks, the response detail and the

@@ -112,7 +112,7 @@ test("complete: per-question errors, idempotent success, and the spam trap", asy
     });
 
   const invalid = await complete({ q_email: "not-an-email" });
-  expect(invalid.status()).toBe(400);
+  expect(invalid.status()).toBe(422);
   const body = await invalid.json();
   expect(body.error.errors[0]).toMatchObject({ questionId: "q_email" });
 

@@ -173,7 +173,7 @@ const QuestionNode = memo(function QuestionNode({ data }: NodeProps<FlowNode>) {
           title={node.shownWhen ? `Shown only if ${node.shownWhen}` : undefined}
           className="text-muted-foreground pointer-events-none absolute top-full left-1 mt-[11px] max-w-[176px] truncate text-[10.5px]"
         >
-          Shown sometimes
+          {node.pageRule ?? "Shown sometimes"}
         </span>
       )}
       <Handle

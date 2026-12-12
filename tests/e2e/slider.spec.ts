@@ -133,7 +133,7 @@ test.describe("slider question", () => {
         idempotencyKey: crypto.randomUUID(),
       },
     });
-    expect(done.status()).toBe(400);
+    expect(done.status()).toBe(422);
     const body = await done.json();
     expect(body.error.code).toBe("invalid_answer");
     expect(body.error.errors).toEqual([

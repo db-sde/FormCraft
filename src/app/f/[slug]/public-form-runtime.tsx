@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { CompiledFormV1 } from "@/domains/forms/schema/compile";
 import { compileFormSchema } from "@/domains/forms/schema/compile";
 import { applyVariant, ORIGINAL } from "@/domains/forms/variants";
-import type { AnswerMap } from "@/domains/logic";
+import { withoutHiddenPageAnswers, type AnswerMap } from "@/domains/logic";
 import { Stage } from "@/components/runtime/stage";
 import { PaymentStep } from "@/components/runtime/payment-step";
 import { OrdersChargedProvider } from "@/components/order-payment";
@@ -919,7 +919,11 @@ export function PublicFormRuntime({
         body: JSON.stringify({
           clientRevision: current.revision,
           lastQuestionId: current.lastQuestionId,
-          answers,
+          // Not the answers on a page a rule hides now (P1 spec 9).
+          answers: withoutHiddenPageAnswers(compiled, answers, {
+            hidden: urlHidden,
+            seed: resumed?.seed ?? freshSeed,
+          }),
           // Same key on every retry: a submit whose response was lost
           // in transit is recognised server-side, never duplicated.
           idempotencyKey: current.idempotencyKey,

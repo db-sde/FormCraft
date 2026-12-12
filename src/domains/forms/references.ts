@@ -47,7 +47,11 @@ function ruleUsesQuestion(rule: RuleV1, questionId: string): boolean {
   if (rule.when && conditionUsesQuestion(rule.when, questionId)) return true;
   return rule.then.some(
     (a) =>
-      (a.type === "jump_to_question" && a.questionId === questionId) ||
+      ((a.type === "jump_to_question" ||
+        a.type === "require_question" ||
+        a.type === "optional_question") &&
+        a.questionId === questionId) ||
+      ((a.type === "show_page" || a.type === "hide_page") && a.pageId === questionId) ||
       (a.type === "set_variable" && exprUsesQuestion(a.value, questionId)),
   );
 }

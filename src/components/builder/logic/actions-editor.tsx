@@ -1,7 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import {
+  Calculator,
+  Check,
+  ChevronRight,
+  Eye,
+  EyeOff,
+  Flag,
+  Lock,
+  Plus,
+  Trophy,
+  type LucideIcon,
+} from "lucide-react";
 import type {
   ActionV1,
   Expr,
@@ -11,16 +22,29 @@ import type {
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import { parseFormula, printFormula } from "@/domains/logic/formula";
 import { questionsAfter } from "@/domains/forms/builder";
+import { NON_ANSWERABLE_TYPES } from "@/domains/forms/schema/question-types";
 import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { BottomSheet } from "@/components/ui/bottom-sheet";
+import { useMediaQuery } from "@/lib/use-media-query";
 import { cn } from "cn";
-import { numberedQuestions } from "./logic-ui";
+import { formPages, numberedQuestions } from "./logic-ui";
 import { RemoveButton } from "./operand";
 
 const TRIGGER = "h-[34px] w-auto min-w-[140px] max-w-[260px] text-[13.5px]";
@@ -100,7 +124,58 @@ const KIND_LABEL: Record<ActionKind, string> = {
   jump_unset: "Go to question",
   set_variable: "Set variable",
   go_to_highest: "Show top outcome",
+  require_question: "Require a question",
+  optional_question: "Make a question optional",
+  show_page: "Show a page",
+  hide_page: "Hide a page",
 };
+
+const KIND_ICON: Record<ActionKind, LucideIcon> = {
+  jump_to_question: ChevronRight,
+  jump_to_ending: Flag,
+  jump_unset: ChevronRight,
+  set_variable: Calculator,
+  go_to_highest: Trophy,
+  require_question: Lock,
+  optional_question: Check,
+  show_page: Eye,
+  hide_page: EyeOff,
+};
+
+/** The action menu's groups, in order (P1 spec 9). */
+const GROUPS: { label: string; kinds: ActionKind[] }[] = [
+  { label: "Questions", kinds: ["require_question", "optional_question"] },
+  { label: "Pages", kinds: ["show_page", "hide_page"] },
+  { label: "Jump", kinds: ["jump_to_question", "jump_to_ending", "go_to_highest"] },
+  { label: "Calculate", kinds: ["set_variable"] },
+];
+
+/** The four actions added in P1 spec 9 carry a "New" tag for their
+ * first 30 days. */
+const NEW_KINDS = new Set<ActionKind>([
+  "require_question",
+  "optional_question",
+  "show_page",
+  "hide_page",
+]);
+// Decided when the page loads, not on every render.
+const SHOW_NEW = Date.now() < Date.parse("2027-01-11T00:00:00Z");
+
+function NewTag() {
+  if (!SHOW_NEW) return null;
+  return (
+    <span className="ml-auto rounded-full bg-[var(--alert-error-bg)] px-2 py-px text-[11.5px] font-bold text-[var(--alert-error-fg)]">
+      New
+    </span>
+  );
+}
+
+/** Questions a rule can make required or optional: ones people answer. */
+function answerableQuestions(schema: FormSchemaV1) {
+  return numberedQuestions(schema).filter(
+    ({ question: q }) => !NON_ANSWERABLE_TYPES.has(q.type),
+  );
+}
 
 /** Where a rule after `questionId` can jump: later questions, but not
  * page breaks, which are never a step (QA FC5-07: listed as
@@ -151,7 +226,106 @@ function newAction(
           }
         : null;
     }
+    case "require_question":
+    case "optional_question": {
+      // Requiring an optional question (or the reverse) is the useful one.
+      const list = answerableQuestions(schema).map((e) => e.question);
+      const wanted = kind === "require_question";
+      const target = list.find((q) => q.required !== wanted) ?? list[0];
+      return target ? { type: kind, questionId: target.id } : null;
+    }
+    case "show_page":
+    case "hide_page": {
+      const page = formPages(schema)[0];
+      return page ? { type: kind, pageId: page.id } : null;
+    }
   }
+}
+
+/** "+ Action": a menu by the button, or a sheet from the bottom on a
+ * phone with rows big enough to tap (screens logic-01, logic-m1). */
+function ActionPicker({
+  available,
+  onPick,
+}: {
+  available: ActionKind[];
+  onPick: (kind: ActionKind) => void;
+}) {
+  const phone = useMediaQuery("(max-width: 639px)");
+  const [open, setOpen] = useState(false);
+  const groups = GROUPS.map((g) => ({
+    ...g,
+    kinds: g.kinds.filter((k) => available.includes(k)),
+  })).filter((g) => g.kinds.length > 0);
+  const trigger = (
+    <button
+      type="button"
+      onClick={phone ? () => setOpen(true) : undefined}
+      className="fc-focus text-muted-foreground hover:text-foreground hover:bg-hover-wash flex h-7 items-center gap-1 self-start rounded-sm px-1.5 text-[13px] font-semibold"
+    >
+      <Plus className="size-3.5" /> Action
+    </button>
+  );
+  if (phone) {
+    return (
+      <>
+        {trigger}
+        <BottomSheet open={open} onOpenChange={setOpen} title="Add an action">
+          <div className="flex flex-col gap-3 overflow-y-auto">
+            {groups.map((g) => (
+              <div key={g.label} className="flex flex-col gap-2">
+                <span className="text-muted-foreground text-[12px] font-bold tracking-wide uppercase">
+                  {g.label}
+                </span>
+                {g.kinds.map((k) => {
+                  const Icon = KIND_ICON[k];
+                  return (
+                    <button
+                      key={k}
+                      type="button"
+                      onClick={() => {
+                        setOpen(false);
+                        onPick(k);
+                      }}
+                      className="fc-focus border-input hover:bg-hover-wash flex min-h-12 items-center gap-3 rounded-[12px] border px-4 text-left text-[15px] font-semibold"
+                    >
+                      <Icon className="size-4 shrink-0" aria-hidden />
+                      {KIND_LABEL[k]}
+                      {NEW_KINDS.has(k) && <NewTag />}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </BottomSheet>
+      </>
+    );
+  }
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-64">
+        {groups.map((g) => (
+          <DropdownMenuGroup key={g.label}>
+            <DropdownMenuLabel className="text-muted-foreground text-[11.5px] font-bold tracking-wide uppercase">
+              {g.label}
+            </DropdownMenuLabel>
+            {g.kinds.map((k) => {
+              const Icon = KIND_ICON[k];
+              return (
+                <DropdownMenuItem key={k} onSelect={() => onPick(k)}>
+                  <Icon className="size-4" aria-hidden />
+                  {KIND_LABEL[k]}
+                  {NEW_KINDS.has(k) && <NewTag />}
+                </DropdownMenuItem>
+              );
+            })}
+          </DropdownMenuGroup>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
 }
 
 export function ActionsEditor({
@@ -171,8 +345,9 @@ export function ActionsEditor({
         : actions.map((a, j) => (j === i ? next : a)),
     );
   const available = (Object.keys(KIND_LABEL) as ActionKind[]).filter(
-    (k) => newAction(k, schema, rule) !== null,
+    (k) => k !== "jump_unset" && newAction(k, schema, rule) !== null,
   );
+  const firstState = actions.findIndex((a) => NEW_KINDS.has(a.type));
 
   return (
     <div className="flex flex-col gap-2">
@@ -188,12 +363,23 @@ export function ActionsEditor({
             <SelectTrigger size="sm" className={TRIGGER} aria-label={`Action ${i + 1}`}>
               <SelectValue />
             </SelectTrigger>
-            <SelectContent position="popper">
-              {available.map((k) => (
-                <SelectItem key={k} value={k}>
-                  {KIND_LABEL[k]}
-                </SelectItem>
-              ))}
+            <SelectContent position="popper" className="max-h-80">
+              {GROUPS.map((g) => {
+                const kinds = g.kinds.filter(
+                  (k) => available.includes(k) || k === action.type,
+                );
+                if (kinds.length === 0) return null;
+                return (
+                  <SelectGroup key={g.label}>
+                    <SelectLabel>{g.label}</SelectLabel>
+                    {kinds.map((k) => (
+                      <SelectItem key={k} value={k}>
+                        {KIND_LABEL[k]}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                );
+              })}
             </SelectContent>
           </Select>
           <ActionFields
@@ -209,19 +395,21 @@ export function ActionsEditor({
               onClick={() => update(i, null)}
             />
           )}
+          {i === firstState && (
+            <span className="text-muted-foreground basis-full text-xs">
+              Holds while the conditions are true, from the moment they are, at any step.
+              When two rules disagree, the later one in the list wins.
+            </span>
+          )}
         </div>
       ))}
-      <button
-        type="button"
-        onClick={() => {
-          const kind = available.find((k) => k === "set_variable") ?? available[0];
-          const next = kind && newAction(kind, schema, rule);
+      <ActionPicker
+        available={available}
+        onPick={(kind) => {
+          const next = newAction(kind, schema, rule);
           if (next) onChange([...actions, next]);
         }}
-        className="fc-focus text-muted-foreground hover:text-foreground hover:bg-hover-wash flex h-7 items-center gap-1 self-start rounded-sm px-1.5 text-[13px] font-semibold"
-      >
-        <Plus className="size-3.5" /> Action
-      </button>
+      />
     </div>
   );
 }
@@ -286,6 +474,46 @@ function ActionFields({
           Later questions only: jumps go forward, so no one gets stuck in a loop.
         </span>
       </span>
+    );
+  }
+  if (action.type === "require_question" || action.type === "optional_question") {
+    const list = answerableQuestions(schema);
+    return (
+      <Select
+        value={action.questionId}
+        onValueChange={(questionId) => onChange({ ...action, questionId })}
+      >
+        <SelectTrigger size="sm" className={TRIGGER} aria-label={`${label}: question`}>
+          <SelectValue placeholder="Choose a question…" />
+        </SelectTrigger>
+        <SelectContent position="popper" className="max-h-80">
+          {list.map(({ question: q, number }) => (
+            <SelectItem key={q.id} value={q.id}>
+              {number} · {q.label.trim() || "Untitled question"}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    );
+  }
+  if (action.type === "show_page" || action.type === "hide_page") {
+    return (
+      <Select
+        value={action.pageId}
+        onValueChange={(pageId) => onChange({ ...action, pageId })}
+      >
+        <SelectTrigger size="sm" className={TRIGGER} aria-label={`${label}: page`}>
+          <SelectValue placeholder="Choose a page…" />
+        </SelectTrigger>
+        <SelectContent position="popper" className="max-h-80">
+          {formPages(schema).map((p) => (
+            <SelectItem key={p.id} value={p.id}>
+              Page {p.number}
+              {p.title ? ` · ${p.title}` : ""}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     );
   }
   if (action.type === "jump_to_ending") {
@@ -359,6 +587,7 @@ function ActionFields({
       </>
     );
   }
+  if (action.type !== "go_to_highest") return null;
   // go_to_highest: pair each score with an ending; order = tie priority.
   const numbers = (schema.variables ?? []).filter((v) => v.type === "number");
   return (

@@ -128,7 +128,20 @@ Last updated: 2026-12-12
   moved to Same browser (migration and template forms). Checked:
   `npm run check`, unit and integration `duplicate-blocking`, e2e
   `duplicate-blocking` and `poll-and-quiz` on a local production build.
-- Next: specs 9, 11, 7, 13, 17, 12.
+- **Spec 9 (logic: require, optional, show and hide pages): built, not
+  yet pushed.** No migration. Four rule actions (`require_question`,
+  `optional_question`, `show_page`, `hide_page`) that hold while their
+  conditions are true, worked out again on every answer, the later rule
+  winning; a page a rule shows starts hidden; jumps into a hidden page go
+  on to the next shown one; hidden-page answers aren't sent or kept.
+  Server checks the same rules on submit (422 with `question_id`).
+  Limits 100 rules, 20 conditions, 20 actions, checked on save. Editor:
+  grouped action menu with "New" tags (phone: bottom sheet), counts,
+  a Pages / "Required by rules" summary; flow map marks rule-controlled
+  pages. Checked: `npm run check`, unit and integration
+  `logic-require-and-pages`, e2e `logic-require-and-pages` on a local
+  production build.
+- Next: specs 11, 7, 13, 17, 12.
 
 ## Previous milestone (tech issues of 9 Dec)
 

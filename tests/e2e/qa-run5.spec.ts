@@ -143,7 +143,7 @@ test.describe("QA run 5", () => {
     const { formId } = await createPublishedForm(user, form);
     const blank = await start(request, formId);
     const invisible = await complete(request, blank, { q_notes: "​​‍" });
-    expect(invisible.status()).toBe(400);
+    expect(invisible.status()).toBe(422);
 
     const responseId = await start(request, formId);
     expect((await complete(request, responseId, { q_notes: "Real" })).status()).toBe(200);
@@ -370,7 +370,7 @@ test.describe("QA run 6", () => {
     const { formId } = await createPublishedForm(user, form);
     const responseId = await start(request, formId);
     const res = await complete(request, responseId, { q_notes: "x".repeat(200_000) });
-    expect(res.status()).toBe(400);
+    expect(res.status()).toBe(422);
     const body = await res.json();
     expect(body.error.errors[0]).toMatchObject({
       questionId: "q_notes",

@@ -5575,3 +5575,37 @@ agreed_at }`, taking the text from the form version and its own clock,
 - **Not built**: several methods at once and "edit your earlier
   answer" (spec: later); a `response.blocked` webhook event (spec:
   later). Trash (spec 11) must drop fingerprints when it lands.
+
+## 2026-12-12 — P1 features, spec 9: logic that requires, makes optional, shows and hides pages
+
+- **Names follow the schema's own style**: `require_question`,
+  `optional_question` (`questionId`), `show_page`, `hide_page` (`pageId`,
+  the page break's id). The spec's `kind`/`page` sketch is the same
+  thing in another spelling; the API changelog lists ours.
+- **The trigger doesn't limit them**: these actions describe a state, so
+  a rule "after Budget" that requires Phone holds whenever its condition
+  does, wherever it's listed. The editor says so under the first such
+  action and writes the rule as "While …".
+- **Conditions are checked against the answers and variables as they
+  are at that moment** (the same context as show conditions). Rules read
+  answers, never each other's results, so nothing loops. On the server
+  "required" is worked out with the final answers.
+- **The first page can't be hidden**: it has no page break to name. Only
+  pages after a page break are offered.
+- **A missing answer is `422`** (was `400`), with `question_id` added to
+  the existing body; the code stays `missing_required` /
+  `invalid_answer` rather than the spec's `required`, so the form's own
+  error handling and earlier clients keep working.
+- **Limits are save-time checks** (`analyzeLogic` errors, so the editor
+  lists them under Check and the server refuses the save), not part of
+  the stored schema's shape: published forms with more rules still load
+  and run, and must be trimmed to 100 before their next save.
+- **Answers on a hidden page** stay in the browser and aren't sent; the
+  server also keeps only answers on the path, so an answer saved while
+  the page was shown is removed when the response is completed.
+- **Responses, CSV and analytics** needed no change: unanswered
+  questions are already empty (not "skipped"), and a question never
+  viewed isn't a drop-off.
+- **Templates and import**: rules are saved in templates as they are;
+  Typeform's required logic isn't imported (the importer doesn't map it).
+- **Not done**: the AI rule drafter doesn't propose the new actions yet.

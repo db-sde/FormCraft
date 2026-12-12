@@ -49,6 +49,13 @@ import {
   numberedQuestions,
 } from "./logic/logic-ui";
 import { NON_ANSWERABLE_TYPES } from "@/domains/forms/schema/question-types";
+import { RuleStatesSummary } from "./logic/rule-states-summary";
+import { conditionCount } from "@/domains/forms/schema/analyze";
+import {
+  MAX_RULE_ACTIONS,
+  MAX_RULE_CONDITIONS,
+  MAX_RULES,
+} from "@/domains/forms/schema/logic-model";
 
 export { describeRule };
 
@@ -397,6 +404,11 @@ export function LogicEditor({
                 match, the form just carries on in order.
               </li>
               <li>
+                Rules that require a question, make one optional, or show or hide a page
+                hold while their conditions are true, and change as answers do. When two
+                disagree, the later rule wins.
+              </li>
+              <li>
                 A score (or any number you keep) is a <b>variable</b>: every matching rule
                 can add to it, and a rule at the end can pick an ending from it.
               </li>
@@ -476,7 +488,7 @@ export function LogicEditor({
                 <button
                   key={starter.id}
                   type="button"
-                  disabled={answerable.length === 0}
+                  disabled={answerable.length === 0 || rules.length >= MAX_RULES}
                   onClick={() => addStarter(starter.id)}
                   className="fc-focus border-ink bg-background hover:bg-accent flex flex-col items-start gap-1 rounded-lg border p-3 text-left disabled:opacity-50"
                 >
@@ -496,6 +508,15 @@ export function LogicEditor({
               </p>
             )}
           </section>
+          <RuleStatesSummary schema={schema} rules={rules} />
+          {rules.length > 0 && (
+            <p
+              data-testid="rule-count"
+              className="text-muted-foreground text-[12.5px] font-bold tracking-wide uppercase"
+            >
+              Logic rules · {rules.length} of {MAX_RULES}
+            </p>
+          )}
           {rules.map((rule, index) => (
             <div
               key={rule.id}
@@ -521,9 +542,15 @@ export function LogicEditor({
             variant="outline"
             className="h-[38px] self-start px-[16px]"
             onClick={addRule}
+            disabled={rules.length >= MAX_RULES}
           >
             <Plus /> Add rule
           </Button>
+          {rules.length >= MAX_RULES && (
+            <p className="text-muted-foreground -mt-2 text-[13px]">
+              A form can have up to {MAX_RULES} rules. Remove one to add another.
+            </p>
+          )}
         </>
       )}
 
@@ -744,6 +771,10 @@ function RuleCard({
           </div>
         </div>
 
+        <p className="text-muted-foreground -mb-1 text-[12.5px] tabular-nums">
+          {rule.when ? conditionCount(rule.when) : 0} of {MAX_RULE_CONDITIONS} conditions
+          · {rule.then.length} of {MAX_RULE_ACTIONS} actions
+        </p>
         <div className="flex flex-wrap items-start gap-2">
           <b className="w-[52px] shrink-0 pt-1.5 text-sm">Then</b>
           <div className="min-w-0 flex-1">

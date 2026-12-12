@@ -19,6 +19,7 @@ import {
   readsAnswerOf,
   withoutHiddenAnswers,
 } from "@/domains/forms/hidden-ids";
+import { STATE_ACTIONS as STATE_ACTION_TYPES } from "@/domains/forms/schema/logic-model";
 
 /**
  * The logic engine (docs/logic-engine.md §2). One deterministic,
@@ -38,7 +39,7 @@ export type TraceEntry =
   | {
       kind: "question_skipped";
       questionId: string;
-      reason?: "condition" | "pool" | "hidden";
+      reason?: "condition" | "pool" | "hidden" | "page";
     }
   | { kind: "rule_matched"; ruleId: string }
   | { kind: "rule_not_matched"; ruleId: string }
@@ -102,6 +103,21 @@ type Run = {
   /** Calculation values for a set of variable values (they change by
    * replacement, so the object identifies the moment). */
   calcCache: WeakMap<object, CalcValues>;
+  /** P1 spec 9: each question's page (its page break's id; none on the
+   * first page), the rules with require / optional / show page / hide
+   * page actions, the pages that start hidden, and what those rules say
+   * for a set of variable values. */
+  pageOf: Map<string, string>;
+  stateRules: NormalizedRule[];
+  startsHidden: ReadonlySet<string>;
+  stateCache: WeakMap<object, RuleStates>;
+};
+
+/** What the state rules (P1 spec 9) say right now: pages skipped, and
+ * questions whose "required" a rule changes. */
+export type RuleStates = {
+  hiddenPages: ReadonlySet<string>;
+  required: ReadonlyMap<string, boolean>;
 };
 
 type AdaptiveGroup = {
@@ -208,7 +224,79 @@ function createRun(
     variables: new Map((schema.variables ?? []).map((v) => [v.id, v])),
     questions: new Map(schema.questions.map((q) => [q.id, q])),
     calcCache: new WeakMap(),
+    ...stateSetup(compiled),
+    stateCache: new WeakMap(),
   };
+}
+
+const setupCache = new WeakMap<
+  CompiledFormV1,
+  Pick<Run, "pageOf" | "stateRules" | "startsHidden">
+>();
+
+function stateSetup(compiled: CompiledFormV1) {
+  const cached = setupCache.get(compiled);
+  if (cached) return cached;
+  const pageOf = new Map<string, string>();
+  const byId = new Map(compiled.schema.questions.map((q) => [q.id, q]));
+  let page: string | null = null;
+  for (const id of compiled.orderedQuestionIds) {
+    if (byId.get(id)?.type === "page_break") page = id;
+    else if (page) pageOf.set(id, page);
+  }
+  const stateRules = normalizedRules(compiled.schema).filter((r) =>
+    r.then.some((a) => STATE_ACTION_TYPES.has(a.type)),
+  );
+  const shown = new Set<string>();
+  const hidable = new Set<string>();
+  for (const rule of stateRules) {
+    for (const a of rule.then) {
+      if (a.type === "show_page") shown.add(a.pageId);
+      if (a.type === "hide_page") hidable.add(a.pageId);
+    }
+  }
+  // A page some rule shows starts hidden, unless a rule can also hide
+  // it: then it's shown until that rule says otherwise.
+  const startsHidden = new Set([...shown].filter((id) => !hidable.has(id)));
+  const setup = { pageOf, stateRules, startsHidden };
+  setupCache.set(compiled, setup);
+  return setup;
+}
+
+/** Every state rule, top to bottom, with the answers as they are now:
+ * the later rule wins. Rules read answers, never each other's results,
+ * so there are no loops. */
+function ruleStates(run: Run, state: EngineState): RuleStates {
+  const cached = run.stateCache.get(state.variables);
+  if (cached) return cached;
+  const shown = new Map<string, boolean>();
+  for (const id of run.startsHidden) shown.set(id, false);
+  const required = new Map<string, boolean>();
+  for (const rule of run.stateRules) {
+    const matched =
+      !rule.when ||
+      (!readsAnswerOf(rule.when, run.hidden) &&
+        evaluateCondition(rule.when, ctxOf(run, state)));
+    if (!matched) continue;
+    for (const a of rule.then) {
+      if (a.type === "require_question") required.set(a.questionId, true);
+      else if (a.type === "optional_question") required.set(a.questionId, false);
+      else if (a.type === "show_page") shown.set(a.pageId, true);
+      else if (a.type === "hide_page") shown.set(a.pageId, false);
+    }
+  }
+  const states: RuleStates = {
+    hiddenPages: new Set([...shown].filter(([, on]) => !on).map(([id]) => id)),
+    required,
+  };
+  run.stateCache.set(state.variables, states);
+  return states;
+}
+
+function onHiddenPage(run: Run, state: EngineState, questionId: string): boolean {
+  if (run.stateRules.length === 0) return false;
+  const page = run.pageOf.get(questionId);
+  return page !== undefined && ruleStates(run, state).hiddenPages.has(page);
 }
 
 function ctxOf(run: Run, state: EngineState): ExprContext {
@@ -488,6 +576,9 @@ function sequenceOf(run: Run, group: AdaptiveGroup) {
 
 function isQuestionVisible(run: Run, state: EngineState, question: QuestionV1): boolean {
   if (run.leftOut.has(question.id) || run.hidden.has(question.id)) return false;
+  // A page a rule hides right now (P1 spec 9) is skipped, and a jump
+  // into it lands on the next question that's shown.
+  if (onHiddenPage(run, state, question.id)) return false;
   const group = run.adaptive.get(question.id);
   if (group && !sequenceOf(run, group).asked.includes(question.id)) return false;
   // Carried-forward options with nothing left to choose from: skip it.
@@ -533,9 +624,11 @@ function nextVisible(
       questionId: id,
       reason: run.hidden.has(id)
         ? "hidden"
-        : run.leftOut.has(id) || group
-          ? "pool"
-          : "condition",
+        : onHiddenPage(run, state, id)
+          ? "page"
+          : run.leftOut.has(id) || group
+            ? "pool"
+            : "condition",
     });
     // Its "after this question" rules still decide where to go, as if
     // the respondent had passed it (FC4-07: an ending rule on a pool
@@ -685,6 +778,10 @@ export type WalkResult = {
   trace: TraceEntry[];
   /** Conditional / cross-field checks that failed, on the path taken. */
   validationErrors: { questionId: string; message: string }[];
+  /** P1 spec 9, with the final answers: questions a rule makes required
+   * (true) or optional (false), and the pages rules hide. */
+  required: Record<string, boolean>;
+  hiddenPages: string[];
 };
 
 /** The first question a respondent sees (hidden ones are skipped). */
@@ -736,6 +833,7 @@ export function walkForm(
     current = next.questionId;
   }
   if (!endingId) endingId = finish(run, state, null);
+  const states = ruleStates(run, state);
 
   return {
     visitedQuestionIds: visited,
@@ -749,7 +847,61 @@ export function walkForm(
     }),
     trace: state.trace,
     validationErrors,
+    required: Object.fromEntries(states.required),
+    hiddenPages: [...states.hiddenPages],
   };
+}
+
+/** What the state rules say with the answers so far, as the last
+ * question in `path` sees it (the public form, Preview): which pages
+ * are skipped and which questions a rule makes required or optional. */
+export function ruleStatesAt(
+  compiled: CompiledFormV1,
+  answers: AnswerMap,
+  path: readonly string[],
+  options: EngineOptions = {},
+): RuleStates {
+  if (stateSetup(compiled).stateRules.length === 0) return NO_STATES;
+  const run = createRun(compiled, answers, options);
+  return ruleStates(
+    run,
+    path.length ? stateAt(compiled, answers, path, options) : startState(run),
+  );
+}
+
+/** Answers without those on pages the rules hide at submit (P1 spec 9):
+ * kept in the browser, in case the page shows again, but not sent. */
+export function withoutHiddenPageAnswers(
+  compiled: CompiledFormV1,
+  answers: AnswerMap,
+  options: EngineOptions = {},
+): AnswerMap {
+  const setup = stateSetup(compiled);
+  if (setup.stateRules.length === 0) return answers;
+  const hiddenPages = new Set(walkForm(compiled, answers, options).hiddenPages);
+  if (hiddenPages.size === 0) return answers;
+  return Object.fromEntries(
+    Object.entries(answers).filter(
+      ([id]) => !hiddenPages.has(setup.pageOf.get(id) ?? ""),
+    ),
+  );
+}
+
+const NO_STATES: RuleStates = { hiddenPages: new Set(), required: new Map() };
+
+/** A question with "required" as the rules say right now. The same
+ * object when no rule changes it. */
+export function withRuleRequired<Q extends { id: string; required: boolean }>(
+  question: Q,
+  required: ReadonlyMap<string, boolean> | Record<string, boolean>,
+): Q {
+  const value =
+    required instanceof Map
+      ? required.get(question.id)
+      : (required as Record<string, boolean>)[question.id];
+  return value === undefined || value === question.required
+    ? question
+    : { ...question, required: value };
 }
 
 /** Replays `path` (questions shown so far, in order) and returns the

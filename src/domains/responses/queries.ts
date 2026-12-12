@@ -25,6 +25,7 @@ import { withSavedDefaults } from "@/domains/forms/defaults";
 import {
   stateAt,
   walkForm,
+  withRuleRequired,
   validateAnswer,
   hasAnswer,
   isAnswered,
@@ -715,8 +716,11 @@ export async function completeResponse(
   const reached = new Set(walk.visitedQuestionIds);
   // Only questions on the path actually taken are validated: an answer
   // left behind on a branch the respondent later logic-jumped away
-  // from is irrelevant to this submission.
-  const pathQuestions = compiled.schema.questions.filter((q) => reached.has(q.id));
+  // from, or on a page a rule hides, is irrelevant to this submission.
+  // "Required" is as the rules say with these answers (P1 spec 9).
+  const pathQuestions = compiled.schema.questions
+    .filter((q) => reached.has(q.id))
+    .map((q) => withRuleRequired(q, walk.required));
   const errors = pathQuestions.flatMap((q) => {
     const result = validateAnswer(q, knownAnswers[q.id]);
     if (!result.ok) return [{ questionId: q.id, message: result.message }];
