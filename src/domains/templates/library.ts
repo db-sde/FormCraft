@@ -103,6 +103,17 @@ const Ending = z.object({
   outcome: z.string().optional(),
 });
 
+/** Booking and event templates that end in a yes (P1 spec 17): a
+ * booking, registration, RSVP, sign-up or ticket, not a cancellation,
+ * reschedule or enquiry. */
+function celebrates(t: { category: string; slug: string }): boolean {
+  return (
+    (t.category === "bookings" || t.category === "events") &&
+    /booking|registration|rsvp|signup|ticket/.test(t.slug) &&
+    !/cancel|reschedul|inquiry/.test(t.slug)
+  );
+}
+
 export const LIBRARY_KINDS = ["form", "quiz", "poll"] as const;
 export type LibraryKind = (typeof LIBRARY_KINDS)[number];
 
@@ -598,6 +609,9 @@ export function convertLibraryTemplate(raw: unknown): LibraryRow {
     description: recallOpt(e.description),
     ...(e.button?.label && e.button.url ? { buttonLabel: e.button.label } : {}),
     isDefault: i === 0,
+    // A booking's or sign-up's first ending celebrates with confetti (P1
+    // spec 17); waitlists, "not coming" and the rest keep the tick.
+    ...(i === 0 && celebrates(t) ? { celebration: { kind: "confetti" as const } } : {}),
   }));
 
   const quiz = scoring(t, outcomeVariable);

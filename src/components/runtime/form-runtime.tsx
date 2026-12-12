@@ -52,7 +52,9 @@ import {
   type StageMode,
 } from "./stage";
 import { cn } from "cn";
-import { Check, ChevronLeft } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
+import { EndingCelebration } from "./celebration";
+import { celebrationOf, redirectsByItself } from "@/domains/forms/celebration";
 import { EndingExtrasView } from "./ending-extras";
 import { answerReview, type EndingExtras } from "@/domains/responses/after-submit";
 import { usePendingSaves } from "./pending-saves";
@@ -1123,6 +1125,8 @@ export function FormRuntime({
         headingRef={endingHeadingRef}
         redirect={redirectOnEnding}
         sentLine={t.responseSent}
+        countdown={t.takingYouTo}
+        stayHere={t.stayHere}
       />
     );
   }
@@ -1632,8 +1636,13 @@ export function EndingScreen({
   headingRef,
   redirect,
   sentLine = "Your response has been sent.",
+  countdown = "Taking you to {host} in {n}…",
+  stayHere = "Stay here",
   extras = null,
 }: {
+  /** The countdown line and its link, in the form's language. */
+  countdown?: string;
+  stayHere?: string;
   /** A poll's results, a quiz's answer review (template library stage 3). */
   extras?: EndingExtras | null;
   ending: EndingV1;
@@ -1659,17 +1668,25 @@ export function EndingScreen({
       ? renderRecallUrl(destination.url, recallSource)
       : destination?.url;
   // A booking page stays put: no countdown away from it (the button
-  // still offers the redirect).
-  const counting = redirect && !!target && !scheduler;
+  // still offers the redirect). An ending's own link only goes by itself
+  // when its switch is on (P1 spec 17); "Stay here" stops it.
+  const [stayed, setStayed] = useState(false);
+  const counting =
+    redirect &&
+    !!target &&
+    !scheduler &&
+    !stayed &&
+    (destination?.fromDefault || redirectsByItself(ending));
   const [secondsLeft, setSecondsLeft] = useState(destination?.delaySeconds ?? 0);
   const host = target ? safeHost(target) : null;
   const media = mediaOf(ending);
   const background = backgroundOf(media, useReducedMotion());
+  const celebration = celebrationOf(ending);
 
   useEffect(() => {
     if (!counting || !target) return;
     if (secondsLeft <= 0) {
-      window.location.assign(target);
+      leave(target, false);
       return;
     }
     const timer = setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
@@ -1686,18 +1703,18 @@ export function EndingScreen({
       contentClassName={isSideLayout(media) ? "fc-wide" : undefined}
     >
       {/* Centred like the welcome screen (phone fixes P2-1). */}
-      <div className="fc-ending fc-step-in my-auto flex flex-col items-center gap-4 pb-10 text-center">
+      <div className="fc-ending fc-step-in relative z-[1] my-auto flex flex-col items-center gap-4 pb-10 text-center">
         <MediaShell
           media={media}
           node={media ? <QuestionMediaView key={ending.id} media={media} /> : null}
         >
           {!media || media.layout === "background" ? (
-            <span
-              aria-hidden
-              className="grid size-14 place-items-center rounded-full border border-(--st-line) bg-(--st-sel) text-(--st-primary-ink)"
-            >
-              <Check className="size-7" strokeWidth={2.5} />
-            </span>
+            <EndingCelebration
+              key={ending.id}
+              celebration={celebration}
+              color={theme.primaryColor}
+              still={mode === "canvas"}
+            />
           ) : null}
           <h2
             ref={headingRef}
@@ -1712,6 +1729,7 @@ export function EndingScreen({
           <ContentBlocks
             blocks={ending.blocks}
             recall={(text) => recall(text) ?? ""}
+            centered
             className="max-w-[560px]"
           />
           {extras && recallSource && (
@@ -1729,32 +1747,83 @@ export function EndingScreen({
             />
           )}
           {counting && secondsLeft > 0 && (
-            <p role="status" className="text-[15px] text-(--st-muted)">
-              Taking you to <strong className="text-(--st-text)">{host}</strong> in{" "}
-              {secondsLeft} second{secondsLeft === 1 ? "" : "s"}…
+            <p data-testid="redirect-countdown" className="text-[15px] text-(--st-muted)">
+              {/* Heard once, not every second (P1 spec 17). */}
+              <span className="sr-only" role="status">
+                {fillCountdown(countdown, host ?? "", destination?.delaySeconds ?? 0)}
+              </span>
+              <span aria-hidden>
+                {splitCountdown(countdown).map((part, i) =>
+                  part === "{host}" ? (
+                    <strong key={i} className="text-(--st-text)">
+                      {host}
+                    </strong>
+                  ) : part === "{n}" ? (
+                    <span key={i} className="tabular-nums">
+                      {secondsLeft}
+                    </span>
+                  ) : (
+                    part
+                  ),
+                )}
+              </span>{" "}
+              <button
+                type="button"
+                onClick={() => setStayed(true)}
+                className="font-medium text-(--st-text) underline underline-offset-2"
+              >
+                {stayHere}
+              </button>
             </p>
           )}
           {target && (
             <div className="mt-2 flex flex-col items-center gap-2 in-data-[mode=phone]:w-full max-md:in-data-[mode=auto]:w-full">
               <StageButton
-                onClick={() => window.location.assign(target)}
+                onClick={() => leave(target, true)}
                 className="px-[26px] in-data-[mode=phone]:w-full max-md:in-data-[mode=auto]:w-full"
               >
-                {counting
-                  ? "Go now"
-                  : recall(ending.buttonLabel) || `Continue to ${host}`}
+                {recall(ending.buttonLabel) || `Continue to ${host}`}
               </StageButton>
-              {counting && (
-                <span className="text-[12.5px] text-(--st-muted)">
-                  Not redirected? Use the button above.
-                </span>
-              )}
             </div>
           )}
         </MediaShell>
       </div>
     </Stage>
   );
+}
+
+function splitCountdown(template: string): string[] {
+  return template.split(/(\{host\}|\{n\})/).filter(Boolean);
+}
+
+function fillCountdown(template: string, host: string, seconds: number): string {
+  return template.replace("{host}", host).replace("{n}", String(seconds));
+}
+
+/**
+ * Go to an ending's link. In a frame the page around it goes instead:
+ * a tap may move the top window itself; the countdown asks the embed
+ * script, which only does it for frames it made, and the button stays
+ * for embeds that don't (P1 spec 17).
+ */
+function leave(url: string, tapped: boolean) {
+  let framed = false;
+  try {
+    framed = window.self !== window.top;
+  } catch {
+    framed = true;
+  }
+  if (!framed) {
+    window.location.assign(url);
+    return;
+  }
+  if (tapped) {
+    window.open(url, "_top");
+    return;
+  }
+  for (const type of ["haikuform:redirect", "form:redirect"]) {
+    window.parent.postMessage({ type, url }, "*");
+  }
 }
 
 /** The answer area's first element: "Answer below" scrolls to it. */

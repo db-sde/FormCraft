@@ -602,6 +602,8 @@ export function ClassicFormRuntime({
         headingRef={endingHeadingRef}
         redirect={redirectOnEnding}
         sentLine={t.responseSent}
+        countdown={t.takingYouTo}
+        stayHere={t.stayHere}
       />
     );
   }

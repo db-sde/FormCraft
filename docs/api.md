@@ -275,6 +275,13 @@ Trash, `?permanent=true` deletes for good. Webhook events
 (`422 too_many_for_trash` above that) and takes `permanent: true` from
 an admin.
 
+**Changelog, 13 Dec 2026 (P1 spec 17).** Endings in
+`GET /api/v1/forms/:id` may carry `celebration` and `autoRedirect` (see
+docs/form-schema.md). The embed script (`/api/embed/sdk.js` and
+`/embed.js`) now acts on a `haikuform:redirect` (`form:redirect`)
+message from a frame it made, with an http(s) `url`: a popup closes and
+the page goes there.
+
 **Changelog, 12 Dec 2026 (P1 spec 13).** Questions and endings in
 `GET /api/v1/forms/:id` may carry `blocks` (text, image, embed, divider;
 see docs/form-schema.md). An embed is a `provider` and an `embedId`,

@@ -240,6 +240,18 @@ export const EMBED_SDK_SOURCE = String.raw`(function () {
       close();
       return;
     }
+    // An ending's redirect (P1 spec 17): the form asks, the page goes.
+    // Only from a frame this script made, only to an http(s) address;
+    // a popup closes first.
+    if (type === "haikuform:redirect" && e.origin === origin && typeof d.url === "string" && /^https?:\/\//i.test(d.url)) {
+      var ours = open && open.frame.contentWindow === e.source;
+      var inline = document.querySelectorAll("iframe[data-haikuform-inline]");
+      for (var j = 0; !ours && j < inline.length; j++) if (inline[j].contentWindow === e.source) ours = true;
+      if (!ours) return;
+      if (open) close();
+      window.location.href = d.url;
+      return;
+    }
     if (type !== "haikuform:height" || typeof d.height !== "number" || !isFinite(d.height)) return;
     var frames = document.querySelectorAll("iframe[data-haikuform-inline]:not([data-haikuform-fixed])");
     for (var i = 0; i < frames.length; i++) {

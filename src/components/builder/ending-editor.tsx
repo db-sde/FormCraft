@@ -17,6 +17,8 @@ import {
 } from "@/components/ui/select";
 import { PANEL_INPUT, PanelField, SectionHead, SwitchRow } from "./panel-ui";
 import { ContentBlocksSettings } from "./content-blocks-settings";
+import { CelebrationField, EndingButtonFields } from "./ending-touches";
+import { redirectsByItself } from "@/domains/forms/celebration";
 
 const DELAYS = [0, 3, 5, 10, 30];
 
@@ -82,44 +84,7 @@ export function EndingSettingsPanel({
 
   return (
     <div className="grid grid-cols-2 gap-x-3 gap-y-4">
-      <PanelField
-        label="Redirect URL (optional)"
-        hint={
-          fallback && !ending.redirectUrl
-            ? "Empty: uses the form's default redirect below."
-            : "When set, people are taken to this page."
-        }
-      >
-        <Input
-          type="url"
-          className={PANEL_INPUT}
-          value={ending.redirectUrl ?? ""}
-          placeholder="https://example.com/thanks"
-          onChange={(e) =>
-            onChange({ ...ending, redirectUrl: e.target.value || undefined })
-          }
-        />
-      </PanelField>
-      {ending.redirectUrl && (
-        <PanelField label="Redirect">
-          <DelaySelect
-            label="When to redirect"
-            value={ending.redirectDelaySeconds ?? DEFAULT_REDIRECT_DELAY}
-            onChange={(redirectDelaySeconds) =>
-              onChange({ ...ending, redirectDelaySeconds })
-            }
-          />
-        </PanelField>
-      )}
-      <PanelField label="Button label" hint="Shown with a redirect.">
-        <Input
-          className={PANEL_INPUT}
-          value={ending.buttonLabel ?? ""}
-          placeholder="Continue"
-          onChange={(e) => onChange({ ...ending, buttonLabel: e.target.value })}
-        />
-      </PanelField>
-      <SchedulerField ending={ending} onChange={onChange} />
+      <CelebrationField ending={ending} onChange={onChange} />
       <ContentBlocksSettings
         blocks={ending.blocks}
         onChange={(blocks) => onChange({ ...ending, blocks })}
@@ -132,6 +97,23 @@ export function EndingSettingsPanel({
             : "Media on endings is on Pro and up. Text, pictures and dividers are on every plan."
         }
       />
+      <EndingButtonFields
+        ending={ending}
+        onChange={onChange}
+        inheritsDefault={!!fallback}
+      />
+      {ending.redirectUrl && redirectsByItself(ending) && (
+        <PanelField label="Countdown">
+          <DelaySelect
+            label="When to redirect"
+            value={ending.redirectDelaySeconds ?? DEFAULT_REDIRECT_DELAY}
+            onChange={(redirectDelaySeconds) =>
+              onChange({ ...ending, redirectDelaySeconds })
+            }
+          />
+        </PanelField>
+      )}
+      <SchedulerField ending={ending} onChange={onChange} />
       {workspaceId && formId && (
         <MediaSettings
           media={mediaOf(ending)}

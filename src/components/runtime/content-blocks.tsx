@@ -46,18 +46,25 @@ export function ContentBlocks({
   blocks,
   recall,
   preview = false,
+  centered = false,
   className,
 }: {
   blocks: ContentBlockV1[] | undefined;
   recall?: (text: string) => string;
   preview?: boolean;
+  /** Endings centre their text (P1 spec 17); questions start-align. */
+  centered?: boolean;
   className?: string;
 }) {
   if (!blocks?.some(finished)) return null;
   return (
     <div
       data-testid="content-blocks"
-      className={cn("fc-blocks flex w-full min-w-0 flex-col gap-4 text-start", className)}
+      className={cn(
+        "fc-blocks flex w-full min-w-0 flex-col gap-4",
+        centered ? "text-center" : "text-start",
+        className,
+      )}
     >
       {blocks.filter(finished).map((block) => (
         <Block key={block.id} block={block} recall={recall} preview={preview} />

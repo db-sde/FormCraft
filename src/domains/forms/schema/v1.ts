@@ -7,6 +7,7 @@ import {
 } from "../slider";
 import { canHold, VIDEO_ID_PATTERNS, VIMEO_HASH_PATTERN } from "../media";
 import { EMBED_PROVIDERS, EMBED_UNSUPPORTED, validEmbedId } from "../embeds";
+import { ENDING_ICONS } from "../celebration";
 import { z } from "zod";
 import {
   ADDRESS_FIELDS,
@@ -998,6 +999,16 @@ export const EndingV1 = z.object({
   media: QuestionMediaV1.optional(),
   /** Under the title (P1 spec 13). Media from a link here needs Pro. */
   blocks: contentBlocks.optional(),
+  /** Confetti, a tick (the default), an icon or nothing (P1 spec 17). */
+  celebration: z
+    .object({
+      kind: z.enum(["confetti", "tick", "icon", "none"]),
+      icon: z.enum(ENDING_ICONS).optional(),
+    })
+    .optional(),
+  /** Whether the button's link (`redirectUrl`) opens by itself after the
+   * countdown (P1 spec 17). Unset: yes, as endings always did. */
+  autoRedirect: z.boolean().optional(),
 });
 export type EndingV1 = z.infer<typeof EndingV1>;
 

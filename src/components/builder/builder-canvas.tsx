@@ -9,7 +9,7 @@ import {
 import { scrollToMediaSettings } from "./media-settings";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { showsMadeWith } from "@/domains/forms/branding";
-import { AlertTriangle, Check, Eye, Flag, Palette } from "lucide-react";
+import { AlertTriangle, Eye, Flag, Palette } from "lucide-react";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import { readableRecall } from "@/domains/logic/recall-pattern";
 import { unsetJumps, optionLabel } from "@/domains/forms/answer-jumps";
@@ -18,6 +18,8 @@ import { describeCondition } from "./logic/logic-ui";
 import { ShowConditionDialog } from "./logic/question-logic-panel";
 import { CONTACT_FIELD_LABELS } from "@/domains/forms/schema/question-types";
 import type { EndingV1, QuestionV1, ThemeV1 } from "@/domains/forms/schema/v1";
+import { celebrationOf } from "@/domains/forms/celebration";
+import { EndingCelebration } from "@/components/runtime/celebration";
 import { RuntimeQuestionInput } from "@/components/runtime/runtime-question-input";
 import { defaultAnswer } from "@/domains/forms/defaults";
 import {
@@ -766,12 +768,11 @@ function EndingStage({
           }
         >
           {(!endingMedia || endingMedia.layout === "background") && (
-            <span
-              aria-hidden
-              className="grid size-14 place-items-center rounded-full border border-(--st-line) bg-(--st-sel) text-(--st-primary-ink)"
-            >
-              <Check className="size-7" strokeWidth={2.5} />
-            </span>
+            <EndingCelebration
+              celebration={celebrationOf(ending)}
+              color={theme.primaryColor}
+              still
+            />
           )}
           <div className="relative w-full text-left">
             <textarea
@@ -822,7 +823,7 @@ function EndingStage({
                   ?.scrollIntoView({ block: "start", behavior: "smooth" })
               }
             >
-              <ContentBlocks blocks={ending.blocks} preview />
+              <ContentBlocks blocks={ending.blocks} preview centered />
             </div>
           ) : null}
           {ending.redirectUrl && (

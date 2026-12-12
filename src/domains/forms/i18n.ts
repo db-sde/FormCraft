@@ -75,6 +75,9 @@ export type UiStrings = {
   videoWatched: string;
   /** Content blocks pushed the answer below the fold (P1 spec 13). */
   answerBelow: string;
+  /** An ending's countdown (P1 spec 17); {host} and {n} are filled in. */
+  takingYouTo: string;
+  stayHere: string;
   showTranscript: string;
 };
 
@@ -116,12 +119,16 @@ const EN: UiStrings = {
   watchToContinue: "Watch to continue",
   videoWatched: "Video watched. You can go on.",
   answerBelow: "Answer below",
+  takingYouTo: "Taking you to {host} in {n}…",
+  stayHere: "Stay here",
   showTranscript: "Show transcript",
 };
 
 const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
   es: {
     answerBelow: "Responde abajo",
+    takingYouTo: "Te llevamos a {host} en {n}…",
+    stayHere: "Quedarme aquí",
     watchToContinue: "Mira el vídeo para continuar",
     videoWatched: "Vídeo visto. Puedes continuar.",
     showTranscript: "Mostrar transcripción",
@@ -152,6 +159,8 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
   },
   fr: {
     answerBelow: "Répondez plus bas",
+    takingYouTo: "Redirection vers {host} dans {n}…",
+    stayHere: "Rester ici",
     watchToContinue: "Regardez pour continuer",
     videoWatched: "Vidéo regardée. Vous pouvez continuer.",
     showTranscript: "Afficher la transcription",
@@ -183,6 +192,8 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
   },
   de: {
     answerBelow: "Antwort weiter unten",
+    takingYouTo: "Weiter zu {host} in {n}…",
+    stayHere: "Hier bleiben",
     watchToContinue: "Zum Fortfahren ansehen",
     videoWatched: "Video angesehen. Du kannst weitermachen.",
     showTranscript: "Transkript anzeigen",
@@ -214,6 +225,8 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
   },
   pt: {
     answerBelow: "Responda abaixo",
+    takingYouTo: "Levando você para {host} em {n}…",
+    stayHere: "Ficar aqui",
     watchToContinue: "Assista para continuar",
     videoWatched: "Vídeo assistido. Você pode continuar.",
     showTranscript: "Mostrar transcrição",
@@ -239,6 +252,8 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
   },
   it: {
     answerBelow: "Rispondi qui sotto",
+    takingYouTo: "Ti portiamo su {host} tra {n}…",
+    stayHere: "Resta qui",
     watchToContinue: "Guarda per continuare",
     videoWatched: "Video guardato. Puoi proseguire.",
     showTranscript: "Mostra trascrizione",
@@ -260,6 +275,8 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
   },
   nl: {
     answerBelow: "Antwoord hieronder",
+    takingYouTo: "We sturen je naar {host} over {n}…",
+    stayHere: "Hier blijven",
     watchToContinue: "Bekijk om verder te gaan",
     videoWatched: "Video bekeken. Je kunt verder.",
     showTranscript: "Transcript tonen",
@@ -281,6 +298,8 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
   },
   hi: {
     answerBelow: "जवाब नीचे दें",
+    takingYouTo: "{n} में आपको {host} पर ले जा रहे हैं…",
+    stayHere: "यहीं रहें",
     watchToContinue: "आगे बढ़ने के लिए देखें",
     videoWatched: "वीडियो देख लिया। आप आगे बढ़ सकते हैं।",
     showTranscript: "ट्रांसक्रिप्ट दिखाएँ",
@@ -302,6 +321,8 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
   },
   ja: {
     answerBelow: "回答は下へ",
+    takingYouTo: "{n} 秒後に {host} へ移動します…",
+    stayHere: "このページにとどまる",
     watchToContinue: "視聴して続ける",
     videoWatched: "動画を視聴しました。次に進めます。",
     showTranscript: "文字起こしを表示",
@@ -323,6 +344,8 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
   },
   zh: {
     answerBelow: "在下方作答",
+    takingYouTo: "{n} 秒后前往 {host}…",
+    stayHere: "留在此页",
     watchToContinue: "观看后继续",
     videoWatched: "视频已看完，可以继续。",
     showTranscript: "显示文字稿",
@@ -344,6 +367,8 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
   },
   ar: {
     answerBelow: "أجب في الأسفل",
+    takingYouTo: "سننقلك إلى {host} خلال {n}…",
+    stayHere: "البقاء هنا",
     watchToContinue: "شاهد للمتابعة",
     videoWatched: "تمت مشاهدة الفيديو. يمكنك المتابعة.",
     showTranscript: "عرض النص",

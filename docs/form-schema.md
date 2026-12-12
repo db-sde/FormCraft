@@ -344,6 +344,16 @@ minColumnPx }[]`, the classic layout's questions side by side.
   wider than 560 px), with its titles, inputs and errors on a subgrid so
   the inputs line up and an error doesn't move the next column.
 
+- Ending touches (P1 spec 17, 2026-12-13): endings gain
+  `celebration?: { kind: "confetti" | "tick" | "icon" | "none", icon? }`
+  (unset is the tick; `icon` is one of 16 names in
+  domains/forms/celebration.ts, and an icon celebration with none
+  picked shows the tick) and `autoRedirect?: boolean`, whether the
+  ending's `redirectUrl` opens by itself after `redirectDelaySeconds`.
+  Unset means yes, as endings always did; the builder sets `false` on a
+  new link. `buttonLabel` is the button's text (the builder allows 40
+  characters). The form's default redirect still always goes by itself.
+
 - Content blocks (P1 spec 13, 2026-12-12): questions and endings gain
   `blocks?: ContentBlock[]` (at most 6, ids unique), shown in order
   between the title (and description) and the answers:

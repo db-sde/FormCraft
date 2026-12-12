@@ -5776,3 +5776,49 @@ agreed_at }`, taking the text from the form version and its own clock,
   or Image with alt text and fit). Up to 6. The question list shows
   "3 blocks". An Instagram (or other non-video) link in the Video box
   offers "Add it as a content block instead".
+
+## 2026-12-13 — P1 features, spec 17: ending page touches
+
+- **Celebration** per ending: Confetti, Tick (the default, so endings
+  made before keep their tick), Icon (16 lucide icons, picked in the
+  panel) or None. The tick draws in over 600 ms. Confetti is a small
+  canvas script (`components/runtime/confetti.ts`, under 5 KB, its own
+  chunk loaded only when such an ending shows) in the theme's button
+  colour and two lighter tints, about 2 seconds, then the tick, no
+  loop, no sound. It sits on the page under the ending's content
+  (`pointer-events: none`, `aria-hidden`), so pieces fall behind the
+  text and the button and never take a tap. With
+  `prefers-reduced-motion: reduce`, no confetti and a still tick. The
+  builder's canvas shows still pieces around the tick; Preview plays it.
+  White-label forms use their own theme's colour.
+- **Button**: the existing `buttonLabel` and `redirectUrl` are the
+  button's label and link, so nothing migrates. The panel caps the
+  label at 40 characters and takes only https links (a bare
+  "sahyadritreks.in" becomes https://…); older http links still work.
+- **Redirect by itself**: new `autoRedirect`. Unset means yes, because
+  every ending with a link redirected before this spec; the builder
+  sets it off when a link is first added (the spec's default) and the
+  switch reads "Redirect there by itself after N seconds" (5 when
+  turned on; the Countdown picker still offers 0–30). The countdown
+  shows "Taking you to {host} in 5… Stay here"; screen readers hear it
+  once, and "Stay here" stops it. The ending only shows after the server has saved the response; the integrations are then queued on the server (`after()`, with the recovery sweeps behind it), so leaving the page early can't lose them. The form's default redirect (P2.9)
+  always goes by itself, as before. Countdown words are in the 11
+  runtime languages.
+- **Embeds**: inside a frame, a tap on the button moves the top window
+  (allowed after a tap); the countdown asks the embed script with a
+  `haikuform:redirect` message, which it follows only for frames it
+  made and http(s) links, closing a popup first. An iframe pasted by
+  hand gets no countdown redirect and keeps the button. The WordPress
+  plugin uses the embed script, so it works in every embed style.
+- **"Redirect at the end" logic**: there's no such logic action in this
+  product; logic jumps to an ending, and that ending's own settings
+  apply. Nothing to change.
+- **Plans**: every plan; media blocks on endings stay Pro (spec 13).
+- **Templates**: booking and sign-up templates (bookings and events
+  categories, slugs with booking, registration, RSVP, sign-up or
+  ticket, not cancellations, reschedules or enquiries) give their first
+  ending confetti: 27 templates. Waitlist and "not coming" endings keep
+  the tick. Templates live in the database, so production needs `npm
+run templates:import` re-run (owner's OK). Saved templates keep
+  whatever their endings had.
+- **Analytics**: no change.
