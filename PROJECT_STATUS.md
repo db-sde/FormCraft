@@ -156,7 +156,7 @@ Last updated: 2026-12-12
   full integration suite, e2e `trash` with folders, responses-table,
   phone-responses, public-api, qa-run24 and others on a local
   production build.
-- **Spec 7 (multi-column layouts): done locally.** No migration
+- **Spec 7 (multi-column layouts): done and deployed** (c6735c8). No migration
   (`schema.rows`, only rows of two or three). Classic pages show up to
   three questions side by side, titles aligned to their inputs, errors
   that don't move a neighbour, stacking on phones by container width
