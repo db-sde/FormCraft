@@ -59,10 +59,9 @@ test("forms can be filed in folders, and deleting a folder keeps its forms", asy
       .getByRole("alertdialog")
       .getByRole("button", { name: "Delete folder" })
       .click();
-    await expect(
-      page.getByText("Folder deleted. Its forms are still here."),
-    ).toBeVisible();
-    await expect(page.getByRole("link", { name: "Alpha form" })).toBeVisible();
+    // Trash (P1 spec 11): the folder goes with the forms in it.
+    await expect(page.getByText("Folder moved to Trash, with its forms.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Alpha form" })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Beta form" })).toBeVisible();
   } finally {
     await deleteUser(user.userId);

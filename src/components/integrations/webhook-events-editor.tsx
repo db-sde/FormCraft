@@ -29,7 +29,36 @@ const EVENTS: { event: WebhookEvent; label: string; hint: string }[] = [
     label: "Resumed",
     hint: "When someone comes back after an abandoned event.",
   },
+  // Trash (P1 spec 11): ids and times only, never answers.
+  {
+    event: "response.deleted",
+    label: "Response deleted",
+    hint: "When a response goes to Trash.",
+  },
+  {
+    event: "response.restored",
+    label: "Response restored",
+    hint: "When a response comes back from Trash.",
+  },
+  {
+    event: "form.deleted",
+    label: "Form deleted",
+    hint: "When this form goes to Trash.",
+  },
+  {
+    event: "form.restored",
+    label: "Form restored",
+    hint: "When this form comes back from Trash, just before its integrations are turned off.",
+  },
 ];
+
+/** Events about unfinished responses, which need the plan's unfinished
+ * responses (QA FC15-69). Trash's events are on every plan. */
+const UNFINISHED = new Set<WebhookEvent>([
+  "response.partial_saved",
+  "response.abandoned",
+  "response.resumed",
+]);
 
 /** Which events an endpoint gets (F-53). Unfinished-response events only
  * flow when the form keeps unfinished responses. */
@@ -61,11 +90,11 @@ export function WebhookEventsEditor({
     chosen.size !== events.length ||
     events.some((e) => !chosen.has(e)) ||
     Number(minutes) !== abandonAfterMinutes;
-  const unfinishedChosen = [...chosen].some((e) => e !== "response.completed");
+  const unfinishedChosen = [...chosen].some((e) => UNFINISHED.has(e));
 
   function save() {
     const list = EVENTS.map((e) => e.event).filter(
-      (e) => chosen.has(e) && (unfinishedOnPlan || e === "response.completed"),
+      (e) => chosen.has(e) && (unfinishedOnPlan || !UNFINISHED.has(e)),
     );
     const n = Number(minutes);
     start(async () => {
@@ -88,7 +117,7 @@ export function WebhookEventsEditor({
       {EVENTS.map(({ event, label, hint }) => {
         // Not on the plan: shown unticked (ticked and disabled reads as
         // "on"), with the plan that has it.
-        const locked = !unfinishedOnPlan && event !== "response.completed";
+        const locked = !unfinishedOnPlan && UNFINISHED.has(event);
         return (
           <label key={event} className="flex items-start gap-2.5 text-[13.5px]">
             <input

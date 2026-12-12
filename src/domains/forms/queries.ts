@@ -799,35 +799,6 @@ export async function duplicateForm(
   return copy;
 }
 
-/**
- * Soft delete: takes the form offline first (archiving its published
- * version, so the public link stops accepting responses immediately),
- * then hides it from the workspace. Responses are kept — deleted_at is
- * a tombstone, not a purge.
- */
-export async function softDeleteForm(
-  supabase: Client,
-  formId: string,
-  workspaceId: string,
-): Promise<void> {
-  const { data: form, error: formError } = await supabase
-    .from("forms")
-    .select("id")
-    .eq("id", formId)
-    .eq("workspace_id", workspaceId)
-    .is("deleted_at", null)
-    .maybeSingle();
-  if (formError) throw formError;
-  if (!form) return;
-
-  await unpublishForm(supabase, formId);
-  const { error } = await supabase
-    .from("forms")
-    .update({ deleted_at: new Date().toISOString() })
-    .eq("id", formId);
-  if (error) throw error;
-}
-
 export type PublicForm = {
   formId: string;
   formVersionId: string;

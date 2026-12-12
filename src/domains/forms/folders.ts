@@ -68,7 +68,8 @@ export async function renameFolder(
   if (error || !data?.length) throw new FolderError("Couldn't rename the folder.");
 }
 
-/** Deletes a folder; its forms stay, outside any folder. */
+/** Deletes a folder's row; its forms stay, outside any folder. The app
+ * sends folders to Trash instead (P1 spec 11, `trashFolder`). */
 export async function deleteFolder(
   supabase: Client,
   workspaceId: string,

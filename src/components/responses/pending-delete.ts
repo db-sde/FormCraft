@@ -115,7 +115,7 @@ export function deleteWithUndo({
   };
   pending.set(responseId, { formId, commit });
   changed();
-  shown.toastId = toast(`${noun} deleted.`, {
+  shown.toastId = toast(`${noun} moved to Trash.`, {
     duration: UNDO_MS,
     action: { label: "Undo", onClick: undo },
     onAutoClose: () => commit(),

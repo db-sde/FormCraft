@@ -115,6 +115,8 @@ test.describe("the responses inbox on a phone (P1-7)", () => {
   test("people first, new ones until opened, star, and delete with undo", async ({
     page,
   }, testInfo) => {
+    // Two Undo windows (11 seconds of waiting) on top of the steps.
+    test.setTimeout(60_000);
     const { formId } = await createPublishedForm(user, schema);
     await setPlan(user.userId, "starter");
     const anita = await respond(formId, {
@@ -195,7 +197,7 @@ test.describe("the responses inbox on a phone (P1-7)", () => {
     await list.getByRole("link", { name: /Anita Kulkarni/ }).click();
     await page.getByRole("button", { name: "More for this response" }).click();
     await page.getByRole("menuitem", { name: "Delete response" }).click();
-    await expect(page.getByText("Response deleted.")).toBeVisible();
+    await expect(page.getByText("Response moved to Trash.")).toBeVisible();
     await page.getByRole("button", { name: "Undo" }).click();
     await page.waitForTimeout(6000);
     const { count } = await adminClient()

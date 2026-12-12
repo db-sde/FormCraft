@@ -5609,3 +5609,57 @@ agreed_at }`, taking the text from the form version and its own clock,
 - **Templates and import**: rules are saved in templates as they are;
   Typeform's required logic isn't imported (the importer doesn't map it).
 - **Not done**: the AI rule drafter doesn't propose the new actions yet.
+
+## 2026-12-12 — P1 features, spec 11: Trash with 30-day restore
+
+- **Responses move out of `responses` while in Trash.** Forms and
+  folders keep their rows with `deleted_at`/`deleted_by` (row-level
+  security now hides them from members), but a trashed response is
+  copied, with every row that references it, into `trashed_responses`
+  (service role only) and deleted. So no count, chart, export, API call,
+  automation or duplicate check (spec 8: its fingerprints go too) can
+  see it, without a `deleted_at` filter in 90 queries. Restoring puts
+  the rows back as they were; the rows to copy are found from the
+  foreign keys, so tables added later are covered. A restore doesn't
+  count the responses again (they're in the month they were sent) and
+  skips the checks for new responses (archived, paused, not open yet).
+- **`trash_items`** is what the page lists: one row per delete (a form,
+  a folder with its forms, or a batch of responses). Row-level security
+  shows admins all of the workspace's, editors their own deletes, and
+  viewers nothing; restoring and deleting for good use the service role
+  after the caller's own session has found the item.
+- **Screen trash-01 shows Templates and Assets**; the spec's text says
+  forms, responses and folders, which is what's built. Deleting a
+  template or an asset is unchanged.
+- **A folder goes with its forms** (spec: "Folders, with their forms";
+  before, its forms moved out). A form deleted on its own earlier stays
+  a separate item. A form restored alone, or whose folder was deleted
+  for good, comes back at the top level.
+- **Plan limits**: forms are unlimited on every plan, so a restore has
+  no form limit to check.
+- **Integrations come back off**: webhooks, Zapier/Make/n8n/Slack,
+  HubSpot, Google Sheets, connected apps and the Meta Conversions API.
+  Their names are kept on the form (`forms.reconnect_after_restore`)
+  and shown on its Integrations page until dismissed, and in the restore
+  toast. Spec 12 (moving forms) should reuse this.
+- **Webhook events** `form.deleted`, `form.restored`, `response.deleted`,
+  `response.restored` are opt-in per endpoint (like F-53's), on every
+  plan, carrying ids and times only (never answers). `form.restored` is
+  sent at once, just before the restore turns the endpoints off; a
+  form deleted for good sends nothing (its endpoints go with it).
+- **More than 10,000 responses**: the table asks for an export, then an
+  admin can delete them for good (up to 50,000 a go). Editors can only
+  send up to 10,000 to Trash.
+- **API**: `DELETE /api/v1/forms/:id` (`forms:write`) and a new
+  `responses:write` scope for `DELETE /api/v1/responses/:id`; both go to
+  Trash, `?permanent=true` deletes for good (also something already in
+  Trash). A key's deletes say "API key “Zapier”" in Trash.
+- **Deleting for good straight away**: creators' data requests (they
+  already deleted for good) and the admin portal's privacy erasure,
+  which now also erases matching responses in Trash. The admin portal
+  has no other delete for forms or responses.
+- **The daily job** is the existing retention cron: items over 30 days
+  are deleted for good, 1,000 at a time, files first. Files stay in
+  storage, and count, while in Trash.
+- **Forms deleted before Trash** (in the last 30 days) are listed by the
+  migration; older ones were already being purged.

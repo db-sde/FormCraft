@@ -117,7 +117,10 @@ export async function createWebhookEndpointAction(
 }
 
 const EventsInput = z.object({
-  events: z.array(z.enum(WEBHOOK_EVENTS)).min(1, "Choose at least one event.").max(4),
+  events: z
+    .array(z.enum(WEBHOOK_EVENTS))
+    .min(1, "Choose at least one event.")
+    .max(WEBHOOK_EVENTS.length),
   abandonAfterMinutes: z.number().int().min(5).max(1440),
 });
 
@@ -142,7 +145,11 @@ export async function setWebhookEventsAction(
   }
   // Events about unfinished responses need the plan's unfinished
   // responses (Starter and up; QA FC15-69).
-  if (parsed.data.events.some((e) => e !== "response.completed")) {
+  if (
+    parsed.data.events.some((e) =>
+      ["response.partial_saved", "response.abandoned", "response.resumed"].includes(e),
+    )
+  ) {
     const blocked = await planBlocks(supabase, workspace.id, "partial_responses");
     if (blocked) return { ok: false, message: blocked };
   }
@@ -938,4 +945,20 @@ export async function revealWebhookSecretAction(
     metadata: { endpointId },
   });
   return { ok: true, secret: data.signing_secret };
+}
+
+/** Dismisses the note naming the integrations a restore from Trash
+ * turned off (P1 spec 11). */
+export async function dismissReconnectNoteAction(
+  formId: string,
+): Promise<{ ok: boolean }> {
+  const { supabase, workspace } = await getCurrentWorkspace();
+  if (!canEdit(workspace.role)) return { ok: false };
+  const { error } = await supabase
+    .from("forms")
+    .update({ reconnect_after_restore: [] })
+    .eq("id", formId)
+    .eq("workspace_id", workspace.id);
+  if (!error) revalidatePath(`/forms/${formId}/integrations`);
+  return { ok: !error };
 }

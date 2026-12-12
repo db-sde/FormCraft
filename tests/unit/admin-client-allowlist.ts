@@ -23,7 +23,9 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
   "src/app/(auth)/two-factor/actions.ts":
     "MFA recovery codes and factor removal (server-only secrets, Auth admin API)",
   "src/app/(dashboard)/actions.ts":
-    "AI credit accounting and its rate limit (server-only tables)",
+    "AI credit accounting and its rate limit (server-only tables); moving a form or folder to Trash once the caller is checked as an editor (P1 spec 11: trashed rows are hidden from members)",
+  "src/app/(dashboard)/trash/actions.ts":
+    "Trash (P1 spec 11): restoring and deleting for good what row-level security has just shown the caller (trashed rows are hidden from members; trashed responses are service-role only)",
   "src/app/(dashboard)/bookings/actions.ts":
     "hosts' calendar connections (encrypted tokens) and cancelling bookings (server-written)",
   "src/app/(dashboard)/bookings/page.tsx":
@@ -99,7 +101,7 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
   "src/app/api/oembed/route.ts":
     "public oEmbed (WordPress, P1 spec 6): reads one form's title by its public link, no session",
   "src/app/api/forms/[id]/responses/delete/route.ts":
-    "removing deleted responses' stored files (private storage), after the session's own delete",
+    "removing deleted responses' stored files (private storage), after the session's own delete; moving responses to Trash once the caller is checked as an editor (P1 spec 11)",
   "src/app/api/forms/[id]/responses/[responseId]/documents/[kind]/route.ts":
     "document numbering (service-only function) and signature images (private storage)",
   "src/app/api/payments/quote/route.ts":

@@ -397,8 +397,9 @@ export function FormActionsMenu({
             <AlertDialogTitle>Delete &ldquo;{form.title}&rdquo;?</AlertDialogTitle>
             <AlertDialogDescription>
               The form
-              {form.responseCount > 0 ? ` and its ${responses}` : ""} disappear
-              {form.responseCount > 0 ? "" : "s"} from your dashboard.
+              {form.responseCount > 0 ? ` and its ${responses}` : ""} go
+              {form.responseCount > 0 ? "" : "es"} to Trash for 30 days. You can restore
+              {form.responseCount > 0 ? " them" : " it"} from there.
             </AlertDialogDescription>
           </AlertDialogHeader>
           {form.hasPublishedVersion && (

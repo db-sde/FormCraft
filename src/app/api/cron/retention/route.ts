@@ -10,6 +10,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { rejectUnlessCron } from "@/lib/http/cron-auth";
 import type { Json } from "@/lib/supabase/database.types";
 import { purgeOldBlockedRepeats } from "@/domains/responses/repeats";
+import { purgeExpiredTrash } from "@/domains/trash";
 
 // A batch of background work: bounded explicitly (seconds).
 export const maxDuration = 60;
@@ -65,6 +66,8 @@ async function run(request: NextRequest) {
     completed_responses: await job(admin, "completed_responses", () =>
       purgeExpiredCompletedResponses(admin),
     ),
+    // Trash (P1 spec 11): what has waited 30 days, with its files.
+    trash: await job(admin, "trash", () => purgeExpiredTrash(admin)),
     deleted_forms: await job(admin, "deleted_forms", () => purgeDeletedForms(admin)),
     // Blocked repeat attempts (P1 spec 8) are kept for 30 days.
     blocked_repeats: await job(admin, "blocked_repeats", async () => ({

@@ -163,6 +163,7 @@ test.describe("smoke: every page renders cleanly", () => {
         "/inbox": "/inbox",
         "/templates": "/templates",
         "/settings": "/settings",
+        "/trash": "/trash",
         "/forms/[id]": `/forms/${formId}`,
         "/forms/[id]/share": `/forms/${formId}/share`,
         "/forms/[id]/responses": `/forms/${formId}/responses`,

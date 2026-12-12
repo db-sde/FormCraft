@@ -5,6 +5,8 @@ import { scheduleProblem } from "@/domains/forms/schedule";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { apiError, withApiKey, methodNotAllowed } from "../../shared";
+import { apiActorName, wantsPermanent } from "../../delete-shared";
+import { DAY_MS, deleteFormForever, TRASH_DAYS, trashForm } from "@/domains/trash";
 
 /** A form and its live schema (question ids, labels, options) — what
  * an integration needs to label the answers it receives. */
@@ -154,8 +156,63 @@ export async function PATCH(
   });
 }
 
+/**
+ * Deletes a form (P1 spec 11): to Trash for 30 days, or for good with
+ * `?permanent=true` (a form already in Trash too). Needs forms:write.
+ */
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const { id } = await params;
+  const permanent = wantsPermanent(request);
+  return withApiKey(request, "forms:write", async (caller, admin) => {
+    if (!z.string().uuid().safeParse(id).success)
+      return apiError("not_found", "Form not found.", 404);
+    let query = admin
+      .from("forms")
+      .select("id, deleted_at")
+      .eq("id", id)
+      .eq("workspace_id", caller.workspaceId);
+    // A form in Trash is only found to delete it for good.
+    if (!permanent) query = query.is("deleted_at", null);
+    const { data: form } = await query.maybeSingle();
+    if (!form) return apiError("not_found", "Form not found.", 404);
+
+    if (permanent) {
+      await deleteFormForever(admin, id);
+      await audit(admin, {
+        workspaceId: caller.workspaceId,
+        actorId: null,
+        action: "form.deleted_forever",
+        target: { type: "form", id },
+        metadata: { via: "api", keyId: caller.keyId },
+      });
+      return NextResponse.json({ id, deleted: true, permanent: true });
+    }
+    const result = await trashForm(admin, {
+      workspaceId: caller.workspaceId,
+      formId: id,
+      actor: { userId: null, name: await apiActorName(admin, caller.keyId) },
+    });
+    if (!result.ok) return apiError("not_found", "Form not found.", 404);
+    await audit(admin, {
+      workspaceId: caller.workspaceId,
+      actorId: null,
+      action: "form.deleted",
+      target: { type: "form", id },
+      metadata: { via: "api", keyId: caller.keyId, trashItemId: result.itemId },
+    });
+    return NextResponse.json({
+      id,
+      deleted: true,
+      permanent: false,
+      in_trash_until: new Date(Date.now() + TRASH_DAYS * DAY_MS).toISOString(),
+    });
+  });
+}
+
 // Other methods: 405 with Allow and the rate-limit headers (QA FC15-04).
-const notAllowed = methodNotAllowed(["GET", "PATCH"]);
+const notAllowed = methodNotAllowed(["GET", "PATCH", "DELETE"]);
 export const POST = notAllowed;
 export const PUT = notAllowed;
-export const DELETE = notAllowed;

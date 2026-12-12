@@ -85,6 +85,7 @@ import {
   getConfirmationSettings,
 } from "@/domains/notifications/confirmation";
 import { loadFormForPage } from "../../load-form";
+import { ReconnectNote } from "@/components/integrations/reconnect-note";
 import { DocumentsPanel } from "@/components/integrations/documents-panel";
 import { NotificationRulesPanel } from "@/components/integrations/notification-rules-panel";
 import { listNotificationRules } from "@/domains/notifications/rules";
@@ -232,7 +233,7 @@ export default async function IntegrationsPage({
     supabase
       .from("forms")
       .select(
-        "ga_measurement_id, gtm_container_id, meta_pixel_id, linkedin_partner_id, linkedin_conversion_id, tiktok_pixel_id, pixel_consent, payment_config, confidential, save_partial_responses, opens_at, schedule_tz",
+        "ga_measurement_id, gtm_container_id, meta_pixel_id, linkedin_partner_id, linkedin_conversion_id, tiktok_pixel_id, pixel_consent, payment_config, confidential, save_partial_responses, opens_at, schedule_tz, reconnect_after_restore",
       )
       .eq("id", formId)
       .single(),
@@ -985,6 +986,9 @@ export default async function IntegrationsPage({
           run for it. Your new-response alert and respondents&apos; own confirmations
           still do.
         </p>
+      ) : null}
+      {tracking?.reconnect_after_restore?.length ? (
+        <ReconnectNote formId={formId} names={tracking.reconnect_after_restore} />
       ) : null}
 
       <div

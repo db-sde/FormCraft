@@ -18,6 +18,7 @@ import {
   LogOut,
   Moon,
   Settings,
+  Trash2,
   UserRound,
   UsersRound,
   X,
@@ -386,6 +387,7 @@ export function AppShell({
   canEdit,
   memberCount,
   formCount,
+  trashCount,
   steps,
   userName,
   userEmail,
@@ -419,6 +421,8 @@ export function AppShell({
   canEdit: boolean;
   memberCount: number;
   formCount: number;
+  /** What the person sees in Trash (P1 spec 11); none for viewers. */
+  trashCount?: number;
   steps: OnboardingStep[];
   userName: string;
   userEmail: string;
@@ -454,6 +458,18 @@ export function AppShell({
     { href: "/blocks", label: "Blocks", icon: Library, match: ["/blocks"] },
     { href: "/bookings", label: "Bookings", icon: CalendarCheck, match: ["/bookings"] },
     { href: "/settings", label: "Settings", icon: Settings, match: ["/settings"] },
+    // Trash (P1 spec 11): editors and admins; viewers have none.
+    ...(canEdit
+      ? [
+          {
+            href: "/trash",
+            label: "Trash",
+            icon: Trash2,
+            match: ["/trash"],
+            count: trashCount ?? 0,
+          },
+        ]
+      : []),
   ];
   // The checklist lives with the forms, not on templates or settings.
   const showChecklist =

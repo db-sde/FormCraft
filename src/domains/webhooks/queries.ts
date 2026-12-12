@@ -524,6 +524,34 @@ async function countAttempt(admin: Client, endpointId: string, ok: boolean) {
   if (paused) await sendWebhookPausedEmail(admin, endpointId).catch(() => false);
 }
 
+/**
+ * Sends queued deliveries at once, in this request (Trash's
+ * `form.restored`, which has to go before the restore turns its
+ * endpoints off). Rows are queued due later, so the sweep doesn't take
+ * them too. Never throws.
+ */
+export async function deliverQueuedNow(
+  admin: Client,
+  deliveryIds: string[],
+): Promise<void> {
+  if (deliveryIds.length === 0) return;
+  const { data } = await admin
+    .from("webhook_deliveries")
+    .select("id, endpoint_id, payload, attempt_count")
+    .in("id", deliveryIds)
+    .eq("status", "pending");
+  for (const delivery of data ?? []) {
+    try {
+      await processDelivery(admin, delivery);
+    } catch (jobError) {
+      await recordFailure(admin, delivery.id, delivery.attempt_count + 1, {
+        error: jobError instanceof Error ? jobError.message : "delivery failed",
+        status: "failed",
+      }).catch(() => {});
+    }
+  }
+}
+
 async function processDelivery(
   admin: Client,
   delivery: { id: string; endpoint_id: string; payload: Json; attempt_count: number },

@@ -48,7 +48,9 @@ export function DeleteResponseButton({
       const result = await deleteResponseAction(formId, responseId);
       setOpen(false);
       if (result.ok) {
-        toast.success(noun === "lead" ? "Lead deleted." : "Response deleted.");
+        toast.success(
+          noun === "lead" ? "Lead moved to Trash." : "Response moved to Trash.",
+        );
         if (redirectTo) router.push(redirectTo);
         else router.refresh();
       } else {
@@ -81,8 +83,8 @@ export function DeleteResponseButton({
             <AlertDialogTitle>Delete this {noun}?</AlertDialogTitle>
             <AlertDialogDescription>
               {noun === "lead"
-                ? `${who || "This person"}'s contact details and the rest of their answers to the form will be removed for good, including any uploaded files. This can't be undone.`
-                : `${who ? `${who}'s answers` : "These answers"} will be removed for good, including any uploaded files. This can't be undone.`}
+                ? `${who || "This person"}'s contact details and the rest of their answers to the form go to Trash, with any uploaded files. You can restore them from Trash for 30 days.`
+                : `${who ? `${who}'s answers` : "These answers"} go to Trash, with any uploaded files. You can restore them from Trash for 30 days.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

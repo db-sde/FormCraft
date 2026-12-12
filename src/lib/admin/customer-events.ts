@@ -18,7 +18,9 @@ export type CustomerEvent = {
 const FORM_VERBS: Record<string, string> = {
   "form.published": "published",
   "form.unpublished": "unpublished",
-  "form.deleted": "deleted",
+  "form.deleted": "moved to Trash",
+  "form.restored_from_trash": "restored from Trash",
+  "form.deleted_forever": "deleted forever",
   "form.restored": "restored",
   "form.archived": "archived",
   "form.version_restored": "restored an earlier version of",

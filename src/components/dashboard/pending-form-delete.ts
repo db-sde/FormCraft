@@ -114,7 +114,7 @@ export function deleteFormWithUndo({
     onUndo();
   };
   waiting.set(formId, commit);
-  shown.toastId = toast("Form deleted.", {
+  shown.toastId = toast("Form moved to Trash.", {
     description: `“${title}” is gone.`,
     duration: UNDO_MS,
     action: { label: "Undo", onClick: undo },

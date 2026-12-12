@@ -92,7 +92,8 @@ export function ApiKeySettings({
                 ["forms:read", "Read forms"],
                 ["responses:read", "Read responses"],
                 ["hooks:write", "Subscribe to responses"],
-                ["forms:write", "Archive and restore forms"],
+                ["forms:write", "Archive, restore and delete forms"],
+                ["responses:write", "Delete responses"],
                 ...(agencyHome ? [["agency:read", "Read agency workspaces"]] : []),
               ].map(([scope, label]) => (
                 <label key={scope} className="flex items-center gap-1.5">

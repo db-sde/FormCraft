@@ -7,6 +7,11 @@ export const WEBHOOK_EVENTS = [
   "response.partial_saved",
   "response.abandoned",
   "response.resumed",
+  // P1 spec 11: Trash.
+  "form.deleted",
+  "form.restored",
+  "response.deleted",
+  "response.restored",
 ] as const;
 export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number];
 

@@ -109,8 +109,8 @@ export function FolderBar({
                     const n = counts[folder.id] ?? 0;
                     const message =
                       n > 0
-                        ? `Delete “${folder.name}”? Its ${n} form${n === 1 ? "" : "s"} won't be deleted; they'll move out of the folder.`
-                        : `Delete “${folder.name}”?`;
+                        ? `Delete “${folder.name}”? It goes to Trash with its ${n} form${n === 1 ? "" : "s"} for 30 days.`
+                        : `Delete “${folder.name}”? It goes to Trash for 30 days.`;
                     if (
                       !(await confirmDialog({
                         title: message,
@@ -123,7 +123,7 @@ export function FolderBar({
                       const result = await deleteFolderAction(folder.id);
                       if (result.ok) {
                         if (value === folder.id) onChange("all");
-                        toast.success("Folder deleted. Its forms are still here.");
+                        toast.success("Folder moved to Trash, with its forms.");
                       } else {
                         toast.error(result.message);
                       }

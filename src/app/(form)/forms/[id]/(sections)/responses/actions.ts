@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { deleteResponse } from "@/domains/responses";
+import { z } from "zod";
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { recordAudit } from "@/domains/audit/record";
@@ -11,22 +11,32 @@ import {
   getNotificationsEnabled,
   requeueOwnerEmails,
 } from "@/domains/notifications";
+import { actorName, trashResponses } from "@/domains/trash";
 
 /**
- * Authorization is RLS: the DELETE only matches a row whose parent
- * form belongs to a workspace the caller can edit (see "responses:
- * editors can delete via form", migration 28) — an id for
- * someone else's response simply deletes zero rows rather than
- * erroring, same pattern used by the draft-save action.
+ * Moves a response to Trash (P1 spec 11), for 30 days. Only an editor
+ * of the workspace; `trashResponses` checks the form is the workspace's
+ * and the response the form's — any other id moves nothing.
  */
 export async function deleteResponseAction(
   formId: string,
   responseId: string,
 ): Promise<{ ok: boolean }> {
-  const { supabase, user, workspace } = await getCurrentWorkspace();
+  const { user, workspace } = await getCurrentWorkspace();
+  const ids = z.string().uuid().array().length(2).safeParse([formId, responseId]);
+  const allowed = canEdit(workspace.role) && workspace.status !== "suspended";
 
   try {
-    const deleted = await deleteResponse(supabase, responseId, createAdminClient());
+    const result =
+      ids.success && allowed
+        ? await trashResponses(createAdminClient(), {
+            workspaceId: workspace.id,
+            formId,
+            responseIds: [responseId],
+            actor: { userId: user.id, name: actorName(user) },
+          })
+        : null;
+    const deleted = result?.ok === true && result.count > 0;
     // Recorded either way (foundations §4): a refused delete is worth
     // knowing about too.
     await recordAudit({
@@ -34,11 +44,12 @@ export async function deleteResponseAction(
       actorId: user.id,
       action: "response.deleted",
       target: { type: "response", id: responseId },
-      metadata: { formId },
+      metadata: { formId, ...(deleted ? { trashItemId: result.itemId } : {}) },
       outcome: deleted ? "succeeded" : "denied",
     });
     if (!deleted) return { ok: false };
     revalidatePath(`/forms/${formId}/responses`);
+    revalidatePath("/trash");
     return { ok: true };
   } catch {
     await recordAudit({

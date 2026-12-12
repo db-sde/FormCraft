@@ -7,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { agencySlots, pooledUsageNumbers } from "@/domains/agencies";
 import { AppShell } from "./app-shell";
 import type { AgencyChoice } from "./workspace-switcher";
+import { trashCount } from "@/domains/trash";
 
 /** The signed-in app frame (sidebar + content) with the current
  * workspace's data — shared by the dashboard pages and a form's
@@ -22,7 +23,7 @@ export async function WorkspaceShell({
   phoneFooter?: React.ReactNode;
 }) {
   const { supabase, workspace, workspaces, user } = await getCurrentWorkspace();
-  const [overview, plan, responses, agencies, pooled] = await Promise.all([
+  const [overview, plan, responses, agencies, pooled, trash] = await Promise.all([
     getWorkspaceOverview(supabase, workspace.id, {
       sheetsAvailable: isGoogleOAuthConfigured(),
     }),
@@ -30,6 +31,7 @@ export async function WorkspaceShell({
     responsesThisMonth(supabase, workspace.id),
     agenciesFor(workspaces),
     workspace.agencyId ? pooledUsageNumbers(createAdminClient(), workspace.id) : null,
+    canEdit(workspace.role) ? trashCount(supabase, workspace.id) : 0,
   ]);
   // Client users see who manages their plan, not the plan (P1 spec 1).
   const clientUser = workspace.kind === "client" && !workspace.viaAgency;
@@ -53,6 +55,7 @@ export async function WorkspaceShell({
       canEdit={canEdit(workspace.role) && !cannotEdit(workspace)}
       memberCount={overview.memberCount}
       formCount={overview.formCount}
+      trashCount={trash}
       steps={overview.steps}
       userName={(user.user_metadata?.full_name as string | undefined) ?? ""}
       userEmail={user.email ?? ""}

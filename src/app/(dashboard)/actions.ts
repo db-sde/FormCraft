@@ -16,13 +16,11 @@ import {
   createFolder,
   createFormWithDraft,
   blankFormSchema,
-  deleteFolder,
   duplicateForm,
   getDraftForEdit,
   FolderError,
   moveFormToFolder,
   renameFolder,
-  softDeleteForm,
   archiveForm,
   restoreForm,
   type UpcomingBooking,
@@ -53,6 +51,7 @@ import { ImportError, importFromUrl, logImportFailure } from "@/domains/forms/im
 import type { Json } from "@/lib/supabase/database.types";
 import { notSetUpMessage } from "@/lib/not-set-up";
 import { planBlocks } from "@/domains/billing/entitlements";
+import { actorName, trashFolder, trashForm } from "@/domains/trash";
 
 export async function createFormAction(): Promise<void> {
   const { supabase, user, workspace } = await getCurrentWorkspace();
@@ -369,19 +368,30 @@ export async function deleteFormAction(
   formId: string,
 ): Promise<{ ok: true } | { ok: false; message: string }> {
   if (!FormId.safeParse(formId).success) return { ok: false, message: "Form not found." };
-  const { supabase, workspace } = await getCurrentWorkspace();
+  const { workspace, user } = await getCurrentWorkspace();
   if (!canEdit(workspace.role)) {
     return { ok: false, message: "You have view-only access to this workspace." };
   }
+  if (workspace.status === "suspended") {
+    return { ok: false, message: "This workspace is read-only." };
+  }
   try {
-    await softDeleteForm(supabase, formId, workspace.id);
+    // Trash (P1 spec 11): kept for 30 days, then deleted for good.
+    const result = await trashForm(createAdminClient(), {
+      workspaceId: workspace.id,
+      formId,
+      actor: { userId: user.id, name: actorName(user) },
+    });
+    if (!result.ok) return result;
     await recordAudit({
       workspaceId: workspace.id,
-      actorId: (await supabase.auth.getUser()).data.user?.id ?? null,
+      actorId: user.id,
       action: "form.deleted",
       target: { type: "form", id: formId },
+      metadata: { trashItemId: result.itemId },
     });
     revalidatePath("/dashboard");
+    revalidatePath("/trash");
     return { ok: true };
   } catch {
     return { ok: false, message: "Couldn't delete the form. Please try again." };
@@ -578,9 +588,25 @@ export async function deleteFolderAction(folderId: string): Promise<FolderResult
   const ctx = await editableWorkspace();
   if (!ctx || !FormId.safeParse(folderId).success)
     return { ok: false, message: "Folder not found." };
+  if (ctx.workspace.status === "suspended")
+    return { ok: false, message: "This workspace is read-only." };
   try {
-    await deleteFolder(ctx.supabase, ctx.workspace.id, folderId);
+    // Trash (P1 spec 11): the folder and its forms, for 30 days.
+    const result = await trashFolder(createAdminClient(), {
+      workspaceId: ctx.workspace.id,
+      folderId,
+      actor: { userId: ctx.user.id, name: actorName(ctx.user) },
+    });
+    if (!result.ok) return result;
+    await recordAudit({
+      workspaceId: ctx.workspace.id,
+      actorId: ctx.user.id,
+      action: "folder.deleted",
+      target: { type: "folder", id: folderId },
+      metadata: { trashItemId: result.itemId },
+    });
     revalidatePath("/dashboard");
+    revalidatePath("/trash");
     return { ok: true };
   } catch (error) {
     return {

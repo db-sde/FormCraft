@@ -73,6 +73,40 @@ export async function removeUploadFiles(
       if (data.length < PAGE) break;
     }
   }
+  // Responses in Trash (P1 spec 11) keep their files' paths themselves.
+  for (let i = 0; i < formIds.length; i += 100) {
+    removed += await removeTrashedResponseFiles(admin, {
+      formIds: formIds.slice(i, i + 100),
+    });
+  }
+  return removed;
+}
+
+/** The files of responses in Trash, for their forms or their Trash
+ * items; the rows are the caller's to delete afterwards. */
+export async function removeTrashedResponseFiles(
+  admin: Client,
+  scope: { formIds?: string[]; itemIds?: string[] },
+): Promise<number> {
+  let removed = 0;
+  for (let cursor: string | null = null; ;) {
+    let query = admin
+      .from("trashed_responses")
+      .select("response_id, upload_paths")
+      .order("response_id")
+      .limit(PAGE);
+    if (scope.formIds) query = query.in("form_id", scope.formIds);
+    if (scope.itemIds) query = query.in("trash_item_id", scope.itemIds);
+    if (cursor) query = query.gt("response_id", cursor);
+    const { data, error } = await query;
+    if (error) throw error;
+    if (!data?.length) break;
+    const paths = data.flatMap((r) => r.upload_paths);
+    if (paths.length) await removeFromBucket(admin, UPLOADS_BUCKET, paths);
+    removed += paths.length;
+    cursor = data[data.length - 1].response_id;
+    if (data.length < PAGE) break;
+  }
   return removed;
 }
 

@@ -141,7 +141,21 @@ Last updated: 2026-12-12
   pages. Checked: `npm run check`, unit and integration
   `logic-require-and-pages`, e2e `logic-require-and-pages` on a local
   production build.
-- Next: specs 11, 7, 13, 17, 12.
+- **Spec 11 (Trash with 30-day restore): done locally.** Migration 121
+  (`trash_items`, `trashed_responses`, `deleted_by` on forms and
+  folders, RLS hiding trashed forms and folders, restore and move
+  functions, `reconnect_after_restore`, `responses:write`, privacy
+  erasure reaching Trash) applied locally only. Deleting a form, a
+  folder (with its forms) or responses (up to 10,000) sends them to
+  Trash; Trash (sidebar, with a count) lists them with days left,
+  Restore and Delete forever, Empty Trash; a phone list opens a sheet.
+  Restored forms are drafts with integrations off and a note. API
+  `DELETE` with `?permanent=true`, four webhook events, audit entries,
+  the daily purge. Checked: `npm run check`, integration `trash` and the
+  full integration suite, e2e `trash` with folders, responses-table,
+  phone-responses, public-api, qa-run24 and others on a local
+  production build.
+- Next: specs 7, 13, 17, 12.
 
 ## Previous milestone (tech issues of 9 Dec)
 

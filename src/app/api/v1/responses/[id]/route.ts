@@ -2,6 +2,14 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { buildWebhookPayload } from "@/domains/webhooks";
 import { apiError, withApiKey, methodNotAllowed } from "../../shared";
+import { apiActorName, wantsPermanent } from "../../delete-shared";
+import { audit } from "@/domains/audit/log";
+import {
+  DAY_MS,
+  deleteResponseForever,
+  TRASH_DAYS,
+  trashResponses,
+} from "@/domains/trash";
 import { labelsForResponse } from "@/domains/responses/results";
 
 /** One completed response, in the delivery shape. */
@@ -64,9 +72,70 @@ export async function GET(
   });
 }
 
+/**
+ * Deletes a response (P1 spec 11): to Trash for 30 days, or for good
+ * with `?permanent=true` (one already in Trash too). Needs
+ * responses:write.
+ */
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const { id } = await params;
+  const permanent = wantsPermanent(request);
+  return withApiKey(request, "responses:write", async (caller, admin) => {
+    if (!z.string().uuid().safeParse(id).success)
+      return apiError("not_found", "Response not found.", 404);
+    if (permanent) {
+      const gone = await deleteResponseForever(admin, caller.workspaceId, id);
+      if (!gone) return apiError("not_found", "Response not found.", 404);
+      await audit(admin, {
+        workspaceId: caller.workspaceId,
+        actorId: null,
+        action: "response.deleted_forever",
+        target: { type: "response", id },
+        metadata: { via: "api", keyId: caller.keyId },
+      });
+      return NextResponse.json({ id, deleted: true, permanent: true });
+    }
+    const { data: r } = await admin
+      .from("responses")
+      .select("id, form_id, forms!inner(workspace_id)")
+      .eq("id", id)
+      .eq("forms.workspace_id", caller.workspaceId)
+      .maybeSingle();
+    if (!r) return apiError("not_found", "Response not found.", 404);
+    const result = await trashResponses(admin, {
+      workspaceId: caller.workspaceId,
+      formId: r.form_id,
+      responseIds: [id],
+      actor: { userId: null, name: await apiActorName(admin, caller.keyId) },
+    });
+    if (!result.ok || result.count === 0)
+      return apiError("not_found", "Response not found.", 404);
+    await audit(admin, {
+      workspaceId: caller.workspaceId,
+      actorId: null,
+      action: "response.deleted",
+      target: { type: "response", id },
+      metadata: {
+        via: "api",
+        keyId: caller.keyId,
+        formId: r.form_id,
+        trashItemId: result.itemId,
+      },
+    });
+    return NextResponse.json({
+      id,
+      deleted: true,
+      permanent: false,
+      in_trash_until: new Date(Date.now() + TRASH_DAYS * DAY_MS).toISOString(),
+    });
+  });
+}
+
 // Other methods: 405 with Allow and the rate-limit headers (QA FC15-04).
-const notAllowed = methodNotAllowed(["GET"]);
+const notAllowed = methodNotAllowed(["GET", "DELETE"]);
 export const POST = notAllowed;
 export const PUT = notAllowed;
 export const PATCH = notAllowed;
-export const DELETE = notAllowed;

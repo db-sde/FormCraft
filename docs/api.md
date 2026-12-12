@@ -259,6 +259,15 @@ conditions are true; see docs/form-schema.md. The public form's submit
 now answers `422` (was `400`) for answers that don't pass the form's
 checks.
 
+**Changelog, 12 Dec 2026 (P1 spec 11).** `DELETE /api/v1/forms/:id` and
+`DELETE /api/v1/responses/:id` (new scope `responses:write`) go to
+Trash, `?permanent=true` deletes for good. Webhook events
+`form.deleted`, `form.restored`, `response.deleted`,
+`response.restored`. The table's bulk delete
+(`POST /api/forms/:id/responses/delete`) sends up to 10,000 to Trash
+(`422 too_many_for_trash` above that) and takes `permanent: true` from
+an admin.
+
 ## Webhooks (creator-configured, outbound)
 
 Endpoints have a `kind`: `webhook` (signed JSON, below), `slack` (a
@@ -278,10 +287,16 @@ retry schedule.
 | `response.partial_saved` | Answers saved before submitting; one per response per 10 minutes, sent a minute later.  |
 | `response.abandoned`     | No activity for `config.abandonAfterMinutes` (5–1440, default 30); once per idle spell. |
 | `response.resumed`       | Activity again after an abandoned event.                                                |
+| `response.deleted`       | A response went to Trash (P1 spec 11).                                                  |
+| `response.restored`      | A response came back from Trash.                                                        |
+| `form.deleted`           | The form went to Trash.                                                                 |
+| `form.restored`          | The form came back from Trash (sent just before its integrations are turned off).       |
 
 Unfinished-response events are only sent for forms that keep unfinished
 responses. Their payload has `submittedAt: null`, plus `occurredAt`,
 `status` and `lastQuestionId`. `eventId` is stable across retries.
+Trash events carry only `{ eventId, eventType, formId, responseId,
+occurredAt }` (`responseId` is `null` for form events), never answers.
 
 `POST /api/webhooks/test` — send a synthetic test payload to a
 configured endpoint (auth required, workspace-scoped).
@@ -388,7 +403,8 @@ Business plan; shown once, stored as SHA-256). 120 requests a minute per
 key. Every call re-checks the plan; revoking a key removes its hooks.
 
 **Scopes (P3.11).** Each key has one or more of `forms:read`,
-`responses:read`, `hooks:write` (and `forms:write`, `agency:read`),
+`responses:read`, `hooks:write` (and `forms:write`, `responses:write`,
+`agency:read`),
 chosen when it's created. Keys made
 before scopes existed have all three. A call outside the key's scopes
 gets `403 forbidden`.
@@ -453,6 +469,11 @@ limits: { per_minute, burst, per_day } }` (connection test; any scope).
   left out stays as it is. `422 invalid_schedule` when it would open
   after it closes, or a new opening or closing time isn't in the future.
   → `{ id, opens_at, closes_at, status }`.
+- `DELETE /api/v1/forms/:id` (`forms:write`, P1 spec 11) moves the form
+  to Trash for 30 days → `{ id, deleted: true, permanent: false,
+in_trash_until }`. `?permanent=true` deletes it for good, also one
+  already in Trash → `{ id, deleted: true, permanent: true }`. Forms in
+  Trash are `404` everywhere else.
 - `GET /api/v1/forms/:id/responses` (`responses:read`) →
   `{ data, next_cursor }`: completed (non-spam) responses, newest first,
   in the webhook payload shape. `?limit=1..100` (default 25);
@@ -460,6 +481,9 @@ limits: { per_minute, burst, per_day } }` (connection test; any scope).
   last page. Zapier's sample uses `?limit=3`.
 - `GET /api/v1/responses/:id` (`responses:read`) → one completed
   response in the same shape; `404` for another workspace's.
+- `DELETE /api/v1/responses/:id` (`responses:write`, P1 spec 11): to
+  Trash, or for good with `?permanent=true` (also one in Trash); same
+  body as deleting a form. Responses in Trash are never returned.
 - Both, and webhooks, carry `shownLabels` (added 12 Dec 2026, P1 spec
   14): `{ "<question id>": ["New listings in Baner", …] }`, each picked
   choice's label as the respondent saw it, pipes filled, in answer

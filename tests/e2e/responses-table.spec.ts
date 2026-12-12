@@ -126,16 +126,14 @@ test("choose columns, tick rows, export the ticked ones, delete with undo", asyn
     // Delete asks first, Cancel has focus, and Undo brings it back.
     await bulk.getByRole("button", { name: "Delete" }).click();
     const dialog = page.getByRole("alertdialog");
-    await expect(
-      dialog.getByText(/Ada Lovelace\. Their answers are removed/),
-    ).toBeVisible();
+    await expect(dialog.getByText(/Ada Lovelace\. They go to Trash/)).toBeVisible();
     await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
     await dialog.getByRole("button", { name: "Delete response" }).click();
     await expect(page.getByRole("link", { name: "Ada Lovelace" })).toHaveCount(0);
     await page.getByRole("button", { name: "Undo" }).click();
     await expect(page.getByRole("link", { name: "Ada Lovelace" })).toBeVisible();
 
-    // The row menu deletes too; after ten seconds it's gone for good.
+    // The row menu deletes too; after ten seconds it's in Trash (P1 spec 11).
     await page.getByRole("button", { name: "More actions for Grace Hopper" }).click();
     await page.getByRole("menuitem", { name: "Delete response…" }).click();
     await page
@@ -156,6 +154,12 @@ test("choose columns, tick rows, export the ticked ones, delete with undo", asyn
       )
       .toBe(2);
     await expect(page.getByRole("link", { name: "Ada Lovelace" })).toBeVisible();
+    const { data: trashed } = await adminClient()
+      .from("trash_items")
+      .select("item_count")
+      .eq("form_id", formId)
+      .eq("kind", "responses");
+    expect(trashed).toEqual([{ item_count: 1 }]);
   } finally {
     await deleteUser(user.userId);
   }

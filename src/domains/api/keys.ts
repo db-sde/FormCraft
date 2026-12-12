@@ -20,6 +20,8 @@ export const API_SCOPES = [
   "forms:read",
   "forms:write",
   "responses:read",
+  // P1 spec 11: delete responses (to Trash, or for good).
+  "responses:write",
   "hooks:write",
   // P1 spec 1: list the agency's workspaces (keys made in its own workspace).
   "agency:read",

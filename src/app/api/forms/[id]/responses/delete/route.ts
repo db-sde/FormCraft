@@ -10,8 +10,9 @@ import {
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { recordAudit } from "@/domains/audit/record";
-import { canEdit } from "@/domains/workspaces/team";
+import { canAdmin, canEdit } from "@/domains/workspaces/team";
 import { sameOriginRequest } from "../../same-origin";
+import { actorName, MAX_TRASH_RESPONSES, trashResponses } from "@/domains/trash";
 
 const Body = z.union([
   z.object({ ids: z.array(z.string().uuid()).min(1).max(MAX_SELECTED_IDS) }),
@@ -21,17 +22,25 @@ const Body = z.union([
       view: z.enum(["completed", "incomplete"]),
       params: z.record(z.string(), z.string().max(200)),
     }),
+    // More than Trash takes (P1 spec 11): deleted for good, by an admin
+    // who has exported them first.
+    permanent: z.literal(true).optional(),
   }),
 ]);
 
+/** Most responses one "delete forever" removes; more takes another go. */
+const MAX_PERMANENT = 50_000;
+
 /**
  * Deletes responses from the responses table (other screens §1): the
- * rows someone ticked, or every response its filters match. A plain
- * request rather than a server action so the table can send it with
- * `keepalive` when the page closes during the 10-second undo.
+ * rows someone ticked, or every response its filters match. They go to
+ * Trash for 30 days (P1 spec 11), up to 10,000 at a time; a larger
+ * delete is for good, and only an admin's. A plain request rather than
+ * a server action so the table can send it with `keepalive` when the
+ * page closes during the 10-second undo.
  *
- * Authorization is the caller's own session: row-level security only
- * lets an editor of the form's workspace delete its responses.
+ * Only an editor of the form's workspace; the ids are read back through
+ * the caller's own session first.
  */
 export async function POST(
   request: NextRequest,
@@ -63,6 +72,14 @@ export async function POST(
     return NextResponse.json({ message: "Form not found." }, { status: 404 });
   }
 
+  const permanent = "all" in body.data && body.data.permanent === true;
+  if (permanent && !canAdmin(workspace.role)) {
+    return NextResponse.json(
+      { message: "Only an admin can delete responses for good." },
+      { status: 403 },
+    );
+  }
+
   let ids: string[];
   if ("ids" in body.data) {
     // Only this form's responses, whatever ids were sent.
@@ -91,22 +108,46 @@ export async function POST(
         status: p.status,
         assignee: p.assignee,
       }),
+      permanent ? MAX_PERMANENT : MAX_TRASH_RESPONSES + 1,
     );
+    if (!permanent && ids.length > MAX_TRASH_RESPONSES) {
+      return NextResponse.json(
+        {
+          code: "too_many_for_trash",
+          message: `Up to ${MAX_TRASH_RESPONSES.toLocaleString("en-IN")} responses go to Trash at a time. Export them, then delete them for good.`,
+        },
+        { status: 422 },
+      );
+    }
   }
 
   try {
-    const deleted = ids.length
-      ? await deleteResponses(supabase, ids, createAdminClient())
-      : [];
+    const admin = createAdminClient();
+    let deleted: string[] = [];
+    let trashItemId: string | null = null;
+    if (ids.length && permanent) {
+      deleted = await deleteResponses(supabase, ids, admin);
+    } else if (ids.length) {
+      const result = await trashResponses(admin, {
+        workspaceId: workspace.id,
+        formId,
+        responseIds: ids,
+        actor: { userId: user.id, name: actorName(user) },
+      });
+      if (!result.ok)
+        return NextResponse.json({ message: result.message }, { status: 422 });
+      trashItemId = result.count ? result.itemId : null;
+      deleted = result.count ? ids : [];
+    }
     // One audit entry per response, like a single delete.
     const audits = deleted.map(
       (id) => () =>
         recordAudit({
           workspaceId: workspace.id,
           actorId: user.id,
-          action: "response.deleted",
+          action: permanent ? "response.deleted_forever" : "response.deleted",
           target: { type: "response", id },
-          metadata: { formId, bulk: true },
+          metadata: { formId, bulk: true, ...(trashItemId ? { trashItemId } : {}) },
           outcome: "succeeded",
         }),
     );
@@ -114,7 +155,8 @@ export async function POST(
       await Promise.all(audits.slice(i, i + 20).map((run) => run()));
     }
     revalidatePath(`/forms/${formId}/responses`);
-    return NextResponse.json({ deleted: deleted.length });
+    revalidatePath("/trash");
+    return NextResponse.json({ deleted: deleted.length, trashed: !permanent });
   } catch {
     return NextResponse.json(
       { message: "Couldn't delete those responses. Nothing else changed." },

@@ -27,6 +27,7 @@ import { ExportMenu } from "@/components/shared/export-menu";
 import { PlanBadge } from "@/components/shared/plan-badge";
 import { resendNotificationsAction } from "@/app/(form)/forms/[id]/(sections)/responses/actions";
 import { useColumnPrefs, type TableColumn } from "./table-columns";
+import { MAX_TRASH_RESPONSES } from "@/domains/trash/shared";
 
 /** How long a delete can be undone. */
 const UNDO_MS = 10_000;
@@ -67,6 +68,7 @@ export function ResponsesTable({
   filterParams,
   sortedColumn,
   canDelete,
+  canDeleteForever = false,
   notifyBlocked,
   pdfLockedPlan,
 }: {
@@ -82,6 +84,8 @@ export function ResponsesTable({
   /** The column the table is sorted by (newest first). */
   sortedColumn: string;
   canDelete: boolean;
+  /** Admins may delete more than Trash takes, for good (P1 spec 11). */
+  canDeleteForever?: boolean;
   /** Why notifications can't be resent, if they can't. */
   notifyBlocked: string | null;
   /** The plan PDFs need, if this workspace isn't on it. */
@@ -93,6 +97,8 @@ export function ResponsesTable({
   const [allMatching, setAllMatching] = useState(false);
   const [removed, setRemoved] = useState<Set<string>>(() => new Set());
   const [confirm, setConfirm] = useState<{ rowIds: string[]; all: boolean } | null>(null);
+  const [exported, setExported] = useState(false);
+  const [purging, setPurging] = useState(false);
   const [resending, startResend] = useTransition();
   const pending = useRef<Pending[]>([]);
   const nextId = useRef(1);
@@ -169,10 +175,15 @@ export function ResponsesTable({
       });
       toast(n === 1 ? "Response restored." : `${n.toLocaleString()} responses restored.`);
     };
-    toast(n === 1 ? "Response deleted" : `${n.toLocaleString()} responses deleted`, {
-      duration: UNDO_MS,
-      action: { label: "Undo", onClick: undo },
-    });
+    toast(
+      n === 1
+        ? "Response moved to Trash"
+        : `${n.toLocaleString()} responses moved to Trash`,
+      {
+        duration: UNDO_MS,
+        action: { label: "Undo", onClick: undo },
+      },
+    );
     const timer = setTimeout(async () => {
       const p = pending.current.find((x) => x.id === id);
       if (!p) return;
@@ -231,6 +242,30 @@ export function ResponsesTable({
       : rows.filter((r) => confirm.rowIds.includes(r.id))
     : [];
   const confirmCount = confirm ? (confirm.all ? totalCount : confirm.rowIds.length) : 0;
+  // More than Trash takes (P1 spec 11): export, then delete for good.
+  const tooMany = !!confirm?.all && confirmCount > MAX_TRASH_RESPONSES;
+
+  async function deleteForeverNow() {
+    setPurging(true);
+    const res = await fetch(`/api/forms/${formId}/responses/delete`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ all: { view, params: filterParams }, permanent: true }),
+    }).catch(() => null);
+    setPurging(false);
+    setConfirm(null);
+    setExported(false);
+    clear();
+    if (res?.ok) {
+      const { deleted } = (await res.json()) as { deleted: number };
+      toast(`${deleted.toLocaleString()} responses deleted forever.`);
+      router.refresh();
+    } else {
+      toast.error("Couldn't delete those responses.", {
+        description: "Nothing was removed. Try again.",
+      });
+    }
+  }
   const selectedExport = allMatching
     ? exportHref
     : `${exportHref}${exportHref.includes("?") ? "&" : "?"}ids=${chosen.join(",")}`;
@@ -434,44 +469,115 @@ export function ResponsesTable({
         </table>
       </div>
 
-      <AlertDialog open={!!confirm} onOpenChange={(open) => !open && setConfirm(null)}>
+      <AlertDialog
+        open={!!confirm}
+        onOpenChange={(open) => {
+          if (!open) {
+            setConfirm(null);
+            setExported(false);
+          }
+        }}
+      >
         <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              Delete{" "}
-              {confirmCount === 1
-                ? "this response"
-                : `${confirmCount.toLocaleString()} responses`}
-              ?
-            </AlertDialogTitle>
-            <AlertDialogDescription asChild>
-              <div className="flex flex-col gap-2">
-                <p>
-                  {confirm?.all
-                    ? `Every response that matches the table's filters. `
-                    : `${namesList(confirmRows.map((r) => r.who))}. `}
-                  Their answers are removed from the table, summary and exports, with any
-                  uploaded files. Integrations that already received them keep their copy.
-                </p>
-                <p>You can undo for 10 seconds after deleting.</p>
-              </div>
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              onClick={() => {
-                if (confirm) startDelete(confirm.rowIds, confirm.all);
-                setConfirm(null);
-              }}
-            >
-              Delete{" "}
-              {confirmCount === 1
-                ? "response"
-                : `${confirmCount.toLocaleString()} responses`}
-            </AlertDialogAction>
-          </AlertDialogFooter>
+          {tooMany ? (
+            <>
+              <AlertDialogHeader>
+                <AlertDialogTitle>
+                  Delete {confirmCount.toLocaleString()} responses forever?
+                </AlertDialogTitle>
+                <AlertDialogDescription asChild>
+                  <div className="flex flex-col gap-2">
+                    <p>
+                      Up to {MAX_TRASH_RESPONSES.toLocaleString()} responses go to Trash
+                      at a time. This many are deleted for good, with their uploaded
+                      files, and can&apos;t be restored. Export them first.
+                    </p>
+                    {canDeleteForever ? (
+                      <>
+                        <a
+                          href={selectedExport}
+                          className="text-foreground font-semibold underline underline-offset-2"
+                        >
+                          Export these responses (CSV)
+                        </a>
+                        <label className="text-foreground flex items-center gap-2">
+                          <input
+                            type="checkbox"
+                            className="size-4"
+                            checked={exported}
+                            onChange={(e) => setExported(e.target.checked)}
+                          />
+                          I&apos;ve exported them
+                        </label>
+                      </>
+                    ) : (
+                      <p>
+                        Only an admin can delete this many at once. Narrow the filters to
+                        send up to {MAX_TRASH_RESPONSES.toLocaleString()} to Trash.
+                      </p>
+                    )}
+                  </div>
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                {canDeleteForever && (
+                  <AlertDialogAction
+                    className="border-[#B42318] bg-[#B42318] text-white hover:bg-[#B42318]"
+                    disabled={!exported || purging}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      void deleteForeverNow();
+                    }}
+                  >
+                    Delete {confirmCount.toLocaleString()} forever
+                  </AlertDialogAction>
+                )}
+              </AlertDialogFooter>
+            </>
+          ) : (
+            <>
+              <AlertDialogHeader>
+                <AlertDialogTitle>
+                  Delete{" "}
+                  {confirmCount === 1
+                    ? "this response"
+                    : `${confirmCount.toLocaleString()} responses`}
+                  ?
+                </AlertDialogTitle>
+                <AlertDialogDescription asChild>
+                  <div className="flex flex-col gap-2">
+                    <p>
+                      {confirm?.all
+                        ? `Every response that matches the table's filters. `
+                        : `${namesList(confirmRows.map((r) => r.who))}. `}
+                      They go to Trash with any uploaded files, and are left out of the
+                      table, summary and exports. Integrations that already received them
+                      keep their copy.
+                    </p>
+                    <p>
+                      You can undo for 10 seconds, or restore them from Trash for 30 days.
+                    </p>
+                  </div>
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  variant="destructive"
+                  onClick={() => {
+                    if (confirm) startDelete(confirm.rowIds, confirm.all);
+                    setConfirm(null);
+                  }}
+                >
+                  Delete{" "}
+                  {confirmCount === 1
+                    ? "response"
+                    : `${confirmCount.toLocaleString()} responses`}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </>
+          )}
         </AlertDialogContent>
       </AlertDialog>
     </div>

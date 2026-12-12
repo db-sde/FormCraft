@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { canAdmin } from "@/domains/workspaces/team";
 import { RefreshOnFocus } from "@/components/refresh-on-focus";
 import Link from "next/link";
 import {
@@ -1266,6 +1267,7 @@ export default async function ResponsesPage({
                       filterParams={filterParams}
                       sortedColumn={completed ? "submitted" : "last_active"}
                       canDelete={!viewOnly}
+                      canDeleteForever={!viewOnly && canAdmin(workspace.role)}
                       notifyBlocked={notifyBlocked}
                       pdfLockedPlan={entitlements.pdf_documents ? null : "Starter"}
                     />

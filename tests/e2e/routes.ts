@@ -65,6 +65,7 @@ export const PAGE_ROUTES = [
   "/bookings",
   "/booking/[token]",
   "/settings",
+  "/trash",
   "/forms/[id]",
   "/forms/[id]/share",
   "/forms/[id]/responses",

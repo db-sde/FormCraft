@@ -1693,6 +1693,8 @@ export type Database = {
       folders: {
         Row: {
           created_at: string;
+          deleted_at: string | null;
+          deleted_by: string | null;
           id: string;
           name: string;
           workspace_id: string;
@@ -1700,12 +1702,16 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          deleted_at?: string | null;
+          deleted_by?: string | null;
           id?: string;
           name: string;
           workspace_id: string;
         };
         Update: {
           created_at?: string;
+          deleted_at?: string | null;
+          deleted_by?: string | null;
           id?: string;
           name?: string;
           workspace_id?: string;
@@ -2106,6 +2112,7 @@ export type Database = {
           created_at: string;
           created_by: string;
           deleted_at: string | null;
+          deleted_by: string | null;
           description: string | null;
           duplicate_blocking: Json | null;
           embed_origins: string[] | null;
@@ -2129,6 +2136,7 @@ export type Database = {
           partial_retention_days: number | null;
           payment_config: Json | null;
           pixel_consent: string;
+          reconnect_after_restore: string[];
           response_cap: number | null;
           resume_links_enabled: boolean;
           save_partial_responses: boolean;
@@ -2159,6 +2167,7 @@ export type Database = {
           created_at?: string;
           created_by: string;
           deleted_at?: string | null;
+          deleted_by?: string | null;
           description?: string | null;
           duplicate_blocking?: Json | null;
           embed_origins?: string[] | null;
@@ -2182,6 +2191,7 @@ export type Database = {
           partial_retention_days?: number | null;
           payment_config?: Json | null;
           pixel_consent?: string;
+          reconnect_after_restore?: string[];
           response_cap?: number | null;
           resume_links_enabled?: boolean;
           save_partial_responses?: boolean;
@@ -2211,6 +2221,7 @@ export type Database = {
           created_at?: string;
           created_by?: string;
           deleted_at?: string | null;
+          deleted_by?: string | null;
           description?: string | null;
           duplicate_blocking?: Json | null;
           embed_origins?: string[] | null;
@@ -2234,6 +2245,7 @@ export type Database = {
           partial_retention_days?: number | null;
           payment_config?: Json | null;
           pixel_consent?: string;
+          reconnect_after_restore?: string[];
           response_cap?: number | null;
           resume_links_enabled?: boolean;
           save_partial_responses?: boolean;
@@ -3943,6 +3955,117 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [];
+      };
+      trash_items: {
+        Row: {
+          deleted_at: string;
+          deleted_by: string | null;
+          deleted_by_name: string | null;
+          folder_id: string | null;
+          form_id: string | null;
+          form_ids: string[];
+          id: string;
+          item_count: number;
+          kind: string;
+          name: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          deleted_at?: string;
+          deleted_by?: string | null;
+          deleted_by_name?: string | null;
+          folder_id?: string | null;
+          form_id?: string | null;
+          form_ids?: string[];
+          id?: string;
+          item_count?: number;
+          kind: string;
+          name: string;
+          workspace_id: string;
+        };
+        Update: {
+          deleted_at?: string;
+          deleted_by?: string | null;
+          deleted_by_name?: string | null;
+          folder_id?: string | null;
+          form_id?: string | null;
+          form_ids?: string[];
+          id?: string;
+          item_count?: number;
+          kind?: string;
+          name?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "trash_items_folder_id_fkey";
+            columns: ["folder_id"];
+            isOneToOne: false;
+            referencedRelation: "folders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "trash_items_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "trash_items_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      trashed_responses: {
+        Row: {
+          created_at: string;
+          form_id: string;
+          relinks: Json;
+          response_id: string;
+          snapshot: Json;
+          trash_item_id: string;
+          upload_paths: string[];
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at: string;
+          form_id: string;
+          relinks?: Json;
+          response_id: string;
+          snapshot: Json;
+          trash_item_id: string;
+          upload_paths?: string[];
+        };
+        Update: {
+          created_at?: string;
+          form_id?: string;
+          relinks?: Json;
+          response_id?: string;
+          snapshot?: Json;
+          trash_item_id?: string;
+          upload_paths?: string[];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "trashed_responses_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "trashed_responses_trash_item_id_fkey";
+            columns: ["trash_item_id"];
+            isOneToOne: false;
+            referencedRelation: "trash_items";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       uploads: {
         Row: {
@@ -5724,6 +5847,7 @@ export type Database = {
         }[];
       };
       restore_form: { Args: { p_form_id: string }; Returns: Json };
+      restore_trashed_responses: { Args: { p_item: string }; Returns: number };
       roll_up_step_stats: {
         Args: { p_form_id?: string; p_from?: string };
         Returns: number;
@@ -5843,6 +5967,7 @@ export type Database = {
         }[];
       };
       step_time_edges: { Args: Record<PropertyKey, never>; Returns: number[] };
+      trash_responses: { Args: { p_ids: string[]; p_item: string }; Returns: number };
       unpublish_form: { Args: { target_form_id: string }; Returns: undefined };
       unschedule_background_jobs: {
         Args: Record<PropertyKey, never>;

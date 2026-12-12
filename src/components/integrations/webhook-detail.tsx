@@ -69,6 +69,10 @@ const EVENT_LABEL: Record<string, string> = {
   "response.partial_saved": "Answers saved",
   "response.abandoned": "Abandoned",
   "response.resumed": "Resumed",
+  "response.deleted": "Response deleted",
+  "response.restored": "Response restored",
+  "form.deleted": "Form deleted",
+  "form.restored": "Form restored",
 };
 
 /** The outcome in words, never colour alone ("Failed · retried 3 times"). */

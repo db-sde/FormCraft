@@ -556,6 +556,25 @@ except)`: an earlier response that counts (completed within the
   `blocked_repeats` and returns `duplicate`; otherwise the fingerprint
   is kept and the response completes, all in one transaction.
 
+## Trash (migration 121, P1 spec 11)
+
+- `forms.deleted_at` / `deleted_by`, `folders.deleted_at` /
+  `deleted_by`: in Trash. The members' select policies leave them out,
+  so their responses, answers and everything read through the form are
+  hidden too.
+- `trash_items`: one row per delete (`kind` form, folder or responses),
+  with the name, counts, who and when. Read policy: admins of the
+  workspace, or the editor who deleted it. Written by the service role.
+- `trashed_responses`: a trashed response's row and every row that
+  references it (`snapshot`), rows that only lost their link
+  (`relinks`) and its files' paths. No policies: service role only.
+  `trash_responses(item, ids)` moves them in; `restore_trashed_responses
+(item)` puts them back (the `haikuform.restoring` setting skips the
+  new-response checks and the usage count).
+- `forms.reconnect_after_restore`: integrations a restore turned off.
+- The retention cron deletes items older than 30 days, with their files.
+  `admin_apply_privacy_erasure` also erases matching responses in Trash.
+
 ## Identity & versioning rules encoded in schema
 
 - Question ids are `text` (short nanoid), generated client-side at

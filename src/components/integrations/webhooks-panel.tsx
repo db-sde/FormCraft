@@ -34,6 +34,10 @@ const EVENT_NAMES: Record<string, string> = {
   "response.partial_saved": "Answers saved",
   "response.abandoned": "Abandoned",
   "response.resumed": "Resumed",
+  "response.deleted": "Response deleted",
+  "response.restored": "Response restored",
+  "form.deleted": "Form deleted",
+  "form.restored": "Form restored",
 };
 
 function host(url: string) {
