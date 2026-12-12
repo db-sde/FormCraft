@@ -15,6 +15,8 @@ const PROTECTED_PREFIXES = [
   "/blocks",
   // An agency's clients (P1 spec 1).
   "/clients",
+  // Trash (P1 spec 11).
+  "/trash",
 ];
 // Exact paths, not prefixes: `/signup` and `/forgot-password` each have
 // a "check your email" sub-page (`/signup/check-email`,

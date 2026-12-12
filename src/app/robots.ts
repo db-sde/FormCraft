@@ -18,6 +18,7 @@ export default function robots(): MetadataRoute.Robots {
         "/settings",
         "/bookings",
         "/blocks",
+        "/trash",
         "/invite/",
         "/auth/",
         "/booking/",
