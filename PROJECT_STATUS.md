@@ -128,8 +128,8 @@ Last updated: 2026-12-12
   moved to Same browser (migration and template forms). Checked:
   `npm run check`, unit and integration `duplicate-blocking`, e2e
   `duplicate-blocking` and `poll-and-quiz` on a local production build.
-- **Spec 9 (logic: require, optional, show and hide pages): built, not
-  yet pushed.** No migration. Four rule actions (`require_question`,
+- **Spec 9 (logic: require, optional, show and hide pages): done and
+  deployed** (8e8636f). No migration. Four rule actions (`require_question`,
   `optional_question`, `show_page`, `hide_page`) that hold while their
   conditions are true, worked out again on every answer, the later rule
   winning; a page a rule shows starts hidden; jumps into a hidden page go
