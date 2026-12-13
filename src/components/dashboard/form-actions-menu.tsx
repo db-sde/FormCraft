@@ -68,6 +68,7 @@ import {
 import { cn } from "cn";
 import { useArchiveForm } from "@/components/forms/use-archive-form";
 import { SaveTemplateDialog } from "./save-template-dialog";
+import { MoveFormDialog } from "./move-form-dialog";
 import { deleteFormWithUndo } from "./pending-form-delete";
 
 /**
@@ -77,6 +78,8 @@ import { deleteFormWithUndo } from "./pending-form-delete";
  */
 /** Viewers get the read-only parts of the menu (set by FormsBrowser). */
 export const CanEditContext = createContext(true);
+/** Whether "Move to workspace…" is offered (P1 spec 12). */
+export const CanMoveContext = createContext(false);
 /** The workspace's folders, for "Move to folder". */
 export const FoldersContext = createContext<{ id: string; name: string }[]>([]);
 /** Changes shown in the list straight away, before the refreshed list
@@ -104,6 +107,8 @@ export function FormActionsMenu({
   const router = useRouter();
   const canEdit = useContext(CanEditContext);
   const folders = useContext(FoldersContext);
+  const canMove = useContext(CanMoveContext);
+  const [moving, setMoving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmUnpublish, setConfirmUnpublish] = useState(false);
   // Leads go with the form, so the delete dialog says how many.
@@ -317,6 +322,11 @@ export function FormActionsMenu({
                   </DropdownMenuSubContent>
                 </DropdownMenuSub>
               )}
+              {canMove && !form.archived && (
+                <DropdownMenuItem onSelect={() => setMoving(true)}>
+                  <FolderInput /> Move to workspace…
+                </DropdownMenuItem>
+              )}
               {/* An archived form is restored first, then published (QA
                   FC15-29): Restore is the action offered for it above. */}
               {!form.archived && (
@@ -345,6 +355,10 @@ export function FormActionsMenu({
           )}
         </DropdownMenuContent>
       </DropdownMenu>
+
+      {canMove && (
+        <MoveFormDialog formId={form.id} open={moving} onOpenChange={setMoving} />
+      )}
 
       <SaveTemplateDialog
         formId={form.id}

@@ -197,8 +197,14 @@ check`, unit `multi-column`, e2e `multi-column` on a local production
   templates with a Shared badge, library files counted toward storage
   once. Spec 1's templates for all clients moved into the kit. Checked:
   integration `brand-kit` and `client-workspaces`, unit `brand-kit`,
-  e2e `brand-kit` on a local production build. Part B (moving forms)
-  next.
+  e2e `brand-kit` on a local production build. Part B, moving forms
+  (migration 124, local only): "Move to workspace…" in the form menu
+  for an admin of both workspaces; responses move with the form or stay
+  in a read-only archive; the old workspace's integrations are turned
+  off and named on the Integrations page ("Turn payments back on");
+  pictures only in the old workspace are copied; the old custom
+  domain's path redirects (308) for 12 months. Checked: integration and
+  unit `move-form`, e2e `move-form` on a local production build.
 
 ## Previous milestone (tech issues of 9 Dec)
 

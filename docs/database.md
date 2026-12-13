@@ -618,6 +618,23 @@ ref)` back the read policies on `media_files`, `brand_themes` and
 - `forms.workspace_template_id`: the saved template a form started from
   (set null when the template goes).
 
+## Moving forms between workspaces (migration 124, P1 spec 12)
+
+- `forms.moved_from jsonb`: `{workspace_name, moved_at,
+payment_config}` after a move; `payment_config` is the payment setup
+  the move turned off, until "Turn payments back on" or the note is
+  dismissed with nothing waiting.
+- `form_redirects (from_host, from_path, to_url, form_id, expires_at)`,
+  primary key `(from_host, from_path)`: an old custom domain's path
+  (`/slug`) and where it goes for 12 months. Service role only.
+- `public.move_form(form, target, actor, leave_responses, app_url,
+archive_slug, archive_title)`, service role only: checks the actor is
+  owner or admin of both workspaces of one agency, then moves the form,
+  optionally leaves finished responses in an archived copy (with the
+  versions they were served from), turns off the old workspace's
+  integrations, filters notification recipients to the new workspace,
+  and writes the redirects. Returns what it turned off.
+
 ## Identity & versioning rules encoded in schema
 
 - Question ids are `text` (short nanoid), generated client-side at

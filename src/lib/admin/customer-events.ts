@@ -75,6 +75,7 @@ const PLAIN: Record<string, string> = {
   "brand_kit.file_removed": "removed a picture from the brand kit",
   "brand_kit.file_replaced": "replaced a brand kit file everywhere",
   "brand_kit.shared": "changed who sees a brand kit item",
+  "form.moved": "moved a form between workspaces",
   "block.created": "created a saved block",
   "block.deleted": "deleted a saved block",
   "block.archived": "archived a saved block",

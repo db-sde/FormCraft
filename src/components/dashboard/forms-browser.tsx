@@ -45,6 +45,7 @@ import { LocalTime } from "@/components/local-time";
 import { FormPreviewArt } from "@/components/forms/form-preview-art";
 import {
   CanEditContext,
+  CanMoveContext,
   FoldersContext,
   FormActionsMenu,
   ListEditsContext,
@@ -354,7 +355,10 @@ export function FormsBrowser({
   folderLock = null,
   usage,
   aiLocked = false,
+  canMoveForms = false,
 }: {
+  /** Move to workspace… (P1 spec 12). */
+  canMoveForms?: boolean;
   /** This month's responses against the plan, for the phone (P1-1). */
   usage?: { planName: string; used: number; limit: number | null };
   /** AI drafting isn't on the plan (the new-form sheet says so). */
@@ -587,477 +591,486 @@ export function FormsBrowser({
       <CanEditContext.Provider value={canEdit}>
         <SelectionContext.Provider value={{ selecting, selected, toggle }}>
           <FoldersContext.Provider value={folders}>
-            {/* Phone (P1-1): search, then one row of chips, then the forms. */}
-            <div className="mb-3 flex flex-col gap-3 md:hidden">
-              <label className="border-input bg-card focus-within:border-ink flex h-12 items-center gap-2.5 rounded-[12px] border px-3.5">
-                <Search className="text-muted-foreground size-5 shrink-0" />
-                <input
-                  ref={phoneSearchRef}
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search forms"
-                  aria-label="Search forms"
-                  className="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-base outline-none [&::-webkit-search-cancel-button]:hidden"
-                />
-                {query && (
+            <CanMoveContext.Provider value={canMoveForms}>
+              {/* Phone (P1-1): search, then one row of chips, then the forms. */}
+              <div className="mb-3 flex flex-col gap-3 md:hidden">
+                <label className="border-input bg-card focus-within:border-ink flex h-12 items-center gap-2.5 rounded-[12px] border px-3.5">
+                  <Search className="text-muted-foreground size-5 shrink-0" />
+                  <input
+                    ref={phoneSearchRef}
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Search forms"
+                    aria-label="Search forms"
+                    className="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-base outline-none [&::-webkit-search-cancel-button]:hidden"
+                  />
+                  {query && (
+                    <button
+                      type="button"
+                      aria-label="Clear search"
+                      onClick={() => setQuery("")}
+                      className="fc-focus text-muted-foreground -mr-2 grid size-11 place-items-center rounded-full"
+                    >
+                      <X className="size-4" />
+                    </button>
+                  )}
+                </label>
+                <ScrollStrip className="-mx-4 flex [scrollbar-width:none] items-center gap-2 overflow-x-auto px-4">
+                  <div role="tablist" aria-label="Show forms" className="flex gap-2">
+                    {(
+                      [
+                        ["all", "All"],
+                        ["live", "Live"],
+                        ["draft", "Drafts"],
+                        ["closed", "Closed"],
+                      ] as const
+                    ).map(([key, label]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        role="tab"
+                        aria-selected={phoneFilter === key}
+                        onClick={() => setPhoneFilter(key)}
+                        className={cn(
+                          "fc-focus flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[14px]",
+                          phoneFilter === key
+                            ? "bg-secondary text-secondary-foreground font-medium"
+                            : "border-input bg-card border",
+                        )}
+                      >
+                        {label}
+                        <span className="tabular-nums">{phoneCounts[key]}</span>
+                      </button>
+                    ))}
+                  </div>
                   <button
                     type="button"
-                    aria-label="Clear search"
-                    onClick={() => setQuery("")}
-                    className="fc-focus text-muted-foreground -mr-2 grid size-11 place-items-center rounded-full"
+                    aria-label="Folders and sort"
+                    onClick={() => setPhoneSheet(true)}
+                    className={cn(
+                      "fc-focus border-input bg-card grid size-11 shrink-0 place-items-center rounded-full border",
+                      (folder !== "all" || mine || sort !== "edited") &&
+                        "border-ink shadow-[inset_0_0_0_1px_var(--ink)]",
+                    )}
                   >
-                    <X className="size-4" />
+                    <SlidersHorizontal className="size-5" />
                   </button>
-                )}
-              </label>
-              <ScrollStrip className="-mx-4 flex [scrollbar-width:none] items-center gap-2 overflow-x-auto px-4">
-                <div role="tablist" aria-label="Show forms" className="flex gap-2">
-                  {(
-                    [
-                      ["all", "All"],
-                      ["live", "Live"],
-                      ["draft", "Drafts"],
-                      ["closed", "Closed"],
-                    ] as const
-                  ).map(([key, label]) => (
-                    <button
-                      key={key}
-                      type="button"
-                      role="tab"
-                      aria-selected={phoneFilter === key}
-                      onClick={() => setPhoneFilter(key)}
-                      className={cn(
-                        "fc-focus flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[14px]",
-                        phoneFilter === key
-                          ? "bg-secondary text-secondary-foreground font-medium"
-                          : "border-input bg-card border",
-                      )}
-                    >
-                      {label}
-                      <span className="tabular-nums">{phoneCounts[key]}</span>
-                    </button>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  aria-label="Folders and sort"
-                  onClick={() => setPhoneSheet(true)}
-                  className={cn(
-                    "fc-focus border-input bg-card grid size-11 shrink-0 place-items-center rounded-full border",
-                    (folder !== "all" || mine || sort !== "edited") &&
-                      "border-ink shadow-[inset_0_0_0_1px_var(--ink)]",
-                  )}
-                >
-                  <SlidersHorizontal className="size-5" />
-                </button>
-              </ScrollStrip>
-            </div>
-            <BottomSheet
-              open={phoneSheet}
-              onOpenChange={setPhoneSheet}
-              title="Folders and sort"
-              footer={
-                <button
-                  type="button"
-                  onClick={() => setPhoneSheet(false)}
-                  className="fc-focus bg-secondary text-secondary-foreground flex h-12 w-full items-center justify-center rounded-full text-[15px] font-bold"
-                >
-                  Show {phoneVisible.length} form{phoneVisible.length === 1 ? "" : "s"}
-                </button>
-              }
-            >
-              <fieldset className="flex flex-col gap-1">
-                <legend className="text-muted-foreground mb-1 text-[13px] font-bold">
-                  Sort by
-                </legend>
-                {SORTS.map(([key, label]) => (
-                  <label
-                    key={key}
-                    className="flex min-h-11 items-center justify-between gap-3 text-[15px]"
+                </ScrollStrip>
+              </div>
+              <BottomSheet
+                open={phoneSheet}
+                onOpenChange={setPhoneSheet}
+                title="Folders and sort"
+                footer={
+                  <button
+                    type="button"
+                    onClick={() => setPhoneSheet(false)}
+                    className="fc-focus bg-secondary text-secondary-foreground flex h-12 w-full items-center justify-center rounded-full text-[15px] font-bold"
                   >
-                    {label}
-                    <input
-                      type="radio"
-                      name="phone-sort"
-                      checked={sort === key}
-                      onChange={() => setSort(key)}
-                      className="accent-primary size-5"
-                    />
-                  </label>
-                ))}
-              </fieldset>
-              {folders.length > 0 && (
-                <fieldset className="border-border flex flex-col gap-1 border-t pt-3">
+                    Show {phoneVisible.length} form{phoneVisible.length === 1 ? "" : "s"}
+                  </button>
+                }
+              >
+                <fieldset className="flex flex-col gap-1">
                   <legend className="text-muted-foreground mb-1 text-[13px] font-bold">
-                    Folder
+                    Sort by
                   </legend>
-                  {(
-                    [
-                      ["all", "All folders"],
-                      ["none", "Not in a folder"],
-                      ...folders.map((f) => [f.id, f.name] as const),
-                    ] as const
-                  ).map(([key, label]) => (
+                  {SORTS.map(([key, label]) => (
                     <label
                       key={key}
                       className="flex min-h-11 items-center justify-between gap-3 text-[15px]"
                     >
-                      <span className="min-w-0 truncate">
-                        {label}{" "}
-                        <span className="text-muted-foreground tabular-nums">
-                          {folderCounts[key] ?? 0}
-                        </span>
-                      </span>
+                      {label}
                       <input
                         type="radio"
-                        name="phone-folder"
-                        checked={folder === key}
-                        onChange={() => setFolder(key)}
+                        name="phone-sort"
+                        checked={sort === key}
+                        onChange={() => setSort(key)}
                         className="accent-primary size-5"
                       />
                     </label>
                   ))}
                 </fieldset>
-              )}
-              {currentUserId && (
-                <label className="border-border flex min-h-11 items-center justify-between gap-3 border-t pt-3 text-[15px]">
-                  Only forms I created
-                  <Switch checked={mine} onCheckedChange={setMine} />
-                </label>
-              )}
-            </BottomSheet>
+                {folders.length > 0 && (
+                  <fieldset className="border-border flex flex-col gap-1 border-t pt-3">
+                    <legend className="text-muted-foreground mb-1 text-[13px] font-bold">
+                      Folder
+                    </legend>
+                    {(
+                      [
+                        ["all", "All folders"],
+                        ["none", "Not in a folder"],
+                        ...folders.map((f) => [f.id, f.name] as const),
+                      ] as const
+                    ).map(([key, label]) => (
+                      <label
+                        key={key}
+                        className="flex min-h-11 items-center justify-between gap-3 text-[15px]"
+                      >
+                        <span className="min-w-0 truncate">
+                          {label}{" "}
+                          <span className="text-muted-foreground tabular-nums">
+                            {folderCounts[key] ?? 0}
+                          </span>
+                        </span>
+                        <input
+                          type="radio"
+                          name="phone-folder"
+                          checked={folder === key}
+                          onChange={() => setFolder(key)}
+                          className="accent-primary size-5"
+                        />
+                      </label>
+                    ))}
+                  </fieldset>
+                )}
+                {currentUserId && (
+                  <label className="border-border flex min-h-11 items-center justify-between gap-3 border-t pt-3 text-[15px]">
+                    Only forms I created
+                    <Switch checked={mine} onCheckedChange={setMine} />
+                  </label>
+                )}
+              </BottomSheet>
 
-            <div className="mb-[22px] flex flex-col gap-4 max-md:hidden lg:flex-row lg:items-end lg:justify-between lg:gap-6">
-              <div>
-                <div className="text-muted-foreground text-[13px] sm:text-[15px]">
-                  {/* What's listed, under the filters and search (QA FC17-B03). */}
-                  <span className="sm:hidden">{shownLabel(visible.length, filter)}</span>
-                  <span className="hidden sm:inline">
-                    {shownLabel(visible.length, filter)}{" "}
-                    {/* The folder being looked at, not the workspace
+              <div className="mb-[22px] flex flex-col gap-4 max-md:hidden lg:flex-row lg:items-end lg:justify-between lg:gap-6">
+                <div>
+                  <div className="text-muted-foreground text-[13px] sm:text-[15px]">
+                    {/* What's listed, under the filters and search (QA FC17-B03). */}
+                    <span className="sm:hidden">
+                      {shownLabel(visible.length, filter)}
+                    </span>
+                    <span className="hidden sm:inline">
+                      {shownLabel(visible.length, filter)}{" "}
+                      {/* The folder being looked at, not the workspace
                         (QA FC24-18). */}
-                    {folder === "all"
-                      ? `in ${workspaceName}`
-                      : folder === "none"
-                        ? "not in a folder"
-                        : `in ${folders.find((f) => f.id === folder)?.name ?? "this folder"}`}
-                  </span>
+                      {folder === "all"
+                        ? `in ${workspaceName}`
+                        : folder === "none"
+                          ? "not in a folder"
+                          : `in ${folders.find((f) => f.id === folder)?.name ?? "this folder"}`}
+                    </span>
+                  </div>
+                  <h1 className="font-heading mt-1 text-[38px] leading-none font-bold tracking-[-0.015em] sm:mt-2 sm:text-[56px] sm:tracking-[-0.015em]">
+                    Forms
+                  </h1>
                 </div>
-                <h1 className="font-heading mt-1 text-[38px] leading-none font-bold tracking-[-0.015em] sm:mt-2 sm:text-[56px] sm:tracking-[-0.015em]">
-                  Forms
-                </h1>
-              </div>
-              <div className="hidden items-center gap-3 sm:flex">
-                <label className="group border-border bg-card text-muted-foreground focus-within:border-ink focus-within:bg-field focus-within:text-foreground flex h-11 w-[260px] items-center gap-2 rounded-sm border px-3 text-sm focus-within:shadow-[0_0_0_2px_var(--background),0_0_0_4px_var(--ring)]">
-                  <Search className="size-4 shrink-0" />
-                  <input
-                    ref={searchRef}
-                    type="search"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Escape") setQuery("");
-                    }}
-                    placeholder="Search forms"
-                    aria-label="Search forms"
-                    className="text-foreground placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent outline-none [&::-webkit-search-cancel-button]:hidden"
-                  />
-                  {query ? (
-                    <button
-                      type="button"
-                      aria-label="Clear search"
-                      onClick={() => setQuery("")}
-                      className="text-muted-foreground hover:text-foreground rounded-xs"
-                    >
-                      <X className="size-3.5" />
-                    </button>
-                  ) : (
-                    <kbd className="border-border rounded-[5px] border px-1.5 py-[3px] font-sans text-[11px] leading-none font-semibold pointer-coarse:hidden">
-                      ⌘K
-                    </kbd>
-                  )}
-                </label>
-                <Button
-                  asChild
-                  variant="outline"
-                  className="h-11 px-[18px] font-semibold"
-                >
-                  <Link href="/templates">Browse templates</Link>
-                </Button>
-              </div>
-            </div>
-
-            <div className="max-md:hidden">
-              <FolderBar
-                folders={folders}
-                counts={folderCounts}
-                value={folder}
-                onChange={setFolder}
-                canEdit={canEdit}
-                lockedReason={folderLock}
-              />
-            </div>
-            <div className="mb-[22px] flex flex-wrap items-center gap-3 max-md:hidden">
-              <div
-                role="tablist"
-                aria-label="Filter forms"
-                className="border-border bg-card flex gap-0.5 rounded-full border p-[3px] text-[13.5px] font-semibold"
-              >
-                {(["all", "live", "draft"] as Filter[]).map((key) => (
-                  <button
-                    key={key}
-                    type="button"
-                    role="tab"
-                    aria-selected={filter === key}
-                    onClick={() => setFilter(key)}
-                    className={cn(
-                      "fc-focus rounded-full px-3.5 py-2 sm:py-1.5",
-                      filter === key
-                        ? "bg-secondary text-secondary-foreground"
-                        : "text-muted-foreground hover:text-foreground",
+                <div className="hidden items-center gap-3 sm:flex">
+                  <label className="group border-border bg-card text-muted-foreground focus-within:border-ink focus-within:bg-field focus-within:text-foreground flex h-11 w-[260px] items-center gap-2 rounded-sm border px-3 text-sm focus-within:shadow-[0_0_0_2px_var(--background),0_0_0_4px_var(--ring)]">
+                    <Search className="size-4 shrink-0" />
+                    <input
+                      ref={searchRef}
+                      type="search"
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape") setQuery("");
+                      }}
+                      placeholder="Search forms"
+                      aria-label="Search forms"
+                      className="text-foreground placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent outline-none [&::-webkit-search-cancel-button]:hidden"
+                    />
+                    {query ? (
+                      <button
+                        type="button"
+                        aria-label="Clear search"
+                        onClick={() => setQuery("")}
+                        className="text-muted-foreground hover:text-foreground rounded-xs"
+                      >
+                        <X className="size-3.5" />
+                      </button>
+                    ) : (
+                      <kbd className="border-border rounded-[5px] border px-1.5 py-[3px] font-sans text-[11px] leading-none font-semibold pointer-coarse:hidden">
+                        ⌘K
+                      </kbd>
                     )}
+                  </label>
+                  <Button
+                    asChild
+                    variant="outline"
+                    className="h-11 px-[18px] font-semibold"
                   >
-                    {key === "all" ? "All" : key === "live" ? "Live" : "Draft"}{" "}
-                    {counts[key]}
-                  </button>
-                ))}
+                    <Link href="/templates">Browse templates</Link>
+                  </Button>
+                </div>
               </div>
-              {currentUserId && (
-                <label className="text-muted-foreground flex items-center gap-1.5 text-[13.5px] font-semibold">
-                  <input
-                    type="checkbox"
-                    checked={mine}
-                    onChange={(e) => setMine(e.target.checked)}
-                    className="size-3.5 accent-[var(--ink)]"
-                  />
-                  Created by me
-                </label>
-              )}
-              {q && (
-                <span className="text-muted-foreground text-[13.5px]">
-                  {visible.length} result{visible.length === 1 ? "" : "s"} for “
-                  {query.trim()}”
-                </span>
-              )}
-              <div className="flex-1" />
-              {canEdit &&
-                (selecting ? (
-                  <div
-                    role="toolbar"
-                    aria-label="Selected forms"
-                    className="flex items-center gap-2 text-[13.5px]"
-                  >
-                    <span className="font-semibold">{selected.size} selected</span>
+
+              <div className="max-md:hidden">
+                <FolderBar
+                  folders={folders}
+                  counts={folderCounts}
+                  value={folder}
+                  onChange={setFolder}
+                  canEdit={canEdit}
+                  lockedReason={folderLock}
+                />
+              </div>
+              <div className="mb-[22px] flex flex-wrap items-center gap-3 max-md:hidden">
+                <div
+                  role="tablist"
+                  aria-label="Filter forms"
+                  className="border-border bg-card flex gap-0.5 rounded-full border p-[3px] text-[13.5px] font-semibold"
+                >
+                  {(["all", "live", "draft"] as Filter[]).map((key) => (
                     <button
+                      key={key}
                       type="button"
-                      className="fc-focus text-muted-foreground hover:text-foreground underline-offset-2 hover:underline"
-                      onClick={() => setSelected(new Set(visible.map((f) => f.id)))}
+                      role="tab"
+                      aria-selected={filter === key}
+                      onClick={() => setFilter(key)}
+                      className={cn(
+                        "fc-focus rounded-full px-3.5 py-2 sm:py-1.5",
+                        filter === key
+                          ? "bg-secondary text-secondary-foreground"
+                          : "text-muted-foreground hover:text-foreground",
+                      )}
                     >
-                      Select all
+                      {key === "all" ? "All" : key === "live" ? "Live" : "Draft"}{" "}
+                      {counts[key]}
                     </button>
+                  ))}
+                </div>
+                {currentUserId && (
+                  <label className="text-muted-foreground flex items-center gap-1.5 text-[13.5px] font-semibold">
+                    <input
+                      type="checkbox"
+                      checked={mine}
+                      onChange={(e) => setMine(e.target.checked)}
+                      className="size-3.5 accent-[var(--ink)]"
+                    />
+                    Created by me
+                  </label>
+                )}
+                {q && (
+                  <span className="text-muted-foreground text-[13.5px]">
+                    {visible.length} result{visible.length === 1 ? "" : "s"} for “
+                    {query.trim()}”
+                  </span>
+                )}
+                <div className="flex-1" />
+                {canEdit &&
+                  (selecting ? (
+                    <div
+                      role="toolbar"
+                      aria-label="Selected forms"
+                      className="flex items-center gap-2 text-[13.5px]"
+                    >
+                      <span className="font-semibold">{selected.size} selected</span>
+                      <button
+                        type="button"
+                        className="fc-focus text-muted-foreground hover:text-foreground underline-offset-2 hover:underline"
+                        onClick={() => setSelected(new Set(visible.map((f) => f.id)))}
+                      >
+                        Select all
+                      </button>
+                      <Button
+                        size="sm"
+                        disabled={selected.size === 0 || bulkPending}
+                        data-loading={bulkPending || undefined}
+                        onClick={bulkArchive}
+                      >
+                        {bulkPending && <ButtonSpinner />}
+                        {bulkPending
+                          ? archivedView
+                            ? "Restoring…"
+                            : "Archiving…"
+                          : archivedView
+                            ? "Restore"
+                            : "Archive"}
+                      </Button>
+                      <Button size="sm" variant="outline" onClick={stopSelecting}>
+                        Done
+                      </Button>
+                    </div>
+                  ) : (
                     <Button
                       size="sm"
-                      disabled={selected.size === 0 || bulkPending}
-                      data-loading={bulkPending || undefined}
-                      onClick={bulkArchive}
+                      variant="outline"
+                      onClick={() => setSelecting(true)}
                     >
-                      {bulkPending && <ButtonSpinner />}
-                      {bulkPending
-                        ? archivedView
-                          ? "Restoring…"
-                          : "Archiving…"
-                        : archivedView
-                          ? "Restore"
-                          : "Archive"}
+                      Select
                     </Button>
-                    <Button size="sm" variant="outline" onClick={stopSelecting}>
-                      Done
-                    </Button>
+                  ))}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      className="fc-focus text-muted-foreground aria-expanded:border-ink aria-expanded:bg-card hidden h-8 items-center gap-1.5 rounded-sm border border-transparent px-2.5 text-[13.5px] sm:flex"
+                    >
+                      Sort by{" "}
+                      <b className="text-foreground">
+                        {SORTS.find(([k]) => k === sort)?.[1]}
+                      </b>
+                      <ChevronDown className="size-3.5 in-aria-expanded:rotate-180" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-[200px]">
+                    {SORTS.map(([key, label]) => (
+                      <DropdownMenuItem
+                        key={key}
+                        onSelect={() => setSort(key)}
+                        className={cn("justify-between", sort === key && "bg-accent")}
+                      >
+                        {label}
+                        {sort === key && <Check className="size-3.5" />}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+                <div className="border-border hidden overflow-hidden rounded-sm border sm:flex">
+                  {(
+                    [
+                      ["grid", LayoutGrid, "Grid view"],
+                      ["list", List, "List view"],
+                    ] as const
+                  ).map(([key, Icon, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      aria-label={label}
+                      aria-pressed={view === key}
+                      onClick={() => changeView(key)}
+                      className={cn(
+                        "fc-focus grid h-8 w-9 place-items-center",
+                        view === key
+                          ? "bg-secondary text-secondary-foreground"
+                          : "text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      <Icon className="size-4" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Phones: the forms as cards, then this month's usage. The page
+                leaves room under it for the New form button. */}
+              {/* Room under the last card for the floating New form button
+                (QA FC24-P05). */}
+              <div
+                className={cn(
+                  "flex flex-col gap-2.5 md:hidden",
+                  canEdit && !archivedView ? "pb-24" : "pb-4",
+                )}
+              >
+                {!archivedView && (
+                  <div className="flex items-baseline justify-between gap-3 text-[13px]">
+                    <p className="text-muted-foreground font-bold">
+                      {SORTS.find(([k]) => k === sort)?.[1] === "Last edited"
+                        ? "Recently edited"
+                        : SORTS.find(([k]) => k === sort)?.[1]}
+                    </p>
+                    {newTotal > 0 && (
+                      <Link
+                        href="/inbox"
+                        className="fc-focus rounded-xs font-bold text-[var(--chip-changes-fg)]"
+                      >
+                        {newTotal.toLocaleString()} new response
+                        {newTotal === 1 ? "" : "s"}
+                      </Link>
+                    )}
+                  </div>
+                )}
+                {phoneVisible.length === 0 ? (
+                  <div className="border-input text-muted-foreground flex flex-col items-start gap-1.5 rounded-[14px] border border-dashed p-4 text-[15px]">
+                    {q ? (
+                      <>
+                        <span>No forms match ‘{query.trim()}’.</span>
+                        <button
+                          type="button"
+                          onClick={() => setQuery("")}
+                          className="fc-focus text-foreground min-h-11 font-bold underline"
+                        >
+                          Clear search
+                        </button>
+                      </>
+                    ) : (
+                      <span>No forms here yet.</span>
+                    )}
                   </div>
                 ) : (
-                  <Button size="sm" variant="outline" onClick={() => setSelecting(true)}>
-                    Select
-                  </Button>
-                ))}
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    className="fc-focus text-muted-foreground aria-expanded:border-ink aria-expanded:bg-card hidden h-8 items-center gap-1.5 rounded-sm border border-transparent px-2.5 text-[13.5px] sm:flex"
-                  >
-                    Sort by{" "}
-                    <b className="text-foreground">
-                      {SORTS.find(([k]) => k === sort)?.[1]}
-                    </b>
-                    <ChevronDown className="size-3.5 in-aria-expanded:rotate-180" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-[200px]">
-                  {SORTS.map(([key, label]) => (
-                    <DropdownMenuItem
-                      key={key}
-                      onSelect={() => setSort(key)}
-                      className={cn("justify-between", sort === key && "bg-accent")}
-                    >
-                      {label}
-                      {sort === key && <Check className="size-3.5" />}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-              <div className="border-border hidden overflow-hidden rounded-sm border sm:flex">
-                {(
-                  [
-                    ["grid", LayoutGrid, "Grid view"],
-                    ["list", List, "List view"],
-                  ] as const
-                ).map(([key, Icon, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    aria-label={label}
-                    aria-pressed={view === key}
-                    onClick={() => changeView(key)}
-                    className={cn(
-                      "fc-focus grid h-8 w-9 place-items-center",
-                      view === key
-                        ? "bg-secondary text-secondary-foreground"
-                        : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    <Icon className="size-4" />
-                  </button>
-                ))}
+                  phoneVisible.map((form) => <PhoneCard key={form.id} form={form} />)
+                )}
+                {usage && !archivedView && <UsageCard usage={usage} />}
               </div>
-            </div>
 
-            {/* Phones: the forms as cards, then this month's usage. The page
-                leaves room under it for the New form button. */}
-            {/* Room under the last card for the floating New form button
-                (QA FC24-P05). */}
-            <div
-              className={cn(
-                "flex flex-col gap-2.5 md:hidden",
-                canEdit && !archivedView ? "pb-24" : "pb-4",
-              )}
-            >
-              {!archivedView && (
-                <div className="flex items-baseline justify-between gap-3 text-[13px]">
-                  <p className="text-muted-foreground font-bold">
-                    {SORTS.find(([k]) => k === sort)?.[1] === "Last edited"
-                      ? "Recently edited"
-                      : SORTS.find(([k]) => k === sort)?.[1]}
-                  </p>
-                  {newTotal > 0 && (
-                    <Link
-                      href="/inbox"
-                      className="fc-focus rounded-xs font-bold text-[var(--chip-changes-fg)]"
-                    >
-                      {newTotal.toLocaleString()} new response{newTotal === 1 ? "" : "s"}
-                    </Link>
-                  )}
-                </div>
-              )}
-              {phoneVisible.length === 0 ? (
-                <div className="border-input text-muted-foreground flex flex-col items-start gap-1.5 rounded-[14px] border border-dashed p-4 text-[15px]">
+              {visible.length === 0 ? (
+                <div className="border-input text-muted-foreground flex flex-col items-start gap-1.5 rounded-lg border border-dashed p-4 text-sm max-md:hidden">
                   {q ? (
                     <>
                       <span>No forms match ‘{query.trim()}’.</span>
                       <button
                         type="button"
                         onClick={() => setQuery("")}
-                        className="fc-focus text-foreground min-h-11 font-bold underline"
+                        className="text-foreground decoration-primary font-bold underline decoration-2 underline-offset-4"
                       >
                         Clear search
                       </button>
                     </>
+                  ) : folder !== "all" && inScope.length === 0 ? (
+                    <span>
+                      {folder === "none"
+                        ? "Every form is in a folder."
+                        : "This folder is empty. Move a form here from its ⋯ menu, Move to folder."}
+                    </span>
                   ) : (
-                    <span>No forms here yet.</span>
+                    <span>
+                      {filter === "all"
+                        ? "No forms yet."
+                        : `No ${filter === "live" ? "live" : "draft"} forms here yet.`}
+                    </span>
                   )}
                 </div>
               ) : (
-                phoneVisible.map((form) => <PhoneCard key={form.id} form={form} />)
-              )}
-              {usage && !archivedView && <UsageCard usage={usage} />}
-            </div>
-
-            {visible.length === 0 ? (
-              <div className="border-input text-muted-foreground flex flex-col items-start gap-1.5 rounded-lg border border-dashed p-4 text-sm max-md:hidden">
-                {q ? (
-                  <>
-                    <span>No forms match ‘{query.trim()}’.</span>
-                    <button
-                      type="button"
-                      onClick={() => setQuery("")}
-                      className="text-foreground decoration-primary font-bold underline decoration-2 underline-offset-4"
-                    >
-                      Clear search
-                    </button>
-                  </>
-                ) : folder !== "all" && inScope.length === 0 ? (
-                  <span>
-                    {folder === "none"
-                      ? "Every form is in a folder."
-                      : "This folder is empty. Move a form here from its ⋯ menu, Move to folder."}
-                  </span>
-                ) : (
-                  <span>
-                    {filter === "all"
-                      ? "No forms yet."
-                      : `No ${filter === "live" ? "live" : "draft"} forms here yet.`}
-                  </span>
-                )}
-              </div>
-            ) : (
-              <>
-                <div className="hidden md:block">
-                  {view === "grid" ? (
-                    <div className="wide:grid-cols-4 grid grid-cols-2 gap-[22px] lg:grid-cols-3">
-                      {visible.map((form) => (
-                        <FormCard
-                          key={form.id}
-                          form={form}
-                          onDuplicating={(pending, copyId) => {
-                            if (pending) setDuplicating({ sourceId: form.id });
-                            else if (!copyId) setDuplicating(null);
-                            else {
-                              setDuplicating({ sourceId: form.id, copyId });
-                              // In case the refresh never comes back.
-                              setTimeout(() => setDuplicating(null), 15_000);
-                            }
-                          }}
-                        />
-                      ))}
-                      {duplicatingForm && (
-                        <DuplicatingCard title={duplicatingForm.title} />
-                      )}
-                    </div>
-                  ) : (
-                    <div className="border-ink bg-card overflow-hidden rounded-lg border">
-                      <div className="border-ink bg-background text-muted-foreground grid grid-cols-[56px_minmax(0,1fr)_110px_130px_130px_44px] gap-[18px] border-b px-4 py-2.5 text-[11.5px] font-bold tracking-[0.08em] uppercase">
-                        <span />
-                        <span>Form</span>
-                        <span>Status</span>
-                        <span>Responses</span>
-                        <span>Edited</span>
-                        <span />
+                <>
+                  <div className="hidden md:block">
+                    {view === "grid" ? (
+                      <div className="wide:grid-cols-4 grid grid-cols-2 gap-[22px] lg:grid-cols-3">
+                        {visible.map((form) => (
+                          <FormCard
+                            key={form.id}
+                            form={form}
+                            onDuplicating={(pending, copyId) => {
+                              if (pending) setDuplicating({ sourceId: form.id });
+                              else if (!copyId) setDuplicating(null);
+                              else {
+                                setDuplicating({ sourceId: form.id, copyId });
+                                // In case the refresh never comes back.
+                                setTimeout(() => setDuplicating(null), 15_000);
+                              }
+                            }}
+                          />
+                        ))}
+                        {duplicatingForm && (
+                          <DuplicatingCard title={duplicatingForm.title} />
+                        )}
                       </div>
-                      {visible.map((form) => (
-                        <FormListRow key={form.id} form={form} />
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </>
-            )}
+                    ) : (
+                      <div className="border-ink bg-card overflow-hidden rounded-lg border">
+                        <div className="border-ink bg-background text-muted-foreground grid grid-cols-[56px_minmax(0,1fr)_110px_130px_130px_44px] gap-[18px] border-b px-4 py-2.5 text-[11.5px] font-bold tracking-[0.08em] uppercase">
+                          <span />
+                          <span>Form</span>
+                          <span>Status</span>
+                          <span>Responses</span>
+                          <span>Edited</span>
+                          <span />
+                        </div>
+                        {visible.map((form) => (
+                          <FormListRow key={form.id} form={form} />
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
 
-            {/* Phones: New form floats above the tab bar (P1-1). */}
-            {canEdit && !archivedView && (
-              <div className="fixed right-4 bottom-[calc(76px+env(safe-area-inset-bottom))] z-20 md:hidden">
-                <NewFormButton floating aiLocked={aiLocked} />
-              </div>
-            )}
+              {/* Phones: New form floats above the tab bar (P1-1). */}
+              {canEdit && !archivedView && (
+                <div className="fixed right-4 bottom-[calc(76px+env(safe-area-inset-bottom))] z-20 md:hidden">
+                  <NewFormButton floating aiLocked={aiLocked} />
+                </div>
+              )}
+            </CanMoveContext.Provider>
           </FoldersContext.Provider>
         </SelectionContext.Provider>
       </CanEditContext.Provider>

@@ -357,7 +357,7 @@ const KIND_NAME: Record<string, string> = {
   n8n: "n8n",
 };
 
-function endpointName(hook: { kind: string; url: string; config: Json }): string {
+export function endpointName(hook: { kind: string; url: string; config: Json }): string {
   const own = (hook.config as { name?: unknown } | null)?.name;
   const kind = KIND_NAME[hook.kind] ?? "Webhook";
   if (typeof own === "string" && own.trim()) return `${kind} “${own.trim()}”`;

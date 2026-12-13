@@ -4,7 +4,7 @@ import { featureEnabled } from "@/domains/flags";
 import { assignVariant } from "@/domains/forms/variants";
 import type { Metadata } from "next";
 import { cache } from "react";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { cookies, headers } from "next/headers";
 import { getPublicFormBySlug } from "@/domains/forms";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -104,14 +104,22 @@ export default async function PublicFormPage({
   if (domainId) {
     const { data: domain } = await createAdminClient()
       .from("custom_domains")
-      .select("workspace_id, status")
+      .select("workspace_id, status, hostname")
       .eq("id", domainId)
       .maybeSingle();
-    if (
-      !domain ||
-      domain.status !== "verified" ||
-      domain.workspace_id !== linked.workspaceId
-    ) {
+    if (!domain || domain.status !== "verified") notFound();
+    if (domain.workspace_id !== linked.workspaceId) {
+      // A form moved to another workspace (P1 spec 12): its old path on
+      // this domain goes on to its new address for 12 months.
+      const { data: moved } = await createAdminClient()
+        .from("form_redirects")
+        .select("to_url")
+        .eq("from_host", domain.hostname.toLowerCase())
+        .eq("from_path", `/${slug}`)
+        .eq("form_id", linked.formId)
+        .gt("expires_at", new Date().toISOString())
+        .maybeSingle();
+      if (moved) permanentRedirect(moved.to_url);
       notFound();
     }
   }

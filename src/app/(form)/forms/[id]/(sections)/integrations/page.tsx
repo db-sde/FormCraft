@@ -233,11 +233,16 @@ export default async function IntegrationsPage({
     supabase
       .from("forms")
       .select(
-        "ga_measurement_id, gtm_container_id, meta_pixel_id, linkedin_partner_id, linkedin_conversion_id, tiktok_pixel_id, pixel_consent, payment_config, confidential, save_partial_responses, opens_at, schedule_tz, reconnect_after_restore",
+        "ga_measurement_id, gtm_container_id, meta_pixel_id, linkedin_partner_id, linkedin_conversion_id, tiktok_pixel_id, pixel_consent, payment_config, confidential, save_partial_responses, opens_at, schedule_tz, reconnect_after_restore, moved_from",
       )
       .eq("id", formId)
       .single(),
   ]);
+  // Where a moved form came from, and payments waiting (P1 spec 12).
+  const movedNote = tracking?.moved_from as {
+    workspace_name?: string;
+    payment_config?: unknown;
+  } | null;
   // "Email me when it opens" (P1 spec 5), while an opening is ahead.
   const openingAhead = opensLater(tracking?.opens_at);
   const openingEmailOn = openingAhead
@@ -987,8 +992,14 @@ export default async function IntegrationsPage({
           still do.
         </p>
       ) : null}
-      {tracking?.reconnect_after_restore?.length ? (
-        <ReconnectNote formId={formId} names={tracking.reconnect_after_restore} />
+      {tracking &&
+      (tracking.reconnect_after_restore.length > 0 || movedNote?.payment_config) ? (
+        <ReconnectNote
+          formId={formId}
+          names={tracking.reconnect_after_restore}
+          movedFrom={movedNote?.workspace_name ?? null}
+          paymentsWaiting={Boolean(movedNote?.payment_config)}
+        />
       ) : null}
 
       <div

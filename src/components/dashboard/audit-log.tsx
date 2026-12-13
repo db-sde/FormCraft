@@ -21,6 +21,7 @@ const LABEL: Record<string, string> = {
   "brand_kit.file_removed": "Removed a picture from the brand kit",
   "brand_kit.file_replaced": "Replaced a brand kit file everywhere",
   "brand_kit.shared": "Changed who sees a brand kit item",
+  "form.moved": "Moved a form between workspaces",
   "email_template.saved": "Saved an email template",
   "email_template.reset": "Reset an email template",
   "billing.checkout_started": "Started checkout",

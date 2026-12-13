@@ -28,6 +28,8 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "media blocks (P1 spec 13): whether a public post a signed-in editor linked is still there (embed_checks, a server-only table with no tenant data)",
   "src/app/(dashboard)/brand-kit/actions.ts":
     "the shared brand kit (P1 spec 12): an agency admin's writes to its kit, reading an uploaded picture to check it, and what an agency shares with a client workspace (brand items are written by the server only)",
+  "src/app/(dashboard)/move-form-actions.ts":
+    "moving a form between an agency's workspaces (P1 spec 12) once the caller is checked as an admin of both: the move itself (a service-role-only function that checks again), what it turns off, and copying the form's pictures into the new workspace's folder",
   "src/app/(dashboard)/trash/actions.ts":
     "Trash (P1 spec 11): restoring and deleting for good what row-level security has just shown the caller (trashed rows are hidden from members; trashed responses are service-role only)",
   "src/app/(dashboard)/bookings/actions.ts":

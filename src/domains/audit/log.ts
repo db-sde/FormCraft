@@ -24,6 +24,7 @@ export type AuditAction =
   | "brand_kit.file_removed"
   | "brand_kit.file_replaced"
   | "brand_kit.shared"
+  | "form.moved"
   | "email_template.saved"
   | "email_template.reset"
   | "billing.checkout_started"

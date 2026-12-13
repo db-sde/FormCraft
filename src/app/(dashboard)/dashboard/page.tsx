@@ -11,7 +11,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { FormsBrowser } from "@/components/dashboard/forms-browser";
 import { OnboardingDialog } from "@/components/dashboard/onboarding-dialog";
 import { getUsage, getWorkspacePlan, usageWarnings } from "@/domains/billing";
-import { canEdit } from "@/domains/workspaces";
+import { canEdit, canAdmin } from "@/domains/workspaces";
 import { formsWithEmailWarning } from "@/domains/notifications";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -25,7 +25,21 @@ export default async function DashboardPage({
   searchParams: Promise<{ archived?: string }>;
 }) {
   const archivedView = (await searchParams).archived === "1";
-  const { supabase, workspace, user } = await getCurrentWorkspace();
+  const { supabase, workspace, user, workspaces } = await getCurrentWorkspace();
+  // Move to workspace… (P1 spec 12): an admin here and in another of
+  // the agency's workspaces.
+  const canMoveForms =
+    Boolean(workspace.agencyId) &&
+    canAdmin(workspace.role) &&
+    !workspace.archived &&
+    workspaces.some(
+      (w) =>
+        w.id !== workspace.id &&
+        w.agencyId === workspace.agencyId &&
+        w.kind !== "standard" &&
+        !w.archived &&
+        canAdmin(w.role),
+    );
   const [listed, plan, usage, folders] = await Promise.all([
     listFormsForWorkspace(supabase, workspace.id, { archived: archivedView }),
     getWorkspacePlan(supabase, workspace.id),
@@ -153,6 +167,7 @@ export default async function DashboardPage({
         canEdit={canEdit(workspace.role)}
         folders={folders}
         currentUserId={user.id}
+        canMoveForms={canMoveForms}
         folderLock={plan.entitlements.folders ? null : notOnPlanMessage("folders")}
         usage={{
           planName: plan.planName,

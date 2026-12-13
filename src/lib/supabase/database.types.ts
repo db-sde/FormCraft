@@ -2144,6 +2144,42 @@ export type Database = {
           },
         ];
       };
+      form_redirects: {
+        Row: {
+          created_at: string;
+          expires_at: string;
+          form_id: string;
+          from_host: string;
+          from_path: string;
+          to_url: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          expires_at?: string;
+          form_id: string;
+          from_host: string;
+          from_path: string;
+          to_url: string;
+        };
+        Update: {
+          created_at?: string;
+          expires_at?: string;
+          form_id?: string;
+          from_host?: string;
+          from_path?: string;
+          to_url?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "form_redirects_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       form_versions: {
         Row: {
           created_at: string;
@@ -2228,6 +2264,7 @@ export type Database = {
           linkedin_conversion_id: string | null;
           linkedin_partner_id: string | null;
           meta_pixel_id: string | null;
+          moved_from: Json | null;
           not_open_button_label: string | null;
           not_open_button_url: string | null;
           not_open_countdown: boolean;
@@ -2284,6 +2321,7 @@ export type Database = {
           linkedin_conversion_id?: string | null;
           linkedin_partner_id?: string | null;
           meta_pixel_id?: string | null;
+          moved_from?: Json | null;
           not_open_button_label?: string | null;
           not_open_button_url?: string | null;
           not_open_countdown?: boolean;
@@ -2339,6 +2377,7 @@ export type Database = {
           linkedin_conversion_id?: string | null;
           linkedin_partner_id?: string | null;
           meta_pixel_id?: string | null;
+          moved_from?: Json | null;
           not_open_button_label?: string | null;
           not_open_button_url?: string | null;
           not_open_countdown?: boolean;
@@ -5730,6 +5769,18 @@ export type Database = {
         }[];
       };
       mfa_satisfied: { Args: Record<PropertyKey, never>; Returns: boolean };
+      move_form: {
+        Args: {
+          p_actor: string;
+          p_app_url: string;
+          p_archive_slug: string;
+          p_archive_title: string;
+          p_form: string;
+          p_leave_responses: boolean;
+          p_target: string;
+        };
+        Returns: Json;
+      };
       ops_agencies_ending: {
         Args: Record<PropertyKey, never>;
         Returns: {

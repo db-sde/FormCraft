@@ -5877,3 +5877,46 @@ Part A, the brand kit (migration 123):
 - **Storage.** Library files count toward the workspace's storage and
   the agency's pooled limit once, wherever they're used (shared
   storage is still counted from respondent uploads plus these).
+
+Part B, moving forms (migration 124):
+
+- **Who.** "Move to workspace…" is in a form's menu for someone who is
+  an owner or admin of this workspace and of another live workspace of
+  the same agency (its own workspace or a client). The move runs in one
+  database function, service role only, which checks that again and
+  refuses archived forms and forms in a running A/B test (the two
+  forms of a test would end up in different workspaces).
+- **What moves.** The form keeps its id and its link, so embeds and
+  shared links keep working. Responses have no workspace of their own;
+  they follow the form, along with their files, payments, bookings
+  and the rest. The spec mentions a background job for large forms;
+  none is needed because nothing is copied. A response that arrives
+  during the move lands wherever the form is.
+- **Leave the responses behind.** Makes a read-only archive in the old
+  workspace, "{title} (moved 13 Dec)", archived from the start, with
+  the finished responses and the ones on older versions, plus their
+  payments, files and logs. The versions they were served from move
+  with them, and the live version is copied, so every response still
+  points at the version it was answered on (rule 2). Unfinished
+  responses on the live version stay with the form, so respondents
+  can finish.
+- **Turned off.** What belongs to the old workspace: Google Sheets
+  (removed: its Google account is the old workspace's), apps, data
+  lookups, Meta Conversions API, payments (kept in the form's note so
+  "Turn payments back on" can restore them into the new workspace's
+  own Stripe or Razorpay account) and booking questions (booking types
+  are per workspace; pick one again). Webhooks move paused. The form's
+  Integrations page names them, as after a restore from Trash.
+  Notification rules and documents keep only people who are in the new
+  workspace.
+- **Pictures and blocks.** Shared brand kit items stay linked. Pictures
+  and a brand theme only the old workspace had are copied into the new
+  workspace and the draft points at the copies; the live version keeps
+  the old addresses until the next publish (published versions don't
+  change), and the old files stay. Saved question blocks belong to a
+  workspace, so their copies in the form become ordinary questions.
+- **Custom domains.** The old workspace's verified domain sends the
+  form's path on for 12 months with a 308, to the new workspace's
+  domain if it has one, otherwise to the Haikuform link. Moving the
+  form back drops the redirect from the domain it now lives on. The
+  old domain stops being the form's default domain page.

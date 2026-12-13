@@ -954,9 +954,20 @@ export async function dismissReconnectNoteAction(
 ): Promise<{ ok: boolean }> {
   const { supabase, workspace } = await getCurrentWorkspace();
   if (!canEdit(workspace.role)) return { ok: false };
+  // A move's note (P1 spec 12) goes too, unless payments are still
+  // waiting to be turned back on.
+  const { data: form } = await supabase
+    .from("forms")
+    .select("moved_from")
+    .eq("id", formId)
+    .eq("workspace_id", workspace.id)
+    .maybeSingle();
+  const waiting = Boolean(
+    (form?.moved_from as { payment_config?: unknown } | null)?.payment_config,
+  );
   const { error } = await supabase
     .from("forms")
-    .update({ reconnect_after_restore: [] })
+    .update({ reconnect_after_restore: [], ...(waiting ? {} : { moved_from: null }) })
     .eq("id", formId)
     .eq("workspace_id", workspace.id);
   if (!error) revalidatePath(`/forms/${formId}/integrations`);
