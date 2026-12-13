@@ -6,6 +6,7 @@ Last updated: 2026-12-12
 
 **P1 features** (`~/Downloads/haikuform-p1-features-new.zip`, 17 specs,
 11 Dec 2026), built in the README's order. See DECISIONS.md (2026-12-11).
+All 17 specs are built and deployed (spec 12 last, 13 Dec 2026).
 
 - **Spec 5, open on a set date: deployed.** Migration 114 (schedule
   columns, refusal trigger, sitemap, opening email switch) applied to
@@ -189,8 +190,10 @@ check`, unit `multi-column`, e2e `multi-column` on a local production
   move the page. Booking and sign-up templates' first endings use
   confetti (27 templates). Checked: `npm run check`, unit
   `ending-touches`, e2e `ending-touches` on a local production build.
-- **Spec 12 (shared brand kit and moving forms): in progress.**
-  Part A, the brand kit (migration 123, local only): the Brand kit page
+- **Spec 12 (shared brand kit and moving forms): done and deployed**
+  (c96551e, 1727115), 13 Dec 2026. Migrations 123 and 124 applied to
+  production with the owner's OK.
+  Part A, the brand kit (migration 123): the Brand kit page
   in an agency's own workspace (upload, Share with, usage, Replace file
   everywhere with "Publish them all now"), "Choose from library" in the
   builder for agencies and their clients, shared brand themes and
@@ -198,7 +201,7 @@ check`, unit `multi-column`, e2e `multi-column` on a local production
   once. Spec 1's templates for all clients moved into the kit. Checked:
   integration `brand-kit` and `client-workspaces`, unit `brand-kit`,
   e2e `brand-kit` on a local production build. Part B, moving forms
-  (migration 124, local only): "Move to workspace…" in the form menu
+  (migration 124): "Move to workspace…" in the form menu
   for an admin of both workspaces; responses move with the form or stay
   in a read-only archive; the old workspace's integrations are turned
   off and named on the Integrations page ("Turn payments back on");
