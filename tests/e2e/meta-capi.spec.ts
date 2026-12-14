@@ -329,13 +329,20 @@ test("Meta Conversions API: Lead, blocked pixel, consent, expired token, Purchas
     await openMeta(page, formId);
     await page.getByRole("tab", { name: "Event log" }).click();
     const stats = page.getByTestId("meta-stats");
-    await expect(stats).toContainText("Received by Meta2");
-    await expect(stats).toContainText("Pixel blocked, server saved it1");
+    await expect(stats).toContainText(/Received by Meta\s*2/, { useInnerText: true });
+    await expect(stats).toContainText(/Pixel blocked, server saved it\s*1/, {
+      useInnerText: true,
+    });
     await expect(page.getByText(/reached Meta only through the server/)).toBeVisible();
-    await page
-      .getByRole("list", { name: "Meta events" })
-      .getByRole("button", { name: new RegExp(`#${r2.slice(0, 6)}`) })
-      .click();
+    // A table with its headings (QA NF26-24); the response is a link.
+    const table = page.getByRole("table", { name: "Meta events" });
+    await expect(table.getByRole("columnheader", { name: "Server send" })).toBeVisible();
+    const row = table.getByRole("row").filter({ hasText: `#${r2.slice(0, 6)}` });
+    await expect(row.getByRole("link", { name: `#${r2.slice(0, 6)}` })).toHaveAttribute(
+      "href",
+      `/forms/${formId}/responses/${r2}`,
+    );
+    await row.getByRole("button", { name: "Lead" }).click();
     await expect(page.getByText("Sent (customer details hashed)")).toBeVisible();
     expect(await page.content()).not.toContain(TOKEN_A.slice(4, 30));
 

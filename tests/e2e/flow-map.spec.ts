@@ -226,6 +226,7 @@ test.describe("flow map on a phone", () => {
     await page.goto(`/forms/${formId}`);
     await page.getByRole("radio", { name: "Map" }).click();
     await expect(map(page)).toBeVisible();
+    await expect(page.getByTestId("map-view-only")).toHaveText("Map · view only");
     await expect(
       page.getByText("Pinch to zoom. Tap a question to see its rules."),
     ).toBeVisible();

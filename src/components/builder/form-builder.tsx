@@ -588,21 +588,55 @@ export function FormBuilder({
   const [phoneCardOpen, setPhoneCardOpen] = useState(
     () => Boolean(selectQuestionOnOpen) || opening.added,
   );
+  // On a phone a calculation opens in a bottom sheet over the list,
+  // with Done (Formflow calc-m1; QA NF26-12).
+  const [calcSheetOpen, setCalcSheetOpen] = useState(false);
   // Compared with the last selection rather than a "first run" flag, so
   // the effect running twice in development changes nothing.
   const lastSelectionRef = useRef(selection);
   useEffect(() => {
     if (lastSelectionRef.current === selection) return;
     lastSelectionRef.current = selection;
+    // On a phone a calculation opens in a sheet over the list.
+    const inSheet = selection.kind === "calculation" && narrow;
     setPhoneCardOpen(true);
+    setCalcSheetOpen(inSheet);
     setMobilePane(
-      selection.kind === "question"
+      selection.kind === "question" || inSheet
         ? "questions"
         : selection.kind === "theme"
           ? "design"
           : "edit",
     );
-  }, [selection]);
+  }, [selection, narrow]);
+  function calculationEditor(calcId: string, phone: boolean) {
+    return (
+      <CalculationEditor
+        phone={phone}
+        schema={schema}
+        calcId={calcId}
+        editedTests={editedTests}
+        onEditTests={setEditedTests}
+        onChange={updateCalculation}
+        onReplace={(next, undoMessage) => {
+          const before = schema;
+          setSchema(next);
+          const nextCalc = next.calculations?.[0];
+          const firstQuestion = next.questions.find((q) => q.type !== "welcome_screen");
+          setSelection(
+            nextCalc
+              ? { kind: "calculation", id: nextCalc.id }
+              : firstQuestion
+                ? { kind: "question", id: firstQuestion.id }
+                : { kind: "theme" },
+          );
+          announceWithUndo(undoMessage, before, next);
+        }}
+        onSelectQuestion={(id) => setSelection({ kind: "question", id })}
+        onSelectCalculation={(id) => setSelection({ kind: "calculation", id })}
+      />
+    );
+  }
   // The question whose text takes focus (selected) when it reaches the
   // stage: one just added or duplicated, so typing names it right away.
   // A form nobody has named yet opens with its title selected.
@@ -2644,9 +2678,10 @@ export function FormBuilder({
                           <li key={calc.id}>
                             <button
                               type="button"
-                              onClick={() =>
-                                setSelection({ kind: "calculation", id: calc.id })
-                              }
+                              onClick={() => {
+                                setSelection({ kind: "calculation", id: calc.id });
+                                if (narrow) setCalcSheetOpen(true);
+                              }}
                               aria-current={on || undefined}
                               className={cn(
                                 "fc-focus flex h-10 w-full items-center gap-2 rounded-sm pr-2 pl-2.5 text-left max-lg:h-[52px]",
@@ -2850,31 +2885,7 @@ export function FormBuilder({
                 allowed={multilingual}
               />
             ) : selection.kind === "calculation" ? (
-              <CalculationEditor
-                schema={schema}
-                calcId={selection.id}
-                editedTests={editedTests}
-                onEditTests={setEditedTests}
-                onChange={updateCalculation}
-                onReplace={(next, undoMessage) => {
-                  const before = schema;
-                  setSchema(next);
-                  const nextCalc = next.calculations?.[0];
-                  const firstQuestion = next.questions.find(
-                    (q) => q.type !== "welcome_screen",
-                  );
-                  setSelection(
-                    nextCalc
-                      ? { kind: "calculation", id: nextCalc.id }
-                      : firstQuestion
-                        ? { kind: "question", id: firstQuestion.id }
-                        : { kind: "theme" },
-                  );
-                  announceWithUndo(undoMessage, before, next);
-                }}
-                onSelectQuestion={(id) => setSelection({ kind: "question", id })}
-                onSelectCalculation={(id) => setSelection({ kind: "calculation", id })}
-              />
+              calculationEditor(selection.id, false)
             ) : selection.kind === "logic" ? (
               <LogicEditor
                 schema={schema}
@@ -3384,6 +3395,22 @@ export function FormBuilder({
             else setMobilePane("questions");
           }}
         />
+
+        {narrow && selection.kind === "calculation" && (
+          <BottomSheet
+            open={calcSheetOpen}
+            onOpenChange={setCalcSheetOpen}
+            title="Calculation"
+            className="h-[92dvh]"
+            footer={
+              <Button className="h-12 w-full" onClick={() => setCalcSheetOpen(false)}>
+                Done
+              </Button>
+            }
+          >
+            {calculationEditor(selection.id, true)}
+          </BottomSheet>
+        )}
 
         <PublishedSheet
           open={sharingSheet !== null}

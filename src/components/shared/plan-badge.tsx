@@ -2,7 +2,16 @@ import { Lock } from "lucide-react";
 import { cn } from "cn";
 
 /** "🔒 Starter": the plan a locked thing needs (other screens §7). */
-export function PlanBadge({ plan, className }: { plan: string; className?: string }) {
+export function PlanBadge({
+  plan,
+  className,
+  locked = true,
+}: {
+  plan: string;
+  className?: string;
+  /** False: the plan a feature belongs to, already on it (no lock). */
+  locked?: boolean;
+}) {
   return (
     <span
       className={cn(
@@ -10,7 +19,7 @@ export function PlanBadge({ plan, className }: { plan: string; className?: strin
         className,
       )}
     >
-      <Lock className="size-3" aria-hidden />
+      {locked && <Lock className="size-3" aria-hidden />}
       {plan}
     </span>
   );

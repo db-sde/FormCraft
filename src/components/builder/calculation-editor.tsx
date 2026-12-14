@@ -19,6 +19,7 @@ import {
   parseFormula,
   printFormula,
   printFormulaForEditor,
+  type Span,
 } from "@/domains/logic/formula";
 import {
   evaluateCalculations,
@@ -80,7 +81,11 @@ export function CalculationEditor({
   onReplace,
   onSelectQuestion,
   onSelectCalculation,
+  phone = false,
 }: {
+  /** In the phone's bottom sheet (calc-m1): answers scroll sideways and
+   * there's a ⌫ key. */
+  phone?: boolean;
   schema: FormSchemaV1;
   calcId: string;
   /** Test answers changed with "Edit test answers", by question id. */
@@ -103,6 +108,11 @@ export function CalculationEditor({
   const printed = calc?.expr ? printFormulaForEditor(calc.expr, schema) : "";
   const [text, setText] = useState(printed);
   const [problem, setProblem] = useState<string | null>(null);
+  // Where the problem is in the formula text, underlined (NF26-19).
+  const [problemAt, setProblemAt] = useState<Span | null>(null);
+  // The "@" picker is open: what's typed is unfinished, so no problem
+  // line yet (NF26-06).
+  const [picking, setPicking] = useState(false);
   const [editingTests, setEditingTests] = useState(false);
   // Another calculation opened, or the formula changed elsewhere (a fix
   // applied, undo, a question renumbered): show it as stored. What's
@@ -112,6 +122,7 @@ export function CalculationEditor({
     if (shownFor.current.calcId !== calcId || shownFor.current.printed !== printed) {
       setText(printed);
       setProblem(null);
+      setProblemAt(null);
     }
     shownFor.current = { calcId, printed };
   }, [calcId, printed]);
@@ -177,6 +188,7 @@ export function CalculationEditor({
 
   function commit(next: string) {
     setText(next);
+    setProblemAt(null);
     const tooLong = formulaLengthProblem(next);
     if (tooLong) {
       setProblem(tooLong);
@@ -191,12 +203,12 @@ export function CalculationEditor({
     const parsed = parseFormula(next, schema);
     if (!parsed.ok) {
       setProblem(parsed.message);
+      setProblemAt(parsed.at ?? null);
       return;
     }
     if (wouldLoop(schema.calculations ?? [], calcId, parsed.expr)) {
-      setProblem(
-        "That would make a loop: a calculation it uses already uses this one. Pick something else.",
-      );
+      // The spec's words (Formflow 01, formula rules; QA NF26-17).
+      setProblem("This would loop back to itself. Pick something else.");
       return;
     }
     setProblem(null);
@@ -360,9 +372,11 @@ export function CalculationEditor({
               describedBy={`${formulaId}-help ${formulaId}-status`}
               value={text}
               refs={formulaRefs}
-              invalid={!!problem}
+              invalid={!!problem && !picking}
+              problemAt={problemAt}
               placeholder="Type @ to insert an answer"
               onChange={commit}
+              onPickingChange={setPicking}
             />
             <p id={`${formulaId}-help`} className="text-muted-foreground text-xs">
               Type <b>@</b> or a question number (q3) to insert an answer. Choice
@@ -373,10 +387,14 @@ export function CalculationEditor({
               aria-live="polite"
               className={cn(
                 "flex items-center gap-1.5 text-[13px]",
-                problem ? "text-destructive font-semibold" : "text-muted-foreground",
+                problem && !picking
+                  ? "text-destructive font-semibold"
+                  : "text-muted-foreground",
               )}
             >
-              {problem ? (
+              {picking ? (
+                "Pick an answer or a calculation, or keep typing to narrow the list."
+              ) : problem ? (
                 <>
                   <CircleAlert className="size-3.5 shrink-0" /> {problem}
                 </>
@@ -403,7 +421,13 @@ export function CalculationEditor({
                 Add a number, rating or choice question to use its answer.
               </p>
             ) : (
-              <div className="flex flex-wrap gap-1.5">
+              <div
+                className={cn(
+                  "flex gap-1.5",
+                  // On a phone the answers scroll sideways (calc-m1).
+                  phone ? "-mx-1 overflow-x-auto px-1 pb-1" : "flex-wrap",
+                )}
+              >
                 {usable.map((q) => (
                   <button
                     key={q.id}
@@ -411,7 +435,7 @@ export function CalculationEditor({
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => insert(`q${numbers.get(q.id)}`)}
                     title={`Insert q${numbers.get(q.id)}`}
-                    className="fc-focus border-input bg-background hover:bg-hover-wash flex h-11 max-w-[240px] items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold"
+                    className="fc-focus border-input bg-background hover:bg-hover-wash flex h-11 max-w-[240px] shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold"
                   >
                     <span className="text-muted-foreground font-mono">
                       q{numbers.get(q.id)}
@@ -425,7 +449,7 @@ export function CalculationEditor({
                     type="button"
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => insert(c.name)}
-                    className="fc-focus border-ink bg-accent hover:bg-hover-wash flex h-11 items-center rounded-full border px-3 font-mono text-[13px] font-semibold"
+                    className="fc-focus border-ink bg-accent hover:bg-hover-wash flex h-11 shrink-0 items-center rounded-full border px-3 font-mono text-[13px] font-semibold"
                   >
                     {c.name}
                   </button>
@@ -458,6 +482,17 @@ export function CalculationEditor({
                 {fn.toLowerCase()}()
               </button>
             ))}
+            {phone && (
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => box.current?.backspace()}
+                aria-label="Delete the last piece"
+                className="fc-focus border-input bg-background hover:bg-hover-wash grid h-11 min-w-11 place-items-center rounded-sm border px-3 text-lg"
+              >
+                ⌫
+              </button>
+            )}
           </div>
         </div>
 

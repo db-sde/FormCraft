@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-12
+Last updated: 2026-12-14
 
 ## Current milestone
 
@@ -209,11 +209,24 @@ check`, unit `multi-column`, e2e `multi-column` on a local production
   domain's path redirects (308) for 12 months. Checked: integration and
   unit `move-form`, e2e `move-form` on a local production build.
 
+## Design and tech rechecks of 10 Dec
+
+**Done and deployed 14 Dec 2026** (no migration): every open item of
+`Haikuform-design-recheck-2026-12-10.pdf` and
+`Haikuform-tech-recheck-2026-12-10.pdf` (NF26-05, 06, 12, 13, 15, 17–21,
+23–25, 27, 28 and NEW-RC-01). See DECISIONS.md (2026-12-14).
+
+- Checked: `npm run check` (1226 unit tests), e2e `calculations` (with a
+  phone pass for the calculation sheet), `flow-map`, `meta-capi`,
+  `step-analytics`, `trash`, `phone-responses` and `phone-builder` on a
+  local production build, and phone screenshots of the Meta setup and
+  log, By question's filter sheet and the map.
+
 ## Previous milestone (tech issues of 9 Dec)
 
 **Tech issues of 9 Dec** (`~/Downloads/Haikuform-tech-issues-2026-12-09.pdf`):
 **done and deployed**. 13 bugs fixed in the owner's order; see DECISIONS.md (2026-12-10).
-NF26-28 (Forms count after deletes) waits for the owner's decision.
+NF26-28 (Forms count after deletes) was fixed with the 10 Dec rechecks.
 
 - **Migrations 112** (`meta_capi_settings.question_map`) **and 113**
   (`roll_up_step_stats(p_from, p_form_id)`): **applied to production**

@@ -30,6 +30,7 @@ import {
 import type { StepVersion } from "@/domains/analytics/steps-queries";
 import { TypeTile } from "@/components/builder/question-meta";
 import { FilterChip } from "@/components/responses/filter-chip";
+import { StepsPhoneFilters } from "@/components/responses/steps-phone-filters";
 import { StatCard } from "@/components/shared/stat-card";
 import { InfoTip } from "@/components/shared/info-tip";
 import { PlanBadge } from "@/components/shared/plan-badge";
@@ -147,6 +148,7 @@ export function StepsView({
   exportHref: string;
 }) {
   const href = (patch: Partial<StepsState> = {}) => stepsHref(base, state, patch);
+  const filtered = range.id !== "30d" || !!state.device || (!!version && !version.live);
   const filters = (
     <div className="flex flex-wrap items-center gap-2.5">
       <FilterChip
@@ -550,6 +552,7 @@ export function StepsView({
     return (
       <div className="flex flex-col gap-4">
         <div className="max-md:hidden">{filters}</div>
+        <StepsPhoneFilters filtered={filtered}>{filters}</StepsPhoneFilters>
         {headline}
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(380px,460px)] lg:items-start">
           <div className="max-lg:hidden">{list}</div>
@@ -569,13 +572,12 @@ export function StepsView({
 
   return (
     <div className="flex flex-col gap-4">
-      <details className="md:hidden">
-        <summary className="fc-focus text-muted-foreground flex h-11 cursor-pointer items-center gap-2 text-[14px] font-semibold">
-          {range.label}
-          {state.device && ` · ${STEP_DEVICE_LABEL[state.device]}`} · Filters
-        </summary>
-        <div className="pt-2">{filters}</div>
-      </details>
+      {/* Phones: the filters are behind a funnel in the header (steps-m1). */}
+      <StepsPhoneFilters filtered={filtered}>{filters}</StepsPhoneFilters>
+      <p className="text-muted-foreground -mb-1 text-[14px] font-semibold md:hidden">
+        Question by question · {range.label}
+        {state.device && ` · ${STEP_DEVICE_LABEL[state.device]}`}
+      </p>
       <div className="max-md:hidden">{filters}</div>
       {headline}
       {list}

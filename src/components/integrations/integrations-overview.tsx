@@ -27,6 +27,16 @@ const SECTIONS = [
   { key: "meta", label: "Meta Pixel & CAPI", group: "more" },
 ] as const;
 
+/** Sections that are a paid plan's, badged even for those on it (QA
+ * NF26-23, Formflow capi-01's "PRO"). */
+const TIER: Partial<Record<SectionKey, string>> = { meta: "Pro" };
+
+function TierBadge({ section, status }: { section: SectionKey; status?: SectionStatus }) {
+  if (status?.lockedPlan) return <PlanBadge plan={status.lockedPlan} />;
+  const tier = TIER[section];
+  return tier ? <PlanBadge plan={tier} locked={false} /> : null;
+}
+
 export type SectionKey = (typeof SECTIONS)[number]["key"];
 
 export function isSectionKey(value: unknown): value is SectionKey {
@@ -183,6 +193,7 @@ export function IntegrationsNav({
           />
         )}
         {label}
+        {TIER[key] && <TierBadge section={key} status={status ?? undefined} />}
         {status?.active && status.text && (
           <span
             className={cn(
@@ -440,6 +451,7 @@ export function IntegrationsOverview({
             .map((k) => (
               <StatusCard
                 key={k}
+                badge={<TierBadge section={k} />}
                 title={SECTIONS.find((s) => s.key === k)!.label}
                 status={statuses[k]}
                 href={hrefFor(k)}
@@ -469,8 +481,8 @@ export function IntegrationsOverview({
                     <b className="text-[14px]">
                       {SECTIONS.find((s) => s.key === k)!.label}
                     </b>
-                    {status.lockedPlan ? (
-                      <PlanBadge plan={status.lockedPlan} />
+                    {status.lockedPlan || TIER[k] ? (
+                      <TierBadge section={k} status={status} />
                     ) : (
                       status.text && <StatusBadge text={status.text} tone="off" />
                     )}
@@ -492,7 +504,9 @@ function StatusCard({
   href,
   meta,
   extra,
+  badge,
 }: {
+  badge?: React.ReactNode;
   title: string;
   status: SectionStatus;
   href: string;
@@ -504,6 +518,7 @@ function StatusCard({
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <b className="text-[14px]">{title}</b>
+          {badge}
           {status.text && <StatusBadge text={status.text} tone={status.tone} />}
         </div>
         <div className="text-muted-foreground mt-0.5 text-[12.5px]">{meta}</div>

@@ -260,8 +260,21 @@ test("calculator fields: the workshop quote, from builder to export", async ({
 
     // A typed formula; a loop is refused.
     await formula.fill("total + 1");
-    await expect(page.getByText(/That would make a loop/)).toBeVisible();
+    await expect(
+      page.getByText("This would loop back to itself. Pick something else."),
+    ).toBeVisible();
+    // The first problem is underlined where it is (NF26-19): "q9".
+    await formula.fill("q2 × q9");
+    await expect(page.getByText("There's no question 9.")).toBeVisible();
+    await expect(formula).toHaveAttribute("data-problem-at", "5-7");
     await formula.fill("q2 × q3");
+    // "q3" opens the picker, with its hint in place of the check (NF26-06).
+    await expect(
+      page.getByText(
+        "Pick an answer or a calculation, or keep typing to narrow the list.",
+      ),
+    ).toBeVisible();
+    await formula.press("Escape");
     await expect(page.getByText("This formula works.")).toBeVisible();
     await expect(list.getByRole("button", { name: /^subtotal/ })).toContainText(
       "₹19,500",
@@ -296,6 +309,11 @@ test("calculator fields: the workshop quote, from builder to export", async ({
     await expect(page.getByText("This formula works.")).toBeVisible();
     await expect(list.getByRole("button", { name: /calculation/ })).toContainText("300");
 
+    // The quote screen on the canvas shows its lines, in rupees (NF26-18).
+    await page.goto(`/forms/${formId}?question=q_quote`);
+    await expect(page.getByText("Shown with test answers.")).toBeVisible();
+    await expect(page.locator(".fc-summary dd").first()).toContainText("₹");
+
     // "@" in an ending's text offers the calculations (NF26-11).
     await page.getByRole("list", { name: "Endings" }).getByRole("button").first().click();
     const endingText = page.getByLabel("Ending description");
@@ -310,4 +328,33 @@ test("calculator fields: the workshop quote, from builder to export", async ({
   } finally {
     await deleteUser(user.userId);
   }
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("a calculation opens in a sheet with ⌫ and Done (NF26-12)", async ({ page }) => {
+    const user = await createConfirmedUser("e2e-calcs-phone");
+    try {
+      const { formId } = await createPublishedForm(user, form);
+      await loginViaUI(page, user.email, user.password);
+      await page.goto(`/forms/${formId}`);
+      await page
+        .getByRole("list", { name: "Calculations" })
+        .getByRole("button", { name: /^gst/ })
+        .tap();
+      const sheet = page.getByRole("dialog", { name: "Calculation" });
+      await expect(sheet).toBeVisible();
+      const formula = sheet.getByRole("combobox", { name: "Formula" });
+      await expect(formula.locator("[data-token]")).toHaveCount(1);
+      // ⌫ takes out the last piece: "0.18" a character at a time.
+      for (let i = 0; i < 4; i++)
+        await sheet.getByRole("button", { name: "Delete the last piece" }).tap();
+      await expect(formula).not.toContainText("0.18");
+      await sheet.getByRole("button", { name: "Done" }).tap();
+      await expect(sheet).toBeHidden();
+    } finally {
+      await deleteUser(user.userId);
+    }
+  });
 });

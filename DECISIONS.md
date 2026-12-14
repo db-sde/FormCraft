@@ -5920,3 +5920,64 @@ Part B, moving forms (migration 124):
   domain if it has one, otherwise to the Haikuform link. Moving the
   form back drops the redirect from the domain it now lives on. The
   old domain stops being the form's default domain page.
+
+## 2026-12-14 — Design and tech rechecks of 10 Dec (no migration)
+
+The owner asked for every open item in
+`Haikuform-design-recheck-2026-12-10.pdf` and
+`Haikuform-tech-recheck-2026-12-10.pdf` to be fixed and pushed.
+
+Tech recheck:
+
+- **NF26-06 leftover**: the formula's problem line is hidden only while
+  the picker is on screen (it shows "Pick an answer or a calculation, or
+  keep typing to narrow the list."). A typed number with nothing to pick
+  ("q9") isn't picking, so its problem shows.
+- **NF26-28 leftover**: the sidebar's Forms and Trash counts change as
+  soon as a form is deleted (during its Undo), and stay changed until the
+  refreshed page brings the server's count. Undo or a refused delete puts
+  them back. Done in the browser (`pending-form-count.ts`): the counts are
+  still the server's, with the deletes not yet in them taken off.
+- **NEW-RC-01**: an empty pixel ID saves (as none). Without a pixel the
+  server sends nothing, as before.
+
+Design recheck:
+
+- **NF26-12**: on a phone a calculation opens in a bottom sheet (92% of
+  the screen) with Done, answer chips that scroll sideways, and a ⌫ key
+  that takes out the chip or character before the caret. Inserting a key
+  in a box never focused now goes at the end, not the start.
+- **NF26-15**: the phone map says "Map · view only"; its one-time tip goes
+  at the first tap anywhere on the map.
+- **NF26-25**: on a phone, By question's filters are in a sheet behind a
+  funnel in the form's header (a dot when one is set). The header has a
+  slot a page can fill (`phone-header-slot.tsx`).
+- **NF26-27**: the phone Meta page is the setup, with "See event log" and
+  "Privacy and consent" rows at the end; the log shows "Received x of y"
+  and "Saved by server", then event, response (a link), time and status.
+- **NF26-17**: "This would loop back to itself. Pick something else."
+- **NF26-18**: on a summary screen whose total is money, lines formatted
+  as plain numbers show in the total's currency (the spec's screens show ₹
+  on every line). The builder's canvas shows the summary's lines, worked
+  out with the test answers.
+- **NF26-19**: the parser gives each problem's position; the box
+  underlines those characters (a chip whole) with the CSS Highlight API.
+  Browsers without it keep the red border.
+- **NF26-13**: the rule panel saves even one comparison as a group of one,
+  which the map's labels didn't look through. Now they do ("Online BBA",
+  "Less than 2"), an "any" of several comparisons reads "A or B", an empty
+  group is "Any answer", and an "other:" answer reads "Other".
+- **NF26-20**: an ending nothing leads to is laid out with the other
+  endings (ELK's last layer); a question nothing leads to sits after the
+  one before it (a layout-only line, not drawn).
+- **NF26-21**: "Jumps go forward, so nobody gets stuck in a loop" shows
+  while a line being drawn is over an earlier question, not only after the
+  drop. A rule after a question with no condition reads "if any answer".
+- **NF26-05**: the banner says "Meta didn't accept this token." when the
+  form's token never sent an event, and "Your Meta token expired." when it
+  had. Held events (waiting for a token) aren't counted as sent.
+- **NF26-23**: a Pro badge (no lock when on Pro) on the Meta heading, its
+  Integrations tile and sidebar item; the Starter card has Upgrade to Pro
+  and Compare plans (not on an agency's own address).
+- **NF26-24**: "Events Manager" links to Meta's Events Manager; the event
+  log is a table with headings, with or without rows.

@@ -535,7 +535,39 @@ function FlowMapInner({
     onSelect({ kind: "rule", id: ruleId });
   }
 
+  // While a line is being drawn: over an earlier question, say why it
+  // can't go there before the drop (QA NF26-21).
+  const [drawingFrom, setDrawingFrom] = useState<string | null>(null);
+  const [backwards, setBackwards] = useState<{ x: number; y: number } | null>(null);
+  function onDrawMove(event: React.PointerEvent<HTMLDivElement>) {
+    if (!drawingFrom) return;
+    const rect = wrapRef.current?.getBoundingClientRect();
+    const over = (
+      document
+        .elementFromPoint(event.clientX, event.clientY)
+        ?.closest("[data-map-node]") as HTMLElement | null
+    )?.dataset.mapNode;
+    const node = over ? graph.nodes.find((n) => n.id === over) : undefined;
+    const refused =
+      !!over &&
+      over !== drawingFrom &&
+      node?.kind === "question" &&
+      !isForward(schema, drawingFrom, over);
+    setBackwards(
+      refused
+        ? {
+            x: event.clientX - (rect?.left ?? 0),
+            y: event.clientY - (rect?.top ?? 0),
+          }
+        : null,
+    );
+  }
+
+  const forwardOnlyAt = backwards ?? refusal;
+
   function onConnectEnd(event: MouseEvent | TouchEvent, state: FinalConnectionState) {
+    setDrawingFrom(null);
+    setBackwards(null);
     const from = state.fromNode?.id;
     if (!from) return;
     const p = local(event);
@@ -607,6 +639,9 @@ function FlowMapInner({
       <div
         ref={wrapRef}
         onKeyDown={onKeyDown}
+        // The phone's tip goes at the first tap anywhere (flow-m1).
+        onClickCapture={narrow && tip ? dismissTip : undefined}
+        onPointerMove={drawingFrom ? onDrawMove : undefined}
         role="region"
         aria-label="Flow map of the form. Tab moves through the questions and endings in order, Enter opens one, arrow keys pan, + and - zoom and 0 fits the map. The List view is the screen-reader-friendly way to edit questions and rules."
         className="hf-flow-map relative size-full min-h-[420px]"
@@ -623,6 +658,7 @@ function FlowMapInner({
             for (const n of moved) out[n.id] = n.position;
             onSchema(withPositions(schema, out));
           }}
+          onConnectStart={(_, { nodeId }) => setDrawingFrom(nodeId)}
           onConnectEnd={onConnectEnd}
           // Nodes open from their own buttons; this keeps them clickable
           // when nothing else about them is (a phone's view-only map).
@@ -682,6 +718,14 @@ function FlowMapInner({
         {/* Toolbar */}
         <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex flex-wrap items-start gap-2">
           <div className="pointer-events-auto">{viewSwitch}</div>
+          {narrow && (
+            <span
+              data-testid="map-view-only"
+              className="border-ink bg-card text-muted-foreground flex h-10 items-center rounded-[10px] border px-3 text-[13px] font-semibold"
+            >
+              Map · view only
+            </span>
+          )}
           <div className={cn(toolGroup, "pointer-events-auto")}>
             <button
               type="button"
@@ -796,10 +840,11 @@ function FlowMapInner({
           />
         )}
 
-        {refusal && (
+        {forwardOnlyAt && (
           <div
             role="status"
-            style={{ left: refusal.x, top: refusal.y + 14 }}
+            data-testid="map-forward-only"
+            style={{ left: forwardOnlyAt.x, top: forwardOnlyAt.y + 14 }}
             className="bg-secondary text-secondary-foreground pointer-events-none absolute z-20 max-w-[240px] -translate-x-1/2 rounded-[8px] px-3 py-2 text-[12.5px] leading-snug font-semibold shadow-lg"
           >
             {FORWARD_ONLY}

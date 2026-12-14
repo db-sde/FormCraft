@@ -375,6 +375,7 @@ describe("calculations: issues and names", () => {
     expect(parseFormula("9".repeat(1000), schema)).toEqual({
       ok: false,
       message: "That number is too long. Use up to 15 digits.",
+      at: { start: 0, end: 1000 },
     });
   });
 

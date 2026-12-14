@@ -26,6 +26,9 @@ export type FormulaInputHandle = {
   /** Puts a piece in at the caret (or the end): a chip when it's one of
    * the refs' tokens, otherwise text. */
   insert: (piece: string) => void;
+  /** The ⌫ key on a phone (calc-m1): takes out the chip or character
+   * before the caret, like Backspace. */
+  backspace: () => void;
 };
 
 const ZWSP = "​";
@@ -56,6 +59,69 @@ function serialize(node: Node): string {
 }
 
 const normalize = (text: string) => text.replace(/\s+/g, " ").trim();
+
+/** One character of the serialized text: where it came from. */
+type Origin = { node: Text; offset: number } | { chip: HTMLElement } | null;
+
+/**
+ * The DOM range for characters [start, end) of the formula text as the
+ * parser reads it (serialized, then normalized), so a problem can be
+ * underlined where it is (QA NF26-19). A chip is marked whole.
+ */
+export function rangeForSpan(
+  root: HTMLElement,
+  start: number,
+  end: number,
+): Range | null {
+  const raw: { ch: string; from: Origin }[] = [];
+  const walk = (node: Node) => {
+    node.childNodes.forEach((child) => {
+      if (child.nodeType === Node.TEXT_NODE) {
+        const text = child.textContent ?? "";
+        for (let i = 0; i < text.length; i++) {
+          if (text[i] === ZWSP) continue;
+          raw.push({
+            ch: text[i] === "\u00a0" ? " " : text[i],
+            from: { node: child as Text, offset: i },
+          });
+        }
+      } else if (child instanceof HTMLElement) {
+        if (child.dataset.token) {
+          raw.push({ ch: " ", from: null });
+          for (const ch of child.dataset.token) raw.push({ ch, from: { chip: child } });
+          raw.push({ ch: " ", from: null });
+        } else if (child.tagName === "BR") raw.push({ ch: " ", from: null });
+        else walk(child);
+      }
+    });
+  };
+  walk(root);
+  // The same as normalize(): runs of space become one, ends trimmed.
+  const norm: Origin[] = [];
+  let pendingSpace: Origin | undefined;
+  for (const { ch, from } of raw) {
+    if (/\s/.test(ch)) {
+      if (norm.length > 0 && pendingSpace === undefined) pendingSpace = from;
+      continue;
+    }
+    if (pendingSpace !== undefined) {
+      norm.push(pendingSpace);
+      pendingSpace = undefined;
+    }
+    norm.push(from);
+  }
+  const first = norm[Math.max(0, start)];
+  const last = norm[Math.min(norm.length, end) - 1];
+  if (!first || !last) return null;
+  const range = document.createRange();
+  if ("chip" in first) range.setStartBefore(first.chip);
+  else range.setStart(first.node, first.offset);
+  if ("chip" in last) range.setEndAfter(last.chip);
+  else range.setEnd(last.node, last.offset + 1);
+  return range;
+}
+
+const HIGHLIGHT = "hk-formula-problem";
 
 /** Operators as the keys show them: ×, ÷, −. Text in quotes is kept. */
 function pretty(text: string): string {
@@ -98,11 +164,26 @@ export const FormulaInput = forwardRef<
     value: string;
     refs: FormulaRef[];
     invalid?: boolean;
+    /** Where the problem is in the text: underlined in the box. */
+    problemAt?: { start: number; end: number } | null;
     placeholder?: string;
     onChange: (text: string) => void;
+    /** The "@" picker opened or closed. */
+    onPickingChange?: (picking: boolean) => void;
   }
 >(function FormulaInput(
-  { id, labelledBy, describedBy, value, refs, invalid, placeholder, onChange },
+  {
+    id,
+    labelledBy,
+    describedBy,
+    value,
+    refs,
+    invalid,
+    problemAt,
+    placeholder,
+    onChange,
+    onPickingChange,
+  },
   handle,
 ) {
   const root = useRef<HTMLDivElement>(null);
@@ -137,6 +218,32 @@ export const FormulaInput = forwardRef<
         .slice(0, 8)
     : [];
   const open = shown.length > 0;
+  // The picker is on screen: a typed number with nothing to pick ("q9")
+  // isn't picking, so its problem shows (QA NF26-06).
+  const picking = open;
+
+  useEffect(() => {
+    onPickingChange?.(picking);
+  }, [picking, onPickingChange]);
+
+  // The problem underlined in place (CSS Custom Highlight API: nothing
+  // is added to what's being edited). Cleared while picking.
+  const marked = !!problemAt && !picking;
+  useEffect(() => {
+    const highlights = typeof CSS !== "undefined" ? CSS.highlights : undefined;
+    const el = root.current;
+    if (!highlights || typeof Highlight === "undefined" || !el) return;
+    if (!problemAt || picking) {
+      highlights.delete(HIGHLIGHT);
+      return;
+    }
+    const range = rangeForSpan(el, problemAt.start, problemAt.end);
+    if (range) highlights.set(HIGHLIGHT, new Highlight(range));
+    else highlights.delete(HIGHLIGHT);
+    return () => {
+      highlights.delete(HIGHLIGHT);
+    };
+  });
 
   function chip(token: string): HTMLElement {
     const el = document.createElement("span");
@@ -284,14 +391,66 @@ export const FormulaInput = forwardRef<
     insert(piece: string) {
       const el = root.current;
       if (!el) return;
+      // Where the caret was (or the end) before focusing moves it: a
+      // box never focused would take the piece at its start.
+      const range = insertionRange().cloneRange();
       el.focus({ preventScroll: true });
-      const range = insertionRange();
       if (byToken.has(piece)) putChip(range, piece);
       else putText(range, piece);
       closePicker();
       emit();
     },
+    backspace() {
+      const el = root.current;
+      if (!el) return;
+      const range = insertionRange().cloneRange();
+      el.focus({ preventScroll: true });
+      const sel = document.getSelection();
+      if (!sel) return;
+      sel.removeAllRanges();
+      sel.addRange(range);
+      if (!range.collapsed) {
+        range.deleteContents();
+        placeCaret(range.startContainer, range.startOffset);
+      } else {
+        const target = chipBeside("before");
+        if (target) {
+          removeChip(target);
+        } else {
+          // The character before the caret, past the invisible spacers.
+          let node: Node | null = range.startContainer;
+          let offset = range.startOffset;
+          if (node === el) {
+            node = el.childNodes[offset - 1] ?? null;
+            offset = node?.nodeType === Node.TEXT_NODE ? (node as Text).length : 0;
+          }
+          while (node && node.nodeType === Node.TEXT_NODE) {
+            const text = node as Text;
+            while (offset > 0 && text.data[offset - 1] === ZWSP) offset -= 1;
+            if (offset > 0) {
+              text.deleteData(offset - 1, 1);
+              placeCaret(text, offset - 1);
+              break;
+            }
+            const prev: Node | null = text.previousSibling;
+            if (!prev || prev.nodeType !== Node.TEXT_NODE) break;
+            node = prev;
+            offset = (prev as Text).length;
+          }
+        }
+      }
+      closePicker();
+      emit();
+    },
   }));
+
+  function removeChip(target: HTMLElement) {
+    const prev = target.previousSibling;
+    const next = target.nextSibling;
+    target.remove();
+    if (prev?.nodeType === Node.TEXT_NODE) placeCaret(prev, (prev as Text).length);
+    else if (next?.nodeType === Node.TEXT_NODE) placeCaret(next, 0);
+  }
 
   function closePicker() {
     trigger.current = null;
@@ -380,11 +539,7 @@ export const FormulaInput = forwardRef<
       const target = chipBeside(e.key === "Backspace" ? "before" : "after");
       if (target) {
         e.preventDefault();
-        const prev = target.previousSibling;
-        const next = target.nextSibling;
-        target.remove();
-        if (prev?.nodeType === Node.TEXT_NODE) placeCaret(prev, (prev as Text).length);
-        else if (next?.nodeType === Node.TEXT_NODE) placeCaret(next, 0);
+        removeChip(target);
         closePicker();
         emit();
       }
@@ -420,6 +575,7 @@ export const FormulaInput = forwardRef<
         spellCheck={false}
         data-placeholder={placeholder}
         data-empty={empty || undefined}
+        data-problem-at={marked ? `${problemAt!.start}-${problemAt!.end}` : undefined}
         onInput={(e) => {
           emit();
           if (!(e.nativeEvent as InputEvent).isComposing) updatePicker();
@@ -431,7 +587,8 @@ export const FormulaInput = forwardRef<
         className={cn(
           "fc-focus border-input bg-background min-h-[48px] w-full rounded-sm border px-3 py-2.5 font-mono text-[15px] leading-[1.75] break-words whitespace-pre-wrap",
           "data-[empty]:before:text-muted-foreground data-[empty]:before:content-[attr(data-placeholder)]",
-          invalid && "border-destructive",
+          // With the problem underlined, the box itself stays calm.
+          invalid && !marked && "border-destructive",
         )}
       />
       {open && (

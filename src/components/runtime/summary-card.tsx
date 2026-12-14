@@ -26,6 +26,11 @@ export function SummaryCard({
     (line) => calcs.has(line.calcId),
   );
   if (rows.length === 0) return null;
+  // A quote: when the total is money, plain-number lines are amounts in
+  // the same currency (QA NF26-18; the spec's screens show ₹ on each).
+  const totalFormat = summary.total ? calcs.get(summary.total.calcId)?.format : undefined;
+  const money =
+    totalFormat?.kind === "currency" && totalFormat.currency ? totalFormat : null;
   return (
     <dl className="fc-summary w-full max-w-[560px] overflow-hidden rounded-(--st-tile-br) border border-(--st-line)">
       {rows.map((line) => {
@@ -46,7 +51,12 @@ export function SummaryCard({
               className="shrink-0 tabular-nums"
               aria-live={total ? "polite" : undefined}
             >
-              {formatCalculation(values[calc.id] ?? 0, calc.format)}
+              {formatCalculation(
+                values[calc.id] ?? 0,
+                money && calc.format.kind === "number"
+                  ? { ...calc.format, kind: "currency", currency: money.currency }
+                  : calc.format,
+              )}
             </dd>
           </div>
         );

@@ -2,6 +2,7 @@
 
 import { toast } from "@/lib/toast";
 import { deleteFormAction } from "@/app/(dashboard)/actions";
+import { pendingFormCount } from "./pending-form-count";
 
 /**
  * Delete a form with Undo (phone fixes P3), after its confirm dialog.
@@ -91,6 +92,7 @@ export function deleteFormWithUndo({
   let settled = false;
   const shown: { toastId?: string | number } = {};
   const failed = (description: string) => {
+    pendingFormCount.show(formId);
     onFailed();
     toast.error("Couldn't delete.", { description, duration: 8000 });
   };
@@ -100,6 +102,7 @@ export function deleteFormWithUndo({
     waiting.delete(formId);
     if (shown.toastId !== undefined) toast.dismiss(shown.toastId);
     if (leaving) rememberLeaving(formId);
+    pendingFormCount.sending(formId);
     void (leaving ? sendDelete(formId) : deleteFormAction(formId))
       .then((result) => {
         if (result.ok) onDeleted();
@@ -111,9 +114,11 @@ export function deleteFormWithUndo({
     if (settled) return;
     settled = true;
     waiting.delete(formId);
+    pendingFormCount.show(formId);
     onUndo();
   };
   waiting.set(formId, commit);
+  pendingFormCount.hide(formId);
   shown.toastId = toast("Form moved to Trash.", {
     description: `“${title}” is gone.`,
     duration: UNDO_MS,

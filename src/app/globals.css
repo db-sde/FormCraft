@@ -824,3 +824,12 @@ html[data-save-bar] [data-sonner-toaster][data-y-position="bottom"] {
     }
   }
 }
+
+/* A formula's first problem, underlined where it is (QA NF26-19). */
+::highlight(hk-formula-problem) {
+  color: var(--destructive);
+  background-color: var(--alert-error-bg);
+  text-decoration: underline wavy var(--destructive);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}

@@ -2,6 +2,7 @@ import type { ActionV1, Condition, RuleV1 } from "@/domains/forms/schema/logic-m
 import { readableRecall } from "@/domains/logic/recall-pattern";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import { allRules } from "@/domains/forms/references";
+import { OTHER_PREFIX } from "@/domains/logic/validate-answer";
 import { describeCondition, formPages, numberedQuestions } from "../logic/logic-ui";
 
 /**
@@ -113,6 +114,7 @@ function literal(value: unknown, q: QuestionV1 | undefined): string {
   }
   const option = options(q).find((o) => o.id === value);
   if (option) return option.label.trim() || "this answer";
+  if (typeof value === "string" && value.startsWith(OTHER_PREFIX)) return "Other";
   if (typeof value === "number") return String(value);
   if (typeof value === "string") return value;
   return String(value);
@@ -129,6 +131,28 @@ export function shortCondition(
   questionId: string | null,
 ): string {
   if (!when) return "Any answer";
+  // The rule panel saves even one comparison as a group of one (QA
+  // NF26-13): look through it. An empty "all" group always matches.
+  if (when.type === "all" || when.type === "any") {
+    if (when.conditions.length === 0)
+      return when.type === "all" ? "Any answer" : clip(describeCondition(when, schema));
+    if (when.conditions.length === 1)
+      return shortCondition(when.conditions[0], schema, questionId);
+    const parts = when.conditions.map((c) => compareShort(c, schema, questionId));
+    if (parts.every((p): p is string => p !== null))
+      return clip(parts.join(when.type === "all" ? " and " : " or "));
+    return clip(describeCondition(when, schema));
+  }
+  return clip(compareShort(when, schema, questionId) ?? describeCondition(when, schema));
+}
+
+/** One comparison of an answer in short form, or null when it needs the
+ * full sentence. */
+function compareShort(
+  when: Condition,
+  schema: FormSchemaV1,
+  questionId: string | null,
+): string | null {
   if (when.type === "compare" && when.left.type === "answer" && !when.left.field) {
     const leftId = when.left.questionId;
     const own = leftId === questionId;
@@ -185,19 +209,26 @@ export function shortCondition(
       }
     })();
     // Another question's answer needs its number to make sense.
-    if (short && own) return clip(short);
+    if (short && own) return short;
     if (short) {
       const n = numberedQuestions(schema).find((e) => e.question.id === q?.id)?.number;
-      return clip(n ? `${n}: ${short}` : short);
+      return n ? `${n}: ${short}` : short;
     }
   }
-  return clip(describeCondition(when, schema));
+  return null;
 }
 
 /** The answers of a single-answer question this rule's condition matches,
  * when it checks only that question's answer against fixed values. */
 function matchedAnswers(rule: RuleV1, q: QuestionV1): string[] | null {
-  const when = rule.when;
+  let when = rule.when;
+  // A group of one, as the rule panel saves it.
+  while (
+    when &&
+    (when.type === "all" || when.type === "any") &&
+    when.conditions.length === 1
+  )
+    when = when.conditions[0];
   if (!when || when.type !== "compare") return null;
   if (when.left.type !== "answer" || when.left.questionId !== q.id || when.left.field)
     return null;
@@ -223,7 +254,12 @@ function allAnswers(q: QuestionV1): string[] | null {
  * there's no "next question" line. */
 function alwaysLeaves(q: QuestionV1 | null, rules: RuleV1[]): boolean {
   const navigating = rules.filter((r) => r.then.some((a) => NAVIGATION.has(a.type)));
-  if (navigating.some((r) => !r.when)) return true;
+  if (
+    navigating.some(
+      (r) => !r.when || (r.when.type === "all" && r.when.conditions.length === 0),
+    )
+  )
+    return true;
   if (!q || !q.required || !SINGLE_ANSWER_TYPES.has(q.type)) return false;
   const every = allAnswers(q);
   if (!every) return false;

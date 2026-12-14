@@ -16,6 +16,7 @@ import {
   withoutPositions,
 } from "@/components/builder/flow/edits";
 import { layoutGraph } from "@/components/builder/flow/layout";
+import { describeRule } from "@/components/builder/logic/logic-ui";
 import { COURSE_ENQUIRY } from "../fixtures/course-enquiry";
 
 /** Formflow features, stage 4: the visual flow map. */
@@ -251,6 +252,43 @@ describe("labels", () => {
     expect(shortCondition(undefined, s, "q_name")).toBe("Any answer");
   });
 
+  it("look through the rule panel's group of one (QA NF26-13)", () => {
+    const group = (type: "all" | "any", ...conditions: unknown[]) =>
+      ({ type, conditions }) as Parameters<typeof shortCondition>[0];
+    expect(shortCondition(group("all", cond("q_goal", "eq", "cert")), s, "q_goal")).toBe(
+      "Certificate",
+    );
+    expect(
+      shortCondition(
+        group("all", cond("q_goal", "any_of", ["mba", "cert"])),
+        s,
+        "q_goal",
+      ),
+    ).toBe("Online MBA or Certificate");
+    expect(shortCondition(group("any", cond("q_exp", "eq", "lt2")), s, "q_exp")).toBe(
+      shortCondition(cond("q_exp", "eq", "lt2"), s, "q_exp"),
+    );
+    expect(shortCondition(group("all", cond("q_budget", "lt", 2)), s, "q_budget")).toBe(
+      "Less than 2",
+    );
+    expect(
+      shortCondition(
+        group("any", cond("q_goal", "eq", "mba"), cond("q_goal", "eq", "cert")),
+        s,
+        "q_goal",
+      ),
+    ).toBe("Online MBA or Certificate");
+    expect(shortCondition(group("all"), s, "q_goal")).toBe("Any answer");
+    expect(shortCondition(cond("q_goal", "eq", "other:"), s, "q_goal")).toBe("Other");
+  });
+
+  it("say a rule with no condition is for any answer (QA NF26-21)", () => {
+    const rule = full().rules!.find((r) => r.id === "r_call")!;
+    expect(describeRule({ ...rule, when: undefined }, full())).toMatch(
+      /: if any answer, end with “We'll call you”/,
+    );
+  });
+
   it("name another question's number", () => {
     expect(shortCondition(cond("q_goal", "eq", "cert"), s, "q_exp")).toBe(
       "3: Certificate",
@@ -358,5 +396,29 @@ describe("auto layout", () => {
     const down = await layoutGraph(graph, "DOWN");
     expect(down[START_ID].y).toBeLessThan(down.q_name.y);
     expect(down.q_goal.y).toBeLessThan(down.q_exp.y);
+  });
+
+  it("keeps an unused ending with the others, and an unreachable question in order (QA NF26-20)", async () => {
+    const s = example();
+    const withUnused = {
+      ...s,
+      endings: [
+        ...s.endings,
+        { id: "e_unused", title: "Unused ending", isDefault: false },
+      ],
+    };
+    // 1 always goes to 3, so 2 can't be reached.
+    const skipping = addJump(
+      withUnused,
+      "q_name",
+      { kind: "question", id: "q_goal" },
+      null,
+    );
+    const graph = buildFlowGraph(FormSchemaV1.parse(skipping.schema));
+    const at = await layoutGraph(graph, "RIGHT");
+    const questions = graph.nodes.filter((n) => n.kind === "question");
+    const furthestQuestion = Math.max(...questions.map((n) => at[n.id].x));
+    expect(at.e_unused.x).toBeGreaterThan(furthestQuestion);
+    expect(at.q_email.x).toBeGreaterThan(at.q_name.x);
   });
 });

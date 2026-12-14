@@ -75,6 +75,8 @@ import { SlackPanel } from "@/components/integrations/slack-panel";
 import { ConfirmationPanel } from "@/components/integrations/confirmation-panel";
 import { TrackingPanel } from "@/components/integrations/tracking-panel";
 import { MetaCapiPanel } from "@/components/integrations/meta-capi-panel";
+import { currentAppHost } from "@/lib/white-label/current-app-host";
+import { PlanBadge } from "@/components/shared/plan-badge";
 import { loadMetaPanel } from "@/domains/meta/panel";
 import { LookupsPanel } from "@/components/integrations/lookups-panel";
 import { listLookups } from "@/domains/integrations/lookups";
@@ -145,11 +147,14 @@ function Section({
   tint,
   title,
   description,
+  badge,
   children,
 }: {
   icon: React.ReactNode;
   tint: "choice" | "live" | "text";
   title: string;
+  /** Next to the heading: the plan it's on (QA NF26-23). */
+  badge?: React.ReactNode;
   description: React.ReactNode;
   first?: boolean;
   children: React.ReactNode;
@@ -169,6 +174,7 @@ function Section({
             {icon}
           </span>
           <h2 className="font-heading text-2xl font-bold">{title}</h2>
+          {badge}
         </div>
         <div className="text-muted-foreground mt-2.5 max-w-[640px] text-sm leading-[1.55]">
           {description}
@@ -446,6 +452,8 @@ export default async function IntegrationsPage({
       ? `/forms/${formId}/integrations`
       : `/forms/${formId}/integrations?section=${key}`;
 
+  // No upgrade or pricing links on an agency's own address.
+  const { onAppHost } = await currentAppHost();
   const renderSection = (key: Exclude<SectionKey, "overview">) => {
     switch (key) {
       case "webhooks":
@@ -851,10 +859,17 @@ export default async function IntegrationsPage({
             icon={<Megaphone />}
             tint="choice"
             title="Meta Pixel and Conversions API"
+            badge={
+              <PlanBadge
+                plan={minimumPlan("meta_capi") ?? "Pro"}
+                locked={!entitlements.meta_capi}
+              />
+            }
             description="Send leads and payments to Meta from the browser and from Haikuform's server, so ad reporting still works when browsers block the pixel."
           >
             {metaPanel && (
               <MetaCapiPanel
+                onAppHost={onAppHost}
                 formId={formId}
                 allowed={entitlements.meta_capi}
                 canManage={mayManage}

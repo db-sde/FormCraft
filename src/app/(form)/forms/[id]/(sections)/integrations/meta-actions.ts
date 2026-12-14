@@ -91,7 +91,14 @@ const PixelId = z
   .string()
   .trim()
   .transform((v) => v.replace(/\s+/g, ""))
-  .pipe(z.string().regex(/^[0-9]{15,16}$/, "A Meta pixel ID is 15 or 16 digits."));
+  // Empty is allowed: the Privacy tab can be saved before there's a
+  // pixel (QA NEW-RC-01); nothing is sent to Meta without one.
+  .pipe(
+    z.union([
+      z.literal("").transform(() => null),
+      z.string().regex(/^[0-9]{15,16}$/, "A Meta pixel ID is 15 or 16 digits."),
+    ]),
+  );
 
 function done(formId: string): Result {
   revalidatePath(`/forms/${formId}/integrations`);

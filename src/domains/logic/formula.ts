@@ -13,7 +13,7 @@ import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
  * formula survives reordering; variables and URL fields by name.
  */
 
-type Token =
+type Token = (
   | { t: "num"; v: number }
   | { t: "str"; v: string }
   | { t: "id"; v: string }
@@ -22,11 +22,22 @@ type Token =
    * builder's chip for a deleted question or calculation is written,
    * so editing the rest of the formula keeps it (as 0) until it's
    * replaced. */
-  | { t: "ref"; kind: "q" | "calc"; v: string };
+  | { t: "ref"; kind: "q" | "calc"; v: string }
+) &
+  /** Where it is in the text, so the builder can underline it. */
+  Span;
 
-export type FormulaResult = { ok: true; expr: Expr } | { ok: false; message: string };
+/** Characters [start, end) of the formula text. */
+export type Span = { start: number; end: number };
 
-function tokenize(input: string): Token[] | string {
+export type FormulaResult =
+  | { ok: true; expr: Expr }
+  /** `at`: the part of the text the problem is about (QA NF26-19). */
+  | { ok: false; message: string; at?: Span };
+
+type TokenizeError = { message: string; at: Span };
+
+function tokenize(input: string): Token[] | TokenizeError {
   const tokens: Token[] = [];
   let i = 0;
   while (i < input.length) {
@@ -37,56 +48,81 @@ function tokenize(input: string): Token[] | string {
     }
     if (/[0-9.]/.test(c)) {
       const m = /^\d*\.?\d+(?:[eE][-+]?\d+)?/.exec(input.slice(i));
-      if (!m) return `“${c}” isn't a number.`;
+      if (!m) return { message: `“${c}” isn't a number.`, at: { start: i, end: i + 1 } };
       const v = Number(m[0]);
       if (!Number.isFinite(v) || m[0].replace(/\D/g, "").length > 15)
-        return "That number is too long. Use up to 15 digits.";
-      tokens.push({ t: "num", v });
+        return {
+          message: "That number is too long. Use up to 15 digits.",
+          at: { start: i, end: i + m[0].length },
+        };
+      tokens.push({ t: "num", v, start: i, end: i + m[0].length });
       i += m[0].length;
       continue;
     }
     if (c === "{") {
       const m = /^\{(q|calc):([A-Za-z0-9_-]{1,64})\}/.exec(input.slice(i, i + 72));
-      if (!m) return "“{” can't be used in a formula.";
-      tokens.push({ t: "ref", kind: m[1] as "q" | "calc", v: m[2] });
+      if (!m)
+        return {
+          message: "“{” can't be used in a formula.",
+          at: { start: i, end: i + 1 },
+        };
+      tokens.push({
+        t: "ref",
+        kind: m[1] as "q" | "calc",
+        v: m[2],
+        start: i,
+        end: i + m[0].length,
+      });
       i += m[0].length;
       continue;
     }
     if (c === '"' || c === "'") {
       const end = input.indexOf(c, i + 1);
-      if (end < 0) return "A piece of text is missing its closing quote.";
-      tokens.push({ t: "str", v: input.slice(i + 1, end) });
+      if (end < 0)
+        return {
+          message: "A piece of text is missing its closing quote.",
+          at: { start: i, end: i + 1 },
+        };
+      tokens.push({ t: "str", v: input.slice(i + 1, end), start: i, end: end + 1 });
       i = end + 1;
       continue;
     }
     if (/[A-Za-z_]/.test(c)) {
       const m = /^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_]+)?/.exec(input.slice(i))!;
-      tokens.push({ t: "id", v: m[0] });
+      tokens.push({ t: "id", v: m[0], start: i, end: i + m[0].length });
       i += m[0].length;
       continue;
     }
     // Comparisons (inside IF): <=, >=, !=, <>, ==, =, <, >.
     const two = input.slice(i, i + 2);
     if (two === "<=" || two === ">=" || two === "!=" || two === "<>" || two === "==") {
-      tokens.push({ t: "op", v: two === "<>" ? "!=" : two === "==" ? "=" : two });
+      tokens.push({
+        t: "op",
+        v: two === "<>" ? "!=" : two === "==" ? "=" : two,
+        start: i,
+        end: i + 2,
+      });
       i += 2;
       continue;
     }
     // The builder's keys show ×, ÷ and −; they mean *, / and -.
     const symbol = c === "×" ? "*" : c === "÷" ? "/" : c === "−" ? "-" : c;
     if ("+-*/%(),=<>".includes(symbol)) {
-      tokens.push({ t: "op", v: symbol });
+      tokens.push({ t: "op", v: symbol, start: i, end: i + 1 });
       i += 1;
       continue;
     }
-    return `“${c}” can't be used in a formula.`;
+    return {
+      message: `“${c}” can't be used in a formula.`,
+      at: { start: i, end: i + 1 },
+    };
   }
   return tokens;
 }
 
 export function parseFormula(input: string, schema: FormSchemaV1): FormulaResult {
   const tokenized = tokenize(input);
-  if (typeof tokenized === "string") return { ok: false, message: tokenized };
+  if (!Array.isArray(tokenized)) return { ok: false, ...tokenized };
   if (tokenized.length === 0) return { ok: false, message: "Enter a formula." };
   const tokens: Token[] = tokenized;
 
@@ -102,8 +138,20 @@ export function parseFormula(input: string, schema: FormSchemaV1): FormulaResult
   const peek = () => tokens[pos];
   const isOp = (v: string) => peek()?.t === "op" && peek()?.v === v;
 
-  function fail(message: string): never {
-    throw new Error(message);
+  class Problem extends Error {
+    constructor(
+      message: string,
+      readonly at?: Span,
+    ) {
+      super(message);
+    }
+  }
+  const span = (token: Token | undefined): Span | undefined =>
+    token && { start: token.start, end: token.end };
+  /** The problem, and the token it's about (by default the last one
+   * read, so "subtotal *" points at the "*"). */
+  function fail(message: string, token: Token | undefined = tokens[pos - 1]): never {
+    throw new Problem(message, span(token));
   }
 
   /** A sum, optionally compared with another (true or false). */
@@ -143,7 +191,7 @@ export function parseFormula(input: string, schema: FormSchemaV1): FormulaResult
 
   function factor(): Expr {
     const token = tokens[pos++];
-    if (!token) fail("The formula ends too early.");
+    if (!token) fail("The formula ends too early.", tokens[tokens.length - 1]);
     if (token.t === "num") return { type: "literal", value: token.v };
     if (token.t === "str") return { type: "literal", value: token.v };
     if (token.t === "op" && token.v === "-") {
@@ -156,7 +204,7 @@ export function parseFormula(input: string, schema: FormSchemaV1): FormulaResult
     }
     if (token.t === "op" && token.v === "(") {
       const inner = comparison();
-      if (!isOp(")")) fail("A bracket is missing its closing “)”.");
+      if (!isOp(")")) fail("A bracket is missing its closing “)”.", token);
       pos += 1;
       return inner;
     }
@@ -166,14 +214,15 @@ export function parseFormula(input: string, schema: FormSchemaV1): FormulaResult
       const byName = calculations.get(token.v);
       return { type: "calc", calcId: byName?.id ?? token.v };
     }
-    fail(`“${token.v}” is in the wrong place.`);
+    fail(`“${token.v}” is in the wrong place.`, token);
   }
 
   function identifier(name: string): Expr {
     const upper = name.toUpperCase();
+    const named = tokens[pos - 1];
     if (isOp("(")) {
       if (!(EXPRESSION_FUNCTIONS as readonly string[]).includes(upper)) {
-        fail(`${name} isn't a function you can use.`);
+        fail(`${name} isn't a function you can use.`, named);
       }
       pos += 1;
       const args: Expr[] = [];
@@ -184,7 +233,7 @@ export function parseFormula(input: string, schema: FormSchemaV1): FormulaResult
           args.push(comparison());
         }
       }
-      if (!isOp(")")) fail(`${upper}( is missing its closing “)”.`);
+      if (!isOp(")")) fail(`${upper}( is missing its closing “)”.`, named);
       pos += 1;
       return { type: "call", fn: upper as ExpressionFunction, args };
     }
@@ -193,7 +242,7 @@ export function parseFormula(input: string, schema: FormSchemaV1): FormulaResult
     const question = /^q(\d+)(?:\.([a-z]+))?$/i.exec(name);
     if (question) {
       const q = ordered[Number(question[1]) - 1];
-      if (!q) fail(`There's no question ${question[1]}.`);
+      if (!q) fail(`There's no question ${question[1]}.`, named);
       return { type: "answer", questionId: q.id, field: question[2]?.toLowerCase() };
     }
     const variable = variables.get(name);
@@ -201,7 +250,7 @@ export function parseFormula(input: string, schema: FormSchemaV1): FormulaResult
     const calculation = calculations.get(name);
     if (calculation) return { type: "calc", calcId: calculation.id };
     if (hidden.has(name)) return { type: "hidden", name };
-    fail(`“${name}” isn't a question, calculation, variable or URL field.`);
+    fail(`“${name}” isn't a question, calculation, variable or URL field.`, named);
   }
 
   try {
@@ -211,11 +260,16 @@ export function parseFormula(input: string, schema: FormSchemaV1): FormulaResult
       return {
         ok: false,
         message: `“${extra.t === "ref" ? "" : extra.v}” is in the wrong place.`,
+        at: span(extra),
       };
     }
     return { ok: true, expr };
   } catch (error) {
-    return { ok: false, message: (error as Error).message };
+    return {
+      ok: false,
+      message: (error as Error).message,
+      ...(error instanceof Problem && error.at ? { at: error.at } : {}),
+    };
   }
 }
 

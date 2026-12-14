@@ -2,6 +2,7 @@
 
 import { Suspense, useRef, useState, useSyncExternalStore } from "react";
 import { BlockedCreateNotice } from "@/components/dashboard/blocked-create-notice";
+import { usePendingFormDeletes } from "@/components/dashboard/pending-form-count";
 import { useStoredValue } from "@/lib/hooks/use-stored-value";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -436,6 +437,9 @@ export function AppShell({
   const isActive = useIsActive();
   const pathname = usePathname();
   const phoneTitle = phoneTitleFor(pathname);
+  // Deletes still in their Undo window, or not yet in these numbers
+  // (QA NF26-28): the counts match the list straight away.
+  const pendingDeletes = usePendingFormDeletes(formCount);
 
   const nav: NavItem[] = [
     {
@@ -444,7 +448,7 @@ export function AppShell({
       icon: LayoutGrid,
       // A form's own pages live under /forms/*.
       match: ["/dashboard", "/forms"],
-      count: formCount,
+      count: Math.max(0, formCount - pendingDeletes),
     },
     ...(isAgencyHome
       ? [
@@ -476,7 +480,7 @@ export function AppShell({
             label: "Trash",
             icon: Trash2,
             match: ["/trash"],
-            count: trashCount ?? 0,
+            count: (trashCount ?? 0) + pendingDeletes,
           },
         ]
       : []),

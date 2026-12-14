@@ -63,6 +63,7 @@ describe("formulas", () => {
     expect(parseFormula("q9 + 1", schema)).toEqual({
       ok: false,
       message: "There's no question 9.",
+      at: { start: 0, end: 2 },
     });
     expect(parseFormula("total + 1", schema)).toMatchObject({ ok: false });
     expect(parseFormula("EVAL(1)", schema)).toMatchObject({ ok: false });
@@ -71,6 +72,18 @@ describe("formulas", () => {
     expect(parseFormula("1 2", schema)).toMatchObject({ ok: false });
     expect(parseFormula("alert`1`", schema)).toMatchObject({ ok: false });
     expect(parseFormula("", schema)).toMatchObject({ ok: false });
+  });
+
+  it("says where the first problem is (QA NF26-19)", () => {
+    const at = (text: string) => {
+      const parsed = parseFormula(text, schema);
+      return parsed.ok ? null : parsed.at;
+    };
+    // The unknown name, the "(" never closed, the stray number, the end.
+    expect(at("price + q9")).toEqual({ start: 8, end: 10 });
+    expect(at("(1 + 2")).toEqual({ start: 0, end: 1 });
+    expect(at("1 2")).toEqual({ start: 2, end: 3 });
+    expect(at("1 +")).toEqual({ start: 2, end: 3 });
   });
 
   it("prints back what it parsed", () => {

@@ -2,7 +2,15 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { ChevronDown, CircleAlert, Copy } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  CircleAlert,
+  Copy,
+  Lock,
+} from "lucide-react";
+import { PlanBadge } from "@/components/shared/plan-badge";
 import {
   copyMetaSettingsAction,
   removeMetaTokenAction,
@@ -121,6 +129,21 @@ const CONSENT_OPTIONS: { value: ConsentMode; title: string; hint: string }[] = [
   },
 ];
 
+/** Meta's Events Manager, where the pixel ID, token and test code are
+ * (QA NF26-24). */
+function EventsManager() {
+  return (
+    <a
+      href="https://business.facebook.com/events_manager2"
+      target="_blank"
+      rel="noopener noreferrer"
+      className="font-semibold underline underline-offset-2"
+    >
+      Events Manager
+    </a>
+  );
+}
+
 function masked(hint: string) {
   const [start, end] = hint.split("…");
   return `${start}${"•".repeat(24)}${end ?? ""}`;
@@ -217,7 +240,10 @@ export function MetaCapiPanel({
   allowed,
   data,
   canManage,
+  onAppHost = false,
 }: {
+  /** On an agency's own sign-in address: no upgrade or pricing links. */
+  onAppHost?: boolean;
   formId: string;
   /** On the plan (Pro and up). */
   allowed: boolean;
@@ -237,6 +263,8 @@ export function MetaCapiPanel({
 
   const saved = data.settings;
   const expired = saved?.status === "needs_token" && !!saved.tokenHint;
+  // A token Meta never took isn't "expired": it was never valid (QA NF26-05).
+  const everWorked = !!saved?.lastEventAt;
   const connected = !!saved?.tokenHint && saved.status === "ok" && saved.enabled;
   const readOnly = !allowed || !canManage;
 
@@ -346,10 +374,30 @@ export function MetaCapiPanel({
       </div>
 
       {!allowed && (
-        <p className="bg-muted rounded-md px-3.5 py-2.5 text-sm">
-          The Conversions API is available on Pro and up. The browser pixel keeps working
-          under Analytics and ad pixels. See Settings → Plan.
-        </p>
+        <section
+          data-testid="meta-upgrade"
+          className="border-ink bg-card flex flex-wrap items-center gap-3 rounded-lg border p-4"
+        >
+          <Lock aria-hidden className="size-4 shrink-0" />
+          <div className="min-w-0 flex-1">
+            <b className="text-[15px]">Send leads to Meta from the server</b>
+            <p className="text-muted-foreground text-[13px]">
+              The Conversions API is on Pro and up. The browser pixel keeps working under
+              Analytics and ad pixels.
+            </p>
+          </div>
+          <PlanBadge plan="Pro" />
+          {!onAppHost && (
+            <div className="flex flex-wrap gap-2">
+              <Button asChild size="sm">
+                <Link href="/settings?tab=plan">Upgrade to Pro</Link>
+              </Button>
+              <Button asChild size="sm" variant="ghost">
+                <Link href="/pricing">Compare plans</Link>
+              </Button>
+            </div>
+          )}
+        </section>
       )}
 
       {expired && (
@@ -360,14 +408,19 @@ export function MetaCapiPanel({
           <div className="flex items-start gap-2.5">
             <CircleAlert className="text-destructive mt-0.5 size-5 shrink-0" />
             <div className="flex flex-col gap-1">
-              <b>Your Meta token expired.</b>
+              <b>
+                {everWorked
+                  ? "Your Meta token expired."
+                  : "Meta didn\u2019t accept this token."}
+              </b>
               <span className="text-sm">
                 {data.waiting === 0
                   ? "New events will wait"
                   : data.waiting === 1
                     ? "1 event is waiting and will be sent"
                     : `${data.waiting} events are waiting and will be sent`}{" "}
-                once you paste a new one. Events older than 7 days can&apos;t be sent.
+                once you paste {everWorked ? "a new one" : "a valid one"}. Events older
+                than 7 days can&apos;t be sent.
               </span>
             </div>
           </div>
@@ -376,7 +429,17 @@ export function MetaCapiPanel({
       )}
 
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList variant="line">
+        {/* Phones: the setup, with links to the log and privacy (capi-m1). */}
+        {tab !== "setup" && (
+          <button
+            type="button"
+            onClick={() => setTab("setup")}
+            className="fc-focus -ml-1 flex h-11 items-center gap-1 self-start text-[14px] font-semibold sm:hidden"
+          >
+            <ChevronLeft className="size-4" /> Meta setup
+          </button>
+        )}
+        <TabsList variant="line" className="max-sm:hidden">
           <TabsTrigger value="setup">Setup</TabsTrigger>
           <TabsTrigger value="log">Event log</TabsTrigger>
           <TabsTrigger value="privacy">Privacy</TabsTrigger>
@@ -396,7 +459,7 @@ export function MetaCapiPanel({
                 className="font-mono"
               />
               <p className="text-muted-foreground text-xs">
-                Found in Meta Events Manager → Data sources.
+                Found in Meta <EventsManager /> → Data sources.
               </p>
             </div>
           </Step>
@@ -437,8 +500,8 @@ export function MetaCapiPanel({
               tokenField
             )}
             <p className="text-muted-foreground text-xs">
-              Generate it in Events Manager → Settings → Conversions API. Haikuform never
-              shows it again after you save it.
+              Generate it in <EventsManager /> → Settings → Conversions API. Haikuform
+              never shows it again after you save it.
             </p>
           </Step>
 
@@ -527,8 +590,8 @@ export function MetaCapiPanel({
 
           <Step n={5} title="Test it">
             <p className="text-muted-foreground text-sm">
-              Paste the test code from Events Manager → Test events, save, then send one
-              fake lead.
+              Paste the test code from <EventsManager /> → Test events, save, then send
+              one fake lead.
             </p>
             <div className="flex flex-col gap-2 sm:flex-row">
               <Input
@@ -558,9 +621,28 @@ export function MetaCapiPanel({
               </Button>
             </div>
           </Step>
+          <div className="flex flex-col divide-y rounded-lg border sm:hidden">
+            {(
+              [
+                ["log", "See event log"],
+                ["privacy", "Privacy and consent"],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setTab(key)}
+                className="fc-focus flex min-h-12 items-center justify-between px-4 text-left text-[15px] font-semibold"
+              >
+                {label}
+                <ChevronRight className="size-4 opacity-60" aria-hidden />
+              </button>
+            ))}
+          </div>
         </TabsContent>
 
         <TabsContent value="log" className="flex flex-col gap-4 pt-4">
+          <h3 className="font-heading text-lg font-bold sm:hidden">Meta event log</h3>
           <EventLog
             formId={formId}
             data={data}
@@ -689,18 +771,27 @@ function EventLog({
   const { stats, log } = data;
   const share =
     stats.leads > 0 ? Math.round((stats.pixelBlocked / stats.leads) * 1000) / 10 : 0;
+  // A phone shows two totals (capi-m2): received of sent, and what only
+  // the server got there.
   const tiles = [
-    { label: "Sent from server", value: stats.sent, phone: false },
-    { label: "Received by Meta", value: stats.received, phone: true },
+    { label: "Sent from server", value: String(stats.sent), phone: false },
+    {
+      label: "Received by Meta",
+      value: String(stats.received),
+      phoneLabel: "Received",
+      phoneValue: `${stats.received} of ${stats.sent}`,
+      phone: true,
+    },
     {
       label: "Pixel blocked, server saved it",
-      value: stats.pixelBlocked,
+      phoneLabel: "Saved by server",
+      value: String(stats.pixelBlocked),
       hint: stats.leads > 0 ? `${share}% of leads` : undefined,
       phone: true,
     },
-    { label: "Failed", value: stats.failed, phone: false },
+    { label: "Failed", value: String(stats.failed), phone: false },
   ];
-  const detail = log.find((r) => r.id === open);
+  const head = "text-muted-foreground px-3 py-2 text-left text-xs font-semibold";
   return (
     <>
       <p className="text-muted-foreground text-xs font-semibold">Last 7 days</p>
@@ -710,14 +801,34 @@ function EventLog({
             key={t.label}
             className={cn("rounded-lg border p-3", !t.phone && "max-sm:hidden")}
           >
-            <dt className="text-muted-foreground text-xs">{t.label}</dt>
-            <dd className="font-heading text-2xl font-bold tabular-nums">{t.value}</dd>
-            {t.hint && <dd className="text-muted-foreground text-xs">{t.hint}</dd>}
+            <dt className="text-muted-foreground text-xs">
+              {t.phoneLabel ? (
+                <>
+                  <span className="max-sm:hidden">{t.label}</span>
+                  <span className="sm:hidden">{t.phoneLabel}</span>
+                </>
+              ) : (
+                t.label
+              )}
+            </dt>
+            <dd className="font-heading text-2xl font-bold tabular-nums">
+              {t.phoneValue ? (
+                <>
+                  <span className="max-sm:hidden">{t.value}</span>
+                  <span className="sm:hidden">{t.phoneValue}</span>
+                </>
+              ) : (
+                t.value
+              )}
+            </dd>
+            {t.hint && (
+              <dd className="text-muted-foreground text-xs max-sm:hidden">{t.hint}</dd>
+            )}
           </div>
         ))}
       </dl>
       {stats.pixelBlocked > 0 && (
-        <p className="text-sm">
+        <p className="text-sm max-sm:hidden">
           <b>
             {stats.pixelBlocked} {stats.pixelBlocked === 1 ? "lead" : "leads"}
           </b>{" "}
@@ -725,97 +836,178 @@ function EventLog({
           browser blocked the pixel.
         </p>
       )}
-      {log.length === 0 ? (
-        <p className="text-muted-foreground text-sm">
-          No events yet. They appear here after the next response.
-        </p>
-      ) : (
-        <ul className="divide-y rounded-lg border" aria-label="Meta events">
-          {log.map((row) => {
-            const status = sendStatus(row);
-            return (
-              <li key={row.id}>
-                <div className="flex min-h-11 items-center gap-3 px-3 py-2 text-sm">
-                  <button
-                    type="button"
-                    onClick={() => setOpen(open === row.id ? null : row.id)}
-                    aria-expanded={open === row.id}
-                    className="fc-focus grid min-w-0 flex-1 grid-cols-[1fr_auto] items-center gap-x-3 gap-y-0.5 text-left sm:grid-cols-[110px_120px_80px_1fr_70px]"
-                  >
-                    <span className="text-muted-foreground order-3 text-xs sm:order-none sm:text-sm">
-                      <LocalTime iso={row.createdAt} variant="inbox" />
-                    </span>
-                    <span className="font-semibold">{row.eventName}</span>
-                    <span className="order-4 font-mono text-xs sm:order-none">
-                      {responseLabel(row)}
-                    </span>
-                    <span className="text-muted-foreground hidden truncate sm:block">
-                      {row.sentWith.join(", ") || "—"}
-                    </span>
-                    <span className="text-muted-foreground hidden sm:block">
-                      {pixelLabel(row.pixelFired)}
-                    </span>
-                  </button>
-                  <StatusChip tone={status.tone} size="sm">
-                    {status.text}
-                  </StatusChip>
-                  {row.status === "failed" && row.responseId && !readOnly && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={busy !== null}
-                      onClick={() => onRetry(row.id)}
-                    >
-                      {busy === `retry:${row.id}` && <ButtonSpinner />}
-                      Retry now
-                    </Button>
-                  )}
-                </div>
-                {detail?.id === row.id && (
-                  <div className="bg-muted/40 flex flex-col gap-3 border-t px-3 py-3 text-xs">
-                    {row.errorMessage && row.status !== "test" && (
-                      <p className="text-destructive text-sm">{row.errorMessage}</p>
-                    )}
-                    {row.responseId && (
-                      <Link
-                        href={`/forms/${formId}/responses/${row.responseId}`}
-                        className="text-sm font-semibold underline underline-offset-2"
-                      >
-                        Open the response
-                      </Link>
-                    )}
-                    <div className="grid gap-3 md:grid-cols-2">
-                      <div className="min-w-0">
-                        <p className="mb-1 font-semibold">
-                          Sent (customer details hashed)
-                        </p>
-                        <pre className="bg-card max-h-72 overflow-auto rounded-md border p-2.5 font-mono text-[11.5px] leading-normal">
-                          {JSON.stringify(row.payload, null, 2)}
-                        </pre>
-                      </div>
-                      <div className="min-w-0">
-                        <p className="mb-1 font-semibold">
-                          Meta&apos;s answer{row.httpStatus ? ` (${row.httpStatus})` : ""}
-                        </p>
-                        <pre className="bg-card max-h-72 overflow-auto rounded-md border p-2.5 font-mono text-[11.5px] leading-normal">
-                          {row.metaResponse === null
-                            ? "No answer yet."
-                            : JSON.stringify(row.metaResponse, null, 2)}
-                        </pre>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      {/* A table with its headings, with or without rows (QA NF26-24). On a
+          phone: event, response, time and status (capi-m2). */}
+      <div className="overflow-x-auto rounded-lg border">
+        <table className="w-full text-sm" aria-label="Meta events">
+          <thead className="border-b">
+            <tr>
+              <th scope="col" className={cn(head, "max-sm:hidden")}>
+                Time
+              </th>
+              <th scope="col" className={head}>
+                Event
+              </th>
+              <th scope="col" className={head}>
+                Response
+              </th>
+              <th scope="col" className={cn(head, "sm:hidden")}>
+                Time
+              </th>
+              <th scope="col" className={head}>
+                Server send
+              </th>
+              <th scope="col" className={cn(head, "max-sm:hidden")}>
+                Sent with
+              </th>
+              <th scope="col" className={cn(head, "max-sm:hidden")}>
+                Browser pixel
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {log.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="text-muted-foreground px-3 py-6 text-center">
+                  No events yet. They appear here after the next response.
+                </td>
+              </tr>
+            ) : (
+              log.map((row) => (
+                <EventRow
+                  key={row.id}
+                  formId={formId}
+                  row={row}
+                  open={open === row.id}
+                  onToggle={() => setOpen(open === row.id ? null : row.id)}
+                  onRetry={onRetry}
+                  busy={busy}
+                  readOnly={readOnly}
+                />
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
       <p className="text-muted-foreground text-xs leading-normal">
         Meta doesn&apos;t say per event how well it matched or whether it counted the
-        browser and server copies as one. See Events Manager for match quality and
+        browser and server copies as one. See <EventsManager /> for match quality and
         deduplication.
       </p>
+    </>
+  );
+}
+
+function EventRow({
+  formId,
+  row,
+  open,
+  onToggle,
+  onRetry,
+  busy,
+  readOnly,
+}: {
+  formId: string;
+  row: MetaLogRow;
+  open: boolean;
+  onToggle: () => void;
+  onRetry: (id: string) => void;
+  busy: string | null;
+  readOnly: boolean;
+}) {
+  const status = sendStatus(row);
+  const cell = "px-3 py-2 align-middle";
+  const time = <LocalTime iso={row.createdAt} variant="inbox" />;
+  return (
+    <>
+      <tr>
+        <td className={cn(cell, "text-muted-foreground whitespace-nowrap max-sm:hidden")}>
+          {time}
+        </td>
+        <td className={cell}>
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-expanded={open}
+            className="fc-focus min-h-11 text-left font-semibold underline-offset-2 hover:underline"
+          >
+            {row.eventName}
+          </button>
+        </td>
+        <td className={cn(cell, "font-mono text-xs")}>
+          {row.responseId ? (
+            <Link
+              href={`/forms/${formId}/responses/${row.responseId}`}
+              className="underline underline-offset-2"
+            >
+              {responseLabel(row)}
+            </Link>
+          ) : (
+            responseLabel(row)
+          )}
+        </td>
+        <td
+          className={cn(
+            cell,
+            "text-muted-foreground text-xs whitespace-nowrap sm:hidden",
+          )}
+        >
+          {time}
+        </td>
+        <td className={cell}>
+          <span className="flex flex-wrap items-center gap-2">
+            <StatusChip tone={status.tone} size="sm">
+              {status.text}
+            </StatusChip>
+            {row.status === "failed" && row.responseId && !readOnly && (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={busy !== null}
+                onClick={() => onRetry(row.id)}
+              >
+                {busy === `retry:${row.id}` && <ButtonSpinner />}
+                Retry now
+              </Button>
+            )}
+          </span>
+        </td>
+        <td className={cn(cell, "text-muted-foreground max-sm:hidden")}>
+          {row.sentWith.join(", ") || "—"}
+        </td>
+        <td className={cn(cell, "text-muted-foreground max-sm:hidden")}>
+          {pixelLabel(row.pixelFired)}
+        </td>
+      </tr>
+      {open && (
+        <tr>
+          <td colSpan={7} className="bg-muted/40 px-3 py-3 text-xs">
+            <div className="flex flex-col gap-3">
+              {row.errorMessage && row.status !== "test" && (
+                <p className="text-destructive text-sm">{row.errorMessage}</p>
+              )}
+              <div className="grid gap-3 md:grid-cols-2">
+                <div className="min-w-0">
+                  <p className="mb-1 font-semibold">Sent (customer details hashed)</p>
+                  <pre className="bg-card max-h-72 overflow-auto rounded-md border p-2.5 font-mono text-[11.5px] leading-normal">
+                    {JSON.stringify(row.payload, null, 2)}
+                  </pre>
+                </div>
+                <div className="min-w-0">
+                  <p className="mb-1 font-semibold">
+                    Meta&apos;s answer{row.httpStatus ? ` (${row.httpStatus})` : ""}
+                  </p>
+                  <pre className="bg-card max-h-72 overflow-auto rounded-md border p-2.5 font-mono text-[11.5px] leading-normal">
+                    {row.metaResponse === null
+                      ? "No answer yet."
+                      : JSON.stringify(row.metaResponse, null, 2)}
+                  </pre>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+      )}
     </>
   );
 }

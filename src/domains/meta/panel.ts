@@ -132,8 +132,12 @@ export function metaStats(
   const real = rows.filter((r) => r.response_id !== null);
   const received = real.filter((r) => r.status === "sent");
   return {
+    // Held rows (waiting for a token) haven't gone anywhere yet, though
+    // Meta's refusal of the old token left a status on them (QA NF26-05).
     sent: real.filter(
-      (r) => r.status === "sent" || r.status === "retrying" || r.http_status !== null,
+      (r) =>
+        r.status !== "held" &&
+        (r.status === "sent" || r.status === "retrying" || r.http_status !== null),
     ).length,
     received: received.length,
     pixelBlocked: received.filter((r) => r.pixel_fired === false).length,

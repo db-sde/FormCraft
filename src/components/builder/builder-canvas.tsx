@@ -7,7 +7,7 @@ import {
   QuestionMediaView,
 } from "@/components/runtime/question-media";
 import { scrollToMediaSettings } from "./media-settings";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { showsMadeWith } from "@/domains/forms/branding";
 import { AlertTriangle, Eye, Flag, Palette } from "lucide-react";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
@@ -36,6 +36,9 @@ import { useRecallMenu, type RecallChoice } from "./recall-menu";
 import { cn } from "cn";
 import { TapWord } from "@/components/shared/tap-word";
 import { ContentBlocks } from "@/components/runtime/content-blocks";
+import { SummaryCard } from "@/components/runtime/summary-card";
+import { evaluateCalculations } from "@/domains/logic/calculations";
+import { testAnswers } from "@/domains/logic/calculation-builder";
 import { BLOCKS_SECTION_ID } from "./content-blocks-settings";
 
 /** Text edited in place on the stage: the full width, growing taller as
@@ -314,6 +317,13 @@ export function BuilderCanvas({
             onLabelFocused={onLabelFocused}
             recall={recall}
             recallWarning={recallWarning}
+            summary={
+              schema &&
+              item.question.type === "statement" &&
+              item.question.settings.summary ? (
+                <CanvasSummary schema={schema} summary={item.question.settings.summary} />
+              ) : null
+            }
             answers={
               onCanvas &&
               schema &&
@@ -394,9 +404,12 @@ function QuestionStage({
   recall,
   recallWarning,
   answers,
+  summary,
 }: {
   /** The answers edited in place, instead of the inert preview. */
   answers?: React.ReactNode;
+  /** A summary screen's lines, worked out with test answers (NF26-18). */
+  summary?: React.ReactNode;
   recall: RecallChoice[];
   recallWarning: string | null;
   theme: ThemeV1;
@@ -585,6 +598,7 @@ function QuestionStage({
           <MediaShell media={media} node={mediaNode}>
             {label}
             {description}
+            {summary}
             <div className="mt-2 flex items-center gap-3">
               <StageButton
                 tabIndex={-1}
@@ -843,6 +857,27 @@ function EndingStage({
 
 /** The progress bar and its words as the live form shows them: no bar
  * when it's switched off, and the chosen label (QA FC17-24). */
+/** A summary screen's lines on the canvas, with the test answers the
+ * calculation editor uses, so the owner sees what respondents will. */
+function CanvasSummary({
+  schema,
+  summary,
+}: {
+  schema: FormSchemaV1;
+  summary: NonNullable<Extract<QuestionV1, { type: "statement" }>["settings"]["summary"]>;
+}) {
+  const values = useMemo(
+    () => evaluateCalculations(schema, { answers: testAnswers(schema) }),
+    [schema],
+  );
+  return (
+    <div className="flex flex-col gap-1.5">
+      <SummaryCard summary={summary} schema={schema} values={values} recall={(t) => t} />
+      <span className="text-[12px] text-(--st-muted)">Shown with test answers.</span>
+    </div>
+  );
+}
+
 function canvasProgress(
   theme: ThemeV1,
   share: number,

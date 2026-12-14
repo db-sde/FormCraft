@@ -51,6 +51,20 @@ export async function layoutGraph(
   const questions = graph.nodes.filter((n) => n.kind === "question").length;
   const elk = await elkFor(questions);
   const ids = new Set(graph.nodes.map((n) => n.id));
+  const edges = graph.edges.filter((e) => ids.has(e.from) && ids.has(e.to));
+  const reached = new Set(edges.map((e) => e.to));
+  // A question nothing leads to sits after the one before it, as in the
+  // list, instead of out at the start (QA NF26-20). Layout only: no line
+  // is drawn for these.
+  const placeholders: typeof edges = [];
+  let previous: string | null = null;
+  for (const n of graph.nodes) {
+    if (n.kind !== "question") continue;
+    if (previous && !reached.has(n.id)) {
+      placeholders.push({ kind: "next", id: `layout-${n.id}`, from: previous, to: n.id });
+    }
+    previous = n.id;
+  }
   const root: ElkNode = {
     id: "root",
     layoutOptions: {
@@ -65,18 +79,25 @@ export async function layoutGraph(
       "elk.layered.nodePlacement.strategy": "BRANDES_KOEPF",
       "elk.separateConnectedComponents": "false",
     },
-    children: graph.nodes.map((n) => ({ id: n.id, ...NODE_SIZE[n.kind] })),
-    edges: graph.edges
-      .filter((e) => ids.has(e.from) && ids.has(e.to))
-      .map((e) => ({
-        id: e.id,
-        sources: [e.from],
-        targets: [e.to],
-        labels:
-          e.kind === "rule" && !e.always
-            ? [{ text: e.label, ...labelSize(e.label) }]
-            : undefined,
-      })),
+    children: graph.nodes.map((n) => ({
+      id: n.id,
+      ...NODE_SIZE[n.kind],
+      // An ending nothing leads to stays with the other endings, at the
+      // far side, not out at the start (QA NF26-20).
+      layoutOptions:
+        n.kind === "ending" && !reached.has(n.id)
+          ? { "elk.layered.layering.layerConstraint": "LAST" }
+          : undefined,
+    })),
+    edges: [...edges, ...placeholders].map((e) => ({
+      id: e.id,
+      sources: [e.from],
+      targets: [e.to],
+      labels:
+        e.kind === "rule" && !e.always
+          ? [{ text: e.label, ...labelSize(e.label) }]
+          : undefined,
+    })),
   };
   const out = await elk.layout(root);
   const positions: Positions = {};

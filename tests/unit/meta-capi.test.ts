@@ -292,6 +292,18 @@ describe("the event log", () => {
     ).toEqual({ sent: 4, received: 3, pixelBlocked: 2, failed: 2, leads: 2 });
   });
 
+  it("doesn't count events held for a token as sent (QA NF26-05)", () => {
+    const held = {
+      status: "held",
+      event_name: "Lead",
+      response_id: "r",
+      // Meta's refusal of the old token is kept on the row.
+      http_status: 401,
+      pixel_fired: true,
+    };
+    expect(metaStats([held, held]).sent).toBe(0);
+  });
+
   it("names the details that went", () => {
     expect(sentWith({ user_data: { em: ["x"], ph: ["y"], fbc: "fb.1.2.c" } })).toEqual([
       "Email",

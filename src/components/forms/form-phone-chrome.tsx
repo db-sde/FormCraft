@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PhoneHeaderSlot } from "./phone-header-slot";
 import { usePathname } from "next/navigation";
 import { Share2 } from "lucide-react";
 import type { PublishState } from "@/domains/forms/queries";
@@ -45,15 +46,18 @@ export function FormPhoneTop({
       title={title}
       status={<FormPhoneStatusLine status={phoneStatusFor(state)} />}
       actions={
-        state === "live" ? (
-          <Link
-            href={`/forms/${formId}/share`}
-            aria-label="Share"
-            className="fc-focus hover:bg-hover-wash grid size-11 shrink-0 place-items-center rounded-full"
-          >
-            <Share2 className="size-5" />
-          </Link>
-        ) : null
+        <>
+          <PhoneHeaderSlot />
+          {state === "live" ? (
+            <Link
+              href={`/forms/${formId}/share`}
+              aria-label="Share"
+              className="fc-focus hover:bg-hover-wash grid size-11 shrink-0 place-items-center rounded-full"
+            >
+              <Share2 className="size-5" />
+            </Link>
+          ) : null}
+        </>
       }
     />
   );

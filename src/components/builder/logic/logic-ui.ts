@@ -406,7 +406,15 @@ export function describeRule(rule: RuleV1, schema: FormSchemaV1): string {
       ? `While ${describeCondition(rule.when, schema)}: ${actions}`
       : `Always: ${actions}`;
   }
-  const when = rule.when ? `if ${describeCondition(rule.when, schema)}, ` : "";
+  // No condition after a question: say so, rather than leave it out
+  // (QA NF26-21: "After 2 · …: if any answer, end with …").
+  const always =
+    !rule.when || (rule.when.type === "all" && rule.when.conditions.length === 0);
+  const when = !always
+    ? `if ${describeCondition(rule.when!, schema)}, `
+    : rule.on.event === "question_answered"
+      ? "if any answer, "
+      : "";
   return `${describeTrigger(rule, schema)}: ${when}${rule.then
     .map((a) => describeAction(a, schema))
     .join(", then ")}`;
