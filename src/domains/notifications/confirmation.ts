@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import { compileFormSchema, parseFormSchema } from "@/domains/forms/schema";
+import { translateSchema } from "@/domains/forms/i18n";
 import { getWorkspacePlan } from "@/domains/billing/entitlements";
 import { takeQuota } from "@/domains/billing/quotas";
 import { renderRecall } from "@/domains/logic/recall";
@@ -201,6 +202,37 @@ export type ConfirmationResult =
         | "send_failed";
     };
 
+/** The email's subject, message and button in `language`, line by line
+ * where a current translation is on record (P2 spec 10): one made from
+ * today's text and not waiting for a look. Otherwise the original. */
+export async function translatedConfirmation(
+  admin: Client,
+  formId: string,
+  language: string,
+  settings: ConfirmationSettings,
+): Promise<ConfirmationSettings> {
+  const { data } = await admin
+    .from("form_translations")
+    .select("key, text, source_text, needs_look")
+    .eq("form_id", formId)
+    .eq("lang", language)
+    .in("key", ["email.subject", "email.body", "email.cta"]);
+  const pick = (key: string, source: string) => {
+    const row = (data ?? []).find((r) => r.key === key);
+    return row && !row.needs_look && row.text.trim() && row.source_text === source
+      ? row.text
+      : source;
+  };
+  return {
+    ...settings,
+    subject: pick("email.subject", settings.subject),
+    body: pick("email.body", settings.body),
+    ctaLabel: settings.ctaLabel
+      ? pick("email.cta", settings.ctaLabel)
+      : settings.ctaLabel,
+  };
+}
+
 /** Sends the confirmation for a completed response, at most once.
  * Never throws: it runs after the response is saved. Service role. */
 export async function sendConfirmationEmail(
@@ -225,7 +257,7 @@ export async function sendConfirmationEmail(
     const { data: response } = await admin
       .from("responses")
       .select(
-        "form_id, form_version_id, status, spam_suspected, hidden_fields, random_seed, completed_at, forms!inner(workspace_id)",
+        "form_id, form_version_id, status, spam_suspected, hidden_fields, random_seed, completed_at, language, forms!inner(workspace_id)",
       )
       .eq("id", responseId)
       .single();
@@ -309,6 +341,14 @@ export async function sendConfirmationEmail(
       now: response.completed_at ? new Date(response.completed_at) : undefined,
     });
     const { brand, fromName, from } = await workspaceEmailBrand(admin, workspaceId);
+    // In the language they filled the form in, when it's one of the
+    // form's other languages (P2 spec 10).
+    const language =
+      response.language &&
+      response.language !== (schema.languages?.default ?? "en") &&
+      (schema.languages?.others as string[] | undefined)?.includes(response.language)
+        ? response.language
+        : null;
     // The creator's own template (Starter and up), else the standard one.
     const stored = await templateForSend(
       admin,
@@ -329,8 +369,15 @@ export async function sendConfirmationEmail(
         : {
             ...buildConfirmationEmail({
               brand,
-              settings,
-              schema,
+              settings: language
+                ? await translatedConfirmation(
+                    admin,
+                    response.form_id,
+                    language,
+                    settings,
+                  )
+                : settings,
+              schema: language ? translateSchema(schema, language) : schema,
               answers,
               variables: walk.variables,
               hidden,

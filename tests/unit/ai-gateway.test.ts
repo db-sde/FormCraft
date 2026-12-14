@@ -60,10 +60,14 @@ describe("one gateway for every AI call", () => {
 
   it("the feature list matches the database's", async () => {
     const { AI_FEATURES } = await import("@/domains/ai/gateway");
-    const seeded = migration
-      .match(/insert into private\.ai_settings \(feature\) values([\s\S]*?);/)![1]
-      .match(/'([a-z_]+)'/g)!
-      .map((s) => s.slice(1, -1));
+    // Migration 73 seeded the first ones; later migrations add more.
+    const all = readdirSync(join(root, "supabase/migrations"))
+      .sort()
+      .map((name) => readFileSync(join(root, "supabase/migrations", name), "utf8"))
+      .join("\n");
+    const seeded = [
+      ...all.matchAll(/insert into private\.ai_settings \(feature\) values([\s\S]*?);/g),
+    ].flatMap((m) => m[1].match(/'([a-z_]+)'/g)!.map((s) => s.slice(1, -1)));
     expect([...seeded].sort()).toEqual([...AI_FEATURES].sort());
   });
 

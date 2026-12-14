@@ -208,6 +208,8 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "white-label phase C: sign-in, password-reset and sign-up links on an agency's own address, made with the Auth admin API (generateLink sends nothing) and emailed in the agency's name; only to people in that agency's workspaces",
   "src/lib/white-label/current-app-host.ts":
     "white-label phase C: the brand of the agency app host this request came in on (agency name, its own workspace's white-label settings), before anyone is signed in; reads no tenant content",
+  "src/app/(form)/forms/[id]/translation-actions.ts":
+    "AI translation (P2 spec 10): charges AI credits (ai_begin, service-role only) and keeps translation_jobs rows, which members can only read, after checking the user can edit the form; translation lines are written with the member's client",
   "src/domains/audit/record.ts": "narrow helper that holds the key itself",
   "src/lib/analytics/track.ts": "analytics events (written by the server only)",
 };

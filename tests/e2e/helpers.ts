@@ -229,3 +229,30 @@ export async function logOutViaUI(page: Page) {
   await page.getByRole("menuitem", { name: "Log out" }).click();
   await page.waitForURL("**/login");
 }
+
+/** Listens on the stand-in AI port, waiting while another spec file
+ * (another worker) holds it: the app server sends every model call to
+ * that one port, so the specs that need it take turns. */
+export async function listenOnFakeAiPort(
+  server: import("node:http").Server,
+  port: number,
+  waitMs = 90_000,
+) {
+  const deadline = Date.now() + waitMs;
+  for (;;) {
+    try {
+      await new Promise<void>((resolve, reject) => {
+        server.once("error", reject);
+        server.listen(port, "127.0.0.1", () => {
+          server.off("error", reject);
+          resolve();
+        });
+      });
+      return;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "EADDRINUSE" || Date.now() > deadline)
+        throw error;
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+  }
+}

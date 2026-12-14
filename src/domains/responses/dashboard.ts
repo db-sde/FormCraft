@@ -1060,6 +1060,7 @@ export async function buildResponsesTable(
     calculations: unknown;
     last_edited_at: string | null;
     edit_count: number;
+    language: string | null;
   }[] = [];
   for (let from = 0; ; from += FETCH_PAGE) {
     const { data, error } = await filteredResponses<(typeof responses)[number]>(
@@ -1067,7 +1068,7 @@ export async function buildResponsesTable(
       formId,
       view,
       filters,
-      "id, completed_at, last_active_at, started_at, ending_id, form_version_id, referrer, utm_source, utm_medium, utm_campaign, utm_term, utm_content, hidden_fields, random_seed, calculations, last_edited_at, edit_count",
+      "id, completed_at, last_active_at, started_at, ending_id, form_version_id, referrer, utm_source, utm_medium, utm_campaign, utm_term, utm_content, hidden_fields, random_seed, calculations, last_edited_at, edit_count, language",
       undefined,
     )
       .order(view === "completed" ? "completed_at" : "last_active_at", {
@@ -1083,6 +1084,11 @@ export async function buildResponsesTable(
     if (data.length < FETCH_PAGE) break;
   }
 
+  // The language each was filled in (P2 spec 10), on forms that offer
+  // more than one, or whose responses came in more than one.
+  const languageColumn =
+    (latestSchema?.languages?.others.length ?? 0) > 0 ||
+    new Set(responses.map((r) => r.language).filter(Boolean)).size > 1;
   const schemaCache = new Map<string, FormSchemaV1>();
   const answersByResponse = new Map<string, Map<string, unknown>>();
   const uploadNames = new Map<string, string>();
@@ -1241,6 +1247,7 @@ export async function buildResponsesTable(
       }
     }
 
+    if (languageColumn) row.Language = response.language ?? "";
     Object.assign(row, {
       Referrer: response.referrer ?? "",
       "UTM source": response.utm_source ?? "",
@@ -1263,6 +1270,7 @@ export async function buildResponsesTable(
     ...calcColumns.map((name) => `calc:${name}`),
     ...defaultQuestions.map(keptColumn),
     ...(options.choiceIds ? choiceIdQuestions.map(choiceIdColumn) : []),
+    ...(languageColumn ? ["Language"] : []),
     ...ATTRIBUTION_COLUMNS,
   ];
   if (rows.length > MAX_SYNCHRONOUS_EXPORT_ROWS) {

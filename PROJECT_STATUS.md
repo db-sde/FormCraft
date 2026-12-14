@@ -8,6 +8,21 @@ Last updated: 2026-12-15
 Owner's order: growth flywheel version 1 first, then the P2 specs with
 their plan gates as written. See DECISIONS.md (2026-12-14).
 
+- **P2 spec 10, AI auto-translation: deployed.** Migration
+  129 (`form_translations`, `translation_jobs`,
+  `forms.translation_options`, the `form_translate` AI feature,
+  `ai_begin` with `p_cost`, `ai_refund`) applied to production on 15 Dec 2026. Built:
+  ten more languages (Indian and RTL), Translate with AI (cost per
+  language, what to fill, tone, glossary), batch-by-batch runs with
+  progress, pause and stop, the review table (filters, search, edit by
+  hand, retranslate), stale warnings on Publish, the respondent's globe
+  picker and phone sheet, the language recorded at submit, the CSV
+  Language column and translated confirmation emails. Next on track B:
+  spec 7.
+- Checked: `npm run check` (1316 unit tests), integration
+  `ai-translation` (13, with a stand-in Messages API) and 16 related
+  suites (145), e2e `ai-translation` (2) and `multilingual` (3) on a
+  local production build.
 - **P2 spec 5, lead checks: deployed.** Migration 128 (`email_domain_lists`,
   `email_domain_checks`, `forms.keep_consent_certificates`, insert-only
   `consent_certificates`, `complete_response_atomic` sealing the
@@ -19,7 +34,7 @@ their plan gates as written. See DECISIONS.md (2026-12-14).
   Consent certificates, the response page's certificate card with PDF
   and JSON, `/consent/verify`, the table's shield, the CSV column,
   `consentCertificateId` in the API and webhooks, and the weekly
-  throwaway-list refresh. Next on track B: spec 10.
+  throwaway-list refresh.
 - Checked: `npm run check` (1301 unit tests), integration `lead-checks`
   (8, with a stand-in DNS server, Trash and restore) and 12 related
   suites, e2e `lead-checks` (4) plus 23 related specs (75) on a local

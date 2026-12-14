@@ -80,6 +80,13 @@ const CompleteBody = z.object({
     })
     .optional()
     .catch(undefined),
+  /** The language they finished in (P2 spec 10); kept only if the form
+   * offers it. */
+  language: z
+    .string()
+    .regex(/^[a-z]{2}$/)
+    .optional()
+    .catch(undefined),
 });
 
 /** How long the server took, in the reply's Server-Timing header, so a
@@ -260,6 +267,7 @@ async function complete(
             ...parsed.data.consent,
             userAgent: request.headers.get("user-agent") ?? undefined,
           },
+          language: parsed.data.language,
         },
       );
     } catch (error) {

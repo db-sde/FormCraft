@@ -131,6 +131,10 @@ import { calculationIssues } from "@/domains/logic/calculation-issues";
 import { newCalculation, testAnswers } from "@/domains/logic/calculation-builder";
 import { MAX_CALCULATIONS, type CalculationV1 } from "@/domains/forms/schema/logic-model";
 import { TranslationsEditor } from "./translations-editor";
+import { useTranslationRun } from "./use-translation-run";
+import { staleCounts } from "@/domains/forms/translation-units";
+import { LANGUAGE_ENGLISH_NAMES, type LanguageCode } from "@/domains/forms/i18n";
+import { confirmDialog } from "@/components/ui/confirm";
 import { QuestionLogicPanel } from "./logic/question-logic-panel";
 import {
   describeCondition,
@@ -475,6 +479,13 @@ export function FormBuilder({
       setSaveState((state) => (state === "saved" || state === "idle" ? "saving" : state));
     },
     [],
+  );
+  // AI translation (P2 spec 10): kept here, so a run carries on whatever
+  // the builder shows.
+  const translationRun = useTranslationRun(
+    formId,
+    setSchema,
+    (schema.languages?.others.length ?? 0) > 0,
   );
   // Undo and redo for every kind of edit (QA FC4-22), recorded as the
   // form changes; an undo or redo itself isn't recorded.
@@ -1478,6 +1489,30 @@ export function FormBuilder({
           "Your latest changes haven't saved yet. Please try again in a moment.",
       });
       return;
+    }
+    // Translations made from older text (P2 spec 10): the live form would
+    // keep showing them, so say so first.
+    const stale = Object.entries(
+      staleCounts(latestSchemaRef.current, translationRun.rows),
+    );
+    if (stale.length > 0) {
+      const lines = stale.reduce((sum, [, n]) => sum + n, 0);
+      const ok = await confirmDialog({
+        title: `${stale
+          .map(
+            ([lang, n]) => `${n} ${LANGUAGE_ENGLISH_NAMES[lang as LanguageCode] ?? lang}`,
+          )
+          .join(" and ")} line${lines === 1 ? " is" : "s are"} out of date`,
+        description:
+          "You changed the text they were translated from. The live form shows the older translation until you translate or edit them in Languages.",
+        confirmLabel: "Publish anyway",
+        cancelLabel: "Review them",
+      });
+      if (!ok) {
+        setPublishing(false);
+        setSelection({ kind: "languages" });
+        return;
+      }
     }
     let result: Awaited<ReturnType<typeof onPublish>>;
     try {
@@ -2940,9 +2975,12 @@ export function FormBuilder({
                   />
                 ) : selection.kind === "languages" ? (
                   <TranslationsEditor
+                    formId={formId}
                     schema={schema}
                     onChange={updateLogic}
                     allowed={multilingual}
+                    run={translationRun}
+                    flush={flushPendingSave}
                   />
                 ) : selection.kind === "calculation" ? (
                   calculationEditor(selection.id, false)

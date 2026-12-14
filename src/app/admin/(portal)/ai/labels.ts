@@ -8,4 +8,5 @@ export const FEATURE_LABEL: Record<string, string> = {
   response_analysis: "Analyse responses",
   response_summary: "Summarise responses",
   follow_up: "Follow-up questions (respondents)",
+  form_translate: "Translate a form",
 };

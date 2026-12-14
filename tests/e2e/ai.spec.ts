@@ -8,6 +8,7 @@ import {
   createConfirmedUser,
   createPublishedForm,
   deleteUser,
+  listenOnFakeAiPort,
   loginViaUI,
 } from "./helpers";
 
@@ -75,7 +76,7 @@ test.beforeAll(async () => {
       );
     });
   });
-  await new Promise<void>((resolve) => server.listen(FAKE_AI_PORT, "127.0.0.1", resolve));
+  await listenOnFakeAiPort(server, FAKE_AI_PORT);
 });
 
 test.afterAll(async () => {

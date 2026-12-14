@@ -635,6 +635,27 @@ archive_slug, archive_title)`, service role only: checks the actor is
   integrations, filters notification recipients to the new workspace,
   and writes the redirects. Returns what it turned off.
 
+## AI translation (migration 129, P2 spec 10)
+
+- `form_translations (form_id, lang, key, text, source_text, origin
+human|machine, locked, needs_look, look_reason, updated_at)`, primary
+  key `(form_id, lang, key)`: one row per translated line. `key` names
+  the line (`meta.title`, `q.<id>.label`, `q.<id>.opt.<id>`,
+  `q.<id>.f.<path>`, `e.<id>.title`, `email.subject`, …); `source_text`
+  is the English it was made from, so a line is stale when they differ.
+  Members read; editors write. The draft's `schema.translations` holds
+  the text that's served; these rows hold the status.
+- `translation_jobs`: a run's languages, options, items (`{lang, key}`),
+  progress per language, credits estimated and used, status
+  (queued / running / done / failed / cancelled), `stop_reason`
+  (credits / ai) and a `lease_until` while a batch runs. Members read;
+  written by the service role only.
+- `forms.translation_options jsonb`: the form's saved tone and glossary.
+- `ai_begin(workspace, feature, limit, p_cost)`: `p_cost` charges that
+  many credits (null: the feature's per-call price; 0: only checks AI
+  is on). `ai_refund(workspace, credits)` gives credits back when a
+  model call fails. Both service role only.
+
 ## Identity & versioning rules encoded in schema
 
 - Question ids are `text` (short nanoid), generated client-side at

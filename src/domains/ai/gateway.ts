@@ -36,6 +36,7 @@ export const AI_FEATURES = [
   "response_analysis",
   "response_summary",
   "follow_up",
+  "form_translate",
 ] as const;
 export type AiFeature = (typeof AI_FEATURES)[number];
 
@@ -64,6 +65,8 @@ export const AI_PLAN_FEATURE: Record<AiFeature, Feature | null> = {
   response_analysis: "ai_insights",
   response_summary: "ai_insights",
   follow_up: null,
+  // Translation (P2 spec 10): every plan with form languages.
+  form_translate: "multilingual",
 };
 
 export const AI_PAUSED: AiFailure = {
@@ -135,7 +138,14 @@ const SQL_NULL_LIMIT = null as unknown as number;
  */
 export async function beginAi(
   admin: Client,
-  input: { feature: AiFeature; workspaceId: string; entitlements: Entitlements },
+  input: {
+    feature: AiFeature;
+    workspaceId: string;
+    entitlements: Entitlements;
+    /** Credits to take instead of the model's per-call price: translation
+     * charges by length (P2 spec 10). 0 checks AI is on, spending nothing. */
+    credits?: number;
+  },
 ): Promise<{ ok: true; ai: AiSession } | AiFailure> {
   const needs = AI_PLAN_FEATURE[input.feature];
   if (needs && !input.entitlements[needs]) {
@@ -145,6 +155,9 @@ export async function beginAi(
     p_workspace_id: input.workspaceId,
     p_feature: input.feature,
     p_credit_limit: input.entitlements.ai_credits_per_month ?? SQL_NULL_LIMIT,
+    ...(input.credits !== undefined
+      ? { p_cost: Math.max(0, Math.ceil(input.credits)) }
+      : {}),
   });
   if (error) throw error;
   const grant = data as unknown as
@@ -174,6 +187,25 @@ export async function beginAi(
     ok: true,
     ai: session(admin, input.workspaceId, input.feature, grant.model, grant.max_tokens),
   };
+}
+
+/** Gives back credits taken by beginAi for work that then failed (a
+ * translation batch the model couldn't do). */
+export async function refundAiCredits(
+  admin: Client,
+  workspaceId: string,
+  credits: number,
+): Promise<void> {
+  if (credits <= 0) return;
+  const { error } = await admin.rpc("ai_refund", {
+    p_workspace_id: workspaceId,
+    p_credits: credits,
+  });
+  if (error) {
+    console.error(
+      JSON.stringify({ event: "ai_refund_failed", workspaceId, message: error.message }),
+    );
+  }
 }
 
 function session(

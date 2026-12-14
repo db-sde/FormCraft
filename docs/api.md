@@ -80,7 +80,11 @@ duplicate: false }`, or `409 duplicate_response` with the message:
 `POST /api/responses/:id/complete`
 
 - body: `{ clientRevision, lastQuestionId, answers, idempotencyKey (uuid),
-trap?, captchaToken?, meta? }`
+trap?, captchaToken?, meta?, language? }`
+- `language` (P2 spec 10): the two-letter language the respondent
+  finished in. Recorded on the response when the form offers it;
+  anything else is ignored. Consent wording and the confirmation email
+  follow it.
 - `meta` (Formflow features, stage 3, only from a form sending to Meta's
   Conversions API): `{ consent?, fbp?, fbc?, pixelFired?, url? }`. The
   consent line's tick; Meta's browser and click ids (dropped unless

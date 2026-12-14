@@ -2260,6 +2260,54 @@ export type Database = {
           },
         ];
       };
+      form_translations: {
+        Row: {
+          form_id: string;
+          key: string;
+          lang: string;
+          locked: boolean;
+          look_reason: string | null;
+          needs_look: boolean;
+          origin: string;
+          source_text: string;
+          text: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          form_id: string;
+          key: string;
+          lang: string;
+          locked?: boolean;
+          look_reason?: string | null;
+          needs_look?: boolean;
+          origin: string;
+          source_text: string;
+          text: string;
+          updated_at?: string;
+        };
+        Update: {
+          form_id?: string;
+          key?: string;
+          lang?: string;
+          locked?: boolean;
+          look_reason?: string | null;
+          needs_look?: boolean;
+          origin?: string;
+          source_text?: string;
+          text?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "form_translations_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       form_versions: {
         Row: {
           created_at: string;
@@ -2372,6 +2420,7 @@ export type Database = {
           staff_paused_by: string | null;
           tiktok_pixel_id: string | null;
           title: string;
+          translation_options: Json;
           updated_at: string;
           workspace_id: string;
           workspace_template_id: string | null;
@@ -2433,6 +2482,7 @@ export type Database = {
           staff_paused_by?: string | null;
           tiktok_pixel_id?: string | null;
           title: string;
+          translation_options?: Json;
           updated_at?: string;
           workspace_id: string;
           workspace_template_id?: string | null;
@@ -2493,6 +2543,7 @@ export type Database = {
           staff_paused_by?: string | null;
           tiktok_pixel_id?: string | null;
           title?: string;
+          translation_options?: Json;
           updated_at?: string;
           workspace_id?: string;
           workspace_template_id?: string | null;
@@ -4473,6 +4524,79 @@ export type Database = {
         };
         Relationships: [];
       };
+      translation_jobs: {
+        Row: {
+          created_at: string;
+          created_by: string;
+          credits_estimated: number;
+          credits_used: number;
+          done: number;
+          finished_at: string | null;
+          form_id: string;
+          id: string;
+          items: Json;
+          langs: string[];
+          lease_until: string | null;
+          options: Json;
+          progress: Json;
+          status: string;
+          stop_reason: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by: string;
+          credits_estimated: number;
+          credits_used?: number;
+          done?: number;
+          finished_at?: string | null;
+          form_id: string;
+          id?: string;
+          items?: Json;
+          langs: string[];
+          lease_until?: string | null;
+          options?: Json;
+          progress?: Json;
+          status: string;
+          stop_reason?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string;
+          credits_estimated?: number;
+          credits_used?: number;
+          done?: number;
+          finished_at?: string | null;
+          form_id?: string;
+          id?: string;
+          items?: Json;
+          langs?: string[];
+          lease_until?: string | null;
+          options?: Json;
+          progress?: Json;
+          status?: string;
+          stop_reason?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "translation_jobs_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "translation_jobs_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       trash_items: {
         Row: {
           deleted_at: string;
@@ -5561,7 +5685,12 @@ export type Database = {
         }[];
       };
       ai_begin: {
-        Args: { p_credit_limit: number; p_feature: string; p_workspace_id: string };
+        Args: {
+          p_cost?: number;
+          p_credit_limit: number;
+          p_feature: string;
+          p_workspace_id: string;
+        };
         Returns: Json;
       };
       ai_record_usage: {
@@ -5577,6 +5706,10 @@ export type Database = {
           p_workspace_id: string;
         };
         Returns: number;
+      };
+      ai_refund: {
+        Args: { p_credits: number; p_workspace_id: string };
+        Returns: undefined;
       };
       analytics_rolled_count: {
         Args: { p_event_type: string; p_form_id: string; p_since: string };

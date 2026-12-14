@@ -1,4 +1,5 @@
 import type { FormSchemaV1 } from "./schema/v1";
+import { withTextAt } from "./translation-paths";
 
 /**
  * Multilingual forms (PRD P2.21). Two parts:
@@ -22,10 +23,54 @@ export const LANGUAGES = {
   ja: "日本語",
   zh: "中文",
   ar: "العربية",
+  // P2 spec 10.
+  mr: "मराठी",
+  gu: "ગુજરાતી",
+  bn: "বাংলা",
+  ta: "தமிழ்",
+  te: "తెలుగు",
+  kn: "ಕನ್ನಡ",
+  ml: "മലയാളം",
+  pa: "ਪੰਜਾਬੀ",
+  ur: "اردو",
+  he: "עברית",
 } as const;
 export type LanguageCode = keyof typeof LANGUAGES;
 export const LANGUAGE_CODES = Object.keys(LANGUAGES) as LanguageCode[];
-export const RTL_LANGUAGES = new Set<LanguageCode>(["ar"]);
+export const RTL_LANGUAGES = new Set<LanguageCode>(["ar", "ur", "he"]);
+
+/** Each language's name in English, for the builder ("मराठी · Marathi"). */
+export const LANGUAGE_ENGLISH_NAMES: Record<LanguageCode, string> = {
+  en: "English",
+  es: "Spanish",
+  fr: "French",
+  de: "German",
+  pt: "Portuguese",
+  it: "Italian",
+  nl: "Dutch",
+  hi: "Hindi",
+  ja: "Japanese",
+  zh: "Chinese",
+  ar: "Arabic",
+  mr: "Marathi",
+  gu: "Gujarati",
+  bn: "Bengali",
+  ta: "Tamil",
+  te: "Telugu",
+  kn: "Kannada",
+  ml: "Malayalam",
+  pa: "Punjabi",
+  ur: "Urdu",
+  he: "Hebrew",
+};
+
+/** "मराठी · Marathi"; English alone for English. */
+export function languageLabel(code: string): string {
+  const native = LANGUAGES[code as LanguageCode];
+  const english = LANGUAGE_ENGLISH_NAMES[code as LanguageCode];
+  if (!native) return code;
+  return native === english ? native : `${native} · ${english}`;
+}
 
 export type UiStrings = {
   ok: string;
@@ -79,6 +124,8 @@ export type UiStrings = {
   takingYouTo: string;
   stayHere: string;
   showTranscript: string;
+  /** Under the language picker (P2 spec 10). */
+  answersStay: string;
 };
 
 const EN: UiStrings = {
@@ -122,10 +169,12 @@ const EN: UiStrings = {
   takingYouTo: "Taking you to {host} in {n}…",
   stayHere: "Stay here",
   showTranscript: "Show transcript",
+  answersStay: "Your answers stay when you switch",
 };
 
 const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
   es: {
+    answersStay: "Tus respuestas se conservan al cambiar",
     answerBelow: "Responde abajo",
     takingYouTo: "Te llevamos a {host} en {n}…",
     stayHere: "Quedarme aquí",
@@ -158,6 +207,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "Idioma",
   },
   fr: {
+    answersStay: "Vos réponses restent si vous changez",
     answerBelow: "Répondez plus bas",
     takingYouTo: "Redirection vers {host} dans {n}…",
     stayHere: "Rester ici",
@@ -191,6 +241,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "Langue",
   },
   de: {
+    answersStay: "Deine Antworten bleiben beim Wechseln erhalten",
     answerBelow: "Antwort weiter unten",
     takingYouTo: "Weiter zu {host} in {n}…",
     stayHere: "Hier bleiben",
@@ -224,6 +275,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "Sprache",
   },
   pt: {
+    answersStay: "Suas respostas continuam ao trocar",
     answerBelow: "Responda abaixo",
     takingYouTo: "Levando você para {host} em {n}…",
     stayHere: "Ficar aqui",
@@ -251,6 +303,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "Idioma",
   },
   it: {
+    answersStay: "Le tue risposte restano quando cambi",
     answerBelow: "Rispondi qui sotto",
     takingYouTo: "Ti portiamo su {host} tra {n}…",
     stayHere: "Resta qui",
@@ -274,6 +327,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "Lingua",
   },
   nl: {
+    answersStay: "Je antwoorden blijven bewaard als je wisselt",
     answerBelow: "Antwoord hieronder",
     takingYouTo: "We sturen je naar {host} over {n}…",
     stayHere: "Hier blijven",
@@ -297,6 +351,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "Taal",
   },
   hi: {
+    answersStay: "भाषा बदलने पर भी आपके उत्तर बने रहते हैं",
     answerBelow: "जवाब नीचे दें",
     takingYouTo: "{n} में आपको {host} पर ले जा रहे हैं…",
     stayHere: "यहीं रहें",
@@ -320,6 +375,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "भाषा",
   },
   ja: {
+    answersStay: "切り替えても回答はそのまま残ります",
     answerBelow: "回答は下へ",
     takingYouTo: "{n} 秒後に {host} へ移動します…",
     stayHere: "このページにとどまる",
@@ -343,6 +399,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "言語",
   },
   zh: {
+    answersStay: "切换后你的回答仍会保留",
     answerBelow: "在下方作答",
     takingYouTo: "{n} 秒后前往 {host}…",
     stayHere: "留在此页",
@@ -366,6 +423,7 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     language: "语言",
   },
   ar: {
+    answersStay: "تبقى إجاباتك عند التبديل",
     answerBelow: "أجب في الأسفل",
     takingYouTo: "سننقلك إلى {host} خلال {n}…",
     stayHere: "البقاء هنا",
@@ -387,6 +445,246 @@ const UI: Partial<Record<LanguageCode, Partial<UiStrings>>> = {
     savedAsYouGo: "تُحفظ إجاباتك أثناء الإجابة.",
     finishLater: "أكمل لاحقًا",
     language: "اللغة",
+  },
+  mr: {
+    answersStay: "भाषा बदलली तरी तुमची उत्तरे राहतात",
+    answerBelow: "उत्तर खाली द्या",
+    takingYouTo: "{n} मध्ये तुम्हाला {host} वर नेत आहोत…",
+    stayHere: "इथेच राहा",
+    watchToContinue: "पुढे जाण्यासाठी पाहा",
+    videoWatched: "व्हिडिओ पाहून झाला. तुम्ही पुढे जाऊ शकता.",
+    showTranscript: "उतारा दाखवा",
+    responseSent: "तुमचा प्रतिसाद पाठवला आहे.",
+    required: "(आवश्यक)",
+    nowRequired: "हा प्रश्न आता आवश्यक आहे.",
+    next: "पुढे",
+    ok: "ठीक आहे",
+    submit: "सबमिट करा",
+    start: "सुरू करा",
+    continue: "पुढे चला",
+    back: "मागे",
+    pressEnter: "Enter ↵ दाबा",
+    typeAnswer: "तुमचे उत्तर इथे लिहा…",
+    chooseMany: "हवे तितके निवडा",
+    savedAsYouGo: "तुमची उत्तरे सोबतच जतन होतात.",
+    finishLater: "नंतर पूर्ण करा",
+    language: "भाषा",
+  },
+  gu: {
+    answersStay: "ભાષા બદલો તો પણ તમારા જવાબો રહે છે",
+    answerBelow: "જવાબ નીચે આપો",
+    takingYouTo: "{n} માં તમને {host} પર લઈ જઈ રહ્યા છીએ…",
+    stayHere: "અહીં જ રહો",
+    watchToContinue: "આગળ વધવા માટે જુઓ",
+    videoWatched: "વીડિયો જોઈ લીધો. તમે આગળ વધી શકો છો.",
+    showTranscript: "ટ્રાન્સક્રિપ્ટ બતાવો",
+    responseSent: "તમારો જવાબ મોકલાઈ ગયો છે.",
+    required: "(જરૂરી)",
+    nowRequired: "આ પ્રશ્ન હવે જરૂરી છે.",
+    next: "આગળ",
+    ok: "બરાબર",
+    submit: "સબમિટ કરો",
+    start: "શરૂ કરો",
+    continue: "ચાલુ રાખો",
+    back: "પાછળ",
+    pressEnter: "Enter ↵ દબાવો",
+    typeAnswer: "તમારો જવાબ અહીં લખો…",
+    chooseMany: "જેટલા જોઈએ એટલા પસંદ કરો",
+    savedAsYouGo: "તમારા જવાબો સાથે સાથે સચવાય છે.",
+    finishLater: "પછી પૂરું કરો",
+    language: "ભાષા",
+  },
+  bn: {
+    answersStay: "ভাষা বদলালেও আপনার উত্তর থেকে যায়",
+    answerBelow: "নিচে উত্তর দিন",
+    takingYouTo: "{n}-এ আপনাকে {host}-এ নিয়ে যাওয়া হচ্ছে…",
+    stayHere: "এখানেই থাকুন",
+    watchToContinue: "এগোতে ভিডিওটি দেখুন",
+    videoWatched: "ভিডিও দেখা হয়েছে। আপনি এগোতে পারেন।",
+    showTranscript: "ট্রান্সক্রিপ্ট দেখান",
+    responseSent: "আপনার উত্তর পাঠানো হয়েছে।",
+    required: "(আবশ্যক)",
+    nowRequired: "এই প্রশ্নটি এখন আবশ্যক।",
+    next: "পরবর্তী",
+    ok: "ঠিক আছে",
+    submit: "জমা দিন",
+    start: "শুরু করুন",
+    continue: "চালিয়ে যান",
+    back: "পিছনে",
+    pressEnter: "Enter ↵ চাপুন",
+    typeAnswer: "এখানে আপনার উত্তর লিখুন…",
+    chooseMany: "যত খুশি বেছে নিন",
+    savedAsYouGo: "আপনার উত্তর সঙ্গে সঙ্গে সংরক্ষিত হয়।",
+    finishLater: "পরে শেষ করুন",
+    language: "ভাষা",
+  },
+  ta: {
+    answersStay: "மொழியை மாற்றினாலும் உங்கள் பதில்கள் இருக்கும்",
+    answerBelow: "கீழே பதிலளிக்கவும்",
+    takingYouTo: "{n} இல் உங்களை {host} க்கு அழைத்துச் செல்கிறோம்…",
+    stayHere: "இங்கேயே இருங்கள்",
+    watchToContinue: "தொடர வீடியோவைப் பாருங்கள்",
+    videoWatched: "வீடியோ பார்த்தாயிற்று. நீங்கள் தொடரலாம்.",
+    showTranscript: "எழுத்துப்படியைக் காட்டு",
+    responseSent: "உங்கள் பதில் அனுப்பப்பட்டது.",
+    required: "(கட்டாயம்)",
+    nowRequired: "இந்தக் கேள்வி இப்போது கட்டாயம்.",
+    next: "அடுத்து",
+    ok: "சரி",
+    submit: "சமர்ப்பிக்கவும்",
+    start: "தொடங்கு",
+    continue: "தொடரவும்",
+    back: "பின்செல்",
+    pressEnter: "Enter ↵ அழுத்தவும்",
+    typeAnswer: "உங்கள் பதிலை இங்கே தட்டச்சு செய்யவும்…",
+    chooseMany: "எத்தனை வேண்டுமானாலும் தேர்ந்தெடுக்கவும்",
+    savedAsYouGo: "உங்கள் பதில்கள் உடனுக்குடன் சேமிக்கப்படும்.",
+    finishLater: "பிறகு முடிக்கவும்",
+    language: "மொழி",
+  },
+  te: {
+    answersStay: "భాష మార్చినా మీ సమాధానాలు అలాగే ఉంటాయి",
+    answerBelow: "కింద సమాధానం ఇవ్వండి",
+    takingYouTo: "{n}లో మిమ్మల్ని {host}కి తీసుకెళ్తున్నాం…",
+    stayHere: "ఇక్కడే ఉండండి",
+    watchToContinue: "కొనసాగడానికి వీడియో చూడండి",
+    videoWatched: "వీడియో చూశారు. మీరు కొనసాగవచ్చు.",
+    showTranscript: "ట్రాన్స్‌క్రిప్ట్ చూపించు",
+    responseSent: "మీ సమాధానం పంపబడింది.",
+    required: "(తప్పనిసరి)",
+    nowRequired: "ఈ ప్రశ్న ఇప్పుడు తప్పనిసరి.",
+    next: "తదుపరి",
+    ok: "సరే",
+    submit: "సమర్పించండి",
+    start: "ప్రారంభించండి",
+    continue: "కొనసాగించండి",
+    back: "వెనుకకు",
+    pressEnter: "Enter ↵ నొక్కండి",
+    typeAnswer: "మీ సమాధానాన్ని ఇక్కడ టైప్ చేయండి…",
+    chooseMany: "ఎన్నైనా ఎంచుకోండి",
+    savedAsYouGo: "మీ సమాధానాలు ఎప్పటికప్పుడు సేవ్ అవుతాయి.",
+    finishLater: "తర్వాత పూర్తి చేయండి",
+    language: "భాష",
+  },
+  kn: {
+    answersStay: "ಭಾಷೆ ಬದಲಿಸಿದರೂ ನಿಮ್ಮ ಉತ್ತರಗಳು ಉಳಿಯುತ್ತವೆ",
+    answerBelow: "ಕೆಳಗೆ ಉತ್ತರಿಸಿ",
+    takingYouTo: "{n} ನಲ್ಲಿ ನಿಮ್ಮನ್ನು {host} ಗೆ ಕರೆದೊಯ್ಯುತ್ತಿದ್ದೇವೆ…",
+    stayHere: "ಇಲ್ಲೇ ಇರಿ",
+    watchToContinue: "ಮುಂದುವರಿಯಲು ವೀಡಿಯೊ ನೋಡಿ",
+    videoWatched: "ವೀಡಿಯೊ ನೋಡಿ ಆಯಿತು. ನೀವು ಮುಂದುವರಿಯಬಹುದು.",
+    showTranscript: "ಪ್ರತಿಲಿಪಿ ತೋರಿಸಿ",
+    responseSent: "ನಿಮ್ಮ ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ಕಳುಹಿಸಲಾಗಿದೆ.",
+    required: "(ಕಡ್ಡಾಯ)",
+    nowRequired: "ಈ ಪ್ರಶ್ನೆ ಈಗ ಕಡ್ಡಾಯವಾಗಿದೆ.",
+    next: "ಮುಂದೆ",
+    ok: "ಸರಿ",
+    submit: "ಸಲ್ಲಿಸಿ",
+    start: "ಪ್ರಾರಂಭಿಸಿ",
+    continue: "ಮುಂದುವರಿಸಿ",
+    back: "ಹಿಂದೆ",
+    pressEnter: "Enter ↵ ಒತ್ತಿ",
+    typeAnswer: "ನಿಮ್ಮ ಉತ್ತರವನ್ನು ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ…",
+    chooseMany: "ಎಷ್ಟು ಬೇಕಾದರೂ ಆಯ್ಕೆಮಾಡಿ",
+    savedAsYouGo: "ನಿಮ್ಮ ಉತ್ತರಗಳನ್ನು ಜೊತೆಜೊತೆಗೇ ಉಳಿಸಲಾಗುತ್ತದೆ.",
+    finishLater: "ನಂತರ ಮುಗಿಸಿ",
+    language: "ಭಾಷೆ",
+  },
+  ml: {
+    answersStay: "ഭാഷ മാറ്റിയാലും നിങ്ങളുടെ ഉത്തരങ്ങൾ നിലനിൽക്കും",
+    answerBelow: "താഴെ ഉത്തരം നൽകുക",
+    takingYouTo: "{n}-ൽ നിങ്ങളെ {host}-ലേക്ക് കൊണ്ടുപോകുന്നു…",
+    stayHere: "ഇവിടെ തുടരുക",
+    watchToContinue: "തുടരാൻ വീഡിയോ കാണുക",
+    videoWatched: "വീഡിയോ കണ്ടു. നിങ്ങൾക്ക് തുടരാം.",
+    showTranscript: "ട്രാൻസ്ക്രിപ്റ്റ് കാണിക്കുക",
+    responseSent: "നിങ്ങളുടെ പ്രതികരണം അയച്ചു.",
+    required: "(നിർബന്ധം)",
+    nowRequired: "ഈ ചോദ്യം ഇപ്പോൾ നിർബന്ധമാണ്.",
+    next: "അടുത്തത്",
+    ok: "ശരി",
+    submit: "സമർപ്പിക്കുക",
+    start: "ആരംഭിക്കുക",
+    continue: "തുടരുക",
+    back: "പിന്നോട്ട്",
+    pressEnter: "Enter ↵ അമർത്തുക",
+    typeAnswer: "നിങ്ങളുടെ ഉത്തരം ഇവിടെ ടൈപ്പ് ചെയ്യുക…",
+    chooseMany: "എത്ര വേണമെങ്കിലും തിരഞ്ഞെടുക്കാം",
+    savedAsYouGo: "നിങ്ങളുടെ ഉത്തരങ്ങൾ അപ്പപ്പോൾ സേവ് ചെയ്യപ്പെടും.",
+    finishLater: "പിന്നീട് പൂർത്തിയാക്കുക",
+    language: "ഭാഷ",
+  },
+  pa: {
+    answersStay: "ਭਾਸ਼ਾ ਬਦਲਣ 'ਤੇ ਵੀ ਤੁਹਾਡੇ ਜਵਾਬ ਰਹਿੰਦੇ ਹਨ",
+    answerBelow: "ਹੇਠਾਂ ਜਵਾਬ ਦਿਓ",
+    takingYouTo: "{n} ਵਿੱਚ ਤੁਹਾਨੂੰ {host} 'ਤੇ ਲੈ ਜਾ ਰਹੇ ਹਾਂ…",
+    stayHere: "ਇੱਥੇ ਹੀ ਰਹੋ",
+    watchToContinue: "ਅੱਗੇ ਵਧਣ ਲਈ ਵੀਡੀਓ ਦੇਖੋ",
+    videoWatched: "ਵੀਡੀਓ ਦੇਖ ਲਈ। ਤੁਸੀਂ ਅੱਗੇ ਵਧ ਸਕਦੇ ਹੋ।",
+    showTranscript: "ਟ੍ਰਾਂਸਕ੍ਰਿਪਟ ਦਿਖਾਓ",
+    responseSent: "ਤੁਹਾਡਾ ਜਵਾਬ ਭੇਜ ਦਿੱਤਾ ਗਿਆ ਹੈ।",
+    required: "(ਲਾਜ਼ਮੀ)",
+    nowRequired: "ਇਹ ਸਵਾਲ ਹੁਣ ਲਾਜ਼ਮੀ ਹੈ।",
+    next: "ਅੱਗੇ",
+    ok: "ਠੀਕ ਹੈ",
+    submit: "ਜਮ੍ਹਾਂ ਕਰੋ",
+    start: "ਸ਼ੁਰੂ ਕਰੋ",
+    continue: "ਜਾਰੀ ਰੱਖੋ",
+    back: "ਪਿੱਛੇ",
+    pressEnter: "Enter ↵ ਦਬਾਓ",
+    typeAnswer: "ਆਪਣਾ ਜਵਾਬ ਇੱਥੇ ਲਿਖੋ…",
+    chooseMany: "ਜਿੰਨੇ ਚਾਹੋ ਚੁਣੋ",
+    savedAsYouGo: "ਤੁਹਾਡੇ ਜਵਾਬ ਨਾਲ-ਨਾਲ ਸੰਭਾਲੇ ਜਾਂਦੇ ਹਨ।",
+    finishLater: "ਬਾਅਦ ਵਿੱਚ ਪੂਰਾ ਕਰੋ",
+    language: "ਭਾਸ਼ਾ",
+  },
+  ur: {
+    answersStay: "زبان بدلنے پر بھی آپ کے جوابات برقرار رہتے ہیں",
+    answerBelow: "نیچے جواب دیں",
+    takingYouTo: "{n} میں آپ کو {host} پر لے جا رہے ہیں…",
+    stayHere: "یہیں رہیں",
+    watchToContinue: "آگے بڑھنے کے لیے ویڈیو دیکھیں",
+    videoWatched: "ویڈیو دیکھ لی۔ آپ آگے بڑھ سکتے ہیں۔",
+    showTranscript: "ٹرانسکرپٹ دکھائیں",
+    responseSent: "آپ کا جواب بھیج دیا گیا ہے۔",
+    required: "(لازمی)",
+    nowRequired: "یہ سوال اب لازمی ہے۔",
+    next: "اگلا",
+    ok: "ٹھیک ہے",
+    submit: "جمع کریں",
+    start: "شروع کریں",
+    continue: "جاری رکھیں",
+    back: "پیچھے",
+    pressEnter: "Enter ↵ دبائیں",
+    typeAnswer: "اپنا جواب یہاں لکھیں…",
+    chooseMany: "جتنے چاہیں منتخب کریں",
+    savedAsYouGo: "آپ کے جوابات ساتھ ساتھ محفوظ ہوتے ہیں۔",
+    finishLater: "بعد میں مکمل کریں",
+    language: "زبان",
+  },
+  he: {
+    answersStay: "התשובות שלך נשמרות גם כשמחליפים שפה",
+    answerBelow: "התשובה למטה",
+    takingYouTo: "מעבירים אותך אל {host} בעוד {n}…",
+    stayHere: "להישאר כאן",
+    watchToContinue: "יש לצפות בסרטון כדי להמשיך",
+    videoWatched: "הסרטון נצפה. אפשר להמשיך.",
+    showTranscript: "הצגת תמליל",
+    responseSent: "התשובה שלך נשלחה.",
+    required: "(חובה)",
+    nowRequired: "שאלה זו היא עכשיו חובה.",
+    next: "הבא",
+    ok: "אישור",
+    submit: "שליחה",
+    start: "התחלה",
+    continue: "המשך",
+    back: "הקודם",
+    pressEnter: "יש ללחוץ Enter ↵",
+    typeAnswer: "יש להקליד את התשובה כאן…",
+    chooseMany: "אפשר לבחור כמה שרוצים",
+    savedAsYouGo: "התשובות שלך נשמרות תוך כדי.",
+    finishLater: "להשלים מאוחר יותר",
+    language: "שפה",
   },
 };
 
@@ -461,12 +759,17 @@ export function translateSchema(schema: FormSchemaV1, language: string): FormSch
         const value = tq[key];
         if (value?.trim()) settings[key] = value.trim();
       }
-      return {
+      let shown = {
         ...q,
         label: pick(tq.label, q.label),
         description: pickOptional(tq.description, q.description),
         settings,
       } as typeof q;
+      // Everything else, by path; only where the question has text.
+      for (const [path, value] of Object.entries(tq.fields ?? {})) {
+        if (value?.trim()) shown = withTextAt(shown, path, value.trim());
+      }
+      return shown;
     }),
     endings: schema.endings.map((e) => {
       const te = t.endings?.[e.id];

@@ -1231,6 +1231,17 @@ const languageCode = z.enum([
   "ja",
   "zh",
   "ar",
+  // P2 spec 10.
+  "mr",
+  "gu",
+  "bn",
+  "ta",
+  "te",
+  "kn",
+  "ml",
+  "pa",
+  "ur",
+  "he",
 ]);
 const translatedText = (max: number) => safeText(max).optional();
 
@@ -1252,6 +1263,12 @@ export const TranslationV1 = z.object({
         /** Matrix rows and columns, by their ids. */
         rows: z.record(stableId, safeText(300)).optional(),
         columns: z.record(stableId, safeText(300)).optional(),
+        /** Every other piece of text in the question, by its path
+         * ("settings.otherLabel", "blocks.b2.text"): see
+         * translation-paths.ts (P2 spec 10). */
+        fields: z
+          .record(z.string().regex(/^[A-Za-z0-9_.-]{1,150}$/), safeText(20000))
+          .optional(),
       }),
     )
     .optional(),

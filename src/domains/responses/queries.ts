@@ -13,6 +13,7 @@ import {
 } from "@/domains/forms/repeat-group";
 import { normalizeConsent } from "@/domains/forms/consent-record";
 import { normalizeCheckbox } from "@/domains/forms/toggles";
+import { formLanguages, translateSchema } from "@/domains/forms/i18n";
 import { validVariantTag } from "@/domains/forms/variant-tests";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
@@ -356,8 +357,12 @@ export async function startResponse(
 export function filterAnswersToKnownQuestions(
   schema: FormSchemaV1,
   answers: AnswerMap,
+  /** The respondent's language: a ticked box records its text as they
+   * read it (P2 spec 10). */
+  language?: string | null,
 ): AnswerMap {
-  const byId = new Map(schema.questions.map((q) => [q.id, q]));
+  const shown = language ? translateSchema(schema, language) : schema;
+  const byId = new Map(shown.questions.map((q) => [q.id, q]));
   const known: AnswerMap = {};
   for (const [questionId, value] of Object.entries(answers)) {
     const question = byId.get(questionId);
@@ -491,7 +496,7 @@ export async function saveResponseAnswers(
 ): Promise<{ status: ResponseStatus; revision: number }> {
   const { data: response, error: responseError } = await admin
     .from("responses")
-    .select("form_id, form_version_id, status")
+    .select("form_id, form_version_id, status, language")
     .eq("id", responseId)
     .maybeSingle();
   if (responseError) throw responseError;
@@ -509,7 +514,10 @@ export async function saveResponseAnswers(
   if (versionError) throw versionError;
   const version = parseFormSchema(versionRow.schema);
   // Hidden on the live form (P1 spec 10): only a link value is kept.
-  const known = storableAnswers(version, filterAnswersToKnownQuestions(version, answers));
+  const known = storableAnswers(
+    version,
+    filterAnswersToKnownQuestions(version, answers, response.language),
+  );
   // "Same answer" counting partial responses (P1 spec 8): a saved
   // answer to the matched question is kept as a fingerprint now.
   const repeats = readDuplicateBlocking(versionRow.forms.duplicate_blocking);
@@ -856,6 +864,9 @@ export async function completeResponse(
      * when each consent box was ticked (the browser's clock) and the
      * browser. */
     consent?: { pageUrl?: string; ticks?: Record<string, string>; userAgent?: string };
+    /** The language it was filled in at the end (the respondent may have
+     * switched): recorded if the form offers it (P2 spec 10). */
+    language?: string;
   } = {},
 ): Promise<CompleteResult> {
   const { data: response, error } = await admin
@@ -900,6 +911,21 @@ export async function completeResponse(
     .single();
   if (versionError) throw versionError;
   const compiled = compileFormSchema(parseFormSchema(versionRow.schema));
+  // The language it was finished in, if the form offers it.
+  let language = response.language;
+  if (
+    options.language &&
+    options.language !== response.language &&
+    (formLanguages(compiled.schema) as string[]).includes(options.language)
+  ) {
+    language = options.language;
+    const { error: languageError } = await admin
+      .from("responses")
+      .update({ language })
+      .eq("id", responseId)
+      .neq("status", "completed");
+    if (languageError) throw languageError;
+  }
   const repeatSettings = readDuplicateBlocking(versionRow.forms.duplicate_blocking);
   const repeats =
     repeatSettings && !(await options.isMember?.(versionRow.forms.workspace_id))
@@ -910,7 +936,7 @@ export async function completeResponse(
   // here; the form itself sends the respondent's.
   const knownAnswers = withSavedDefaults(
     compiled.schema.questions,
-    filterAnswersToKnownQuestions(compiled.schema, answers),
+    filterAnswersToKnownQuestions(compiled.schema, answers, language),
   );
 
   // Said before any answer is checked: fixing answers can't help once
@@ -977,7 +1003,7 @@ export async function completeResponse(
       workspaceId: versionRow.forms.workspace_id,
       keep: versionRow.forms.keep_consent_certificates,
       workspace: versionRow.forms.workspaces as unknown as CertificateWorkspace,
-      language: response.language,
+      language,
       preview: response.is_preview,
       spam: !!options.spamSuspected,
     },

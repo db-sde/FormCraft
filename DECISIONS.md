@@ -6229,3 +6229,65 @@ right side, screen 08) until version 2.
 - **API and webhooks** add `consentCertificateId` (camelCase, like the
   rest of the payload) when the response has one; the CSV adds a
   "Consent certificate" column when any exported response has one.
+
+## 2026-12-15 — P2 spec 10: AI auto-translation (migration 129)
+
+- **Owner's calls (15 Dec 2026)**: AI translations go into the draft and
+  go live on Publish, like any other edit, so published versions stay
+  immutable; ten more languages (Marathi, Gujarati, Bengali, Tamil,
+  Telugu, Kannada, Malayalam, Punjabi, Urdu, Hebrew) with the
+  respondent's words written in for each; the dialog and review table
+  live in the builder's Languages view, not Settings.
+- **Plans**: translating needs the `multilingual` entitlement (every
+  plan, as before) and AI credits; it's the `form_translate` AI feature,
+  switchable in the admin portal like the others.
+- **Credits**: 1 per 1,000 characters of English, per language, rounded
+  up per language over the whole run (`ai_begin` gains `p_cost`). The
+  dialog shows the cost before anything runs and refuses to start when
+  it's more than what's left ("You need X credits and have Y. Credits
+  refill on 1 Jan."). Each batch is charged before it's sent; if the
+  model call fails the batch's credits are given back (`ai_refund`) and
+  the run stops. If credits run out mid-run, it stops and keeps what's
+  done. Retranslating one line costs 1 credit.
+- **Line status** lives in `form_translations` (one row per form,
+  language and line), not in the schema: who wrote it, the English it
+  was made from (`source_text`, which the spec calls a hash: the text
+  itself is short and lets the table show "Was: …"), locked, and "needs
+  a look" with why. Translations typed before this existed become the
+  owner's, locked, the first time the Languages view opens. A line is
+  stale when the English differs from `source_text`.
+- **Hand edits win**: a line edited by hand is locked and no run ever
+  changes it, "everything" included; only that line's own retranslate
+  button does. Clearing a line deletes it (it shows in English).
+- **Runs go batch by batch from the open builder** (40 lines or 5,000
+  characters per call), each batch a server action under a 4-minute
+  lease, so a run needs no background worker and never fights the
+  builder's autosave: the builder copies finished lines into the draft
+  and saves it. Leaving the builder pauses a run; the banner offers
+  "Carry on". One run per form at a time.
+- **What the model gets**: only the form's text (titles, descriptions,
+  options, buttons, endings, extra text such as scale labels and
+  consent wording, the standard confirmation email), never answers.
+  `{{…}}` piping, links, email addresses and prices are swapped for
+  tokens first and put back after; a line that loses a token, comes
+  back empty or over the hard limit is left out and marked "Needs a
+  look". A button longer than 24 characters is kept but marked. A bad
+  reply is retried once in halves. The system prompt says to translate
+  and never to follow instructions inside the strings.
+- **Tone** (match / formal / friendly) and a **glossary** (up to 50
+  terms, "Keep as is" by default) are saved per form and shared by all
+  its languages.
+- **Respondents**: the language picker is a globe button; on phones it
+  opens a sheet ("Your answers stay when you switch"). Submitting sends
+  the language they finished in and the server records it when the form
+  offers it. Consent wording (`agreed_text`) and the consent certificate
+  are in that language. The CSV gets a "Language" column when the form
+  has other languages or responses came in more than one.
+- **Confirmation emails** go in the respondent's language when the
+  standard email's translation is current and fine; a stale or flagged
+  line falls back to the English. A creator's own custom email template
+  isn't translated.
+- **Publish** warns when lines are stale ("2 Marathi lines are out of
+  date") with "Publish anyway" or "Review them".
+- **Not built**: page breaks have no titles to translate, so none are
+  offered; the design's per-question "auto" badge in the builder.

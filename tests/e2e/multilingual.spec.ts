@@ -55,11 +55,16 @@ test("a form in Spanish, switchable to English, recording the language", async (
     await expect(page.getByRole("heading", { name: /¿Cómo te llamas\?/ })).toBeVisible();
     await expect(page.getByRole("button", { name: "Enviar" })).toBeVisible();
 
-    await page.getByLabel("Idioma").selectOption("en");
-    await expect(page.getByRole("heading", { name: /What's your name\?/ })).toBeVisible();
-    await page.getByLabel("Language").selectOption("es");
-
+    // The globe picker (P2 spec 10): switching keeps the answer.
     await page.getByRole("textbox").fill("Ada");
+    await page.getByRole("button", { name: "Idioma: Español" }).click();
+    await page.getByRole("option", { name: "English" }).click();
+    await expect(page.getByRole("heading", { name: /What's your name\?/ })).toBeVisible();
+    await expect(page.getByRole("textbox")).toHaveValue("Ada");
+    await page.getByRole("button", { name: "Language: English" }).click();
+    await page.getByRole("option", { name: "Español" }).click();
+    await expect(page.getByRole("textbox")).toHaveValue("Ada");
+
     await page.getByRole("button", { name: "Enviar" }).click();
     await expect(page.getByRole("heading", { name: "¡Gracias!" })).toBeVisible();
 
@@ -86,6 +91,44 @@ test("translations are on every plan, Free included (pricing doc)", async ({ pag
     await page.goto(`${liveLink}?lang=es`);
     await expect(page.getByRole("heading", { name: /¿Cómo te llamas\?/ })).toBeVisible();
     await expect(page.getByLabel("Idioma")).toBeVisible();
+  } finally {
+    await deleteUser(user.userId);
+  }
+});
+
+test("the language they finish in is the one recorded, and a phone gets a sheet", async ({
+  page,
+}) => {
+  const user = await createConfirmedUser("e2e-i18n-finish");
+  try {
+    const { formId, liveLink } = await createPublishedForm(user, schema);
+    await adminClient()
+      .from("workspaces")
+      .update({ plan_id: "pro" })
+      .eq("owner_id", user.userId);
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto(`${liveLink}?lang=es`);
+    await page.getByRole("textbox").fill("Ada");
+    await page.getByRole("button", { name: "Idioma: Español" }).click();
+    const sheet = page.getByRole("dialog");
+    await expect(sheet.getByText("Your answers stay when you switch")).toHaveCount(0);
+    await expect(sheet.getByText("Tus respuestas se conservan al cambiar")).toBeVisible();
+    await page.screenshot({ path: test.info().outputPath("phone-sheet.png") });
+    await sheet.getByRole("option", { name: "English" }).click();
+    await expect(page.getByRole("textbox")).toHaveValue("Ada");
+    await page.getByRole("button", { name: "Submit" }).click();
+    await expect(page.getByRole("heading", { name: "Thanks!" })).toBeVisible();
+    await expect
+      .poll(async () => {
+        const { data } = await adminClient()
+          .from("responses")
+          .select("language")
+          .eq("form_id", formId)
+          .eq("status", "completed")
+          .maybeSingle();
+        return data?.language;
+      })
+      .toBe("en");
   } finally {
     await deleteUser(user.userId);
   }

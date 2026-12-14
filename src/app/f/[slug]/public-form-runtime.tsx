@@ -1,5 +1,6 @@
 "use client";
 
+import { LanguagePicker } from "@/components/runtime/language-picker";
 import {
   LeadChecksContext,
   consentPageUrl,
@@ -40,12 +41,7 @@ import {
 } from "@/domains/forms/prefill";
 import type { ResumeResult } from "@/domains/responses/resume";
 import { newSeed } from "@/domains/logic/random";
-import {
-  RTL_LANGUAGES,
-  translateSchema,
-  uiStrings,
-  type LanguageCode,
-} from "@/domains/forms/i18n";
+import { RTL_LANGUAGES, translateSchema, type LanguageCode } from "@/domains/forms/i18n";
 import { EmbedStateContext } from "@/components/runtime/content-blocks";
 import {
   OptionLimitsProvider,
@@ -976,6 +972,8 @@ export function PublicFormRuntime({
           // Same key on every retry: a submit whose response was lost
           // in transit is recognised server-side, never duplicated.
           idempotencyKey: current.idempotencyKey,
+          // The language they finished in (P2 spec 10).
+          language: languageRef.current,
           // Spam trap (see FormRuntime): real respondents never fill it.
           trap: honeypotValue(),
           captchaToken: turnstileRef.current?.token() ?? undefined,
@@ -1300,21 +1298,11 @@ export function PublicFormRuntime({
             >
               <FormCustomCss css={compiled.schema.theme.customCss} />
               {languages.length > 1 && (
-                <label className="absolute end-3 top-3 z-10 flex items-center gap-1.5 rounded-full bg-white/85 px-2.5 py-1 text-[12.5px] shadow-sm">
-                  <span className="sr-only">{uiStrings(language).language}</span>
-                  <select
-                    value={language}
-                    onChange={(e) => setLanguage(e.target.value)}
-                    className="bg-transparent font-semibold outline-none"
-                    aria-label={uiStrings(language).language}
-                  >
-                    {languages.map((l) => (
-                      <option key={l.code} value={l.code}>
-                        {l.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <LanguagePicker
+                  languages={languages}
+                  value={language}
+                  onChange={setLanguage}
+                />
               )}
               {captchaSiteKey && (
                 <Turnstile siteKey={captchaSiteKey} ref={turnstileRef} />
