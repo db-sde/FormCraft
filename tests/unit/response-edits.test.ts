@@ -128,6 +128,21 @@ describe("locked questions", () => {
     expect(locked.has("intro")).toBe(false);
   });
 
+  it("locks consent questions when there's a consent certificate (P2 spec 5)", () => {
+    const plain = form([
+      q("name", "short_text"),
+      q("calls", "checkbox", { consent: true, text: "Call me" }),
+      q("news", "yes_no", { display: "switch", consent: true }),
+      q("box", "checkbox", { text: "Not a consent" }),
+    ]);
+    expect(
+      Object.fromEntries(
+        lockedQuestions(plain, { locked: [] }, null, { consentCertificates: true }),
+      ),
+    ).toEqual({ calls: "consent", news: "consent" });
+    expect(lockedQuestions(plain, { locked: [] }, null).size).toBe(0);
+  });
+
   it("locks the question the confirmation email goes to", () => {
     const plain = form([q("name", "short_text"), q("mail", "email")]);
     expect(

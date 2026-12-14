@@ -212,12 +212,20 @@ export async function resolveEditLink(
   const confirmation = edits.settings.viaEmail
     ? await getConfirmationSettings(admin, r.form_id)
     : null;
+  // A consent certificate (P2 spec 5) records the consent as sent: its
+  // questions can't change after.
+  const { data: certificate } = await admin
+    .from("consent_certificates")
+    .select("id")
+    .eq("response_id", r.id)
+    .maybeSingle();
   const locked = lockedQuestions(
     schema,
     edits.settings,
     readPaymentConfig(form.payment_config),
     {
       recipient: confirmation?.enabled ? confirmation.recipientQuestionId : null,
+      consentCertificates: certificate !== null,
     },
   );
   // Limits per option (spec 12): while places are held for an unpaid

@@ -6216,6 +6216,12 @@ right side, screen 08) until version 2.
   that refuses updates, even for the service role. Not for previews or
   suspected spam. Deleting the response (after Trash) deletes it; the
   delete dialog says so.
+- **Edits keep certificates true** (owner's call, 15 Dec 2026): on a
+  response with a certificate, consent questions are locked on the edit
+  page ("it's in the response's consent certificate"); changing one is
+  `422 locked_changed`. Settings → Editing after sending lists them as
+  always locked when the form keeps certificates. Responses without a
+  certificate are unaffected.
 - **/consent/verify** takes an id and the JSON file and only says
   whether it matches (20 checks an hour per address). The design's
   "page fingerprint" and email/phone check rows on the certificate, and

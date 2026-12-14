@@ -154,7 +154,14 @@ export default async function FormSettingsPage({
   // where the email goes, and how many were edited lately.
   const editsSection =
     section === "edits" && (liveForm ?? draftForm)
-      ? await editsSectionData(admin, formId, (draftForm ?? liveForm)!, liveForm, access)
+      ? await editsSectionData(
+          admin,
+          formId,
+          (draftForm ?? liveForm)!,
+          liveForm,
+          access,
+          !!access?.keep_consent_certificates && plan.entitlements.consent_certificates,
+        )
       : null;
 
   // Consent certificates (P2 spec 5): the form's consent questions and
@@ -450,6 +457,8 @@ async function editsSectionData(
   draft: FormSchemaV1,
   live: FormSchemaV1 | null,
   access: { response_edits: Json | null; payment_config: Json | null } | null,
+  /** The form keeps consent certificates (P2 spec 5), on a plan that has them. */
+  keepsCertificates: boolean,
 ) {
   const confirmation = await getConfirmationSettings(admin, formId);
   const recipientId = confirmation.enabled ? confirmation.recipientQuestionId : null;
@@ -457,7 +466,7 @@ async function editsSectionData(
     draft,
     { locked: [] },
     readPaymentConfig(access?.payment_config ?? null),
-    { recipient: recipientId },
+    { recipient: recipientId, consentCertificates: keepsCertificates },
   );
   const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
   const [{ count: total }, { count: edited }] = await Promise.all([

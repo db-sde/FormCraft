@@ -9,6 +9,7 @@ import { refreshDisposableList } from "@/domains/leads/disposable-list";
 import { certificateJson, verifyCertificate } from "@/domains/leads/certificates";
 import { emailChecksOf } from "@/domains/leads/checks";
 import { restoreTrashItem, trashResponses } from "@/domains/trash";
+import { issueEditLink, updateFromEditLink } from "@/domains/responses/edits";
 import { startFakeDnsServer, DISPOSABLE_LIST } from "../e2e/fake-dns-server.mjs";
 
 vi.mock("server-only", () => ({}));
@@ -430,6 +431,63 @@ describe("consent certificates", () => {
       .select("id", { count: "exact", head: true })
       .eq("id", cert!.id);
     expect(count).toBe(0);
+  });
+
+  it("an edit can't change a consent its certificate recorded", async () => {
+    const EDITS = {
+      enabled: true,
+      viaEnding: true,
+      viaEmail: false,
+      window: "7d",
+      locked: [] as string[],
+      notify: false,
+      integrations: false,
+    };
+    const optional = structuredClone(schema) as unknown as {
+      questions: { id: string; required: boolean }[];
+    };
+    optional.questions.find((q) => q.id === "q_ok")!.required = false;
+    for (const keep of [true, false]) {
+      const formId = await newForm(keep);
+      await admin
+        .from("forms")
+        .update({ response_edits: EDITS as unknown as Json })
+        .eq("id", formId);
+      await admin.rpc("publish_form_version", {
+        target_form_id: formId,
+        compiled_schema: optional as unknown as Json,
+      });
+      const { responseId, result } = await submit(formId, good);
+      expect(result.ok).toBe(true);
+      const link = (await issueEditLink(admin, responseId))!;
+      const untick = await updateFromEditLink(admin, link.token, {
+        version: 1,
+        answers: { q_email: good.q_email, q_phone: good.q_phone, q_ok: { value: false } },
+      });
+      if (keep) {
+        expect(untick.ok).toBe(false);
+        if (!untick.ok) {
+          expect([untick.status, untick.code]).toEqual([422, "locked_changed"]);
+          expect(untick.errors?.[0].questionId).toBe("q_ok");
+        }
+        // Other answers still change; the consent, left out, stays as it was.
+        const other = await updateFromEditLink(admin, link.token, {
+          version: 1,
+          answers: { q_email: good.q_email, q_phone: "+91 98220 54321" },
+        });
+        expect(other).toMatchObject({ ok: true });
+        const { data: kept } = await admin
+          .from("answers")
+          .select("value")
+          .eq("response_id", responseId)
+          .eq("question_id", "q_ok")
+          .single();
+        expect(kept!.value).toMatchObject({ value: true });
+      } else {
+        // No certificate: nothing to keep in step with.
+        expect(untick.ok).toBe(true);
+      }
+    }
   });
 
   it("records an unticked optional consent as unticked", async () => {

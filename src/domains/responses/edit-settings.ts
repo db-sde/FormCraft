@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isConsentQuestion } from "@/domains/leads/checks";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import type { QuestionType } from "@/domains/forms/schema/question-types";
 import { exprRefs } from "@/domains/logic/calculations";
@@ -87,12 +88,14 @@ const NOT_ANSWERS: ReadonlySet<QuestionType> = new Set<QuestionType>([
   "page_break",
 ]);
 
-export type LockReason = "type" | "payment" | "verified" | "recipient" | "owner";
+export type LockReason =
+  "type" | "payment" | "verified" | "consent" | "recipient" | "owner";
 
 export const LOCK_REASON_TEXT: Record<LockReason, string> = {
   type: "this kind of answer is always kept",
   payment: "it sets the price",
   verified: "it was confirmed with a code",
+  consent: "it's in the response's consent certificate",
   recipient: "it receives the link",
   owner: "",
 };
@@ -136,8 +139,10 @@ function paymentInputs(schema: FormSchemaV1, payment: PaymentConfig | null): Set
 
 /**
  * Every locked question with why: always-locked types, what sets a
- * payment's price, email addresses confirmed with a code, and the
- * owner's picks.
+ * payment's price, email addresses confirmed with a code, consent
+ * questions when certificates are kept (P2 spec 5: a certificate is
+ * sealed at submit and an edit must not make it wrong), and the owner's
+ * picks.
  */
 export function lockedQuestions(
   schema: FormSchemaV1,
@@ -147,6 +152,9 @@ export function lockedQuestions(
     verifiedEmails?: boolean;
     /** The question the confirmation email (and the link) goes to. */
     recipient?: string | null;
+    /** The response has a consent certificate, or (Settings) the form
+     * keeps them. */
+    consentCertificates?: boolean;
   } = {},
 ): Map<string, LockReason> {
   const pay = paymentInputs(schema, payment);
@@ -157,6 +165,8 @@ export function lockedQuestions(
     else if (pay.has(q.id)) out.set(q.id, "payment");
     else if (options.verifiedEmails !== false && isCodeVerified(q))
       out.set(q.id, "verified");
+    else if (options.consentCertificates && isConsentQuestion(q))
+      out.set(q.id, "consent");
     else if (options.recipient === q.id) out.set(q.id, "recipient");
     else if (settings.locked.includes(q.id)) out.set(q.id, "owner");
   }
