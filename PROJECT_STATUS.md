@@ -8,9 +8,10 @@ Last updated: 2026-12-14
 Owner's order: growth flywheel version 1 first, then the P2 specs with
 their plan gates as written. See DECISIONS.md (2026-12-14).
 
-- **P2 spec 12, limits per option: built, not yet deployed.** Migration
-  126 (`option_limits`, `option_places`, the place-taking functions, a
-  hold-expiry job every minute and a nightly check) applied locally only.
+- **P2 spec 12, limits per option: deployed.** Migration 126
+  (`option_limits`, `option_places`, the place-taking functions, a
+  hold-expiry job every minute and a nightly check) applied to production
+  on 14 Dec 2026.
   Built: "Limit each option" on single choice, multiple choice and
   dropdown questions with live "N of M taken", counting from a number
   question, "N left" / "Full" / hidden options on the form, "All places
