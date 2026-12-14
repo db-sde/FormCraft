@@ -8,6 +8,19 @@ Last updated: 2026-12-14
 Owner's order: growth flywheel version 1 first, then the P2 specs with
 their plan gates as written. See DECISIONS.md (2026-12-14).
 
+- **P2 spec 5, lead checks: built, migration 128 not yet on
+  production.** Migration 128 (`email_domain_lists`,
+  `email_domain_checks`, `forms.keep_consent_certificates`, insert-only
+  `consent_certificates`, `complete_response_atomic` sealing the
+  certificate, the `lead_checks` and `consent_certificates`
+  entitlements). Built: email checks (typo suggestion, mail server,
+  throwaway, free, team, allowed domains, the owner's message), phone
+  checks (valid, countries, mobile only, fake numbers, E.164), the
+  builder's Checks sections and "This is a consent question", Settings →
+  Consent certificates, the response page's certificate card with PDF
+  and JSON, `/consent/verify`, the table's shield, the CSV column,
+  `consentCertificateId` in the API and webhooks, and the weekly
+  throwaway-list refresh. Next on track B: spec 10.
 - **P2 spec 6, respondents edit after submitting: deployed.**
   Migration 127 (`forms.response_edits`, the response's edit link hash,
   window, count, version; `response_versions`; `update_response_answers`;

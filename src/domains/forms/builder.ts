@@ -62,10 +62,12 @@ function defaultSettings(type: QuestionType): QuestionV1["settings"] {
       return {};
     case "long_text":
       return {};
+    // Lead checks (P2 spec 5): typo suggestions and, on Pro, the mail
+    // server check; real numbers only, no 9999999999.
     case "email":
-      return {};
+      return { checks: { typos: true, mx: true } };
     case "phone":
-      return {};
+      return { checks: { valid: true, blockFake: true } };
     case "url":
       return {};
     case "contact_info":

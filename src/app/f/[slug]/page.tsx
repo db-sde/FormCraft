@@ -447,6 +447,7 @@ export default async function PublicFormPage({
     languages: offered.map((code) => ({ code, name: LANGUAGES[code] })),
     initialLanguage: language,
     schedulingAllowed: entitlements.scheduling,
+    leadChecksPro: entitlements.lead_checks,
     embedded: embedded,
     lookOnly: embedded && query.preview === "1",
     experimentId: experimentId,

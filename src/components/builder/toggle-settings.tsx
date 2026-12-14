@@ -87,6 +87,12 @@ export function SwitchSettings({
               a Checkbox reads better.
             </PanelNote>
           )}
+          <ConsentQuestionSwitch
+            checked={!!s.consent}
+            onCheckedChange={(consent) =>
+              onChange({ ...question, settings: { ...s, consent: consent || undefined } })
+            }
+          />
         </>
       )}
     </>
@@ -143,7 +149,32 @@ export function CheckboxSettings({
         Each response keeps the text as shown and when it was ticked. A link can&apos;t
         tick it: a person has to.
       </PanelNote>
+      <ConsentQuestionSwitch
+        checked={!!s.consent}
+        onCheckedChange={(consent) =>
+          onChange({ ...question, settings: { ...s, consent: consent || undefined } })
+        }
+      />
     </>
+  );
+}
+
+/** "This is a consent question" (P2 spec 5): its wording and tick go into
+ * the response's consent certificate. For a checkbox or a switch. */
+export function ConsentQuestionSwitch({
+  checked,
+  onCheckedChange,
+}: {
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+}) {
+  return (
+    <SwitchRow
+      label="This is a consent question"
+      hint="Its exact wording and the tick go into each response's consent certificate, when the form keeps them (Settings, Consent certificates)."
+      checked={checked}
+      onCheckedChange={onCheckedChange}
+    />
   );
 }
 

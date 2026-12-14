@@ -1204,6 +1204,45 @@ export type Database = {
           },
         ];
       };
+      consent_certificates: {
+        Row: {
+          body: Json;
+          content_hash: string;
+          created_at: string;
+          id: string;
+          response_id: string;
+          signature: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: Json;
+          content_hash: string;
+          created_at?: string;
+          id: string;
+          response_id: string;
+          signature: string;
+          workspace_id: string;
+        };
+        Update: {
+          body?: Json;
+          content_hash?: string;
+          created_at?: string;
+          id?: string;
+          response_id?: string;
+          signature?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "consent_certificates_response_id_fkey";
+            columns: ["response_id"];
+            isOneToOne: true;
+            referencedRelation: "responses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       coupons: {
         Row: {
           active: boolean;
@@ -1320,6 +1359,25 @@ export type Database = {
           },
         ];
       };
+      email_domain_checks: {
+        Row: {
+          accepts_mail: boolean;
+          checked_at: string;
+          domain: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          accepts_mail: boolean;
+          checked_at?: string;
+          domain: string;
+        };
+        Update: {
+          accepts_mail?: boolean;
+          checked_at?: string;
+          domain?: string;
+        };
+        Relationships: [];
+      };
       email_domain_days: {
         Row: {
           bounced: number;
@@ -1352,6 +1410,28 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      email_domain_lists: {
+        Row: {
+          domain: string;
+          kind: string;
+          source: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          domain: string;
+          kind: string;
+          source: string;
+          updated_at?: string;
+        };
+        Update: {
+          domain?: string;
+          kind?: string;
+          source?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
       };
       email_domains: {
         Row: {
@@ -2261,6 +2341,7 @@ export type Database = {
           gtm_container_id: string | null;
           id: string;
           import_report: Json | null;
+          keep_consent_certificates: boolean;
           kiosk_config: Json | null;
           linkedin_conversion_id: string | null;
           linkedin_partner_id: string | null;
@@ -2321,6 +2402,7 @@ export type Database = {
           gtm_container_id?: string | null;
           id?: string;
           import_report?: Json | null;
+          keep_consent_certificates?: boolean;
           kiosk_config?: Json | null;
           linkedin_conversion_id?: string | null;
           linkedin_partner_id?: string | null;
@@ -2380,6 +2462,7 @@ export type Database = {
           gtm_container_id?: string | null;
           id?: string;
           import_report?: Json | null;
+          keep_consent_certificates?: boolean;
           kiosk_config?: Json | null;
           linkedin_conversion_id?: string | null;
           linkedin_partner_id?: string | null;
@@ -5822,6 +5905,7 @@ export type Database = {
       complete_response_atomic: {
         Args: {
           p_answers: Json;
+          p_certificate?: Json;
           p_ending_id: string;
           p_idempotency_key: string;
           p_last_question_id: string;

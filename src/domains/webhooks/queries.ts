@@ -228,11 +228,18 @@ async function loadResponseForDelivery(admin: Client, responseId: string) {
     .eq("response_id", responseId);
   if (answersError) throw answersError;
 
+  const { data: certificate } = await admin
+    .from("consent_certificates")
+    .select("id")
+    .eq("response_id", responseId)
+    .maybeSingle();
+
   const answers = Object.fromEntries(
     (answerRows ?? []).map((a) => [a.question_id, a.value]),
   ) as AnswerMap;
   return {
     formId: response.form_id,
+    consentCertificateId: certificate?.id ?? null,
     endingId: response.ending_id,
     submittedAt: response.completed_at ?? new Date().toISOString(),
     answers,
@@ -308,6 +315,7 @@ export async function enqueueWebhookDeliveries(
       hidden: response.results.hidden,
       calculations: response.results.calculations,
       shownLabels: response.shownLabels,
+      consentCertificateId: response.consentCertificateId,
     });
     return {
       endpoint_id: endpoint.id,
@@ -364,6 +372,7 @@ export async function enqueueResponseUpdated(
           hidden: response.results.hidden,
           calculations: response.results.calculations,
           shownLabels: response.shownLabels,
+          consentCertificateId: response.consentCertificateId,
         }),
         eventType: "response.updated",
         version: edit.version,

@@ -182,6 +182,12 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "Question by question: rebuilds one form's step stats (roll_up_step_stats, at most once a minute) after the page or API checked the member can see its responses",
   "src/app/api/responses/edit/route.ts":
     "Respondent edits (P2 spec 6): anonymous people with an edit link; the token's hash finds the response, and one locked database function makes the change.",
+  "src/app/api/responses/check-email/route.ts":
+    "a respondent's email lead checks on leaving the field (P2 spec 5): reads the published form and plan, the domain lists and the mail-server cache (service-role-only tables); rate limited",
+  "src/app/(form)/forms/[id]/(sections)/responses/[responseId]/page.tsx":
+    "the consent certificate's share link: the workspace's own app address (white-label hosts, read by appBaseUrlFor); the certificate itself is read with the member's client",
+  "src/app/consent/verify/actions.ts":
+    "the public certificate check (P2 spec 5): compares an uploaded file with a certificate's stored hash and signature only; nothing else is read or shown",
   "src/app/e/[token]/page.tsx":
     "Respondent edits (P2 spec 6): the edit link opens the response it belongs to for an anonymous person, by the token's hash; only that response's own answers are sent.",
   "src/app/api/responses/limits/route.ts":

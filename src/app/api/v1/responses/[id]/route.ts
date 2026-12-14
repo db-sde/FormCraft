@@ -25,7 +25,7 @@ export async function GET(
     const { data: r } = await admin
       .from("responses")
       .select(
-        "id, form_id, completed_at, ending_id, status, calculations, form_version_id, hidden_fields, random_seed, answers(question_id, value), forms!inner(workspace_id, confidential)",
+        "id, form_id, completed_at, ending_id, status, calculations, form_version_id, hidden_fields, random_seed, answers(question_id, value), forms!inner(workspace_id, confidential), consent_certificates(id)",
       )
       .eq("id", id)
       .maybeSingle();
@@ -57,6 +57,7 @@ export async function GET(
         endingId: r.ending_id,
         answers,
         calculations: r.calculations as Record<string, number>,
+        consentCertificateId: r.consent_certificates?.id,
         // Choice labels as shown (P1 spec 14).
         shownLabels: version
           ? labelsForResponse({

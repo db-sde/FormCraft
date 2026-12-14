@@ -70,6 +70,16 @@ const CompleteBody = z.object({
   /** Meta Conversions API (Formflow features, stage 3): the consent
    * line, Meta's browser and click ids, and whether the pixel fired. */
   meta: MetaSubmitSignals.optional().catch(undefined),
+  /** For consent certificates (P2 spec 5): the page the form is on (for
+   * an embed, the page around it) and when each consent box was ticked,
+   * by the browser's clock. Ignored unless the form keeps certificates. */
+  consent: z
+    .object({
+      pageUrl: z.string().max(2000).optional(),
+      ticks: z.record(z.string().max(64), z.string().max(40)).optional(),
+    })
+    .optional()
+    .catch(undefined),
 });
 
 /** How long the server took, in the reply's Server-Timing header, so a
@@ -246,6 +256,10 @@ async function complete(
           spamSuspected: Boolean(parsed.data.trap),
           ip: getClientIp(request),
           isMember: (workspaceId) => isWorkspaceMemberVisit(admin, workspaceId),
+          consent: {
+            ...parsed.data.consent,
+            userAgent: request.headers.get("user-agent") ?? undefined,
+          },
         },
       );
     } catch (error) {
@@ -302,8 +316,10 @@ async function complete(
             missingQuestionIds: result.missingQuestionIds,
             errors: result.errors,
           },
-          // The first question to fix (P1 spec 9).
+          // The first question to fix (P1 spec 9), and the lead check that
+          // refused it, if one did (P2 spec 5).
           question_id: result.missingQuestionIds[0],
+          ...(result.errors[0]?.reason ? { reason: result.errors[0].reason } : {}),
         },
         // Answers that don't pass the form's rules (P1 spec 9: 422).
         { status: 422 },

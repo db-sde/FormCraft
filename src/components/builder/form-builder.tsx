@@ -1120,6 +1120,12 @@ export function FormBuilder({
               : kind === "summary"
                 ? summaryQuestion(schema.questions.length, schema.calculations ?? [])
                 : createQuestion(kind, schema.questions.length);
+    // A new phone question reads numbers in the creator's own country (P2
+    // spec 5; workspaces have no country): changeable in its settings.
+    if (question.type === "phone" && !question.settings.defaultCountry) {
+      const region = browserRegion();
+      if (region) question.settings = { ...question.settings, defaultCountry: region };
+    }
     // New questions go after the selected one, or at the end when nothing
     // is selected or it's the welcome screen, which isn't a question (QA
     // FC18-06, the product owner's call on 30 Nov 2026).
@@ -3233,6 +3239,7 @@ export function FormBuilder({
                         >
                           <SettingsPanel
                             workspaceId={workspaceId}
+                            leadChecksAllowed={entitlements?.lead_checks ?? true}
                             uploadMaxMb={Math.min(entitlements?.upload_mb ?? 100, 100)}
                             unavailableEmbeds={unavailableEmbeds}
                             formId={formId}
@@ -3752,4 +3759,14 @@ function PhoneBackBar({
       <h2 className="truncate text-[16px] font-bold">{children}</h2>
     </div>
   );
+}
+
+/** The creator's country from their browser's language ("en-IN" → IN). */
+function browserRegion(): string | undefined {
+  try {
+    const region = new Intl.Locale(navigator.language).maximize().region;
+    return region && /^[A-Z]{2}$/.test(region) ? region : undefined;
+  } catch {
+    return undefined;
+  }
 }

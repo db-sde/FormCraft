@@ -1,4 +1,5 @@
 import { publishedVersionNumber } from "@/domains/forms/versions/history";
+import { displayPhone } from "@/domains/leads/phone-checks";
 import { mediaNote } from "@/domains/forms/media";
 import { UPLOAD_ANSWER_TYPES } from "@/domains/forms/schema/question-types";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -229,6 +230,8 @@ export type ResponseListItem = {
   starred: boolean;
   /** Changed by the respondent from their edit link (P2 spec 6). */
   edited: boolean;
+  /** Has a consent certificate (P2 spec 5). */
+  consentCertificate: boolean;
   /** Who answered (a name or an email), if they said. */
   respondent: { name: string; initials: string | null } | null;
   /** A few answers in one line, the name left out. */
@@ -437,6 +440,15 @@ export async function listResponses(
     }
     if ((answerRows?.length ?? 0) < FETCH_PAGE) break;
   }
+  // Which have a consent certificate (P2 spec 5): the shield in the row.
+  const certified = new Set<string>();
+  if (responseIds.length > 0) {
+    const { data: certificates } = await supabase
+      .from("consent_certificates")
+      .select("response_id")
+      .in("response_id", responseIds);
+    for (const c of certificates ?? []) certified.add(c.response_id);
+  }
   // File names for upload answers, so the table shows "cv.pdf", not
   // "Uploaded file" (QA FC4-17).
   const uploadNames = new Map<string, string>();
@@ -514,7 +526,10 @@ export async function listResponses(
     for (const ref of previewQuestions) {
       const own = schema?.questions.find((q) => q.id === ref.id) ?? ref;
       const value = answers?.get(ref.id);
-      preview[ref.id] = previewAnswerValue(own, value, { uploadNames });
+      preview[ref.id] =
+        own.type === "phone" && typeof value === "string"
+          ? displayPhone(value)
+          : previewAnswerValue(own, value, { uploadNames });
       const at = consentTime(own, value);
       if (at) previewTimes[ref.id] = at;
       if (
@@ -559,6 +574,7 @@ export async function listResponses(
       isNew: row.status === "completed" && row.seen_at === null,
       starred: row.starred_at !== null,
       edited: (row.edit_count ?? 0) > 0,
+      consentCertificate: certified.has(row.id),
       respondent: respondent
         ? { name: respondent.name, initials: respondent.initials }
         : null,
@@ -732,7 +748,10 @@ export async function getResponseDetail(
       questionId: q.id,
       // "(video)" / "(GIF)": no player here (P1 spec 2).
       label: questionColumnLabel(q) + mediaNote(q),
-      formatted: answerDetailValue(q, answersByQuestion.get(q.id)),
+      formatted:
+        q.type === "phone" && typeof answersByQuestion.get(q.id) === "string"
+          ? displayPhone(answersByQuestion.get(q.id) as string)
+          : answerDetailValue(q, answersByQuestion.get(q.id)),
       value: answersByQuestion.get(q.id),
       question: q,
     }));
@@ -1070,6 +1089,17 @@ export async function buildResponsesTable(
 
   // Batched by response id (not one query per response), and each batch
   // is itself paged since a batch can hold more than max_rows answers.
+  // Consent certificate ids (P2 spec 5): a column only when there are any.
+  const certificateIds = new Map<string, string>();
+  for (let i = 0; i < responses.length; i += ID_BATCH) {
+    const ids = responses.slice(i, i + ID_BATCH).map((r) => r.id);
+    const { data, error } = await supabase
+      .from("consent_certificates")
+      .select("id, response_id")
+      .in("response_id", ids);
+    if (error) throw error;
+    for (const c of data) certificateIds.set(c.response_id, c.id);
+  }
   for (let i = 0; i < responses.length; i += ID_BATCH) {
     const ids = responses.slice(i, i + ID_BATCH).map((r) => r.id);
     for (let from = 0; ; from += FETCH_PAGE) {
@@ -1145,6 +1175,9 @@ export async function buildResponsesTable(
               ? exportTime(response.last_edited_at)
               : "",
             "Edit count": response.edit_count ?? 0,
+            ...(certificateIds.size > 0
+              ? { "Consent certificate": certificateIds.get(response.id) ?? "" }
+              : {}),
           }
         : { "Last active (UTC)": exportTime(response.last_active_at) };
     if (variableNames.length > 0 && schema) {

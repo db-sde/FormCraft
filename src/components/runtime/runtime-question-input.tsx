@@ -3,6 +3,7 @@
 import { SliderInput } from "./slider-input";
 import { suggestedAnswer } from "@/domains/forms/defaults";
 import { EmailVerifyInput } from "./email-verify-input";
+import { EmailLeadInput, PhoneLeadInput } from "./lead-inputs";
 import { MediaInput } from "./media-input";
 import { ConsentInput, DateRangeInput } from "./range-consent-inputs";
 import { RepeatGroupInput } from "./repeat-group-input";
@@ -360,6 +361,21 @@ export function RuntimeQuestionInput({
             />
           );
         }
+        // Lead checks (P2 spec 5): typo suggestions, checks on leaving the
+        // field. Not on the builder's canvas (drawn, not used).
+        if (!preview) {
+          return (
+            <EmailLeadInput
+              question={question}
+              text={text}
+              onChange={onChange}
+              autoFocus={focus}
+              invalid={invalid}
+              placeholder={question.settings.placeholder || "name@example.com"}
+              className={UNDERLINE}
+            />
+          );
+        }
         return (
           <input
             autoFocus={focus}
@@ -375,6 +391,31 @@ export function RuntimeQuestionInput({
         );
 
       case "phone":
+        // With lead checks (P2 spec 5): a country picker and checks on
+        // leaving the field. Questions made before them stay as they were.
+        if (question.settings.checks && !preview) {
+          return (
+            <PhoneLeadInput
+              question={question}
+              text={text}
+              onChange={onChange}
+              autoFocus={focus}
+              invalid={invalid}
+              placeholder={
+                question.settings.placeholder ||
+                // The picker shows the country code: the example without it.
+                (question.settings.defaultCountry
+                  ? phonePlaceholder(question.settings.defaultCountry).replace(
+                      /^\+\d+\s/,
+                      "",
+                    )
+                  : phonePlaceholder(undefined))
+              }
+              className={UNDERLINE}
+              selectClassName="border-b-2 border-(--st-line) py-2 text-(length:--st-input) text-(--st-text) focus-within:border-(--st-primary)"
+            />
+          );
+        }
         return (
           <input
             autoFocus={focus}

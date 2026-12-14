@@ -1,12 +1,13 @@
 "use client";
 
+import { LeadProblemContext, useLeadChecks } from "./lead-checks";
 import { MadeWithBadge } from "./made-with";
 import { LockedAnswer } from "./locked-answer";
 import { LimitAnswersContext } from "./option-limits";
 import { mediaOf } from "@/domains/forms/media";
 import { QuestionMediaView } from "./question-media";
 import type { EndingExtras } from "@/domains/responses/after-submit";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { contactFromAnswers, schedulerEmbedUrl } from "@/domains/forms/scheduler";
 import { uiStrings } from "@/domains/forms/i18n";
 import {
@@ -173,6 +174,15 @@ export function ClassicFormRuntime({
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [thinking, setThinking] = useState(false);
+  // Lead checks (P2 spec 5): what a check found when the respondent left
+  // a field shows under that question.
+  const leadChecks = useLeadChecks();
+  const reportLeadProblem = useCallback((questionId: string, message: string | null) => {
+    setErrors(({ [questionId]: _old, ...rest }) => {
+      void _old;
+      return message ? { ...rest, [questionId]: message } : rest;
+    });
+  }, []);
   // Next pressed while a signature was still saving: go on once saved.
   const pendingSaves = usePendingSaves();
   const advanceWhenSavedRef = useRef(false);
@@ -430,6 +440,39 @@ export function ClassicFormRuntime({
       return;
     }
 
+    // Lead checks (P2 spec 5) on this page's email and phone answers: run
+    // the ones not run yet, then refuse the page if any check failed.
+    const leadIds = shown.filter((id) => {
+      const q = byId.get(id);
+      return !!q && !!leadChecks?.applies(q, answers[id]);
+    });
+    if (leadChecks && leadIds.length > 0) {
+      const unchecked = leadIds.filter(
+        (id) => !leadChecks.cached(byId.get(id)!, answers[id]),
+      );
+      if (unchecked.length > 0) {
+        setThinking(true);
+        void Promise.all(
+          unchecked.map((id) => leadChecks.check(byId.get(id)!, answers[id])),
+        ).then(() => {
+          setThinking(false);
+          setResumeAfterLookup((n) => n + 1);
+        });
+        return;
+      }
+      const refused: Record<string, string> = {};
+      for (const id of leadIds) {
+        const result = leadChecks.cached(byId.get(id)!, answers[id]);
+        if (result && !result.ok) refused[id] = result.message;
+      }
+      const firstRefused = leadIds.find((id) => refused[id]);
+      if (firstRefused) {
+        setErrors(refused);
+        focusQuestion(firstRefused);
+        return;
+      }
+    }
+
     // External data for this page's trigger questions, before deciding
     // where to go (rules may read it).
     const pending = shown.filter((id) => {
@@ -632,181 +675,183 @@ export function ClassicFormRuntime({
 
   return (
     <RuntimeStringsContext.Provider value={t}>
-      <UploadNamesContext.Provider value={uploadNames}>
-        <Stage
-          ref={stageRef}
-          theme={theme}
-          mode={mode}
-          badge={madeWith ? <MadeWithBadge madeWith={madeWith} /> : undefined}
-          progress={
-            contentPages.length > 1 && compiled.schema.theme.showProgress !== false
-              ? position / contentPages.length
-              : undefined
-          }
-          progressLabel={pageProgressText(
-            position,
-            contentPages.length,
-            compiled.schema.theme.progressLabel ?? "none",
-          )}
-          banner={
-            notice && pageStack.length === 0 ? (
-              <NoticeBanner>{notice}</NoticeBanner>
-            ) : welcomeBack && pageStack.length === 0 ? (
-              <WelcomeBackBanner text={t.welcomeBack} />
-            ) : undefined
-          }
-          className={cn("fc-classic min-h-[420px]", className)}
-          contentClassName="gap-8 py-6"
-        >
-          {/* Spam trap: see FormRuntime. */}
-          <input
-            type="text"
-            name="zq7_hp"
-            tabIndex={-1}
-            autoComplete="off"
-            aria-hidden="true"
-            data-lpignore="true"
-            data-1p-ignore="true"
-            data-bwignore="true"
-            data-form-type="other"
-            className="pointer-events-none absolute -left-[9999px] size-px opacity-0"
-          />
-          {reviewing ? (
-            <ReviewScreen
-              ref={reviewHeadingRef}
-              compiled={compiled}
-              path={walk.visitedQuestionIds}
-              answers={answers}
-              onEdit={editFromReview}
-              onBack={() => setReviewing(false)}
-              onSubmit={() => void finish(answers, walk.endingId)}
-              submitting={submitting}
-              error={formError}
-              recall={(text) => recall(text, walk.visitedQuestionIds.at(-1) ?? "")}
-              pipe={(q) => pipeQuestion(q, sourceFor(q.id))}
-              submitNote={submitNote}
-              submitLabel={submitLabel}
-              locked={locked}
+      <LeadProblemContext.Provider value={reportLeadProblem}>
+        <UploadNamesContext.Provider value={uploadNames}>
+          <Stage
+            ref={stageRef}
+            theme={theme}
+            mode={mode}
+            badge={madeWith ? <MadeWithBadge madeWith={madeWith} /> : undefined}
+            progress={
+              contentPages.length > 1 && compiled.schema.theme.showProgress !== false
+                ? position / contentPages.length
+                : undefined
+            }
+            progressLabel={pageProgressText(
+              position,
+              contentPages.length,
+              compiled.schema.theme.progressLabel ?? "none",
+            )}
+            banner={
+              notice && pageStack.length === 0 ? (
+                <NoticeBanner>{notice}</NoticeBanner>
+              ) : welcomeBack && pageStack.length === 0 ? (
+                <WelcomeBackBanner text={t.welcomeBack} />
+              ) : undefined
+            }
+            className={cn("fc-classic min-h-[420px]", className)}
+            contentClassName="gap-8 py-6"
+          >
+            {/* Spam trap: see FormRuntime. */}
+            <input
+              type="text"
+              name="zq7_hp"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              data-lpignore="true"
+              data-1p-ignore="true"
+              data-bwignore="true"
+              data-form-type="other"
+              className="pointer-events-none absolute -left-[9999px] size-px opacity-0"
             />
-          ) : (
-            <>
-              {heading && (
-                <header className="flex flex-col gap-2">
-                  <h1 ref={pageHeadingRef} tabIndex={-1} className={PAGE_TITLE}>
-                    {heading}
-                  </h1>
-                  {page.description && (
-                    <p className={stageDescClass}>{page.description}</p>
-                  )}
-                </header>
-              )}
-              <ClassicRows rows={compiled.schema.rows} shown={shown}>
-                {(id, i, inRow) => {
-                  const question = byId.get(id);
-                  if (!question) return null;
-                  return (
-                    <ClassicItem
-                      key={id}
-                      inRow={inRow}
-                      question={question}
-                      requiredByRule={question.required && !formById.get(id)?.required}
-                      headingRef={!heading && i === 0 ? pageHeadingRef : undefined}
-                      label={recall(question.label, id) ?? ""}
-                      description={recall(question.description, id)}
-                      blocks={
-                        question.blocks?.length ? (
-                          <ContentBlocks
-                            blocks={question.blocks}
-                            recall={(text) => recall(text, id) ?? ""}
-                          />
-                        ) : null
-                      }
-                      summary={summaryFor(question)}
-                      input={
-                        <LimitAnswersContext.Provider value={answers}>
-                          {locked?.has(id) ? (
-                            <LockedAnswer question={question} value={answers[id]} />
-                          ) : (
-                            <RuntimeQuestionInput
-                              question={withDisplayOrder(
-                                pipeQuestion(question, sourceFor(id)),
-                                seed,
-                                answers,
-                              )}
-                              value={answers[id]}
-                              onChange={(value) => setAnswer(id, value)}
-                              getResponseId={getResponseId}
-                              invalid={!!errors[id]}
-                              autoFocus={false}
-                              idPrefix={`fc-${id}`}
+            {reviewing ? (
+              <ReviewScreen
+                ref={reviewHeadingRef}
+                compiled={compiled}
+                path={walk.visitedQuestionIds}
+                answers={answers}
+                onEdit={editFromReview}
+                onBack={() => setReviewing(false)}
+                onSubmit={() => void finish(answers, walk.endingId)}
+                submitting={submitting}
+                error={formError}
+                recall={(text) => recall(text, walk.visitedQuestionIds.at(-1) ?? "")}
+                pipe={(q) => pipeQuestion(q, sourceFor(q.id))}
+                submitNote={submitNote}
+                submitLabel={submitLabel}
+                locked={locked}
+              />
+            ) : (
+              <>
+                {heading && (
+                  <header className="flex flex-col gap-2">
+                    <h1 ref={pageHeadingRef} tabIndex={-1} className={PAGE_TITLE}>
+                      {heading}
+                    </h1>
+                    {page.description && (
+                      <p className={stageDescClass}>{page.description}</p>
+                    )}
+                  </header>
+                )}
+                <ClassicRows rows={compiled.schema.rows} shown={shown}>
+                  {(id, i, inRow) => {
+                    const question = byId.get(id);
+                    if (!question) return null;
+                    return (
+                      <ClassicItem
+                        key={id}
+                        inRow={inRow}
+                        question={question}
+                        requiredByRule={question.required && !formById.get(id)?.required}
+                        headingRef={!heading && i === 0 ? pageHeadingRef : undefined}
+                        label={recall(question.label, id) ?? ""}
+                        description={recall(question.description, id)}
+                        blocks={
+                          question.blocks?.length ? (
+                            <ContentBlocks
+                              blocks={question.blocks}
+                              recall={(text) => recall(text, id) ?? ""}
                             />
-                          )}
-                        </LimitAnswersContext.Provider>
-                      }
-                      error={errors[id]}
-                    />
-                  );
-                }}
-              </ClassicRows>
+                          ) : null
+                        }
+                        summary={summaryFor(question)}
+                        input={
+                          <LimitAnswersContext.Provider value={answers}>
+                            {locked?.has(id) ? (
+                              <LockedAnswer question={question} value={answers[id]} />
+                            ) : (
+                              <RuntimeQuestionInput
+                                question={withDisplayOrder(
+                                  pipeQuestion(question, sourceFor(id)),
+                                  seed,
+                                  answers,
+                                )}
+                                value={answers[id]}
+                                onChange={(value) => setAnswer(id, value)}
+                                getResponseId={getResponseId}
+                                invalid={!!errors[id]}
+                                autoFocus={false}
+                                idPrefix={`fc-${id}`}
+                              />
+                            )}
+                          </LimitAnswersContext.Provider>
+                        }
+                        error={errors[id]}
+                      />
+                    );
+                  }}
+                </ClassicRows>
 
-              {formError && <StageError>{formError}</StageError>}
-              {isLastPage &&
-                !editingFromReview &&
-                !compiled.schema.meta.reviewStep &&
-                submitNote}
-              <div className="flex flex-wrap items-center gap-3">
-                {pageStack.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={goBack}
-                    disabled={submitting || thinking}
-                    className="fc-back h-(--st-btn-h) rounded-(--st-br) border border-(--st-line) px-5 font-semibold disabled:opacity-50"
-                  >
-                    {t.back}
-                  </button>
-                )}
-                <StageButton
-                  onClick={goNext}
-                  disabled={submitting || thinking}
-                  aria-busy={submitting || thinking || undefined}
-                  className="px-[26px] in-data-[mode=phone]:flex-1 max-md:in-data-[mode=auto]:flex-1"
-                >
-                  {(submitting || thinking) && (
-                    <span className="size-[15px] animate-spin rounded-full border-2 border-current border-t-transparent" />
+                {formError && <StageError>{formError}</StageError>}
+                {isLastPage &&
+                  !editingFromReview &&
+                  !compiled.schema.meta.reviewStep &&
+                  submitNote}
+                <div className="flex flex-wrap items-center gap-3">
+                  {pageStack.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={goBack}
+                      disabled={submitting || thinking}
+                      className="fc-back h-(--st-btn-h) rounded-(--st-br) border border-(--st-line) px-5 font-semibold disabled:opacity-50"
+                    >
+                      {t.back}
+                    </button>
                   )}
-                  {submitting
-                    ? "Submitting…"
-                    : thinking
-                      ? t.thinking
-                      : editingFromReview
-                        ? t.backToReview
-                        : pageButtonLabel ||
-                          (isLastPage
-                            ? compiled.schema.meta.reviewStep
-                              ? t.reviewAnswers
-                              : (submitLabel ?? t.submit)
-                            : t.next)}
-                </StageButton>
-                {contentPages.length > 1 && (
-                  <span className="text-[13px] text-(--st-muted)">
-                    Page {position + 1} of {contentPages.length}
-                  </span>
+                  <StageButton
+                    onClick={goNext}
+                    disabled={submitting || thinking}
+                    aria-busy={submitting || thinking || undefined}
+                    className="px-[26px] in-data-[mode=phone]:flex-1 max-md:in-data-[mode=auto]:flex-1"
+                  >
+                    {(submitting || thinking) && (
+                      <span className="size-[15px] animate-spin rounded-full border-2 border-current border-t-transparent" />
+                    )}
+                    {submitting
+                      ? "Submitting…"
+                      : thinking
+                        ? t.thinking
+                        : editingFromReview
+                          ? t.backToReview
+                          : pageButtonLabel ||
+                            (isLastPage
+                              ? compiled.schema.meta.reviewStep
+                                ? t.reviewAnswers
+                                : (submitLabel ?? t.submit)
+                              : t.next)}
+                  </StageButton>
+                  {contentPages.length > 1 && (
+                    <span className="text-[13px] text-(--st-muted)">
+                      Page {position + 1} of {contentPages.length}
+                    </span>
+                  )}
+                </div>
+                {savesProgress && (
+                  <p className="text-xs text-(--st-muted)">{t.savedAsYouGo}</p>
                 )}
-              </div>
-              {savesProgress && (
-                <p className="text-xs text-(--st-muted)">{t.savedAsYouGo}</p>
-              )}
-              {onFinishLater && anyAnswered && (
-                <FinishLater
-                  key={pageIndex}
-                  create={onFinishLater}
-                  label={t.finishLater}
-                />
-              )}
-            </>
-          )}
-        </Stage>
-      </UploadNamesContext.Provider>
+                {onFinishLater && anyAnswered && (
+                  <FinishLater
+                    key={pageIndex}
+                    create={onFinishLater}
+                    label={t.finishLater}
+                  />
+                )}
+              </>
+            )}
+          </Stage>
+        </UploadNamesContext.Provider>
+      </LeadProblemContext.Provider>
     </RuntimeStringsContext.Provider>
   );
 }

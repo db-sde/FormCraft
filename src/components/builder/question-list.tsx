@@ -1,5 +1,6 @@
 "use client";
 
+import { checkCount, isConsentQuestion } from "@/domains/leads/checks";
 import { defaultTagText } from "@/domains/forms/defaults";
 import { readableRecall } from "@/domains/logic/recall-pattern";
 import { useState } from "react";
@@ -318,6 +319,19 @@ export function QuestionList({
                   limits
                 </span>
               )}
+              {/* Lead checks and consent (P2 spec 5). */}
+              {!selected && checkCount(question) > 0 && (
+                <span className="text-muted-foreground ml-auto shrink-0 text-[11px] font-semibold">
+                  {checkCount(question)} {checkCount(question) === 1 ? "check" : "checks"}
+                </span>
+              )}
+              {!selected &&
+                isConsentQuestion(question) &&
+                question.type !== "consent" && (
+                  <span className="text-muted-foreground ml-auto shrink-0 text-[11px] font-semibold">
+                    consent
+                  </span>
+                )}
               {!selected &&
                 (question.media?.kind === "video_link" ||
                   question.media?.kind === "gif") && (

@@ -45,6 +45,8 @@ import {
 } from "@/components/forms/duplicate-blocking-panel";
 import { matchProblem, readDuplicateBlocking } from "@/domains/forms/duplicate-blocking";
 import { ResponseEditsPanel } from "@/components/forms/response-edits-panel";
+import { ConsentCertificatesPanel } from "@/components/forms/consent-certificates-panel";
+import { isConsentQuestion } from "@/domains/leads/checks";
 import {
   EditSettings,
   editsUnavailableReason,
@@ -118,7 +120,7 @@ export default async function FormSettingsPage({
     supabase
       .from("forms")
       .select(
-        "duplicate_blocking, opens_at, schedule_tz, not_open_title, not_open_message, not_open_button_label, not_open_button_url, not_open_countdown, closes_at, closed_message, closed_title, closed_button_label, closed_button_url, response_cap, full_message, captcha_required, kiosk_config, confidential, seo, archived_at, response_edits, payment_config",
+        "duplicate_blocking, opens_at, schedule_tz, not_open_title, not_open_message, not_open_button_label, not_open_button_url, not_open_countdown, closes_at, closed_message, closed_title, closed_button_label, closed_button_url, response_cap, full_message, captcha_required, kiosk_config, confidential, seo, archived_at, response_edits, payment_config, keep_consent_certificates",
       )
       .eq("id", formId)
       .single(),
@@ -155,6 +157,18 @@ export default async function FormSettingsPage({
       ? await editsSectionData(admin, formId, (draftForm ?? liveForm)!, liveForm, access)
       : null;
 
+  // Consent certificates (P2 spec 5): the form's consent questions and
+  // how many certificates it has.
+  const consentCount =
+    section === "consent"
+      ? ((
+          await admin
+            .from("consent_certificates")
+            .select("id, responses!inner(form_id)", { count: "exact", head: true })
+            .eq("responses.form_id", formId)
+        ).count ?? 0)
+      : 0;
+
   const meta: Partial<Record<SettingsSectionKey, string>> = {
     open: access?.archived_at
       ? "Archived"
@@ -168,6 +182,7 @@ export default async function FormSettingsPage({
     unfinished: settings.savePartialResponses ? "On" : "Off",
     duplicates: access?.duplicate_blocking ? "On" : undefined,
     edits: readEditSettings(access?.response_edits) ? "On" : undefined,
+    consent: access?.keep_consent_certificates ? "On" : undefined,
     ab: tests.some((t) => t.status === "running") || openTest ? "Running" : undefined,
   };
   // A phone opens on the list of sections (P1-9); a section is ?section=.
@@ -314,6 +329,22 @@ export default async function FormSettingsPage({
               }
               canManage={canPublish}
               stats={editsSection.stats}
+            />
+          )}
+          {section === "consent" && access && (
+            <ConsentCertificatesPanel
+              formId={formId}
+              initial={access.keep_consent_certificates}
+              consentQuestions={((draftForm ?? liveForm)?.questions ?? [])
+                .filter(isConsentQuestion)
+                .map((q) => q.label)}
+              upgrade={
+                plan.entitlements.consent_certificates
+                  ? null
+                  : notOnPlanMessage("consent_certificates")
+              }
+              canManage={canPublish}
+              count={consentCount}
             />
           )}
           {section === "confidential" && access && draftForm && (

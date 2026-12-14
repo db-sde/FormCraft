@@ -18,6 +18,7 @@ import {
   Grid3x3,
   ListOrdered,
   ShieldBan,
+  ShieldCheck,
 } from "lucide-react";
 import {
   getConversionInsights,
@@ -1549,6 +1550,14 @@ function buildTable(
           >
             Edited
           </span>
+        )}
+        {/* Keeps a consent certificate (P2 spec 5). */}
+        {item.consentCertificate && (
+          <ShieldCheck
+            data-testid="certificate-tag"
+            aria-label="Has a consent certificate"
+            className="size-3.5 text-[#1f7a4d]"
+          />
         )}
       </span>
     );

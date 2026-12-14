@@ -103,6 +103,7 @@ const PRO_FEATURES: Feature[] = [
   "ending_media",
   "ab_testing",
   "email_otp",
+  "lead_checks",
   "multiple_workspaces",
   "granular_permissions",
 ];
@@ -113,6 +114,7 @@ const BUSINESS_FEATURES: Feature[] = [
   "auto_deletion",
   "sso",
   "scim",
+  "consent_certificates",
 ];
 
 const AGENCY_FEATURES: Feature[] = [
@@ -287,12 +289,16 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       "ending_media",
       "ab_testing",
       "email_otp",
+      "lead_checks",
       "crm",
       "advanced_pixels",
       "team_hosts",
       "granular_permissions",
     ],
   },
-  { title: "Business and up", features: ["audit_log", "auto_deletion", "sso", "scim"] },
+  {
+    title: "Business and up",
+    features: ["audit_log", "auto_deletion", "sso", "scim", "consent_certificates"],
+  },
   { title: "Agency", features: ["client_workspaces", "white_label"] },
 ];

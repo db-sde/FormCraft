@@ -10,6 +10,7 @@ export const SETTINGS_SECTIONS = [
   { key: "unfinished", label: "Unfinished responses", group: "Responses" },
   { key: "duplicates", label: "Duplicate responses", group: "Responses" },
   { key: "edits", label: "Editing after sending", group: "Responses" },
+  { key: "consent", label: "Consent certificates", group: "Responses" },
   { key: "confidential", label: "Confidential feedback", group: "Responses" },
   { key: "seo", label: "Sharing & SEO", group: "Sharing" },
   { key: "kiosk", label: "Kiosk mode", group: "Sharing" },

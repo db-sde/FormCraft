@@ -24,7 +24,10 @@ export function DeleteResponseButton({
   who,
   variant = "icon",
   noun = "response",
+  hasCertificate = false,
 }: {
+  /** It has a consent certificate (P2 spec 5): deleting it loses the proof. */
+  hasCertificate?: boolean;
   /** What's being deleted, as the person sees it (a lead is a response). */
   noun?: "response" | "lead";
   formId: string;
@@ -85,6 +88,8 @@ export function DeleteResponseButton({
               {noun === "lead"
                 ? `${who || "This person"}'s contact details and the rest of their answers to the form go to Trash, with any uploaded files. You can restore them from Trash for 30 days.`
                 : `${who ? `${who}'s answers` : "These answers"} go to Trash, with any uploaded files. You can restore them from Trash for 30 days.`}
+              {hasCertificate &&
+                " Its consent certificate goes with it: once it's gone from Trash, you can no longer prove this consent."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

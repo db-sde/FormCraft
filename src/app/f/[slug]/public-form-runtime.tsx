@@ -1,5 +1,12 @@
 "use client";
 
+import {
+  LeadChecksContext,
+  consentPageUrl,
+  consentTickRecorder,
+  createLeadChecker,
+} from "@/components/runtime/lead-checks";
+import { isConsentQuestion } from "@/domains/leads/checks";
 import type { MadeWith } from "@/components/runtime/made-with";
 import type { EndingExtras } from "@/domains/responses/after-submit";
 import { Direction } from "radix-ui";
@@ -267,6 +274,7 @@ export function PublicFormRuntime({
   limitCounts = null,
   serverScores = false,
   schedulingAllowed = false,
+  leadChecksPro = false,
   languages = [],
   initialLanguage = "en",
   experimentId,
@@ -323,6 +331,9 @@ export function PublicFormRuntime({
   serverScores?: boolean;
   /** From the plan: booking pages on endings (P2.16). */
   schedulingAllowed?: boolean;
+  /** The workspace has the Pro lead checks (P2 spec 5): mobile-only
+   * numbers are checked here too (the server always checks). */
+  leadChecksPro?: boolean;
   /** Creator setting: respondents can get a link to finish later (P2.8). */
   resumeLinks?: boolean;
   /** A resume link this page was opened with, already checked on the server. */
@@ -505,6 +516,17 @@ export function PublicFormRuntime({
       return variables ?? null;
     };
   }, [serverScores]);
+  // Lead checks (P2 spec 5): run when a field is left and on Next.
+  const leadChecker = useMemo(
+    () =>
+      createLeadChecker({ formId: lookOnly ? undefined : formId, pro: leadChecksPro }),
+    [formId, lookOnly, leadChecksPro],
+  );
+  const [consentTicks] = useState(consentTickRecorder);
+  const hasConsentQuestion = useMemo(
+    () => compiled.schema.questions.some(isConsentQuestion),
+    [compiled],
+  );
   const lookups = useMemo(() => {
     if (!lookup?.triggers.length || !savesProgress) return undefined;
     return {
@@ -808,6 +830,10 @@ export function PublicFormRuntime({
     currentQuestionId: string,
     history: string[],
   ) {
+    const changed = compiled.schema.questions.find((q) => q.id === currentQuestionId);
+    if (changed && isConsentQuestion(changed)) {
+      consentTicks.note(changed, answers[currentQuestionId]);
+    }
     // Moving to another question saves straight away; typing within one
     // waits for a pause.
     const movedOn = currentQuestionId !== progressRef.current.lastQuestionId;
@@ -953,6 +979,17 @@ export function PublicFormRuntime({
           // Spam trap (see FormRuntime): real respondents never fill it.
           trap: honeypotValue(),
           captchaToken: turnstileRef.current?.token() ?? undefined,
+          // Consent certificates (P2 spec 5): where the form is and when
+          // each consent box was ticked. Only for forms with consent
+          // questions; the server decides whether a certificate is kept.
+          ...(hasConsentQuestion
+            ? {
+                consent: {
+                  pageUrl: consentPageUrl(embedded),
+                  ticks: consentTicks.ticks(),
+                },
+              }
+            : {}),
           ...(meta
             ? {
                 meta: {
@@ -1304,65 +1341,69 @@ export function PublicFormRuntime({
                   onRedirect={(url) => paying.resolve({ redirect: url })}
                 />
               )}
-              <AddressLookupContext.Provider value={{ formId, language }}>
-                <FormRenderer
-                  compiled={shown}
-                  language={language}
-                  // A value from the link wins over a saved partial answer, which
-                  // wins over a default (P1 spec 15).
-                  initialAnswers={
-                    resumed
-                      ? { ...resumed.answers, ...prefilled }
-                      : Object.keys(prefilled).length
-                        ? prefilled
-                        : undefined
-                  }
-                  initialQuestionId={resumed?.lastQuestionId}
-                  initialHistory={resumed?.history}
-                  welcomeBack={!!resumed && !!resumed.lastQuestionId}
-                  // Not for a resume link: that reopens the same answers anyway.
-                  onStartOver={
-                    resume
-                      ? undefined
-                      : () => {
-                          store.clear(formId);
-                          window.location.reload();
-                        }
-                  }
-                  hidden={shownHidden}
-                  seed={resumed?.seed ?? freshSeed}
-                  madeWith={lookOnly ? null : madeWith}
-                  schedulingAllowed={schedulingAllowed}
-                  redirectOnEnding
-                  onAnswerChange={handleAnswerChange}
-                  onComplete={handleComplete}
-                  getResponseId={() => ensureSession().then((s) => s.responseId)}
-                  savesProgress={savesProgress}
-                  onStepEvent={sendStepEvent}
-                  followUps={followUps}
-                  known={resumed ? known : knownForRuntime}
-                  lookups={lookups}
-                  scores={scores}
-                  onFinishLater={
-                    resumeLinks && savesProgress && !kiosk ? finishLater : undefined
-                  }
-                  notice={resume && !resume.ok ? RESUME_NOTICE[resume.reason] : undefined}
-                  submitNote={
-                    meta?.askConsent ? (
-                      <MetaConsentLine
-                        text={meta.consentText}
-                        privacyUrl={meta.privacyUrl}
-                        checked={metaConsent}
-                        onChange={setMetaConsent}
-                      />
-                    ) : undefined
-                  }
-                  // Embedded: natural height, reported to the host page so its
-                  // iframe grows/shrinks to fit (full-viewport height would pin the
-                  // iframe at whatever size it started with).
-                  className={embedded ? "min-h-[480px]" : "min-h-dvh"}
-                />
-              </AddressLookupContext.Provider>
+              <LeadChecksContext.Provider value={leadChecker}>
+                <AddressLookupContext.Provider value={{ formId, language }}>
+                  <FormRenderer
+                    compiled={shown}
+                    language={language}
+                    // A value from the link wins over a saved partial answer, which
+                    // wins over a default (P1 spec 15).
+                    initialAnswers={
+                      resumed
+                        ? { ...resumed.answers, ...prefilled }
+                        : Object.keys(prefilled).length
+                          ? prefilled
+                          : undefined
+                    }
+                    initialQuestionId={resumed?.lastQuestionId}
+                    initialHistory={resumed?.history}
+                    welcomeBack={!!resumed && !!resumed.lastQuestionId}
+                    // Not for a resume link: that reopens the same answers anyway.
+                    onStartOver={
+                      resume
+                        ? undefined
+                        : () => {
+                            store.clear(formId);
+                            window.location.reload();
+                          }
+                    }
+                    hidden={shownHidden}
+                    seed={resumed?.seed ?? freshSeed}
+                    madeWith={lookOnly ? null : madeWith}
+                    schedulingAllowed={schedulingAllowed}
+                    redirectOnEnding
+                    onAnswerChange={handleAnswerChange}
+                    onComplete={handleComplete}
+                    getResponseId={() => ensureSession().then((s) => s.responseId)}
+                    savesProgress={savesProgress}
+                    onStepEvent={sendStepEvent}
+                    followUps={followUps}
+                    known={resumed ? known : knownForRuntime}
+                    lookups={lookups}
+                    scores={scores}
+                    onFinishLater={
+                      resumeLinks && savesProgress && !kiosk ? finishLater : undefined
+                    }
+                    notice={
+                      resume && !resume.ok ? RESUME_NOTICE[resume.reason] : undefined
+                    }
+                    submitNote={
+                      meta?.askConsent ? (
+                        <MetaConsentLine
+                          text={meta.consentText}
+                          privacyUrl={meta.privacyUrl}
+                          checked={metaConsent}
+                          onChange={setMetaConsent}
+                        />
+                      ) : undefined
+                    }
+                    // Embedded: natural height, reported to the host page so its
+                    // iframe grows/shrinks to fit (full-viewport height would pin the
+                    // iframe at whatever size it started with).
+                    className={embedded ? "min-h-[480px]" : "min-h-dvh"}
+                  />
+                </AddressLookupContext.Provider>
+              </LeadChecksContext.Provider>
             </div>
           </Direction.Provider>
         </EmbedStateContext.Provider>

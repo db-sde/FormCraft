@@ -28,6 +28,7 @@ const FORM_VERBS: Record<string, string> = {
   "form.kiosk_changed": "changed kiosk mode on",
   "form.duplicate_blocking_changed": "changed duplicate blocking on",
   "form.response_edits_changed": "changed respondent edits on",
+  "form.consent_certificates_changed": "changed consent certificates on",
   "response.edit_link_reissued": "made a new edit link for a response on",
   "response.edits_stopped": "stopped edits to a response on",
   "form.seo_changed": "changed the link preview of",

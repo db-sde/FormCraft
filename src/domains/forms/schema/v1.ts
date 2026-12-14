@@ -100,16 +100,60 @@ const LongTextSettings = z.object({
   aiFollowUp: z.boolean().optional(),
 });
 
+/** A bare domain, like "kiranrealty.in". */
+const emailDomain = z
+  .string()
+  .max(253)
+  .regex(/^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/);
+
+/** Lead checks on an email answer (P2 spec 5). Questions made before them
+ * have none: only the typo suggestion applies. Mail server, throwaway and
+ * team-address checks need Pro (they're ignored below it). */
+const EmailChecks = z.object({
+  /** "Did you mean …@gmail.com?" Unset: on. Never blocks. */
+  typos: z.boolean().optional(),
+  /** The domain must be able to receive email (MX, else A records). */
+  mx: z.boolean().optional(),
+  /** Refuse throwaway addresses (mailinator.com and so on). */
+  disposable: z.boolean().optional(),
+  /** Refuse team addresses: info@, sales@, admin@, noreply@ … */
+  role: z.boolean().optional(),
+  /** Refuse free providers: gmail.com, yahoo.*, outlook.com … */
+  workOnly: z.boolean().optional(),
+  /** Only these domains (and their subdomains). */
+  allowedDomains: z.array(emailDomain).max(20).optional(),
+  /** Shown when an address is refused. Unset: "Please use your work email". */
+  message: optionalSafeText(120),
+});
+
 const EmailSettings = z.object({
   /** The respondent confirms the address with a code emailed to it
    * before the form can be submitted (roadmap #8). */
   verify: z.boolean().optional(),
   /** The box's text before anything's typed (P1 spec 14); pipes allowed. */
   placeholder: optionalSafeText(200),
+  checks: EmailChecks.optional(),
 });
+
+/** Lead checks on a phone answer (P2 spec 5). Questions made before them
+ * have none and keep the plain digit check. Mobile only needs Pro. */
+const PhoneChecks = z.object({
+  /** A real number for its country (libphonenumber). */
+  valid: z.boolean().optional(),
+  /** Only numbers from these countries. Unset: any. */
+  allowedCountries: z
+    .array(z.string().regex(/^[A-Z]{2}$/))
+    .max(250)
+    .optional(),
+  mobileOnly: z.boolean().optional(),
+  /** Refuse 9999999999, 1234567890 and the like. */
+  blockFake: z.boolean().optional(),
+});
+
 const PhoneSettings = z.object({
   defaultCountry: z.string().length(2).optional(),
   placeholder: optionalSafeText(200),
+  checks: PhoneChecks.optional(),
 });
 const UrlSettings = z.object({ placeholder: optionalSafeText(200) });
 
@@ -266,6 +310,9 @@ const YesNoSettings = z.object({
   /** The switch's own label ("Yes, ₹149 per person"); unset: the
    * question's title. */
   switchLabel: optionalSafeText(80),
+  /** "This is a consent question" (P2 spec 5): a switch whose answer goes
+   * into the response's consent certificate. */
+  consent: z.boolean().optional(),
 });
 
 /** Checkbox (P1 spec 16): one box to tick, usually an agreement. The
@@ -276,6 +323,9 @@ const CheckboxSettings = z.object({
   text: optionalSafeText(500),
   /** Shown when a required box isn't ticked. */
   requiredMessage: optionalSafeText(120),
+  /** "This is a consent question" (P2 spec 5): its text and tick go into
+   * the response's consent certificate. */
+  consent: z.boolean().optional(),
 });
 
 /** Question types §6. Answers stay ISO `YYYY-MM-DD` whatever is shown. */

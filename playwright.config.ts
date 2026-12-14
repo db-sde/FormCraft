@@ -63,6 +63,13 @@ process.env.EMBED_PROVIDER_BASE = `http://127.0.0.1:${FAKE_EMBED_PORT}`;
 // token; a made-up one, sent only to the stand-in above.
 process.env.META_OEMBED_TOKEN ??= "e2e-meta-app|e2e-client-token";
 
+// Lead checks (P2 spec 5): mail-server lookups and the throwaway-domain
+// list go to a stand-in (tests/e2e/fake-dns-server.mjs), never to real
+// DNS or GitHub.
+export const FAKE_DNS_PORT = 4609;
+process.env.EMAIL_DNS_SERVERS = `127.0.0.1:${FAKE_DNS_PORT}`;
+process.env.DISPOSABLE_DOMAINS_URL = `http://127.0.0.1:${FAKE_DNS_PORT}/disposable.txt`;
+
 export default defineConfig({
   testDir: "./tests/e2e",
   globalSetup: "./tests/e2e/global-setup.ts",
@@ -112,6 +119,11 @@ export default defineConfig({
     {
       command: "node tests/e2e/fake-email-server.mjs",
       url: `http://127.0.0.1:${FAKE_EMAIL_PORT}/`,
+      reuseExistingServer: true,
+    },
+    {
+      command: "node tests/e2e/fake-dns-server.mjs",
+      url: `http://127.0.0.1:${FAKE_DNS_PORT}/`,
       reuseExistingServer: true,
     },
     {

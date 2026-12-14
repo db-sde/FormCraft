@@ -1,4 +1,8 @@
 import { formatAmount, PROVIDER_LABEL } from "@/domains/payments/config";
+import { ConsentCertificateCard } from "@/components/responses/consent-certificate-card";
+import { certificateRows, type CertificateBody } from "@/domains/leads/certificates";
+import { appBaseUrlFor } from "@/domains/white-label/app-host";
+import { createAdminClient } from "@/lib/supabase/admin";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -221,6 +225,16 @@ export default async function ResponseDetailPage({
       (record?.forms as { response_edits: unknown } | undefined)?.response_edits,
     ) !== null;
   const editLink = editLinkState(editsOn, record);
+  // Consent certificate (P2 spec 5), shown to whoever may see the response.
+  const { data: certificate } = await supabase
+    .from("consent_certificates")
+    .select("id, body, content_hash")
+    .eq("response_id", responseId)
+    .maybeSingle();
+  const certificateBase = certificate
+    ? await appBaseUrlFor(createAdminClient(), workspace.id)
+    : null;
+
   const { data: versionRows } = await supabase
     .from("response_versions")
     .select("version, answers, changed_by, created_at")
@@ -461,6 +475,7 @@ export default async function ResponseDetailPage({
                 redirectTo={listHref}
                 who={who}
                 variant="outline"
+                hasCertificate={!!certificate}
               />
             </span>
             <span className="md:hidden">
@@ -892,6 +907,18 @@ export default async function ResponseDetailPage({
           );
         })}
       </div>
+
+      {certificate && certificateBase && (
+        <ConsentCertificateCard
+          id={certificate.id}
+          rows={certificateRows(certificate.body as unknown as CertificateBody, {
+            formTitle: form.title,
+          })}
+          contentHash={certificate.content_hash}
+          downloadBase={`/api/forms/${formId}/responses/${responseId}/consent-certificate`}
+          verifyUrl={`${certificateBase}/consent/verify?id=${certificate.id}`}
+        />
+      )}
 
       <ResponseEditsCard
         formId={formId}

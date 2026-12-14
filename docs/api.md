@@ -460,6 +460,27 @@ deletes that endpoint and revokes Haikuform's access in Stripe.
   `checkout.session.completed` / `async_payment_succeeded` / `_failed` /
   `expired`; a paid payment never goes back.
 
+## Lead checks (P2 spec 5)
+
+- `POST /api/responses/check-email` `{ formId, questionId, email, probe? }`:
+  the browser's check when a respondent leaves an email field. Public,
+  30 a minute per address, `cache-control: no-store`. `200 { ok: true,
+hasMail: true | false | null }` (null: unknown, the lookup timed out)
+  or `200 { ok: false, reason, message }` with `reason` one of `format`,
+  `not_allowed`, `free`, `disposable`, `role`, `no_mail`. `404` when the
+  form isn't live or the question isn't an email question.
+- Submit (`POST /api/responses/:id/complete`) runs the same checks and
+  phone checks: `422 { error: { code: "invalid_answer", … },
+question_id, reason }`, `reason` from the list above or `invalid`,
+  `country`, `landline`, `fake` for phones. The body may carry `consent:
+{ pageUrl, ticks: { questionId: ISO time } }` for the certificate.
+- `GET /api/forms/:id/responses/:responseId/consent-certificate?format=json|pdf`:
+  members who may see responses; the canonical JSON file or a PDF.
+- `/consent/verify?id=HKC-…` (page): upload the JSON file; says whether
+  it matches the sealed hash and signature, nothing else.
+- Webhooks and the public API add `consentCertificateId` when the
+  response has a certificate.
+
 ## Public API v1 (Zapier / Make)
 
 `Authorization: Bearer fc_live_…` — a workspace API key (Settings → API,

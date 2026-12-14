@@ -58,7 +58,7 @@ export async function GET(
     let q = admin
       .from("responses")
       .select(
-        "id, completed_at, ending_id, calculations, form_version_id, hidden_fields, random_seed, answers(question_id, value)",
+        "id, completed_at, ending_id, calculations, form_version_id, hidden_fields, random_seed, answers(question_id, value), consent_certificates(id)",
       )
       .eq("form_id", id)
       .eq("status", "completed")
@@ -96,6 +96,7 @@ export async function GET(
           endingId: r.ending_id,
           answers,
           calculations: r.calculations as Record<string, number>,
+          consentCertificateId: r.consent_certificates?.id,
           shownLabels: schema
             ? labelsForResponse({
                 schema,

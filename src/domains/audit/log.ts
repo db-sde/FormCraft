@@ -39,6 +39,7 @@ export type AuditAction =
   | "form.kiosk_changed"
   | "form.duplicate_blocking_changed"
   | "form.response_edits_changed"
+  | "form.consent_certificates_changed"
   | "response.edit_link_reissued"
   | "response.edits_stopped"
   | "response.deleted"

@@ -61,6 +61,11 @@ import {
   saveFingerprint,
 } from "./repeats";
 import { renderRecall } from "@/domains/logic/recall";
+import { resolveEntitlements } from "@/domains/billing/entitlements";
+import { emailChecksOf, emailNeedsServer, phoneChecksOf } from "@/domains/leads/checks";
+import { checkPhone } from "@/domains/leads/phone-checks";
+// Server-only (DNS, signing keys): loaded when a submit needs them.
+import type { SealedCertificate } from "@/domains/leads/certificates";
 
 type Client = SupabaseClient<Database>;
 
@@ -552,7 +557,7 @@ export type CompleteResult =
       code: "missing_required" | "invalid_answer";
       /** Every question that failed, required or otherwise — in form order. */
       missingQuestionIds: string[];
-      errors: { questionId: string; message: string }[];
+      errors: AnswerError[];
     }
   | {
       ok: false;
@@ -613,8 +618,82 @@ export type CheckedAnswers =
       ok: false;
       code: "missing_required" | "invalid_answer";
       missingQuestionIds: string[];
-      errors: { questionId: string; message: string }[];
+      errors: AnswerError[];
     };
+
+/** An answer the server refused. `reason` names a lead check that
+ * refused it (P2 spec 5): "disposable", "free", "landline" … */
+export type AnswerError = { questionId: string; message: string; reason?: string };
+
+/** Whether the response's workspace has the Pro lead checks. */
+async function leadChecksAllowed(admin: Client, responseId: string): Promise<boolean> {
+  const { data } = await admin
+    .from("responses")
+    .select(
+      "forms!inner(workspaces!inner(entitlement_overrides, plans!workspaces_plan_id_fkey(entitlements)))",
+    )
+    .eq("id", responseId)
+    .maybeSingle();
+  const ws = (
+    data?.forms as unknown as {
+      workspaces: {
+        entitlement_overrides: unknown;
+        plans: { entitlements: unknown } | null;
+      };
+    } | null
+  )?.workspaces;
+  if (!ws) return false;
+  return resolveEntitlements(ws.plans?.entitlements, ws.entitlement_overrides as never)
+    .lead_checks;
+}
+
+/**
+ * Email and phone lead checks (P2 spec 5) on the answers given: the same
+ * as the browser ran, and these are the rule. Pro checks apply only on
+ * Pro and up.
+ */
+async function leadCheckErrors(
+  admin: Client,
+  responseId: string,
+  questions: QuestionV1[],
+  answers: AnswerMap,
+): Promise<AnswerError[]> {
+  const asked = questions.filter((q) => {
+    const value = answers[q.id];
+    if (typeof value !== "string" || value.trim() === "") return false;
+    if (q.type === "email") return emailNeedsServer(emailChecksOf(q));
+    return q.type === "phone" && phoneChecksOf(q) !== null;
+  });
+  if (asked.length === 0) return [];
+  const pro = await leadChecksAllowed(admin, responseId);
+  const { checkEmail } = await import("@/domains/leads/email-checks");
+  const errors: AnswerError[] = [];
+  for (const q of asked) {
+    const value = String(answers[q.id]);
+    if (q.type === "email") {
+      const outcome = await checkEmail(admin, value, emailChecksOf(q), { pro });
+      if (!outcome.ok) {
+        errors.push({
+          questionId: q.id,
+          message: outcome.message,
+          reason: outcome.reason,
+        });
+      }
+    } else if (q.type === "phone") {
+      const outcome = checkPhone(value, q.settings.defaultCountry, phoneChecksOf(q), {
+        pro,
+      });
+      if (!outcome.ok) {
+        errors.push({
+          questionId: q.id,
+          message: outcome.message,
+          reason: outcome.reason,
+        });
+      }
+    }
+  }
+  return errors;
+}
 
 /**
  * The server's checks on a set of answers, as at submit: the path the
@@ -649,7 +728,7 @@ export async function checkAnswers(
   const pathQuestions = compiled.schema.questions
     .filter((q) => reached.has(q.id))
     .map((q) => withRuleRequired(q, walk.required));
-  const errors = pathQuestions.flatMap((q) => {
+  const errors: AnswerError[] = pathQuestions.flatMap((q) => {
     const result = validateAnswer(q, knownAnswers[q.id]);
     if (!result.ok) return [{ questionId: q.id, message: result.message }];
     // Carried-forward options: only the ones this respondent was offered.
@@ -719,6 +798,18 @@ export async function checkAnswers(
     }
   }
 
+  // Lead checks (P2 spec 5), on answers that passed everything else.
+  for (const failure of await leadCheckErrors(
+    admin,
+    responseId,
+    pathQuestions.filter(
+      (q) => !context.skip?.has(q.id) && !errors.some((e) => e.questionId === q.id),
+    ),
+    knownAnswers,
+  )) {
+    errors.push(failure);
+  }
+
   if (errors.length > 0) {
     const onlyMissing = errors.every((e) => {
       const q = compiled.schema.questions.find((x) => x.id === e.questionId);
@@ -761,12 +852,16 @@ export async function completeResponse(
     /** Members of the workspace are never blocked as repeats, and their
      * tests don't block anyone (P1 spec 8). */
     isMember?: (workspaceId: string) => Promise<boolean>;
+    /** For a consent certificate (P2 spec 5): the page the form was on,
+     * when each consent box was ticked (the browser's clock) and the
+     * browser. */
+    consent?: { pageUrl?: string; ticks?: Record<string, string>; userAgent?: string };
   } = {},
 ): Promise<CompleteResult> {
   const { data: response, error } = await admin
     .from("responses")
     .select(
-      "status, form_id, form_version_id, ending_id, hidden_fields, random_seed, idempotency_key, visitor_id",
+      "status, form_id, form_version_id, ending_id, hidden_fields, random_seed, idempotency_key, visitor_id, language, is_preview",
     )
     .eq("id", responseId)
     .maybeSingle();
@@ -798,7 +893,9 @@ export async function completeResponse(
 
   const { data: versionRow, error: versionError } = await admin
     .from("form_versions")
-    .select("schema, forms!inner(workspace_id, duplicate_blocking)")
+    .select(
+      "schema, version_number, forms!inner(workspace_id, duplicate_blocking, keep_consent_certificates, workspaces!inner(entitlement_overrides, plans!workspaces_plan_id_fkey(entitlements)))",
+    )
     .eq("id", response.form_version_id)
     .single();
   if (versionError) throw versionError;
@@ -872,6 +969,28 @@ export async function completeResponse(
       : null;
   const repeatUploads =
     repeat && fileQuestions.length > 0 ? await uploadPathsOf(admin, responseId) : [];
+  const certificate = await consentCertificate(
+    {
+      responseId,
+      formId: response.form_id,
+      formVersion: versionRow.version_number,
+      workspaceId: versionRow.forms.workspace_id,
+      keep: versionRow.forms.keep_consent_certificates,
+      workspace: versionRow.forms.workspaces as unknown as CertificateWorkspace,
+      language: response.language,
+      preview: response.is_preview,
+      spam: !!options.spamSuspected,
+    },
+    compiled.schema,
+    new Set(walk.visitedQuestionIds),
+    pathAnswers,
+    {
+      hidden: storedHidden(response.hidden_fields),
+      variables: walk.variables,
+      ip: options.ip ?? "",
+      ...options.consent,
+    },
+  );
   const { data, error: completeError } = await admin.rpc("complete_response_atomic", {
     p_response_id: responseId,
     p_revision: expectedRevision,
@@ -890,6 +1009,7 @@ export async function completeResponse(
           p_repeat_method: repeat.method,
         }
       : {}),
+    ...(certificate ? { p_certificate: certificate as unknown as Json } : {}),
   });
 
   // Paused by staff or suspended while this person was answering: the
@@ -954,6 +1074,73 @@ export async function completeResponse(
     alreadyCompleted: result.outcome === "already",
     variables: result.outcome === "already" ? undefined : walk.variables,
   };
+}
+
+type CertificateWorkspace = {
+  entitlement_overrides: unknown;
+  plans: { entitlements: unknown } | null;
+};
+
+/**
+ * The consent certificate to seal with this response (P2 spec 5): when
+ * the form keeps them, the plan has them (Business and Agency) and the
+ * respondent passed a consent question. Not for preview or suspected
+ * spam.
+ */
+async function consentCertificate(
+  form: {
+    responseId: string;
+    formId: string;
+    formVersion: number;
+    workspaceId: string;
+    keep: boolean;
+    workspace: CertificateWorkspace;
+    language: string | null;
+    preview: boolean;
+    spam: boolean;
+  },
+  schema: FormSchemaV1,
+  pathIds: ReadonlySet<string>,
+  answers: AnswerMap,
+  context: {
+    hidden: Record<string, string>;
+    variables: Record<string, unknown>;
+    ip: string;
+    pageUrl?: string;
+    ticks?: Record<string, string>;
+    userAgent?: string;
+  },
+): Promise<SealedCertificate | null> {
+  if (!form.keep || form.preview || form.spam) return null;
+  const entitled = resolveEntitlements(
+    form.workspace.plans?.entitlements,
+    form.workspace.entitlement_overrides as never,
+  ).consent_certificates;
+  if (!entitled) return null;
+  const { certificateConsents, cleanPageUrl, sealCertificate } =
+    await import("@/domains/leads/certificates");
+  const now = new Date();
+  const consents = certificateConsents(schema, pathIds, answers, {
+    language: form.language,
+    hidden: context.hidden,
+    variables: context.variables,
+    ticks: context.ticks,
+    now,
+  });
+  if (consents.length === 0) return null;
+  return sealCertificate(
+    {
+      responseId: form.responseId,
+      formId: form.formId,
+      formVersion: form.formVersion,
+      createdAt: now.toISOString(),
+      consents,
+      pageUrl: cleanPageUrl(context.pageUrl),
+      ipAddress: context.ip,
+      userAgent: (context.userAgent ?? "").slice(0, 500),
+    },
+    form.workspaceId,
+  );
 }
 
 /**

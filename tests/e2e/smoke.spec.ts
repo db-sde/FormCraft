@@ -261,6 +261,8 @@ test.describe("smoke: every page renders cleanly", () => {
         page.getByRole("heading", { name: "This link has expired" }),
       ).toBeVisible();
       visited.add("/e/[token]");
+      await expectHealthy(page, "/consent/verify?id=HKC-0000-0000-0000", problems);
+      visited.add("/consent/verify");
 
       // An attendee's booking page, from their manage link.
       const { data: bookingType } = await adminClient()

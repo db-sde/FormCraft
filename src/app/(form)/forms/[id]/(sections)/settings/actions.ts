@@ -1,5 +1,6 @@
 "use server";
 
+import { isConsentQuestion } from "@/domains/leads/checks";
 import { SWITCHED_OFF, featureEnabled } from "@/domains/flags";
 import { recordAudit } from "@/domains/audit/record";
 import { canonicalZone, isTimeZone, scheduleProblem } from "@/domains/forms/schedule";
@@ -997,6 +998,58 @@ export async function setResponseEditsAction(
     action: "form.response_edits_changed",
     target: { type: "form", id: formId },
     metadata: { enabled: settings.enabled, window: settings.window },
+  });
+  revalidatePath(`/forms/${formId}`, "layout");
+  return { ok: true };
+}
+
+/**
+ * "Keep a consent certificate for each response" (P2 spec 5): Business
+ * and Agency, on a form with a consent question (a checkbox or switch
+ * marked as one, or a consent notice). Turning it off keeps the
+ * certificates already sealed.
+ */
+export async function setConsentCertificatesAction(
+  formId: string,
+  enabled: boolean,
+): Promise<SettingsResult> {
+  const ctx = await publisherOrFail(formId);
+  if (!ctx) return { ok: false, message: "You don't have permission to change this." };
+  if (enabled) {
+    try {
+      await requireFeature(ctx.supabase, ctx.workspace.id, "consent_certificates");
+    } catch (error) {
+      if (error instanceof EntitlementError) return { ok: false, message: error.message };
+      throw error;
+    }
+    const { data: versions } = await ctx.supabase
+      .from("form_versions")
+      .select("schema")
+      .eq("form_id", formId)
+      .in("status", ["published", "draft"]);
+    const hasConsent = (versions ?? []).some((v) =>
+      parseFormSchema(v.schema).questions.some(isConsentQuestion),
+    );
+    if (!hasConsent) {
+      return {
+        ok: false,
+        message:
+          'Add a consent question first: a checkbox or switch with "This is a consent question" on.',
+      };
+    }
+  }
+  const { error } = await ctx.supabase
+    .from("forms")
+    .update({ keep_consent_certificates: enabled })
+    .eq("id", formId)
+    .eq("workspace_id", ctx.workspace.id);
+  if (error) return { ok: false, message: "Couldn't save that." };
+  await recordAudit({
+    workspaceId: ctx.workspace.id,
+    actorId: ctx.userId,
+    action: "form.consent_certificates_changed",
+    target: { type: "form", id: formId },
+    metadata: { enabled },
   });
   revalidatePath(`/forms/${formId}`, "layout");
   return { ok: true };

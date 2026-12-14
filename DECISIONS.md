@@ -6162,3 +6162,64 @@ right side, screen 08) until version 2.
   to its payment step the ending's box isn't shown (the email still
   carries the link).
 - **Not built**: replacing uploads in an edit, and spec 1/5 hand-offs.
+
+## 2026-12-14 — P2 spec 5: lead checks (migration 128)
+
+- **Plans** as the spec: typo suggestions, format, work email only,
+  allowed domains, valid numbers, allowed countries and fake-number
+  blocking on every plan; mail-server, throwaway and team-address checks
+  and mobile-only numbers on Pro and up (`lead_checks`); consent
+  certificates on Business and Agency (`consent_certificates`). Below
+  the plan, a Pro check can be switched off but not on, and the server
+  ignores it.
+- **Existing questions keep their behaviour.** Only questions with a
+  `checks` object are checked; new email questions start with typo hints
+  and the mail-server check, new phone questions with "valid number" and
+  "block fake numbers". An email question without `checks` still gets
+  typo hints (they never block). New phone questions take the creator's
+  browser region as their default country (workspaces have no country).
+- **Mail-server lookups** run on the server only: on leaving the field
+  (`POST /api/responses/check-email`, under `/api/responses/` so custom
+  domains reach it; 30 a minute per address) and again at submit. MX,
+  else A/AAAA; a null MX means no mail. 1.5 s, one try; a timeout or
+  server error lets the address through and isn't cached; answers are
+  cached a day per domain (`email_domain_checks`). `EMAIL_DNS_SERVERS`
+  points it at another resolver (tests use a stand-in).
+- **Lists** live in `email_domain_lists` (service role only): Haikuform's
+  own free providers, team prefixes and throwaway domains, plus the open
+  disposable-email-domains list, refreshed weekly by the ops job
+  (`DISPOSABLE_DOMAINS_URL` to override). A download under 100 domains
+  counts as broken and changes nothing; our own rows always win.
+  Subdomains count as their parent.
+- **Messages**: the owner's "Message when blocked" (120 characters) for
+  policy blocks; otherwise one per reason. A domain with no mail server
+  always says so, with the domain. Submit returns `422 invalid_answer`
+  with the question and a top-level `reason`. Checks never clear what
+  was typed.
+- **Phones** are stored in E.164 when they parse (as before) and shown
+  in international format on the responses table and response page
+  (formatted on the server, so the respondent's bundle doesn't carry the
+  numbering plan metadata); the CSV keeps E.164. "Verify with a code" is
+  greyed out, "Coming later". The edit page (spec 6) runs phone checks
+  in the browser only; the server checks both at update.
+- **Consent questions**: a checkbox, or a yes/no shown as a switch,
+  marked "This is a consent question", and the consent page type.
+  Contact-info fields aren't covered.
+- **Consent certificates**: sealed in the completing transaction
+  (`complete_response_atomic` gains `p_certificate`), so there's never
+  a completed response without its certificate or the other way round.
+  The body holds the wording as shown (in the respondent's language,
+  recall filled in), ticked or not, the browser's tick time when it's no
+  more than a minute ahead of ours, the form version, the page without
+  its query, the IP and browser. SHA-256 of the canonical JSON plus an
+  HMAC from `APP_SECRET`. Insert-only: no update policy and a trigger
+  that refuses updates, even for the service role. Not for previews or
+  suspected spam. Deleting the response (after Trash) deletes it; the
+  delete dialog says so.
+- **/consent/verify** takes an id and the JSON file and only says
+  whether it matches (20 checks an hour per address). The design's
+  "page fingerprint" and email/phone check rows on the certificate, and
+  the "Stopped by checks" analytics note, are not built.
+- **API and webhooks** add `consentCertificateId` (camelCase, like the
+  rest of the payload) when the response has one; the CSV adds a
+  "Consent certificate" column when any exported response has one.

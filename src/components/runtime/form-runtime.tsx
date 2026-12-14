@@ -3,6 +3,7 @@
 import { questionsLeftOut, seededShuffle } from "@/domains/logic/random";
 import { availableOptionIds } from "@/domains/forms/options";
 import { endingRedirect } from "@/domains/forms/redirect";
+import { LeadProblemContext, useLeadChecks } from "./lead-checks";
 import { MadeWithBadge, MakeOneCard, type MadeWith } from "./made-with";
 import { LimitAnswersContext } from "./option-limits";
 import { autoAdvances } from "@/domains/forms/auto-advance";
@@ -12,7 +13,7 @@ import { UploadNamesContext } from "./upload-names";
 import { SummaryCard } from "./summary-card";
 import { calculationsOnPath } from "@/domains/logic/calculations";
 import { contactFromAnswers, schedulerEmbedUrl } from "@/domains/forms/scheduler";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { CompiledFormV1 } from "@/domains/forms/schema/compile";
 import type { EndingV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import {
@@ -421,6 +422,16 @@ export function FormRuntime({
     reply: string;
   } | null>(null);
   const [thinking, setThinking] = useState(false);
+  // Lead checks (P2 spec 5): what a check found when the respondent left
+  // a field shows as that question's error, if it's still on screen.
+  const leadChecks = useLeadChecks();
+  const shownIdRef = useRef(currentId);
+  useEffect(() => {
+    shownIdRef.current = currentId;
+  }, [currentId]);
+  const reportLeadProblem = useCallback((questionId: string, message: string | null) => {
+    if (questionId === shownIdRef.current) setError(message);
+  }, []);
   // The guard reads the ref: the continuation runs before React has
   // re-rendered with `thinking` back to false.
   const thinkingRef = useRef(false);
@@ -709,6 +720,28 @@ export function FormRuntime({
     if (logicError) {
       setError(logicError);
       return;
+    }
+
+    // Lead checks (P2 spec 5): an email or phone answer a check refuses
+    // stays as typed, with the reason; the check runs first if it hasn't.
+    const leadValue = currentAnswers[question.id];
+    if (leadChecks?.applies(question, leadValue)) {
+      const known = leadChecks.cached(question, leadValue);
+      if (!known) {
+        setError(null);
+        thinkingRef.current = true;
+        setThinking(true);
+        void leadChecks.check(question, leadValue).then(() => {
+          thinkingRef.current = false;
+          setThinking(false);
+          setResumeAfterLookup((n) => n + 1);
+        });
+        return;
+      }
+      if (!known.ok) {
+        setError(known.message);
+        return;
+      }
     }
 
     // External data: fetch it before deciding where to go, since rules
@@ -1214,336 +1247,341 @@ export function FormRuntime({
 
   return (
     <RuntimeStringsContext.Provider value={t}>
-      <UploadNamesContext.Provider value={uploadNames}>
-        <Stage
-          ref={containerRef}
-          theme={
-            stageBackground ? { ...theme, backgroundImageUrl: stageBackground } : theme
-          }
-          mode={mode}
-          contentClassName={!review && isSideLayout(media) ? "fc-wide" : undefined}
-          badge={madeWith ? <MadeWithBadge madeWith={madeWith} /> : undefined}
-          progress={compiled.schema.theme.showProgress === false ? undefined : progress}
-          progressLabel={progressLabel}
-          banner={
-            notice && history.length === 0 ? (
-              <NoticeBanner>{notice}</NoticeBanner>
-            ) : welcomeBack && history.length === resumedAt ? (
-              <WelcomeBackBanner
-                text={t.welcomeBack}
-                startOver={
-                  onStartOver ? { label: t.startOver, onClick: onStartOver } : undefined
-                }
-              />
-            ) : undefined
-          }
-          className={cn("min-h-[420px]", className)}
-        >
-          {/* Spam trap: invisible to people and skipped by keyboard and screen
+      <LeadProblemContext.Provider value={reportLeadProblem}>
+        <UploadNamesContext.Provider value={uploadNames}>
+          <Stage
+            ref={containerRef}
+            theme={
+              stageBackground ? { ...theme, backgroundImageUrl: stageBackground } : theme
+            }
+            mode={mode}
+            contentClassName={!review && isSideLayout(media) ? "fc-wide" : undefined}
+            badge={madeWith ? <MadeWithBadge madeWith={madeWith} /> : undefined}
+            progress={compiled.schema.theme.showProgress === false ? undefined : progress}
+            progressLabel={progressLabel}
+            banner={
+              notice && history.length === 0 ? (
+                <NoticeBanner>{notice}</NoticeBanner>
+              ) : welcomeBack && history.length === resumedAt ? (
+                <WelcomeBackBanner
+                  text={t.welcomeBack}
+                  startOver={
+                    onStartOver ? { label: t.startOver, onClick: onStartOver } : undefined
+                  }
+                />
+              ) : undefined
+            }
+            className={cn("min-h-[420px]", className)}
+          >
+            {/* Spam trap: invisible to people and skipped by keyboard and screen
           readers; bots that fill every field reveal themselves. The name
           is deliberately meaningless — browsers and password managers
           autofill fields called "website", "url" and the like, which once
           flagged a real person's submission. Autofill hints are switched
           off for the managers that honour them. A filled trap only flags
           the response; it is never discarded. */}
-          <input
-            type="text"
-            name="zq7_hp"
-            tabIndex={-1}
-            autoComplete="off"
-            aria-hidden="true"
-            data-lpignore="true"
-            data-1p-ignore="true"
-            data-bwignore="true"
-            data-form-type="other"
-            className="pointer-events-none absolute -left-[9999px] size-px opacity-0"
-          />
-          {review ? (
-            <div
-              key="review"
-              className="fc-question fc-step-in flex flex-col gap-(--st-gap)"
-            >
-              <ReviewScreen
-                ref={reviewHeadingRef}
-                compiled={compiled}
-                path={review.path}
-                answers={answers}
-                onEdit={editFromReview}
-                onBack={() => {
-                  setReview(null);
-                  setDirection("back");
-                }}
-                onSubmit={() => void finish(answers, review.endingId)}
-                submitting={submitting}
-                error={error}
-                recall={recall}
-                pipe={(q) => pipeQuestion(q, recallSource)}
-                submitNote={submitNote}
-                submitLabel={submitLabel}
-                locked={locked}
-              />
-            </div>
-          ) : (
-            <div
-              key={contactFields ? `${question.id}:${contactStep}` : question.id}
-              className={cn(
-                "fc-question flex flex-col gap-(--st-gap)",
-                // Phones: the question in the space above the answer bar,
-                // which goes last and to the bottom (stage.tsx). A third of
-                // the way down, not centred, so there's no gap above it
-                // (phone fixes P2-5); the welcome screen stays centred.
-                "in-data-[mode=phone]:flex-1 in-data-[mode=phone]:before:grow in-data-[mode=phone]:before:content-[''] in-data-[mode=phone]:after:grow in-data-[mode=phone]:after:content-['']",
-                "max-md:in-data-[mode=auto]:flex-1 max-md:in-data-[mode=auto]:before:grow max-md:in-data-[mode=auto]:before:content-[''] max-md:in-data-[mode=auto]:after:grow max-md:in-data-[mode=auto]:after:content-['']",
-                !welcome &&
-                  "in-data-[mode=phone]:before:max-h-6 max-md:in-data-[mode=auto]:before:max-h-6",
-                direction === "back" ? "fc-step-in-back" : "fc-step-in",
-              )}
-            >
-              {entry ? (
-                <div
-                  className={cn(
-                    "flex flex-col gap-4",
-                    welcome &&
-                      "in-data-[mode=desktop]:items-center in-data-[mode=desktop]:text-center md:in-data-[mode=auto]:items-center md:in-data-[mode=auto]:text-center",
-                  )}
-                >
-                  <MediaShell media={media} node={mediaNode}>
-                    <h2
-                      ref={questionHeadingRef}
-                      tabIndex={-1}
-                      className={cn(
-                        stageTitleClass,
-                        "outline-none focus-visible:shadow-none",
-                      )}
-                    >
-                      {recall(question.label)}
-                    </h2>
-                    {question.description && (
-                      <p className={cn(stageDescClass, "max-w-[460px]")}>
-                        {recall(question.description)}
-                      </p>
+            <input
+              type="text"
+              name="zq7_hp"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              data-lpignore="true"
+              data-1p-ignore="true"
+              data-bwignore="true"
+              data-form-type="other"
+              className="pointer-events-none absolute -left-[9999px] size-px opacity-0"
+            />
+            {review ? (
+              <div
+                key="review"
+                className="fc-question fc-step-in flex flex-col gap-(--st-gap)"
+              >
+                <ReviewScreen
+                  ref={reviewHeadingRef}
+                  compiled={compiled}
+                  path={review.path}
+                  answers={answers}
+                  onEdit={editFromReview}
+                  onBack={() => {
+                    setReview(null);
+                    setDirection("back");
+                  }}
+                  onSubmit={() => void finish(answers, review.endingId)}
+                  submitting={submitting}
+                  error={error}
+                  recall={recall}
+                  pipe={(q) => pipeQuestion(q, recallSource)}
+                  submitNote={submitNote}
+                  submitLabel={submitLabel}
+                  locked={locked}
+                />
+              </div>
+            ) : (
+              <div
+                key={contactFields ? `${question.id}:${contactStep}` : question.id}
+                className={cn(
+                  "fc-question flex flex-col gap-(--st-gap)",
+                  // Phones: the question in the space above the answer bar,
+                  // which goes last and to the bottom (stage.tsx). A third of
+                  // the way down, not centred, so there's no gap above it
+                  // (phone fixes P2-5); the welcome screen stays centred.
+                  "in-data-[mode=phone]:flex-1 in-data-[mode=phone]:before:grow in-data-[mode=phone]:before:content-[''] in-data-[mode=phone]:after:grow in-data-[mode=phone]:after:content-['']",
+                  "max-md:in-data-[mode=auto]:flex-1 max-md:in-data-[mode=auto]:before:grow max-md:in-data-[mode=auto]:before:content-[''] max-md:in-data-[mode=auto]:after:grow max-md:in-data-[mode=auto]:after:content-['']",
+                  !welcome &&
+                    "in-data-[mode=phone]:before:max-h-6 max-md:in-data-[mode=auto]:before:max-h-6",
+                  direction === "back" ? "fc-step-in-back" : "fc-step-in",
+                )}
+              >
+                {entry ? (
+                  <div
+                    className={cn(
+                      "flex flex-col gap-4",
+                      welcome &&
+                        "in-data-[mode=desktop]:items-center in-data-[mode=desktop]:text-center md:in-data-[mode=auto]:items-center md:in-data-[mode=auto]:text-center",
                     )}
-                    <ContentBlocks
-                      key={`blocks-${question.id}`}
-                      blocks={question.blocks}
-                      recall={(text) => recall(text) ?? ""}
-                    />
-                    {question.type === "statement" && question.settings.summary && (
-                      <SummaryCard
-                        summary={question.settings.summary}
-                        schema={compiled.schema}
-                        values={recallSource.calcs ?? {}}
+                  >
+                    <MediaShell media={media} node={mediaNode}>
+                      <h2
+                        ref={questionHeadingRef}
+                        tabIndex={-1}
+                        className={cn(
+                          stageTitleClass,
+                          "outline-none focus-visible:shadow-none",
+                        )}
+                      >
+                        {recall(question.label)}
+                      </h2>
+                      {question.description && (
+                        <p className={cn(stageDescClass, "max-w-[460px]")}>
+                          {recall(question.description)}
+                        </p>
+                      )}
+                      <ContentBlocks
+                        key={`blocks-${question.id}`}
+                        blocks={question.blocks}
                         recall={(text) => recall(text) ?? ""}
                       />
-                    )}
-                    {error && <StageError>{error}</StageError>}
-                    {isLastStep && !compiled.schema.meta.reviewStep && submitNote}
-                    <div className="mt-2 flex items-center gap-3 in-data-[mode=phone]:w-full max-md:in-data-[mode=auto]:w-full">
-                      {/* A summary: back to change an answer, and the
-                        totals follow (Formflow features, stage 2). */}
-                      {question.type === "statement" &&
-                        question.settings.summary &&
-                        history.some((id) => !autoFilled.has(id)) && (
-                          <button
-                            type="button"
-                            aria-label={t.back}
-                            onClick={goBack}
-                            disabled={submitting}
-                            className="grid size-(--st-btn-h) shrink-0 place-items-center rounded-(--st-br) border border-(--st-line) disabled:opacity-50"
-                          >
-                            <ChevronLeft aria-hidden className="size-5" />
-                          </button>
-                        )}
-                      <StageButton
-                        onClick={() => goNext()}
-                        disabled={submitting || holdActive}
-                        className={cn(
-                          "relative overflow-hidden px-[26px] in-data-[mode=phone]:flex-1 max-md:in-data-[mode=auto]:flex-1",
-                          holdActive && "opacity-70 disabled:cursor-not-allowed",
-                        )}
-                      >
-                        {submitting && (
-                          <span className="size-[15px] animate-spin rounded-full border-2 border-current border-t-transparent" />
-                        )}
-                        {submitting
-                          ? "Submitting…"
-                          : holdActive
-                            ? t.watchToContinue
-                            : primaryLabel}
-                        {holdShare !== null && <HoldLine share={holdShare} />}
-                      </StageButton>
-                      {!submitting && (
-                        <span className="text-[12.5px] text-(--st-muted) in-data-[mode=phone]:hidden max-md:in-data-[mode=auto]:hidden [@media(hover:none)]:hidden">
-                          {enterHint}
-                        </span>
-                      )}
-                    </div>
-                    {watchedNote}
-                  </MediaShell>
-                </div>
-              ) : (
-                <MediaShell media={media} node={mediaNode}>
-                  {number > 0 && <StageNumber n={number} />}
-                  <div className="flex flex-col gap-2">
-                    <h2
-                      ref={questionHeadingRef}
-                      tabIndex={-1}
-                      className={cn(
-                        stageLabelClass,
-                        "fc-question-label outline-none focus-visible:shadow-none",
-                      )}
-                    >
-                      {recall(question.label)}
-                      {question.required && question.type !== "contact_info" && (
-                        <>
-                          <span aria-hidden className="text-(--st-primary-ink)">
-                            {" "}
-                            *
-                          </span>
-                          <span className="sr-only"> {t.required}</span>
-                        </>
-                      )}
-                    </h2>
-                    {/* Said as it happens: an answer just made this one
-                        required (P1 spec 9). */}
-                    <span aria-live="polite" className="sr-only">
-                      {requiredByRule ? t.nowRequired : ""}
-                    </span>
-                    {question.description && (
-                      <p className={cn(stageDescClass, "fc-question-description")}>
-                        {recall(question.description)}
-                      </p>
-                    )}
-                    {/* Under the title (P1 spec 13). */}
-                    <ContentBlocks
-                      key={`blocks-${question.id}`}
-                      blocks={question.blocks}
-                      recall={(text) => recall(text) ?? ""}
-                      className="mt-1"
-                    />
-                  </div>
-                  {question.blocks?.length ? (
-                    <AnswerBelow
-                      stepId={question.id}
-                      label={t.answerBelow}
-                      target={answerTarget}
-                    />
-                  ) : null}
-
-                  <div data-slot="question-body" className="contents">
-                    {/* The answers, for places counted from "How many
-                        people?" (P2 spec 12). */}
-                    <LimitAnswersContext.Provider value={answers}>
-                      {locked?.has(question.id) ? (
-                        <LockedAnswer question={question} value={answers[question.id]} />
-                      ) : (
-                        <RuntimeQuestionInput
-                          key={question.id}
-                          contactField={
-                            contactFields && contactFields.length > 1
-                              ? contactFields[contactStep]
-                              : undefined
-                          }
-                          question={withDisplayOrder(
-                            pipeQuestion(question, recallSource),
-                            seed,
-                            answers,
-                          )}
-                          value={answers[question.id]}
-                          onChange={setAnswer}
-                          getResponseId={getResponseId}
-                          invalid={!!error}
+                      {question.type === "statement" && question.settings.summary && (
+                        <SummaryCard
+                          summary={question.settings.summary}
+                          schema={compiled.schema}
+                          values={recallSource.calcs ?? {}}
+                          recall={(text) => recall(text) ?? ""}
                         />
                       )}
-                    </LimitAnswersContext.Provider>
+                      {error && <StageError>{error}</StageError>}
+                      {isLastStep && !compiled.schema.meta.reviewStep && submitNote}
+                      <div className="mt-2 flex items-center gap-3 in-data-[mode=phone]:w-full max-md:in-data-[mode=auto]:w-full">
+                        {/* A summary: back to change an answer, and the
+                        totals follow (Formflow features, stage 2). */}
+                        {question.type === "statement" &&
+                          question.settings.summary &&
+                          history.some((id) => !autoFilled.has(id)) && (
+                            <button
+                              type="button"
+                              aria-label={t.back}
+                              onClick={goBack}
+                              disabled={submitting}
+                              className="grid size-(--st-btn-h) shrink-0 place-items-center rounded-(--st-br) border border-(--st-line) disabled:opacity-50"
+                            >
+                              <ChevronLeft aria-hidden className="size-5" />
+                            </button>
+                          )}
+                        <StageButton
+                          onClick={() => goNext()}
+                          disabled={submitting || holdActive}
+                          className={cn(
+                            "relative overflow-hidden px-[26px] in-data-[mode=phone]:flex-1 max-md:in-data-[mode=auto]:flex-1",
+                            holdActive && "opacity-70 disabled:cursor-not-allowed",
+                          )}
+                        >
+                          {submitting && (
+                            <span className="size-[15px] animate-spin rounded-full border-2 border-current border-t-transparent" />
+                          )}
+                          {submitting
+                            ? "Submitting…"
+                            : holdActive
+                              ? t.watchToContinue
+                              : primaryLabel}
+                          {holdShare !== null && <HoldLine share={holdShare} />}
+                        </StageButton>
+                        {!submitting && (
+                          <span className="text-[12.5px] text-(--st-muted) in-data-[mode=phone]:hidden max-md:in-data-[mode=auto]:hidden [@media(hover:none)]:hidden">
+                            {enterHint}
+                          </span>
+                        )}
+                      </div>
+                      {watchedNote}
+                    </MediaShell>
                   </div>
-
-                  {followUp?.questionId === question.id && (
-                    <div className="flex flex-col gap-1.5">
-                      <label
-                        htmlFor="fc-follow-up"
-                        className="text-(length:--st-tile) font-semibold text-(--st-text)"
+                ) : (
+                  <MediaShell media={media} node={mediaNode}>
+                    {number > 0 && <StageNumber n={number} />}
+                    <div className="flex flex-col gap-2">
+                      <h2
+                        ref={questionHeadingRef}
+                        tabIndex={-1}
+                        className={cn(
+                          stageLabelClass,
+                          "fc-question-label outline-none focus-visible:shadow-none",
+                        )}
                       >
-                        <span className="block text-xs font-normal text-(--st-muted)">
-                          {t.followUp}
-                        </span>
-                        {followUp.prompt}
-                      </label>
-                      <textarea
-                        id="fc-follow-up"
-                        autoFocus
-                        rows={2}
-                        maxLength={5000}
-                        value={followUp.reply}
-                        onChange={(e) =>
-                          setFollowUp((f) => (f ? { ...f, reply: e.target.value } : f))
-                        }
-                        className="field-sizing-content w-full min-w-0 resize-none rounded-none border-0 border-b-2 border-(--st-line) bg-transparent py-2 text-(length:--st-input) leading-[1.45] text-(--st-text) outline-none focus:border-(--st-primary) focus-visible:shadow-none"
+                        {recall(question.label)}
+                        {question.required && question.type !== "contact_info" && (
+                          <>
+                            <span aria-hidden className="text-(--st-primary-ink)">
+                              {" "}
+                              *
+                            </span>
+                            <span className="sr-only"> {t.required}</span>
+                          </>
+                        )}
+                      </h2>
+                      {/* Said as it happens: an answer just made this one
+                        required (P1 spec 9). */}
+                      <span aria-live="polite" className="sr-only">
+                        {requiredByRule ? t.nowRequired : ""}
+                      </span>
+                      {question.description && (
+                        <p className={cn(stageDescClass, "fc-question-description")}>
+                          {recall(question.description)}
+                        </p>
+                      )}
+                      {/* Under the title (P1 spec 13). */}
+                      <ContentBlocks
+                        key={`blocks-${question.id}`}
+                        blocks={question.blocks}
+                        recall={(text) => recall(text) ?? ""}
+                        className="mt-1"
                       />
-                      <p className="text-xs text-(--st-muted)">{t.followUpHint}</p>
                     </div>
-                  )}
+                    {question.blocks?.length ? (
+                      <AnswerBelow
+                        stepId={question.id}
+                        label={t.answerBelow}
+                        target={answerTarget}
+                      />
+                    ) : null}
 
-                  {error && <StageError>{error}</StageError>}
-                  {isLastStep && !compiled.schema.meta.reviewStep && submitNote}
+                    <div data-slot="question-body" className="contents">
+                      {/* The answers, for places counted from "How many
+                        people?" (P2 spec 12). */}
+                      <LimitAnswersContext.Provider value={answers}>
+                        {locked?.has(question.id) ? (
+                          <LockedAnswer
+                            question={question}
+                            value={answers[question.id]}
+                          />
+                        ) : (
+                          <RuntimeQuestionInput
+                            key={question.id}
+                            contactField={
+                              contactFields && contactFields.length > 1
+                                ? contactFields[contactStep]
+                                : undefined
+                            }
+                            question={withDisplayOrder(
+                              pipeQuestion(question, recallSource),
+                              seed,
+                              answers,
+                            )}
+                            value={answers[question.id]}
+                            onChange={setAnswer}
+                            getResponseId={getResponseId}
+                            invalid={!!error}
+                          />
+                        )}
+                      </LimitAnswersContext.Provider>
+                    </div>
 
-                  <StageActions
-                    backLabel={t.back}
-                    showBack={
-                      contactStep > 0 || history.some((id) => !autoFilled.has(id))
-                    }
-                    onBack={goBack}
-                    onNext={() => goNext()}
-                    label={primaryLabel}
-                    submitting={submitting || thinking}
-                    busyLabel={thinking ? t.thinking : undefined}
-                    showCheck={!isLastStep && !movesOnByItself}
-                    unanswered={
-                      // Lead capture checks each detail as it goes.
-                      question.required &&
-                      question.type !== "contact_info" &&
-                      !validateAnswer(question, answers[question.id]).ok &&
-                      // A suggested default: pressing OK is how it's checked.
-                      (question.type === "slider" ||
-                        suggestedAnswer(question) === undefined ||
-                        answers[question.id] !== undefined)
-                    }
-                    enterHint={enterHint}
-                    hold={holdShare}
-                    holdLabel={t.watchToContinue}
+                    {followUp?.questionId === question.id && (
+                      <div className="flex flex-col gap-1.5">
+                        <label
+                          htmlFor="fc-follow-up"
+                          className="text-(length:--st-tile) font-semibold text-(--st-text)"
+                        >
+                          <span className="block text-xs font-normal text-(--st-muted)">
+                            {t.followUp}
+                          </span>
+                          {followUp.prompt}
+                        </label>
+                        <textarea
+                          id="fc-follow-up"
+                          autoFocus
+                          rows={2}
+                          maxLength={5000}
+                          value={followUp.reply}
+                          onChange={(e) =>
+                            setFollowUp((f) => (f ? { ...f, reply: e.target.value } : f))
+                          }
+                          className="field-sizing-content w-full min-w-0 resize-none rounded-none border-0 border-b-2 border-(--st-line) bg-transparent py-2 text-(length:--st-input) leading-[1.45] text-(--st-text) outline-none focus:border-(--st-primary) focus-visible:shadow-none"
+                        />
+                        <p className="text-xs text-(--st-muted)">{t.followUpHint}</p>
+                      </div>
+                    )}
+
+                    {error && <StageError>{error}</StageError>}
+                    {isLastStep && !compiled.schema.meta.reviewStep && submitNote}
+
+                    <StageActions
+                      backLabel={t.back}
+                      showBack={
+                        contactStep > 0 || history.some((id) => !autoFilled.has(id))
+                      }
+                      onBack={goBack}
+                      onNext={() => goNext()}
+                      label={primaryLabel}
+                      submitting={submitting || thinking}
+                      busyLabel={thinking ? t.thinking : undefined}
+                      showCheck={!isLastStep && !movesOnByItself}
+                      unanswered={
+                        // Lead capture checks each detail as it goes.
+                        question.required &&
+                        question.type !== "contact_info" &&
+                        !validateAnswer(question, answers[question.id]).ok &&
+                        // A suggested default: pressing OK is how it's checked.
+                        (question.type === "slider" ||
+                          suggestedAnswer(question) === undefined ||
+                          answers[question.id] !== undefined)
+                      }
+                      enterHint={enterHint}
+                      hold={holdShare}
+                      holdLabel={t.watchToContinue}
+                    />
+                    {watchedNote}
+                  </MediaShell>
+                )}
+
+                {autoFilled.size > 0 && !entry && (
+                  <p className="text-xs text-(--st-muted)">
+                    {t.skippedKnown}{" "}
+                    <button
+                      type="button"
+                      onClick={answerKnownAgain}
+                      className="underline underline-offset-2"
+                    >
+                      {t.answerAgain}
+                    </button>
+                  </p>
+                )}
+                {savesProgress && currentIndex >= 0 && !entry && (
+                  <p className="text-xs text-(--st-muted)">
+                    {question.type === "contact_info" ? t.detailsSaved : t.savedAsYouGo}
+                  </p>
+                )}
+                {onFinishLater && !entry && history.length > 0 && (
+                  <FinishLater
+                    key={question.id}
+                    create={onFinishLater}
+                    label={t.finishLater}
                   />
-                  {watchedNote}
-                </MediaShell>
-              )}
-
-              {autoFilled.size > 0 && !entry && (
-                <p className="text-xs text-(--st-muted)">
-                  {t.skippedKnown}{" "}
-                  <button
-                    type="button"
-                    onClick={answerKnownAgain}
-                    className="underline underline-offset-2"
-                  >
-                    {t.answerAgain}
-                  </button>
-                </p>
-              )}
-              {savesProgress && currentIndex >= 0 && !entry && (
-                <p className="text-xs text-(--st-muted)">
-                  {question.type === "contact_info" ? t.detailsSaved : t.savedAsYouGo}
-                </p>
-              )}
-              {onFinishLater && !entry && history.length > 0 && (
-                <FinishLater
-                  key={question.id}
-                  create={onFinishLater}
-                  label={t.finishLater}
-                />
-              )}
-            </div>
-          )}
-        </Stage>
-      </UploadNamesContext.Provider>
+                )}
+              </div>
+            )}
+          </Stage>
+        </UploadNamesContext.Provider>
+      </LeadProblemContext.Provider>
     </RuntimeStringsContext.Provider>
   );
 }

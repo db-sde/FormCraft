@@ -77,6 +77,8 @@ export const ENTITLEMENTS: Record<string, Entitlement> = {
   ending_media: { kind: "feature", label: "Media blocks on endings" },
   ab_testing: { kind: "feature", label: "A/B testing" },
   email_otp: { kind: "feature", label: "Email codes for respondents" },
+  lead_checks: { kind: "feature", label: "Email and phone lead checks" },
+  consent_certificates: { kind: "feature", label: "Consent certificates" },
   multiple_workspaces: { kind: "feature", label: "Multiple workspaces" },
   granular_permissions: { kind: "feature", label: "Granular permissions" },
   audit_log: { kind: "feature", label: "Audit log" },

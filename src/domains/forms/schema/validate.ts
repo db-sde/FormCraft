@@ -362,6 +362,8 @@ const FIELD_PROBLEMS: Record<string, string> = {
   logoUrl: "logo URL must be a full address like https://example.com",
   backgroundImageUrl: "background image URL must be a full address",
   defaultCountry: "country code must be two letters, like US",
+  allowedDomains: "allowed domains must look like example.com (up to 20)",
+  allowedCountries: "allowed countries must be two-letter codes, like IN",
   minLength: "min length must be a whole number of 0 or more",
   maxLength: "max length is out of range",
   minSelections: "min selections must be a whole number of 0 or more",

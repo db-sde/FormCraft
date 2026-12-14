@@ -11,6 +11,7 @@ import { NON_ANSWERABLE_TYPES } from "@/domains/forms/schema/question-types";
 import type { ContentBlockV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import { OptionsEditor } from "./options-editor";
 import { OptionLimitsSettings } from "./option-limits-settings";
+import { EmailCheckSettings, PhoneCheckSettings } from "./lead-check-settings";
 import { OptionValuesSettings, SummarySettings } from "./calculation-settings";
 import type { CalculationV1 } from "@/domains/forms/schema/logic-model";
 import { ConsentSettingsPanel, DateRangeSettingsPanel } from "./range-consent-settings";
@@ -118,7 +119,10 @@ export function SettingsPanel({
   onAddCalculation,
   recall = [],
   unavailableEmbeds,
+  leadChecksAllowed = true,
 }: {
+  /** The workspace has the Pro lead checks (P2 spec 5). */
+  leadChecksAllowed?: boolean;
   /** Linked posts the checks found gone (P1 spec 13), for flags. */
   unavailableEmbeds?: ReadonlySet<string>;
   /** What "@" offers here (P1 spec 14): answers before this question,
@@ -542,6 +546,11 @@ export function SettingsPanel({
             Answers are checked automatically to make sure they look like an email
             address.
           </PanelNote>
+          <EmailCheckSettings
+            question={question}
+            onChange={onChange}
+            allowed={leadChecksAllowed}
+          />
         </>
       )}
       {question.type === "url" && (
@@ -596,6 +605,11 @@ export function SettingsPanel({
               }
             />
           </PanelField>
+          <PhoneCheckSettings
+            question={question}
+            onChange={onChange}
+            allowed={leadChecksAllowed}
+          />
         </>
       )}
 

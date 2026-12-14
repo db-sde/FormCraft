@@ -8,6 +8,7 @@ import { hitRateLimit } from "@/domains/abuse/shared-rate-limit";
 import { removeQueuedFiles, sendQueuedNotices } from "@/domains/ops/background";
 import { sendAgencyEndingEmails } from "@/domains/agencies/ending";
 import { checkDueEmailDomains, resendDomains } from "@/domains/white-label/email-domains";
+import { refreshDisposableList } from "@/domains/leads/disposable-list";
 
 export const maxDuration = 60;
 
@@ -66,6 +67,20 @@ async function run(request: NextRequest) {
   } catch (error) {
     console.error(
       JSON.stringify({ event: "ops_email_domains_failed", error: String(error) }),
+    );
+  }
+
+  // Throwaway email domains (P2 spec 5): the open list, once a week; a
+  // failed download is tried again six hours later at the earliest.
+  try {
+    if (
+      (await hitRateLimit(admin, "ops:disposable-list", 1, 6 * 60 * 60 * 1000)).allowed
+    ) {
+      work.disposable_list = await refreshDisposableList(admin);
+    }
+  } catch (error) {
+    console.error(
+      JSON.stringify({ event: "ops_disposable_list_failed", error: String(error) }),
     );
   }
 

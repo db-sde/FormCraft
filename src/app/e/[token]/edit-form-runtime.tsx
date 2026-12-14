@@ -5,6 +5,7 @@ import type { CompiledFormV1 } from "@/domains/forms/schema/compile";
 import type { AnswerMap } from "@/domains/logic";
 import type { EndingExtras } from "@/domains/responses/after-submit";
 import { FormRenderer } from "@/components/runtime/form-renderer";
+import { LeadChecksContext, createLeadChecker } from "@/components/runtime/lead-checks";
 import type { CompleteOutcome } from "@/components/runtime/form-runtime";
 
 const WHEN = new Intl.DateTimeFormat(undefined, {
@@ -42,6 +43,8 @@ export function EditFormRuntime({
   const [version] = useState(loadedVersion);
   const lockedSet = useMemo(() => new Set(locked), [locked]);
   const notice = `You're editing your response from ${WHEN.format(new Date(submittedAt))}. Changes save when you press Update.`;
+
+  const [leadChecker] = useState(() => createLeadChecker({ pro: false }));
 
   async function update(next: AnswerMap): Promise<CompleteOutcome> {
     try {
@@ -91,17 +94,21 @@ export function EditFormRuntime({
   }
 
   return (
-    <FormRenderer
-      compiled={compiled}
-      initialAnswers={answers}
-      hidden={hidden}
-      seed={seed}
-      locked={lockedSet}
-      submitLabel="Update response"
-      notice={notice}
-      onComplete={update}
-      redirectOnEnding={false}
-      schedulingAllowed={false}
-    />
+    // Phone checks run here as on the form (P2 spec 5); email checks run
+    // when the update is sent.
+    <LeadChecksContext.Provider value={leadChecker}>
+      <FormRenderer
+        compiled={compiled}
+        initialAnswers={answers}
+        hidden={hidden}
+        seed={seed}
+        locked={lockedSet}
+        submitLabel="Update response"
+        notice={notice}
+        onComplete={update}
+        redirectOnEnding={false}
+        schedulingAllowed={false}
+      />
+    </LeadChecksContext.Provider>
   );
 }
