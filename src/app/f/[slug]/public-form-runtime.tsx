@@ -978,6 +978,11 @@ export function PublicFormRuntime({
           pollResults: data.pollResults,
           resultsLater: data.resultsLater,
           review: data.review,
+          // Their link to change their answers (P2 spec 6).
+          editLink:
+            data.editLink && /^https?:\/\//.test(data.editLink.url)
+              ? data.editLink
+              : undefined,
         };
         pixel(
           "submit",

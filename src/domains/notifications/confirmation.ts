@@ -166,6 +166,25 @@ export function buildConfirmationEmail(input: {
   };
 }
 
+/** Adds "Keep this link to change your answers" to an email (P2 spec 6),
+ * under the creator's own template too. */
+export function withEditLink<T extends { html: string; text: string }>(
+  email: T,
+  link: string,
+): T {
+  const href = link.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const block = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="padding:16px 24px;font-family:Arial, Helvetica, sans-serif;font-size:14px;line-height:1.6;color:#17181c;text-align:center;">Keep this link to change your answers:<br><a href="${href}" target="_blank" style="color:#c93a23;font-weight:bold;word-break:break-all;">Change my answers</a></td></tr></table>`;
+  const at = email.html.lastIndexOf("</body>");
+  return {
+    ...email,
+    html:
+      at >= 0
+        ? email.html.slice(0, at) + block + email.html.slice(at)
+        : email.html + block,
+    text: `${email.text}\n\nKeep this link to change your answers: ${link}`,
+  };
+}
+
 export type ConfirmationResult =
   | { sent: true }
   | {
@@ -197,6 +216,9 @@ export async function sendConfirmationEmail(
       from?: string;
       replyTo?: string;
     }) => Promise<boolean>;
+    /** The respondent's edit link (P2 spec 6), when the form sends it by
+     * email. Only this first send has it: the database keeps no copy. */
+    editLink?: string;
   } = {},
 ): Promise<ConfirmationResult> {
   try {
@@ -317,7 +339,10 @@ export async function sendConfirmationEmail(
             fromName,
             from,
           };
-    const ok = await send({ to, ...email });
+    const ok = await send({
+      to,
+      ...(options.editLink ? withEditLink(email, options.editLink) : email),
+    });
     await admin
       .from("confirmation_email_log")
       .update({ status: ok ? "sent" : "failed", error: ok ? null : "send failed" })

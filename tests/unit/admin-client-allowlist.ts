@@ -180,6 +180,10 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "Haikuform billing webhook: signed by Stripe, no Supabase session",
   "src/app/(form)/forms/[id]/(sections)/responses/steps-data.ts":
     "Question by question: rebuilds one form's step stats (roll_up_step_stats, at most once a minute) after the page or API checked the member can see its responses",
+  "src/app/api/responses/edit/route.ts":
+    "Respondent edits (P2 spec 6): anonymous people with an edit link; the token's hash finds the response, and one locked database function makes the change.",
+  "src/app/e/[token]/page.tsx":
+    "Respondent edits (P2 spec 6): the edit link opens the response it belongs to for an anonymous person, by the token's hash; only that response's own answers are sent.",
   "src/app/api/responses/limits/route.ts":
     "Public counts of places left per limited option (P2 spec 12): anonymous respondents, counts only; option_limits is members-only under RLS.",
   "src/app/api/responses/status/route.ts":

@@ -71,6 +71,8 @@ createServer((req, res) => {
         from: body.from,
         to: body.to,
         subject: body.subject,
+        // The plain-text part, for specs that look for a link in it.
+        text: typeof body.text === "string" ? body.text.slice(0, 20000) : undefined,
         attachments: (body.attachments ?? []).map((a) => a.filename),
       });
       if (sent.length > 2000) sent.splice(0, 1000);

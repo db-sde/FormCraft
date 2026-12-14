@@ -2278,6 +2278,7 @@ export type Database = {
           pixel_consent: string;
           reconnect_after_restore: string[];
           response_cap: number | null;
+          response_edits: Json | null;
           resume_links_enabled: boolean;
           save_partial_responses: boolean;
           schedule_tz: string | null;
@@ -2337,6 +2338,7 @@ export type Database = {
           pixel_consent?: string;
           reconnect_after_restore?: string[];
           response_cap?: number | null;
+          response_edits?: Json | null;
           resume_links_enabled?: boolean;
           save_partial_responses?: boolean;
           schedule_tz?: string | null;
@@ -2395,6 +2397,7 @@ export type Database = {
           pixel_consent?: string;
           reconnect_after_restore?: string[];
           response_cap?: number | null;
+          response_edits?: Json | null;
           resume_links_enabled?: boolean;
           save_partial_responses?: boolean;
           schedule_tz?: string | null;
@@ -3718,6 +3721,42 @@ export type Database = {
           },
         ];
       };
+      response_versions: {
+        Row: {
+          answers: Json;
+          changed_by: string;
+          created_at: string;
+          member_id: string | null;
+          response_id: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          answers: Json;
+          changed_by: string;
+          created_at?: string;
+          member_id?: string | null;
+          response_id: string;
+          version: number;
+        };
+        Update: {
+          answers?: Json;
+          changed_by?: string;
+          created_at?: string;
+          member_id?: string | null;
+          response_id?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "response_versions_response_id_fkey";
+            columns: ["response_id"];
+            isOneToOne: false;
+            referencedRelation: "responses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       responses: {
         Row: {
           assignee_id: string | null;
@@ -3726,6 +3765,10 @@ export type Database = {
           client_revision: number;
           completed_at: string | null;
           created_at: string;
+          edit_count: number;
+          edit_expires_at: string | null;
+          edit_token_hash: string | null;
+          edits_disabled: boolean;
           embedded: boolean;
           ending_id: string | null;
           experiment_id: string | null;
@@ -3737,6 +3780,7 @@ export type Database = {
           is_preview: boolean;
           language: string | null;
           last_active_at: string;
+          last_edited_at: string | null;
           last_question_id: string | null;
           lookup_calls: number;
           meta_consent: boolean | null;
@@ -3758,6 +3802,7 @@ export type Database = {
           utm_term: string | null;
           variant: string | null;
           variant_test_id: string | null;
+          version: number;
           visitor_id: string | null;
           write_protected: boolean;
         };
@@ -3769,6 +3814,10 @@ export type Database = {
           client_revision?: number;
           completed_at?: string | null;
           created_at?: string;
+          edit_count?: number;
+          edit_expires_at?: string | null;
+          edit_token_hash?: string | null;
+          edits_disabled?: boolean;
           embedded?: boolean;
           ending_id?: string | null;
           experiment_id?: string | null;
@@ -3780,6 +3829,7 @@ export type Database = {
           is_preview?: boolean;
           language?: string | null;
           last_active_at?: string;
+          last_edited_at?: string | null;
           last_question_id?: string | null;
           lookup_calls?: number;
           meta_consent?: boolean | null;
@@ -3801,6 +3851,7 @@ export type Database = {
           utm_term?: string | null;
           variant?: string | null;
           variant_test_id?: string | null;
+          version?: number;
           visitor_id?: string | null;
           write_protected?: boolean;
         };
@@ -3811,6 +3862,10 @@ export type Database = {
           client_revision?: number;
           completed_at?: string | null;
           created_at?: string;
+          edit_count?: number;
+          edit_expires_at?: string | null;
+          edit_token_hash?: string | null;
+          edits_disabled?: boolean;
           embedded?: boolean;
           ending_id?: string | null;
           experiment_id?: string | null;
@@ -3822,6 +3877,7 @@ export type Database = {
           is_preview?: boolean;
           language?: string | null;
           last_active_at?: string;
+          last_edited_at?: string | null;
           last_question_id?: string | null;
           lookup_calls?: number;
           meta_consent?: boolean | null;
@@ -3843,6 +3899,7 @@ export type Database = {
           utm_term?: string | null;
           variant?: string | null;
           variant_test_id?: string | null;
+          version?: number;
           visitor_id?: string | null;
           write_protected?: boolean;
         };
@@ -4070,6 +4127,7 @@ export type Database = {
       };
       sheets_sync_log: {
         Row: {
+          action: string;
           attempt_count: number;
           connection_id: string;
           created_at: string;
@@ -4077,11 +4135,13 @@ export type Database = {
           last_error: string | null;
           next_attempt_at: string;
           response_id: string | null;
+          sheet_range: string | null;
           status: Database["public"]["Enums"]["sheets_sync_status"];
           updated_at: string;
         };
         ComputedFields: never;
         Insert: {
+          action?: string;
           attempt_count?: number;
           connection_id: string;
           created_at?: string;
@@ -4089,10 +4149,12 @@ export type Database = {
           last_error?: string | null;
           next_attempt_at?: string;
           response_id?: string | null;
+          sheet_range?: string | null;
           status?: Database["public"]["Enums"]["sheets_sync_status"];
           updated_at?: string;
         };
         Update: {
+          action?: string;
           attempt_count?: number;
           connection_id?: string;
           created_at?: string;
@@ -4100,6 +4162,7 @@ export type Database = {
           last_error?: string | null;
           next_attempt_at?: string;
           response_id?: string | null;
+          sheet_range?: string | null;
           status?: Database["public"]["Enums"]["sheets_sync_status"];
           updated_at?: string;
         };
@@ -5601,6 +5664,7 @@ export type Database = {
       claim_due_sheets_syncs: {
         Args: { p_lease_seconds: number; p_limit: number };
         Returns: {
+          action: string;
           attempt_count: number;
           connection_id: string;
           created_at: string;
@@ -5608,6 +5672,7 @@ export type Database = {
           last_error: string | null;
           next_attempt_at: string;
           response_id: string | null;
+          sheet_range: string | null;
           status: Database["public"]["Enums"]["sheets_sync_status"];
           updated_at: string;
         }[];
@@ -5675,6 +5740,7 @@ export type Database = {
       claim_response_sheets_syncs: {
         Args: { p_lease_seconds: number; p_limit: number; p_response_id: string };
         Returns: {
+          action: string;
           attempt_count: number;
           connection_id: string;
           created_at: string;
@@ -5682,6 +5748,7 @@ export type Database = {
           last_error: string | null;
           next_attempt_at: string;
           response_id: string | null;
+          sheet_range: string | null;
           status: Database["public"]["Enums"]["sheets_sync_status"];
           updated_at: string;
         }[];
@@ -6411,6 +6478,24 @@ export type Database = {
       unschedule_background_jobs: {
         Args: Record<PropertyKey, never>;
         Returns: undefined;
+      };
+      update_response_answers: {
+        Args: {
+          p_answers: Json;
+          p_calculations: Json;
+          p_changed_by: string;
+          p_ending: string;
+          p_max_edits: number;
+          p_member: string;
+          p_places: Json;
+          p_response: string;
+          p_version: number;
+        };
+        Returns: {
+          new_version: number;
+          outcome: string;
+          short: Json;
+        }[];
       };
       valid_embed_origins: { Args: { p_origins: string[] }; Returns: boolean };
       webhook_endpoint_wants: {

@@ -14,6 +14,8 @@ export const WEBHOOK_EVENTS = [
   "response.restored",
   // P2 spec 12: an option with a limit has no places left.
   "option.full",
+  // P2 spec 6: a respondent changed their answers from their edit link.
+  "response.updated",
 ] as const;
 export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number];
 
@@ -42,6 +44,12 @@ export type WebhookPayload = {
    * id (P1 spec 14): `{ "q7": ["New listings in Baner"] }`, next to the
    * choice ids in `answers`. */
   shownLabels?: Record<string, string[]>;
+  /** response.updated (P2 spec 6): the response's version now (2 after
+   * the first edit), when it was edited, and the questions whose answers
+   * changed. `answers` is the full new set. */
+  version?: number;
+  editedAt?: string;
+  changed?: string[];
 };
 
 /** Deterministic key ordering so the same logical event always

@@ -57,6 +57,7 @@ import { ChevronLeft } from "lucide-react";
 import { EndingCelebration } from "./celebration";
 import { celebrationOf, redirectsByItself } from "@/domains/forms/celebration";
 import { EndingExtrasView } from "./ending-extras";
+import { LockedAnswer } from "./locked-answer";
 import { answerReview, type EndingExtras } from "@/domains/responses/after-submit";
 import { usePendingSaves } from "./pending-saves";
 import { canHold, mediaOf } from "@/domains/forms/media";
@@ -268,7 +269,14 @@ export function FormRuntime({
   known,
   lookups,
   scores,
+  locked,
+  submitLabel,
 }: {
+  /** Edit links (P2 spec 6): questions shown as their answer with a
+   * lock, not an input. */
+  locked?: ReadonlySet<string>;
+  /** The last button's words instead of Submit ("Update response"). */
+  submitLabel?: string;
   /** Public runtime only, for a form that shows a score part-way but
    * isn't sent the option points (QA FC15-45): the server's scores for
    * these answers along this path, by variable id. */
@@ -1168,13 +1176,17 @@ export function FormRuntime({
   const movesOnByItself = autoAdvances(question, compiled.schema.meta);
   const primaryLabel = entry
     ? recall(question.settings.buttonLabel) ||
-      (isLastStep ? t.submit : question.type === "statement" ? t.continue : t.start)
+      (isLastStep
+        ? (submitLabel ?? t.submit)
+        : question.type === "statement"
+          ? t.continue
+          : t.start)
     : // Its own button text, answers piped in (P1 spec 14).
       renderRecall(question.buttonLabel, recallSource, { maxPipe: PIPE_LABEL_MAX }) ||
       (isLastStep
         ? compiled.schema.meta.reviewStep
           ? t.reviewAnswers
-          : t.submit
+          : (submitLabel ?? t.submit)
         : t.ok);
   const enterHint = question.type === "long_text" ? t.newLine : t.pressEnter;
   // Lead capture fills the bar a detail at a time.
@@ -1267,6 +1279,8 @@ export function FormRuntime({
                 recall={recall}
                 pipe={(q) => pipeQuestion(q, recallSource)}
                 submitNote={submitNote}
+                submitLabel={submitLabel}
+                locked={locked}
               />
             </div>
           ) : (
@@ -1420,23 +1434,27 @@ export function FormRuntime({
                     {/* The answers, for places counted from "How many
                         people?" (P2 spec 12). */}
                     <LimitAnswersContext.Provider value={answers}>
-                      <RuntimeQuestionInput
-                        key={question.id}
-                        contactField={
-                          contactFields && contactFields.length > 1
-                            ? contactFields[contactStep]
-                            : undefined
-                        }
-                        question={withDisplayOrder(
-                          pipeQuestion(question, recallSource),
-                          seed,
-                          answers,
-                        )}
-                        value={answers[question.id]}
-                        onChange={setAnswer}
-                        getResponseId={getResponseId}
-                        invalid={!!error}
-                      />
+                      {locked?.has(question.id) ? (
+                        <LockedAnswer question={question} value={answers[question.id]} />
+                      ) : (
+                        <RuntimeQuestionInput
+                          key={question.id}
+                          contactField={
+                            contactFields && contactFields.length > 1
+                              ? contactFields[contactStep]
+                              : undefined
+                          }
+                          question={withDisplayOrder(
+                            pipeQuestion(question, recallSource),
+                            seed,
+                            answers,
+                          )}
+                          value={answers[question.id]}
+                          onChange={setAnswer}
+                          getResponseId={getResponseId}
+                          invalid={!!error}
+                        />
+                      )}
                     </LimitAnswersContext.Provider>
                   </div>
 
@@ -1715,7 +1733,16 @@ export function EndingScreen({
           media={media}
           node={media ? <QuestionMediaView key={ending.id} media={media} /> : null}
         >
-          {!media || media.layout === "background" ? (
+          {extras?.changesSaved && (
+            <p
+              role="status"
+              data-testid="changes-saved"
+              className="rounded-full border border-(--st-line) px-3.5 py-1 text-[14px] font-semibold text-(--st-text)"
+            >
+              Your changes are saved
+            </p>
+          )}
+          {(!media || media.layout === "background") && !extras?.changesSaved ? (
             <EndingCelebration
               key={ending.id}
               celebration={celebration}

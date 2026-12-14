@@ -46,6 +46,11 @@ const EVENTS: { event: WebhookEvent; label: string; hint: string }[] = [
     hint: "When this form goes to Trash.",
   },
   {
+    event: "response.updated",
+    label: "Response edited",
+    hint: "When someone changes their answers from their edit link: all the new answers, what changed and the version.",
+  },
+  {
     event: "option.full",
     label: "Option full",
     hint: "When an option with a limit has no places left (its name and limit, no answers).",

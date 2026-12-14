@@ -1,6 +1,7 @@
 "use client";
 
 import { MadeWithBadge } from "./made-with";
+import { LockedAnswer } from "./locked-answer";
 import { LimitAnswersContext } from "./option-limits";
 import { mediaOf } from "@/domains/forms/media";
 import { QuestionMediaView } from "./question-media";
@@ -112,6 +113,8 @@ export function ClassicFormRuntime({
   known,
   lookups,
   scores,
+  locked,
+  submitLabel,
 }: FormRuntimeProps) {
   const engineOptions = useMemo(() => ({ hidden, seed }), [hidden, seed]);
   const t = useMemo(() => uiStrings(language), [language]);
@@ -682,6 +685,8 @@ export function ClassicFormRuntime({
               recall={(text) => recall(text, walk.visitedQuestionIds.at(-1) ?? "")}
               pipe={(q) => pipeQuestion(q, sourceFor(q.id))}
               submitNote={submitNote}
+              submitLabel={submitLabel}
+              locked={locked}
             />
           ) : (
             <>
@@ -719,19 +724,23 @@ export function ClassicFormRuntime({
                       summary={summaryFor(question)}
                       input={
                         <LimitAnswersContext.Provider value={answers}>
-                          <RuntimeQuestionInput
-                            question={withDisplayOrder(
-                              pipeQuestion(question, sourceFor(id)),
-                              seed,
-                              answers,
-                            )}
-                            value={answers[id]}
-                            onChange={(value) => setAnswer(id, value)}
-                            getResponseId={getResponseId}
-                            invalid={!!errors[id]}
-                            autoFocus={false}
-                            idPrefix={`fc-${id}`}
-                          />
+                          {locked?.has(id) ? (
+                            <LockedAnswer question={question} value={answers[id]} />
+                          ) : (
+                            <RuntimeQuestionInput
+                              question={withDisplayOrder(
+                                pipeQuestion(question, sourceFor(id)),
+                                seed,
+                                answers,
+                              )}
+                              value={answers[id]}
+                              onChange={(value) => setAnswer(id, value)}
+                              getResponseId={getResponseId}
+                              invalid={!!errors[id]}
+                              autoFocus={false}
+                              idPrefix={`fc-${id}`}
+                            />
+                          )}
                         </LimitAnswersContext.Provider>
                       }
                       error={errors[id]}
@@ -775,7 +784,7 @@ export function ClassicFormRuntime({
                           (isLastPage
                             ? compiled.schema.meta.reviewStep
                               ? t.reviewAnswers
-                              : t.submit
+                              : (submitLabel ?? t.submit)
                             : t.next)}
                 </StageButton>
                 {contentPages.length > 1 && (

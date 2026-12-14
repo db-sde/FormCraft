@@ -1539,8 +1539,17 @@ function buildTable(
     }
     const when = completed ? (item.completedAt ?? item.lastActiveAt) : item.lastActiveAt;
     cells[completed ? "submitted" : "last_active"] = (
-      <span className="text-muted-foreground">
+      <span className="text-muted-foreground inline-flex items-center gap-1.5">
         <LocalTime variant="day" iso={when} />
+        {/* Changed from the respondent's edit link (P2 spec 6). */}
+        {item.edited && (
+          <span
+            data-testid="edited-tag"
+            className="border-border rounded-full border px-1.5 py-px text-[11px] font-bold"
+          >
+            Edited
+          </span>
+        )}
       </span>
     );
     cells.source = <span className="text-muted-foreground">{item.source}</span>;

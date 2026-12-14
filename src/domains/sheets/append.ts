@@ -27,12 +27,39 @@ export async function appendRowToSheet(
   apiBase = DEFAULT_SHEETS_API_BASE,
   /** Column names, written first when the sheet is empty (QA FC15-52). */
   header?: string[],
-): Promise<void> {
+): Promise<string | null> {
   const url = `${apiBase}/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}/values/A1:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`;
   if (header && (await sheetIsEmpty(accessToken, spreadsheetId, apiBase))) {
     await appendValues(url, accessToken, header);
   }
-  await appendValues(url, accessToken, values);
+  return appendValues(url, accessToken, values);
+}
+
+/** Writes over a row added earlier (an edited response, P2 spec 6), at
+ * the range Sheets reported when it was added. */
+export async function updateSheetRow(
+  accessToken: string,
+  spreadsheetId: string,
+  range: string,
+  values: string[],
+  apiBase = DEFAULT_SHEETS_API_BASE,
+): Promise<void> {
+  const url = `${apiBase}/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}/values/${encodeURIComponent(range)}?valueInputOption=USER_ENTERED`;
+  const res = await fetch(url, {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ range, values: [values.map(neutralizeFormulaInjection)] }),
+  });
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new SheetsApiError(
+      `Sheets API update failed: HTTP ${res.status} ${text}`,
+      res.status,
+    );
+  }
 }
 
 /** Whether the first row has nothing in it. Unknown (the read failed)
@@ -55,7 +82,12 @@ async function sheetIsEmpty(
   }
 }
 
-async function appendValues(url: string, accessToken: string, values: string[]) {
+/** Returns the range the row went to ("Sheet1!A5:K5"), when Sheets says. */
+async function appendValues(
+  url: string,
+  accessToken: string,
+  values: string[],
+): Promise<string | null> {
   const res = await fetch(url, {
     method: "POST",
     headers: {
@@ -72,4 +104,9 @@ async function appendValues(url: string, accessToken: string, values: string[]) 
       res.status,
     );
   }
+  const body = (await res.json().catch(() => null)) as {
+    updates?: { updatedRange?: unknown };
+  } | null;
+  const range = body?.updates?.updatedRange;
+  return typeof range === "string" && range.length <= 200 ? range : null;
 }

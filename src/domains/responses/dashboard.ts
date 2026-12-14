@@ -227,6 +227,8 @@ export type ResponseListItem = {
   /** The phone inbox (P1-7): finished and not opened by the team yet. */
   isNew: boolean;
   starred: boolean;
+  /** Changed by the respondent from their edit link (P2 spec 6). */
+  edited: boolean;
   /** Who answered (a name or an email), if they said. */
   respondent: { name: string; initials: string | null } | null;
   /** A few answers in one line, the name left out. */
@@ -358,6 +360,7 @@ type ResponseRow = {
   seen_at: string | null;
   starred_at: string | null;
   calculations: unknown;
+  edit_count: number;
 };
 
 /**
@@ -386,7 +389,7 @@ export async function listResponses(
     formId,
     view,
     options,
-    "id, status, started_at, completed_at, last_active_at, last_question_id, ending_id, form_version_id, referrer, utm_source, hidden_fields, random_seed, review_status, assignee_id, seen_at, starred_at, calculations",
+    "id, status, started_at, completed_at, last_active_at, last_question_id, ending_id, form_version_id, referrer, utm_source, hidden_fields, random_seed, review_status, assignee_id, seen_at, starred_at, calculations, edit_count",
   );
   query =
     view === "completed"
@@ -555,6 +558,7 @@ export async function listResponses(
       assigneeId: row.assignee_id,
       isNew: row.status === "completed" && row.seen_at === null,
       starred: row.starred_at !== null,
+      edited: (row.edit_count ?? 0) > 0,
       respondent: respondent
         ? { name: respondent.name, initials: respondent.initials }
         : null,
@@ -1035,6 +1039,8 @@ export async function buildResponsesTable(
     hidden_fields: unknown;
     random_seed: string | null;
     calculations: unknown;
+    last_edited_at: string | null;
+    edit_count: number;
   }[] = [];
   for (let from = 0; ; from += FETCH_PAGE) {
     const { data, error } = await filteredResponses<(typeof responses)[number]>(
@@ -1042,7 +1048,7 @@ export async function buildResponsesTable(
       formId,
       view,
       filters,
-      "id, completed_at, last_active_at, started_at, ending_id, form_version_id, referrer, utm_source, utm_medium, utm_campaign, utm_term, utm_content, hidden_fields, random_seed, calculations",
+      "id, completed_at, last_active_at, started_at, ending_id, form_version_id, referrer, utm_source, utm_medium, utm_campaign, utm_term, utm_content, hidden_fields, random_seed, calculations, last_edited_at, edit_count",
       undefined,
     )
       .order(view === "completed" ? "completed_at" : "last_active_at", {
@@ -1134,6 +1140,11 @@ export async function buildResponsesTable(
             "Submitted at (UTC)": exportTime(response.completed_at),
             Ending:
               endingTitle && schema ? renderForResponse(endingTitle, resultsInput) : "",
+            // Respondent edits (P2 spec 6).
+            "Last edited at (UTC)": response.last_edited_at
+              ? exportTime(response.last_edited_at)
+              : "",
+            "Edit count": response.edit_count ?? 0,
           }
         : { "Last active (UTC)": exportTime(response.last_active_at) };
     if (variableNames.length > 0 && schema) {
@@ -1210,7 +1221,9 @@ export async function buildResponsesTable(
   }
 
   const columns = [
-    ...(view === "completed" ? ["Submitted at (UTC)", "Ending"] : ["Last active (UTC)"]),
+    ...(view === "completed"
+      ? ["Submitted at (UTC)", "Ending", "Last edited at (UTC)", "Edit count"]
+      : ["Last active (UTC)"]),
     ...referenceQuestions.flatMap(exportColumnLabels),
     ...deletedColumns,
     ...variableNames.map(variableColumn),

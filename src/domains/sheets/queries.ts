@@ -6,7 +6,7 @@ import { encryptJson, decryptJson, type EncryptedPayload } from "@/lib/crypto/en
 /** Where a form's Sheets tokens are stored: they only decrypt there. */
 export const sheetsContext = (formId: string) => `sheets:${formId}`;
 import { refreshAccessToken, needsRefresh, revokeToken, type OAuthTokens } from "./oauth";
-import { appendRowToSheet } from "./append";
+import { appendRowToSheet, updateSheetRow } from "./append";
 import { buildResponseRowForSheet } from "./row";
 import { nextBackoffDelayMs, isExhausted } from "@/domains/webhooks/backoff";
 
@@ -214,6 +214,47 @@ export async function enqueueSheetsSync(
   return inserted?.id ?? null;
 }
 
+/**
+ * An edited response (P2 spec 6): its row is written over with the new
+ * answers. When its row hasn't been added yet, the waiting job adds the
+ * newest answers anyway; a row whose place isn't known is added again.
+ */
+export async function enqueueSheetsUpdate(
+  admin: Client,
+  formId: string,
+  responseId: string,
+): Promise<void> {
+  const { data: connection } = await admin
+    .from("sheets_connections")
+    .select("id, spreadsheet_id, enabled")
+    .eq("form_id", formId)
+    .maybeSingle();
+  if (!connection || !connection.enabled || !connection.spreadsheet_id) return;
+  const { data: job } = await admin
+    .from("sheets_sync_log")
+    .select("id, status, sheet_range")
+    .eq("connection_id", connection.id)
+    .eq("response_id", responseId)
+    .maybeSingle();
+  if (!job) {
+    await enqueueSheetsSync(admin, formId, responseId);
+    return;
+  }
+  if (job.status !== "succeeded" && job.status !== "exhausted") return;
+  const { error } = await admin
+    .from("sheets_sync_log")
+    .update({
+      status: "pending",
+      action: job.sheet_range ? "update" : "append",
+      attempt_count: 0,
+      last_error: null,
+      // Due now by the database's clock too, which may run behind ours.
+      next_attempt_at: new Date(Date.now() - 60_000).toISOString(),
+    })
+    .eq("id", job.id);
+  if (error) throw error;
+}
+
 const RECOVERY_BATCH = 200;
 
 /** Creates the syncs a completed response should have but doesn't (the
@@ -250,6 +291,8 @@ export async function recoverMissingSheetsSyncs(
 export type SyncAttemptResult = {
   status: "succeeded" | "failed" | "exhausted";
   error?: string;
+  /** Where the row is, once added. */
+  range?: string | null;
 };
 
 async function attemptSync(
@@ -262,6 +305,8 @@ async function attemptSync(
   },
   responseId: string,
   options?: { tokenEndpoint?: string; sheetsApiBase?: string },
+  /** An edited response's row, to write over (P2 spec 6). */
+  updateRange?: string | null,
 ): Promise<SyncAttemptResult> {
   if (!connection.spreadsheet_id) {
     return { status: "failed", error: "no spreadsheet configured" };
@@ -316,14 +361,24 @@ async function attemptSync(
   );
 
   try {
-    await appendRowToSheet(
+    if (updateRange) {
+      await updateSheetRow(
+        tokens.accessToken,
+        connection.spreadsheet_id,
+        updateRange,
+        row.values,
+        options?.sheetsApiBase,
+      );
+      return { status: "succeeded", range: updateRange };
+    }
+    const range = await appendRowToSheet(
       tokens.accessToken,
       connection.spreadsheet_id,
       row.values,
       options?.sheetsApiBase,
       row.header,
     );
-    return { status: "succeeded" };
+    return { status: "succeeded", range };
   } catch (error) {
     return {
       status: "failed",
@@ -404,11 +459,23 @@ export async function dispatchDueSheetsSyncs(
         continue;
       }
 
-      const result = await attemptSync(admin, connection, sync.response_id, options);
+      const result = await attemptSync(
+        admin,
+        connection,
+        sync.response_id,
+        options,
+        sync.action === "update" ? sync.sheet_range : null,
+      );
       if (result.status === "succeeded") {
         await admin
           .from("sheets_sync_log")
-          .update({ status: "succeeded", attempt_count: attemptCount, last_error: null })
+          .update({
+            status: "succeeded",
+            attempt_count: attemptCount,
+            last_error: null,
+            sheet_range: result.range ?? null,
+            action: "append",
+          })
           .eq("id", sync.id);
         continue;
       }

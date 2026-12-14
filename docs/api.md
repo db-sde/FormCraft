@@ -166,6 +166,35 @@ missingQuestionIds, errors }, question_id }`, `question_id` being the
   random bits; only its SHA-256 is stored. Completing the response
   revokes its links. 20 per hour per address.
 
+`POST /api/responses/edit` (P2 spec 6)
+
+- body: `{ token, version, answers }`. A respondent's change from their
+  edit link (`/e/<token>`; the token is 256 random bits, only its
+  SHA-256 is stored, and the response id is never in the link). The
+  submit reply carries the link as `editLink: { url, expiresAt }` when
+  the form offers it on the ending page; the confirmation email can
+  carry it too. Starter and up; never on quiz and score forms.
+- the same checks as a submission, from the response's own form
+  version. Locked answers (owner's picks, uploads, signatures,
+  recordings, bookings, consent, products and anything that sets a
+  payment's price, a code-verified email, the address the link was
+  emailed to) must be unchanged: `422 locked_changed` otherwise.
+  Missing or invalid answers: `422 missing_required` / `invalid_answer`.
+- `version` is the one the page loaded: `409 conflict` when another
+  window (or a teammate's correction) changed it first. `409
+option_full` when a newly picked limited option has no place left
+  (`filled` lists them); changing away from one frees its place.
+- `410 expired` past the form's window, after "Stop edits", with the
+  setting off, the form closed ("until the form closes") or archived;
+  `410 used_up` after the edits allowed. 10 updates an hour per link
+  and per address.
+- `200 { endingId, version, changed, changesSaved: true, … }`. The old
+  answers are kept in `response_versions`; hidden fields keep their
+  first values; calculations are worked out again. Then, after the
+  reply: the owner's "what changed" email when asked for, and with
+  "Send it to my integrations" on, `response.updated` and the Sheets
+  row written over in place.
+
 `POST /api/responses/:id/follow-up` (P3.7)
 
 - `{ questionId, answer }` → `{ question }`: one AI-written follow-up
@@ -320,12 +349,18 @@ retry schedule.
 | `response.restored`      | A response came back from Trash.                                                        |
 | `form.deleted`           | The form went to Trash.                                                                 |
 | `form.restored`          | The form came back from Trash (sent just before its integrations are turned off).       |
+| `option.full`            | An option with a limit has no places left (P2 spec 12): its name and limit, no answers. |
+| `response.updated`       | The respondent changed their answers from their edit link (P2 spec 6).                  |
 
 Unfinished-response events are only sent for forms that keep unfinished
 responses. Their payload has `submittedAt: null`, plus `occurredAt`,
 `status` and `lastQuestionId`. `eventId` is stable across retries.
 Trash events carry only `{ eventId, eventType, formId, responseId,
 occurredAt }` (`responseId` is `null` for form events), never answers.
+`response.updated` has the completed payload with all the new answers,
+plus `version` (2 after the first edit), `editedAt` and `changed` (the
+question ids whose answers changed); one per version. Confidential forms
+send none.
 
 `POST /api/webhooks/test` — send a synthetic test payload to a
 configured endpoint (auth required, workspace-scoped).

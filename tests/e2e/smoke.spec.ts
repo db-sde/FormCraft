@@ -255,6 +255,13 @@ test.describe("smoke: every page renders cleanly", () => {
       await expect(page.getByText("This link doesn't work")).toBeVisible();
       visited.add("/handover/[token]");
 
+      // An edit link that doesn't work (P2 spec 6) shows no form.
+      await expectHealthy(page, `/e/${"x".repeat(43)}`, problems);
+      await expect(
+        page.getByRole("heading", { name: "This link has expired" }),
+      ).toBeVisible();
+      visited.add("/e/[token]");
+
       // An attendee's booking page, from their manage link.
       const { data: bookingType } = await adminClient()
         .from("booking_types")

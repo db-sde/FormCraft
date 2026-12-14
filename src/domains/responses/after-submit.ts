@@ -17,6 +17,10 @@ export type EndingExtras = {
   /** The form shows its results once it closes, not yet. */
   resultsLater?: boolean;
   review?: ReviewItem[];
+  /** P2 spec 6: the respondent's link to change their answers. */
+  editLink?: { url: string; expiresAt: string | null };
+  /** P2 spec 6: shown after an edit ("Your changes are saved"). */
+  changesSaved?: boolean;
 };
 
 export type PollResults = {

@@ -43,6 +43,8 @@ import {
   settleOptionPlaces,
 } from "@/domains/limits/server";
 import { notifyFilledOptions } from "@/domains/limits/filled";
+import { editLinkUrl, issueEditLink } from "@/domains/responses/edits";
+import { requestOrigin } from "@/lib/http/origin";
 import { dispatchDueMetaEvents, recordMetaSubmit } from "@/domains/meta/capi";
 import { MetaSubmitSignals } from "@/domains/meta/config";
 import { visitorPlace } from "@/domains/meta/consent";
@@ -308,6 +310,23 @@ async function complete(
       );
     }
 
+    // Their link to change their answers later (P2 spec 6), when the form
+    // offers it: shown once, here and in the confirmation email. Not on a
+    // repeat submit (it can't be shown again) or suspected spam.
+    const editLink =
+      !result.alreadyCompleted && !parsed.data.trap
+        ? await issueEditLink(admin, id)
+            .then((issued) =>
+              issued
+                ? { ...issued, url: editLinkUrl(requestOrigin(request), issued.token) }
+                : null,
+            )
+            .catch((error) => {
+              reportError(error, { operation: "submit.edit_link", responseId: id });
+              return null;
+            })
+        : null;
+
     // Suspected spam is kept but quiet: no email, webhook, Sheets row, or
     // funnel event.
     if (!result.alreadyCompleted && !parsed.data.trap) {
@@ -383,7 +402,12 @@ async function complete(
           if (queued > 0) await dispatchOwnerEmails(admin, { responseId: id });
         });
         await step("email_respondent", async () =>
-          logEmail("email_respondent", await sendConfirmationEmail(admin, id)),
+          logEmail(
+            "email_respondent",
+            await sendConfirmationEmail(admin, id, {
+              editLink: editLink?.viaEmail ? editLink.url : undefined,
+            }),
+          ),
         );
         // Confidential feedback (F-30): nothing that carries individual
         // answers leaves (webhooks and their Slack/HubSpot/Zapier kinds,
@@ -469,6 +493,9 @@ async function complete(
     const reply = NextResponse.json({
       endingId: result.endingId,
       ...extras,
+      ...(editLink?.viaEnding
+        ? { editLink: { url: editLink.url, expiresAt: editLink.expiresAt } }
+        : {}),
       // Final scores for the ending's recall ("You scored {{score}}"): the
       // browser wasn't sent option points (QA FC4-02).
       ...(result.variables ? { variables: result.variables } : {}),

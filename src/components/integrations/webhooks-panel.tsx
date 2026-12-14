@@ -37,6 +37,7 @@ const EVENT_NAMES: Record<string, string> = {
   "response.deleted": "Response deleted",
   "response.restored": "Response restored",
   "option.full": "Option full",
+  "response.updated": "Edited",
   "form.deleted": "Form deleted",
   "form.restored": "Form restored",
 };

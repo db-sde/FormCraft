@@ -27,6 +27,12 @@ import { insightsFor } from "@/domains/responses/ai-insights";
 import { aiConfigured } from "@/domains/ai/config";
 import { ActivityChip } from "@/components/responses/activity-chip";
 import { LocalTime } from "@/components/local-time";
+import {
+  ResponseEditsCard,
+  type EditLinkState,
+  type VersionEntry,
+} from "@/components/responses/response-edits";
+import { changedQuestions, readEditSettings } from "@/domains/responses/edit-settings";
 import { cn } from "cn";
 import { getResponseTimeline } from "@/domains/responses/timeline";
 import { getOrder } from "@/domains/responses/orders";
@@ -109,6 +115,24 @@ function NavLink({
   );
 }
 
+/** Where a response's edit link stands (P2 spec 6); null when the form
+ * doesn't offer edits. */
+function editLinkState(
+  editsOn: boolean,
+  record: {
+    edit_token_hash: string | null;
+    edits_disabled: boolean;
+    edit_expires_at: string | null;
+  } | null,
+): EditLinkState | null {
+  if (!editsOn) return null;
+  if (!record?.edit_token_hash) return "none";
+  if (record.edits_disabled) return "stopped";
+  if (record.edit_expires_at && Date.parse(record.edit_expires_at) <= Date.now())
+    return "expired";
+  return "active";
+}
+
 export default async function ResponseDetailPage({
   params,
 }: {
@@ -153,7 +177,9 @@ export default async function ResponseDetailPage({
   ] = await Promise.all([
     supabase
       .from("responses")
-      .select("review_status, assignee_id, starred_at")
+      .select(
+        "review_status, assignee_id, starred_at, edit_count, edits_disabled, edit_token_hash, edit_expires_at, last_edited_at, forms!inner(response_edits)",
+      )
       .eq("id", responseId)
       .single(),
     listComments(supabase, responseId),
@@ -186,6 +212,46 @@ export default async function ResponseDetailPage({
     ? null
     : notOnPlanMessage("response_workflow");
   const pdfLock = entitlements.pdf_documents ? null : notOnPlanMessage("pdf_documents");
+  // Respondent edits (P2 spec 6): the link's state and each edit's
+  // changes, newest first.
+  const editsOn =
+    completed &&
+    entitlements.respondent_edits &&
+    readEditSettings(
+      (record?.forms as { response_edits: unknown } | undefined)?.response_edits,
+    ) !== null;
+  const editLink = editLinkState(editsOn, record);
+  const { data: versionRows } = await supabase
+    .from("response_versions")
+    .select("version, answers, changed_by, created_at")
+    .eq("response_id", responseId)
+    .order("version", { ascending: true });
+  const versionEntries: VersionEntry[] = (versionRows ?? [])
+    .map((row, i, all) => {
+      const before = (row.answers ?? {}) as Record<string, unknown>;
+      const after =
+        (all[i + 1]?.answers as Record<string, unknown> | undefined) ??
+        Object.fromEntries(detail.answers.map((a) => [a.questionId, a.value]));
+      return {
+        version: row.version + 1,
+        at: row.created_at,
+        by: row.changed_by === "respondent" ? "Respondent" : "A teammate",
+        changes: changedQuestions(before, after).flatMap((questionId) => {
+          const question = detail.answers.find((a) => a.questionId === questionId);
+          if (!question) return [];
+          return [
+            {
+              questionId,
+              label: question.label,
+              before: formatAnswerValue(question.question, before[questionId]),
+              after: formatAnswerValue(question.question, after[questionId]),
+            },
+          ];
+        }),
+      };
+    })
+    .reverse();
+
   // Corrections to submitted answers (roadmap #55), by question.
   const revisionsByQuestion = new Map<string, typeof revisions>();
   for (const r of revisions) {
@@ -439,6 +505,18 @@ export default async function ResponseDetailPage({
           )}
           <span>Took {formatDuration(detail.startedAt, endedAt)}</span>
           <span>Version {detail.versionNumber}</span>
+          {(record?.edit_count ?? 0) > 0 && (
+            <span data-testid="edited-count">
+              <b className="text-foreground">
+                Edited {record!.edit_count} {record!.edit_count === 1 ? "time" : "times"}
+              </b>
+              {record?.last_edited_at && (
+                <>
+                  , last <LocalTime iso={record.last_edited_at} variant="relative" />
+                </>
+              )}
+            </span>
+          )}
           <span>Source: {source}</span>
         </div>
       </div>
@@ -814,6 +892,15 @@ export default async function ResponseDetailPage({
           );
         })}
       </div>
+
+      <ResponseEditsCard
+        formId={formId}
+        responseId={responseId}
+        link={editLink}
+        expiresAt={record?.edit_expires_at ?? null}
+        canManage={mayCorrect}
+        versions={versionEntries}
+      />
 
       <div className="grid items-start gap-3.5 md:grid-cols-2">
         <ResponseComments

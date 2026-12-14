@@ -67,6 +67,7 @@ export const ENTITLEMENTS: Record<string, Entitlement> = {
   crm: { kind: "feature", label: "Contacts (CRM)" },
   response_workflow: { kind: "feature", label: "Response workflow" },
   submission_editing: { kind: "feature", label: "Editing submissions" },
+  respondent_edits: { kind: "feature", label: "Respondent edit links" },
   team_notifications: { kind: "feature", label: "Team notifications" },
   block_library: { kind: "feature", label: "Block library" },
   advanced_logic: { kind: "feature", label: "Advanced logic" },

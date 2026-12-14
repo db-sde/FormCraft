@@ -6092,3 +6092,73 @@ right side, screen 08) until version 2.
 - **Not built here**: report bars "17 of 20" (spec 9, not built yet) and
   swapping places on edit (spec 6, not built yet). The `option.full`
   webhook carries the option's name and limit, no answers.
+
+## 2026-12-14 — P2 spec 6: respondents edit after submitting (migration 127)
+
+- **Starter and up** (`respondent_edits`), as the spec says. The existing
+  `submission_editing` (Pro) still gates teammates' corrections.
+- **The link** is `/e/<token>`: 32 random bytes, only the SHA-256 stored
+  (unique index), never the response id. It is made at submit (not for
+  suspected spam, preview or a repeat submit, which can't show it
+  again), shown in a box on the ending page and/or added to the
+  confirmation email ("Keep this link to change your answers"). The
+  email carries it only on that first send: nothing keeps a copy to
+  send again, so there is no "resend my link". The host is the one the
+  form was filled in on (the proxy only lets known hosts through: the
+  app, a verified form domain, an agency's app host), so it works on
+  custom domains; the proxy serves `/e/<token>` there too.
+- **Owners can't copy a respondent's link** (only its hash exists). The
+  response page offers "New edit link" (shown once, the old one stops
+  working, the first link's window still applies) and "Stop edits".
+- **The edit page** is its own lean runtime (no session, autosave,
+  analytics or pixels) on the response's own form version, from the
+  first page, with "You're editing your response from …" and an
+  "Update response" button; the ending shows "Your changes are saved"
+  with no celebration, redirect or booking page. It is sent with
+  `Referrer-Policy: no-referrer` (header and meta), `no-store` and
+  `noindex`, and only this site may frame it. The token is never logged:
+  errors report the response id only.
+- **Locked, whatever the owner picks**: file uploads, signatures and
+  recordings (uploads refuse completed responses, so Replace/Remove is
+  left for later), bookings (they have their own manage link), consent
+  (a record of what was agreed), products and every question a
+  charged calculation reads (directly or through other calculations),
+  emails confirmed with a code, and the question the confirmation email
+  (and so the link) went to. Places held for an unpaid payment also
+  lock their question. Locked answers are shown as text with a lock;
+  sending a different value is `422`.
+- **Quiz and score forms** (any variable, or an option marked correct)
+  can't turn it on (greyed out with the reason) and links stop working
+  if the form gains scoring later.
+- **One database function** (`update_response_answers`) makes an edit:
+  locks the response, checks it's completed, not stopped, the version
+  the page loaded (`409`) and the edits allowed, swaps limited-option
+  places all or nothing (`409 option_full`; keeping your own place is
+  never "full"; the option rows are locked in the same order as spec 12),
+  keeps the old answers in `response_versions`, replaces the answers,
+  and bumps `version` and `edit_count`. A teammate's correction bumps
+  `version` too (trigger on `answer_revisions`), so an edit page opened
+  before it gets `409` instead of overwriting it. Checks run as at
+  submit (the shared `checkAnswers`), skipping locked answers.
+- **Where an edit goes**: hidden fields keep their first values;
+  calculations and the ending are worked out again; the responses table,
+  analytics and exports read the newest answers. The CSV gains "Last
+  edited at (UTC)" and "Edit count". The owner's email lists what
+  changed (no answers on confidential forms). With "Send it to my
+  integrations" on: `response.updated` to webhook and n8n endpoints that
+  ask for it (endpoints without an event list keep getting completed
+  responses only, so existing Zaps don't suddenly get duplicates), and
+  Google Sheets writes over the response's row at the range Sheets
+  reported when it was added (`sheets_sync_log.sheet_range`); a row
+  added before this release has no known place and is added again.
+  Confidential forms send nothing. Business-app connectors (spec 1) and
+  consent certificates (spec 5) aren't built yet. Duplicate blocking
+  never looks at edits.
+- **Turning it off** keeps the choices for next time and every open link
+  shows the expired page at once (it's checked on every open and
+  update), as do an archived form, a closed form for "until the form
+  closes", and a downgrade below Starter.
+- **Payment forms**: the price's inputs are locked; when the form goes
+  to its payment step the ending's box isn't shown (the email still
+  carries the link).
+- **Not built**: replacing uploads in an edit, and spec 1/5 hand-offs.

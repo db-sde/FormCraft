@@ -18,6 +18,8 @@ import { backfillAnswerFingerprints } from "@/domains/responses/repeats";
 import type { QuestionV1 } from "@/domains/forms/schema";
 
 import { revalidatePath } from "next/cache";
+import { EditSettings, editsUnavailableReason } from "@/domains/responses/edit-settings";
+import type { Json } from "@/lib/supabase/database.types";
 import { z } from "zod";
 import {
   updatePartialResponseSettings,
@@ -937,6 +939,64 @@ export async function setDuplicateBlockingAction(
     action: "form.duplicate_blocking_changed",
     target: { type: "form", id: formId },
     metadata: { method: settings?.method ?? "off" },
+  });
+  revalidatePath(`/forms/${formId}`, "layout");
+  return { ok: true };
+}
+
+/**
+ * Respondents edit their answers after submitting (P2 spec 6): Settings →
+ * Editing after sending. Off keeps the choices for next time; every open
+ * link stops working at once. Starter and up; never on quiz and score
+ * forms (people could change answers after seeing their score).
+ */
+export async function setResponseEditsAction(
+  formId: string,
+  input: EditSettings,
+): Promise<SettingsResult> {
+  const parsed = EditSettings.safeParse(input);
+  if (!parsed.success) return { ok: false, message: "Check the settings and try again." };
+  const settings = parsed.data;
+  if (settings.window === "date") {
+    if (!settings.until || Date.parse(settings.until) <= Date.now())
+      return { ok: false, message: "Choose a date in the future." };
+  }
+  const ctx = await publisherOrFail(formId);
+  if (!ctx) return { ok: false, message: "You don't have permission to change this." };
+  if (settings.enabled) {
+    try {
+      await requireFeature(ctx.supabase, ctx.workspace.id, "respondent_edits");
+    } catch (error) {
+      if (error instanceof EntitlementError) return { ok: false, message: error.message };
+      throw error;
+    }
+    const { data: versions } = await ctx.supabase
+      .from("form_versions")
+      .select("schema")
+      .eq("form_id", formId)
+      .in("status", ["published", "draft"]);
+    for (const v of versions ?? []) {
+      const reason = editsUnavailableReason(parseFormSchema(v.schema));
+      if (reason) return { ok: false, message: reason };
+    }
+  }
+  const { error } = await ctx.supabase
+    .from("forms")
+    .update({
+      response_edits: {
+        ...settings,
+        ...(settings.window === "date" ? {} : { until: undefined }),
+      } as Json,
+    })
+    .eq("id", formId)
+    .eq("workspace_id", ctx.workspace.id);
+  if (error) return { ok: false, message: "Couldn't save that." };
+  await recordAudit({
+    workspaceId: ctx.workspace.id,
+    actorId: ctx.userId,
+    action: "form.response_edits_changed",
+    target: { type: "form", id: formId },
+    metadata: { enabled: settings.enabled, window: settings.window },
   });
   revalidatePath(`/forms/${formId}`, "layout");
   return { ok: true };

@@ -17,6 +17,7 @@ import { validVariantTag } from "@/domains/forms/variant-tests";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import { compileFormSchema, parseFormSchema } from "@/domains/forms/schema";
+import type { CompiledFormV1 } from "@/domains/forms/schema/compile";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import { SEED_PATTERN } from "@/domains/logic/random";
 import { storedCalculations } from "@/domains/logic/calculations";
@@ -200,7 +201,7 @@ export function pickHiddenFields(
   return out;
 }
 
-function storedHidden(raw: unknown): Record<string, string> {
+export function storedHidden(raw: unknown): Record<string, string> {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
   return Object.fromEntries(
     Object.entries(raw as Record<string, unknown>).filter(
@@ -347,7 +348,7 @@ export async function startResponse(
  * response_id — a real, if modest, storage-abuse vector found via
  * live adversarial testing, not by code review.
  */
-function filterAnswersToKnownQuestions(
+export function filterAnswersToKnownQuestions(
   schema: FormSchemaV1,
   answers: AnswerMap,
 ): AnswerMap {
@@ -600,6 +601,152 @@ export type CompleteResult =
  * the logic engine everywhere else — never trusted from the client.
  * Required-but-unreached questions are correctly excluded.
  */
+export type CheckedAnswers =
+  | {
+      ok: true;
+      walk: ReturnType<typeof walkForm>;
+      fileQuestions: QuestionV1[];
+      /** The answers kept: those on the path taken, and hidden ones. */
+      pathAnswers: AnswerMap;
+    }
+  | {
+      ok: false;
+      code: "missing_required" | "invalid_answer";
+      missingQuestionIds: string[];
+      errors: { questionId: string; message: string }[];
+    };
+
+/**
+ * The server's checks on a set of answers, as at submit: the path the
+ * logic takes, each answer on it, the form's own rules, that file
+ * answers are this response's uploads and that emails asking for a code
+ * were confirmed. Also used by edits (P2 spec 6), which `skip` the
+ * questions they keep unchanged.
+ */
+export async function checkAnswers(
+  admin: Client,
+  responseId: string,
+  compiled: CompiledFormV1,
+  knownAnswers: AnswerMap,
+  answers: AnswerMap,
+  context: {
+    hidden: Record<string, string>;
+    seed?: string;
+    /** Locked answers kept as they were: not checked again. */
+    skip?: ReadonlySet<string>;
+  },
+): Promise<CheckedAnswers> {
+  const walk = walkForm(compiled, knownAnswers, {
+    hidden: context.hidden,
+    now: new Date(),
+    seed: context.seed,
+  });
+  const reached = new Set(walk.visitedQuestionIds);
+  // Only questions on the path actually taken are validated: an answer
+  // left behind on a branch the respondent later logic-jumped away
+  // from, or on a page a rule hides, is irrelevant to this submission.
+  // "Required" is as the rules say with these answers (P1 spec 9).
+  const pathQuestions = compiled.schema.questions
+    .filter((q) => reached.has(q.id))
+    .map((q) => withRuleRequired(q, walk.required));
+  const errors = pathQuestions.flatMap((q) => {
+    const result = validateAnswer(q, knownAnswers[q.id]);
+    if (!result.ok) return [{ questionId: q.id, message: result.message }];
+    // Carried-forward options: only the ones this respondent was offered.
+    if (!answerUsesAvailableOptions(q, knownAnswers[q.id], knownAnswers)) {
+      return [{ questionId: q.id, message: "Choose one of the options shown." }];
+    }
+    return [];
+  });
+  // The form's own conditional / cross-field checks, on the path taken.
+  for (const failure of walk.validationErrors) {
+    if (!errors.some((e) => e.questionId === failure.questionId)) errors.push(failure);
+  }
+
+  // A file answer is an upload id; it must be a real upload of *this*
+  // response for *this* question, not any string the client sent.
+  const fileQuestions = pathQuestions.filter(
+    (q) =>
+      UPLOAD_ANSWER_TYPES.has(q.type) &&
+      hasAnswer(q, knownAnswers[q.id]) &&
+      !context.skip?.has(q.id),
+  );
+  if (fileQuestions.length > 0) {
+    const { data: uploads, error: uploadsError } = await admin
+      .from("uploads")
+      .select("id, question_id, status")
+      .eq("response_id", responseId);
+    if (uploadsError) throw uploadsError;
+    for (const q of fileQuestions) {
+      const value = knownAnswers[q.id];
+      const valid = (uploads ?? []).some(
+        (u) =>
+          u.id === value &&
+          u.question_id === q.id &&
+          u.status !== "quarantined" &&
+          u.status !== "deleted",
+      );
+      if (!valid && !errors.some((e) => e.questionId === q.id)) {
+        errors.push({
+          questionId: q.id,
+          message: "That file isn't available — upload it again.",
+        });
+      }
+    }
+  }
+
+  // Email verification (roadmap #8): an address that asks for a code
+  // must be the one this response verified. Skipped when codes can't be
+  // sent at all, so nobody is stuck on a form that can't verify.
+  const toVerify = emailCodesAvailable()
+    ? pathQuestions.filter(
+        (q) =>
+          needsVerification(q) &&
+          hasAnswer(q, knownAnswers[q.id]) &&
+          !context.skip?.has(q.id),
+      )
+    : [];
+  if (toVerify.length > 0) {
+    const verified = await verifiedEmails(admin, responseId);
+    for (const q of toVerify) {
+      const given = String(knownAnswers[q.id]).trim().toLowerCase();
+      if (verified.get(q.id) !== given && !errors.some((e) => e.questionId === q.id)) {
+        errors.push({
+          questionId: q.id,
+          message: "Confirm this email with the code we sent to it.",
+        });
+      }
+    }
+  }
+
+  if (errors.length > 0) {
+    const onlyMissing = errors.every((e) => {
+      const q = compiled.schema.questions.find((x) => x.id === e.questionId);
+      return q !== undefined && !hasAnswer(q, knownAnswers[q.id]);
+    });
+    return {
+      ok: false,
+      code: onlyMissing ? "missing_required" : "invalid_answer",
+      missingQuestionIds: errors.map((e) => e.questionId),
+      errors,
+    };
+  }
+
+  const pathAnswers = {
+    ...Object.fromEntries(
+      Object.entries(knownAnswers).filter(([questionId]) => reached.has(questionId)),
+    ),
+    // A hidden question is never on the path, but a link value for it is
+    // still saved: owners pass data through that way (P1 spec 10).
+    // (What was sent, not a default filled in for it.)
+    ...keptHiddenAnswers(
+      compiled.schema,
+      filterAnswersToKnownQuestions(compiled.schema, answers),
+    ),
+  };
+  return { ok: true, walk, fileQuestions, pathAnswers };
+}
+
 export async function completeResponse(
   admin: Client,
   responseId: string,
@@ -708,108 +855,12 @@ export async function completeResponse(
     return { ok: false, code: "duplicate", message: repeatText() };
   }
 
-  const walk = walkForm(compiled, knownAnswers, {
+  const checked = await checkAnswers(admin, responseId, compiled, knownAnswers, answers, {
     hidden: storedHidden(response.hidden_fields),
-    now: new Date(),
     seed: response.random_seed ?? undefined,
   });
-  const reached = new Set(walk.visitedQuestionIds);
-  // Only questions on the path actually taken are validated: an answer
-  // left behind on a branch the respondent later logic-jumped away
-  // from, or on a page a rule hides, is irrelevant to this submission.
-  // "Required" is as the rules say with these answers (P1 spec 9).
-  const pathQuestions = compiled.schema.questions
-    .filter((q) => reached.has(q.id))
-    .map((q) => withRuleRequired(q, walk.required));
-  const errors = pathQuestions.flatMap((q) => {
-    const result = validateAnswer(q, knownAnswers[q.id]);
-    if (!result.ok) return [{ questionId: q.id, message: result.message }];
-    // Carried-forward options: only the ones this respondent was offered.
-    if (!answerUsesAvailableOptions(q, knownAnswers[q.id], knownAnswers)) {
-      return [{ questionId: q.id, message: "Choose one of the options shown." }];
-    }
-    return [];
-  });
-  // The form's own conditional / cross-field checks, on the path taken.
-  for (const failure of walk.validationErrors) {
-    if (!errors.some((e) => e.questionId === failure.questionId)) errors.push(failure);
-  }
-
-  // A file answer is an upload id; it must be a real upload of *this*
-  // response for *this* question, not any string the client sent.
-  const fileQuestions = pathQuestions.filter(
-    (q) => UPLOAD_ANSWER_TYPES.has(q.type) && hasAnswer(q, knownAnswers[q.id]),
-  );
-  if (fileQuestions.length > 0) {
-    const { data: uploads, error: uploadsError } = await admin
-      .from("uploads")
-      .select("id, question_id, status")
-      .eq("response_id", responseId);
-    if (uploadsError) throw uploadsError;
-    for (const q of fileQuestions) {
-      const value = knownAnswers[q.id];
-      const valid = (uploads ?? []).some(
-        (u) =>
-          u.id === value &&
-          u.question_id === q.id &&
-          u.status !== "quarantined" &&
-          u.status !== "deleted",
-      );
-      if (!valid && !errors.some((e) => e.questionId === q.id)) {
-        errors.push({
-          questionId: q.id,
-          message: "That file isn't available — upload it again.",
-        });
-      }
-    }
-  }
-
-  // Email verification (roadmap #8): an address that asks for a code
-  // must be the one this response verified. Skipped when codes can't be
-  // sent at all, so nobody is stuck on a form that can't verify.
-  const toVerify = emailCodesAvailable()
-    ? pathQuestions.filter(
-        (q) => needsVerification(q) && hasAnswer(q, knownAnswers[q.id]),
-      )
-    : [];
-  if (toVerify.length > 0) {
-    const verified = await verifiedEmails(admin, responseId);
-    for (const q of toVerify) {
-      const given = String(knownAnswers[q.id]).trim().toLowerCase();
-      if (verified.get(q.id) !== given && !errors.some((e) => e.questionId === q.id)) {
-        errors.push({
-          questionId: q.id,
-          message: "Confirm this email with the code we sent to it.",
-        });
-      }
-    }
-  }
-
-  if (errors.length > 0) {
-    const onlyMissing = errors.every((e) => {
-      const q = compiled.schema.questions.find((x) => x.id === e.questionId);
-      return q !== undefined && !hasAnswer(q, knownAnswers[q.id]);
-    });
-    return {
-      ok: false,
-      code: onlyMissing ? "missing_required" : "invalid_answer",
-      missingQuestionIds: errors.map((e) => e.questionId),
-      errors,
-    };
-  }
-
-  const pathAnswers = {
-    ...Object.fromEntries(
-      Object.entries(knownAnswers).filter(([questionId]) => reached.has(questionId)),
-    ),
-    // A hidden question is never on the path, but a link value for it is
-    // still saved: owners pass data through that way (P1 spec 10).
-    // (What was sent, not a default filled in for it.)
-    ...keptHiddenAnswers(
-      compiled.schema,
-      filterAnswersToKnownQuestions(compiled.schema, answers),
-    ),
-  };
+  if (!checked.ok) return checked;
+  const { walk, fileQuestions, pathAnswers } = checked;
   // "Same answer" and "Same IP" (P1 spec 8) are decided inside the
   // completing transaction, so two quick submits can't both pass.
   const repeat =

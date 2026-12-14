@@ -72,6 +72,10 @@ export const ReviewScreen = forwardRef<
     pipe?: (question: QuestionV1) => QuestionV1;
     /** Above Submit: the Meta consent line (Formflow features, stage 3). */
     submitNote?: ReactNode;
+    /** Edit links (P2 spec 6): the last button's words, and questions
+     * that can't be changed (no Edit button). */
+    submitLabel?: string;
+    locked?: ReadonlySet<string>;
   }
 >(function ReviewScreen(
   {
@@ -86,6 +90,8 @@ export const ReviewScreen = forwardRef<
     recall,
     pipe,
     submitNote,
+    submitLabel,
+    locked,
   },
   headingRef,
 ) {
@@ -151,15 +157,17 @@ export const ReviewScreen = forwardRef<
                         {answer.text}
                       </dd>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => onEdit(question.id)}
-                      disabled={submitting}
-                      aria-label={`${t.edit}: ${label}`}
-                      className="shrink-0 rounded-(--st-br) px-2.5 py-1 text-sm font-semibold text-(--st-primary-ink) underline-offset-2 hover:underline disabled:opacity-50"
-                    >
-                      {t.edit}
-                    </button>
+                    {!locked?.has(question.id) && (
+                      <button
+                        type="button"
+                        onClick={() => onEdit(question.id)}
+                        disabled={submitting}
+                        aria-label={`${t.edit}: ${label}`}
+                        className="shrink-0 rounded-(--st-br) px-2.5 py-1 text-sm font-semibold text-(--st-primary-ink) underline-offset-2 hover:underline disabled:opacity-50"
+                      >
+                        {t.edit}
+                      </button>
+                    )}
                   </div>
                 );
               })}
@@ -174,7 +182,7 @@ export const ReviewScreen = forwardRef<
         showBack
         onBack={onBack}
         onNext={onSubmit}
-        label={t.submit}
+        label={submitLabel ?? t.submit}
         submitting={submitting}
       />
     </div>

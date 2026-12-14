@@ -28,6 +28,9 @@ import { correctAnswer } from "@/domains/responses/corrections";
 import { getResponseDetail } from "@/domains/responses/dashboard";
 import { currentRequestId } from "@/lib/http/request-id";
 import { planBlocks } from "@/domains/billing/entitlements";
+import { editLinkUrl, issueEditLink, stopEdits } from "@/domains/responses/edits";
+import { customDomainOf } from "@/domains/domains/custom-domains";
+import { appBaseUrlFor } from "@/domains/white-label/app-host";
 
 type Result = { ok: true } | { ok: false; message: string };
 
@@ -290,6 +293,80 @@ export async function correctAnswerAction(
     outcome: result.ok ? "succeeded" : "failed",
   });
   if (!result.ok) return result;
+  refresh(formId, responseId);
+  return { ok: true };
+}
+
+/**
+ * A new edit link for one response (P2 spec 6). Only its hash is kept,
+ * so the old one can't be shown again: this one replaces it, within the
+ * window the first had. Shown once to the member, to pass on.
+ */
+export async function newEditLinkAction(
+  formId: string,
+  responseId: string,
+): Promise<
+  { ok: true; url: string; expiresAt: string | null } | { ok: false; message: string }
+> {
+  const auth = await authorize(formId, responseId);
+  if (!auth) return { ok: false, message: NOT_ALLOWED };
+  if (!(await hasPermission(auth.supabase, auth.workspace.id, "edit_responses"))) {
+    return { ok: false, message: "You don't have permission to change this response." };
+  }
+  const admin = createAdminClient();
+  const limit = await hitRateLimit(
+    admin,
+    `edit-link:${auth.user.id}`,
+    30,
+    60 * 60 * 1000,
+  );
+  if (!limit.allowed) return { ok: false, message: "Too many links in a short time." };
+  const issued = await issueEditLink(admin, responseId, { force: true });
+  if (!issued) {
+    return {
+      ok: false,
+      message:
+        "This response can't get a link: edits are off for the form, or its time to edit has passed.",
+    };
+  }
+  const domain = await customDomainOf(admin, auth.workspace.id).catch(() => null);
+  const origin = domain
+    ? `https://${domain}`
+    : await appBaseUrlFor(admin, auth.workspace.id);
+  await audit(admin, {
+    workspaceId: auth.workspace.id,
+    actorId: auth.user.id,
+    action: "response.edit_link_reissued",
+    target: { type: "response", id: responseId },
+    metadata: {},
+  });
+  refresh(formId, responseId);
+  return {
+    ok: true,
+    url: editLinkUrl(origin, issued.token),
+    expiresAt: issued.expiresAt,
+  };
+}
+
+/** "Stop edits" for one response: its link stops working. */
+export async function stopEditsAction(
+  formId: string,
+  responseId: string,
+): Promise<Result> {
+  const auth = await authorize(formId, responseId);
+  if (!auth) return { ok: false, message: NOT_ALLOWED };
+  if (!(await hasPermission(auth.supabase, auth.workspace.id, "edit_responses"))) {
+    return { ok: false, message: "You don't have permission to change this response." };
+  }
+  const admin = createAdminClient();
+  await stopEdits(admin, responseId);
+  await audit(admin, {
+    workspaceId: auth.workspace.id,
+    actorId: auth.user.id,
+    action: "response.edits_stopped",
+    target: { type: "response", id: responseId },
+    metadata: {},
+  });
   refresh(formId, responseId);
   return { ok: true };
 }

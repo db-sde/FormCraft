@@ -5,6 +5,7 @@ import { answerChoices } from "@/domains/responses/after-submit";
 import { formatAnswerValue } from "@/domains/responses/format";
 import { RECALL_PATTERN } from "@/domains/logic/recall";
 import { cn } from "cn";
+import { EditLinkBox } from "./edit-link-box";
 
 const plain = (text: string) => text.replace(RECALL_PATTERN, "…").trim();
 
@@ -35,6 +36,9 @@ export function EndingExtrasView({
       )}
       {extras.review && extras.review.length > 0 && (
         <AnswerReview review={extras.review} schema={schema} answers={answers} />
+      )}
+      {extras.editLink && (
+        <EditLinkBox url={extras.editLink.url} expiresAt={extras.editLink.expiresAt} />
       )}
     </>
   );

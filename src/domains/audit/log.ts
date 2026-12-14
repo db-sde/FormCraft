@@ -38,6 +38,9 @@ export type AuditAction =
   | "form.captcha_changed"
   | "form.kiosk_changed"
   | "form.duplicate_blocking_changed"
+  | "form.response_edits_changed"
+  | "response.edit_link_reissued"
+  | "response.edits_stopped"
   | "response.deleted"
   // P1 spec 11: Trash.
   | "form.restored_from_trash"

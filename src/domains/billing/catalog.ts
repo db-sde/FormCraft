@@ -80,6 +80,7 @@ const STARTER_FEATURES: Feature[] = [
   "pdf_documents",
   "ai_form_tools",
   "folders",
+  "respondent_edits",
 ];
 
 const PRO_FEATURES: Feature[] = [
@@ -265,6 +266,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       "business_apps",
       "calendar_sync",
       "folders",
+      "respondent_edits",
     ],
   },
   {

@@ -330,6 +330,68 @@ export async function enqueueWebhookDeliveries(
   return inserted?.length ?? 0;
 }
 
+/**
+ * response.updated (P2 spec 6) to the endpoints that asked for it: the
+ * full new answers, the questions that changed and the version. One per
+ * version, so a retried edit isn't sent twice. Returns the queued ids.
+ */
+export async function enqueueResponseUpdated(
+  admin: Client,
+  responseId: string,
+  edit: { version: number; changed: string[]; editedAt: string },
+): Promise<string[]> {
+  const response = await loadResponseForDelivery(admin, responseId);
+  if (!response) return [];
+  const { data: endpoints, error } = await admin
+    .from("webhook_endpoints")
+    .select("id, config")
+    .eq("form_id", response.formId)
+    .eq("enabled", true)
+    .in("kind", ["webhook", "n8n"]);
+  if (error) throw error;
+  const rows = (endpoints ?? [])
+    .filter((e) => endpointEvents(e.config).includes("response.updated"))
+    .map((endpoint) => {
+      const payload: WebhookPayload = {
+        ...buildWebhookPayload({
+          eventId: crypto.randomUUID(),
+          formId: response.formId,
+          responseId,
+          submittedAt: response.submittedAt,
+          endingId: response.endingId,
+          answers: response.answers,
+          variables: response.results.variables,
+          hidden: response.results.hidden,
+          calculations: response.results.calculations,
+          shownLabels: response.shownLabels,
+        }),
+        eventType: "response.updated",
+        version: edit.version,
+        editedAt: edit.editedAt,
+        changed: edit.changed,
+      };
+      return {
+        endpoint_id: endpoint.id,
+        response_id: responseId,
+        event_id: payload.eventId,
+        event_type: payload.eventType,
+        dedupe_key: `v${edit.version}`,
+        payload: payload as unknown as Json,
+        status: "pending" as const,
+      };
+    });
+  if (rows.length === 0) return [];
+  const { data, error: insertError } = await admin
+    .from("webhook_deliveries")
+    .upsert(rows, {
+      onConflict: "endpoint_id,response_id,event_type,dedupe_key",
+      ignoreDuplicates: true,
+    })
+    .select("id");
+  if (insertError) throw insertError;
+  return (data ?? []).map((r) => r.id);
+}
+
 const RECOVERY_BATCH = 200;
 
 /**

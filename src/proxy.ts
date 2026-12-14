@@ -310,6 +310,7 @@ async function customDomain(request: NextRequest, host: string) {
     const response = NextResponse.next({ request: { headers } });
     return path.startsWith("/api/") ? apiResponse(response, path) : response;
   }
+  if (EDIT_PAGE.test(path)) return editPage(request, headers);
   // Stripe brings respondents back to /f/<slug>/payment (P2.17).
   const payment = /^\/f\/([a-z0-9][a-z0-9-]{0,80})\/payment\/?$/.exec(path);
   let slug: string | null = null;
@@ -352,6 +353,26 @@ const FORM_PERMISSIONS_POLICY = "camera=(self), microphone=(self), geolocation=(
 
 function asFormPage(response: NextResponse): NextResponse {
   response.headers.set("Permissions-Policy", FORM_PERMISSIONS_POLICY);
+  return response;
+}
+
+/** A respondent's edit link (P2 spec 6): `/e/<token>`. */
+const EDIT_PAGE = /^\/e\/[A-Za-z0-9_-]{43}\/?$/;
+
+/** The edit page, on the app or a form's own domain: a form page that
+ * only this site may frame, sending no Referer (the token is in its
+ * address: an embedded video or a link must never be told it), never
+ * cached or indexed. */
+function editPage(request: NextRequest, headers: Headers): NextResponse {
+  const { nonce, policy } = pageCsp(request, true, []);
+  headers.set("x-nonce", nonce);
+  headers.set("Content-Security-Policy", policy);
+  const response = asFormPage(
+    withCsp(NextResponse.next({ request: { headers } }), policy),
+  );
+  response.headers.set("Referrer-Policy", "no-referrer");
+  response.headers.set("Cache-Control", "private, no-store");
+  response.headers.set("X-Robots-Tag", "noindex, nofollow");
   return response;
 }
 
@@ -430,6 +451,11 @@ async function route(incoming: NextRequest) {
     const headers = new Headers(request.headers);
     headers.delete(CUSTOM_DOMAIN_HEADER);
     return apiResponse(NextResponse.next({ request: { headers } }), path);
+  }
+  if (EDIT_PAGE.test(path)) {
+    const headers = new Headers(request.headers);
+    headers.delete(CUSTOM_DOMAIN_HEADER);
+    return editPage(request, headers);
   }
   if (path.startsWith("/f/")) {
     if (await isArchived(slugOf(path))) return archivedPage();

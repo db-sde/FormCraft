@@ -20,7 +20,7 @@ import { VersionHistory } from "@/components/forms/version-history";
 import { listVersions } from "@/domains/forms/versions/history";
 import { AbTestPanel } from "@/components/forms/ab-test-panel";
 import { listExperiments } from "@/domains/experiments";
-import { getWorkspacePlan } from "@/domains/billing/entitlements";
+import { getWorkspacePlan, notOnPlanMessage } from "@/domains/billing/entitlements";
 import { hasPermission } from "@/domains/workspaces/permissions";
 import { loadFormForPage } from "../../load-form";
 import { FormAccessPanel } from "@/components/forms/form-access-panel";
@@ -44,6 +44,17 @@ import {
   type MatchOption,
 } from "@/components/forms/duplicate-blocking-panel";
 import { matchProblem, readDuplicateBlocking } from "@/domains/forms/duplicate-blocking";
+import { ResponseEditsPanel } from "@/components/forms/response-edits-panel";
+import {
+  EditSettings,
+  editsUnavailableReason,
+  lockedQuestions,
+  readEditSettings,
+} from "@/domains/responses/edit-settings";
+import { getConfirmationSettings } from "@/domains/notifications/confirmation";
+import { readPaymentConfig } from "@/domains/payments/config";
+import { NON_ANSWERABLE_TYPES } from "@/domains/forms/schema/question-types";
+import type { Json } from "@/lib/supabase/database.types";
 import { listBlockedRepeats } from "@/domains/responses/repeats";
 import { recallChoices } from "@/domains/logic/recall";
 import type { FormSchemaV1 } from "@/domains/forms/schema";
@@ -107,7 +118,7 @@ export default async function FormSettingsPage({
     supabase
       .from("forms")
       .select(
-        "duplicate_blocking, opens_at, schedule_tz, not_open_title, not_open_message, not_open_button_label, not_open_button_url, not_open_countdown, closes_at, closed_message, closed_title, closed_button_label, closed_button_url, response_cap, full_message, captcha_required, kiosk_config, confidential, seo, archived_at",
+        "duplicate_blocking, opens_at, schedule_tz, not_open_title, not_open_message, not_open_button_label, not_open_button_url, not_open_countdown, closes_at, closed_message, closed_title, closed_button_label, closed_button_url, response_cap, full_message, captcha_required, kiosk_config, confidential, seo, archived_at, response_edits, payment_config",
       )
       .eq("id", formId)
       .single(),
@@ -137,6 +148,12 @@ export default async function FormSettingsPage({
       ? await listBlockedRepeats(supabase, formId).catch(() => null)
       : null;
   const openResults = openTest ? await variantResults(supabase, openTest) : null;
+  // Editing after sending (P2 spec 6): the questions and what locks them,
+  // where the email goes, and how many were edited lately.
+  const editsSection =
+    section === "edits" && (liveForm ?? draftForm)
+      ? await editsSectionData(admin, formId, (draftForm ?? liveForm)!, liveForm, access)
+      : null;
 
   const meta: Partial<Record<SettingsSectionKey, string>> = {
     open: access?.archived_at
@@ -150,6 +167,7 @@ export default async function FormSettingsPage({
     spam: access?.captcha_required ? "On" : undefined,
     unfinished: settings.savePartialResponses ? "On" : "Off",
     duplicates: access?.duplicate_blocking ? "On" : undefined,
+    edits: readEditSettings(access?.response_edits) ? "On" : undefined,
     ab: tests.some((t) => t.status === "running") || openTest ? "Running" : undefined,
   };
   // A phone opens on the list of sections (P1-9); a section is ?section=.
@@ -282,6 +300,22 @@ export default async function FormSettingsPage({
               canManage={canPublish}
             />
           )}
+          {section === "edits" && editsSection && (
+            <ResponseEditsPanel
+              formId={formId}
+              initial={editsSection.initial}
+              questions={editsSection.questions}
+              recipient={editsSection.recipient}
+              unavailable={editsSection.unavailable}
+              upgrade={
+                plan.entitlements.respondent_edits
+                  ? null
+                  : notOnPlanMessage("respondent_edits")
+              }
+              canManage={canPublish}
+              stats={editsSection.stats}
+            />
+          )}
           {section === "confidential" && access && draftForm && (
             <ConfidentialPanel
               formId={formId}
@@ -376,4 +410,58 @@ function matchOptions(live: FormSchemaV1, draft: FormSchemaV1 | null): MatchOpti
       type: q.type,
       problem: matchProblem(q),
     }));
+}
+
+/** What Settings → Editing after sending needs (P2 spec 6). */
+async function editsSectionData(
+  admin: ReturnType<typeof createAdminClient>,
+  formId: string,
+  draft: FormSchemaV1,
+  live: FormSchemaV1 | null,
+  access: { response_edits: Json | null; payment_config: Json | null } | null,
+) {
+  const confirmation = await getConfirmationSettings(admin, formId);
+  const recipientId = confirmation.enabled ? confirmation.recipientQuestionId : null;
+  const auto = lockedQuestions(
+    draft,
+    { locked: [] },
+    readPaymentConfig(access?.payment_config ?? null),
+    { recipient: recipientId },
+  );
+  const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
+  const [{ count: total }, { count: edited }] = await Promise.all([
+    admin
+      .from("responses")
+      .select("id", { count: "exact", head: true })
+      .eq("form_id", formId)
+      .eq("status", "completed")
+      .gte("completed_at", since),
+    admin
+      .from("responses")
+      .select("id", { count: "exact", head: true })
+      .eq("form_id", formId)
+      .eq("status", "completed")
+      .gte("completed_at", since)
+      .gt("edit_count", 0),
+  ]);
+  const raw = EditSettings.safeParse(access?.response_edits);
+  return {
+    initial: raw.success ? raw.data : null,
+    questions: draft.questions
+      .filter((q) => !NON_ANSWERABLE_TYPES.has(q.type))
+      .map((q) => {
+        const lock = auto.get(q.id);
+        return {
+          id: q.id,
+          label: q.label.trim() || "Untitled",
+          lock: lock && lock !== "owner" ? lock : null,
+        };
+      }),
+    recipient: recipientId
+      ? (draft.questions.find((q) => q.id === recipientId)?.label.trim() ?? "Email")
+      : null,
+    unavailable:
+      editsUnavailableReason(draft) ?? (live ? editsUnavailableReason(live) : null),
+    stats: { edited: edited ?? 0, total: total ?? 0 },
+  };
 }
