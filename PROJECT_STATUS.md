@@ -8,16 +8,20 @@ Last updated: 2026-12-14
 Owner's order: growth flywheel version 1 first, then the P2 specs with
 their plan gates as written. See DECISIONS.md (2026-12-14).
 
-- **P2 spec 6, respondents edit after submitting: built, not deployed.**
+- **P2 spec 6, respondents edit after submitting: deployed.**
   Migration 127 (`forms.response_edits`, the response's edit link hash,
   window, count, version; `response_versions`; `update_response_answers`;
   Sheets row ranges; the `respondent_edits` entitlement, Starter and up)
-  waits for the owner's OK. Built: Settings → Editing after sending, the
+  applied to production on 14 Dec 2026. Built: Settings → Editing after sending, the
   `/e/<token>` page on the app and custom domains, the ending box and
   confirmation email link, locked questions, 409/422 handling, "Edited N
   times" and version history, "New edit link" and "Stop edits", the
   "Edited" tag, CSV columns, the owner's email, `response.updated` and
   Sheets row updates. Next on track B: spec 5.
+- Checked: `npm run check` (1271 unit tests), integration
+  `response-edits` (13, with a three-window race and the Sheets row
+  update) and 69 related, e2e `response-edits` plus 18 related specs on a
+  local production build.
 - **P2 spec 12, limits per option: deployed.** Migration 126
   (`option_limits`, `option_places`, the place-taking functions, a
   hold-expiry job every minute and a nightly check) applied to production
