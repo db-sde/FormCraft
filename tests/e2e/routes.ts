@@ -80,6 +80,9 @@ export const PAGE_ROUTES = [
   "/brand-kit",
   "/handover/[token]",
   "/handover/complete",
+  "/make/[slug]",
+  "/make/finish",
+  "/forms/[id]/live",
 ] as const;
 
 /** API / handler routes → the spec that covers them. */
@@ -119,6 +122,8 @@ export const HANDLER_ROUTES: Record<string, string> = {
   "/api/responses/[id]/uploads/[questionId]": "api-contract.spec.ts",
   "/api/responses/steps": "api-contract.spec.ts",
   "/api/responses/view": "views-and-exit-save.spec.ts",
+  "/made-with": "growth-flywheel.spec.ts",
+  "/api/flywheel/event": "growth-flywheel.spec.ts",
   "/api/places": "features-49-68.spec.ts",
   "/fonts/css": "smoke.spec.ts",
   "/api/billing/stripe": "gap-features.spec.ts",

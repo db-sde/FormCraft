@@ -13,6 +13,8 @@ import { OnboardingDialog } from "@/components/dashboard/onboarding-dialog";
 import { getUsage, getWorkspacePlan, usageWarnings } from "@/domains/billing";
 import { canEdit, canAdmin } from "@/domains/workspaces";
 import { formsWithEmailWarning } from "@/domains/notifications";
+import { referralsFor } from "@/domains/flywheel/server";
+import { ReferralsNote } from "@/components/dashboard/referrals-note";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { workspace } = await getCurrentWorkspace();
@@ -40,11 +42,18 @@ export default async function DashboardPage({
         !w.archived &&
         canAdmin(w.role),
     );
-  const [listed, plan, usage, folders] = await Promise.all([
+  const monthStart = new Date();
+  monthStart.setUTCDate(1);
+  monthStart.setUTCHours(0, 0, 0, 0);
+  const [listed, plan, usage, folders, referrals] = await Promise.all([
     listFormsForWorkspace(supabase, workspace.id, { archived: archivedView }),
     getWorkspacePlan(supabase, workspace.id),
     getUsage(supabase, workspace.id),
     listFolders(supabase, workspace.id),
+    // People this workspace's forms brought this month (growth flywheel).
+    archivedView
+      ? null
+      : referralsFor(supabase, workspace.id, monthStart).catch(() => null),
   ]);
   // A coral dot on forms whose notification emails stopped going.
   const warned = archivedView
@@ -161,6 +170,7 @@ export default async function DashboardPage({
         </div>
       )}
       <RefreshOnFocus />
+      {referrals && <ReferralsNote referrals={referrals} />}
       <FormsBrowser
         forms={forms}
         workspaceName={workspace.name}

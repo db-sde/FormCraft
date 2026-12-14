@@ -3,7 +3,7 @@
 import { questionsLeftOut, seededShuffle } from "@/domains/logic/random";
 import { availableOptionIds } from "@/domains/forms/options";
 import { endingRedirect } from "@/domains/forms/redirect";
-import { showsMadeWith } from "@/domains/forms/branding";
+import { MadeWithBadge, MakeOneCard, type MadeWith } from "./made-with";
 import { autoAdvances } from "@/domains/forms/auto-advance";
 import { uiStrings } from "@/domains/forms/i18n";
 import { RuntimeStringsContext } from "./runtime-strings";
@@ -260,7 +260,7 @@ export function FormRuntime({
   notice,
   submitNote,
   seed,
-  brandingRemovable = true,
+  madeWith = null,
   schedulingAllowed = true,
   language,
   followUps,
@@ -293,9 +293,9 @@ export function FormRuntime({
   language?: string;
   /** The plan includes booking pages on endings (P2.16). */
   schedulingAllowed?: boolean;
-  /** The plan allows switching off the "Made with Haikuform" badge
-   * (decided by the server for the live form). */
-  brandingRemovable?: boolean;
+  /** Haikuform's badge and card, decided by the server for the live
+   * form (growth flywheel v1); never in the builder or its Preview. */
+  madeWith?: MadeWith | null;
   /** The response's random seed: which pool questions are asked and the
    * order of shuffled options. */
   seed?: string;
@@ -1107,7 +1107,7 @@ export function FormRuntime({
     return (
       <EndingScreen
         ending={ending}
-        brandingRemovable={brandingRemovable}
+        madeWith={madeWith}
         scheduler={
           schedulingAllowed && ending.scheduler && endingRecall
             ? schedulerEmbedUrl(ending.scheduler, {
@@ -1209,6 +1209,7 @@ export function FormRuntime({
           }
           mode={mode}
           contentClassName={!review && isSideLayout(media) ? "fc-wide" : undefined}
+          badge={madeWith ? <MadeWithBadge madeWith={madeWith} /> : undefined}
           progress={compiled.schema.theme.showProgress === false ? undefined : progress}
           progressLabel={progressLabel}
           banner={
@@ -1626,7 +1627,7 @@ export function FinishLater({
  * browser blocks it, the button stays. */
 export function EndingScreen({
   ending,
-  brandingRemovable,
+  madeWith = null,
   scheduler,
   meta,
   recallSource,
@@ -1646,7 +1647,8 @@ export function EndingScreen({
   /** A poll's results, a quiz's answer review (template library stage 3). */
   extras?: EndingExtras | null;
   ending: EndingV1;
-  brandingRemovable: boolean;
+  /** The live form's badge and card (runtime/made-with.tsx). */
+  madeWith?: MadeWith | null;
   /** The booking page to show, already prefilled; null for none. */
   scheduler: string | null;
   meta: CompiledFormV1["schema"]["meta"];
@@ -1698,7 +1700,7 @@ export function EndingScreen({
       theme={background ? { ...theme, backgroundImageUrl: background } : theme}
       mode={mode}
       progress={1}
-      madeWith={showsMadeWith(ending, brandingRemovable)}
+      badge={madeWith ? <MadeWithBadge madeWith={madeWith} /> : undefined}
       className={cn("min-h-[420px]", className)}
       contentClassName={isSideLayout(media) ? "fc-wide" : undefined}
     >
@@ -1785,6 +1787,10 @@ export function EndingScreen({
                 {recall(ending.buttonLabel) || `Continue to ${host}`}
               </StageButton>
             </div>
+          )}
+          {/* Free forms: skipped when the creator sends people elsewhere. */}
+          {madeWith?.card && !target && mode !== "canvas" && (
+            <MakeOneCard madeWith={madeWith} place="endcard" />
           )}
         </MediaShell>
       </div>

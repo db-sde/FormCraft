@@ -1245,6 +1245,11 @@ export const FormSchemaV1 = z.object({
     liveResults: z.enum(["after_submit", "after_close"]).optional(),
     /** One completed response per browser (its visitor cookie). */
     oneResponsePerPerson: z.boolean().optional(),
+    /** "Made with Haikuform" on a plan that can remove it (growth
+     * flywheel v1): the form's own switch, off unless set. Unset, an
+     * ending switched on the older way still counts. Free plans always
+     * show it; white-label never (domains/flywheel/branding.ts). */
+    showBadge: z.boolean().optional(),
     /** Quizzes: the ending lists each scored question with the right
      * answer and its explanation. */
     answerReview: z.boolean().optional(),

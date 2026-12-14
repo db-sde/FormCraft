@@ -4,6 +4,29 @@ Last updated: 2026-12-14
 
 ## Current milestone
 
+**P2 + Flywheel pack** (`P2 + Flywheel features.zip`, 14 Dec 2026).
+Owner's order: growth flywheel version 1 first, then the P2 specs with
+their plan gates as written. See DECISIONS.md (2026-12-14).
+
+- **Growth flywheel v1: built, not yet deployed.** Migration 125
+  (`forms.category`, `forms.source_template_slug`, `signup_sources`,
+  `workspace_referrals`) is applied locally only; it goes to production
+  with the owner's OK. Built: the "Made with Haikuform" badge on every
+  respondent page of Free forms (and paid forms that switch it on), "Make
+  one like this" on the thank-you, closed and not-open pages, the link
+  preview image (screen 04b), `/made-with`, the no-account builder at
+  `/make/[slug]` with sign-up at Publish (email code or Google) and the
+  "Your form is live" page, sign-up source tracking and "How did you hear
+  about Haikuform?", and "Your forms are spreading the word" on the
+  dashboard. Not built (version 2, per the pack): rewards (screen 07
+  right side) and screen 08.
+- Checked: `npm run check` (1248 unit tests), e2e `growth-flywheel`,
+  `smoke` and 16 related specs (branding, white-label, auth, form-access,
+  open-on-a-date, trash, …) on a local production build, plus desktop
+  and phone screenshots of each screen.
+
+## Previous milestone (P1 features)
+
 **P1 features** (`~/Downloads/haikuform-p1-features-new.zip`, 17 specs,
 11 Dec 2026), built in the README's order. See DECISIONS.md (2026-12-11).
 All 17 specs are built and deployed (spec 12 last, 13 Dec 2026).

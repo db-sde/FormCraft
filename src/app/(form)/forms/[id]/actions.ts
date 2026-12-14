@@ -22,6 +22,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { isTransientDbError, withTransientRetry } from "@/lib/supabase/transient";
 import { trackEvent } from "@/lib/analytics/track";
 import { parseFormSchema } from "@/domains/forms/schema";
+import { after } from "next/server";
+import { markFirstPublished } from "@/domains/flywheel/server";
+import { classifyForm } from "@/domains/flywheel/classify";
 import { hitRateLimit } from "@/domains/abuse/shared-rate-limit";
 import type { RuleProposal } from "@/domains/ai/rule-draft";
 import { aiConfigured, MAX_INSTRUCTION_LENGTH } from "@/domains/ai/config";
@@ -138,13 +141,44 @@ export async function publishAction(formId: string): Promise<PublishResult> {
       .eq("forms.workspace_id", workspace.id)
       .in("status", ["published", "archived"]);
     if (everPublished === 1) {
+      // Their first form live: they now count for the creator whose form
+      // brought them (growth flywheel v1, "first_form_published").
+      const source = await markFirstPublished(admin, user.id).catch(() => null);
       void trackAccountEvent({
         event: "workspace_activated",
         distinctId: user.id,
         workspaceId: workspace.id,
-        properties: { formId },
+        properties: {
+          formId,
+          src: source?.src ?? null,
+          sourceFormId: source?.sourceFormId ?? null,
+        },
       });
     }
+    // A form started blank gets its kind, for the "Make one like this"
+    // card (growth flywheel v1). Never replaces one it already has.
+    after(async () => {
+      const { data: form } = await admin
+        .from("forms")
+        .select("category")
+        .eq("id", formId)
+        .maybeSingle();
+      if (!form || form.category) return;
+      const { data: live } = await admin
+        .from("form_versions")
+        .select("schema")
+        .eq("form_id", formId)
+        .eq("status", "published")
+        .maybeSingle();
+      const category = live ? classifyForm(parseFormSchema(live.schema)) : null;
+      if (category) {
+        await admin
+          .from("forms")
+          .update({ category })
+          .eq("id", formId)
+          .is("category", null);
+      }
+    });
     return { ok: true, publishedVersionNumber: result.versionNumber };
   } catch (error) {
     if (error instanceof FormSchemaError) {

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { LockKeyhole } from "lucide-react";
 import type { ThemeV1 } from "@/domains/forms/schema/v1";
+import { MadeWithBadge, type MadeWith } from "@/components/runtime/made-with";
 import {
   Stage,
   StageButton,
@@ -23,11 +24,14 @@ export function PasswordGate({
   title,
   theme,
   embedded = false,
+  madeWith = null,
 }: {
   formId: string;
   title: string;
   theme: ThemeV1;
   embedded?: boolean;
+  /** Haikuform's badge (growth flywheel v1). */
+  madeWith?: MadeWith | null;
 }) {
   const router = useRouter();
   const [password, setPassword] = useState("");
@@ -68,6 +72,7 @@ export function PasswordGate({
     <Stage
       theme={theme}
       className={embedded ? "min-h-[480px]" : "min-h-dvh"}
+      badge={madeWith ? <MadeWithBadge madeWith={madeWith} /> : undefined}
       data-testid="password-gate"
     >
       <LockKeyhole aria-hidden className="size-9 text-(--st-primary-ink)" />

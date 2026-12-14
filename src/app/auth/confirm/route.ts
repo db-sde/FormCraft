@@ -6,6 +6,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { joinSsoWorkspace } from "@/domains/identity/sso";
 import { audit } from "@/domains/audit";
 import { WORKSPACE_COOKIE } from "@/lib/auth/current-workspace";
+import { recordSignupSource } from "@/domains/flywheel/server";
+import { currentSource } from "@/lib/flywheel/source-cookie";
 
 const OTP_TYPES: EmailOtpType[] = [
   "signup",
@@ -50,6 +52,15 @@ export async function GET(request: NextRequest) {
         data: { user },
       } = await supabase.auth.getUser();
       const admin = createAdminClient();
+      // A new account (Google, or a confirmed email) keeps where it came
+      // from: a form's badge or card (growth flywheel v1). Once only.
+      if (user) {
+        await recordSignupSource(admin, {
+          userId: user.id,
+          userCreatedAt: user.created_at,
+          source: await currentSource(),
+        }).catch(() => {});
+      }
       const joined = user ? await joinSsoWorkspace(admin, user) : null;
       if (user && joined) {
         if (joined.joined) {

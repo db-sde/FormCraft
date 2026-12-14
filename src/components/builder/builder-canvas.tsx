@@ -8,7 +8,6 @@ import {
 } from "@/components/runtime/question-media";
 import { scrollToMediaSettings } from "./media-settings";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { showsMadeWith } from "@/domains/forms/branding";
 import { AlertTriangle, Eye, Flag, Palette } from "lucide-react";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import { readableRecall } from "@/domains/logic/recall-pattern";
@@ -95,7 +94,7 @@ const SAMPLE_QUESTION = {
   },
 } as unknown as QuestionV1;
 
-type CanvasItem =
+export type CanvasItem =
   | {
       kind: "question";
       question: QuestionV1;
@@ -114,7 +113,6 @@ export function BuilderCanvas({
   item,
   onChangeQuestion,
   onChangeEnding,
-  brandingRemovable = true,
   focusLabelId = null,
   onLabelFocused,
   recall = [],
@@ -143,8 +141,6 @@ export function BuilderCanvas({
    * wording without a click. */
   focusLabelId?: string | null;
   onLabelFocused?: () => void;
-  /** The plan allows switching off the "Made with Haikuform" badge. */
-  brandingRemovable?: boolean;
   theme: ThemeV1;
   item: CanvasItem;
   onChangeQuestion: (next: QuestionV1) => void;
@@ -346,7 +342,6 @@ export function BuilderCanvas({
             theme={theme}
             ending={item.ending}
             onChange={onChangeEnding}
-            brandingRemovable={brandingRemovable}
             focusTitle={focusLabelId === item.ending.id}
             onTitleFocused={onLabelFocused}
             recall={recall}
@@ -717,7 +712,6 @@ function EndingStage({
   theme,
   ending,
   onChange,
-  brandingRemovable,
   focusTitle = false,
   onTitleFocused,
   recall,
@@ -725,7 +719,6 @@ function EndingStage({
   theme: ThemeV1;
   ending: EndingV1;
   onChange: (next: EndingV1) => void;
-  brandingRemovable: boolean;
   /** A new ending: its title takes focus, selected, ready to type over. */
   focusTitle?: boolean;
   onTitleFocused?: () => void;
@@ -765,7 +758,6 @@ function EndingStage({
       contentClassName={isSideLayout(endingMedia) ? "fc-wide" : undefined}
       mode="canvas"
       {...canvasProgress(theme, 1, 0, 0)}
-      madeWith={showsMadeWith(ending, brandingRemovable)}
       className="size-full"
     >
       <div className="my-auto flex flex-col items-center gap-4 pb-10 text-center">

@@ -1,5 +1,6 @@
 "use client";
 
+import { badgeSwitchOn } from "@/domains/flywheel/branding";
 import { readableRecall } from "@/domains/logic/recall-pattern";
 import type { RuleProposal } from "@/domains/ai/rule-draft";
 import {
@@ -2330,7 +2331,6 @@ export function FormBuilder({
           />
         )}
         <PreviewDialog
-          brandingRemovable={brandingRemovable}
           schema={{
             ...schema,
             theme: themeForPlan(
@@ -2947,7 +2947,6 @@ export function FormBuilder({
               </div>
             ) : (
               <BuilderCanvas
-                brandingRemovable={brandingRemovable}
                 theme={themeForPlan(
                   schema.theme,
                   customFonts,
@@ -3250,6 +3249,7 @@ export function FormBuilder({
                       meta={schema.meta}
                       onMetaChange={(meta) => setSchema((s) => ({ ...s, meta }))}
                       brandingRemovable={brandingRemovable}
+                      badgeOn={badgeSwitchOn(schema)}
                       workspaceId={workspaceId}
                       formId={formId}
                       endingMediaAllowed={entitlements?.ending_media ?? true}

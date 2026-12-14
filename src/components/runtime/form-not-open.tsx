@@ -13,6 +13,7 @@ import {
   opensAtForVisitor,
 } from "@/domains/forms/schedule";
 import { Stage, stageDescClass, stageTitleClass } from "./stage";
+import { MadeWithBadge, MakeOneCard, type MadeWith } from "./made-with";
 
 const subscribe = () => () => {};
 
@@ -36,7 +37,10 @@ export function FormNotOpenScreen({
   ownerTz,
   serverNow,
   embedded = false,
+  madeWith = null,
 }: {
+  /** Haikuform's badge and, on Free, the card (growth flywheel v1). */
+  madeWith?: MadeWith | null;
   formId: string;
   theme: ThemeV1;
   title: string | null;
@@ -146,6 +150,7 @@ export function FormNotOpenScreen({
       theme={theme}
       className={embedded ? "min-h-[480px]" : "min-h-dvh"}
       data-testid="form-not-open"
+      badge={madeWith ? <MadeWithBadge madeWith={madeWith} /> : undefined}
     >
       <CalendarClock aria-hidden className="size-9 text-(--st-primary-ink)" />
       <h1 className={stageTitleClass}>{title?.trim() || DEFAULT_NOT_OPEN_TITLE}</h1>
@@ -193,6 +198,7 @@ export function FormNotOpenScreen({
       <p className="mt-2 text-[12.5px] text-(--st-muted)">
         This page turns into the form by itself at opening time.
       </p>
+      {madeWith?.card && <MakeOneCard madeWith={madeWith} place="closed" />}
     </Stage>
   );
 }

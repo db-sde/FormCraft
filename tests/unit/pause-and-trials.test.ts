@@ -27,6 +27,8 @@ describe("a form paused by Haikuform staff", () => {
       message: UNAVAILABLE_MESSAGE,
       // Nothing about it shows, a poll's results included.
       unavailable: true,
+      // No Haikuform card on a page staff took down (growth flywheel v1).
+      takenDownBy: "staff",
     });
     expect(availabilityOf({ ...open, pausedByStaff: false }, 0, new Date()).open).toBe(
       true,

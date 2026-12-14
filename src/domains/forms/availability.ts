@@ -63,6 +63,9 @@ export type Availability =
       /** Off for another reason than its close date or limit (archived,
        * paused, suspended): nothing about it is shown, results included. */
       unavailable?: boolean;
+      /** Who took it down: its owner (archived) or Haikuform staff
+       * (paused, suspended). Staff take-downs get no Haikuform card. */
+      takenDownBy?: "owner" | "staff";
       /** The creator's own title for the closed screen, when set. */
       title?: string | null;
       button?: ClosedButton | null;
@@ -92,6 +95,8 @@ export function availabilityOf(
       reason: "closed",
       message: UNAVAILABLE_MESSAGE,
       unavailable: true,
+      takenDownBy:
+        settings.workspaceSuspended || settings.pausedByStaff ? "staff" : "owner",
     };
   }
   if (settings.opensAt && now.getTime() < new Date(settings.opensAt).getTime()) {

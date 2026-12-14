@@ -1,5 +1,6 @@
 "use client";
 
+import { MadeWithBadge } from "./made-with";
 import { mediaOf } from "@/domains/forms/media";
 import { QuestionMediaView } from "./question-media";
 import type { EndingExtras } from "@/domains/responses/after-submit";
@@ -104,7 +105,7 @@ export function ClassicFormRuntime({
   notice,
   submitNote,
   seed,
-  brandingRemovable = true,
+  madeWith = null,
   schedulingAllowed = true,
   language,
   known,
@@ -584,7 +585,7 @@ export function ClassicFormRuntime({
     return (
       <EndingScreen
         ending={ending}
-        brandingRemovable={brandingRemovable}
+        madeWith={madeWith}
         scheduler={
           schedulingAllowed && ending.scheduler && endingRecall
             ? schedulerEmbedUrl(ending.scheduler, {
@@ -632,6 +633,7 @@ export function ClassicFormRuntime({
           ref={stageRef}
           theme={theme}
           mode={mode}
+          badge={madeWith ? <MadeWithBadge madeWith={madeWith} /> : undefined}
           progress={
             contentPages.length > 1 && compiled.schema.theme.showProgress !== false
               ? position / contentPages.length

@@ -5981,3 +5981,61 @@ Design recheck:
   and Compare plans (not on an agency's own address).
 - **NF26-24**: "Events Manager" links to Meta's Events Manager; the event
   log is a table with headings, with or without rows.
+
+## 2026-12-14 — Growth flywheel, version 1 (migration 125)
+
+From "Developer specs for version 1" in the P2 + Flywheel pack. The owner
+chose: sign-up stays at Publish (no sign-up-first fallback), the card opens
+a template of the same kind (never a copy of the creator's form), the app's
+own address wherever the spec says haikuform.com, and no rewards (screen 07
+right side, screen 08) until version 2.
+
+- **One branding rule** (`src/domains/flywheel/branding.ts`): Haikuform's
+  branding shows on Free forms always, on paid forms only when the form's
+  switch is on, and never on an agency's white-label. The badge, the card
+  and the link preview image all ask it. The card itself is Free only.
+- **The badge switch is form-level** (`meta.showBadge`), not per ending,
+  because the badge is now on every page. Older forms keep their old
+  per-ending choice as the default (any ending had it on → on).
+- **The form's kind for the card**: from the template it was made from
+  (`forms.source_template_slug`, `forms.category`); for a blank form a
+  keyword match on its title and questions when it's first published
+  (`classify.ts`), not the "AI tag" the spec mentions. That runs on every
+  Free publish, so an AI call would spend the creator's AI credits and
+  send their questions to a model for our own marketing. No match → the
+  card uses general words. The card's template is the source template if
+  it's still published, else the category's first featured form
+  template, else "contact-website".
+- **Email code at Publish**: Supabase's `generateLink` (magic link type)
+  makes the account if needed and gives a 6-digit code, which we email
+  ourselves through Resend ("123456 is your Haikuform code") and check
+  with `verifyOtp`. No Supabase email template change, no password.
+  Limits: 6 codes per IP an hour, 3 per address in 10 minutes, 5 wrong
+  codes per address in 10 minutes. Not offered on an agency's app host.
+- **The draft at /make** stays in localStorage for 7 days (key
+  `haikuform:make-draft`) and is saved to the new account only at
+  Publish, once per draft (a repeat claim goes to the dashboard).
+- **Where people came from**: the `hk_from` cookie (30 days, httpOnly)
+  keeps the first form link someone arrived by, and the template they
+  opened. It's copied into `signup_sources` only for accounts under 24
+  hours old, and never when the form is their own. The table is
+  service-role only; the dashboard reads counts through
+  `workspace_referrals`, which checks membership and returns no one's
+  details.
+- **Events**: the spec's `signup` and `first_form_published` are our
+  existing `signup_completed` and `workspace_activated` with `src`,
+  `sourceFormId` and `template` added, so the funnels already built keep
+  working. `badge_view` is sampled 1 in 10. Visits by the form's own
+  workspace members are not counted (same rule as views).
+- **Closed pages**: the card shows on closed, full, not-yet-open and
+  unpublished Free forms. Not when staff paused the form or suspended the
+  workspace. Archived forms get the proxy's static page before the form
+  page runs, so they show no card (unchanged).
+- **Link preview image**: the creator's logo is used only from our own
+  storage (PNG or JPEG, up to 2 MB, 3 seconds); otherwise it's left out.
+  The details line is "18 January · 4 questions · about 1 minute" (15
+  seconds a question, at least 1 minute). White-label cards show the
+  agency's mark or nothing. The "Start" button is gone (not in 04b).
+- **"Your forms are spreading the word"** counts people who signed up
+  from one of the workspace's forms and published a form of their own
+  this calendar month (UTC), shown only from 1.

@@ -6,6 +6,12 @@
  * (recordAudit, rateLimit) or a security-definer function.
  */
 export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
+  "src/app/(auth)/actions.ts":
+    "sign-up: copies where a new account came from (a form's badge or card) and its answer to how they heard of Haikuform into signup_sources (growth flywheel v1, service-role-only table)",
+  "src/app/make/actions.ts":
+    "/make (growth flywheel v1): asks Auth for a one-time sign-in code to email (admin generateLink, sends nothing) and records a new account's source (service-role-only table); the form itself is saved with the person's own client",
+  "src/app/api/flywheel/event/route.ts":
+    "a respondent's badge and card events (growth flywheel v1): a public, rate-limited beacon that only reads which workspace a form is in, to leave out its own members' test visits",
   "src/app/(form)/forms/[id]/(sections)/integrations/notification-actions.ts":
     "the test email's entry in the owner email log (server-written; members may only read it)",
   "src/app/api/cron/emails/route.ts":

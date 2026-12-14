@@ -170,6 +170,9 @@ test.describe("smoke: every page renders cleanly", () => {
         "/forms/[id]/responses/[responseId]": `/forms/${formId}/responses/${responseId}`,
         "/forms/[id]/integrations": `/forms/${formId}/integrations`,
         "/forms/[id]/settings": `/forms/${formId}/settings`,
+        "/forms/[id]/live": `/forms/${formId}/live`,
+        // No draft in this browser: on to the dashboard.
+        "/make/finish": "/make/finish",
       };
       // A shared question block, so the library and block pages have one.
       const { data: workspace } = await adminClient()
@@ -212,6 +215,8 @@ test.describe("smoke: every page renders cleanly", () => {
       signedIn["/blocks/[id]"] = `/blocks/${block!.id}`;
       // Not an agency: the page says what the Agency plan adds.
       signedIn["/clients"] = "/clients";
+      // Not an agency either: the brand kit says which plan has it.
+      signedIn["/brand-kit"] = "/brand-kit";
       signedIn["/handover/complete"] = "/handover/complete";
       for (const [route, path] of Object.entries(signedIn)) {
         await expectHealthy(page, path, problems);
@@ -298,11 +303,15 @@ test.describe("smoke: every page renders cleanly", () => {
         await expect(page.getByRole("heading", { name: "Smoke template" })).toBeVisible();
         await expectHealthy(page, `/gallery/${template!.id}`, problems);
         await expect(page).toHaveURL(new RegExp(`/templates/${slug}$`));
+        // "Make one like this" (growth flywheel v1) opens it with no account.
+        await expectHealthy(page, `/make/${slug}`, problems);
+        await expect(page.getByRole("button", { name: "Publish" })).toBeVisible();
       } finally {
         await adminClient().from("templates").delete().eq("id", template!.id);
       }
       visited.add("/gallery/[id]");
       visited.add("/templates/[slug]");
+      visited.add("/make/[slug]");
 
       // Every registered page was actually visited above.
       expect([...visited].sort()).toEqual([...PAGE_ROUTES].sort());

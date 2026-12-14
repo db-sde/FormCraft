@@ -17,6 +17,11 @@ function luminance(hex: string): number {
 const mix = (a: string, pct: number, b: string) =>
   `color-mix(in oklab, ${a} ${pct}%, ${b})`;
 
+/** A dark form background (the badge's dark variant, growth flywheel). */
+export function isDarkBackground(theme: Pick<ThemeV1, "backgroundColor">): boolean {
+  return luminance(theme.backgroundColor) <= 0.4;
+}
+
 /** Text colour for a theme: the creator's choice, or worked out from the
  * background (near-black on light, near-white on dark). */
 export function stageTextColor(theme: ThemeV1): string {

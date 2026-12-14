@@ -2241,6 +2241,7 @@ export type Database = {
           archived_at: string | null;
           archived_by: string | null;
           captcha_required: boolean;
+          category: string | null;
           closed_button_label: string | null;
           closed_button_url: string | null;
           closed_message: string | null;
@@ -2283,6 +2284,7 @@ export type Database = {
           seo: Json;
           seo_live: Json;
           slug: string;
+          source_template_slug: string | null;
           staff_pause_message: string | null;
           staff_paused_at: string | null;
           staff_paused_by: string | null;
@@ -2298,6 +2300,7 @@ export type Database = {
           archived_at?: string | null;
           archived_by?: string | null;
           captcha_required?: boolean;
+          category?: string | null;
           closed_button_label?: string | null;
           closed_button_url?: string | null;
           closed_message?: string | null;
@@ -2340,6 +2343,7 @@ export type Database = {
           seo?: Json;
           seo_live?: Json;
           slug: string;
+          source_template_slug?: string | null;
           staff_pause_message?: string | null;
           staff_paused_at?: string | null;
           staff_paused_by?: string | null;
@@ -2354,6 +2358,7 @@ export type Database = {
           archived_at?: string | null;
           archived_by?: string | null;
           captcha_required?: boolean;
+          category?: string | null;
           closed_button_label?: string | null;
           closed_button_url?: string | null;
           closed_message?: string | null;
@@ -2396,6 +2401,7 @@ export type Database = {
           seo?: Json;
           seo_live?: Json;
           slug?: string;
+          source_template_slug?: string | null;
           staff_pause_message?: string | null;
           staff_paused_at?: string | null;
           staff_paused_by?: string | null;
@@ -4019,6 +4025,65 @@ export type Database = {
             columns: ["response_id"];
             isOneToOne: false;
             referencedRelation: "responses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      signup_sources: {
+        Row: {
+          created_at: string;
+          first_published_at: string | null;
+          heard_from: string | null;
+          signup_referrer_domain: string | null;
+          signup_source_form_id: string | null;
+          signup_source_owner_id: string | null;
+          signup_src: string | null;
+          signup_template_slug: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          first_published_at?: string | null;
+          heard_from?: string | null;
+          signup_referrer_domain?: string | null;
+          signup_source_form_id?: string | null;
+          signup_source_owner_id?: string | null;
+          signup_src?: string | null;
+          signup_template_slug?: string | null;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          first_published_at?: string | null;
+          heard_from?: string | null;
+          signup_referrer_domain?: string | null;
+          signup_source_form_id?: string | null;
+          signup_source_owner_id?: string | null;
+          signup_src?: string | null;
+          signup_template_slug?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "signup_sources_signup_source_form_id_fkey";
+            columns: ["signup_source_form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "signup_sources_signup_source_owner_id_fkey";
+            columns: ["signup_source_owner_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "signup_sources_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
         ];
@@ -6248,6 +6313,14 @@ export type Database = {
           home_workspace_id: string;
           owner_email: string;
           support_email: string;
+        }[];
+      };
+      workspace_referrals: {
+        Args: { p_since: string; p_workspace_id: string };
+        Returns: {
+          form_id: string;
+          people: number;
+          title: string;
         }[];
       };
       workspace_role_for: {

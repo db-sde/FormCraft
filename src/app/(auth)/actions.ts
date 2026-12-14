@@ -18,6 +18,13 @@ import { safeNextPath } from "@/lib/http/safe-next-path";
 import { needsSecondFactor } from "@/domains/identity/mfa";
 import { emailDomain } from "@/domains/identity/sso";
 import { appHostAuthEmail } from "@/lib/white-label/app-host-auth";
+import { createAdminClient } from "@/lib/supabase/admin";
+import {
+  HEARD_FROM,
+  recordSignupSource,
+  type HeardFrom,
+} from "@/domains/flywheel/server";
+import { currentSource } from "@/lib/flywheel/source-cookie";
 
 export type ActionResult = {
   error?: string;
@@ -64,7 +71,7 @@ export async function signUpAction(
     email: formData.get("email"),
     password: formData.get("password"),
   });
-  const values = echo(formData, ["fullName", "email"]);
+  const values = echo(formData, ["fullName", "email", "heardFrom"]);
   if (!parsed.success) {
     return { fieldErrors: firstFieldErrors(parsed.error.issues), values };
   }
@@ -105,8 +112,29 @@ export async function signUpAction(
   });
 
   if (!error && data.user) {
+    // Where the account came from (growth flywheel v1): a form's badge or
+    // card, and what they said they heard of us through.
+    const source = await currentSource();
+    const heard = formData.get("heardFrom");
+    await recordSignupSource(createAdminClient(), {
+      userId: data.user.id,
+      userCreatedAt: data.user.created_at,
+      source,
+      heardFrom: (HEARD_FROM as readonly unknown[]).includes(heard)
+        ? (heard as HeardFrom)
+        : null,
+    }).catch(() => {});
     // Foundations §2: one definition of signup, sent once.
-    void trackAccountEvent({ event: "signup_completed", distinctId: data.user.id });
+    void trackAccountEvent({
+      event: "signup_completed",
+      distinctId: data.user.id,
+      properties: {
+        method: "password",
+        src: source?.src ?? null,
+        sourceFormId: source?.formId ?? null,
+        template: source?.templateSlug ?? null,
+      },
+    });
   }
   if (error) {
     const mapped = mapAuthError(error.message);

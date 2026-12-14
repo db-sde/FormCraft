@@ -12,7 +12,6 @@ export function TemplatePreview({ compiled }: { compiled: CompiledFormV1 }) {
       <FormCustomCss css={compiled.schema.theme.customCss} />
       <FormRenderer
         compiled={compiled}
-        brandingRemovable
         redirectOnEnding={false}
         mode="auto"
         className="h-full"

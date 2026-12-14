@@ -146,6 +146,18 @@ async function createFromTemplate(
     ...template.schema,
     meta: { ...template.schema.meta, title },
   });
+  // Its kind, for the "Make one like this" card on Free (growth flywheel
+  // v1). Older templates name their category instead of an id: none.
+  await supabase
+    .from("forms")
+    .update({
+      category: /^[a-z0-9]+(-[a-z0-9]+)*$/.test(template.category)
+        ? template.category
+        : null,
+      source_template_slug: template.slug,
+    })
+    .eq("id", id)
+    .eq("workspace_id", workspace.id);
   trackEvent({
     formId: id,
     eventType: "form_created",

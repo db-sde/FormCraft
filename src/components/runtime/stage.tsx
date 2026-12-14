@@ -1,7 +1,6 @@
 import { ArrowRight, Check, ChevronLeft, TriangleAlert } from "lucide-react";
 import type { ThemeV1 } from "@/domains/forms/schema/v1";
 import { cn } from "cn";
-import { LogoMark } from "@/components/app-shell/brand";
 import { stageVars } from "./stage-theme";
 import { isAllowedFontUrl } from "@/domains/themes/fonts";
 
@@ -19,7 +18,7 @@ export function Stage({
   progress,
   progressLabel,
   banner,
-  madeWith = false,
+  badge,
   className,
   contentClassName,
   children,
@@ -33,8 +32,9 @@ export function Stage({
   progressLabel?: string | null;
   /** A pill at the top centre, e.g. "Welcome back". */
   banner?: React.ReactNode;
-  /** The "Made with Haikuform" badge at the bottom (endings). */
-  madeWith?: boolean;
+  /** "Made with Haikuform" (runtime/made-with.tsx), live forms only:
+   * after the content, fixed bottom right on wider screens. */
+  badge?: React.ReactNode;
   contentClassName?: string;
 }) {
   return (
@@ -116,27 +116,9 @@ export function Stage({
         >
           {children}
         </div>
+        {badge}
       </div>
-      {madeWith && <MadeWithBadge />}
     </div>
-  );
-}
-
-/** "Made with Haikuform" — always Haikuform-branded, never themed. */
-export function MadeWithBadge({ className }: { className?: string }) {
-  return (
-    <a
-      href="/"
-      target="_blank"
-      rel="noopener"
-      className={cn(
-        "absolute bottom-[18px] left-1/2 z-[1] flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-[#17181c] py-1.5 pr-3 pl-2 font-sans text-xs font-bold whitespace-nowrap text-[#ffffff]",
-        className,
-      )}
-    >
-      <LogoMark size={14} />
-      Made with Haikuform
-    </a>
   );
 }
 

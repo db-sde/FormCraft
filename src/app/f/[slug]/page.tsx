@@ -61,6 +61,16 @@ import {
 } from "@/domains/responses/repeats";
 import { renderRecall } from "@/domains/logic/recall";
 import { unavailableEmbeds } from "@/domains/forms/embeds-server";
+import {
+  showHaikuformBranding,
+  showMakeCard,
+  type BrandedForm,
+} from "@/domains/flywheel/branding";
+import { formOrigin, makeCardFor } from "@/domains/flywheel/server";
+import { isDarkBackground } from "@/components/runtime/stage-theme";
+import type { MadeWith } from "@/components/runtime/made-with";
+import { UNAVAILABLE_MESSAGE } from "@/domains/forms/availability";
+import { parseFormSchema } from "@/domains/forms/schema/validate";
 
 /** One lookup per request, shared by the page and its metadata. */
 const loadPublicForm = cache(async (slug: string) => {
@@ -97,7 +107,14 @@ export default async function PublicFormPage({
   // Set by the embed code on the Share page.
   const embedded = query.embed === "1";
   const linked = await loadPublicForm(slug);
-  if (!linked) notFound();
+  if (!linked) {
+    // Taken offline by its owner (unpublished): a Free form still says
+    // so, with Haikuform's card (growth flywheel v1). Never-published
+    // and deleted forms stay a plain 404.
+    const offline = await unpublishedFreeForm(slug, embedded);
+    if (offline) return offline;
+    notFound();
+  }
 
   // On a custom domain (P2.2) only that workspace's forms are served.
   const domainId = (await headers()).get(CUSTOM_DOMAIN_HEADER);
@@ -187,6 +204,23 @@ export default async function PublicFormPage({
     process.env.NEXT_PUBLIC_SUPABASE_URL,
   );
 
+  // Haikuform's badge on every page and, on Free, the "Make one like
+  // this" card (growth flywheel v1), decided here from the plan. Never
+  // on a look-only embed (the WordPress block editor's preview).
+  const madeWith =
+    embedded && query.preview === "1"
+      ? null
+      : await madeWithFor(
+          publicForm.formId,
+          {
+            brandingRemovable: entitlements.remove_branding,
+            whiteLabel: whiteLabel !== null,
+            schema,
+          },
+          theme,
+          embedded,
+        );
+
   // A password-protected form (F-48) sends only its title and theme
   // until this browser has unlocked it.
   const cookieStore = await cookies();
@@ -203,6 +237,7 @@ export default async function PublicFormPage({
         title={schema.meta.title}
         theme={theme}
         embedded={embedded}
+        madeWith={madeWith}
       />
     );
   }
@@ -225,6 +260,7 @@ export default async function PublicFormPage({
         ownerTz={availability.scheduleTz}
         serverNow={serverClock()}
         embedded={embedded}
+        madeWith={madeWith}
       />
     );
   }
@@ -236,6 +272,9 @@ export default async function PublicFormPage({
         message={availability.message}
         button={availability.button}
         embedded={embedded}
+        madeWith={madeWith}
+        // Not on a page Haikuform staff took down (a moderation state).
+        card={!(availability.unavailable && availability.takenDownBy === "staff")}
         // A poll that shows its results shows them once it has closed
         // (template library stage 3), but not when it's been taken down.
         results={
@@ -277,6 +316,7 @@ export default async function PublicFormPage({
             : message
         }
         embedded={embedded}
+        madeWith={madeWith}
         results={
           schema.meta.liveResults === "after_submit"
             ? await pollResults(createAdminClient(), publicForm.formId, schema).catch(
@@ -349,17 +389,13 @@ export default async function PublicFormPage({
     compiled: {
       ...compiled,
       // No codes without an email service: the form asks for none (#8).
-      schema: withoutBadge(
-        respondentSchema(
-          capRecordings(
-            emailCodesAvailable()
-              ? compiled.schema
-              : withoutEmailVerification(compiled.schema),
-            entitlements.recording_seconds,
-          ),
+      schema: respondentSchema(
+        capRecordings(
+          emailCodesAvailable()
+            ? compiled.schema
+            : withoutEmailVerification(compiled.schema),
+          entitlements.recording_seconds,
         ),
-        // White-label: no "Made with" badge, whatever the ending says.
-        whiteLabel !== null,
       ),
     },
     savesProgress: publicForm.savePartialResponses,
@@ -380,7 +416,7 @@ export default async function PublicFormPage({
           },
         }
       : resume,
-    brandingRemovable: entitlements.remove_branding || whiteLabel !== null,
+    madeWith,
     serverScores: needsServerScores(compiled.schema),
     languages: offered.map((code) => ({ code, name: LANGUAGES[code] })),
     initialLanguage: language,
@@ -541,14 +577,89 @@ async function shareMetadata(
   };
 }
 
-/** Every ending without the "Made with" badge (white-label, P1 spec 3). */
-function withoutBadge<T extends { endings: { showMadeWith?: boolean }[] }>(
-  schema: T,
-  on: boolean,
-): T {
-  return on
-    ? { ...schema, endings: schema.endings.map((e) => ({ ...e, showMadeWith: false })) }
-    : schema;
+/** The badge and card for a live form, or null when it shows none. */
+async function madeWithFor(
+  formId: string,
+  form: BrandedForm,
+  theme: { backgroundColor: string },
+  embedded: boolean,
+): Promise<MadeWith | null> {
+  if (!showHaikuformBranding(form)) return null;
+  const admin = createAdminClient();
+  const origin = await formOrigin(admin, formId).catch(() => ({
+    category: null,
+    sourceTemplateSlug: null,
+  }));
+  const card = showMakeCard(form)
+    ? await makeCardFor(admin, origin).catch(() => null)
+    : null;
+  return {
+    formId,
+    category: origin.category,
+    embedded,
+    dark: isDarkBackground(theme),
+    card,
+  };
+}
+
+/**
+ * A Free form its owner unpublished (it was live once): "isn't available
+ * right now" in its last theme, with the badge and card. Null for
+ * anything else (never published, deleted, a paid plan, white-label, or
+ * another workspace's custom domain), which stays a 404.
+ */
+async function unpublishedFreeForm(slug: string, embedded: boolean) {
+  if (!/^[a-z0-9-]{1,120}$/.test(slug)) return null;
+  if ((await headers()).get(CUSTOM_DOMAIN_HEADER)) return null;
+  const admin = createAdminClient();
+  const { data: form } = await admin
+    .from("forms")
+    .select("id, workspace_id, title")
+    .eq("slug", slug)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (!form) return null;
+  const { data: last } = await admin
+    .from("form_versions")
+    .select("schema")
+    .eq("form_id", form.id)
+    .eq("status", "archived")
+    .order("version_number", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (!last) return null;
+  const [{ entitlements }, whiteLabel] = await Promise.all([
+    getWorkspacePlan(admin, form.workspace_id),
+    effectiveWhiteLabel(admin, form.workspace_id).catch(() => null),
+  ]);
+  let schema;
+  try {
+    schema = parseFormSchema(last.schema);
+  } catch {
+    return null;
+  }
+  const branded = {
+    brandingRemovable: entitlements.remove_branding,
+    whiteLabel: whiteLabel !== null,
+    schema,
+  };
+  if (!showMakeCard(branded)) return null;
+  const theme = themeForPlan(
+    schema.theme,
+    entitlements.custom_fonts,
+    process.env.NEXT_PUBLIC_SUPABASE_URL,
+  );
+  const madeWith = await madeWithFor(form.id, branded, theme, embedded);
+  return (
+    <FormClosedScreen
+      theme={theme}
+      title={schema.meta.title || form.title}
+      message={UNAVAILABLE_MESSAGE}
+      embedded={embedded}
+      madeWith={madeWith}
+      card
+    />
+  );
 }
 
 /** Recordings no longer than the plan allows (1 / 3 / 10 minutes), so

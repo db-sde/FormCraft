@@ -5,7 +5,6 @@ import { MediaSettings } from "./media-settings";
 import { useState } from "react";
 import type { EndingV1, FormSchemaV1 } from "@/domains/forms/schema/v1";
 import { DEFAULT_REDIRECT_DELAY } from "@/domains/forms/redirect";
-import { showsMadeWith } from "@/domains/forms/branding";
 import { isSchedulerUrl } from "@/domains/forms/scheduler";
 import { Input } from "@/components/ui/input";
 import {
@@ -57,6 +56,7 @@ export function EndingSettingsPanel({
   meta,
   onMetaChange,
   brandingRemovable = true,
+  badgeOn = false,
   workspaceId,
   formId,
   endingMediaAllowed = true,
@@ -67,6 +67,8 @@ export function EndingSettingsPanel({
   /** Linked posts the checks found gone, for flags. */
   unavailableEmbeds?: ReadonlySet<string>;
   brandingRemovable?: boolean;
+  /** The form's own "Made with Haikuform" switch (badgeSwitchOn). */
+  badgeOn?: boolean;
   /** For uploading a picture or GIF (P1 spec 2); no Media section
    * without them. */
   workspaceId?: string;
@@ -122,13 +124,21 @@ export function EndingSettingsPanel({
           formId={formId}
         />
       )}
-      <SwitchRow
-        label="Show “Made with Haikuform”"
-        hint={brandingRemovable ? undefined : "Removing it starts on the Starter plan."}
-        checked={showsMadeWith(ending, brandingRemovable)}
-        disabled={!brandingRemovable}
-        onCheckedChange={(on) => onChange({ ...ending, showMadeWith: on })}
-      />
+      {meta && onMetaChange && (
+        // The whole form's switch (growth flywheel v1): the badge shows on
+        // every page, not just this ending.
+        <SwitchRow
+          label="Show “Made with Haikuform”"
+          hint={
+            brandingRemovable
+              ? "On every page of this form."
+              : "On every page of Free forms. Removing it starts on the Starter plan."
+          }
+          checked={!brandingRemovable || badgeOn}
+          disabled={!brandingRemovable}
+          onCheckedChange={(on) => onMetaChange({ ...meta, showBadge: on })}
+        />
+      )}
 
       {meta && onMetaChange && (
         <>

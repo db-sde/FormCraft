@@ -1,5 +1,6 @@
 "use client";
 
+import type { MadeWith } from "@/components/runtime/made-with";
 import type { EndingExtras } from "@/domains/responses/after-submit";
 import { Direction } from "radix-ui";
 
@@ -257,7 +258,7 @@ export function PublicFormRuntime({
   embedded = false,
   resumeLinks = false,
   resume = null,
-  brandingRemovable = true,
+  madeWith = null,
   serverScores = false,
   schedulingAllowed = false,
   languages = [],
@@ -306,8 +307,9 @@ export function PublicFormRuntime({
   /** Languages the respondent can choose (P2.21), default first. */
   languages?: { code: string; name: string }[];
   initialLanguage?: string;
-  /** From the workspace's plan, decided on the server (P2.1). */
-  brandingRemovable?: boolean;
+  /** Haikuform's badge and card, decided on the server from the plan
+   * (growth flywheel v1); null for none. */
+  madeWith?: MadeWith | null;
   /** The page isn't sent option points, but shows a score part-way:
    * ask the server for it (QA FC15-45). */
   serverScores?: boolean;
@@ -1293,7 +1295,7 @@ export function PublicFormRuntime({
                 }
                 hidden={shownHidden}
                 seed={resumed?.seed ?? freshSeed}
-                brandingRemovable={brandingRemovable}
+                madeWith={lookOnly ? null : madeWith}
                 schedulingAllowed={schedulingAllowed}
                 redirectOnEnding
                 onAnswerChange={handleAnswerChange}
