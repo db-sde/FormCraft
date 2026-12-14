@@ -8,10 +8,9 @@ Last updated: 2026-12-14
 Owner's order: growth flywheel version 1 first, then the P2 specs with
 their plan gates as written. See DECISIONS.md (2026-12-14).
 
-- **Growth flywheel v1: built, not yet deployed.** Migration 125
+- **Growth flywheel v1: deployed.** Migration 125
   (`forms.category`, `forms.source_template_slug`, `signup_sources`,
-  `workspace_referrals`) is applied locally only; it goes to production
-  with the owner's OK. Built: the "Made with Haikuform" badge on every
+  `workspace_referrals`) applied to production on 14 Dec 2026. Built: the "Made with Haikuform" badge on every
   respondent page of Free forms (and paid forms that switch it on), "Make
   one like this" on the thank-you, closed and not-open pages, the link
   preview image (screen 04b), `/made-with`, the no-account builder at
