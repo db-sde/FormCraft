@@ -4,6 +4,7 @@ import { questionsLeftOut, seededShuffle } from "@/domains/logic/random";
 import { availableOptionIds } from "@/domains/forms/options";
 import { endingRedirect } from "@/domains/forms/redirect";
 import { MadeWithBadge, MakeOneCard, type MadeWith } from "./made-with";
+import { LimitAnswersContext } from "./option-limits";
 import { autoAdvances } from "@/domains/forms/auto-advance";
 import { uiStrings } from "@/domains/forms/i18n";
 import { RuntimeStringsContext } from "./runtime-strings";
@@ -1416,23 +1417,27 @@ export function FormRuntime({
                   ) : null}
 
                   <div data-slot="question-body" className="contents">
-                    <RuntimeQuestionInput
-                      key={question.id}
-                      contactField={
-                        contactFields && contactFields.length > 1
-                          ? contactFields[contactStep]
-                          : undefined
-                      }
-                      question={withDisplayOrder(
-                        pipeQuestion(question, recallSource),
-                        seed,
-                        answers,
-                      )}
-                      value={answers[question.id]}
-                      onChange={setAnswer}
-                      getResponseId={getResponseId}
-                      invalid={!!error}
-                    />
+                    {/* The answers, for places counted from "How many
+                        people?" (P2 spec 12). */}
+                    <LimitAnswersContext.Provider value={answers}>
+                      <RuntimeQuestionInput
+                        key={question.id}
+                        contactField={
+                          contactFields && contactFields.length > 1
+                            ? contactFields[contactStep]
+                            : undefined
+                        }
+                        question={withDisplayOrder(
+                          pipeQuestion(question, recallSource),
+                          seed,
+                          answers,
+                        )}
+                        value={answers[question.id]}
+                        onChange={setAnswer}
+                        getResponseId={getResponseId}
+                        invalid={!!error}
+                      />
+                    </LimitAnswersContext.Provider>
                   </div>
 
                   {followUp?.questionId === question.id && (

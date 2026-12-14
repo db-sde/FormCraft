@@ -2854,6 +2854,97 @@ export type Database = {
           },
         ];
       };
+      option_limits: {
+        Row: {
+          fill_notified_at: string | null;
+          filled_at: string | null;
+          form_id: string;
+          held: number;
+          max_count: number;
+          option_id: string;
+          question_id: string;
+          taken: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          fill_notified_at?: string | null;
+          filled_at?: string | null;
+          form_id: string;
+          held?: number;
+          max_count: number;
+          option_id: string;
+          question_id: string;
+          taken?: number;
+        };
+        Update: {
+          fill_notified_at?: string | null;
+          filled_at?: string | null;
+          form_id?: string;
+          held?: number;
+          max_count?: number;
+          option_id?: string;
+          question_id?: string;
+          taken?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "option_limits_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      option_places: {
+        Row: {
+          created_at: string;
+          expires_at: string | null;
+          form_id: string;
+          option_id: string;
+          qty: number;
+          question_id: string;
+          response_id: string;
+          state: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          expires_at?: string | null;
+          form_id: string;
+          option_id: string;
+          qty: number;
+          question_id: string;
+          response_id: string;
+          state: string;
+        };
+        Update: {
+          created_at?: string;
+          expires_at?: string | null;
+          form_id?: string;
+          option_id?: string;
+          qty?: number;
+          question_id?: string;
+          response_id?: string;
+          state?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "option_places_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "option_places_response_id_fkey";
+            columns: ["response_id"];
+            isOneToOne: false;
+            referencedRelation: "responses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       owner_email_log: {
         Row: {
           attempts: number;
@@ -5683,6 +5774,7 @@ export type Database = {
           outcome: string;
         }[];
       };
+      confirm_option_places: { Args: { p_response: string }; Returns: number };
       connector_status: {
         Args: { p_workspace_id: string };
         Returns: {
@@ -5772,6 +5864,7 @@ export type Database = {
           started: number;
         }[];
       };
+      expire_option_holds: { Args: Record<PropertyKey, never>; Returns: number };
       feature_enabled: {
         Args: { p_key: string; p_workspace_id: string };
         Returns: boolean;
@@ -5945,6 +6038,7 @@ export type Database = {
         Args: { p_error?: string; p_ids: number[] };
         Returns: undefined;
       };
+      pay_option_places: { Args: { p_response: string }; Returns: string };
       payment_attempts_to_reconcile: {
         Args: { p_limit: number };
         Returns: {
@@ -6055,6 +6149,7 @@ export type Database = {
         Args: { p_block_id: string; p_questions: Json };
         Returns: number;
       };
+      reconcile_option_limits: { Args: Record<PropertyKey, never>; Returns: number };
       record_payment_paid: {
         Args: { p_provider_payment_id: string; p_provider_ref: string };
         Returns: string;
@@ -6074,6 +6169,10 @@ export type Database = {
       record_webhook_attempt: {
         Args: { p_endpoint_id: string; p_ok: boolean };
         Returns: boolean;
+      };
+      release_option_places: {
+        Args: { p_forget: boolean; p_response: string };
+        Returns: number;
       };
       repeat_exists: {
         Args: {
@@ -6295,6 +6394,18 @@ export type Database = {
         }[];
       };
       step_time_edges: { Args: Record<PropertyKey, never>; Returns: number[] };
+      sync_option_limits: {
+        Args: { p_form: string; p_limits: Json };
+        Returns: undefined;
+      };
+      take_option_places: {
+        Args: { p_hold_until: string; p_items: Json; p_response: string };
+        Returns: {
+          out_left: number;
+          out_option: string;
+          out_question: string;
+        }[];
+      };
       trash_responses: { Args: { p_ids: string[]; p_item: string }; Returns: number };
       unpublish_form: { Args: { target_form_id: string }; Returns: undefined };
       unschedule_background_jobs: {

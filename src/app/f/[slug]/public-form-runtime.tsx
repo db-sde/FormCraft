@@ -40,6 +40,11 @@ import {
   type LanguageCode,
 } from "@/domains/forms/i18n";
 import { EmbedStateContext } from "@/components/runtime/content-blocks";
+import {
+  OptionLimitsProvider,
+  type LimitsState,
+} from "@/components/runtime/option-limits";
+import type { LimitCounts } from "@/domains/forms/option-limits";
 
 const RESUME_NOTICE: Record<Exclude<ResumeResult, { ok: true }>["reason"], string> = {
   invalid: "That link doesn't work, so you're starting fresh.",
@@ -259,6 +264,7 @@ export function PublicFormRuntime({
   resumeLinks = false,
   resume = null,
   madeWith = null,
+  limitCounts = null,
   serverScores = false,
   schedulingAllowed = false,
   languages = [],
@@ -310,6 +316,8 @@ export function PublicFormRuntime({
   /** Haikuform's badge and card, decided on the server from the plan
    * (growth flywheel v1); null for none. */
   madeWith?: MadeWith | null;
+  /** Places left per limited option, read with the page (P2 spec 12). */
+  limitCounts?: LimitCounts | null;
   /** The page isn't sent option points, but shows a score part-way:
    * ask the server for it (QA FC15-45). */
   serverScores?: boolean;
@@ -355,6 +363,7 @@ export function PublicFormRuntime({
   // Sent before (P1 spec 8): the form's message, styled like an ending.
   const [repeatMessage, setRepeatMessage] = useState<string | null>(null);
   const turnstileRef = useRef<TurnstileHandle>(null);
+  const limitsRef = useRef<LimitsState | null>(null);
   const sessionRef = useRef<StoredResponse | null>(null);
   // This browser's copy of an unfinished response, for picking up after
   // a refresh — none in a kiosk, where the next person mustn't see it.
@@ -1046,6 +1055,21 @@ export function PublicFormRuntime({
           responseId: current.responseId,
         };
       }
+      // An option filled up while they answered (P2 spec 12): back to
+      // that question, marked Full; their other answers stay.
+      if (res.status === 409 && body?.error?.code === "option_full") {
+        const filled = (
+          body.error as {
+            filled?: { questionId: string; optionId: string; left: number }[];
+          }
+        ).filled;
+        if (filled?.length) limitsRef.current?.markFilled(filled);
+        return {
+          ok: false,
+          message: body.error.message ?? "That option just filled up.",
+          errors: body.error.errors,
+        };
+      }
       // The same person sent it before (P1 spec 8): nothing was saved.
       if (res.status === 409 && body?.error?.code === "duplicate_response") {
         const message = body.error.message ?? "";
@@ -1214,123 +1238,131 @@ export function PublicFormRuntime({
   }
 
   return (
-    <OrdersChargedProvider value={ordersCharged}>
-      <EmbedStateContext.Provider value={embedState}>
-        {/* Radix controls (radio groups, menus) follow the language's
+    <OptionLimitsProvider
+      formId={formId}
+      initialCounts={limitCounts}
+      controlsRef={limitsRef}
+    >
+      <OrdersChargedProvider value={ordersCharged}>
+        <EmbedStateContext.Provider value={embedState}>
+          {/* Radix controls (radio groups, menus) follow the language's
           direction too; on their own they say ltr (QA FC15-50). */}
-        <Direction.Provider
-          dir={RTL_LANGUAGES.has(language as LanguageCode) ? "rtl" : "ltr"}
-        >
-          <div
-            ref={frameRef}
-            dir={RTL_LANGUAGES.has(language as LanguageCode) ? "rtl" : undefined}
-            // No sideways scrolling in a right-to-left form.
-            className="fc-custom-scope relative overflow-x-clip"
+          <Direction.Provider
+            dir={RTL_LANGUAGES.has(language as LanguageCode) ? "rtl" : "ltr"}
           >
-            <FormCustomCss css={compiled.schema.theme.customCss} />
-            {languages.length > 1 && (
-              <label className="absolute end-3 top-3 z-10 flex items-center gap-1.5 rounded-full bg-white/85 px-2.5 py-1 text-[12.5px] shadow-sm">
-                <span className="sr-only">{uiStrings(language).language}</span>
-                <select
-                  value={language}
-                  onChange={(e) => setLanguage(e.target.value)}
-                  className="bg-transparent font-semibold outline-none"
-                  aria-label={uiStrings(language).language}
-                >
-                  {languages.map((l) => (
-                    <option key={l.code} value={l.code}>
-                      {l.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            {captchaSiteKey && <Turnstile siteKey={captchaSiteKey} ref={turnstileRef} />}
-            {paying && (
-              <PaymentStep
-                theme={theme}
-                embedded={embedded}
-                responseId={paying.responseId}
-                initialQuote={paying.quote}
-                payLaterUrl={kiosk ? null : paying.payLater}
-                onPaid={(paid) => {
-                  if (meta?.purchase && metaAllowed) {
-                    pixel("purchase", {
-                      eventId: `pay_${paying.responseId}`,
-                      value:
-                        paid.amount / (paid.currency.toLowerCase() === "jpy" ? 1 : 100),
-                      currency: paid.currency.toUpperCase(),
-                    });
+            <div
+              ref={frameRef}
+              dir={RTL_LANGUAGES.has(language as LanguageCode) ? "rtl" : undefined}
+              // No sideways scrolling in a right-to-left form.
+              className="fc-custom-scope relative overflow-x-clip"
+            >
+              <FormCustomCss css={compiled.schema.theme.customCss} />
+              {languages.length > 1 && (
+                <label className="absolute end-3 top-3 z-10 flex items-center gap-1.5 rounded-full bg-white/85 px-2.5 py-1 text-[12.5px] shadow-sm">
+                  <span className="sr-only">{uiStrings(language).language}</span>
+                  <select
+                    value={language}
+                    onChange={(e) => setLanguage(e.target.value)}
+                    className="bg-transparent font-semibold outline-none"
+                    aria-label={uiStrings(language).language}
+                  >
+                    {languages.map((l) => (
+                      <option key={l.code} value={l.code}>
+                        {l.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {captchaSiteKey && (
+                <Turnstile siteKey={captchaSiteKey} ref={turnstileRef} />
+              )}
+              {paying && (
+                <PaymentStep
+                  theme={theme}
+                  embedded={embedded}
+                  responseId={paying.responseId}
+                  initialQuote={paying.quote}
+                  payLaterUrl={kiosk ? null : paying.payLater}
+                  onPaid={(paid) => {
+                    if (meta?.purchase && metaAllowed) {
+                      pixel("purchase", {
+                        eventId: `pay_${paying.responseId}`,
+                        value:
+                          paid.amount / (paid.currency.toLowerCase() === "jpy" ? 1 : 100),
+                        currency: paid.currency.toUpperCase(),
+                      });
+                    }
+                    paying.resolve("paid");
+                  }}
+                  onLater={() => paying.resolve("later")}
+                  onRedirect={(url) => paying.resolve({ redirect: url })}
+                />
+              )}
+              <AddressLookupContext.Provider value={{ formId, language }}>
+                <FormRenderer
+                  compiled={shown}
+                  language={language}
+                  // A value from the link wins over a saved partial answer, which
+                  // wins over a default (P1 spec 15).
+                  initialAnswers={
+                    resumed
+                      ? { ...resumed.answers, ...prefilled }
+                      : Object.keys(prefilled).length
+                        ? prefilled
+                        : undefined
                   }
-                  paying.resolve("paid");
-                }}
-                onLater={() => paying.resolve("later")}
-                onRedirect={(url) => paying.resolve({ redirect: url })}
-              />
-            )}
-            <AddressLookupContext.Provider value={{ formId, language }}>
-              <FormRenderer
-                compiled={shown}
-                language={language}
-                // A value from the link wins over a saved partial answer, which
-                // wins over a default (P1 spec 15).
-                initialAnswers={
-                  resumed
-                    ? { ...resumed.answers, ...prefilled }
-                    : Object.keys(prefilled).length
-                      ? prefilled
-                      : undefined
-                }
-                initialQuestionId={resumed?.lastQuestionId}
-                initialHistory={resumed?.history}
-                welcomeBack={!!resumed && !!resumed.lastQuestionId}
-                // Not for a resume link: that reopens the same answers anyway.
-                onStartOver={
-                  resume
-                    ? undefined
-                    : () => {
-                        store.clear(formId);
-                        window.location.reload();
-                      }
-                }
-                hidden={shownHidden}
-                seed={resumed?.seed ?? freshSeed}
-                madeWith={lookOnly ? null : madeWith}
-                schedulingAllowed={schedulingAllowed}
-                redirectOnEnding
-                onAnswerChange={handleAnswerChange}
-                onComplete={handleComplete}
-                getResponseId={() => ensureSession().then((s) => s.responseId)}
-                savesProgress={savesProgress}
-                onStepEvent={sendStepEvent}
-                followUps={followUps}
-                known={resumed ? known : knownForRuntime}
-                lookups={lookups}
-                scores={scores}
-                onFinishLater={
-                  resumeLinks && savesProgress && !kiosk ? finishLater : undefined
-                }
-                notice={resume && !resume.ok ? RESUME_NOTICE[resume.reason] : undefined}
-                submitNote={
-                  meta?.askConsent ? (
-                    <MetaConsentLine
-                      text={meta.consentText}
-                      privacyUrl={meta.privacyUrl}
-                      checked={metaConsent}
-                      onChange={setMetaConsent}
-                    />
-                  ) : undefined
-                }
-                // Embedded: natural height, reported to the host page so its
-                // iframe grows/shrinks to fit (full-viewport height would pin the
-                // iframe at whatever size it started with).
-                className={embedded ? "min-h-[480px]" : "min-h-dvh"}
-              />
-            </AddressLookupContext.Provider>
-          </div>
-        </Direction.Provider>
-      </EmbedStateContext.Provider>
-    </OrdersChargedProvider>
+                  initialQuestionId={resumed?.lastQuestionId}
+                  initialHistory={resumed?.history}
+                  welcomeBack={!!resumed && !!resumed.lastQuestionId}
+                  // Not for a resume link: that reopens the same answers anyway.
+                  onStartOver={
+                    resume
+                      ? undefined
+                      : () => {
+                          store.clear(formId);
+                          window.location.reload();
+                        }
+                  }
+                  hidden={shownHidden}
+                  seed={resumed?.seed ?? freshSeed}
+                  madeWith={lookOnly ? null : madeWith}
+                  schedulingAllowed={schedulingAllowed}
+                  redirectOnEnding
+                  onAnswerChange={handleAnswerChange}
+                  onComplete={handleComplete}
+                  getResponseId={() => ensureSession().then((s) => s.responseId)}
+                  savesProgress={savesProgress}
+                  onStepEvent={sendStepEvent}
+                  followUps={followUps}
+                  known={resumed ? known : knownForRuntime}
+                  lookups={lookups}
+                  scores={scores}
+                  onFinishLater={
+                    resumeLinks && savesProgress && !kiosk ? finishLater : undefined
+                  }
+                  notice={resume && !resume.ok ? RESUME_NOTICE[resume.reason] : undefined}
+                  submitNote={
+                    meta?.askConsent ? (
+                      <MetaConsentLine
+                        text={meta.consentText}
+                        privacyUrl={meta.privacyUrl}
+                        checked={metaConsent}
+                        onChange={setMetaConsent}
+                      />
+                    ) : undefined
+                  }
+                  // Embedded: natural height, reported to the host page so its
+                  // iframe grows/shrinks to fit (full-viewport height would pin the
+                  // iframe at whatever size it started with).
+                  className={embedded ? "min-h-[480px]" : "min-h-dvh"}
+                />
+              </AddressLookupContext.Provider>
+            </div>
+          </Direction.Provider>
+        </EmbedStateContext.Provider>
+      </OrdersChargedProvider>
+    </OptionLimitsProvider>
   );
 }
 

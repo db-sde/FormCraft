@@ -46,6 +46,11 @@ const EVENTS: { event: WebhookEvent; label: string; hint: string }[] = [
     hint: "When this form goes to Trash.",
   },
   {
+    event: "option.full",
+    label: "Option full",
+    hint: "When an option with a limit has no places left (its name and limit, no answers).",
+  },
+  {
     event: "form.restored",
     label: "Form restored",
     hint: "When this form comes back from Trash, just before its integrations are turned off.",

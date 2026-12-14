@@ -100,6 +100,7 @@ export const HANDLER_ROUTES: Record<string, string> = {
   "/api/forms/[id]/crosstab.csv": "phase4.spec.ts",
   "/api/forms/[id]/steps.csv": "step-analytics.spec.ts",
   "/api/forms/[id]/analytics/steps": "step-analytics.spec.ts",
+  "/api/responses/limits": "option-limits.spec.ts",
   "/api/responses/status": "open-on-a-date.spec.ts",
   "/api/responses/media/thumb/[provider]/[id]": "video-media.spec.ts",
   "/api/embed/sdk.js": "phase3.spec.ts",

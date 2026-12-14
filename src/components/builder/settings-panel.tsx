@@ -10,6 +10,7 @@ import { isNpsQuestion } from "@/domains/responses/nps";
 import { NON_ANSWERABLE_TYPES } from "@/domains/forms/schema/question-types";
 import type { ContentBlockV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import { OptionsEditor } from "./options-editor";
+import { OptionLimitsSettings } from "./option-limits-settings";
 import { OptionValuesSettings, SummarySettings } from "./calculation-settings";
 import type { CalculationV1 } from "@/domains/forms/schema/logic-model";
 import { ConsentSettingsPanel, DateRangeSettingsPanel } from "./range-consent-settings";
@@ -874,6 +875,16 @@ export function SettingsPanel({
           )}
           {!question.settings.optionsFrom && (
             <OptionValuesSettings question={question} onChange={onChange} />
+          )}
+          {/* Seats, slots or stock per option (P2 spec 12). */}
+          {!question.settings.optionsFrom && (
+            <OptionLimitsSettings
+              question={question}
+              onChange={onChange}
+              numberQuestions={allQuestions.filter(
+                (q) => q.type === "number" && q.id !== question.id,
+              )}
+            />
           )}
           {question.type === "multi_select" && (
             <>

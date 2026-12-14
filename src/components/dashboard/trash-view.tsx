@@ -158,11 +158,18 @@ export function TrashView({
         : result.kind === "folder"
           ? `${result.name} restored with its forms, as drafts.`
           : `${plural(result.responseCount, "response")} restored to ${result.name}.`;
-    toast(message, {
-      duration: result.reconnect.length ? 12_000 : 6000,
-      description: result.reconnect.length
+    const notes = [
+      result.reconnect.length
         ? `Integrations are off until you reconnect them: ${result.reconnect.join(", ")}.`
-        : undefined,
+        : null,
+      // Limits per option (P2 spec 12): they took their places back.
+      ...(result.overLimit ?? []).map(
+        (o) => `${o.label} is over the limit by ${o.over}.`,
+      ),
+    ].filter(Boolean);
+    toast(message, {
+      duration: notes.length ? 12_000 : 6000,
+      description: notes.length ? notes.join(" ") : undefined,
       action: formLink,
     });
   }

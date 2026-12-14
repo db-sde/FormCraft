@@ -629,6 +629,12 @@ export async function publishForm(
       () => undefined,
       () => undefined,
     );
+  // Limits per option (P2 spec 12) follow the version now live. Without
+  // them limits wouldn't be enforced, so a failure here is the publish's.
+  {
+    const { syncOptionLimits } = await import("@/domains/limits/server");
+    await syncOptionLimits(admin, formId, compiled.schema);
+  }
   // Link preview settings go live with the publish (developer spec 1).
   try {
     const { publishSeo } = await import("./seo-publish");

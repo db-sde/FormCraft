@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { optionsOverLimit } from "@/domains/limits/server";
 import { recordAudit } from "@/domains/audit/record";
 import type { AuditAction } from "@/domains/audit/log";
 import { canEdit } from "@/domains/workspaces";
@@ -76,6 +77,15 @@ export async function restoreTrashItemAction(
       });
       refresh();
       if (result.formId) revalidatePath(`/forms/${result.formId}/responses`);
+      // Restored responses take their places again, even with no room:
+      // say which options are now over their limit (P2 spec 12).
+      if (result.formId && result.kind === "responses") {
+        const overLimit = await optionsOverLimit(
+          createAdminClient(),
+          result.formId,
+        ).catch(() => []);
+        if (overLimit.length) return { ...result, overLimit };
+      }
     }
     return result;
   } catch {

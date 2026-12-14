@@ -8,6 +8,21 @@ Last updated: 2026-12-14
 Owner's order: growth flywheel version 1 first, then the P2 specs with
 their plan gates as written. See DECISIONS.md (2026-12-14).
 
+- **P2 spec 12, limits per option: built, not yet deployed.** Migration
+  126 (`option_limits`, `option_places`, the place-taking functions, a
+  hold-expiry job every minute and a nightly check) applied locally only.
+  Built: "Limit each option" on single choice, multiple choice and
+  dropdown questions with live "N of M taken", counting from a number
+  question, "N left" / "Full" / hidden options on the form, "All places
+  are taken" when every option is full, places held during payment and
+  released when it fails, an automatic refund when a late payment finds
+  no place, places given back on Trash and delete and taken again on
+  restore ("over the limit by N"), the Places card on Responses, the
+  `option.full` webhook and the owner's "option is full" email. Next on
+  track B: spec 6.
+- Checked: `npm run check` (1262 unit tests), integration
+  `option-limits` (50 parallel submits for the last place: one wins), e2e
+  `option-limits` and related specs on a local production build.
 - **Growth flywheel v1: deployed.** Migration 125
   (`forms.category`, `forms.source_template_slug`, `signup_sources`,
   `workspace_referrals`) applied to production on 14 Dec 2026. Built: the "Made with Haikuform" badge on every

@@ -58,8 +58,10 @@ function withCsp(response: NextResponse, policy: string): NextResponse {
 /** API responses: data, never framed or loaded as a page, and never
  * kept by a browser or shared cache (exports and responses are private). */
 /** Public files, the same for everyone, that keep the cache their route
- * gives them: video posters (P1 spec 2) and the embed script. */
-const CACHEABLE_API = /^\/api\/(responses\/media\/thumb\/|embed\/sdk\.js$)/;
+ * gives them: video posters (P1 spec 2), the embed script, and places
+ * left per option (P2 spec 12, counts only, 5 seconds). */
+const CACHEABLE_API =
+  /^\/api\/(responses\/media\/thumb\/|embed\/sdk\.js$|responses\/limits$)/;
 
 function apiResponse(response: NextResponse, path = ""): NextResponse {
   if (!CACHEABLE_API.test(path))

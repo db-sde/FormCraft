@@ -37,6 +37,12 @@ import {
   type Held,
 } from "@/domains/bookings/submit";
 import { enqueueConnectorSyncs } from "@/domains/connectors/links";
+import {
+  ALL_FULL_MESSAGE,
+  holdOptionPlaces,
+  settleOptionPlaces,
+} from "@/domains/limits/server";
+import { notifyFilledOptions } from "@/domains/limits/filled";
 import { dispatchDueMetaEvents, recordMetaSubmit } from "@/domains/meta/capi";
 import { MetaSubmitSignals } from "@/domains/meta/config";
 import { visitorPlace } from "@/domains/meta/consent";
@@ -192,6 +198,39 @@ async function complete(
       );
     }
 
+    // Limits per option (P2 spec 12): the places this response picked,
+    // all or nothing, held before it completes. An option that filled
+    // meanwhile sends the respondent back to that question (409).
+    // A repeat of a submit that went through already settled its places.
+    const places =
+      parsed.data.trap || guards.completed
+        ? null
+        : await holdOptionPlaces(admin, id, parsed.data.answers, {
+            takesPayment: guards.takesPayment,
+          }).catch(() => null);
+    if (places && !places.ok) {
+      await settleBookings(admin, holds.held, id, false);
+      if (places.closed) {
+        return NextResponse.json(
+          { error: { code: "form_closed", reason: "full", message: ALL_FULL_MESSAGE } },
+          { status: 410 },
+        );
+      }
+      return NextResponse.json(
+        {
+          error: {
+            code: "option_full",
+            message: places.errors[0]?.message ?? "That option just filled up.",
+            errors: places.errors,
+            filled: places.filled,
+          },
+          question_id: places.errors[0]?.questionId,
+        },
+        { status: 409 },
+      );
+    }
+    const tookPlaces = Boolean(places?.ok && places.taken);
+
     let result: Awaited<ReturnType<typeof completeResponse>>;
     try {
       result = await completeResponse(
@@ -210,11 +249,13 @@ async function complete(
     } catch (error) {
       // Nothing completed: free the slots now rather than in 15 minutes.
       await settleBookings(admin, holds.held, id, false);
+      if (tookPlaces) await settleOptionPlaces(admin, id, "failed");
       throw error;
     }
     // Confirmed or released before the reply, so the booking and the
     // response never disagree.
     const confirmedBookings = await settleBookings(admin, holds.held, id, result.ok);
+    if (tookPlaces && !result.ok) await settleOptionPlaces(admin, id, "failed");
 
     if (!result.ok && result.code === "already_submitted") {
       return NextResponse.json(
@@ -399,6 +440,14 @@ async function complete(
           }));
     const owes =
       payment?.ok && payment.status !== "paid" && payment.status !== "refunded";
+    // Places stay held while the payment step is open; otherwise they're
+    // taken now. Then "Email me when an option fills up" and option.full.
+    if (tookPlaces) {
+      await settleOptionPlaces(admin, id, owes ? "payment_due" : "completed");
+      if (!owes) {
+        after(() => notifyFilledOptions(admin, result.formId, id).catch(() => null));
+      }
+    }
     const { data: formSlug } = owes
       ? await createAdminClient()
           .from("forms")

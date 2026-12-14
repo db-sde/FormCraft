@@ -12,6 +12,8 @@ export const WEBHOOK_EVENTS = [
   "form.restored",
   "response.deleted",
   "response.restored",
+  // P2 spec 12: an option with a limit has no places left.
+  "option.full",
 ] as const;
 export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number];
 

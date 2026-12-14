@@ -107,6 +107,7 @@ export default async function FormBuilderPage({
           formTitle={draft.formTitle}
           workspaceId={workspace.id}
           formId={draft.formId}
+          takesPayment={Boolean(imported?.payment_config)}
           slug={publishInfo?.slug ?? ""}
           appUrl={process.env.NEXT_PUBLIC_APP_URL ?? ""}
           draftVersionId={draft.draftVersionId}

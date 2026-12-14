@@ -411,6 +411,29 @@ b)`; they work in variable formulas and logic too.
   from `questions`, `rules`/`logic` and `endings`; nothing else is
   stored for it.
 
+### Limits per option (P2 spec 12, still schemaVersion 1)
+
+`single_select`, `multi_select` and `dropdown` settings may carry
+`limits` (optional):
+
+```ts
+limits?: {
+  enabled: boolean,
+  max: Record<OptionId, number>,      // 1..1,000,000; absent = no limit
+  countFrom?: QuestionId,             // a number question; skipped = 1
+  showLeft?: "few" | "always" | "never",   // default "few" (10 or fewer)
+  whenFull?: "grey" | "hide",         // default "grey"
+  allFull?: "close" | "open",         // default "close"
+  holdMinutes?: number,               // 5..30, default 15 (paid forms)
+  notifyFull?: boolean,
+}
+```
+
+Limits follow the option id, never its label. Publishing copies them to
+`option_limits` (migration 126); places taken live in `option_places`.
+"Other" never has a limit. Options carried forward from another
+question can't have limits.
+
 ## Validation pipeline (matches `ARCHITECTURE.md`)
 
 1. **Transport decode** — `JSON.parse` with a size cap and NUL/invalid-

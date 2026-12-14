@@ -25,6 +25,37 @@ import {
 } from "@/domains/forms/schema/question-types";
 import { CheckboxInput, SwitchInput } from "./toggle-inputs";
 import { MultiDropdownInput } from "./multi-dropdown-input";
+import { useOptionStates } from "./option-limits";
+import type { OptionState } from "@/domains/forms/option-limits";
+
+/** "3 left" or "Full" on the right of a choice (P2 spec 12). */
+function PlacesTag({ state }: { state: OptionState }) {
+  if (state.full) {
+    return (
+      <span className="shrink-0 text-[13px] font-semibold text-(--st-muted)">Full</span>
+    );
+  }
+  if (!state.leftLabel) return null;
+  return (
+    <span className="shrink-0 text-[13px] font-semibold text-(--st-primary-ink)">
+      {state.leftLabel}
+    </span>
+  );
+}
+
+/** Greyed out while full (P2 spec 12). */
+const FULL_TILE =
+  "data-[disabled]:cursor-not-allowed data-[disabled]:bg-(--st-hover) data-[disabled]:text-(--st-muted) data-[disabled]:hover:bg-(--st-hover)";
+
+/** "For 3 places" when "How many people?" counts more than one. */
+function PlacesNeeded({ needed }: { needed: number }) {
+  if (needed <= 1) return null;
+  return (
+    <p data-testid="places-needed" className="text-[13.5px] text-(--st-muted)">
+      For {needed} places
+    </p>
+  );
+}
 
 /** Radio item value for the "Other" choice only — never stored. */
 const OTHER_OPTION_ID = "__other__";
@@ -433,6 +464,7 @@ export function RuntimeQuestionInput({
       case "dropdown":
         return (
           <Dropdown
+            question={question}
             options={question.settings.options}
             placeholder={question.settings.placeholder}
             value={text}
@@ -564,6 +596,7 @@ function SingleSelect({
   onChange: (value: unknown) => void;
 }) {
   const [beat, pulse] = useBeat();
+  const { stateOf, needed } = useOptionStates(question);
   const selected = typeof value === "string" ? value : "";
   // "Other" is stored as `other:<text>` from the moment it's picked
   // (never an internal sentinel), so the stored value always means
@@ -571,12 +604,17 @@ function SingleSelect({
   const isOther = selected.startsWith(OTHER_PREFIX);
   const pictures = question.settings.layout === "pictures";
   const options = [
-    ...question.settings.options.map((o) => ({
-      id: o.id,
-      label: o.label,
-      imageUrl: o.imageUrl,
-      imageAlt: o.imageAlt,
-    })),
+    ...question.settings.options
+      .map((o) => ({
+        id: o.id,
+        label: o.label,
+        imageUrl: o.imageUrl,
+        imageAlt: o.imageAlt,
+        places: stateOf(o.id),
+      }))
+      // A full option set to hide stays while it's the answer (so it can
+      // be seen and changed).
+      .filter((o) => !o.places.hidden || o.id === selected),
     ...(question.settings.allowOther
       ? [
           {
@@ -584,62 +622,68 @@ function SingleSelect({
             label: question.settings.otherLabel || "Other",
             imageUrl: undefined,
             imageAlt: undefined,
+            places: stateOf(OTHER_OPTION_ID),
           },
         ]
       : []),
   ];
 
   return (
-    <RadioPrimitive.Root
-      aria-label={question.label}
-      value={isOther ? OTHER_OPTION_ID : selected}
-      onValueChange={(next) => {
-        pulse(next);
-        onChange(next === OTHER_OPTION_ID ? OTHER_PREFIX : next);
-      }}
-      className={pictures ? PICTURE_GRID : "flex max-w-(--st-tile-max) flex-col gap-2"}
-    >
-      {options.map((o, i) => {
-        const checked = (isOther ? OTHER_OPTION_ID : selected) === o.id;
-        return (
-          <RadioPrimitive.Item
-            key={o.id}
-            value={o.id}
-            data-key={KEYS[i]}
-            data-beat={beat === o.id || undefined}
-            className={cn(TILE, pictures && PICTURE_TILE)}
-          >
-            {pictures && o.id !== OTHER_OPTION_ID && (
-              <PictureFace imageUrl={o.imageUrl} imageAlt={o.imageAlt} />
-            )}
-            <span className="flex items-center gap-3">
-              <span aria-hidden className={cn(KEY, KEY_ON_KEYBOARDS)}>
-                {KEYS[i]}
+    <>
+      <PlacesNeeded needed={needed} />
+      <RadioPrimitive.Root
+        aria-label={question.label}
+        value={isOther ? OTHER_OPTION_ID : selected}
+        onValueChange={(next) => {
+          pulse(next);
+          onChange(next === OTHER_OPTION_ID ? OTHER_PREFIX : next);
+        }}
+        className={pictures ? PICTURE_GRID : "flex max-w-(--st-tile-max) flex-col gap-2"}
+      >
+        {options.map((o, i) => {
+          const checked = (isOther ? OTHER_OPTION_ID : selected) === o.id;
+          return (
+            <RadioPrimitive.Item
+              key={o.id}
+              value={o.id}
+              disabled={o.places.full && !checked}
+              data-key={KEYS[i]}
+              data-beat={beat === o.id || undefined}
+              className={cn(TILE, pictures && PICTURE_TILE, FULL_TILE)}
+            >
+              {pictures && o.id !== OTHER_OPTION_ID && (
+                <PictureFace imageUrl={o.imageUrl} imageAlt={o.imageAlt} />
+              )}
+              <span className="flex items-center gap-3">
+                <span aria-hidden className={cn(KEY, KEY_ON_KEYBOARDS)}>
+                  {KEYS[i]}
+                </span>
+                <span className="flex-1">{o.label}</span>
+                <PlacesTag state={o.places} />
+                {checked && <PickedCheck />}
               </span>
-              <span className="flex-1">{o.label}</span>
-              {checked && <PickedCheck />}
-            </span>
-            {o.id === OTHER_OPTION_ID && isOther && (
-              <input
-                autoFocus
-                aria-label="Your answer"
-                placeholder={question.settings.otherPlaceholder || "Type your answer"}
-                className="ml-9 border-0 border-b border-(--st-primary) bg-transparent py-1 outline-none focus-visible:shadow-none"
-                value={selected.slice(OTHER_PREFIX.length)}
-                onClick={(e) => e.stopPropagation()}
-                onKeyDown={(e) => {
-                  // Typing in the box must not move the radio selection,
-                  // and Enter must reach the form (it means "OK, next"):
-                  // the radio item around this box cancels Enter.
-                  if (e.key !== "Tab") e.stopPropagation();
-                }}
-                onChange={(e) => onChange(`${OTHER_PREFIX}${e.target.value}`)}
-              />
-            )}
-          </RadioPrimitive.Item>
-        );
-      })}
-    </RadioPrimitive.Root>
+              {o.id === OTHER_OPTION_ID && isOther && (
+                <input
+                  autoFocus
+                  aria-label="Your answer"
+                  placeholder={question.settings.otherPlaceholder || "Type your answer"}
+                  className="ml-9 border-0 border-b border-(--st-primary) bg-transparent py-1 outline-none focus-visible:shadow-none"
+                  value={selected.slice(OTHER_PREFIX.length)}
+                  onClick={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => {
+                    // Typing in the box must not move the radio selection,
+                    // and Enter must reach the form (it means "OK, next"):
+                    // the radio item around this box cancels Enter.
+                    if (e.key !== "Tab") e.stopPropagation();
+                  }}
+                  onChange={(e) => onChange(`${OTHER_PREFIX}${e.target.value}`)}
+                />
+              )}
+            </RadioPrimitive.Item>
+          );
+        })}
+      </RadioPrimitive.Root>
+    </>
   );
 }
 
@@ -654,6 +698,7 @@ function MultiSelect({
 }) {
   const strings = useRuntimeStrings();
   const [beat, pulse] = useBeat();
+  const { stateOf, needed } = useOptionStates(question);
   const selected = Array.isArray(value) ? (value as string[]) : [];
   const otherEntry = selected.find((v) => v.startsWith(OTHER_PREFIX));
   function toggle(id: string) {
@@ -681,14 +726,17 @@ function MultiSelect({
           : strings.chooseMany;
   const pictures = question.settings.layout === "pictures";
   const options = [
-    ...question.settings.options.map((o) => ({
-      id: o.id,
-      label: o.label,
-      imageUrl: o.imageUrl as string | undefined,
-      imageAlt: o.imageAlt as string | undefined,
-      checked: selected.includes(o.id),
-      onToggle: () => toggle(o.id),
-    })),
+    ...question.settings.options
+      .map((o) => ({
+        id: o.id,
+        label: o.label,
+        imageUrl: o.imageUrl as string | undefined,
+        imageAlt: o.imageAlt as string | undefined,
+        checked: selected.includes(o.id),
+        onToggle: () => toggle(o.id),
+        places: stateOf(o.id),
+      }))
+      .filter((o) => !o.places.hidden || o.checked),
     ...(question.settings.allowOther
       ? [
           {
@@ -698,6 +746,7 @@ function MultiSelect({
             imageAlt: undefined,
             checked: otherEntry !== undefined,
             onToggle: toggleOther,
+            places: stateOf(OTHER_OPTION_ID),
           },
         ]
       : []),
@@ -705,6 +754,7 @@ function MultiSelect({
 
   return (
     <div className="flex flex-col gap-(--st-gap)">
+      <PlacesNeeded needed={needed} />
       <div
         role="group"
         aria-label={question.label}
@@ -714,10 +764,12 @@ function MultiSelect({
           <CheckboxPrimitive.Root
             key={o.id}
             checked={o.checked}
+            // Full: can't be ticked, but a ticked one can be unticked.
+            disabled={o.places.full && !o.checked}
             onCheckedChange={o.onToggle}
             data-key={KEYS[i]}
             data-beat={beat === o.id || undefined}
-            className={cn(TILE, pictures && PICTURE_TILE)}
+            className={cn(TILE, pictures && PICTURE_TILE, FULL_TILE)}
           >
             {pictures && o.id !== OTHER_OPTION_ID && (
               <PictureFace imageUrl={o.imageUrl} imageAlt={o.imageAlt} />
@@ -734,6 +786,7 @@ function MultiSelect({
                 )}
               </span>
               <span className="flex-1">{o.label}</span>
+              <PlacesTag state={o.places} />
             </span>
             {o.id === OTHER_OPTION_ID && otherEntry !== undefined && (
               <input
@@ -779,13 +832,15 @@ function MultiSelect({
 /** A themed dropdown with a type-to-filter box, drawn inline (not in a
  * portal) so it keeps the form's colours. */
 function Dropdown({
-  options,
+  question,
+  options: allOptions,
   placeholder,
   value,
   onChange,
   label,
   autoFocus,
 }: {
+  question: QuestionV1;
   options: { id: string; label: string }[];
   placeholder?: string;
   value: string;
@@ -798,12 +853,18 @@ function Dropdown({
   const [active, setActive] = useState(0);
   const listId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const { stateOf } = useOptionStates(question);
+  const options = allOptions
+    .map((o) => ({ ...o, places: stateOf(o.id) }))
+    .filter((o) => !o.places.hidden || o.id === value);
   const chosen = options.find((o) => o.id === value);
   const visible = options.filter((o) =>
     o.label.toLowerCase().includes(filter.trim().toLowerCase()),
   );
 
   function pick(id: string) {
+    // A full option can't be chosen (P2 spec 12).
+    if (options.find((o) => o.id === id)?.places.full && id !== value) return;
     onChange(id);
     setOpen(false);
     setFilter("");
@@ -895,16 +956,19 @@ function Dropdown({
                 id={`${listId}-${o.id}`}
                 role="option"
                 aria-selected={o.id === value}
+                aria-disabled={(o.places.full && o.id !== value) || undefined}
                 onMouseEnter={() => setActive(i)}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => pick(o.id)}
                 className={cn(
-                  "cursor-pointer px-3.5 py-2.5 text-[14.5px]",
+                  "flex cursor-pointer items-center gap-2 px-3.5 py-2.5 text-[14.5px]",
                   i === active && "bg-(--st-hover)",
                   o.id === value && "font-semibold",
+                  o.places.full && "cursor-not-allowed text-(--st-muted)",
                 )}
               >
-                {o.label}
+                <span className="flex-1">{o.label}</span>
+                <PlacesTag state={o.places} />
               </li>
             ))}
             {visible.length === 0 && (

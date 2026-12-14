@@ -6,6 +6,7 @@ import { Check, ChevronDown, Search, X } from "lucide-react";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
 import { OTHER_PREFIX } from "@/domains/logic";
 import { cn } from "cn";
+import { useOptionStates } from "./option-limits";
 
 /**
  * The multi-select dropdown (P1 spec 16, screens fields-02 and fields-m1):
@@ -85,8 +86,12 @@ export function MultiDropdownInput({
   const boxRef = useRef<HTMLInputElement & HTMLButtonElement>(null);
   const otherRef = useRef<HTMLInputElement>(null);
 
-  const visible = options.filter((o) =>
-    o.label.toLowerCase().includes(filter.trim().toLowerCase()),
+  // Limits per option (P2 spec 12): full ones can't be picked, or hide.
+  const { stateOf } = useOptionStates(question);
+  const visible = options.filter(
+    (o) =>
+      o.label.toLowerCase().includes(filter.trim().toLowerCase()) &&
+      (!stateOf(o.id).hidden || selected.includes(o.id)),
   );
   const isPicked = (optionId: string) =>
     optionId === OTHER_ID ? otherEntry !== undefined : selected.includes(optionId);
@@ -101,6 +106,7 @@ export function MultiDropdownInput({
       );
       return;
     }
+    if (stateOf(optionId).full) return;
     // A fourth pick with a maximum of 3 is stopped and explained.
     if (max !== undefined && count >= max) {
       setLimitHit(true);
@@ -174,7 +180,8 @@ export function MultiDropdownInput({
   const optionRows = (big: boolean) =>
     visible.map((o, i) => {
       const picked = isPicked(o.id);
-      const blocked = !picked && max !== undefined && count >= max;
+      const places = stateOf(o.id);
+      const blocked = !picked && ((max !== undefined && count >= max) || places.full);
       return (
         <li
           key={o.id}
@@ -210,6 +217,15 @@ export function MultiDropdownInput({
             {picked && <Check className="size-3.5" strokeWidth={3} />}
           </span>
           <span className="flex-1">{o.label}</span>
+          {places.full ? (
+            <span className="shrink-0 text-[13px] font-semibold text-(--st-muted)">
+              Full
+            </span>
+          ) : places.leftLabel ? (
+            <span className="shrink-0 text-[13px] font-semibold text-(--st-primary-ink)">
+              {places.leftLabel}
+            </span>
+          ) : null}
         </li>
       );
     });

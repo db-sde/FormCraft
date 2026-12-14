@@ -168,6 +168,36 @@ const otherTextSettings = {
   otherPlaceholder: optionalSafeText(200),
 };
 
+/**
+ * Places per option (P2 spec 12): "20 seats on the Saturday trek". Keyed
+ * by option id, so a renamed option keeps its limit. The server takes the
+ * places at submit (option_limits); this is only what the owner set.
+ */
+export const OptionLimitsV1 = z.object({
+  enabled: z.boolean(),
+  /** Option id → places. No entry: that option has no limit. */
+  max: z.record(stableId, z.number().int().min(1).max(1_000_000)).default({}),
+  /** A number question whose answer is the places this response takes
+   * ("How many people?"). Unset, skipped or empty: 1. */
+  countFrom: stableId.optional(),
+  /** When "3 left" shows: 10 or fewer left (default), always or never. */
+  showLeft: z.enum(["few", "always", "never"]).optional(),
+  /** A full option is greyed with "Full" (default) or hidden. */
+  whenFull: z.enum(["grey", "hide"]).optional(),
+  /** Every option full: close the form with "All places are taken"
+   * (default) or keep it open. */
+  allFull: z.enum(["close", "open"]).optional(),
+  /** Forms that take payment: places are held this long while paying. */
+  holdMinutes: z.number().int().min(5).max(30).optional(),
+  /** "Email me when an option fills up." */
+  notifyFull: z.boolean().optional(),
+});
+export type OptionLimitsV1 = z.infer<typeof OptionLimitsV1>;
+
+const optionLimitSettings = {
+  limits: OptionLimitsV1.optional(),
+};
+
 const SingleSelectSettings = z.object({
   options: z.array(OptionV1).min(1).max(100),
   allowOther: z.boolean().default(false),
@@ -177,6 +207,7 @@ const SingleSelectSettings = z.object({
   /** Shown in a random order per respondent (answers are option ids). */
   randomizeOptions: z.boolean().optional(),
   optionsFrom: OptionsFrom.optional(),
+  ...optionLimitSettings,
 });
 
 const MultiSelectSettings = z
@@ -201,6 +232,7 @@ const MultiSelectSettings = z
     /** Several picked: add their values (default), the highest or the
      * average. */
     multiValue: z.enum(["sum", "max", "avg"]).optional(),
+    ...optionLimitSettings,
   })
   .refine(
     (v) =>
@@ -221,6 +253,7 @@ const DropdownSettings = z.object({
   randomizeOptions: z.boolean().optional(),
   optionsFrom: OptionsFrom.optional(),
   ...optionValueSettings,
+  ...optionLimitSettings,
 });
 
 const YesNoSettings = z.object({

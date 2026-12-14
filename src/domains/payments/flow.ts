@@ -29,6 +29,18 @@ import {
 } from "./razorpay";
 import { createCheckout, expireCheckout, type StripeSecrets } from "./stripe";
 import { SQL_NULL } from "@/lib/supabase/sql-null";
+import { placesBeforePaying, releaseUnpaidPlaces } from "@/domains/limits/server";
+import { placesPaid } from "@/domains/limits/paid";
+import { notifyFilledOptions } from "@/domains/limits/filled";
+
+async function formOf(admin: Client, providerRef: string): Promise<string | null> {
+  const { data } = await admin
+    .from("payment_attempts")
+    .select("form_id")
+    .eq("provider_ref", providerRef)
+    .maybeSingle();
+  return data?.form_id ?? null;
+}
 
 type Client = SupabaseClient<Database>;
 
@@ -327,6 +339,12 @@ export async function startPayment(
     return { kind: "paid" };
   const priced = await price(admin, p, options.couponCode, Date.now());
   if (priced.couponError) return { kind: "error", message: priced.couponError };
+  // Limits per option (P2 spec 12): places whose hold ran out (paying
+  // later) are held again, or the payment doesn't start.
+  const places = await placesBeforePaying(admin, responseId).catch(() => ({
+    ok: true as const,
+  }));
+  if (!places.ok) return { kind: "error", message: places.message };
   const { quote } = priced;
 
   const attempt = {
@@ -484,6 +502,15 @@ export async function confirmAttemptPaid(
       .eq("provider_ref", providerRef)
       .single();
     if (attempt && outcome === "paid") {
+      // The places held during payment are taken now; if they ran out and
+      // filled meanwhile, the payment is refunded (P2 spec 12).
+      if ((await placesPaid(admin, attempt.response_id)) === "ok") {
+        await notifyFilledOptions(
+          admin,
+          (await formOf(admin, providerRef)) ?? "",
+          attempt.response_id,
+        );
+      }
       // Foundations §2: one definition of a payment, sent once (only the
       // first "paid" gets here; repeats of the same event are "already").
       void trackAccountEvent({
@@ -565,6 +592,8 @@ export async function markAttemptFailed(
     .update({ status, updated_at: new Date().toISOString() })
     .eq("response_id", attempt.response_id)
     .eq("status", "pending");
+  // Nothing left open to pay: its held places go back (P2 spec 12).
+  await releaseUnpaidPlaces(admin, attempt.response_id);
 }
 
 /**

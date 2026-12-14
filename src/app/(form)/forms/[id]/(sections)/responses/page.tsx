@@ -269,6 +269,99 @@ const INSIGHT_TONE: Record<Insight["tone"], string> = {
 };
 
 /** Conversion insights (P3.8), worked out from counts. */
+type PlacesLine = {
+  key: string;
+  label: string;
+  question: string;
+  max: number;
+  taken: number;
+  held: number;
+};
+
+/** Places taken per limited option, in the form's order. */
+function placesSummary(
+  questions: readonly QuestionV1[],
+  rows: {
+    question_id: string;
+    option_id: string;
+    max_count: number;
+    taken: number;
+    held: number;
+  }[],
+): PlacesLine[] {
+  const lines: PlacesLine[] = [];
+  for (const q of questions) {
+    if (q.type !== "single_select" && q.type !== "multi_select" && q.type !== "dropdown")
+      continue;
+    for (const o of q.settings.options) {
+      const row = rows.find((r) => r.question_id === q.id && r.option_id === o.id);
+      if (!row) continue;
+      lines.push({
+        key: `${q.id}:${o.id}`,
+        label: o.label || "Untitled option",
+        question: q.label || "Untitled question",
+        max: row.max_count,
+        taken: row.taken,
+        held: row.held,
+      });
+    }
+  }
+  return lines;
+}
+
+/** "Places" (P2 spec 12): how full each limited option is. */
+function PlacesCard({ places }: { places: PlacesLine[] }) {
+  const questions = [...new Set(places.map((p) => p.question))];
+  return (
+    <section
+      className="border-ink bg-card rounded-lg border p-[18px]"
+      data-testid="places-card"
+    >
+      <h2 className="font-heading text-base font-bold">Places</h2>
+      <p className="text-muted-foreground mb-4 text-sm">
+        Places taken on options with a limit
+        {questions.length === 1 ? `, for “${questions[0]}”` : ""}.
+      </p>
+      <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+        {places.map((p) => {
+          const full = p.taken + p.held >= p.max;
+          const over = p.taken - p.max;
+          return (
+            <li key={p.key} className="text-sm">
+              <div className="flex items-baseline gap-2">
+                <span className="min-w-0 flex-1 truncate font-semibold">{p.label}</span>
+                <span className="text-muted-foreground tabular-nums">
+                  {p.taken.toLocaleString()} of {p.max.toLocaleString()}
+                </span>
+                {full && (
+                  <span className="rounded-full bg-[#fde8e4] px-2 py-0.5 text-[11.5px] font-semibold text-[#b42318]">
+                    {over > 0 ? `Over by ${over}` : "Full"}
+                  </span>
+                )}
+              </div>
+              <div
+                className="bg-muted mt-1 h-2 overflow-hidden rounded-[4px]"
+                role="img"
+                aria-label={`${p.taken} of ${p.max} places taken`}
+              >
+                <div
+                  className={cn("h-full", full ? "bg-[#b42318]" : "bg-primary")}
+                  style={{ width: `${Math.min(100, (p.taken / p.max) * 100)}%` }}
+                />
+              </div>
+              {p.held > 0 && (
+                <p className="text-muted-foreground mt-1 text-[12.5px]">
+                  {p.held} waiting for payment
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 function InsightsCard({ insights }: { insights: Insight[] }) {
   return (
     <section className="border-ink bg-card rounded-lg border p-[18px]">
@@ -400,6 +493,12 @@ export default async function ResponsesPage({
   const page = Math.max(1, Number(sp.page) || 1);
 
   const latest = await getLatestSchema(supabase, formId);
+  // Limits per option (P2 spec 12): places taken, members only (RLS).
+  const { data: limitRows } = await supabase
+    .from("option_limits")
+    .select("question_id, option_id, max_count, taken, held")
+    .eq("form_id", formId);
+  const places = placesSummary(latest?.questions ?? [], limitRows ?? []);
   const endings = latest?.endings ?? [];
   const choiceQuestions = (latest?.questions ?? [])
     .map((q) => ({ question: q, choices: answerChoices(q) }))
@@ -1060,6 +1159,8 @@ export default async function ResponsesPage({
           {!completed && dropoff && <DropoffCard {...dropoff} />}
 
           {insights && <InsightsCard insights={insights} />}
+
+          {places.length > 0 && <PlacesCard places={places} />}
 
           {reach && <ReachCard reach={reach} />}
 

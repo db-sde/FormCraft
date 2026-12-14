@@ -307,6 +307,8 @@ export type RestoreResult =
       responseCount: number;
       /** Integrations turned off, to reconnect. */
       reconnect: string[];
+      /** Options now past their limit (P2 spec 12). */
+      overLimit?: { label: string; over: number }[];
     }
   | { ok: false; code: "form_in_trash"; message: string; formName: string }
   | { ok: false; code: "error"; message: string };

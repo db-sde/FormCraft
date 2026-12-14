@@ -18,6 +18,7 @@ import { QUESTION_TYPE_META, TypeTile, addKindOf } from "./question-meta";
 import { cn } from "cn";
 import { DRAGGED_CARD, DROP_SLOT, passesMiddle, previewOrder } from "./drag-order";
 import { hiddenQuestionIds } from "@/domains/forms/hidden-ids";
+import { activeLimits } from "@/domains/forms/option-limits";
 
 const ROW_ACTION =
   "fc-focus grid size-6 place-items-center rounded-xs hover:bg-hover-wash-strong disabled:opacity-30 max-lg:size-8";
@@ -310,6 +311,12 @@ export function QuestionList({
                   className="text-muted-foreground ml-auto size-3.5 shrink-0"
                   aria-label={ownHidden ? "Hidden from respondents" : "On a hidden page"}
                 />
+              )}
+              {/* Limits per option (P2 spec 12). */}
+              {!selected && activeLimits(question) && (
+                <span className="text-muted-foreground border-border ml-auto shrink-0 rounded-full border px-1.5 text-[10.5px] font-semibold">
+                  limits
+                </span>
               )}
               {!selected &&
                 (question.media?.kind === "video_link" ||

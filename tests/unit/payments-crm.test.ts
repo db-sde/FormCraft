@@ -1,7 +1,10 @@
 // @vitest-environment node
 import { createHmac } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { parseFormSchema } from "@/domains/forms/schema";
+
+// The payment flow holds places for limits per option (server only).
+vi.mock("server-only", () => ({}));
 import {
   amountToCharge,
   isStripeSecretKey,

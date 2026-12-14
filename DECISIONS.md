@@ -6039,3 +6039,56 @@ right side, screen 08) until version 2.
 - **"Your forms are spreading the word"** counts people who signed up
   from one of the workspace's forms and published a form of their own
   this calendar month (UTC), shown only from 1.
+
+## 2026-12-14 — P2 spec 12: limits per option (migration 126)
+
+- **A ledger, not a holds table.** The spec names `option_holds`. We keep
+  one row per response and option in `option_places` (`held`, `taken`,
+  `lapsed`) and the counters in `option_limits` (`max_count`, `taken`,
+  `held`), kept in step by a trigger. Because the ledger references the
+  response with ON DELETE CASCADE, Trash (migration 121 snapshots every
+  cascading row), restore and permanent deletes give places back and
+  take them again with no extra code, and the nightly check
+  (`reconcile_option_limits`, 03:45 UTC) is a simple rebuild that raises
+  an ops alert if anything drifted.
+- **Taking places is one database function** (`take_option_places`): it
+  locks the response, then the option rows in a fixed order (question,
+  then option), lapses expired holds of others itself, and either holds
+  everything asked for or nothing, returning what didn't fit. So the job
+  that expires holds every minute is for tidy counts, not correctness.
+  Integration test: 50 parallel submits for the last place, one wins.
+- **At submit** places are held before the response completes, then
+  taken (no payment due), left held (payment due) or released (the
+  submit failed), like bookings. A submit without payment holds for 10
+  minutes; a paying one for the question's "Hold a place during
+  payment" (the longest of the form's questions, default 15).
+- **Payments.** Paid → held places become taken. Failed or expired with
+  no attempt pending → released (lapsed, so "pay later" can take them
+  again). Starting a payment whose hold lapsed takes the places again or
+  refuses with "X filled up while this was waiting to be paid". A
+  payment that lands after its place went to someone else is refunded
+  automatically (Stripe refund on the payment intent, or Razorpay
+  payment refund, with an idempotency key), recorded as a timeline
+  event "Paid, no place left", and both owner and respondent are
+  emailed. This is the one exception to "Haikuform issues no refunds"
+  (2026-11 payments decision): the spec requires it, and the
+  respondent paid for something we can't give.
+- **Builder preview and spam** submissions take no places. Spam is only
+  known at submit (the trap), so there's no later "marked as spam" path.
+- **Adding a limit to a live form** counts existing completed,
+  non-preview, non-spam responses that picked the option (with the
+  "How many people?" answer when set). Lowering a limit below what's
+  taken just makes the option full; restoring from Trash may take an
+  option over its limit, and the restore toast says "over the limit by
+  N" (the Places card says "Over by N").
+- **Counts endpoint** is `GET /api/responses/limits?formId=` rather than
+  `/api/f/{formId}/limits`, so it works on custom domains (the proxy
+  lets `/api/responses/*` through). Counts only, cached 5 seconds,
+  rate limited.
+- **Closed when full**: the page shows "All places are taken." when a
+  question set to close the form has every option full and nothing else
+  to pick (no unlimited option, no "Other"); a resume link still opens.
+  A submit that finds this answers 410 like other closed forms.
+- **Not built here**: report bars "17 of 20" (spec 9, not built yet) and
+  swapping places on edit (spec 6, not built yet). The `option.full`
+  webhook carries the option's name and limit, no answers.

@@ -602,3 +602,22 @@ export async function questionAnswerCountAction(
   if (error) return null;
   return count ?? 0;
 }
+
+/** Places taken per limited option of the live form (P2 spec 12), for
+ * the builder's "17 of 20 taken". Members only (row-level security);
+ * counts, never who. */
+export async function optionPlacesAction(
+  formId: string,
+): Promise<Record<string, Record<string, { taken: number; held: number }>>> {
+  const { supabase, workspace } = await getCurrentWorkspace();
+  if (!(await formInWorkspace(supabase, formId, workspace.id))) return {};
+  const { data } = await supabase
+    .from("option_limits")
+    .select("question_id, option_id, taken, held")
+    .eq("form_id", formId);
+  const out: Record<string, Record<string, { taken: number; held: number }>> = {};
+  for (const row of data ?? []) {
+    (out[row.question_id] ??= {})[row.option_id] = { taken: row.taken, held: row.held };
+  }
+  return out;
+}

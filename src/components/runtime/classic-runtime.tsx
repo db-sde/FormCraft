@@ -1,6 +1,7 @@
 "use client";
 
 import { MadeWithBadge } from "./made-with";
+import { LimitAnswersContext } from "./option-limits";
 import { mediaOf } from "@/domains/forms/media";
 import { QuestionMediaView } from "./question-media";
 import type { EndingExtras } from "@/domains/responses/after-submit";
@@ -717,19 +718,21 @@ export function ClassicFormRuntime({
                       }
                       summary={summaryFor(question)}
                       input={
-                        <RuntimeQuestionInput
-                          question={withDisplayOrder(
-                            pipeQuestion(question, sourceFor(id)),
-                            seed,
-                            answers,
-                          )}
-                          value={answers[id]}
-                          onChange={(value) => setAnswer(id, value)}
-                          getResponseId={getResponseId}
-                          invalid={!!errors[id]}
-                          autoFocus={false}
-                          idPrefix={`fc-${id}`}
-                        />
+                        <LimitAnswersContext.Provider value={answers}>
+                          <RuntimeQuestionInput
+                            question={withDisplayOrder(
+                              pipeQuestion(question, sourceFor(id)),
+                              seed,
+                              answers,
+                            )}
+                            value={answers[id]}
+                            onChange={(value) => setAnswer(id, value)}
+                            getResponseId={getResponseId}
+                            invalid={!!errors[id]}
+                            autoFocus={false}
+                            idPrefix={`fc-${id}`}
+                          />
+                        </LimitAnswersContext.Provider>
                       }
                       error={errors[id]}
                     />

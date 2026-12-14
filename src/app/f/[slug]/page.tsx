@@ -38,6 +38,12 @@ import { checkAvailability } from "@/domains/forms/availability";
 import { defaultShareDescription } from "@/domains/forms/seo";
 import { turnstileSiteKey } from "@/domains/abuse/turnstile";
 import { FormClosedScreen } from "@/components/runtime/form-closed";
+import {
+  ALL_FULL_MESSAGE,
+  closedByLimits,
+  limitedQuestions,
+} from "@/domains/forms/option-limits";
+import { limitCounts } from "@/domains/limits/server";
 import { FormNotOpenScreen } from "@/components/runtime/form-not-open";
 import { serverClock } from "@/domains/forms/schedule";
 import { PasswordGate } from "./password-gate";
@@ -381,8 +387,28 @@ export default async function PublicFormPage({
     ? pickLanguage(compiled.schema, query.lang, requestHeaders.get("accept-language"))
     : offered[0];
 
+  // Limits per option (P2 spec 12): places left, read now; every option
+  // full on a question set to close the form closes it (embeds too).
+  const placesLeft =
+    limitedQuestions(schema).length > 0
+      ? await limitCounts(createAdminClient(), publicForm.formId).catch(() => null)
+      : null;
+  if (placesLeft && closedByLimits(schema, placesLeft) && !resume?.ok) {
+    return (
+      <FormClosedScreen
+        theme={theme}
+        title={schema.meta.title}
+        message={ALL_FULL_MESSAGE}
+        embedded={embedded}
+        madeWith={madeWith}
+        card
+      />
+    );
+  }
+
   const runtimeProps = {
     formId: publicForm.formId,
+    limitCounts: placesLeft,
     formVersionId: publicForm.formVersionId,
     // Without correct answers and points the browser doesn't need (QA
     // FC4-02); the server scores from the stored form.
