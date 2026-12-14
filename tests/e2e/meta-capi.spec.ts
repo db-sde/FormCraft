@@ -1,8 +1,8 @@
 import { createServer, type Server } from "node:http";
-import { createHash } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { test, expect, type Browser, type Page } from "@playwright/test";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
-import { confirmAttemptPaid } from "@/domains/payments/flow";
+import { saveCredential } from "@/domains/integrations/credentials";
 import {
   adminClient,
   createConfirmedUser,
@@ -30,6 +30,7 @@ const TOKEN_A = `EAAGe2e${"A".repeat(40)}Zk4`;
 const TOKEN_B = `EAAGe2e${"B".repeat(40)}Xy9`;
 const EMAIL = "Priya.Shah@Example.com";
 const PHONE = "98123 45678";
+const RAZORPAY_WEBHOOK_SECRET = "e2e_meta_razorpay_webhook_secret";
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 
 type Received = {
@@ -181,6 +182,7 @@ async function openMeta(page: Page, formId: string) {
 test("Meta Conversions API: Lead, blocked pixel, consent, expired token, Purchase", async ({
   browser,
   page,
+  request,
 }) => {
   test.setTimeout(240_000);
   received = [];
@@ -392,7 +394,25 @@ test("Meta Conversions API: Lead, blocked pixel, consent, expired token, Purchas
     expect(replay.body.access_token).toBe(TOKEN_B);
     expect(replay.body.data[0]).toMatchObject({ event_id: `lead_${r4}` });
 
-    // 5. A payment the provider confirmed sends Purchase, with the value.
+    // 5. A payment the provider confirmed sends Purchase, with the value:
+    // Razorpay's signed webhook reaches the running app, as a real one does.
+    const { data: formRow } = await admin
+      .from("forms")
+      .select("workspace_id")
+      .eq("id", formId)
+      .single();
+    const workspaceId = formRow!.workspace_id;
+    await saveCredential(
+      admin,
+      workspaceId,
+      "razorpay",
+      {
+        keyId: "rzp_test_e2emeta1234",
+        keySecret: "e2e_meta_razorpay_key_secret",
+        webhookSecret: RAZORPAY_WEBHOOK_SECRET,
+      },
+      "rzp_test_…1234",
+    );
     const providerRef = `order_e2e_${r1.slice(0, 8)}`;
     const { error: attemptError } = await admin.from("payment_attempts").insert({
       form_id: formId,
@@ -406,7 +426,37 @@ test("Meta Conversions API: Lead, blocked pixel, consent, expired token, Purchas
       status: "pending",
     });
     expect(attemptError).toBeNull();
-    expect(await confirmAttemptPaid(admin, providerRef, "pay_e2e123")).toBe("paid");
+    const captured = JSON.stringify({
+      event: "payment.captured",
+      payload: {
+        payment: {
+          entity: {
+            id: "pay_e2e123",
+            order_id: providerRef,
+            amount: 2478000,
+            currency: "INR",
+            status: "captured",
+          },
+        },
+      },
+    });
+    const hook = await request.post(`/api/payments/razorpay/${workspaceId}`, {
+      data: captured,
+      headers: {
+        "content-type": "application/json",
+        "x-razorpay-signature": createHmac("sha256", RAZORPAY_WEBHOOK_SECRET)
+          .update(captured)
+          .digest("hex"),
+      },
+    });
+    expect(hook.status()).toBe(200);
+    expect(await hook.json()).toMatchObject({ outcome: "updated" });
+    const { data: paidAttempt } = await admin
+      .from("payment_attempts")
+      .select("status")
+      .eq("provider_ref", providerRef)
+      .single();
+    expect(paidAttempt?.status).toBe("paid");
     await expect
       .poll(() => received.some((r) => r.body.data[0]?.event_name === "Purchase"))
       .toBe(true);
