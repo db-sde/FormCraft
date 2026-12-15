@@ -51,6 +51,10 @@ const NOTICES: Record<string, { tone: "info" | "warn"; text: string }> = {
     tone: "warn",
     text: "We couldn't start signing in with Google. Try again, or log in with your email.",
   },
+  session_ended: {
+    tone: "info",
+    text: "Your workspace signs people out after a set time, or an admin signed everyone out. Log in again to continue.",
+  },
   link_invalid: {
     tone: "warn",
     text: "That password reset link has expired or was already used. Use “Forgot password?” to get a new one.",

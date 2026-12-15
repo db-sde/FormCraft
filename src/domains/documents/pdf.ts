@@ -74,7 +74,7 @@ function fontFile(subset: string, weight: 400 | 700): FontFile {
 }
 
 /** Fonts for one document: embedded on first use. */
-class FontStack {
+export class FontStack {
   private embedded = new Map<string, PDFFont>();
   constructor(private doc: PDFDocument) {}
 
@@ -123,7 +123,7 @@ class FontStack {
   }
 }
 
-function hex(color: string) {
+export function hex(color: string) {
   const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(color);
   if (!m) return rgb(0.1, 0.1, 0.1);
   return rgb(

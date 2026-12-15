@@ -946,6 +946,36 @@ level, text }` from the block; `{ type: "hk:answers", values }` to it
   Custom code; owners and admins); staff `setFormCustomCodeAction`
   (step-up code) and `reviewCodeFlagAction`.
 
+## Shareable results reports (P2 spec 9)
+
+- `GET /r/<slug>`: the report page. Notices for a link turned off,
+  ended or paused (plan); the password or email-code gate when locked.
+  `X-Robots-Tag: noindex`, `Referrer-Policy: no-referrer`, no-store.
+- `GET /api/r/<slug>/data?f_<questionId>=<value>`: the aggregates as
+  JSON (cards, totals, stats, when computed), only filters the owner
+  allowed. Needs the access cookie for locked reports. 120 a minute per
+  address. Never response ids or personal answers.
+- `GET /api/r/<slug>/pdf`: the report as a PDF attachment, when the
+  owner allowed downloads; 20 an hour per report.
+- Server actions: `unlockReportAction`, `sendReportCodeAction`,
+  `checkReportCodeAction` (viewers); `createReportAction`,
+  `saveReportAction`, `shareReportAction`, `setReportLinkAction`,
+  `newReportLinkAction`, `deleteReportAction` (members who may see
+  responses, Pro and up except turning a link off and deleting).
+
+## Audit log and workspace security (P2 spec 13)
+
+- `GET /settings/audit/export.csv?person=&action=&from=&to=&q=`: the
+  audit entries the filters select, newest first, up to 10,000, as CSV
+  (owners and admins, plans with the audit log). Recorded as
+  `audit.exported`.
+- `GET /auth/session-ended`: signs this browser out and goes to the
+  login page with a notice; where the workspace guard sends a session
+  its workspace has ended.
+- Server actions (owners and admins, Business and up):
+  `setRequireMfaAction`, `setSessionDaysAction`, `endAllSessionsAction`,
+  `setInviteDomainsAction`. Staff: `openResponsesAction`.
+
 ## Conventions
 
 - Every mutating endpoint requires auth _except_ the public runtime

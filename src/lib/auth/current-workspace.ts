@@ -52,6 +52,13 @@ export const getCurrentWorkspace = cache(async () => {
     if (!created) redirect("/switch-account");
     workspace = created;
   }
+  // The workspace's own security settings (P2 spec 13): how long a
+  // sign-in lasts, "sign out everyone", and 2FA for every member.
+  const { data: check } = await supabase.rpc("workspace_session_check", {
+    p_workspace_id: workspace.id,
+  });
+  if (check === "session_ended") redirect("/auth/session-ended");
+  if (check === "mfa_required") redirect("/two-factor/required");
   return {
     supabase,
     user,

@@ -6572,3 +6572,99 @@ base64url(HMAC-SHA256(secret, formId + ":" + key))`, with a per-form
   refreshes; prefill isn't copied (it has its own secret). **Moved
   forms** (another workspace) keep both, paused and without the old
   workspace's connection (a trigger). Templates never carry sources.
+
+## 2026-12-15 — P2 spec 9: shareable results reports (migration 135)
+
+- **Pro and up** (the plan gates as written). Lower plans see the
+  Reports tab with an upgrade note; a report shared while on Pro shows
+  "This report is paused" after a downgrade, and opens again on upgrade.
+- **Aggregates only, computed on the server.** The viewer's browser and
+  the data route get counts, averages and, only when the owner turns it
+  on per question, short answers (newest 20, any the owner hid left
+  out). Never response ids, emails, phones, addresses, files,
+  signatures or links: those question types can't be added to a report.
+- **One database function** (`report_source`, service role) reads what
+  a report may see: its questions, its date range, only the filters the
+  owner allowed, completed responses that aren't previews or spam. It
+  refuses a revoked, expired or deleted-form report itself, so no
+  caller can forget to check.
+- **Small groups.** With "hide small groups" on (the default), a choice
+  with 1 or 2 answers shows as "Fewer than 3", and a filter leaving
+  fewer than 3 responses shows "Not enough responses for this filter".
+- **Cached 5 minutes** per report and filter set (`report_cache`), so a
+  shared link that goes viral reads the database once every 5 minutes
+  per filter. "New link" and settings changes clear it.
+- **Up to 20,000 responses** per report computation (newest first),
+  paged from the database, and the report says when it was capped.
+  Bigger forms would need a background job; not built until someone
+  needs it.
+- **PDF with pdf-lib**, not a headless browser: the same cards drawn
+  with the app's fonts, two to a page, 20 downloads an hour per report.
+  Charts are bars, which pdf-lib draws natively.
+- **Access:** anyone with the link (22 random characters), a password
+  (scrypt, 10 wrong tries an hour per address and report, then locked
+  for that address), or a list of emails that get a 6-digit code
+  (same answer whether or not the address is listed; codes hashed, 5
+  tries, 10 minutes; the email counts against the workspace's quota).
+  Access is a signed cookie per report: 7 days for a password (signed
+  over the password hash, so changing it signs everyone out), 30 days
+  for an email (and the email must still be on the list).
+- **Noindex and no referrer** on every report page and route; view
+  counts skip bots; a moved form's reports are turned off.
+- **Always light**, like respondent forms: report pages are drawn in the
+  creator's brand, so the app's dark mode is switched off on `/r/`.
+- **Up to 10 reports per form.** Creating, sharing, changing access,
+  showing text answers, turning a link off, a new link and deleting
+  are in the audit log.
+
+## 2026-12-15 — P2 spec 13: SOC 2 groundwork, engineering only (migration 136)
+
+- **Scope (owner's answer):** only what lives in the product and the
+  engineering docs. The audit firm, compliance tool and budget are the
+  owner's to choose; nothing claims an audit (`check:claims` still
+  guards the wording).
+- **Audit log is append-only in the database**, not just closed to
+  members: a trigger refuses every update, and deletes except rows past
+  a year or whose workspace is gone (so deleting a workspace still
+  cascades). The nightly retention job keeps a year, two on Agency and
+  Enterprise. Each entry now keeps the actor type (person, API key,
+  system, staff), the person's email at the time, the IP address
+  (resolved the same way as rate limits) and the browser.
+- **Sign-ins are recorded in every workspace of the account**, failed
+  ones included, but only for emails that have an account (nothing is
+  written for unknown emails, and the sign-in form answers the same).
+- **Workspace security settings are Business and up**
+  (`security_controls`), next to the audit log. They keep applying
+  after a downgrade: switching off a security rule silently would be
+  worse than keeping it. Only the server writes them (a trigger keeps
+  API writes out, like plans and custom code).
+- **Enforced on every signed-in request** by
+  `workspace_session_check`, called from the workspace guard every page
+  and action already goes through: a session older than the workspace's
+  length, or from before "sign out everyone", is signed out
+  (`/auth/session-ended`); a member without 2FA in a workspace that
+  requires it goes to `/two-factor/required` and can't continue until
+  it's set up. "Sign out everyone" deletes the members' Supabase
+  sessions (refresh tokens) too. A person in two workspaces is held to
+  the rules of the one they're working in.
+- **Requiring 2FA starts with the admin asking**: it can't be turned on
+  until their own account has an authenticator, so their next click
+  doesn't stop at the set-up page.
+- **Deleted accounts:** the one update the audit log allows is the
+  foreign key's "set null" on `actor_id` when an account is deleted;
+  the entry keeps the email it was written with.
+- **Allowed invite domains** are checked when inviting, not when
+  joining: invitations already sent stand.
+- **Staff access is shown to the customer.** Opening a customer's
+  account page writes "Haikuform support opened this workspace's
+  account page" to the customer's log, at most once an hour per staff
+  member. Reading responses is a new permission (`responses.read`) held
+  by the staff owner and a new role, "Support (with responses)"; it
+  needs a reason with a ticket number, lasts an hour, shows the newest
+  25 finished responses per form, and the customer sees the reason. A
+  new "Engineer" role sees operations and records drills, with no
+  customer changes. The two functions that list roles by hand are
+  rewritten from their live definitions with only the list changed.
+- **Branch protection is the owner's GitHub setting**, documented in
+  `docs/security/change-management.md` and not changed here: the
+  current flow pushes straight to `main`.

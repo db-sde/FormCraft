@@ -10,7 +10,15 @@ import {
   findPersonAction,
   revokeScimTokenAction,
   updateSsoSettingsAction,
+  endAllSessionsAction,
+  setInviteDomainsAction,
+  setRequireMfaAction,
+  setSessionDaysAction,
 } from "@/app/(dashboard)/settings/security-actions";
+import { SESSION_LENGTHS } from "@/domains/workspaces/security";
+import type { AuditRecord } from "@/domains/audit";
+import { auditActor } from "@/domains/audit";
+import { auditLabel } from "@/domains/audit/labels";
 import type { SsoSettings } from "@/domains/identity/sso";
 import type { PersonResponse } from "@/domains/responses/privacy";
 import { SettingsSection } from "@/components/dashboard/account-settings";
@@ -407,8 +415,211 @@ function PrivacySection() {
   );
 }
 
-/** Settings → Security (owner and admins): SSO (P3.12), SCIM (P3.18) and
- * privacy requests (P3.17). */
+export type WorkspaceSecurity = {
+  requireMfa: boolean;
+  sessionDays: number;
+  inviteDomains: string[];
+  /** Members still without two-factor authentication. */
+  withoutMfa: number;
+  events: AuditRecord[];
+};
+
+/** P2 spec 13: the workspace's own security controls (Business and up). */
+function ControlsSection({
+  security,
+  allowed,
+}: {
+  security: WorkspaceSecurity;
+  allowed: boolean;
+}) {
+  const [pending, start] = useTransition();
+  const [domains, setDomains] = useState(security.inviteDomains.join(", "));
+  const run = (
+    work: () => Promise<{ ok: true } | { ok: false; message: string }>,
+    done: string,
+  ) =>
+    start(async () => {
+      const result = await work();
+      if (result.ok) toast.success(done);
+      else toast.error(result.message);
+    });
+
+  return (
+    <SettingsSection
+      title="Workspace security"
+      description="Rules for everyone in this workspace. Changes are recorded in the audit log."
+      wide
+    >
+      {!allowed ? (
+        <p className="text-muted-foreground text-sm">
+          {notOnPlanMessage("security_controls")}
+        </p>
+      ) : (
+        <div className="flex flex-col gap-5 text-sm">
+          <div className="flex items-start gap-3">
+            <Switch
+              id="require-mfa"
+              checked={security.requireMfa}
+              disabled={pending}
+              onCheckedChange={async (on) => {
+                if (
+                  on &&
+                  !(await confirmDialog({
+                    title: `Require two-factor authentication? ${
+                      security.withoutMfa === 1
+                        ? "1 member hasn't"
+                        : `${security.withoutMfa} members haven't`
+                    } set it up yet; they'll be asked to before they can go on.`,
+                    confirmLabel: "Require 2FA",
+                  }))
+                )
+                  return;
+                run(
+                  () => setRequireMfaAction(on),
+                  on ? "Two-factor authentication is required." : "No longer required.",
+                );
+              }}
+            />
+            <Label htmlFor="require-mfa" className="flex flex-col items-start gap-0.5">
+              Require two-factor authentication
+              <span className="text-muted-foreground font-normal">
+                Members without an authenticator app set one up at their next visit.
+                {security.withoutMfa > 0 &&
+                  ` ${security.withoutMfa} member${security.withoutMfa === 1 ? " hasn't" : "s haven't"} yet.`}
+              </span>
+            </Label>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="session-days">Sign people out after</Label>
+            <select
+              id="session-days"
+              defaultValue={security.sessionDays}
+              disabled={pending}
+              onChange={(e) =>
+                run(() => setSessionDaysAction(Number(e.target.value)), "Saved.")
+              }
+              className="border-input bg-background h-9 max-w-48 rounded-md border px-2 text-sm"
+            >
+              {SESSION_LENGTHS.map(([days, label]) => (
+                <option key={days} value={days}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            <span className="text-muted-foreground text-[12.5px]">
+              Counted from when they logged in. Then they log in again.
+            </span>
+          </div>
+
+          <form
+            className="flex flex-col gap-1.5"
+            onSubmit={(e) => {
+              e.preventDefault();
+              start(async () => {
+                const result = await setInviteDomainsAction(domains);
+                if (!result.ok) toast.error(result.message);
+                else {
+                  setDomains(result.domains.join(", "));
+                  toast.success(
+                    result.domains.length
+                      ? "Invites limited to those domains."
+                      : "Anyone can be invited.",
+                  );
+                }
+              });
+            }}
+          >
+            <Label htmlFor="invite-domains">Allowed invite domains</Label>
+            <div className="flex flex-wrap gap-2">
+              <Input
+                id="invite-domains"
+                value={domains}
+                onChange={(e) => setDomains(e.target.value)}
+                placeholder="acme.com, acme.co.uk"
+                className="max-w-80"
+              />
+              <Button type="submit" variant="outline" disabled={pending}>
+                Save domains
+              </Button>
+            </div>
+            <span className="text-muted-foreground text-[12.5px]">
+              Leave empty to allow anyone. Invites to other emails are refused.
+            </span>
+          </form>
+
+          <div className="flex flex-col items-start gap-1.5">
+            <b>Sign out everyone</b>
+            <span className="text-muted-foreground">
+              Ends every member&apos;s sessions on every device, yours too. Use it if a
+              laptop is lost or a password may have leaked.
+            </span>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={pending}
+              onClick={async () => {
+                if (
+                  !(await confirmDialog({
+                    title: "Sign out everyone in this workspace, including you?",
+                    confirmLabel: "Sign out everyone",
+                  }))
+                )
+                  return;
+                start(async () => {
+                  const result = await endAllSessionsAction();
+                  if (!result.ok) toast.error(result.message);
+                  else
+                    window.location.assign(
+                      new URL("/auth/session-ended", window.location.origin).href,
+                    );
+                });
+              }}
+            >
+              Sign out everyone
+            </Button>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <b>Recent security events</b>
+            {security.events.length === 0 ? (
+              <p className="text-muted-foreground">Nothing yet.</p>
+            ) : (
+              <ul className="border-ink overflow-hidden rounded-lg border text-[13px]">
+                {security.events.map((r) => (
+                  <li
+                    key={r.id}
+                    className="border-border flex flex-wrap justify-between gap-x-3 border-b px-3 py-2 last:border-b-0"
+                  >
+                    <span>
+                      <b>{auditActor(r)}</b> {auditLabel(r.action).toLowerCase()}
+                      {r.ip && <span className="text-muted-foreground"> · {r.ip}</span>}
+                    </span>
+                    <time className="text-muted-foreground" dateTime={r.createdAt}>
+                      {new Date(r.createdAt).toLocaleString("en", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      })}
+                    </time>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <a
+              href="/settings?tab=audit"
+              className="self-start font-semibold underline underline-offset-2"
+            >
+              Open the audit log
+            </a>
+          </div>
+        </div>
+      )}
+    </SettingsSection>
+  );
+}
+
+/** Settings → Security (owner and admins): workspace controls (P2 spec
+ * 13), SSO (P3.12), SCIM (P3.18) and privacy requests (P3.17). */
 export function SecuritySettings({
   sso,
   ssoAllowed,
@@ -416,7 +627,11 @@ export function SecuritySettings({
   scimAllowed,
   appUrl,
   supabaseUrl,
+  security,
+  securityAllowed,
 }: {
+  security: WorkspaceSecurity;
+  securityAllowed: boolean;
   sso: SsoSettings | null;
   ssoAllowed: boolean;
   scim: { prefix: string; createdAt: string; lastUsedAt: string | null } | null;
@@ -426,6 +641,7 @@ export function SecuritySettings({
 }) {
   return (
     <div className="flex flex-col gap-[26px]">
+      <ControlsSection security={security} allowed={securityAllowed} />
       <SsoSection sso={sso} allowed={ssoAllowed} supabaseUrl={supabaseUrl} />
       <ScimSection scim={scim} allowed={scimAllowed} appUrl={appUrl} />
       <PrivacySection />

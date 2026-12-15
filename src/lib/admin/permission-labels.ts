@@ -14,6 +14,7 @@ export const PERMISSION_LABELS: Record<string, string> = {
   "staff.manage": "Add, change and disable staff",
   "approvals.decide": "Approve or reject the change requests your role covers",
   "audit.read": "Read the audit trail",
+  "responses.read": "Read a customer's responses, with a reason they can see",
 };
 
 export function permissionLabel(key: string): string {

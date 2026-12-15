@@ -726,6 +726,53 @@ question_id)`): the connection (`on delete set null`), `provider`
 - RLS: members read; every write goes through the server (service role,
   after the permission check), with the MFA restrictive policies.
 
+## Shareable results reports (migration 135, P2 spec 9)
+
+- **`reports`** — per form (at most 10, a trigger): `slug` (22 random
+  letters and digits), `title`, `config` (questions in order with each
+  one's text setting, hide small groups, date range, viewer filters,
+  payment total, PDF), `access` (`link`, `password`, `emails`),
+  `password_hash` (scrypt), `allowed_emails` (up to 200), `expires_at`,
+  `revoked_at`, `created_by`. Members who may see responses read every
+  column but `password_hash`; the server writes.
+- **`report_views`** — one row per view (time, country); bots aren't
+  counted. **`report_codes`** — the current email code per report and
+  email (hashed, attempts, expiry). **`report_cache`** — computed
+  results per report and filter set, 5 minutes.
+- **`report_source(report, filters, offset, limit)`** (service role) —
+  a page of completed, non-preview, non-spam responses with only the
+  report's questions, inside its date range and the allowed filters,
+  newest first; on the first page, the stats (completed, started,
+  average time, first and last, payments by currency). Raises
+  `report_unavailable` or `report_ended` for revoked, expired or
+  deleted-form reports.
+- A trigger on `forms.workspace_id` turns off a moved form's reports.
+
+## SOC 2 groundwork (migration 136, P2 spec 13)
+
+- **`audit_logs`** gains `actor_type` (`user`, `api_key`, `system`,
+  `staff`), `actor_email`, `ip` (inet) and `user_agent`. A trigger
+  refuses updates, and deletes except entries over a year old or whose
+  workspace is gone. **`prune_audit_logs()`** (service role, nightly):
+  a year, two on Agency and Enterprise.
+- **`workspaces`** gains `require_mfa`, `session_days` (1, 7, 14, 30),
+  `sessions_revoked_at` and `invite_domains` (up to 20). Only the
+  server writes them (a trigger resets API writes).
+- **`workspace_session_check(workspace)`** — `ok`, `mfa_required` or
+  `session_ended` for the caller's session. **`end_workspace_sessions
+(workspace)`** (service role) — stamps `sessions_revoked_at` and
+  deletes the members' auth sessions. **`workspace_security_summary
+(workspace)`** — the settings and how many members lack 2FA (owners
+  and admins; null for others).
+- **Staff:** roles `support_responses` and `engineer`; permission
+  `responses.read`. **`private.staff_access_grants`** — a staff
+  member's reason to read one workspace's responses, an hour.
+  **`admin_open_responses(workspace, reason)`** and
+  **`admin_customer_responses(workspace, form?)`** (staff with
+  `responses.read`). Opening responses, and opening a customer's
+  account page (once an hour, a trigger on the staff trail), write a
+  `staff.*` entry to the customer's `audit_logs`.
+
 ## Identity & versioning rules encoded in schema
 
 - Question ids are `text` (short nanoid), generated client-side at

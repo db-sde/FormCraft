@@ -1,4 +1,5 @@
 import { currentRequestId } from "@/lib/http/request-id";
+import { resolveClientIp } from "@/lib/http/ip";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
 
@@ -124,7 +125,25 @@ export type AuditAction =
   | "workspace.email_domain_removed"
   | "workspace.email_domain_resumed"
   | "workspace.app_host_added"
-  | "workspace.app_host_removed";
+  | "workspace.app_host_removed"
+  // P2 spec 9: shareable results reports.
+  | "report.created"
+  | "report.shared"
+  | "report.access_changed"
+  | "report.text_shown"
+  | "report.link_turned_off"
+  | "report.new_link"
+  | "report.deleted"
+  // P2 spec 13: sign-ins, workspace security and the log itself.
+  | "auth.signed_in"
+  | "auth.sign_in_failed"
+  | "auth.signed_out"
+  | "security.mfa_required_changed"
+  | "security.session_length_changed"
+  | "security.sessions_ended"
+  | "security.invite_domains_changed"
+  | "member.invite_blocked"
+  | "audit.exported";
 
 export type AuditEntry = {
   workspaceId: string;
@@ -139,13 +158,46 @@ export type AuditEntry = {
   outcome?: "succeeded" | "failed" | "denied";
   /** The request that did it; the current one when left out. */
   requestId?: string | null;
+  /** Who did it: a person (the default), an API key or Haikuform itself
+   * (a job). Staff access is written by the database. */
+  actorType?: "user" | "api_key" | "system";
+  /** The person's email at the time, so the entry still reads after
+   * they've left or changed it. */
+  actorEmail?: string | null;
 };
+
+/** Where the current request came from: the client's address and
+ * browser. Nulls outside a request (a job, a script, a test). */
+export async function requestOrigin(): Promise<{
+  ip: string | null;
+  userAgent: string | null;
+}> {
+  try {
+    const { headers } = await import("next/headers");
+    const h = await headers();
+    const ip = resolveClientIp((name) => h.get(name));
+    return {
+      ip: ip === "unknown" ? null : ip,
+      userAgent: h.get("user-agent")?.slice(0, 400) || null,
+    };
+  } catch {
+    return { ip: null, userAgent: null };
+  }
+}
 
 export async function audit(admin: Client, entry: AuditEntry): Promise<void> {
   try {
     const requestId =
       entry.requestId === undefined ? await currentRequestId() : entry.requestId;
+    const origin = await requestOrigin();
+    const actorType =
+      entry.actorType ??
+      (entry.metadata?.apiKeyId ? "api_key" : entry.actorId ? "user" : "system");
     await admin.from("audit_logs").insert({
+      actor_type: actorType,
+      actor_email: entry.actorEmail?.slice(0, 320) ?? null,
+      ip: origin.ip,
+      user_agent: origin.userAgent,
       workspace_id: entry.workspaceId,
       actor_id: entry.actorId,
       action: entry.action,
@@ -164,32 +216,93 @@ export async function audit(admin: Client, entry: AuditEntry): Promise<void> {
 export type AuditRecord = {
   id: number;
   action: string;
+  actorId: string | null;
   actorName: string | null;
   actorEmail: string | null;
+  actorType: string;
   targetType: string | null;
   targetId: string | null;
   metadata: Record<string, unknown>;
   reason: string | null;
   outcome: string;
   requestId: string | null;
+  ip: string | null;
+  userAgent: string | null;
   createdAt: string;
 };
 
-/** Newest first, 50 at a time; pass the last id to page back. */
+/** What the audit page narrows to (P2 spec 13). Dates are YYYY-MM-DD,
+ * whole days in UTC. */
+export type AuditFilters = {
+  actorId?: string;
+  /** An action, or a group of them ("report." for every report action). */
+  action?: string;
+  from?: string;
+  to?: string;
+  search?: string;
+  /** Any of these action groups (not from the address). */
+  groups?: string[];
+};
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const UUID = /^[0-9a-f-]{36}$/i;
+
+/** Filters from the page's address, dropping anything malformed. */
+export function parseAuditFilters(
+  params: Record<string, string | undefined>,
+): AuditFilters {
+  const action = params.action?.trim();
+  const search = params.q?.trim().slice(0, 100);
+  return {
+    actorId: params.person && UUID.test(params.person) ? params.person : undefined,
+    action: action && /^[a-z_]+\.?[a-z_]*$/.test(action) ? action : undefined,
+    from: params.from && DAY.test(params.from) ? params.from : undefined,
+    to: params.to && DAY.test(params.to) ? params.to : undefined,
+    search: search || undefined,
+  };
+}
+
+/** Newest first, `limit` at a time (50 on the page); pass the last id to
+ * page back. */
 export async function listAuditLog(
   supabase: Client,
   workspaceId: string,
   before?: number,
+  filters: AuditFilters = {},
+  limit = 50,
 ): Promise<AuditRecord[]> {
   let query = supabase
     .from("audit_logs")
     .select(
-      "id, action, target_type, target_id, metadata, reason, outcome, request_id, created_at, profiles(full_name, email)",
+      "id, action, actor_id, actor_type, actor_email, target_type, target_id, metadata, reason, outcome, request_id, ip, user_agent, created_at, profiles(full_name, email)",
     )
     .eq("workspace_id", workspaceId)
     .order("id", { ascending: false })
-    .limit(50);
+    .limit(limit);
   if (before) query = query.lt("id", before);
+  if (filters.actorId) query = query.eq("actor_id", filters.actorId);
+  if (filters.action) {
+    query = filters.action.endsWith(".")
+      ? query.like("action", `${filters.action}%`)
+      : query.eq("action", filters.action);
+  }
+  if (filters.groups?.length) {
+    query = query.or(filters.groups.map((g) => `action.like.${g}%`).join(","));
+  }
+  if (filters.from) query = query.gte("created_at", `${filters.from}T00:00:00Z`);
+  if (filters.to) query = query.lt("created_at", nextDay(filters.to));
+  if (filters.search) {
+    // PostgREST's or() is comma-separated: keep the term to plain text.
+    const term = filters.search.replace(/[^\p{L}\p{N} @._-]/gu, " ").trim();
+    if (term) {
+      const like = `%${term}%`;
+      query = query.or(
+        ["action", "actor_email", "target_id", "reason"]
+          .map((column) => `${column}.ilike.${like}`)
+          .join(","),
+      );
+    }
+  }
   const { data, error } = await query;
   if (error) throw error;
   return (data ?? []).map((row) => {
@@ -197,15 +310,60 @@ export async function listAuditLog(
     return {
       id: row.id,
       action: row.action,
+      actorId: row.actor_id,
       actorName: actor?.full_name ?? null,
-      actorEmail: actor?.email ?? null,
+      actorEmail: row.actor_email ?? actor?.email ?? null,
+      actorType: row.actor_type,
       targetType: row.target_type,
       targetId: row.target_id,
       metadata: (row.metadata ?? {}) as Record<string, unknown>,
       reason: row.reason,
       outcome: row.outcome,
       requestId: row.request_id,
+      ip: row.ip ?? null,
+      userAgent: row.user_agent,
       createdAt: row.created_at,
     };
   });
+}
+
+function nextDay(day: string): string {
+  const d = new Date(`${day}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString();
+}
+
+/** Who did it, as the page and the export say it. */
+export function auditActor(record: AuditRecord): string {
+  if (record.actorType === "staff") return "Haikuform support";
+  if (record.actorType === "api_key" || record.metadata.apiKeyId) return "API key";
+  return record.actorName || record.actorEmail || "Haikuform";
+}
+
+/** Settings → Security: the workspace's controls and its last ten
+ * sign-in and security events (P2 spec 13). Owners and admins. */
+export async function workspaceSecurity(supabase: Client, workspaceId: string) {
+  const [{ data }, events] = await Promise.all([
+    supabase.rpc("workspace_security_summary", { p_workspace_id: workspaceId }),
+    listAuditLog(
+      supabase,
+      workspaceId,
+      undefined,
+      { groups: ["auth.", "security.", "staff."] },
+      10,
+    ),
+  ]);
+  const summary = (data ?? {}) as {
+    require_mfa?: boolean;
+    session_days?: number;
+    invite_domains?: string[];
+    without_mfa?: number;
+  };
+  return {
+    requireMfa: Boolean(summary.require_mfa),
+    sessionDays: summary.session_days ?? 30,
+    inviteDomains: summary.invite_domains ?? [],
+    withoutMfa: summary.without_mfa ?? 0,
+    events,
+  };
 }

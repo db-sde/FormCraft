@@ -105,6 +105,12 @@ async function run(request: NextRequest) {
       if (pruned.error) throw pruned.error;
       return { rows: rolled.data, pruned: pruned.data };
     }),
+    // Audit entries: a year, two on Agency and Enterprise (P2 spec 13).
+    audit_logs: await job(admin, "audit_logs", async () => {
+      const { data, error } = await admin.rpc("prune_audit_logs");
+      if (error) throw error;
+      return { deleted: data };
+    }),
     remembered_answers: await job(admin, "remembered_answers", async () => ({
       deleted: await purgeStaleProfiles(admin),
     })),

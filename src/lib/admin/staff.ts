@@ -17,7 +17,8 @@ export type StaffPermission =
   | "ops.record"
   | "staff.manage"
   | "approvals.decide"
-  | "audit.read";
+  | "audit.read"
+  | "responses.read";
 
 export type Staff = {
   role: string;

@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { test, expect, type Page } from "@playwright/test";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import {
@@ -97,6 +97,8 @@ test.describe("smoke: every page renders cleanly", () => {
       "/forgot-password/check-email",
       "/reset-password",
       "/two-factor",
+      // Brevo's double opt-in lands here (P2 spec 2).
+      "/subscribed",
     ]) {
       await expectHealthy(page, path, problems);
     }
@@ -154,11 +156,14 @@ test.describe("smoke: every page renders cleanly", () => {
         "/forgot-password/check-email",
         "/reset-password",
         "/two-factor",
+        "/subscribed",
       ]);
       const signedIn: Record<string, string> = {
         "/dashboard": "/dashboard",
         "/pricing": "/pricing",
         "/switch-account": "/switch-account",
+        // No authenticator yet: the set-up a workspace can require (P2 spec 13).
+        "/two-factor/required": "/two-factor/required",
         "/leads": "/leads",
         "/inbox": "/inbox",
         "/templates": "/templates",
@@ -218,6 +223,30 @@ test.describe("smoke: every page renders cleanly", () => {
       // Not an agency either: the brand kit says which plan has it.
       signedIn["/brand-kit"] = "/brand-kit";
       signedIn["/handover/complete"] = "/handover/complete";
+      // A results report (P2 spec 9): the list, the builder and, signed
+      // out below, its public page (paused: this workspace isn't on Pro).
+      const reportSlug = randomBytes(16).toString("hex").slice(0, 22);
+      const { data: report } = await adminClient()
+        .from("reports")
+        .insert({
+          workspace_id: workspace!.id,
+          form_id: formId,
+          slug: reportSlug,
+          title: "Smoke report",
+          config: {
+            questions: [],
+            dateRange: { kind: "all" },
+            viewerFilters: [],
+            hideSmallGroups: true,
+            showPaymentTotal: false,
+            allowPdf: true,
+          },
+        })
+        .select("id")
+        .single();
+      signedIn["/forms/[id]/responses/reports"] = `/forms/${formId}/responses/reports`;
+      signedIn["/forms/[id]/responses/reports/[reportId]"] =
+        `/forms/${formId}/responses/reports/${report!.id}`;
       for (const [route, path] of Object.entries(signedIn)) {
         await expectHealthy(page, path, problems);
         visited.add(route);
@@ -261,6 +290,11 @@ test.describe("smoke: every page renders cleanly", () => {
         page.getByRole("heading", { name: "This link has expired" }),
       ).toBeVisible();
       visited.add("/e/[token]");
+      await expectHealthy(page, `/r/${reportSlug}`, problems);
+      await expect(
+        page.getByRole("heading", { name: "This report is paused" }),
+      ).toBeVisible();
+      visited.add("/r/[slug]");
       await expectHealthy(page, "/consent/verify?id=HKC-0000-0000-0000", problems);
       visited.add("/consent/verify");
 

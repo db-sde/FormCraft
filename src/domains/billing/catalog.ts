@@ -104,6 +104,7 @@ const PRO_FEATURES: Feature[] = [
   "ab_testing",
   "email_otp",
   "lead_checks",
+  "shared_reports",
   "multiple_workspaces",
   "granular_permissions",
 ];
@@ -111,6 +112,7 @@ const PRO_FEATURES: Feature[] = [
 const BUSINESS_FEATURES: Feature[] = [
   ...PRO_FEATURES,
   "audit_log",
+  "security_controls",
   "auto_deletion",
   "sso",
   "scim",
@@ -291,6 +293,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       "ab_testing",
       "email_otp",
       "lead_checks",
+      "shared_reports",
       "crm",
       "advanced_pixels",
       "team_hosts",
@@ -301,6 +304,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
     title: "Business and up",
     features: [
       "audit_log",
+      "security_controls",
       "auto_deletion",
       "sso",
       "scim",

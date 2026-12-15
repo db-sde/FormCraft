@@ -13,6 +13,8 @@ const ROLE_LABEL: Record<string, string> = {
   billing: "Billing",
   privacy: "Privacy",
   read_only: "Read only",
+  support_responses: "Support (with responses)",
+  engineer: "Engineer",
 };
 
 const CLOSED: Record<string, string> = {

@@ -351,7 +351,16 @@ const StaffChange = z.object({
   action: z.enum(["staff.add", "staff.set_role", "staff.disable", "staff.enable"]),
   email: z.string().trim().toLowerCase().email().max(254),
   role: z
-    .enum(["owner", "admin", "support", "billing", "privacy", "read_only"])
+    .enum([
+      "owner",
+      "admin",
+      "support",
+      "support_responses",
+      "engineer",
+      "billing",
+      "privacy",
+      "read_only",
+    ])
     .optional(),
   displayName: z.string().trim().min(1).max(80).optional(),
   reason: z.string().trim().min(5).max(500),
@@ -403,7 +412,16 @@ export async function requestStaffChangeAction(input: unknown): Promise<ActionRe
 const Invite = z.object({
   email: z.string().trim().toLowerCase().email().max(254),
   displayName: z.string().trim().min(1).max(80),
-  role: z.enum(["owner", "admin", "support", "billing", "privacy", "read_only"]),
+  role: z.enum([
+    "owner",
+    "admin",
+    "support",
+    "support_responses",
+    "engineer",
+    "billing",
+    "privacy",
+    "read_only",
+  ]),
   reason: z.string().trim().max(500).optional(),
 });
 
@@ -1344,4 +1362,26 @@ export async function setFeatureFlagAction(input: unknown): Promise<ActionResult
   );
   revalidatePath("/admin/operations");
   return explain(result, "Couldn't change the switch.");
+}
+
+const OpenResponses = z.object({
+  workspaceId: z.string().uuid(),
+  reason: z.string().trim().min(5).max(300),
+});
+
+/** Staff with response access open a customer's responses for an hour
+ * (P2 spec 13). The reason is shown to the customer in their audit log. */
+export async function openResponsesAction(input: unknown): Promise<ActionResult> {
+  const parsed = OpenResponses.safeParse(input);
+  if (!parsed.success)
+    return {
+      ok: false,
+      error: "Give a reason with the ticket number (5 characters or more).",
+    };
+  const result = await adminCall("admin_open_responses", {
+    p_workspace_id: parsed.data.workspaceId,
+    p_reason: parsed.data.reason,
+  });
+  revalidatePath(`/admin/customers/${parsed.data.workspaceId}/responses`);
+  return explain(result, "Couldn't open the responses.");
 }

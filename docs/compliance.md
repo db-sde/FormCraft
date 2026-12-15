@@ -18,9 +18,9 @@ and an assessment only the operator can commission.
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
 | Tenant isolation     | Row-level security on every table; the service-role key never reaches the browser; every server path re-checks workspace membership                                                                                                                                                                 | `docs/database.md`            |
 | Access control       | Owner / admin / editor / viewer, plus per-member permissions (see responses, export, publish, manage integrations), enforced in the database                                                                                                                                                        | migrations 28, 34             |
-| Authentication       | Password (Supabase Auth), optional TOTP two-factor with recovery codes — enforced in the database, not only the UI; SAML single sign-on that a workspace can require                                                                                                                                | migrations 37, 39             |
+| Authentication       | Password (Supabase Auth), TOTP two-factor with recovery codes (a workspace can require it) — enforced in the database, not only the UI; session length and sign-out-everyone per workspace; SAML single sign-on that a workspace can require                                                        | migrations 37, 39             |
 | Provisioning         | SCIM 2.0 (Users): the identity provider decides who may join and removes people when they leave the directory                                                                                                                                                                                       | `docs/api.md`                 |
-| Audit trail          | Server-written log of security-relevant actions (publishing, members, roles, keys, exports, retention, 2FA, SSO, privacy requests); readable by owners and admins; holds no answers                                                                                                                 | migration 33                  |
+| Audit trail          | Server-written, append-only log of security-relevant actions (sign-ins, publishing, members, roles, keys, exports, retention, 2FA, SSO, privacy requests, Haikuform staff access) with IP and browser; filter and CSV export for owners and admins; kept a year (two on Agency); holds no answers   | migrations 33, 136            |
 | Encryption           | In transit: TLS, provided by the host. At rest: provided by the database host. Integration credentials are additionally encrypted in the application (AES-256-GCM, key from `APP_SECRET`)                                                                                                           | `ARCHITECTURE.md`             |
 | Secrets              | API keys, SCIM tokens, resume links, invitations and recovery codes are stored as SHA-256 hashes and shown once                                                                                                                                                                                     | migrations 26, 28, 30, 37, 39 |
 | Data retention       | Unfinished responses: per form. Completed responses: per workspace (7 days to 10 years, or keep). Deleted forms are purged after 30 days, files included                                                                                                                                            | migration 33                  |
@@ -48,8 +48,9 @@ and an assessment only the operator can commission.
   Google Sheets, HubSpot, Slack, email) must be removed there.
 - Backups and their retention are the database host's; erasing a
   response does not reach into backups already taken.
-- The audit log is append-only to members, but an operator with database
-  access could alter it; it is not tamper-evident.
+- The audit log is append-only (the database refuses changes, even from
+  the server), but an operator with database owner access could remove
+  that rule; the customer log is not hash-chained like the staff trail.
 - SCIM covers Users only (no Groups); roles are set inside Haikuform.
 
 ## Other services data can pass through
@@ -79,4 +80,4 @@ Supabase Auth; choose regions; turn on database backups and decide their
 retention; restrict who holds the service-role key and `APP_SECRET`;
 set `CRON_SECRET` and run the retention job; monitor `/api/cron/health`;
 keep dependencies patched; and write the policies an auditor will ask
-for (incident response, access reviews, vendor management).
+for. Drafts of the engineering ones are in `docs/security/`.

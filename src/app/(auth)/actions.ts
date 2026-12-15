@@ -19,6 +19,7 @@ import { needsSecondFactor } from "@/domains/identity/mfa";
 import { emailDomain } from "@/domains/identity/sso";
 import { appHostAuthEmail } from "@/lib/white-label/app-host-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { auditSignIn } from "@/domains/audit/user";
 import {
   HEARD_FROM,
   recordSignupSource,
@@ -182,9 +183,10 @@ export async function logInAction(
   }
 
   const supabase = await createServerSupabaseClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { data: signedIn, error } = await supabase.auth.signInWithPassword(parsed.data);
 
   if (error) {
+    await auditSignIn(createAdminClient(), parsed.data.email, "auth.sign_in_failed");
     const mapped = mapAuthError(error.message);
     return {
       error: mapped.message,
@@ -199,6 +201,12 @@ export async function logInAction(
   // Replacing the login page in the history, so Back from the dashboard
   // doesn't show the login form to someone signed in (QA FC24-09).
   const next = safeNextPath(formData.get("next"));
+  await auditSignIn(
+    createAdminClient(),
+    parsed.data.email,
+    "auth.signed_in",
+    signedIn.user?.id,
+  );
   if (await needsSecondFactor(supabase)) {
     redirect(`/two-factor?next=${encodeURIComponent(next)}`, RedirectType.replace);
   }
@@ -207,6 +215,12 @@ export async function logInAction(
 
 export async function logOutAction(): Promise<void> {
   const supabase = await createServerSupabaseClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (user?.email) {
+    await auditSignIn(createAdminClient(), user.email, "auth.signed_out", user.id);
+  }
   await supabase.auth.signOut();
   redirect("/login");
 }

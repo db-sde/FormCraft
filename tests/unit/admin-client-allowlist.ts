@@ -218,6 +218,18 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "white-label phase C: the brand of the agency app host this request came in on (agency name, its own workspace's white-label settings), before anyone is signed in; reads no tenant content",
   "src/app/(form)/forms/[id]/translation-actions.ts":
     "AI translation (P2 spec 10): charges AI credits (ai_begin, service-role only) and keeps translation_jobs rows, which members can only read, after checking the user can edit the form; translation lines are written with the member's client",
+  "src/app/r/[slug]/page.tsx":
+    "Shared results reports (P2 spec 9): the public report page for someone with no login. Reads answers only through report_source (refuses revoked or ended reports, keeps to the report's questions) and sends aggregates only; counts the view.",
+  "src/app/r/[slug]/actions.ts":
+    "Shared results reports (P2 spec 9): a viewer's password or emailed code for a report; rate limited, reads only the report's access settings, writes report_codes (service-role only).",
+  "src/app/api/r/[slug]/shared.ts":
+    "Shared results reports (P2 spec 9): the public data and PDF routes load the report by its link and check the viewer's access cookie; answers are read only through report_source.",
+  "src/app/(form)/forms/[id]/(sections)/responses/reports/page.tsx":
+    "Shared results reports (P2 spec 9): reads the workspace's plan for the upgrade note; reports themselves are read with the member's client (RLS).",
+  "src/app/(form)/forms/[id]/(sections)/responses/reports/[reportId]/page.tsx":
+    "Shared results reports (P2 spec 9): the builder's live preview reads through report_source like the public page, after checking the member may see responses; and the workspace's own link address (appBaseUrlFor).",
+  "src/app/(form)/forms/[id]/(sections)/responses/reports/report-actions.ts":
+    "Shared results reports (P2 spec 9): writes reports (no write policies) after checking the member may see the form's responses and the plan includes reports.",
   "src/domains/audit/record.ts": "narrow helper that holds the key itself",
   "src/lib/analytics/track.ts": "analytics events (written by the server only)",
 };

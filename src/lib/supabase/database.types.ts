@@ -421,42 +421,54 @@ export type Database = {
       audit_logs: {
         Row: {
           action: string;
+          actor_email: string | null;
           actor_id: string | null;
+          actor_type: string;
           created_at: string;
           id: number;
+          ip: string | null;
           metadata: Json;
           outcome: string;
           reason: string | null;
           request_id: string | null;
           target_id: string | null;
           target_type: string | null;
+          user_agent: string | null;
           workspace_id: string;
         };
         ComputedFields: never;
         Insert: {
           action: string;
+          actor_email?: string | null;
           actor_id?: string | null;
+          actor_type?: string;
           created_at?: string;
           id?: never;
+          ip?: string | null;
           metadata?: Json;
           outcome?: string;
           reason?: string | null;
           request_id?: string | null;
           target_id?: string | null;
           target_type?: string | null;
+          user_agent?: string | null;
           workspace_id: string;
         };
         Update: {
           action?: string;
+          actor_email?: string | null;
           actor_id?: string | null;
+          actor_type?: string;
           created_at?: string;
           id?: never;
+          ip?: string | null;
           metadata?: Json;
           outcome?: string;
           reason?: string | null;
           request_id?: string | null;
           target_id?: string | null;
           target_type?: string | null;
+          user_agent?: string | null;
           workspace_id?: string;
         };
         Relationships: [
@@ -3956,6 +3968,175 @@ export type Database = {
         };
         Relationships: [];
       };
+      report_cache: {
+        Row: {
+          cache_key: string;
+          computed_at: string;
+          payload: Json;
+          report_id: string;
+        };
+        Insert: {
+          cache_key: string;
+          computed_at?: string;
+          payload: Json;
+          report_id: string;
+        };
+        Update: {
+          cache_key?: string;
+          computed_at?: string;
+          payload?: Json;
+          report_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "report_cache_report_id_fkey";
+            columns: ["report_id"];
+            isOneToOne: false;
+            referencedRelation: "reports";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      report_codes: {
+        Row: {
+          attempts: number;
+          code_hash: string;
+          email: string;
+          expires_at: string;
+          last_sent_at: string;
+          report_id: string;
+          sends: number;
+        };
+        Insert: {
+          attempts?: number;
+          code_hash: string;
+          email: string;
+          expires_at: string;
+          last_sent_at?: string;
+          report_id: string;
+          sends?: number;
+        };
+        Update: {
+          attempts?: number;
+          code_hash?: string;
+          email?: string;
+          expires_at?: string;
+          last_sent_at?: string;
+          report_id?: string;
+          sends?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "report_codes_report_id_fkey";
+            columns: ["report_id"];
+            isOneToOne: false;
+            referencedRelation: "reports";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      report_views: {
+        Row: {
+          country: string | null;
+          id: number;
+          report_id: string;
+          viewed_at: string;
+        };
+        Insert: {
+          country?: string | null;
+          id?: number;
+          report_id: string;
+          viewed_at?: string;
+        };
+        Update: {
+          country?: string | null;
+          id?: number;
+          report_id?: string;
+          viewed_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "report_views_report_id_fkey";
+            columns: ["report_id"];
+            isOneToOne: false;
+            referencedRelation: "reports";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      reports: {
+        Row: {
+          access: string;
+          allowed_emails: string[] | null;
+          config: Json;
+          created_at: string;
+          created_by: string | null;
+          expires_at: string | null;
+          form_id: string;
+          id: string;
+          password_hash: string | null;
+          revoked_at: string | null;
+          slug: string;
+          title: string;
+          updated_at: string;
+          workspace_id: string;
+        };
+        Insert: {
+          access?: string;
+          allowed_emails?: string[] | null;
+          config: Json;
+          created_at?: string;
+          created_by?: string | null;
+          expires_at?: string | null;
+          form_id: string;
+          id?: string;
+          password_hash?: string | null;
+          revoked_at?: string | null;
+          slug: string;
+          title: string;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          access?: string;
+          allowed_emails?: string[] | null;
+          config?: Json;
+          created_at?: string;
+          created_by?: string | null;
+          expires_at?: string | null;
+          form_id?: string;
+          id?: string;
+          password_hash?: string | null;
+          revoked_at?: string | null;
+          slug?: string;
+          title?: string;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "reports_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reports_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reports_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       response_comments: {
         Row: {
           author_id: string | null;
@@ -5729,6 +5910,10 @@ export type Database = {
           trial_return_plan: string | null;
           updated_at: string;
           white_label: Json | null;
+          invite_domains: string[];
+          require_mfa: boolean;
+          session_days: number;
+          sessions_revoked_at: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -5753,6 +5938,10 @@ export type Database = {
           trial_return_plan?: string | null;
           updated_at?: string;
           white_label?: Json | null;
+          invite_domains?: string[];
+          require_mfa?: boolean;
+          session_days?: number;
+          sessions_revoked_at?: string | null;
         };
         Update: {
           agency_id?: string | null;
@@ -5776,6 +5965,10 @@ export type Database = {
           trial_return_plan?: string | null;
           updated_at?: string;
           white_label?: Json | null;
+          invite_domains?: string[];
+          require_mfa?: boolean;
+          session_days?: number;
+          sessions_revoked_at?: string | null;
         };
         Relationships: [
           {
@@ -5856,6 +6049,10 @@ export type Database = {
         Returns: Json;
       };
       admin_customer_profile: { Args: { p_workspace_id: string }; Returns: Json };
+      admin_customer_responses: {
+        Args: { p_form_id?: string; p_workspace_id: string };
+        Returns: Json;
+      };
       admin_decide_change: {
         Args: { p_approve: boolean; p_id: string; p_note: string };
         Returns: Json;
@@ -5929,6 +6126,10 @@ export type Database = {
       };
       admin_message_list: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_open_alerts: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_open_responses: {
+        Args: { p_reason: string; p_workspace_id: string };
+        Returns: Json;
+      };
       admin_ops_health: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_ops_jobs: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_pause_form: {
@@ -6582,6 +6783,7 @@ export type Database = {
           verified_at: string;
         }[];
       };
+      end_workspace_sessions: { Args: { p_workspace_id: string }; Returns: number };
       experiment_stats: {
         Args: { target_experiment_id: string };
         Returns: {
@@ -6791,6 +6993,7 @@ export type Database = {
         Args: { p_metric: string; p_workspace_id: string };
         Returns: number;
       };
+      prune_audit_logs: { Args: Record<PropertyKey, never>; Returns: number };
       prune_operational_data: { Args: { p_batch?: number }; Returns: Json };
       prune_step_stats: { Args: Record<PropertyKey, never>; Returns: number };
       public_plans: {
@@ -6915,6 +7118,15 @@ export type Database = {
           p_since: string;
         };
         Returns: boolean;
+      };
+      report_source: {
+        Args: {
+          p_filters?: Json;
+          p_limit?: number;
+          p_offset?: number;
+          p_report_id: string;
+        };
+        Returns: Json;
       };
       request_plan_upgrade: {
         Args: { p_note: string; p_plan_id: string; p_workspace_id: string };
@@ -7187,6 +7399,8 @@ export type Database = {
         Args: { target_workspace_id: string };
         Returns: Database["public"]["Enums"]["workspace_role"];
       };
+      workspace_security_summary: { Args: { p_workspace_id: string }; Returns: Json };
+      workspace_session_check: { Args: { p_workspace_id: string }; Returns: string };
       workspace_status: { Args: { p_workspace_id: string }; Returns: string };
       workspace_storage_bytes: { Args: { p_workspace_id: string }; Returns: number };
       workspaces_requiring_sso: { Args: Record<PropertyKey, never>; Returns: number };

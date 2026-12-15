@@ -8,10 +8,28 @@ Last updated: 2026-12-15
 Owner's order: growth flywheel version 1 first, then the P2 specs with
 their plan gates as written. See DECISIONS.md (2026-12-14).
 
+- **Track C, P2 specs 9 and 13: built and checked locally.** Migrations
+  135 (shared reports) and 136 (SOC 2 groundwork) wait for the owner's
+  OK on production.
+  - **Spec 9, shareable results reports:** Responses → Reports (Pro and
+    up, 10 per form): pick and order questions, short answers only when
+    turned on (newest 20, any hidden), hide small groups, date range,
+    up to 3 viewer filters, payment total, PDF. Share by link, password
+    or email code, with an end date, turn off, new link. `/r/<slug>`
+    shows charts on desktop and phone, branded (white-label aware),
+    noindex; aggregates only, cached 5 minutes; PDF by pdf-lib.
+  - **Spec 13, engineering only:** an append-only audit log with actor
+    type, email, IP and browser, sign-ins and failed sign-ins, filters,
+    CSV export (audited) and a year's retention (two on Agency);
+    Settings → Security (Business and up): require 2FA, session length,
+    sign out everyone, allowed invite domains, recent events; staff
+    access shown to the customer, responses only with a reason and the
+    new "Support (with responses)" role; `docs/security/` (vendors,
+    incident response, backups, change management, with branch
+    protection for the owner to turn on).
 - **Track A, P2 specs 2, 3 and 11: deployed.** Migrations 132 (email
   marketing), 133 (Teams and Discord) and 134 (sheet sources) applied
   to production on 15 Dec 2026; commits 1c3ede6, 3e067a8 and 6f71968.
-  Next: track C (spec 9, then 13).
   - **Spec 2, email marketing:** Brevo, ActiveCampaign and MailerLite
     with the owner's key, next to Mailchimp: lists, mapped fields,
     names split, phones in E.164, tags, consent, each app's double

@@ -9,7 +9,16 @@ import { ROLE_LABEL } from "@/lib/admin/requests";
 import { requestStaffChangeAction } from "../../actions";
 import { cn } from "cn";
 
-const ROLES = ["owner", "admin", "support", "billing", "privacy", "read_only"] as const;
+const ROLES = [
+  "owner",
+  "admin",
+  "support",
+  "support_responses",
+  "engineer",
+  "billing",
+  "privacy",
+  "read_only",
+] as const;
 type Role = (typeof ROLES)[number];
 
 export type StaffChange =

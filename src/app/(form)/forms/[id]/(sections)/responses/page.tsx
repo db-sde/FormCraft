@@ -19,6 +19,7 @@ import {
   ListOrdered,
   ShieldBan,
   ShieldCheck,
+  Share2,
 } from "lucide-react";
 import {
   getConversionInsights,
@@ -794,13 +795,14 @@ export default async function ResponsesPage({
             <div
               role="tablist"
               aria-label="Show"
-              className="bg-accent grid grid-cols-3 gap-1 rounded-[12px] p-1"
+              className="bg-accent grid grid-cols-4 gap-1 rounded-[12px] p-1"
             >
               {(
                 [
                   ["table", "People", base],
                   ["summary", "Summary", `${base}?tab=summary`],
                   ["steps", "By question", `${base}?tab=steps`],
+                  ["reports", "Reports", `${base}/reports`],
                 ] as const
               ).map(([id, label, to]) => (
                 <Link
@@ -1004,6 +1006,16 @@ export default async function ResponsesPage({
                     {label}
                   </Link>
                 ))}
+                {/* Shareable results reports (P2 spec 9): their own page. */}
+                <Link
+                  role="tab"
+                  aria-selected={false}
+                  href={`${base}/reports`}
+                  className="fc-focus text-muted-foreground hover:bg-hover-wash hover:text-foreground flex items-center gap-1.5 rounded-[5px] px-3 py-[5px]"
+                >
+                  <Share2 className="size-3.5" />
+                  Reports
+                </Link>
               </div>
             )}
             {tab !== "steps" && (

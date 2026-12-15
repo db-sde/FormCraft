@@ -5,8 +5,9 @@ import { ThemeProvider as NextThemesProvider } from "next-themes";
 
 /**
  * Light / Dark / System for the creator app (Account settings). Follows
- * the OS by default. Respondent forms (/f/…) are always drawn in the
- * creator's own theme, so the app's dark mode is switched off there.
+ * the OS by default. Respondent forms (/f/…) and shared results reports
+ * (/r/…, P2 spec 9) are always drawn in the creator's own theme, so the
+ * app's dark mode is switched off there.
  */
 export function ThemeProvider({
   children,
@@ -24,7 +25,9 @@ export function ThemeProvider({
       enableSystem
       disableTransitionOnChange
       nonce={nonce}
-      forcedTheme={pathname?.startsWith("/f/") ? "light" : undefined}
+      forcedTheme={
+        pathname?.startsWith("/f/") || pathname?.startsWith("/r/") ? "light" : undefined
+      }
     >
       {children}
     </NextThemesProvider>

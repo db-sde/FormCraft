@@ -127,7 +127,8 @@ function over(used: number, limit: number | null | undefined): string | null {
 }
 
 /** One customer (admin handoff §5.3). No answers, files or secrets;
- * opening it is recorded in the audit trail. */
+ * opening it is recorded in the audit trail, and shown in the customer's
+ * own audit log (P2 spec 13, once an hour). */
 export default async function CustomerPage({
   params,
   searchParams,
@@ -242,6 +243,11 @@ export default async function CustomerPage({
             {can("audit.read") && (
               <Link href={`/admin/audit?workspace=${w.id}`} className={buttonClass()}>
                 View in audit trail
+              </Link>
+            )}
+            {can("responses.read") && (
+              <Link href={`/admin/customers/${w.id}/responses`} className={buttonClass()}>
+                Responses…
               </Link>
             )}
           </>

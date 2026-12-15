@@ -29,7 +29,7 @@ import {
 } from "@/domains/payments/stripe-connect";
 import { RetentionSettings } from "@/components/dashboard/retention-settings";
 import { AuditLog } from "@/components/dashboard/audit-log";
-import { listAuditLog } from "@/domains/audit";
+import { listAuditLog, parseAuditFilters, workspaceSecurity } from "@/domains/audit";
 import { listApiKeys } from "@/domains/api";
 import { getUsage, getWorkspacePlan } from "@/domains/billing";
 import {
@@ -129,6 +129,11 @@ export default async function SettingsPage({
     tab?: string;
     before?: string;
     notice?: string;
+    person?: string;
+    action?: string;
+    from?: string;
+    to?: string;
+    q?: string;
     connect_error?: string;
     checkout?: string;
     session_id?: string;
@@ -138,6 +143,7 @@ export default async function SettingsPage({
     stripe_connect?: string;
   }>;
 }) {
+  const query = await searchParams;
   const {
     tab: rawTab,
     before,
@@ -149,7 +155,7 @@ export default async function SettingsPage({
     billing: wantedBilling,
     currency: wantedCurrency,
     stripe_connect: stripeConnectResult,
-  } = await searchParams;
+  } = query;
   // The plan, billing period and currency picked on Pricing (P0-2, P0-3).
   const wantedInterval = parseBilling(wantedBilling) === "monthly" ? "month" : "year";
   const { supabase, user, workspace } = await getCurrentWorkspace();
@@ -276,6 +282,7 @@ export default async function SettingsPage({
   const fullAudit =
     tab === "audit" &&
     (await getWorkspacePlan(supabase, workspace.id)).entitlements.audit_log;
+  const auditFilters = fullAudit ? parseAuditFilters(query) : {};
   const auditRecords =
     tab === "audit" && canAdmin(workspace.role)
       ? (
@@ -283,9 +290,19 @@ export default async function SettingsPage({
             supabase,
             workspace.id,
             before ? Number(before) || undefined : undefined,
+            auditFilters,
           )
-        ).filter((r) => fullAudit || r.action.startsWith("support."))
+        ).filter(
+          (r) => fullAudit || r.actorType === "staff" || r.action.startsWith("support."),
+        )
       : null;
+  const auditPeople =
+    tab === "audit" && fullAudit && canAdmin(workspace.role)
+      ? (await listTeam(supabase, workspace.id)).members.map((m) => ({
+          id: m.userId,
+          name: m.name || m.email,
+        }))
+      : [];
   const workspaceRow =
     tab === "workspace"
       ? (
@@ -348,6 +365,7 @@ export default async function SettingsPage({
           getSsoSettings(supabase, workspace.id),
           supabase.rpc("scim_status", { p_workspace_id: workspace.id }),
           getWorkspacePlan(supabase, workspace.id),
+          workspaceSecurity(supabase, workspace.id),
         ])
       : null;
 
@@ -550,6 +568,8 @@ export default async function SettingsPage({
         {tab === "security" &&
           (securityData ? (
             <SecuritySettings
+              security={securityData[3]}
+              securityAllowed={securityData[2].entitlements.security_controls}
               sso={securityData[0]}
               ssoAllowed={securityData[2].entitlements.sso}
               scim={
@@ -597,9 +617,19 @@ export default async function SettingsPage({
             <AuditLog
               records={auditRecords}
               supportOnly={!fullAudit}
+              filters={auditFilters}
+              people={auditPeople}
               olderHref={
                 auditRecords.length === 50
-                  ? `/settings?tab=audit&before=${auditRecords[auditRecords.length - 1].id}`
+                  ? `/settings?${new URLSearchParams({
+                      tab: "audit",
+                      ...Object.fromEntries(
+                        (["person", "action", "from", "to", "q"] as const)
+                          .map((k) => [k, query[k]] as const)
+                          .filter((e): e is [(typeof e)[0], string] => Boolean(e[1])),
+                      ),
+                      before: String(auditRecords[auditRecords.length - 1].id),
+                    })}`
                   : null
               }
             />

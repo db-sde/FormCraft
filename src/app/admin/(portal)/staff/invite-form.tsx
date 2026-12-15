@@ -18,6 +18,8 @@ const ROLES = [
   ["support", "Support: look up customers, suspend or restore"],
   ["billing", "Billing: plans and their approvals"],
   ["privacy", "Privacy: privacy requests and their approvals"],
+  ["support_responses", "Support, and can read responses with a reason"],
+  ["engineer", "Engineer: operations, no customer changes"],
   ["read_only", "Read only: look, change nothing"],
   ["owner", "Owner: full control, including staff"],
 ] as const;

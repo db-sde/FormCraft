@@ -1,6 +1,7 @@
 "use server";
 
 import { recordAudit } from "@/domains/audit/record";
+import { inviteAllowed } from "@/domains/workspaces/security";
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -49,6 +50,30 @@ export async function inviteMemberAction(
   const admin = createAdminClient();
   if (!(await hitRateLimit(admin, `invite:${user.id}`, 30, 3_600_000)).allowed) {
     return { ok: false, message: "That's a lot of invitations. Try again later." };
+  }
+  // Allowed invite domains (P2 spec 13): anyone else is refused, and the
+  // attempt is recorded.
+  const { data: rules } = await admin
+    .from("workspaces")
+    .select("invite_domains")
+    .eq("id", workspace.id)
+    .single();
+  const domains = rules?.invite_domains ?? [];
+  if (!inviteAllowed(parsedEmail.data, domains)) {
+    await audit(admin, {
+      workspaceId: workspace.id,
+      actorId: user.id,
+      actorEmail: user.email ?? null,
+      action: "member.invite_blocked",
+      outcome: "denied",
+      metadata: { domain: parsedEmail.data.split("@").pop()?.toLowerCase() ?? null },
+    });
+    return {
+      ok: false,
+      message: `This workspace only invites people with ${domains
+        .map((d) => `@${d}`)
+        .join(", ")} emails. An admin can change this in Settings → Security.`,
+    };
   }
   try {
     const { path } = await createInvitation(admin, {

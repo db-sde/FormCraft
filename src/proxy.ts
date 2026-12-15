@@ -427,6 +427,22 @@ function editPage(request: NextRequest, headers: Headers): NextResponse {
   return response;
 }
 
+/** A shared results report (P2 spec 9): `/r/<slug>`. */
+const REPORT_PAGE = /^\/r\/[A-Za-z0-9]{22}\/?$/;
+
+/** A shared report: no session work, no Referer (the link is the key),
+ * never cached or indexed. */
+function reportPage(request: NextRequest, headers: Headers): NextResponse {
+  const { nonce, policy } = pageCsp(request, false);
+  headers.set("x-nonce", nonce);
+  headers.set("Content-Security-Policy", policy);
+  const response = withCsp(NextResponse.next({ request: { headers } }), policy);
+  response.headers.set("Referrer-Policy", "no-referrer");
+  response.headers.set("Cache-Control", "private, no-store");
+  response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  return response;
+}
+
 /** Every request gets an id (foundations §1): set here for the server
  * code behind it, and returned to the caller. */
 export async function proxy(incoming: NextRequest) {
@@ -515,6 +531,11 @@ async function route(incoming: NextRequest) {
     const headers = new Headers(request.headers);
     headers.delete(CUSTOM_DOMAIN_HEADER);
     return editPage(request, headers);
+  }
+  if (REPORT_PAGE.test(path)) {
+    const headers = new Headers(request.headers);
+    headers.delete(CUSTOM_DOMAIN_HEADER);
+    return reportPage(request, headers);
   }
   if (BLOCK_PAGE.test(path)) {
     const headers = new Headers(request.headers);

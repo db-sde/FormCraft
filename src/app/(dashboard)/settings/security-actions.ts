@@ -9,6 +9,8 @@ import { audit } from "@/domains/audit";
 import { canAdmin } from "@/domains/workspaces";
 import { EntitlementError, requireFeature } from "@/domains/billing/entitlements";
 import { createScimToken, revokeScimToken } from "@/domains/identity/scim";
+import { parseInviteDomains } from "@/domains/workspaces/security";
+import { verifiedTotpFactor } from "@/domains/identity/mfa";
 import {
   deletePersonData,
   EMAIL_PATTERN,
@@ -198,4 +200,125 @@ export async function deletePersonAction(
   } catch {
     return { ok: false, message: "Couldn't delete. Please try again." };
   }
+}
+
+/** The workspace security settings (P2 spec 13), on Business and up. */
+async function securityAdmin(): Promise<
+  { ok: true; ctx: NonNullable<Awaited<ReturnType<typeof adminOrFail>>> } | Fail
+> {
+  const ctx = await adminOrFail();
+  if (!ctx) return ADMINS_ONLY;
+  try {
+    await requireFeature(ctx.supabase, ctx.workspace.id, "security_controls");
+  } catch (error) {
+    return {
+      ok: false,
+      message: error instanceof EntitlementError ? error.message : "Not available.",
+    };
+  }
+  return { ok: true, ctx };
+}
+
+/** Require two-factor authentication for every member, enforced at their
+ * next request (they set it up before going on). */
+export async function setRequireMfaAction(on: boolean): Promise<{ ok: true } | Fail> {
+  const gate = await securityAdmin();
+  if (!gate.ok) return gate;
+  const { ctx } = gate;
+  // Requiring it of everyone starts with the person asking: otherwise
+  // their own next click would stop at the set-up page.
+  if (on && !(await verifiedTotpFactor(ctx.supabase))) {
+    return {
+      ok: false,
+      message:
+        "Set up two-factor authentication on your own account first (Settings → Account), then require it for everyone.",
+    };
+  }
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from("workspaces")
+    .update({ require_mfa: Boolean(on) })
+    .eq("id", ctx.workspace.id);
+  if (error) return { ok: false, message: "Couldn't save. Try again." };
+  await audit(admin, {
+    workspaceId: ctx.workspace.id,
+    actorId: ctx.user.id,
+    actorEmail: ctx.user.email ?? null,
+    action: "security.mfa_required_changed",
+    metadata: { required: Boolean(on) },
+  });
+  revalidatePath("/settings");
+  return { ok: true };
+}
+
+const SESSION_DAYS = [1, 7, 14, 30] as const;
+
+/** How long a sign-in lasts in this workspace before logging in again. */
+export async function setSessionDaysAction(days: number): Promise<{ ok: true } | Fail> {
+  if (!SESSION_DAYS.includes(days as (typeof SESSION_DAYS)[number]))
+    return { ok: false, message: "Choose 1, 7, 14 or 30 days." };
+  const gate = await securityAdmin();
+  if (!gate.ok) return gate;
+  const { ctx } = gate;
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from("workspaces")
+    .update({ session_days: days })
+    .eq("id", ctx.workspace.id);
+  if (error) return { ok: false, message: "Couldn't save. Try again." };
+  await audit(admin, {
+    workspaceId: ctx.workspace.id,
+    actorId: ctx.user.id,
+    actorEmail: ctx.user.email ?? null,
+    action: "security.session_length_changed",
+    metadata: { days },
+  });
+  revalidatePath("/settings");
+  return { ok: true };
+}
+
+/** Sign out everyone in the workspace, the person doing it included. */
+export async function endAllSessionsAction(): Promise<{ ok: true } | Fail> {
+  const gate = await securityAdmin();
+  if (!gate.ok) return gate;
+  const { ctx } = gate;
+  const admin = createAdminClient();
+  // Recorded first: the session doing it ends with the rest.
+  await audit(admin, {
+    workspaceId: ctx.workspace.id,
+    actorId: ctx.user.id,
+    actorEmail: ctx.user.email ?? null,
+    action: "security.sessions_ended",
+  });
+  const { error } = await admin.rpc("end_workspace_sessions", {
+    p_workspace_id: ctx.workspace.id,
+  });
+  if (error) return { ok: false, message: "Couldn't sign everyone out. Try again." };
+  return { ok: true };
+}
+
+/** Invites only to emails at these domains (empty: anyone). */
+export async function setInviteDomainsAction(
+  input: string,
+): Promise<{ ok: true; domains: string[] } | Fail> {
+  const parsed = parseInviteDomains(input);
+  if (!parsed.ok) return parsed;
+  const gate = await securityAdmin();
+  if (!gate.ok) return gate;
+  const { ctx } = gate;
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from("workspaces")
+    .update({ invite_domains: parsed.domains })
+    .eq("id", ctx.workspace.id);
+  if (error) return { ok: false, message: "Couldn't save. Try again." };
+  await audit(admin, {
+    workspaceId: ctx.workspace.id,
+    actorId: ctx.user.id,
+    actorEmail: ctx.user.email ?? null,
+    action: "security.invite_domains_changed",
+    metadata: { domains: parsed.domains.join(", ") || null },
+  });
+  revalidatePath("/settings");
+  return { ok: true, domains: parsed.domains };
 }
