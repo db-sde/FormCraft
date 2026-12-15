@@ -668,7 +668,8 @@ describe("Pipedrive (F-40)", () => {
     ]);
     const id = await submitted({ q_name: "Jo", q_email: "jo@example.com" });
     await enqueueConnectorSyncs(admin, id, { fetch: app.fetcher });
-    expect((await jobsFor(id))[0]).toMatchObject({ status: "exhausted" });
+    // It waits for the reconnect (P2 spec 1) instead of giving up.
+    expect((await jobsFor(id))[0]).toMatchObject({ status: "held" });
     const { data } = await admin
       .from("connector_connections")
       .select("status")
@@ -676,6 +677,8 @@ describe("Pipedrive (F-40)", () => {
       .eq("provider", "pipedrive")
       .single();
     expect(data?.status).toBe("invalid");
+    // Sent on reconnecting (integration-hub.test.ts): not by the next test.
+    await admin.from("connector_jobs").delete().eq("response_id", id);
   });
 
   it("finds the person by email and makes one lead per response", async () => {

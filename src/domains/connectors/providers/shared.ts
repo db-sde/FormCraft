@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import type { Choice, FieldInfo } from "../catalog";
 import { providerCall, usableTokens, type Connection } from "../framework";
+import type { KeyConnector } from "./keyed";
 
 type Client = SupabaseClient<Database>;
 
@@ -13,6 +14,8 @@ export type ApiCtx = { admin: Client; connection: Connection; fetch: typeof fetc
 export type ProviderAdapter = {
   choices(ctx: ApiCtx, source: string, parent?: string): Promise<Choice[]>;
   fields(ctx: ApiCtx, settings: Record<string, unknown>): Promise<FieldInfo[]>;
+  /** Apps connected with a pasted key (P2 spec 1). */
+  keys?: KeyConnector;
 };
 
 /** A refusal or failure while configuring, worded for the creator. */

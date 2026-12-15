@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { CONNECTOR_PLAN_FEATURE } from "@/domains/connectors/plans";
 import { notOnPlanMessage } from "@/domains/billing/entitlements";
 import { UPLOAD_ANSWER_TYPES } from "@/domains/forms/schema/question-types";
@@ -93,14 +92,25 @@ import { NotificationRulesPanel } from "@/components/integrations/notification-r
 import { listNotificationRules } from "@/domains/notifications/rules";
 import { listFormDocuments } from "@/domains/documents/issue";
 import { assignableMembers } from "@/domains/responses/records";
-import { AppsPanel, type AppState } from "@/components/integrations/apps-panel";
+import {
+  AppCatalogue,
+  type BrokenConnection,
+  type CatalogueTile,
+  type OnFormItem,
+} from "@/components/integrations/app-catalogue";
+import { AppDetail } from "@/components/integrations/app-detail";
 import { APPS } from "@/domains/connectors/catalog";
+import { TILES } from "@/domains/connectors/directory";
+import {
+  listConnectorLog,
+  parseLogQuery,
+  weekStatsByLink,
+} from "@/domains/connectors/log";
 import { listLinks } from "@/domains/connectors/links";
 import { sourceOptions } from "@/domains/connectors/mapping";
 import { isConfigured } from "@/domains/connectors/oauth";
 import { canAdmin } from "@/domains/workspaces";
 import { hasPermission } from "@/domains/workspaces/permissions";
-import { Blocks } from "lucide-react";
 import { NotSetUpYet } from "@/components/not-set-up-yet";
 import { notSetUpMessage } from "@/lib/not-set-up";
 
@@ -197,6 +207,9 @@ export default async function IntegrationsPage({
     connect_error?: string;
     section?: string;
     webhook?: string;
+    app?: string;
+    tab?: string;
+    reconnect?: string;
     filter?: string;
     range?: string;
     q?: string;
@@ -211,6 +224,9 @@ export default async function IntegrationsPage({
     connect_error: connectError,
     section: sectionParam,
     webhook: webhookParam,
+    app: appParam,
+    tab: tabParam,
+    reconnect: reconnectParam,
     ...logParams
   } = await searchParams;
   const { supabase, user, workspace, form, isLive, publishState, hasUnpublishedChanges } =
@@ -280,46 +296,30 @@ export default async function IntegrationsPage({
         .maybeSingle(),
       supabase.from("coupons").select("*").eq("form_id", formId).order("created_at"),
     ]);
-  // Business apps (Phase 6): only those set up on this server can be
-  // connected; the rest are named as not set up on this site yet,
-  // with no Connect button.
-  const offeredApps = APPS.filter((a) => isConfigured(a.provider));
-  const comingApps = APPS.filter((a) => !isConfigured(a.provider)).map((a) => a.label);
-  const [links, mayManageApps, { data: appConnections }] = offeredApps.length
-    ? await Promise.all([
-        listLinks(supabase, formId),
-        canAdmin(workspace.role)
-          ? Promise.resolve(true)
-          : hasPermission(supabase, workspace.id, "manage_integrations"),
-        supabase.rpc("connector_status", { p_workspace_id: workspace.id }),
-      ])
-    : [[], false, { data: [] }];
-  const appStates: AppState[] = offeredApps.map((app) => {
-    const connection = appConnections?.find(
-      (c) => c.provider === app.provider && c.user_id === null && c.status !== "revoked",
+  // Business apps (Phase 6): those set up on this server, and every app
+  // connected with a pasted key (P2 spec 1). The rest are named as not set
+  // up on this site yet, with no Connect button.
+  const offeredApps = APPS.filter((a) => a.keyAuth || isConfigured(a.provider));
+  const [links, mayManageApps, { data: appConnections }] = await Promise.all([
+    listLinks(supabase, formId),
+    canAdmin(workspace.role)
+      ? Promise.resolve(true)
+      : hasPermission(supabase, workspace.id, "manage_integrations"),
+    supabase.rpc("connector_status", { p_workspace_id: workspace.id }),
+  ]);
+  const workspaceConnectionOf = (provider: string) =>
+    appConnections?.find(
+      (c) => c.provider === provider && c.user_id === null && c.status !== "revoked",
     );
-    const link = links.find((l) => l.provider === app.provider);
-    const feature = CONNECTOR_PLAN_FEATURE[app.provider];
-    return {
-      provider: app.provider,
-      // Not on the plan: said on the card, not after a click (QA FC15-71).
-      lockedReason: feature && !entitlements[feature] ? notOnPlanMessage(feature) : null,
-      connection: connection
-        ? {
-            label: connection.label,
-            status: connection.status === "ok" ? "ok" : "invalid",
-          }
-        : null,
-      link: link
-        ? {
-            enabled: link.enabled,
-            settings: link.settings,
-            mapping: link.mapping,
-            condition: link.condition,
-          }
-        : null,
-    };
-  });
+  // The last 7 days of each app this form sends to (the strip, the tiles).
+  const statsByLink = await weekStatsByLink(
+    supabase,
+    links.map((l) => l.id),
+  );
+  const appPlanLock = (provider: string) => {
+    const feature = CONNECTOR_PLAN_FEATURE[provider];
+    return feature && !entitlements[feature] ? minimumPlan(feature) : null;
+  };
   // Webhooks and n8n (F-49): the same signed requests.
   const endpoints = allEndpoints.filter((e) => e.kind === "webhook" || e.kind === "n8n");
   const slackEndpoints = allEndpoints.filter((e) => e.kind === "slack");
@@ -417,7 +417,7 @@ export default async function IntegrationsPage({
     confirmation: confirmation.enabled,
     payments: !!readPaymentConfig(tracking?.payment_config ?? null),
     hubspot: !!hubspotEndpoint,
-    apps: appStates.filter((a) => a.link?.enabled).length,
+    apps: links.filter((l) => l.enabled && !l.pausedReason).length,
     lookups: lookups.length,
     pdf: documents.some((d) => d.enabled),
     analytics: !!(
@@ -451,6 +451,218 @@ export default async function IntegrationsPage({
     key === "overview"
       ? `/forms/${formId}/integrations`
       : `/forms/${formId}/integrations?section=${key}`;
+
+  // The catalogue (P2 spec 1, int-01) and one app's page (int-02).
+  const appHref = (provider: string) =>
+    `/forms/${formId}/integrations?section=apps&app=${provider}`;
+  const catalogue =
+    section === "apps"
+      ? (() => {
+          const tiles: CatalogueTile[] = [];
+          const onForm: OnFormItem[] = [];
+          for (const t of TILES) {
+            const base = {
+              key: t.key,
+              name: t.name,
+              blurb: t.blurb,
+              category: t.category,
+              isNew: t.isNew,
+              popular: t.popular,
+              initials: t.initials,
+              color: t.color,
+            };
+            const lockedPlan =
+              t.feature && !entitlements[t.feature] ? minimumPlan(t.feature) : null;
+            if (t.target.kind === "app") {
+              const provider = t.target.provider;
+              const offered = offeredApps.some((a) => a.provider === provider);
+              const link = links.find((l) => l.provider === provider);
+              const connection = workspaceConnectionOf(provider);
+              const stats = link ? statsByLink.get(link.id) : undefined;
+              const failed = stats?.failed ?? 0;
+              const live = !!link && link.enabled;
+              const badge = !link
+                ? ""
+                : connection?.status === "invalid"
+                  ? "Reconnect"
+                  : link.pausedReason
+                    ? "Paused"
+                    : !link.enabled
+                      ? "Off"
+                      : failed
+                        ? `${failed} failed`
+                        : "On";
+              const tone =
+                badge === "On"
+                  ? ("ok" as const)
+                  : badge === "Off"
+                    ? ("off" as const)
+                    : badge === "Reconnect"
+                      ? ("err" as const)
+                      : ("warn" as const);
+              tiles.push({
+                ...base,
+                href: appHref(provider),
+                lockedPlan: connection || link ? null : appPlanLock(provider),
+                state: !offered
+                  ? "not_set_up"
+                  : live
+                    ? "on_form"
+                    : connection
+                      ? "connected"
+                      : "available",
+                note: live
+                  ? failed
+                    ? `${failed} failed`
+                    : stats?.delivered
+                      ? "all delivered"
+                      : "nothing sent yet"
+                  : null,
+                noteTone: failed ? "err" : "muted",
+              });
+              if (link)
+                onForm.push({
+                  key: t.key,
+                  name: t.name,
+                  initials: t.initials,
+                  color: t.color,
+                  href: appHref(provider),
+                  detail: failed
+                    ? `${failed} failed · ${stats?.delivered ?? 0} sent this week`
+                    : `${stats?.delivered ?? 0} sent this week`,
+                  badge,
+                  tone,
+                  provider,
+                  failed,
+                });
+              continue;
+            }
+            const href =
+              t.target.kind === "section"
+                ? sectionHref(t.target.section as SectionKey)
+                : t.target.href;
+            const status =
+              t.target.kind === "section"
+                ? statuses[t.target.section as Exclude<SectionKey, "overview">]
+                : null;
+            // Stripe and Razorpay share the Payments section: only the one
+            // in use counts as on the form.
+            const paymentProvider = readPaymentConfig(
+              tracking?.payment_config ?? null,
+            )?.provider;
+            const active =
+              !!status?.active &&
+              (t.target.kind !== "section" ||
+                t.target.section !== "payments" ||
+                paymentProvider === t.key);
+            tiles.push({
+              ...base,
+              href,
+              lockedPlan: active ? null : lockedPlan,
+              state: active ? "on_form" : "available",
+              note: active ? (status?.text ?? "On") : null,
+              noteTone: status?.tone === "err" ? "err" : "muted",
+            });
+            if (active && t.key !== "email")
+              onForm.push({
+                key: t.key,
+                name: t.name,
+                initials: t.initials,
+                color: t.color,
+                href,
+                detail: t.blurb,
+                badge: status?.text ?? "On",
+                tone:
+                  status?.tone === "err"
+                    ? "err"
+                    : status?.tone === "warn"
+                      ? "warn"
+                      : status?.tone === "off"
+                        ? "off"
+                        : "ok",
+                failed: 0,
+              });
+          }
+          const broken: BrokenConnection[] = links
+            .filter(
+              (l) => l.enabled && workspaceConnectionOf(l.provider)?.status === "invalid",
+            )
+            .map((l) => ({
+              provider: l.provider,
+              name: TILES.find((t) => t.key === l.provider)?.name ?? l.provider,
+              href: `${appHref(l.provider)}&reconnect=1`,
+              waiting: statsByLink.get(l.id)?.waiting ?? 0,
+            }));
+          return { tiles, onForm, broken };
+        })()
+      : null;
+  const openApp =
+    section === "apps" && appParam
+      ? (offeredApps.find((a) => a.provider === appParam) ??
+        APPS.find((a) => a.provider === appParam && a.keyAuth))
+      : undefined;
+  const appDetail = openApp
+    ? await (async () => {
+        const link = links.find((l) => l.provider === openApp.provider) ?? null;
+        const connection = workspaceConnectionOf(openApp.provider);
+        const tile = TILES.find((t) => t.key === openApp.provider);
+        const query = parseLogQuery(logParams);
+        const [log, { data: usedRows }, { data: brokenRow }] = await Promise.all([
+          link ? listConnectorLog(supabase, link.id, query) : Promise.resolve(null),
+          supabase
+            .from("connector_links")
+            .select("form_id, forms!inner(title, workspace_id, deleted_at)")
+            .eq("provider", openApp.provider)
+            .eq("enabled", true)
+            .eq("forms.workspace_id", workspace.id)
+            .is("forms.deleted_at", null)
+            .limit(50),
+          connection
+            ? createAdminClient()
+                .from("connector_connections")
+                .select("broken_at")
+                .eq("id", connection.id)
+                .maybeSingle()
+            : Promise.resolve({ data: null }),
+        ]);
+        return {
+          app: openApp,
+          initials: tile?.initials ?? openApp.label.slice(0, 2).toUpperCase(),
+          color: tile?.color ?? "#3d3d3d",
+          connection: connection
+            ? {
+                label: connection.label,
+                status:
+                  connection.status === "ok" ? ("ok" as const) : ("invalid" as const),
+                brokenAt: brokenRow?.broken_at ?? null,
+              }
+            : null,
+          connectHref:
+            !openApp.keyAuth && isConfigured(openApp.provider)
+              ? `/api/connectors/${openApp.provider}/authorize?returnTo=${encodeURIComponent(appHref(openApp.provider))}`
+              : null,
+          lockedPlan: appPlanLock(openApp.provider),
+          link: link
+            ? {
+                enabled: link.enabled,
+                settings: link.settings,
+                mapping: link.mapping,
+                condition: link.condition,
+                sendEdits: link.sendEdits,
+                pausedReason: link.pausedReason,
+                pausedAt: link.pausedAt,
+              }
+            : null,
+          stats: link ? (statsByLink.get(link.id) ?? null) : null,
+          log,
+          query,
+          usedBy: (usedRows ?? []).map((r) => ({
+            id: r.form_id,
+            title: (r.forms as { title: string } | null)?.title ?? "Untitled",
+          })),
+        };
+      })()
+    : null;
 
   // No upgrade or pricing links on an agency's own address.
   const { onAppHost } = await currentAppHost();
@@ -666,75 +878,58 @@ export default async function IntegrationsPage({
           </Section>
         );
       case "apps":
+        if (appDetail)
+          return (
+            <AppDetail
+              formId={formId}
+              {...appDetail}
+              canManage={mayManageApps}
+              tab={tabParam === "log" ? "log" : "setup"}
+              reconnect={reconnectParam === "1"}
+              schema={schema}
+              sources={schema ? sourceOptions(schema) : []}
+              questions={numbered.map(({ question: q, number }) => ({
+                id: q.id,
+                type: q.type,
+                label: `${number} · ${q.label.trim() || "Untitled"}`,
+              }))}
+            />
+          );
         return (
-          <Section
-            icon={<Blocks />}
-            tint="live"
-            title="Apps"
-            description="Send each completed response to Airtable, Notion, Mailchimp or your CRM. Connect an app once for the workspace, then choose here where this form's responses go. A failed sync never loses a response; it's on the response's timeline, where you can send it again."
-          >
-            {appStates.length === 0 ? (
-              <NotSetUpYet feature="Apps" plural>
-                That&apos;s {new Intl.ListFormat("en").format(comingApps)}. Webhooks
-                (above) work now, including to an n8n workflow.
-              </NotSetUpYet>
-            ) : (
-              <div className="flex flex-col gap-3.5">
-                {appConnected && appStates.some((a) => a.provider === appConnected) && (
-                  <div
-                    role="status"
-                    className="flex gap-2.5 rounded-sm border border-[var(--alert-success-border)] bg-[var(--alert-success-bg)] px-3 py-[11px] text-[13.5px] text-[var(--alert-success-fg)]"
-                  >
-                    <CircleCheck className="mt-px size-[17px] shrink-0" />
-                    <span>
-                      <b>Connected.</b> Choose where this form&apos;s responses go below.
-                    </span>
-                  </div>
-                )}
-                {connectError && (
-                  <div
-                    role="alert"
-                    className="flex gap-2.5 rounded-sm border border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] px-3 py-[11px] text-[13.5px] text-[var(--alert-error-fg)]"
-                  >
-                    <CircleAlert className="mt-px size-[17px] shrink-0" />
-                    <span>
-                      {CONNECT_ERRORS[connectError] ?? CONNECT_ERRORS.exchange_failed}
-                    </span>
-                  </div>
-                )}
-                <AppsPanel
-                  formId={formId}
-                  apps={appStates}
-                  canManage={mayManageApps}
-                  schema={schema}
-                  sources={schema ? sourceOptions(schema) : []}
-                  questions={numbered.map(({ question: q, number }) => ({
-                    id: q.id,
-                    type: q.type,
-                    label: `${number} · ${q.label.trim() || "Untitled"}`,
-                  }))}
-                />
-                {comingApps.length > 0 && (
-                  <p className="text-muted-foreground text-[13px]">
-                    Not set up on this site yet (no Connect button until they are):{" "}
-                    {new Intl.ListFormat("en").format(comingApps)}.
-                  </p>
-                )}
+          <div className="flex flex-col gap-3.5">
+            {appConnected && (
+              <div
+                role="status"
+                className="flex gap-2.5 rounded-sm border border-[var(--alert-success-border)] bg-[var(--alert-success-bg)] px-3 py-[11px] text-[13.5px] text-[var(--alert-success-fg)]"
+              >
+                <CircleCheck className="mt-px size-[17px] shrink-0" />
+                <span>
+                  <b>Connected.</b> Open the app to choose where this form&apos;s
+                  responses go.
+                </span>
               </div>
             )}
-            {/* Google Calendar belongs to bookings (#43 is part of #27): each
-                  host connects their own calendar there (QA run 14). */}
-            <p className="text-muted-foreground mt-3 text-[13px]">
-              Looking for Google Calendar? Each host connects their own calendar in{" "}
-              <Link
-                href="/bookings"
-                className="text-foreground underline underline-offset-2"
+            {connectError && (
+              <div
+                role="alert"
+                className="flex gap-2.5 rounded-sm border border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] px-3 py-[11px] text-[13.5px] text-[var(--alert-error-fg)]"
               >
-                Bookings
-              </Link>
-              , for forms with a Booking question.
-            </p>
-          </Section>
+                <CircleAlert className="mt-px size-[17px] shrink-0" />
+                <span>
+                  {CONNECT_ERRORS[connectError] ?? CONNECT_ERRORS.exchange_failed}
+                </span>
+              </div>
+            )}
+            {catalogue && (
+              <AppCatalogue
+                formId={formId}
+                tiles={catalogue.tiles}
+                onForm={catalogue.onForm}
+                broken={catalogue.broken}
+                canManage={mayManageApps}
+              />
+            )}
+          </div>
         );
       case "lookups":
         return (
@@ -971,17 +1166,23 @@ export default async function IntegrationsPage({
           href={
             section === "webhooks" && openEndpoint
               ? sectionHref("webhooks")
-              : `/forms/${formId}/integrations`
+              : appDetail
+                ? sectionHref("apps")
+                : `/forms/${formId}/integrations`
           }
           back={
             section === "webhooks" && openEndpoint
               ? "Back to webhooks"
-              : "Back to integrations"
+              : appDetail
+                ? "Back to apps"
+                : "Back to integrations"
           }
           title={
             section === "webhooks" && openEndpoint
               ? openEndpoint.name || hostOf(openEndpoint.url)
-              : integrationSectionLabel(section)
+              : appDetail
+                ? appDetail.app.label
+                : integrationSectionLabel(section)
           }
         />
       )}
@@ -1019,11 +1220,15 @@ export default async function IntegrationsPage({
 
       <div
         className={cn(
-          "grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8",
+          "grid gap-6 lg:gap-8",
+          // One app's page (int-02) takes the width, with its own back arrow.
+          !appDetail && "lg:grid-cols-[220px_minmax(0,1fr)]",
           phoneList && "max-md:hidden",
         )}
       >
-        <IntegrationsNav current={section} statuses={statuses} hrefFor={sectionHref} />
+        {!appDetail && (
+          <IntegrationsNav current={section} statuses={statuses} hrefFor={sectionHref} />
+        )}
         <div className="min-w-0">
           {section === "overview" ? (
             <IntegrationsOverview

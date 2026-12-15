@@ -3,7 +3,7 @@ import type { Database, Json } from "@/lib/supabase/database.types";
 import { decryptJson, encryptJson, type EncryptedPayload } from "@/lib/crypto/encryption";
 import { isExhausted, nextBackoffDelayMs } from "@/domains/webhooks/backoff";
 import { refreshIfNeeded, TokenError, type Tokens } from "./oauth";
-import { isReplayable } from "./catalog";
+import { appInfo, isReplayable } from "./catalog";
 import { SQL_NULL } from "@/lib/supabase/sql-null";
 import { connectorAllowed } from "./plans";
 
@@ -39,6 +39,11 @@ export type Connection = {
   tokens: Tokens;
 };
 
+/** Why a delivery waits instead of running (P2 spec 1): its connection
+ * needs reconnecting, its link is paused, or the plan no longer
+ * includes the app. Held jobs don't use up tries. */
+export type HeldReason = "reconnect" | "paused" | "plan";
+
 export type ActionResult =
   | {
       ok: true;
@@ -46,8 +51,20 @@ export type ActionResult =
       /** Nothing to do, on purpose (no consent, nothing mapped): shown
        * as skipped with this reason. */
       skipped?: string;
+      /** Not run now: waits for this (a paused link). */
+      held?: HeldReason;
+      /** The app's HTTP status, for the delivery log. */
+      code?: number;
     }
-  | { ok: false; retry: boolean; error: string; auth?: boolean };
+  | {
+      ok: false;
+      retry: boolean;
+      error: string;
+      auth?: boolean;
+      code?: number;
+      /** The app's Retry-After, honoured when it's longer than backoff. */
+      retryAfterMs?: number;
+    };
 
 export type ActionContext = {
   admin: Client;
@@ -129,6 +146,8 @@ export async function saveConnection(
     ) as unknown as Json,
     label: input.label?.slice(0, 200) ?? null,
     status: "ok" as const,
+    broken_at: null,
+    alerted_at: null,
     created_by: input.createdBy,
     updated_at: new Date().toISOString(),
     ...(input.settings ? { settings: input.settings as Json } : {}),
@@ -142,6 +161,8 @@ export async function saveConnection(
         .single()
     : await admin.from("connector_connections").insert(row).select("id").single();
   if (error || !data) throw error ?? new Error("connection not saved");
+  // Reconnected: deliveries held for it go out (under 7 days old).
+  if (found) await releaseHeldJobs(admin, { connectionId: data.id, reason: "reconnect" });
   return data.id;
 }
 
@@ -231,10 +252,18 @@ export async function markConnection(
   id: string,
   status: "invalid" | "revoked",
 ) {
+  const now = new Date().toISOString();
   await admin
     .from("connector_connections")
-    .update({ status, updated_at: new Date().toISOString() })
+    .update({ status, updated_at: now })
     .eq("id", id);
+  // When it broke, for the page and the daily email (spec 1).
+  if (status === "invalid")
+    await admin
+      .from("connector_connections")
+      .update({ broken_at: now })
+      .eq("id", id)
+      .is("broken_at", null);
 }
 
 /** Disconnects: no further jobs run for it (theirs are skipped). */
@@ -281,9 +310,14 @@ export async function enqueueJob(
     responseId?: string | null;
     bookingId?: string | null;
     payload?: Record<string, unknown>;
+    /** The form link a response delivery is for (the delivery log). */
+    linkId?: string | null;
+    event?: DeliveryEvent;
     /** Recorded as skipped with this reason instead of queued (a
      * condition that didn't match), so the timeline says why. */
     skipped?: string;
+    /** Queued but waiting (a paused link). */
+    held?: HeldReason;
   },
 ): Promise<void> {
   await admin.from("connector_jobs").upsert(
@@ -296,10 +330,77 @@ export async function enqueueJob(
       response_id: job.responseId ?? null,
       booking_id: job.bookingId ?? null,
       payload: (job.payload ?? {}) as Json,
-      ...(job.skipped ? { status: "skipped" as const, last_error: job.skipped } : {}),
+      link_id: job.linkId ?? null,
+      event: job.event ?? (job.action === "sync_response" ? "response.created" : "other"),
+      ...(job.skipped
+        ? { status: "skipped" as const, last_error: job.skipped }
+        : job.held
+          ? {
+              status: "held" as const,
+              held_reason: job.held,
+              last_error: HELD_TEXT[job.held],
+            }
+          : {}),
     },
     { onConflict: "idempotency_key", ignoreDuplicates: true },
   );
+}
+
+export type DeliveryEvent = "response.created" | "response.updated" | "test";
+
+/** What a held delivery says in the log while it waits. */
+export const HELD_TEXT: Record<HeldReason, string> = {
+  reconnect: "Waiting for the connection to be reconnected",
+  paused: "Waiting: this integration is paused",
+  plan: "Waiting: the workspace's plan doesn't include this app",
+};
+
+/** Reconnected deliveries older than this aren't sent (spec 1). */
+export const HELD_MAX_AGE_MS = 7 * 24 * 60 * 60_000;
+
+/**
+ * Sends held deliveries again: a reconnected connection's (those under 7
+ * days old; older ones are given up, and can still be retried by hand),
+ * a resumed link's, or a workspace's again on a plan with the app.
+ */
+export async function releaseHeldJobs(
+  admin: Client,
+  scope: { reason: HeldReason } & (
+    | { connectionId: string }
+    | { linkId: string }
+    | { workspaceId: string; provider: string }
+  ),
+): Promise<number> {
+  const now = Date.now();
+  const filter = <Q extends { eq: (c: string, v: string) => Q }>(q: Q): Q => {
+    let out = q.eq("status", "held").eq("held_reason", scope.reason);
+    if ("connectionId" in scope) out = out.eq("connection_id", scope.connectionId);
+    else if ("linkId" in scope) out = out.eq("link_id", scope.linkId);
+    else out = out.eq("workspace_id", scope.workspaceId).eq("provider", scope.provider);
+    return out;
+  };
+  if (scope.reason === "reconnect") {
+    await filter(
+      admin.from("connector_jobs").update({
+        status: "exhausted",
+        held_reason: null,
+        last_error:
+          "Waited over 7 days for the connection, so it wasn't sent. Retry it to send it now.",
+        updated_at: new Date(now).toISOString(),
+      }),
+    ).lt("created_at", new Date(now - HELD_MAX_AGE_MS).toISOString());
+  }
+  const { data } = await filter(
+    admin.from("connector_jobs").update({
+      status: "pending",
+      held_reason: null,
+      last_error: null,
+      // A minute back: due at once even if this server's clock is ahead.
+      next_attempt_at: new Date(now - 60_000).toISOString(),
+      updated_at: new Date(now).toISOString(),
+    }),
+  ).select("id");
+  return data?.length ?? 0;
 }
 
 const BATCH = 25;
@@ -336,16 +437,95 @@ export async function dispatchConnectorJobs(
   return { processed: jobs?.length ?? 0 };
 }
 
-async function finish(admin: Client, job: JobRow, outcome: ActionResult) {
+// --- the delivery log's notes -------------------------------------------------
+
+/** What a sync sent, noted by loadSync for the log: field names and the
+ * values to keep out of error messages. Keyed by the job being run. */
+const SENT = new WeakMap<JobRow, Record<string, unknown>>();
+
+export function noteSentFields(job: JobRow, fields: Record<string, unknown>) {
+  SENT.set(job, fields);
+}
+
+/** Field names and sizes (characters), never values (spec 1). */
+export function requestSummary(
+  fields: Record<string, unknown>,
+): { field: string; size: number }[] {
+  return Object.entries(fields)
+    .filter(([, v]) => v !== null && v !== undefined)
+    .slice(0, 100)
+    .map(([field, v]) => ({ field: field.slice(0, 120), size: String(v).length }));
+}
+
+/** An app's error with the response's own values taken out: apps quote
+ * what they refused ("foo@bar is invalid"), and the log keeps no answers. */
+export function redactValues(text: string, fields: Record<string, unknown>): string {
+  const values = Object.values(fields)
+    .filter((v): v is string | number => typeof v === "string" || typeof v === "number")
+    .map((v) => String(v).trim())
+    .filter((v) => v.length >= 3)
+    .sort((a, b) => b.length - a.length);
+  let out = text;
+  for (const v of values) {
+    out = out.replace(
+      new RegExp(v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"),
+      "[answer]",
+    );
+  }
+  return out;
+}
+
+/** The last HTTP status an action's calls got, for the log. */
+function trackFetch(fetcher: typeof fetch) {
+  const state = { code: null as number | null };
+  const tracked = (async (...args: Parameters<typeof fetch>) => {
+    const res = await fetcher(...args);
+    state.code = res.status;
+    return res;
+  }) as typeof fetch;
+  return { fetch: tracked, state };
+}
+
+async function finish(
+  admin: Client,
+  job: JobRow,
+  outcome: ActionResult,
+  meta: { started: number; code: number | null } = { started: Date.now(), code: null },
+) {
   const now = new Date().toISOString();
+  const sent = SENT.get(job) ?? {};
+  const delivery = job.action === "sync_response";
+  const base = {
+    last_code: outcome.code ?? meta.code,
+    duration_ms: Math.max(0, Date.now() - meta.started),
+    last_attempt_at: new Date(meta.started).toISOString(),
+    ...(SENT.has(job)
+      ? { request_summary: requestSummary(sent) as unknown as Json }
+      : {}),
+    updated_at: now,
+  };
+  if (outcome.ok && outcome.held) {
+    await admin
+      .from("connector_jobs")
+      .update({
+        ...base,
+        status: "held",
+        held_reason: outcome.held,
+        // Waiting isn't a try.
+        attempt_count: Math.max(0, job.attempt_count - 1),
+        last_error: (outcome.skipped ?? HELD_TEXT[outcome.held]).slice(0, 500),
+      })
+      .eq("id", job.id);
+    return;
+  }
   if (outcome.ok && outcome.skipped) {
     await admin
       .from("connector_jobs")
       .update({
+        ...base,
         status: "skipped",
         last_error: outcome.skipped.slice(0, 500),
         result: (outcome.result ?? null) as Json,
-        updated_at: now,
       })
       .eq("id", job.id);
     return;
@@ -354,81 +534,173 @@ async function finish(admin: Client, job: JobRow, outcome: ActionResult) {
     await admin
       .from("connector_jobs")
       .update({
+        ...base,
         status: "succeeded",
         last_error: null,
         result: (outcome.result ?? null) as Json,
-        updated_at: now,
       })
       .eq("id", job.id);
+    if (delivery && job.link_id && job.event !== "test")
+      await admin.rpc("connector_link_outcome", {
+        p_link_id: job.link_id,
+        p_failed: false,
+      });
     return;
   }
-  const delay = outcome.retry ? nextBackoffDelayMs(job.attempt_count) : null;
+  const backoff = outcome.retry ? nextBackoffDelayMs(job.attempt_count) : null;
+  const delay =
+    backoff === null
+      ? null
+      : Math.max(backoff, Math.min(outcome.retryAfterMs ?? 0, MAX_RETRY_AFTER_MS));
+  const final = delay === null || isExhausted(job.attempt_count);
   await admin
     .from("connector_jobs")
     .update({
-      status: delay === null || isExhausted(job.attempt_count) ? "exhausted" : "failed",
-      last_error: outcome.error.slice(0, 500),
+      ...base,
+      status: final ? "exhausted" : "failed",
+      last_error: redactValues(outcome.error, sent).slice(0, 500),
       next_attempt_at: new Date(Date.now() + (delay ?? 0)).toISOString(),
-      updated_at: now,
+    })
+    .eq("id", job.id);
+  // A delivery that's given up counts towards pausing its link.
+  if (final && delivery && job.link_id && job.event !== "test") {
+    const { data: paused } = await admin.rpc("connector_link_outcome", {
+      p_link_id: job.link_id,
+      p_failed: true,
+    });
+    if (paused) await onLinkAutoPaused?.(admin, job.link_id);
+  }
+}
+
+/** Longest Retry-After honoured; past it, normal backoff applies. */
+const MAX_RETRY_AFTER_MS = 12 * 60 * 60_000;
+
+/** Set by the email module (kept out of this file's imports). */
+let onLinkAutoPaused: ((admin: Client, linkId: string) => Promise<void>) | null = null;
+export function setLinkAutoPausedHandler(
+  handler: (admin: Client, linkId: string) => Promise<void>,
+) {
+  onLinkAutoPaused = handler;
+}
+
+/** Defers a job without using a try (an app's rate limit). */
+async function deferJob(admin: Client, job: JobRow, ms: number) {
+  await admin
+    .from("connector_jobs")
+    .update({
+      status: "pending",
+      attempt_count: Math.max(0, job.attempt_count - 1),
+      next_attempt_at: new Date(Date.now() + ms).toISOString(),
+      updated_at: new Date().toISOString(),
     })
     .eq("id", job.id);
 }
 
+/** Pauses a link (the plan no longer includes its app): later sends wait. */
+export async function pauseLink(admin: Client, linkId: string, reason: "plan") {
+  await admin
+    .from("connector_links")
+    .update({ paused_reason: reason, paused_at: new Date().toISOString() })
+    .eq("id", linkId)
+    .is("paused_reason", null);
+}
+
 export async function runJob(admin: Client, job: JobRow, fetcher: typeof fetch = fetch) {
+  const started = Date.now();
+  const tracker = trackFetch(fetcher);
+  const done = (outcome: ActionResult) =>
+    finish(admin, job, outcome, { started, code: tracker.state.code });
+  const delivery = job.action === "sync_response";
+  const test = job.event === "test";
   const run = ACTIONS.get(`${job.provider}:${job.action}`);
   if (!run) {
-    await finish(admin, job, {
+    await done({
       ok: false,
       retry: false,
       error: `No action ${job.provider}:${job.action}`,
     });
     return;
   }
-  // The app is no longer on the workspace's plan (a downgrade): skipped.
+  // The app is no longer on the workspace's plan (a downgrade): a
+  // response delivery waits for the plan (spec 1); others are skipped.
   if (!(await connectorAllowed(admin, job.workspace_id, job.provider))) {
-    await finish(admin, job, {
-      ok: true,
-      skipped: "This app isn't included in the workspace's plan any more.",
-    });
+    if (delivery && !test) {
+      if (job.link_id) await pauseLink(admin, job.link_id, "plan");
+      await done({ ok: true, held: "plan" });
+    } else {
+      await done({
+        ok: true,
+        skipped: "This app isn't included in the workspace's plan any more.",
+      });
+    }
     return;
   }
   const connection = job.connection_id
     ? await getConnection(admin, job.connection_id)
     : null;
-  if (!connection || connection.status !== "ok") {
-    await admin
-      .from("connector_jobs")
-      .update({
-        status: "skipped",
-        last_error: connection ? "The connection needs reconnecting" : "Disconnected",
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", job.id);
+  if (!connection || connection.status === "revoked") {
+    await done({ ok: true, skipped: "Disconnected" });
     return;
   }
+  if (connection.status !== "ok") {
+    // Needs reconnecting: deliveries wait and go out once it's fixed.
+    await done(
+      delivery && !test
+        ? { ok: true, held: "reconnect" }
+        : test
+          ? { ok: false, retry: false, error: "The connection needs reconnecting" }
+          : { ok: true, skipped: "The connection needs reconnecting" },
+    );
+    return;
+  }
+  const perMinute = delivery && !test ? appInfo(job.provider)?.maxPerMinute : undefined;
+  if (perMinute) {
+    const { count } = await admin
+      .from("connector_jobs")
+      .select("id", { count: "exact", head: true })
+      .eq("connection_id", connection.id)
+      .gte("last_attempt_at", new Date(started - 60_000).toISOString());
+    if ((count ?? 0) >= perMinute) {
+      await deferJob(admin, job, 30_000 + Math.floor(Math.random() * 30_000));
+      return;
+    }
+  }
   try {
-    await usableTokens(admin, connection, fetcher);
-    let outcome = await run(job, { admin, connection, fetch: fetcher });
+    await usableTokens(admin, connection, tracker.fetch);
+    let outcome = await run(job, { admin, connection, fetch: tracker.fetch });
     // Refused: refresh once and try again before giving up on the
     // connection (a refresh the provider refuses throws TokenError).
     if (!outcome.ok && outcome.auth && connection.tokens.refreshToken) {
-      await usableTokens(admin, connection, fetcher, { force: true });
-      outcome = await run(job, { admin, connection, fetch: fetcher });
+      await usableTokens(admin, connection, tracker.fetch, { force: true });
+      outcome = await run(job, { admin, connection, fetch: tracker.fetch });
     }
-    if (!outcome.ok && outcome.auth)
+    if (!outcome.ok && outcome.auth) {
       await markConnection(admin, connection.id, "invalid");
-    await finish(admin, job, outcome);
+      // Held, with the app's words, until it's reconnected.
+      if (delivery && !test)
+        outcome = {
+          ok: true,
+          held: "reconnect",
+          code: outcome.code,
+          skipped: `${outcome.error} (waiting for the connection to be reconnected)`,
+        };
+    }
+    await done(outcome);
   } catch (error) {
     const auth = error instanceof TokenError;
-    await finish(admin, job, {
-      ok: false,
-      retry: !auth,
-      error: auth
-        ? "The connection was refused; reconnect it"
-        : error instanceof Error
-          ? error.message
-          : "failed",
-    });
+    await done(
+      auth && delivery && !test
+        ? { ok: true, held: "reconnect" }
+        : {
+            ok: false,
+            retry: !auth,
+            error: auth
+              ? "The connection was refused; reconnect it"
+              : error instanceof Error
+                ? error.message
+                : "failed",
+          },
+    );
   }
 }
 
@@ -472,7 +744,9 @@ export async function replayJob(admin: Client, jobId: string): Promise<boolean> 
 export async function providerCall(
   fetcher: typeof fetch,
   url: string,
-  init: RequestInit & { token: string },
+  /** `token` sends `Authorization: Bearer`; apps with another scheme
+   * pass their own headers instead. */
+  init: RequestInit & { token?: string },
 ): Promise<
   { ok: true; status: number; data: unknown } | { ok: false; result: ActionResult }
 > {
@@ -482,7 +756,7 @@ export async function providerCall(
     res = await fetcher(url, {
       ...rest,
       headers: {
-        authorization: `Bearer ${token}`,
+        ...(token ? { authorization: `Bearer ${token}` } : {}),
         accept: "application/json",
         ...(rest.body ? { "content-type": "application/json" } : {}),
         ...(headers as Record<string, string> | undefined),
@@ -504,16 +778,33 @@ export async function providerCall(
   }
   if (res.ok) return { ok: true, status: res.status, data };
   const message = `HTTP ${res.status}: ${describeError(data)}`.slice(0, 400);
+  const code = res.status;
   if (res.status === 401 || res.status === 403) {
     return {
       ok: false,
-      result: { ok: false, retry: false, error: message, auth: res.status === 401 },
+      result: { ok: false, retry: false, error: message, auth: res.status === 401, code },
     };
   }
+  const retryAfterMs = parseRetryAfter(res.headers.get("retry-after"));
   return {
     ok: false,
-    result: { ok: false, retry: res.status === 429 || res.status >= 500, error: message },
+    result: {
+      ok: false,
+      retry: res.status === 429 || res.status >= 500,
+      error: message,
+      code,
+      ...(retryAfterMs !== null ? { retryAfterMs } : {}),
+    },
   };
+}
+
+/** A Retry-After header (seconds, or an HTTP date) in ms, or null. */
+export function parseRetryAfter(value: string | null, now = Date.now()): number | null {
+  if (!value) return null;
+  const v = value.trim();
+  if (/^\d+$/.test(v)) return Number(v) * 1000;
+  const at = Date.parse(v);
+  return Number.isFinite(at) ? Math.max(0, at - now) : null;
 }
 
 /** The provider's own words: Salesforce answers with an array of

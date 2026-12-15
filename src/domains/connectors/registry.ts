@@ -4,3 +4,5 @@
  */
 import "@/domains/bookings/google-calendar";
 import "@/domains/connectors/providers";
+// Emails the owners when a link pauses itself (spec 1).
+import "@/domains/connectors/upkeep";

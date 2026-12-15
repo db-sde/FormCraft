@@ -140,6 +140,14 @@ const CONNECTOR_LABEL: Record<string, string> = {
   mailchimp: "Mailchimp",
   zoho_crm: "Zoho CRM",
   pipedrive: "Pipedrive",
+  google_drive: "Google Drive",
+  freshsales: "Freshsales",
+  leadsquared: "LeadSquared",
+  close: "Close",
+  supabase: "Supabase",
+  coda: "Coda",
+  segment: "Segment",
+  mixpanel: "Mixpanel",
 };
 
 const REVIEW_LABEL: Record<string, string> = {
@@ -150,7 +158,8 @@ const REVIEW_LABEL: Record<string, string> = {
 
 function jobOutcome(status: string): TimelineOutcome {
   if (status === "succeeded") return "ok";
-  if (status === "pending") return "pending";
+  // Waiting for a reconnect, a resume or the plan (P2 spec 1).
+  if (status === "pending" || status === "running" || status === "held") return "pending";
   return "failed";
 }
 
@@ -365,7 +374,7 @@ export function buildTimeline(sources: TimelineSources): TimelineEntry[] {
       title: `${CONNECTOR_LABEL[j.provider] ?? j.provider}: ${j.action.replace(/_/g, " ")}`,
       outcome: j.status === "skipped" ? "skipped" : jobOutcome(j.status),
       detail:
-        j.status === "skipped"
+        j.status === "skipped" || j.status === "held"
           ? (j.lastError ?? undefined)
           : jobDetail(
               j.status === "running" ? "pending" : j.status,

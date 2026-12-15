@@ -793,6 +793,20 @@ cache_age }`, where `html` is the inline embed snippet from the link's
   sync (CRON_SECRET).
 - Page `/booking/:token` — the attendee's booking.
 
+## P2 spec 1: integration hub
+
+- No new route handlers. `GET|POST /api/cron/connectors` also resumes
+  links whose plan came back, emails owners and admins about broken
+  connections once a day, and deletes deliveries over 90 days old.
+- Server actions (form → Integrations → Apps; editors with "Manage
+  integrations"): `connectWithKeyAction` (checks the pasted key with
+  the app, then saves it encrypted; 10 tries in 10 minutes),
+  `sendTestAction` (the newest response, now; 20 in 10 minutes),
+  `retryDeliveriesAction` (one, or every failed one of a link),
+  `resumeLinkAction`, `setLinkEnabledAction`, and
+  `requestIntegrationAction` (any member; 5 an hour).
+  `saveConnectorLinkAction` takes `sendEdits`.
+
 ## Phase 6
 
 - No new route handlers. `GET /api/connectors/:provider/authorize` also

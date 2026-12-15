@@ -7,6 +7,12 @@ import { pipedrive } from "./pipedrive";
 import { salesforce } from "./salesforce";
 import type { ProviderAdapter } from "./shared";
 import { zoho } from "./zoho";
+import { freshsales } from "./freshsales";
+import { leadsquared } from "./leadsquared";
+import { close } from "./close";
+import { supabase } from "./supabase";
+import { coda } from "./coda";
+import { mixpanel, segment } from "./analytics";
 
 /** The server half of each business app (importing registers their
  * `sync_response` actions). */
@@ -18,4 +24,11 @@ export const ADAPTERS: Record<LinkProvider, ProviderAdapter> = {
   zoho_crm: zoho,
   pipedrive,
   google_drive: googleDrive,
+  freshsales,
+  leadsquared,
+  close,
+  supabase,
+  coda,
+  segment,
+  mixpanel,
 };

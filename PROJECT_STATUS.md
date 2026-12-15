@@ -8,6 +8,22 @@ Last updated: 2026-12-15
 Owner's order: growth flywheel version 1 first, then the P2 specs with
 their plan gates as written. See DECISIONS.md (2026-12-14).
 
+- **P2 spec 1, integration hub and catalogue: built, not deployed.**
+  Migration 131 (applied locally only). Built on the existing connector
+  framework: 7 apps connected with a pasted key (Freshsales, LeadSquared,
+  Close, Supabase, Coda, Segment, Mixpanel); the catalogue (search,
+  categories, sorting, "On this form", plan badges, "Ask for an
+  integration"); each app's page with Setup, Send a test, the delivery
+  log (filters, details, Retry, Retry all failed) and 7-day numbers;
+  waiting on reconnect (7 days), pausing after 20 failures, on a moved
+  form and off-plan, with emails; edits sent where the app updates;
+  90-day clean-up; staff Usage lists the requests. Next: apply 131 to
+  production with the owner's OK, then specs 2, 3, 11.
+- Checked: unit `integration-hub` (13) and the updated catalogue tests,
+  integration `integration-hub` (17) plus connectors, Notion/Zoho,
+  Drive, bookings, move-form, sheets, webhooks, response edits and
+  timeline suites; e2e `integration-hub` (2) and `phase6` plus 11 specs
+  that open Integrations, on a local production build.
 - **P2 spec 7, custom HTML blocks and custom code: deployed.** Migration 130 (`forms.custom_code`, the staff switch
   columns, `workspaces.custom_code`, `custom_code_flags`, the staff
   functions, `form_custom_code_hosts`, the `custom_code` entitlement and

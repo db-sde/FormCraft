@@ -999,6 +999,8 @@ export type Database = {
       };
       connector_connections: {
         Row: {
+          alerted_at: string | null;
+          broken_at: string | null;
           created_at: string;
           created_by: string | null;
           encrypted: Json;
@@ -1013,6 +1015,8 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          alerted_at?: string | null;
+          broken_at?: string | null;
           created_at?: string;
           created_by?: string | null;
           encrypted: Json;
@@ -1026,6 +1030,8 @@ export type Database = {
           workspace_id: string;
         };
         Update: {
+          alerted_at?: string | null;
+          broken_at?: string | null;
           created_at?: string;
           created_by?: string | null;
           encrypted?: Json;
@@ -1069,12 +1075,19 @@ export type Database = {
           booking_id: string | null;
           connection_id: string | null;
           created_at: string;
+          duration_ms: number | null;
+          event: string;
+          held_reason: string | null;
           id: string;
           idempotency_key: string;
+          last_attempt_at: string | null;
+          last_code: number | null;
           last_error: string | null;
+          link_id: string | null;
           next_attempt_at: string;
           payload: Json;
           provider: string;
+          request_summary: Json | null;
           response_id: string | null;
           result: Json | null;
           status: string;
@@ -1088,12 +1101,19 @@ export type Database = {
           booking_id?: string | null;
           connection_id?: string | null;
           created_at?: string;
+          duration_ms?: number | null;
+          event?: string;
+          held_reason?: string | null;
           id?: string;
           idempotency_key: string;
+          last_attempt_at?: string | null;
+          last_code?: number | null;
           last_error?: string | null;
+          link_id?: string | null;
           next_attempt_at?: string;
           payload?: Json;
           provider: string;
+          request_summary?: Json | null;
           response_id?: string | null;
           result?: Json | null;
           status?: string;
@@ -1106,12 +1126,19 @@ export type Database = {
           booking_id?: string | null;
           connection_id?: string | null;
           created_at?: string;
+          duration_ms?: number | null;
+          event?: string;
+          held_reason?: string | null;
           id?: string;
           idempotency_key?: string;
+          last_attempt_at?: string | null;
+          last_code?: number | null;
           last_error?: string | null;
+          link_id?: string | null;
           next_attempt_at?: string;
           payload?: Json;
           provider?: string;
+          request_summary?: Json | null;
           response_id?: string | null;
           result?: Json | null;
           status?: string;
@@ -1134,6 +1161,13 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
+            foreignKeyName: "connector_jobs_link_id_fkey";
+            columns: ["link_id"];
+            isOneToOne: false;
+            referencedRelation: "connector_links";
+            referencedColumns: ["id"];
+          },
+          {
             foreignKeyName: "connector_jobs_response_id_fkey";
             columns: ["response_id"];
             isOneToOne: false;
@@ -1152,12 +1186,16 @@ export type Database = {
       connector_links: {
         Row: {
           condition: Json | null;
+          consecutive_failures: number;
           created_at: string;
           created_by: string | null;
           enabled: boolean;
+          events: string[];
           form_id: string;
           id: string;
           mapping: Json;
+          paused_at: string | null;
+          paused_reason: string | null;
           provider: string;
           settings: Json;
           updated_at: string;
@@ -1165,24 +1203,32 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           condition?: Json | null;
+          consecutive_failures?: number;
           created_at?: string;
           created_by?: string | null;
           enabled?: boolean;
+          events?: string[];
           form_id: string;
           id?: string;
           mapping?: Json;
+          paused_at?: string | null;
+          paused_reason?: string | null;
           provider: string;
           settings?: Json;
           updated_at?: string;
         };
         Update: {
           condition?: Json | null;
+          consecutive_failures?: number;
           created_at?: string;
           created_by?: string | null;
           enabled?: boolean;
+          events?: string[];
           form_id?: string;
           id?: string;
           mapping?: Json;
+          paused_at?: string | null;
+          paused_reason?: string | null;
           provider?: string;
           settings?: Json;
           updated_at?: string;
@@ -2688,6 +2734,42 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "integration_credentials_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      integration_requests: {
+        Row: {
+          created_at: string;
+          details: string | null;
+          id: string;
+          service: string;
+          user_id: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          details?: string | null;
+          id?: string;
+          service: string;
+          user_id?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          details?: string | null;
+          id?: string;
+          service?: string;
+          user_id?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "integration_requests_workspace_id_fkey";
             columns: ["workspace_id"];
             isOneToOne: false;
             referencedRelation: "workspaces";
@@ -5556,6 +5638,7 @@ export type Database = {
       };
       admin_form_preview: { Args: { p_form_id: string }; Returns: Json };
       admin_home: { Args: { p_tz?: string }; Returns: Json };
+      admin_integration_requests: { Args: { p_days?: number }; Returns: Json };
       admin_list_agencies: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_list_change_requests: { Args: { p_status?: string }; Returns: Json };
       admin_list_customers: {
@@ -5941,12 +6024,19 @@ export type Database = {
           booking_id: string | null;
           connection_id: string | null;
           created_at: string;
+          duration_ms: number | null;
+          event: string;
+          held_reason: string | null;
           id: string;
           idempotency_key: string;
+          last_attempt_at: string | null;
+          last_code: number | null;
           last_error: string | null;
+          link_id: string | null;
           next_attempt_at: string;
           payload: Json;
           provider: string;
+          request_summary: Json | null;
           response_id: string | null;
           result: Json | null;
           status: string;
@@ -6099,12 +6189,19 @@ export type Database = {
           booking_id: string | null;
           connection_id: string | null;
           created_at: string;
+          duration_ms: number | null;
+          event: string;
+          held_reason: string | null;
           id: string;
           idempotency_key: string;
+          last_attempt_at: string | null;
+          last_code: number | null;
           last_error: string | null;
+          link_id: string | null;
           next_attempt_at: string;
           payload: Json;
           provider: string;
+          request_summary: Json | null;
           response_id: string | null;
           result: Json | null;
           status: string;
@@ -6142,6 +6239,14 @@ export type Database = {
         }[];
       };
       confirm_option_places: { Args: { p_response: string }; Returns: number };
+      connector_link_outcome: {
+        Args: { p_failed: boolean; p_link_id: string };
+        Returns: boolean;
+      };
+      connector_link_stats: {
+        Args: { p_link_id: string; p_since: string };
+        Returns: Json;
+      };
       connector_status: {
         Args: { p_workspace_id: string };
         Returns: {
@@ -6521,6 +6626,7 @@ export type Database = {
         Args: { p_block_id: string; p_questions: Json };
         Returns: number;
       };
+      purge_old_connector_deliveries: { Args: { p_limit?: number }; Returns: number };
       reconcile_option_limits: { Args: Record<PropertyKey, never>; Returns: number };
       record_payment_paid: {
         Args: { p_provider_payment_id: string; p_provider_ref: string };

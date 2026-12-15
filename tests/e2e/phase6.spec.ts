@@ -15,7 +15,8 @@ import {
  * Master spec Phase 6 through the running app, against a fake Airtable:
  * a creator links a connected app to a form, maps a field, and a
  * respondent's submission arrives as one record keyed by the response
- * ID; disconnecting offers to connect again through OAuth.
+ * ID; disconnecting names the forms it stops and offers to connect again
+ * through OAuth.
  */
 // playwright.config.ts points the app at this port (FAKE_AIRTABLE_PORT).
 const PORT = 4602;
@@ -130,11 +131,17 @@ test.describe("phase 6", () => {
     });
 
     await loginViaUI(page, user.email, user.password);
+    // The catalogue (P2 spec 1) opens the app's own page.
     await page.goto(`/forms/${formId}/integrations?section=apps`);
-    await expect(page.getByRole("heading", { name: "Apps" })).toBeVisible();
-    const card = page.getByRole("group", { name: "Airtable" });
-    await expect(card.getByText("Connected as ops@example.com")).toBeVisible();
-    await card.getByRole("button", { name: "Send this form's responses" }).click();
+    await expect(page.getByRole("heading", { name: "Apps", exact: true })).toBeVisible();
+    await page.getByRole("link", { name: "Airtable", exact: true }).click();
+    await expect(
+      page.getByRole("heading", { name: "Airtable", exact: true }),
+    ).toBeVisible();
+    await expect(page.getByText("Connected as ops@example.com")).toBeVisible();
+    const card = page
+      .locator("form")
+      .filter({ has: page.getByRole("button", { name: "Save", exact: true }) });
     await pick(page, "Base", "CRM base");
     await pick(page, "Table", "Leads");
     await pick(page, "Response ID field", "Response");
@@ -146,7 +153,7 @@ test.describe("phase 6", () => {
     await pick(page, "Field 1", "Name");
     await pick(page, "Value for field 1", "1 · Your name");
     await card.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(card.getByText(/On · 1 field mapped/)).toBeVisible();
+    await expect(page.getByText("Saved.")).toBeVisible();
 
     // A respondent submits; the record arrives keyed by the response ID.
     const visitor = await page.context().browser()!.newContext();
@@ -176,11 +183,13 @@ test.describe("phase 6", () => {
       fldName: "Grace Hopper",
     });
 
-    // Disconnecting stops it for every form and offers to connect again.
+    // Disconnecting names the forms it stops, then offers to connect again.
     await page.reload();
-    await card.getByRole("button", { name: "Disconnect" }).click();
-    await card.getByRole("button", { name: "Disconnect for every form" }).click();
-    const connect = card.getByRole("link", { name: "Connect Airtable" });
+    await page.getByRole("button", { name: "Disconnect" }).click();
+    const dialog = page.getByRole("alertdialog");
+    await expect(dialog.getByText("Get in touch")).toBeVisible();
+    await dialog.getByRole("button", { name: "Disconnect" }).click();
+    const connect = page.getByRole("link", { name: "Connect Airtable" });
     await expect(connect).toBeVisible();
     const href = await connect.getAttribute("href");
     expect(href).toContain("/api/connectors/airtable/authorize");

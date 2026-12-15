@@ -52,7 +52,7 @@ const PITCH: Record<Exclude<SectionKey, "overview">, string> = {
   confirmation: "Email the person who answered.",
   payments: "Take a payment with Stripe or Razorpay.",
   hubspot: "Create or update a contact.",
-  apps: "Airtable, Notion, Mailchimp and more.",
+  apps: "CRMs, email lists, databases and analytics.",
   lookups: "Fill answers from a sheet or API.",
   pdf: "Make a PDF of each response.",
   analytics: "Google Analytics, Meta and GTM.",

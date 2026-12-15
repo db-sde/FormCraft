@@ -735,3 +735,28 @@ function `enforce_response_status_transition()`.
 - `analytics_events(form_id, event_type, created_at)`
 
 Exact DDL lives in `supabase/migrations/`.
+
+## Integration hub (migration 131, P2 spec 1)
+
+- **`connector_jobs`** gains `link_id` (the form's link), `event`
+  (`response.created`, `response.updated`, `test`, `other`), `last_code`,
+  `duration_ms`, `request_summary` (field names and sizes, never
+  values), `last_attempt_at` and `held_reason` (`reconnect`, `paused`,
+  `plan`; set exactly when `status = 'held'`).
+- **`connector_links`** takes Freshsales, LeadSquared, Close, Supabase,
+  Coda, Segment and Mixpanel, and gains `events` (always
+  `response.created`, optionally `response.updated`), `paused_reason`
+  (`auto_paused_failures`, `moved_form`, `plan`), `paused_at` and
+  `consecutive_failures`. A trigger on `forms.workspace_id` pauses a
+  moved form's links.
+- **`connector_connections`** gains `broken_at` and `alerted_at` (the
+  daily broken-connection email).
+- **`connector_link_outcome(link, failed)`** — counts final failures in
+  a row; at 20 it pauses the link and returns true (service role).
+- **`connector_link_stats(link, since)`** — delivered, retried, failed,
+  waiting, last status (members who may see responses).
+- **`purge_old_connector_deliveries(limit)`** — deletes response
+  deliveries over 90 days old (service role).
+- **`integration_requests`** — "Ask for an integration": workspace,
+  user, app name, details. No member access; the server writes, staff
+  read through **`admin_integration_requests(days)`** (`ops.read`).

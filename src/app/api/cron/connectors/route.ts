@@ -6,6 +6,11 @@ import { dispatchConnectorJobs } from "@/domains/connectors/framework";
 import { recoverMissingConnectorSyncs } from "@/domains/connectors/links";
 import { syncCalendarBookings } from "@/domains/bookings/google-calendar";
 import { sendBookingEmails, sendDueReminders } from "@/domains/bookings/emails";
+import {
+  emailBrokenConnections,
+  purgeOldDeliveries,
+  resumePlanPaused,
+} from "@/domains/connectors/upkeep";
 
 // A batch of background work: bounded explicitly (seconds).
 export const maxDuration = 60;
@@ -13,7 +18,10 @@ export const maxDuration = 60;
 /**
  * The connectors worker (spec §5.3): runs due connector jobs (calendar
  * events, app records), queues syncs a killed request missed, sends booking reminders, and
- * picks up bookings deleted or moved in Google Calendar. CRON_SECRET.
+ * picks up bookings deleted or moved in Google Calendar. Also (P2 spec
+ * 1): resumes links whose plan came back, emails admins about broken
+ * connections once a day, and deletes deliveries over 90 days old.
+ * CRON_SECRET.
  */
 async function run(request: NextRequest) {
   const rejected = rejectUnlessCron(request);
@@ -22,7 +30,11 @@ async function run(request: NextRequest) {
   const recovered = await recoverMissingConnectorSyncs(admin).catch(() => ({
     recovered: 0,
   }));
+  // Before the run: links whose plan came back send what waited.
+  const resumed = await resumePlanPaused(admin).catch(() => 0);
   const jobs = await dispatchConnectorJobs(admin);
+  const brokenEmails = await emailBrokenConnections(admin).catch(() => 0);
+  const purged = await purgeOldDeliveries(admin).catch(() => 0);
   const reminders = await sendDueReminders(admin);
   const calendar = await syncCalendarBookings(admin, {
     onCancelled: async (id) => {
@@ -32,6 +44,9 @@ async function run(request: NextRequest) {
   return NextResponse.json({
     jobs: jobs.processed,
     recovered: recovered.recovered,
+    resumed,
+    brokenEmails,
+    purged,
     reminders,
     calendar,
   });

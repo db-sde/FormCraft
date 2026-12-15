@@ -6371,3 +6371,84 @@ hiddenFields }`, never answers.
   design shows one; blocks live with the question instead), syntax
   highlighting in the code boxes, and a per-workspace staff switch
   other than the existing feature switch overrides.
+
+## 2026-12-15 — P2 spec 1: integration hub and catalogue (migration 131)
+
+Owner's answers (15 Dec 2026):
+
+- **Connectors now: the 7 that aren't in other specs** — Freshsales,
+  LeadSquared and Close (CRM, Pro and up), Supabase and Coda (Sheets
+  and databases), Segment and Mixpanel (analytics; all four Starter and
+  up, like Airtable). Brevo, ActiveCampaign and MailerLite come with
+  spec 2; Microsoft Teams and Discord with spec 3; the email digest
+  already exists. Each connects with the owner's own key: Haikuform isn't
+  registered with any of them.
+- **Build on the existing connector framework** (`connector_connections`,
+  `connector_links`, `connector_jobs`) instead of the spec's new
+  `integrations` / `integration_deliveries` tables, so Mailchimp,
+  Airtable, Notion, Salesforce, Zoho CRM, Pipedrive and Google Drive get
+  the log, retries and pausing too. Webhooks, Google Sheets, Slack and
+  HubSpot keep their own queues and logs; they show as catalogue tiles
+  that open their existing sections, and move later.
+- **"Ask for an integration" goes to the staff portal** (Usage →
+  "Integrations customers asked for"), counted by app, not to the
+  website roadmap.
+
+Choices made while building:
+
+- **Deliveries are queued just after the response**, as today (after
+  the reply, and the recovery cron for any that were missed), not in the
+  response's transaction. The response never waits for an app.
+- **Retries: 7 tries over about 21 hours** (1, 5 and 30 minutes, then 2,
+  6 and 12 hours), shared with Sheets and Meta CAPI. A `Retry-After` up
+  to 12 hours is respected. 429 and 5xx retry; other 4xx fail at once.
+- **A refused sign-in or key holds deliveries** (`status = 'held'`,
+  `held_reason = 'reconnect'`) instead of failing them, marks the
+  connection broken (`broken_at`) and emails the workspace's owner and
+  admins once a day until it's reconnected. Reconnecting sends what
+  waited, except deliveries older than 7 days, which are marked failed
+  ("waited over 7 days").
+- **20 final failures in a row pause the link** (`paused_reason =
+'auto_paused_failures'`, counted per delivery that finally fails, not
+  per try) and email the owners. New responses wait (held `paused`) and
+  go out on Resume. A moved form's links pause (`moved_form`, a trigger
+  on `forms.workspace_id`). A plan that no longer includes the app holds
+  its deliveries and pauses the link (`plan`); the cron resumes them
+  when the plan includes it again. Nothing is deleted.
+- **Edits** (spec 6): a link can also send edited responses, for apps
+  that update the same record (`connector_links.events`); analytics
+  apps send a "<event> (edited)" event. `response.completed_payment` isn't
+  built: Meta CAPI already covers payments.
+- **"Send a test" sends the form's newest real response** through the
+  link at once and says what the app answered; with no response yet it
+  asks for one. Apps update what the response made before, so testing
+  twice doesn't duplicate.
+- **The log keeps no answers**: `request_summary` is field names and
+  sizes; an app's error has the response's values replaced with
+  "[answer]". Deliveries are deleted after 90 days (sync jobs only:
+  booking jobs keep calendar ids).
+- **Key checks**: one read call before saving (Freshsales owners,
+  LeadSquared lead fields, Close `/me/`, Supabase's OpenAPI, Coda
+  `/whoami`, Mixpanel an empty import: 401 a wrong token, 403 a wrong
+  region). Segment has no read call for a write key: its key is checked
+  for shape only, and the page says so. Pasted addresses must be the
+  app's own (`*.myfreshworks.com`, `api*.leadsquared.com`,
+  `<20 letters>.supabase.co`), so a key is never sent elsewhere.
+- **Rate limits**: Freshsales 15 and Coda 60 sends a minute per
+  connection; above that, deliveries wait a minute.
+- **The catalogue** is the Integrations page's "Apps" section: search,
+  category chips (the left side keeps the Integrations list), Popular /
+  New / A to Z, an "On this form" strip with failure counts, plan badges
+  on locked tiles, and "Use existing connection" for apps the workspace
+  already connected. An app's page (`?section=apps&app=…`) takes the
+  full width, as int-02 shows. 25 tiles today; about 28 after specs 2
+  and 3.
+- **The log's "response number"**: responses have no numbers, so the
+  log names the respondent (a name or email from the answers) and links
+  to the response.
+- **Not confirmed against the live APIs** (no accounts; built from their
+  docs): Close's lead search by email (`query=email_address:"…"`),
+  Supabase's new `sb_secret_…` keys as `apikey` only, Coda's host
+  (`coda.io/apis/v1`), and Segment's EU host
+  (`events.eu1.segmentapis.com`). Worth a check with a real account
+  before telling customers.

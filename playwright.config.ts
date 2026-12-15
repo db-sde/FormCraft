@@ -27,6 +27,11 @@ process.env.AIRTABLE_API_BASE = `http://127.0.0.1:${FAKE_AIRTABLE_PORT}`;
 process.env.AIRTABLE_CLIENT_ID ??= "e2e-airtable-client";
 process.env.AIRTABLE_CLIENT_SECRET ??= "e2e-airtable-secret";
 
+// The apps connected with a pasted key (P2 spec 1): every call goes to a
+// stand-in integration-hub.spec.ts runs, never to the real services.
+export const FAKE_CONNECTORS_PORT = 4610;
+process.env.CONNECTOR_API_BASE = `http://127.0.0.1:${FAKE_CONNECTORS_PORT}`;
+
 // Email: a stand-in Resend API (tests/e2e/fake-email-server.mjs), so email
 // features are on in tests and nothing is ever really sent — the base URL
 // is always overridden, whatever key the environment has.

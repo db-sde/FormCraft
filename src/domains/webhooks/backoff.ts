@@ -10,7 +10,8 @@ const BACKOFF_SCHEDULE_MS = [
   5 * 60_000, // 5 min after attempt 2
   30 * 60_000, // 30 min after attempt 3
   2 * 60 * 60_000, // 2 hr after attempt 4
-  12 * 60 * 60_000, // 12 hr after attempt 5
+  6 * 60 * 60_000, // 6 hr after attempt 5 (P2 spec 1)
+  12 * 60 * 60_000, // 12 hr after attempt 6
 ];
 
 export const MAX_DELIVERY_ATTEMPTS = BACKOFF_SCHEDULE_MS.length + 1;

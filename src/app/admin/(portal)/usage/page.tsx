@@ -108,6 +108,23 @@ function Breakdown({
   );
 }
 
+type IntegrationRequests = {
+  by_service: {
+    service: string;
+    requests: number;
+    workspaces: number;
+    last_at: string;
+  }[];
+  recent: {
+    id: string;
+    service: string;
+    details: string | null;
+    created_at: string;
+    workspace_id: string;
+    workspace_name: string;
+  }[];
+};
+
 const SORTS = [
   ["responses", "Responses"],
   ["ai_credits", "AI credits"],
@@ -125,12 +142,14 @@ export default async function UsagePage({
   await requireStaff("ops.read");
   const { sort: rawSort } = await searchParams;
   const sort = SORTS.some(([k]) => k === rawSort) ? rawSort! : "responses";
-  const [overview, heavy] = await Promise.all([
+  const [overview, heavy, requests] = await Promise.all([
     adminCall<Overview>("admin_usage_overview"),
     adminCall<{ workspaces: Heavy[] }>("admin_resource_usage", {
       p_sort: sort,
       p_limit: 25,
     }),
+    // "Ask for an integration" on the catalogue (P2 spec 1).
+    adminCall<IntegrationRequests>("admin_integration_requests", { p_days: 90 }),
   ]);
   if (!overview.ok)
     return (
@@ -350,6 +369,65 @@ export default async function UsagePage({
                 })}
               </tbody>
             </table>
+          </div>
+        )}
+      </Card>
+      <Card
+        as="section"
+        aria-labelledby="integration-requests"
+        className="overflow-hidden"
+      >
+        <div className="px-5 pt-5 pb-3">
+          <SectionTitle id="integration-requests">
+            Integrations customers asked for (90 days)
+          </SectionTitle>
+        </div>
+        {!requests.ok ? (
+          <Empty>Couldn&apos;t load the requests.</Empty>
+        ) : requests.by_service.length === 0 ? (
+          <Empty>No requests yet.</Empty>
+        ) : (
+          <div className="grid gap-0 lg:grid-cols-2">
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse">
+                <thead>
+                  <tr>
+                    <th className={th}>App</th>
+                    <th className={cn(th, num)}>Requests</th>
+                    <th className={cn(th, num)}>Workspaces</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {requests.by_service.map((r) => (
+                    <tr key={r.service}>
+                      <td className={cn(td, "font-bold")}>{r.service}</td>
+                      <td className={cn(td, num)}>{count(r.requests)}</td>
+                      <td className={cn(td, num)}>{count(r.workspaces)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <ul aria-label="Latest requests" className="flex flex-col px-5 pb-5">
+              {requests.recent.slice(0, 15).map((r) => (
+                <li
+                  key={r.id}
+                  className="flex flex-col gap-0.5 border-b border-[#E6E3DD] py-2 text-[13.5px] last:border-b-0"
+                >
+                  <span>
+                    <b>{r.service}</b> ·{" "}
+                    <Link
+                      className="underline"
+                      href={`/admin/customers/${r.workspace_id}`}
+                    >
+                      {r.workspace_name}
+                    </Link>{" "}
+                    <span className="text-[#6B675F]">{r.created_at.slice(0, 10)}</span>
+                  </span>
+                  {r.details && <span className="text-[#6B675F]">{r.details}</span>}
+                </li>
+              ))}
+            </ul>
           </div>
         )}
       </Card>

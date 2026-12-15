@@ -23,6 +23,15 @@ export const CONNECTOR_PLAN_FEATURE: Record<string, Feature> = {
   zoho_crm: "crm",
   pipedrive: "crm",
   google_calendar: "calendar_sync",
+  // P2 spec 1: sales CRMs from Pro like the others; databases and
+  // analytics from Starter like Airtable and Notion.
+  freshsales: "crm",
+  leadsquared: "crm",
+  close: "crm",
+  supabase: "business_apps",
+  coda: "business_apps",
+  segment: "business_apps",
+  mixpanel: "business_apps",
 };
 
 export async function connectorAllowed(

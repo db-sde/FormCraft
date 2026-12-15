@@ -10,6 +10,8 @@ import { appBaseUrlFor } from "@/domains/white-label/app-host";
 import { takeQuota } from "@/domains/billing/quotas";
 import { deliverQueuedNow, enqueueResponseUpdated } from "@/domains/webhooks/queries";
 import { dispatchDueSheetsSyncs, enqueueSheetsUpdate } from "@/domains/sheets/queries";
+import "@/domains/connectors/registry";
+import { enqueueConnectorSyncs } from "@/domains/connectors/links";
 import { formatAnswerValue } from "./format";
 import type { EditSettings } from "./edit-settings";
 
@@ -25,7 +27,8 @@ const short = (text: string) =>
  * What follows a respondent's edit (P2 spec 6), after the reply: the
  * owner's "what changed" email when they asked for it, and, when the
  * form sends integrations an update, response.updated to webhooks that
- * asked for it and the Sheets row written over. Confidential forms send
+ * asked for it, the Sheets row written over and apps that send edits
+ * updated (P2 spec 1). Confidential forms send
  * no answers anywhere. Each part is separate; none can undo the edit.
  */
 export async function afterRespondentEdit(
@@ -65,6 +68,10 @@ export async function afterRespondentEdit(
     await enqueueSheetsUpdate(admin, edit.formId, edit.responseId);
     await dispatchDueSheetsSyncs(admin, { responseId: edit.responseId });
   })().catch((e) => report(e, "sheets"));
+  // Apps whose link sends edits update the same record (P2 spec 1).
+  await enqueueConnectorSyncs(admin, edit.responseId, {
+    edit: String(edit.version),
+  }).catch((e) => report(e, "connectors"));
 }
 
 async function emailOwner(

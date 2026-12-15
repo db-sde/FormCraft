@@ -1,16 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
-import { CircleAlert, CircleCheck, Plus, X } from "lucide-react";
+import { useEffect, useState, useTransition } from "react";
+import { Plus, X } from "lucide-react";
 import {
   connectorChoicesAction,
   connectorFieldsAction,
   deleteConnectorLinkAction,
-  disconnectAppAction,
   saveConnectorLinkAction,
 } from "@/app/(form)/forms/[id]/(sections)/integrations/connector-actions";
 import {
-  APPS,
   fieldMatches,
   type AppInfo,
   type Choice,
@@ -39,6 +37,8 @@ export type AppLinkState = {
   settings: Record<string, unknown>;
   mapping: MappingRow[];
   condition: Condition | null;
+  /** Also sends respondents' edits (P2 spec 1, spec 6). */
+  sendEdits: boolean;
 };
 
 export type AppState = {
@@ -61,6 +61,7 @@ function defaults(app: AppInfo): Record<string, unknown> {
     if (s.kind === "static") out[s.key] = s.options[0]?.id;
     if (s.kind === "switch") out[s.key] = s.key === "doubleOptIn";
     if (s.kind === "tags") out[s.key] = [];
+    if (s.kind === "text" && s.default) out[s.key] = s.default;
   }
   return out;
 }
@@ -170,6 +171,7 @@ function MappingEditor({
   rows,
   onChange,
   reserved,
+  free = false,
 }: {
   fields: FieldInfo[];
   sources: Option[];
@@ -177,10 +179,16 @@ function MappingEditor({
   onChange: (rows: MappingRow[]) => void;
   /** Fields filled automatically (the response ID field). */
   reserved: string[];
+  /** Names are typed (analytics properties), not picked. */
+  free?: boolean;
 }) {
   const writable = fields.filter((f) => f.supported && !reserved.includes(f.key));
   const used = new Set(rows.map((r) => r.field));
-  const next = writable.find((f) => !used.has(f.key));
+  const next = free
+    ? rows.length < 50
+      ? { key: `property_${rows.length + 1}` }
+      : undefined
+    : writable.find((f) => !used.has(f.key));
   const set = (i: number, patch: Partial<MappingRow>) =>
     onChange(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   return (
@@ -189,14 +197,26 @@ function MappingEditor({
         const fixed = row.source.startsWith("text:");
         return (
           <div key={i} className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
-            <Picker
-              label={`Field ${i + 1}`}
-              value={row.field}
-              options={writable
-                .filter((f) => f.key === row.field || !used.has(f.key))
-                .map((f) => ({ id: f.key, name: `${f.label}${f.required ? " *" : ""}` }))}
-              onChange={(field) => field && set(i, { field })}
-            />
+            {free ? (
+              <Input
+                aria-label={`Property name ${i + 1}`}
+                maxLength={60}
+                value={row.field}
+                onChange={(e) => set(i, { field: e.target.value })}
+              />
+            ) : (
+              <Picker
+                label={`Field ${i + 1}`}
+                value={row.field}
+                options={writable
+                  .filter((f) => f.key === row.field || !used.has(f.key))
+                  .map((f) => ({
+                    id: f.key,
+                    name: `${f.label}${f.required ? " *" : ""}`,
+                  }))}
+                onChange={(field) => field && set(i, { field })}
+              />
+            )}
             <div className="flex flex-col gap-1.5">
               <Select
                 value={fixed ? FIXED : row.source}
@@ -248,14 +268,14 @@ function MappingEditor({
             ])
           }
         >
-          <Plus /> Add a field
+          <Plus /> {free ? "Add a property" : "Add a field"}
         </Button>
       )}
     </div>
   );
 }
 
-function LinkEditor({
+export function LinkEditor({
   formId,
   app,
   initial,
@@ -280,6 +300,7 @@ function LinkEditor({
     initial?.condition ?? undefined,
   );
   const [enabled, setEnabled] = useState(initial?.enabled ?? true);
+  const [sendEdits, setSendEdits] = useState(initial?.sendEdits ?? false);
   const [loadedFields, setLoadedFields] = useState<{
     key: string;
     result: Awaited<ReturnType<typeof connectorFieldsAction>>;
@@ -334,6 +355,8 @@ function LinkEditor({
   );
   const unsupported = fieldList.filter((f) => !f.supported);
   const id = `app-${app.provider}`;
+  // Google Drive copies files: nothing to map (F-50).
+  const hasMapping = app.provider !== "google_drive";
 
   return (
     <form
@@ -341,7 +364,13 @@ function LinkEditor({
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {
-          const link = { enabled, settings, mapping, condition: condition ?? null };
+          const link = {
+            enabled,
+            settings,
+            mapping,
+            condition: condition ?? null,
+            sendEdits: Boolean(app.updates && sendEdits),
+          };
           const result = await saveConnectorLinkAction(formId, app.provider, link);
           if (result.ok) {
             toast.success("Saved.");
@@ -420,6 +449,15 @@ function LinkEditor({
                 onChange={(v) => set(spec.key, v)}
               />
             )}
+            {spec.kind === "text" && (
+              <Input
+                id={`${id}-${spec.key}`}
+                maxLength={spec.max}
+                placeholder={spec.placeholder}
+                value={str(spec.key) ?? ""}
+                onChange={(e) => set(spec.key, e.target.value)}
+              />
+            )}
             {spec.kind === "tags" && (
               <Input
                 id={`${id}-${spec.key}`}
@@ -448,22 +486,29 @@ function LinkEditor({
 
       <div className="flex flex-col gap-1.5">
         {/* Apps with nothing to map (Google Drive copies files, F-50). */}
-        <span className="text-sm font-semibold" hidden={app.fieldsNeed.length === 0}>
-          Fields
+        <span className="text-sm font-semibold" hidden={!hasMapping}>
+          {app.freeFields ? "Event properties" : "Fields"}
         </span>
+        {app.freeFields && (
+          <span className="text-muted-foreground text-xs">
+            Each property is sent with the event. The response ID, form ID and form title
+            are always sent.
+          </span>
+        )}
         {fields.status === "error" && (
           <p className="text-destructive text-sm">{fields.message}</p>
         )}
         {fields.status === "loading" && (
           <p className="text-muted-foreground text-sm">Loading fields…</p>
         )}
-        {fields.status === "ready" && app.fieldsNeed.length > 0 && (
+        {fields.status === "ready" && hasMapping && (
           <MappingEditor
             fields={fieldList}
             sources={sources}
             rows={mapping}
             onChange={setMapping}
             reserved={reserved}
+            free={app.freeFields}
           />
         )}
         {missing.length > 0 && (
@@ -497,6 +542,22 @@ function LinkEditor({
         </div>
       )}
 
+      {app.updates && (
+        <label className="flex items-start gap-2 text-sm">
+          <Switch
+            checked={sendEdits}
+            onCheckedChange={setSendEdits}
+            aria-label="Also send edited responses"
+          />
+          <span className="flex flex-col">
+            <span className="font-semibold">Also send edited responses</span>
+            <span className="text-muted-foreground text-xs">
+              When a respondent changes their answers, {app.label} gets the new ones (
+              {app.freeFields ? 'as an "(edited)" event' : "the same record is updated"}).
+            </span>
+          </span>
+        </label>
+      )}
       <label className="flex items-center gap-2 text-sm">
         <Switch
           checked={enabled}
@@ -533,185 +594,5 @@ function LinkEditor({
         )}
       </div>
     </form>
-  );
-}
-
-function AppCard({
-  formId,
-  app,
-  state,
-  canManage,
-  schema,
-  sources,
-  questions,
-}: {
-  formId: string;
-  app: AppInfo;
-  state: AppState;
-  canManage: boolean;
-  schema: FormSchemaV1 | null;
-  sources: Option[];
-  questions: QuestionOption[];
-}) {
-  const [link, setLink] = useState(state.link);
-  const [editing, setEditing] = useState(false);
-  const [confirming, setConfirming] = useState(false);
-  const [pending, start] = useTransition();
-  const connectHref = `/api/connectors/${app.provider}/authorize?returnTo=${encodeURIComponent(`/forms/${formId}/integrations`)}`;
-  const connected = state.connection?.status === "ok";
-
-  return (
-    <div
-      className="border-border flex flex-col gap-3 rounded-sm border p-3.5"
-      aria-label={app.label}
-      role="group"
-    >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h3 className="font-semibold">{app.label}</h3>
-          <p className="text-muted-foreground text-sm">{app.description}</p>
-          {state.connection && (
-            <p
-              className={
-                connected
-                  ? "mt-1 flex items-center gap-1.5 text-sm text-[var(--alert-success-fg)]"
-                  : "mt-1 flex items-center gap-1.5 text-sm text-[var(--alert-error-fg)]"
-              }
-            >
-              {connected ? (
-                <CircleCheck className="size-4" />
-              ) : (
-                <CircleAlert className="size-4" />
-              )}
-              {connected
-                ? `Connected${state.connection.label ? ` as ${state.connection.label}` : ""}`
-                : "The connection stopped working. Reconnect it."}
-            </p>
-          )}
-        </div>
-        {canManage && (
-          <div className="flex flex-wrap gap-2">
-            {!connected && state.lockedReason && (
-              <Button size="sm" disabled title={state.lockedReason}>
-                {state.lockedReason.includes("Pro") ? "Pro and up" : "Starter and up"}
-              </Button>
-            )}
-            {!connected && !state.lockedReason && (
-              <Button asChild size="sm">
-                <a href={connectHref}>
-                  {state.connection ? "Reconnect" : `Connect ${app.label}`}
-                </a>
-              </Button>
-            )}
-            {state.connection &&
-              (confirming ? (
-                <Button
-                  size="sm"
-                  variant="destructive"
-                  disabled={pending}
-                  onClick={() =>
-                    start(async () => {
-                      const r = await disconnectAppAction(formId, app.provider);
-                      if (r.ok) toast.success(`${app.label} disconnected.`);
-                      else toast.error(r.message);
-                      setConfirming(false);
-                    })
-                  }
-                >
-                  {pending && <ButtonSpinner />}
-                  Disconnect for every form
-                </Button>
-              ) : (
-                <Button size="sm" variant="ghost" onClick={() => setConfirming(true)}>
-                  Disconnect
-                </Button>
-              ))}
-          </div>
-        )}
-      </div>
-
-      {link && !editing && (
-        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-          <span>
-            {link.enabled ? "On" : "Off"} ·{" "}
-            {app.fieldsNeed.length === 0
-              ? `copies each response's ${app.noun}s`
-              : `${link.mapping.length} field${link.mapping.length === 1 ? "" : "s"} mapped`}
-            {link.condition ? " · only when its condition matches" : ""}
-          </span>
-          {canManage && connected && (
-            <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
-              Edit
-            </Button>
-          )}
-        </div>
-      )}
-      {!link && !editing && canManage && connected && (
-        <Button
-          size="sm"
-          variant="outline"
-          className="self-start"
-          onClick={() => setEditing(true)}
-        >
-          Send this form&apos;s responses
-        </Button>
-      )}
-      {editing && (
-        <LinkEditor
-          formId={formId}
-          app={app}
-          initial={link}
-          schema={schema}
-          sources={sources}
-          questions={questions}
-          onDone={(saved) => {
-            if (saved === "removed") setLink(null);
-            else if (saved) setLink(saved);
-            setEditing(false);
-          }}
-        />
-      )}
-    </div>
-  );
-}
-
-/** Business apps (master spec Phase 6): connect once per workspace, then
- * choose per form where its responses go and how answers map. */
-export function AppsPanel({
-  formId,
-  apps,
-  canManage,
-  schema,
-  sources,
-  questions,
-}: {
-  formId: string;
-  apps: AppState[];
-  canManage: boolean;
-  schema: FormSchemaV1 | null;
-  sources: Option[];
-  questions: QuestionOption[];
-}) {
-  const byProvider = useMemo(() => new Map(apps.map((a) => [a.provider, a])), [apps]);
-  return (
-    <div className="flex flex-col gap-3">
-      {!canManage && (
-        <p className="text-muted-foreground text-sm">
-          Ask a workspace admin for permission to manage integrations to change these.
-        </p>
-      )}
-      {APPS.filter((a) => byProvider.has(a.provider)).map((app) => (
-        <AppCard
-          key={app.provider}
-          formId={formId}
-          app={app}
-          state={byProvider.get(app.provider)!}
-          canManage={canManage}
-          schema={schema}
-          sources={sources}
-          questions={questions}
-        />
-      ))}
-    </div>
   );
 }

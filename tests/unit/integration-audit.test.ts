@@ -270,12 +270,28 @@ describe("only approved connectors are offered (roadmap v3.1 §J1.4)", () => {
     "google_drive",
     "google_calendar",
   ];
+  // P2 spec 1 (owner, 15 Dec 2026): connected with the owner's own key,
+  // never a "Connect with…" sign-in.
+  const KEY_APPROVED = [
+    "freshsales",
+    "leadsquared",
+    "close",
+    "supabase",
+    "coda",
+    "segment",
+    "mixpanel",
+  ];
   const DEFERRED =
     /paypal|microsoft|outlook|office|teams|onedrive|twilio|msg91|sms|whatsapp|zendesk|intercom|smtp/i;
 
   it("has no OAuth provider or app card outside the approved list", () => {
     expect(Object.keys(OAUTH_PROVIDERS).sort()).toEqual([...APPROVED].sort());
-    for (const app of APPS) expect(APPROVED).toContain(app.provider);
+    for (const app of APPS)
+      expect([...APPROVED, ...KEY_APPROVED]).toContain(app.provider);
+    for (const p of KEY_APPROVED) {
+      expect(APPS.find((a) => a.provider === p)?.keyAuth).toBeDefined();
+      expect(OAUTH_PROVIDERS).not.toHaveProperty(p);
+    }
     for (const name of [
       ...Object.values(OAUTH_PROVIDERS).map((p) => `${p.provider} ${p.label}`),
       ...APPS.map((a) => `${a.provider} ${a.label}`),

@@ -196,7 +196,8 @@ const FEATURE_NAMES: Record<Feature, string> = {
   confirmation_emails: "Confirmation emails",
   tracking_pixels: "Google Analytics, Tag Manager and Meta pixels",
   calendar_sync: "Google Calendar sync",
-  business_apps: "HubSpot, Mailchimp, Airtable, Notion and Google Drive",
+  business_apps:
+    "HubSpot, Mailchimp, Airtable, Notion, Google Drive, Supabase, Coda, Segment and Mixpanel",
   partial_responses: "Unfinished responses",
   advanced_analytics: "Drop-off, sources and score analytics",
   pdf_documents: "PDF documents",
@@ -204,7 +205,7 @@ const FEATURE_NAMES: Record<Feature, string> = {
   folders: "Folders",
   advanced_pixels: "LinkedIn and TikTok pixels",
   team_hosts: "Team booking hosts",
-  crm: "Salesforce, Zoho CRM and Pipedrive",
+  crm: "Salesforce, Zoho CRM, Pipedrive, Freshsales, LeadSquared and Close",
   ai_insights: "AI response insights",
   advanced_reports: "Cross-tabs, leads and 360° reports",
   step_timing: "Time per question and drop-off by device",

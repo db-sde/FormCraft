@@ -7,7 +7,14 @@ import {
   type ResponseContext,
 } from "@/domains/responses/context";
 import type { ActionResult, Connection } from "./framework";
-import { dispatchConnectorJobs, enqueueJob, findConnection } from "./framework";
+import {
+  dispatchConnectorJobs,
+  enqueueJob,
+  findConnection,
+  noteSentFields,
+  type DeliveryEvent,
+} from "./framework";
+import { appInfo } from "./catalog";
 import { applyMapping, Mapping, type MappingRow, type MappingValue } from "./mapping";
 
 type Client = SupabaseClient<Database>;
@@ -31,6 +38,14 @@ export const LINK_PROVIDERS = [
   "zoho_crm",
   "pipedrive",
   "google_drive",
+  // P2 spec 1: connected with the owner's own key.
+  "freshsales",
+  "leadsquared",
+  "close",
+  "supabase",
+  "coda",
+  "segment",
+  "mixpanel",
 ] as const;
 export type LinkProvider = (typeof LINK_PROVIDERS)[number];
 
@@ -46,7 +61,14 @@ export type ConnectorLink = {
   settings: Record<string, unknown>;
   mapping: MappingRow[];
   condition: Condition | null;
+  /** Also sent when a respondent edits their response (spec 6). */
+  sendEdits: boolean;
+  pausedReason: PausedReason | null;
+  pausedAt: string | null;
+  consecutiveFailures: number;
 };
+
+export type PausedReason = "auto_paused_failures" | "moved_form" | "plan";
 
 function toLink(
   row: Database["public"]["Tables"]["connector_links"]["Row"],
@@ -61,6 +83,10 @@ function toLink(
     settings: (row.settings ?? {}) as Record<string, unknown>,
     mapping: mapping.success ? mapping.data : [],
     condition: condition?.success ? condition.data : null,
+    sendEdits: (row.events ?? []).includes("response.updated"),
+    pausedReason: (row.paused_reason as PausedReason | null) ?? null,
+    pausedAt: row.paused_at,
+    consecutiveFailures: row.consecutive_failures,
   };
 }
 
@@ -85,7 +111,12 @@ export async function getLink(admin: Client, id: string): Promise<ConnectorLink 
   return data ? toLink(data) : null;
 }
 
-export function linkRow(link: Omit<ConnectorLink, "id">) {
+export function linkRow(
+  link: Pick<
+    ConnectorLink,
+    "formId" | "provider" | "enabled" | "settings" | "mapping" | "condition" | "sendEdits"
+  >,
+) {
   return {
     form_id: link.formId,
     provider: link.provider,
@@ -93,6 +124,10 @@ export function linkRow(link: Omit<ConnectorLink, "id">) {
     settings: link.settings as Json,
     mapping: link.mapping as unknown as Json,
     condition: (link.condition ?? null) as Json,
+    events:
+      link.sendEdits && appInfo(link.provider)?.updates
+        ? ["response.created", "response.updated"]
+        : ["response.created"],
     updated_at: new Date().toISOString(),
   };
 }
@@ -101,13 +136,18 @@ export function linkRow(link: Omit<ConnectorLink, "id">) {
  * Queues a sync for each of the form's enabled links whose condition
  * holds, then runs them. Never throws. A link whose app isn't connected
  * (or was disconnected) still gets its job, which is recorded as skipped
- * on the response's timeline — the creator sees why nothing arrived.
+ * on the response's timeline — the creator sees why nothing arrived. A
+ * paused link's job waits (held) until it's resumed; a connection that
+ * needs reconnecting holds it until it's reconnected (spec 1).
  * Callers skip confidential forms.
+ *
+ * `edit`: a respondent's edit (spec 6) — only links that send edits get
+ * one, keyed by the edit so each edit is sent once.
  */
 export async function enqueueConnectorSyncs(
   admin: Client,
   responseId: string,
-  options: { fetch?: typeof fetch; dispatch?: boolean } = {},
+  options: { fetch?: typeof fetch; dispatch?: boolean; edit?: string } = {},
 ): Promise<number> {
   const ctx = await loadResponseContext(admin, responseId);
   if (!ctx || ctx.status !== "completed") return 0;
@@ -116,14 +156,20 @@ export async function enqueueConnectorSyncs(
     .select("*")
     .eq("form_id", ctx.form.id)
     .eq("enabled", true);
+  const event: DeliveryEvent = options.edit ? "response.updated" : "response.created";
   let queued = 0;
   for (const link of (rows ?? []).map(toLink)) {
+    if (options.edit && !(link.sendEdits && appInfo(link.provider)?.updates)) continue;
     const job = {
       workspaceId: ctx.form.workspaceId,
       provider: link.provider,
       action: "sync_response",
-      idempotencyKey: `${link.provider}:${link.id}:${responseId}`,
+      idempotencyKey: options.edit
+        ? `${link.provider}:${link.id}:${responseId}:edit:${options.edit}`
+        : `${link.provider}:${link.id}:${responseId}`,
       responseId,
+      linkId: link.id,
+      event,
       payload: { linkId: link.id },
     };
     if (link.condition && !conditionHolds(ctx, link.condition)) {
@@ -137,9 +183,11 @@ export async function enqueueConnectorSyncs(
     const connection = await findConnection(admin, ctx.form.workspaceId, link.provider);
     await enqueueJob(admin, {
       ...job,
-      connectionId: connection?.status === "ok" ? connection.id : null,
+      // One that needs reconnecting is kept: the job waits for it.
+      connectionId: connection && connection.status !== "revoked" ? connection.id : null,
+      ...(link.pausedReason ? { held: "paused" as const } : {}),
     });
-    queued += 1;
+    if (!link.pausedReason) queued += 1;
   }
   if (queued && options.dispatch !== false) {
     await dispatchConnectorJobs(admin, { fetch: options.fetch, responseId });
@@ -181,8 +229,10 @@ export async function loadSync(
   if (typeof linkId !== "string" || !job.response_id) return stop("Malformed job");
   const link = await getLink(admin, linkId);
   if (!link) return stop("The form's link to this app was removed");
-  if (!link.enabled)
+  if (!link.enabled && job.event !== "test")
     return { ok: false, result: { ok: true, skipped: "The link was turned off" } };
+  if (link.pausedReason && job.event !== "test")
+    return { ok: false, result: { ok: true, held: "paused" } };
   const response = await loadResponseContext(admin, job.response_id);
   if (!response || response.form.id !== link.formId)
     return stop("The response no longer exists");
@@ -197,10 +247,10 @@ export async function loadSync(
       result: { ok: true, skipped: "The form's responses are confidential" },
     };
   }
-  return {
-    ok: true,
-    input: { link, response, fields: applyMapping(response, link.mapping) },
-  };
+  const fields = applyMapping(response, link.mapping);
+  // The log keeps the field names and sizes, and errors lose the values.
+  noteSentFields(job, fields);
+  return { ok: true, input: { link, response, fields } };
 }
 
 /** A provider's error with the field it's about, for the timeline. */
