@@ -8,11 +8,10 @@ Last updated: 2026-12-15
 Owner's order: growth flywheel version 1 first, then the P2 specs with
 their plan gates as written. See DECISIONS.md (2026-12-14).
 
-- **Track A, P2 specs 2, 3 and 11: built, not deployed.** Migrations
-  132 (email marketing), 133 (Teams and Discord) and 134 (sheet
-  sources), applied locally only; the production dry run lists exactly
-  these three. Next: apply them to production with the owner's OK, then
-  commit and push each spec.
+- **Track A, P2 specs 2, 3 and 11: deployed.** Migrations 132 (email
+  marketing), 133 (Teams and Discord) and 134 (sheet sources) applied
+  to production on 15 Dec 2026; commits 1c3ede6, 3e067a8 and 6f71968.
+  Next: track C (spec 9, then 13).
   - **Spec 2, email marketing:** Brevo, ActiveCampaign and MailerLite
     with the owner's key, next to Mailchimp: lists, mapped fields,
     names split, phones in E.164, tags, consent, each app's double
