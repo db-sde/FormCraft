@@ -320,7 +320,7 @@ export async function listAuditLog(
       reason: row.reason,
       outcome: row.outcome,
       requestId: row.request_id,
-      ip: row.ip ?? null,
+      ip: typeof row.ip === "string" ? row.ip : null,
       userAgent: row.user_agent,
       createdAt: row.created_at,
     };

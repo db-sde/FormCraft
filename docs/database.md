@@ -773,6 +773,18 @@ question_id)`): the connection (`on delete set null`), `provider`
   account page (once an hour, a trigger on the staff trail), write a
   `staff.*` entry to the customer's `audit_logs`.
 
+## Linter declarations for temporary tables (migration 137)
+
+`trash_responses`, `take_option_places` and `update_response_answers`
+build a `pg_temp` table while they run. CI's `supabase db lint` step
+(plpgsql_check) reads function bodies without running them, so it
+reported those tables as missing. Migration 137 adds one line to each
+function, `if false then perform public.plpgsql_check_pragma('table:
+…'); end if;`, which declares the table's columns to the checker and
+never runs (production doesn't install plpgsql_check). Behaviour is
+unchanged. A new function that creates a temporary table needs the same
+line, or the lint step fails.
+
 ## Identity & versioning rules encoded in schema
 
 - Question ids are `text` (short nanoid), generated client-side at

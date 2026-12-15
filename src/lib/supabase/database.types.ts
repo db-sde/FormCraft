@@ -426,7 +426,7 @@ export type Database = {
           actor_type: string;
           created_at: string;
           id: number;
-          ip: string | null;
+          ip: unknown;
           metadata: Json;
           outcome: string;
           reason: string | null;
@@ -444,7 +444,7 @@ export type Database = {
           actor_type?: string;
           created_at?: string;
           id?: never;
-          ip?: string | null;
+          ip?: unknown;
           metadata?: Json;
           outcome?: string;
           reason?: string | null;
@@ -461,7 +461,7 @@ export type Database = {
           actor_type?: string;
           created_at?: string;
           id?: never;
-          ip?: string | null;
+          ip?: unknown;
           metadata?: Json;
           outcome?: string;
           reason?: string | null;
@@ -936,6 +936,7 @@ export type Database = {
           seen_at: string;
           value: string;
         };
+        ComputedFields: never;
         Insert: {
           form_id: string;
           label: string;
@@ -985,6 +986,7 @@ export type Database = {
           updated_at: string;
           workspace_id: string;
         };
+        ComputedFields: never;
         Insert: {
           connection_id?: string | null;
           created_at?: string;
@@ -3670,6 +3672,7 @@ export type Database = {
           no_match: number;
           timeouts: number;
         };
+        ComputedFields: never;
         Insert: {
           day: string;
           failures?: number;
@@ -3717,6 +3720,7 @@ export type Database = {
           updated_at: string;
           workspace_id: string;
         };
+        ComputedFields: never;
         Insert: {
           connection_id?: string | null;
           created_at?: string;
@@ -3975,6 +3979,7 @@ export type Database = {
           payload: Json;
           report_id: string;
         };
+        ComputedFields: never;
         Insert: {
           cache_key: string;
           computed_at?: string;
@@ -4007,6 +4012,7 @@ export type Database = {
           report_id: string;
           sends: number;
         };
+        ComputedFields: never;
         Insert: {
           attempts?: number;
           code_hash: string;
@@ -4042,15 +4048,16 @@ export type Database = {
           report_id: string;
           viewed_at: string;
         };
+        ComputedFields: never;
         Insert: {
           country?: string | null;
-          id?: number;
+          id?: never;
           report_id: string;
           viewed_at?: string;
         };
         Update: {
           country?: string | null;
-          id?: number;
+          id?: never;
           report_id?: string;
           viewed_at?: string;
         };
@@ -4081,6 +4088,7 @@ export type Database = {
           updated_at: string;
           workspace_id: string;
         };
+        ComputedFields: never;
         Insert: {
           access?: string;
           allowed_emails?: string[] | null;
@@ -4115,6 +4123,13 @@ export type Database = {
         };
         Relationships: [
           {
+            foreignKeyName: "reports_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
             foreignKeyName: "reports_form_id_fkey";
             columns: ["form_id"];
             isOneToOne: false;
@@ -4126,13 +4141,6 @@ export type Database = {
             columns: ["workspace_id"];
             isOneToOne: false;
             referencedRelation: "workspaces";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "reports_created_by_fkey";
-            columns: ["created_by"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
         ];
@@ -5896,11 +5904,15 @@ export type Database = {
           email_branding: Json;
           entitlement_overrides: Json;
           id: string;
+          invite_domains: string[];
           kind: string;
           name: string;
           owner_id: string;
           plan_id: string;
+          require_mfa: boolean;
           response_retention_days: number | null;
+          session_days: number;
+          sessions_revoked_at: string | null;
           slug: string;
           status: string;
           status_changed_at: string | null;
@@ -5910,10 +5922,6 @@ export type Database = {
           trial_return_plan: string | null;
           updated_at: string;
           white_label: Json | null;
-          invite_domains: string[];
-          require_mfa: boolean;
-          session_days: number;
-          sessions_revoked_at: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -5924,11 +5932,15 @@ export type Database = {
           email_branding?: Json;
           entitlement_overrides?: Json;
           id?: string;
+          invite_domains?: string[];
           kind?: string;
           name: string;
           owner_id: string;
           plan_id?: string;
+          require_mfa?: boolean;
           response_retention_days?: number | null;
+          session_days?: number;
+          sessions_revoked_at?: string | null;
           slug: string;
           status?: string;
           status_changed_at?: string | null;
@@ -5938,10 +5950,6 @@ export type Database = {
           trial_return_plan?: string | null;
           updated_at?: string;
           white_label?: Json | null;
-          invite_domains?: string[];
-          require_mfa?: boolean;
-          session_days?: number;
-          sessions_revoked_at?: string | null;
         };
         Update: {
           agency_id?: string | null;
@@ -5951,11 +5959,15 @@ export type Database = {
           email_branding?: Json;
           entitlement_overrides?: Json;
           id?: string;
+          invite_domains?: string[];
           kind?: string;
           name?: string;
           owner_id?: string;
           plan_id?: string;
+          require_mfa?: boolean;
           response_retention_days?: number | null;
+          session_days?: number;
+          sessions_revoked_at?: string | null;
           slug?: string;
           status?: string;
           status_changed_at?: string | null;
@@ -5965,10 +5977,6 @@ export type Database = {
           trial_return_plan?: string | null;
           updated_at?: string;
           white_label?: Json | null;
-          invite_domains?: string[];
-          require_mfa?: boolean;
-          session_days?: number;
-          sessions_revoked_at?: string | null;
         };
         Relationships: [
           {
@@ -6744,11 +6752,15 @@ export type Database = {
           email_branding: Json;
           entitlement_overrides: Json;
           id: string;
+          invite_domains: string[];
           kind: string;
           name: string;
           owner_id: string;
           plan_id: string;
+          require_mfa: boolean;
           response_retention_days: number | null;
+          session_days: number;
+          sessions_revoked_at: string | null;
           slug: string;
           status: string;
           status_changed_at: string | null;
