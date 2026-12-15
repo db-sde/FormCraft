@@ -19,14 +19,26 @@ import { customHeadersFrom, maskHeaderValue, type CustomHeader } from "./headers
 import { sendWebhookPausedEmail } from "./paused-email";
 import { outboundUrlProblem, resolvesToDisallowedAddress, safeFetch } from "./url-safety";
 import { buildSlackMessage } from "./slack";
+import {
+  alertFacts,
+  chatMessage,
+  quietUntil,
+  readAlertConfig,
+  type AlertConfig,
+  type ChatKind,
+} from "./chat-alerts";
+import { decryptJson, type EncryptedPayload } from "@/lib/crypto/encryption";
+import { conditionHolds, loadResponseContext } from "@/domains/responses/context";
 import { sendToHubspot } from "@/domains/integrations/hubspot";
 import { parseFormSchema } from "@/domains/forms/schema";
+import { withKnownOptions } from "@/domains/sources/serve";
 import { getWorkspacePlan } from "@/domains/billing/entitlements";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 
 type Client = SupabaseClient<Database>;
 
-export type EndpointKind = "webhook" | "slack" | "zapier" | "make" | "hubspot" | "n8n";
+export type EndpointKind =
+  "webhook" | "slack" | "zapier" | "make" | "hubspot" | "n8n" | "teams" | "discord";
 
 export type WebhookEndpoint = {
   id: string;
@@ -46,6 +58,8 @@ export type WebhookEndpoint = {
   /** When it paused itself after 20 failures in a row (migration 98). */
   pausedAt: string | null;
   consecutiveFailures: number;
+  /** Teams and Discord (P2 spec 3): the alert's settings. */
+  alert?: AlertConfig;
 };
 
 export const DEFAULT_ABANDON_MINUTES = 30;
@@ -94,6 +108,9 @@ export async function listWebhookEndpoints(
         : null,
     pausedAt: row.paused_at,
     consecutiveFailures: row.consecutive_failures,
+    ...(row.kind === "teams" || row.kind === "discord"
+      ? { alert: readAlertConfig(row.config) }
+      : {}),
   }));
 }
 
@@ -105,7 +122,13 @@ export async function createWebhookEndpoint(
   supabase: Client,
   formId: string,
   url: string,
-  options: { kind?: EndpointKind; config?: Json; apiKeyId?: string } = {},
+  options: {
+    kind?: EndpointKind;
+    config?: Json;
+    apiKeyId?: string;
+    /** Teams and Discord: the encrypted link (`url` is masked). */
+    secretUrl?: Json;
+  } = {},
 ): Promise<{ id: string; signingSecret: string }> {
   const signingSecret = generateSigningSecret();
   const { data, error } = await supabase
@@ -117,6 +140,7 @@ export async function createWebhookEndpoint(
       kind: options.kind ?? "webhook",
       config: options.config ?? {},
       api_key_id: options.apiKeyId ?? null,
+      ...(options.secretUrl ? { secret_url: options.secretUrl } : {}),
     })
     .select("id")
     .single();
@@ -162,7 +186,7 @@ export async function deleteWebhookEndpoint(supabase: Client, id: string): Promi
 export type DeliveryLogEntry = {
   id: string;
   eventType: string;
-  status: "pending" | "succeeded" | "failed" | "exhausted";
+  status: "pending" | "succeeded" | "failed" | "exhausted" | "skipped";
   attemptCount: number;
   lastError: string | null;
   /** The endpoint's HTTP status on the last attempt. */
@@ -303,6 +327,23 @@ export async function enqueueWebhookDeliveries(
   }
   if (endpoints.length === 0) return 0;
 
+  // Teams and Discord alerts (P2 spec 3): a filter and quiet hours.
+  let ctx: Awaited<ReturnType<typeof loadResponseContext>> | undefined;
+  const chatTiming = new Map<string, { skip: boolean; until: Date | null }>();
+  for (const endpoint of endpoints) {
+    if (endpoint.kind !== "teams" && endpoint.kind !== "discord") continue;
+    const config = readAlertConfig(endpoint.config);
+    let skip = false;
+    if (config.condition) {
+      if (ctx === undefined) ctx = await loadResponseContext(admin, responseId);
+      skip = !ctx || !conditionHolds(ctx, config.condition);
+    }
+    chatTiming.set(endpoint.id, {
+      skip,
+      until: skip ? null : quietUntil(config.quietHours, Date.now()),
+    });
+  }
+
   const rows = endpoints.map((endpoint) => {
     const payload = buildWebhookPayload({
       eventId: crypto.randomUUID(),
@@ -317,13 +358,22 @@ export async function enqueueWebhookDeliveries(
       shownLabels: response.shownLabels,
       consentCertificateId: response.consentCertificateId,
     });
+    const timing = chatTiming.get(endpoint.id);
     return {
       endpoint_id: endpoint.id,
       response_id: responseId,
       event_id: payload.eventId,
       event_type: payload.eventType,
       payload: payload as unknown as Json,
-      status: "pending" as const,
+      status: timing?.skip ? ("skipped" as const) : ("pending" as const),
+      ...(timing?.skip ? { last_error: "Didn't match the alert's filter" } : {}),
+      // Quiet hours: due when they end, sent with the others as a summary.
+      ...(timing?.until
+        ? {
+            next_attempt_at: timing.until.toISOString(),
+            dedupe_key: `quiet:${timing.until.toISOString()}`,
+          }
+        : {}),
     };
   });
 
@@ -629,7 +679,9 @@ async function processDelivery(
 ) {
   const { data: endpoint } = await admin
     .from("webhook_endpoints")
-    .select("url, signing_secret, enabled, kind, config, custom_headers")
+    .select(
+      "url, signing_secret, enabled, kind, config, custom_headers, secret_url, form_id",
+    )
     .eq("id", delivery.endpoint_id)
     .maybeSingle();
 
@@ -645,6 +697,13 @@ async function processDelivery(
 
   const attemptCount = delivery.attempt_count + 1;
   const payload = delivery.payload as unknown as WebhookPayload;
+  if (endpoint.kind === "teams" || endpoint.kind === "discord") {
+    await deliverChatAlert(admin, delivery, attemptCount, {
+      ...endpoint,
+      kind: endpoint.kind,
+    });
+    return;
+  }
   if (endpoint.kind === "hubspot") {
     const result = await hubspotDelivery(admin, payload, endpoint.config);
     if (result.status === "succeeded") {
@@ -690,6 +749,137 @@ async function processDelivery(
       })
       .eq("id", delivery.id);
   } else {
+    await recordFailure(admin, delivery.id, attemptCount, result);
+  }
+  await countAttempt(admin, delivery.endpoint_id, result.status === "succeeded");
+}
+
+/** Where a Teams or Discord link decrypts: only with its form. */
+export const chatUrlContext = (formId: string) => `chat-alert:${formId}`;
+
+function chatUrl(endpoint: { secret_url: Json | null; form_id: string }): string | null {
+  if (!endpoint.secret_url) return null;
+  try {
+    return decryptJson<string>(
+      endpoint.secret_url as unknown as EncryptedPayload,
+      chatUrlContext(endpoint.form_id),
+    );
+  } catch {
+    return null;
+  }
+}
+
+const appUrl = () => (process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/\/$/, "");
+
+/**
+ * One Teams or Discord alert (P2 spec 3). A delivery queued in quiet
+ * hours goes with the others of that window as one summary: it takes
+ * them (marks them sent) before posting, and gives them back if the post
+ * fails, so a window is summed up once.
+ */
+async function deliverChatAlert(
+  admin: Client,
+  delivery: { id: string; endpoint_id: string; payload: Json },
+  attemptCount: number,
+  endpoint: {
+    kind: ChatKind;
+    config: Json;
+    secret_url: Json | null;
+    form_id: string;
+  },
+) {
+  const url = chatUrl(endpoint);
+  if (!url) {
+    await recordFailure(admin, delivery.id, attemptCount, {
+      status: "failed",
+      error: "The link can't be read. Paste it again.",
+      retryable: false,
+    });
+    await countAttempt(admin, delivery.endpoint_id, false);
+    return;
+  }
+  const { data: row } = await admin
+    .from("webhook_deliveries")
+    .select("status, dedupe_key")
+    .eq("id", delivery.id)
+    .maybeSingle();
+  // Sent already as part of a summary.
+  if (!row || row.status === "succeeded" || row.status === "skipped") return;
+  const config = readAlertConfig(endpoint.config);
+  const payload = delivery.payload as unknown as WebhookPayload;
+  const { data: form } = await admin
+    .from("forms")
+    .select("title")
+    .eq("id", endpoint.form_id)
+    .maybeSingle();
+  const title = form?.title ?? "your form";
+
+  let body: unknown;
+  let taken: string[] = [];
+  if (row.dedupe_key.startsWith("quiet:")) {
+    const { data: others } = await admin
+      .from("webhook_deliveries")
+      .update({ status: "succeeded", last_error: "Sent in the quiet-hours summary" })
+      .eq("endpoint_id", delivery.endpoint_id)
+      .eq("dedupe_key", row.dedupe_key)
+      .in("status", ["pending", "failed"])
+      .neq("id", delivery.id)
+      .select("id");
+    taken = (others ?? []).map((o) => o.id);
+    const count = taken.length + 1;
+    const q = config.quietHours;
+    body = chatMessage(endpoint.kind, {
+      title: `${count} new ${count === 1 ? "response" : "responses"} to ${title} during quiet hours${q ? ` (${q.start} to ${q.end})` : ""}`,
+      facts: [],
+      url: config.includeLink ? `${appUrl()}/forms/${endpoint.form_id}/responses` : null,
+      linkLabel: "Open responses",
+    });
+  } else {
+    const { data: response } = await admin
+      .from("responses")
+      .select("form_version_id, random_seed")
+      .eq("id", payload.responseId)
+      .single();
+    const { data: version } = await admin
+      .from("form_versions")
+      .select("schema")
+      .eq("id", response!.form_version_id)
+      .single();
+    body = chatMessage(endpoint.kind, {
+      title: `New response: ${title}`,
+      facts: alertFacts(
+        asShown(
+          await withKnownOptions(admin, payload.formId, parseFormSchema(version!.schema)),
+          payload,
+          response!.random_seed,
+        ),
+        payload.answers,
+        config.questionIds,
+      ),
+      url: config.includeLink
+        ? `${appUrl()}/forms/${payload.formId}/responses/${payload.responseId}`
+        : null,
+    });
+  }
+
+  const result = await attemptDelivery(url, JSON.stringify(body), {});
+  if (result.status === "succeeded") {
+    await admin
+      .from("webhook_deliveries")
+      .update({
+        status: "succeeded",
+        attempt_count: attemptCount,
+        last_error: null,
+        last_status_code: result.statusCode ?? null,
+        duration_ms: result.durationMs ?? null,
+      })
+      .eq("id", delivery.id);
+  } else {
+    if (taken.length)
+      await admin
+        .from("webhook_deliveries")
+        .update({ status: "pending", last_error: null })
+        .in("id", taken);
     await recordFailure(admin, delivery.id, attemptCount, result);
   }
   await countAttempt(admin, delivery.endpoint_id, result.status === "succeeded");
@@ -741,7 +931,11 @@ async function hubspotDelivery(admin: Client, payload: WebhookPayload, config: J
   >;
   return sendToHubspot(admin, {
     workspaceId: (response!.forms as { workspace_id: string }).workspace_id,
-    schema: asShown(parseFormSchema(version!.schema), payload, response!.random_seed),
+    schema: asShown(
+      await withKnownOptions(admin, payload.formId, parseFormSchema(version!.schema)),
+      payload,
+      response!.random_seed,
+    ),
     answers: payload.answers,
     mapping,
   });
@@ -766,7 +960,11 @@ async function slackRequest(admin: Client, payload: WebhookPayload, config: Json
     : [];
   const message = buildSlackMessage({
     formTitle: (response!.forms as { title: string } | null)?.title ?? "your form",
-    schema: asShown(parseFormSchema(version!.schema), payload, response!.random_seed),
+    schema: asShown(
+      await withKnownOptions(admin, payload.formId, parseFormSchema(version!.schema)),
+      payload,
+      response!.random_seed,
+    ),
     answers: payload.answers,
     questionIds,
     responseUrl: `${process.env.NEXT_PUBLIC_APP_URL ?? ""}/forms/${payload.formId}/responses/${payload.responseId}`,
@@ -786,10 +984,34 @@ export async function sendTestDelivery(
 ): Promise<DeliveryAttemptResult> {
   const { data: endpoint, error } = await admin
     .from("webhook_endpoints")
-    .select("url, signing_secret, form_id, kind, custom_headers")
+    .select("url, signing_secret, form_id, kind, custom_headers, secret_url, config")
     .eq("id", endpointId)
     .single();
   if (error) throw error;
+
+  if (endpoint.kind === "teams" || endpoint.kind === "discord") {
+    const url = chatUrl(endpoint);
+    if (!url)
+      return { status: "failed", error: "The link can't be read. Paste it again." };
+    const { data: form } = await admin
+      .from("forms")
+      .select("title")
+      .eq("id", endpoint.form_id)
+      .single();
+    return attemptDelivery(
+      url,
+      JSON.stringify(
+        chatMessage(endpoint.kind, {
+          title: `Haikuform is connected: new responses to ${form?.title ?? "this form"} will appear here.`,
+          facts: [
+            { title: "Example", value: "Each alert shows the answers you picked." },
+          ],
+          url: null,
+        }),
+      ),
+      {},
+    );
+  }
 
   if (endpoint.kind === "slack") {
     const { data: form } = await admin

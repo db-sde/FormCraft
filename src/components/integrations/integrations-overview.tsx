@@ -17,6 +17,7 @@ const SECTIONS = [
   { key: "webhooks", label: "Webhooks", group: "form" },
   { key: "sheets", label: "Google Sheets", group: "form" },
   { key: "slack", label: "Slack", group: "form" },
+  { key: "alerts", label: "Teams and Discord", group: "form" },
   { key: "confirmation", label: "Confirmation email", group: "form" },
   { key: "payments", label: "Payments", group: "form" },
   { key: "hubspot", label: "HubSpot", group: "more" },
@@ -49,6 +50,7 @@ const PITCH: Record<Exclude<SectionKey, "overview">, string> = {
   webhooks: "Send each response to your own server or n8n.",
   sheets: "Add a row to a spreadsheet for each response.",
   slack: "Post each new response to a channel.",
+  alerts: "New responses in a Teams or Discord channel.",
   confirmation: "Email the person who answered.",
   payments: "Take a payment with Stripe or Razorpay.",
   hubspot: "Create or update a contact.",
@@ -78,6 +80,8 @@ export function sectionStatuses(input: {
   endpoints: { enabled: boolean; last?: { status: string } }[];
   sheets: { on: boolean; failing: boolean } | null;
   slack: boolean;
+  /** Teams and Discord alerts turned on (P2 spec 3). */
+  alerts: number;
   confirmation: boolean;
   payments: boolean;
   hubspot: boolean;
@@ -128,6 +132,8 @@ export function sectionStatuses(input: {
           ? s("On", "ok", true)
           : s("Off", "off", false),
     slack: input.slack ? s("On", "ok", true, "slack") : s(null, "off", false, "slack"),
+    alerts:
+      input.alerts > 0 ? s(`${input.alerts} on`, "ok", true) : s(null, "off", false),
     confirmation: input.confirmation
       ? s("On", "ok", true, "confirmation")
       : s("Off", "off", false, "confirmation"),

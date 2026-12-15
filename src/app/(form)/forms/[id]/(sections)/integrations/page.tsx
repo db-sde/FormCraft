@@ -71,6 +71,8 @@ import { readPaymentConfig } from "@/domains/payments/config";
 import { couponFromRow } from "@/domains/payments/coupons";
 import { formCurrencies } from "@/domains/forms/products";
 import { SlackPanel } from "@/components/integrations/slack-panel";
+import { ChatAlertsPanel } from "@/components/integrations/chat-alerts-panel";
+import { alertable } from "@/domains/webhooks/chat-alerts";
 import { ConfirmationPanel } from "@/components/integrations/confirmation-panel";
 import { TrackingPanel } from "@/components/integrations/tracking-panel";
 import { MetaCapiPanel } from "@/components/integrations/meta-capi-panel";
@@ -103,6 +105,7 @@ import { APPS } from "@/domains/connectors/catalog";
 import { TILES } from "@/domains/connectors/directory";
 import {
   listConnectorLog,
+  linkPreview,
   parseLogQuery,
   weekStatsByLink,
 } from "@/domains/connectors/log";
@@ -323,6 +326,9 @@ export default async function IntegrationsPage({
   // Webhooks and n8n (F-49): the same signed requests.
   const endpoints = allEndpoints.filter((e) => e.kind === "webhook" || e.kind === "n8n");
   const slackEndpoints = allEndpoints.filter((e) => e.kind === "slack");
+  const chatEndpoints = allEndpoints.filter(
+    (e) => e.kind === "teams" || e.kind === "discord",
+  );
   const schema = draft ? parseFormSchema(draft.schema) : null;
   let n = 0;
   const numbered = (schema?.questions ?? [])
@@ -414,6 +420,7 @@ export default async function IntegrationsPage({
         }
       : null,
     slack: slackEndpoints.length > 0,
+    alerts: chatEndpoints.filter((e) => e.enabled).length,
     confirmation: confirmation.enabled,
     payments: !!readPaymentConfig(tracking?.payment_config ?? null),
     hubspot: !!hubspotEndpoint,
@@ -607,24 +614,35 @@ export default async function IntegrationsPage({
         const connection = workspaceConnectionOf(openApp.provider);
         const tile = TILES.find((t) => t.key === openApp.provider);
         const query = parseLogQuery(logParams);
-        const [log, { data: usedRows }, { data: brokenRow }] = await Promise.all([
-          link ? listConnectorLog(supabase, link.id, query) : Promise.resolve(null),
-          supabase
-            .from("connector_links")
-            .select("form_id, forms!inner(title, workspace_id, deleted_at)")
-            .eq("provider", openApp.provider)
-            .eq("enabled", true)
-            .eq("forms.workspace_id", workspace.id)
-            .is("forms.deleted_at", null)
-            .limit(50),
-          connection
-            ? createAdminClient()
-                .from("connector_connections")
-                .select("broken_at")
-                .eq("id", connection.id)
-                .maybeSingle()
-            : Promise.resolve({ data: null }),
-        ]);
+        const mayReadResponses =
+          canAdmin(workspace.role) ||
+          (await hasPermission(supabase, workspace.id, "view_responses"));
+        const [log, { data: usedRows }, { data: brokenRow }, preview] = await Promise.all(
+          [
+            link ? listConnectorLog(supabase, link.id, query) : Promise.resolve(null),
+            supabase
+              .from("connector_links")
+              .select("form_id, forms!inner(title, workspace_id, deleted_at)")
+              .eq("provider", openApp.provider)
+              .eq("enabled", true)
+              .eq("forms.workspace_id", workspace.id)
+              .is("forms.deleted_at", null)
+              .limit(50),
+            connection
+              ? createAdminClient()
+                  .from("connector_connections")
+                  .select("broken_at")
+                  .eq("id", connection.id)
+                  .maybeSingle()
+              : Promise.resolve({ data: null }),
+            // What the app gets from the newest response (spec 2).
+            link &&
+            mayReadResponses &&
+            link.mapping.length + (link.settings.emailSource ? 1 : 0)
+              ? linkPreview(createAdminClient(), link).catch(() => null)
+              : Promise.resolve(null),
+          ],
+        );
         return {
           app: openApp,
           initials: tile?.initials ?? openApp.label.slice(0, 2).toUpperCase(),
@@ -654,6 +672,7 @@ export default async function IntegrationsPage({
               }
             : null,
           stats: link ? (statsByLink.get(link.id) ?? null) : null,
+          preview,
           log,
           query,
           usedBy: (usedRows ?? []).map((r) => ({
@@ -790,6 +809,29 @@ export default async function IntegrationsPage({
               allowed={entitlements.slack}
               questions={numbered
                 .filter(({ question: q }) => q.type !== "statement")
+                .map(({ question: q, number }) => ({
+                  id: q.id,
+                  number,
+                  label: q.label.trim() || "Untitled",
+                }))}
+            />
+          </Section>
+        );
+      case "alerts":
+        return (
+          <Section
+            icon={<MessageSquare />}
+            tint="choice"
+            title="Teams and Discord"
+            description="Alerts for new responses, in the channels your team already uses."
+          >
+            <ChatAlertsPanel
+              formId={formId}
+              endpoints={chatEndpoints}
+              schema={schema}
+              canManage={mayManageApps}
+              questions={numbered
+                .filter(({ question: q }) => alertable(q))
                 .map(({ question: q, number }) => ({
                   id: q.id,
                   number,
