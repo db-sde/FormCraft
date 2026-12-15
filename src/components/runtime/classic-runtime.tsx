@@ -115,6 +115,8 @@ export function ClassicFormRuntime({
   lookups,
   scores,
   locked,
+  lockedNote,
+  answerNotes,
   submitLabel,
 }: FormRuntimeProps) {
   const engineOptions = useMemo(() => ({ hidden, seed }), [hidden, seed]);
@@ -769,7 +771,11 @@ export function ClassicFormRuntime({
                         input={
                           <LimitAnswersContext.Provider value={answers}>
                             {locked?.has(id) ? (
-                              <LockedAnswer question={question} value={answers[id]} />
+                              <LockedAnswer
+                                question={question}
+                                value={answers[id]}
+                                note={lockedNote}
+                              />
                             ) : (
                               <RuntimeQuestionInput
                                 question={withDisplayOrder(
@@ -784,6 +790,11 @@ export function ClassicFormRuntime({
                                 autoFocus={false}
                                 idPrefix={`fc-${id}`}
                               />
+                            )}
+                            {answerNotes?.[id] && (
+                              <p className="mt-1.5 text-[13px] text-(--st-muted)">
+                                {answerNotes[id]}
+                              </p>
                             )}
                           </LimitAnswersContext.Provider>
                         }

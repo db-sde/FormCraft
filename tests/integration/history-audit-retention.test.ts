@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import { publishForm } from "@/domains/forms";
@@ -9,6 +9,8 @@ import {
   startResponse,
 } from "@/domains/responses";
 import { audit, listAuditLog } from "@/domains/audit";
+
+vi.mock("server-only", () => ({}));
 
 /** Version history (P3.10), audit log (P3.14) and retention (P3.16)
  * against the real database. */

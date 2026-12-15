@@ -680,6 +680,52 @@ reviewed_by, review_note)`: what the scan matched. Service role only;
 - The `custom_code` entitlement (Business, Agency, Enterprise) and the
   `custom_code` feature switch.
 
+## Email marketing apps (migration 132, P2 spec 2)
+
+- **`connector_links`** takes `brevo`, `activecampaign` and
+  `mailerlite`, and `paused_reason` gains `destination_missing` (the
+  list it sends to was deleted in the app).
+
+## Teams and Discord alerts (migration 133, P2 spec 3)
+
+- **`webhook_endpoints.kind`** takes `teams` and `discord`. Those rows
+  must have **`secret_url`**: the posting link, encrypted by the server
+  (context `chat-alert:<formId>`); members have no grant on the column.
+  `url` holds a masked copy for the screen.
+- **`webhook_delivery_status`** gains `skipped`: a response the alert's
+  filter didn't match, recorded and never sent.
+- Quiet hours and the filter live in `config.alert`; a held delivery
+  waits in `next_attempt_at` with `dedupe_key = 'quiet:<end>'`.
+
+## Choices and prefill from a sheet (migration 134, P2 spec 11)
+
+- **`choice_sources`** — one per question (`unique (form_id,
+question_id)`): the connection (`on delete set null`), `provider`
+  (`google_sheets`, `airtable`), `locator` (spreadsheet id and tab, or
+  base and table), `mapping` (label and value columns, an optional
+  condition, sort, limit up to 5,000), `refresh` (`15m`, `1h`,
+  `manual`), the latest **`snapshot`** (the options served), counts,
+  `refreshed_at`, `next_refresh_at`, `last_error`, `failing_since`,
+  `failure_emailed_at` and `paused`.
+- **`choice_source_options`** — every option a sheet ever gave
+  (`primary key (form_id, question_id, option_id)`), so old answers keep
+  their labels.
+- **`prefill_sources`** — one per form: connection, locator, `key`
+  (`from` signed, param or hidden; its name; the column it matches),
+  `fields` (column, question, locked; up to 20), `on_no_match` (`empty`,
+  `stop`) and `stop_message`, the encrypted **`link_secret`**
+  (context `prefill-link:<formId>`), `enabled`, `paused` and the error
+  columns. Members may select every column but `link_secret`.
+- **`prefill_lookup_days`** — per form and day: lookups, no match,
+  timeouts, failures. Counts only; keys are never stored.
+- **`count_prefill_lookup(form, outcome)`** — adds one to today's row
+  (service role).
+- A trigger on `forms.workspace_id` pauses a moved form's sources and
+  clears their connection (the old workspace's account must never read
+  for the new one).
+- RLS: members read; every write goes through the server (service role,
+  after the permission check), with the MFA restrictive policies.
+
 ## Identity & versioning rules encoded in schema
 
 - Question ids are `text` (short nanoid), generated client-side at

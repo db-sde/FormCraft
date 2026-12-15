@@ -807,6 +807,49 @@ cache_age }`, where `html` is the inline embed snippet from the link's
   `requestIntegrationAction` (any member; 5 an hour).
   `saveConnectorLinkAction` takes `sendEdits`.
 
+## P2 specs 2, 3 and 11: email marketing, chat alerts, sheets
+
+- **Email marketing (spec 2):** no new routes. Brevo, ActiveCampaign
+  and MailerLite connect with `connectWithKeyAction`; links save through
+  `saveConnectorLinkAction`. `/subscribed` is the page Brevo's double
+  opt-in sends people to after confirming.
+- **Teams and Discord (spec 3):** `saveChatAlertAction(formId,
+endpointId | null, input)` (editors with "Manage integrations"):
+  checks the link's host, the chosen questions and the 10-per-form cap,
+  then stores the link encrypted. Test sends, pausing and removing use
+  the webhook actions Slack uses. Deliveries go through the webhook
+  cron.
+- **Choices from a sheet (spec 11):** server actions in
+  `integrations/source-actions.ts` (Pro and up, "Manage integrations"):
+  pickers (`sourceConnectionsAction`, `sheetTabsAction` from a pasted
+  link, `airtablePickAction`, `sourceColumnsAction`), and
+  `saveChoiceSourceAction` (saves and reads the sheet at once),
+  `refreshChoiceSourceAction`, `removeChoiceSourceAction`. The
+  connectors cron refreshes due sources and returns `choices`.
+- **Prefill from a sheet (spec 11):** `getPrefillAction`,
+  `savePrefillAction` (refuses personal answers without a signed key),
+  `removePrefillAction`, `testPrefillAction`, `signedLinkAction`,
+  `signedLinksCsvAction` (audited as an export) and
+  `revealPrefillSecretAction` (audited).
+
+`POST /api/responses/prefill` — public; also served on custom domains.
+
+- Body: `{ formId, pf?, params?, hidden? }`. Answers
+  `{ status: "filled" | "no_match" | "unavailable" | "off", answers,
+locked, token?, stop? }`. Never an error: anything wrong (no source,
+  no plan, a bad signature, a slow sheet, over the limit) is `off` or
+  `unavailable` with no answers.
+- 30 a minute per form and address, 600 a minute per form. The lookup
+  gives up after 3 seconds.
+- **Signed links.** `pf` is `base64url(key) + "." +
+base64url(HMAC-SHA256(secret, formId + ":" + key))`, the key trimmed,
+  the secret the form's link secret (Settings → Prefill from a sheet →
+  "Link secret for integrations"). Only signed keys fill personal
+  answers.
+- `token` holds the locked answers (signed, 24 hours, this form only).
+  `POST /api/responses/:id/complete` takes it as `prefillToken` and
+  puts those answers back over the ones sent.
+
 ## Phase 6
 
 - No new route handlers. `GET /api/connectors/:provider/authorize` also

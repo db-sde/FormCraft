@@ -1,4 +1,5 @@
 import { upgradeDefaultTheme } from "@/domains/themes/presets";
+import { withChoiceSnapshots } from "@/domains/sources/serve";
 import { HAIKUFORM_DEFAULT } from "@/domains/themes/presets";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
@@ -937,7 +938,10 @@ export async function getPublicFormBySlug(
   if (versionError) throw versionError;
   if (!version) return null;
 
-  const compiled = compileFormSchema(parseFormSchema(version.schema));
+  // Choices from a sheet (P2 spec 11): the latest snapshot.
+  const compiled = compileFormSchema(
+    await withChoiceSnapshots(supabase, form.id, parseFormSchema(version.schema)),
+  );
   return {
     formId: form.id,
     formVersionId: version.id,

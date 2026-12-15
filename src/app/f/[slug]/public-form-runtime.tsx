@@ -228,6 +228,32 @@ async function startSession(
   return (await res.json()) as { responseId: string; formVersionId: string };
 }
 
+/** What the sheet lookup filled (P2 spec 11). */
+type SheetFill = {
+  status: "filled" | "no_match" | "unavailable" | "off";
+  answers: Record<string, unknown>;
+  locked: string[];
+  token?: string;
+  stop?: string;
+};
+
+/** The key the link carries for a sheet lookup, if any. */
+function sheetKey(
+  config: { from: "signed" | "param" | "hidden"; name: string } | null,
+  hidden: Record<string, string>,
+): string | null {
+  if (!config || typeof window === "undefined") return null;
+  const value =
+    config.from === "hidden"
+      ? hidden[config.name]
+      : new URLSearchParams(window.location.search).get(config.name);
+  return value?.trim() ? value.trim().slice(0, 1200) : null;
+}
+
+function lockedValues(fill: SheetFill): Record<string, unknown> {
+  return Object.fromEntries(fill.locked.map((id) => [id, fill.answers[id]]));
+}
+
 const AUTOSAVE_DEBOUNCE_MS = 600;
 /** How long to leave the server alone after a failed start. */
 const START_RETRY_COOLDOWN_MS = 5000;
@@ -290,7 +316,11 @@ export function PublicFormRuntime({
   unavailableEmbeds = [],
   htmlBlocks = null,
   afterSubmitCode = null,
+  sheetPrefill = null,
 }: {
+  /** Prefill from a sheet (P2 spec 11): where the link's key is. Null:
+   * the form has none. */
+  sheetPrefill?: { from: "signed" | "param" | "hidden"; name: string } | null;
   /** HTML blocks show (P2 spec 7), from `origin` when they've been moved
    * off the form's own address. Null: they don't. */
   htmlBlocks?: { origin: string | null } | null;
@@ -486,13 +516,67 @@ export function PublicFormRuntime({
     }
     if (changed) window.history.replaceState(window.history.state, "", url);
   }, [compiled]);
+  // Prefill from a sheet (P2 spec 11): one lookup as the form opens,
+  // with the key from the link. Undefined while it runs (the form waits
+  // at most ~3 seconds); null when there's nothing to fill.
+  const [sheet, setSheet] = useState<SheetFill | null | undefined>(
+    sheetPrefill ? undefined : null,
+  );
+  useEffect(() => {
+    if (sheet !== undefined || !sheetPrefill) return;
+    const key = sheetKey(sheetPrefill, urlHidden);
+    // The key is personal data: out of the address bar once read.
+    if (key && sheetPrefill.from !== "hidden") {
+      const url = new URL(window.location.href);
+      url.searchParams.delete(sheetPrefill.name);
+      window.history.replaceState(window.history.state, "", url);
+    }
+    let live = true;
+    // No key in the link: an ordinary visit, nothing to look up.
+    const lookup: Promise<SheetFill | null> = !key
+      ? Promise.resolve(null)
+      : fetch("/api/responses/prefill", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            formId,
+            ...(sheetPrefill.from === "signed" ? { pf: key } : {}),
+            ...(sheetPrefill.from === "param"
+              ? { params: { [sheetPrefill.name]: key } }
+              : {}),
+            ...(sheetPrefill.from === "hidden" ? { hidden: urlHidden } : {}),
+          }),
+          signal: AbortSignal.timeout(4000),
+        })
+          .then((res) => (res.ok ? (res.json() as Promise<SheetFill>) : null))
+          .catch(() => null);
+    void lookup.then((fill) => {
+      if (live) setSheet(fill && (fill.status === "filled" || fill.stop) ? fill : null);
+    });
+    return () => {
+      live = false;
+    };
+    // Once, as the form opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const sheetLocked = useMemo(() => new Set(sheet?.locked ?? []), [sheet]);
+  const sheetNotes = useMemo(() => {
+    const first = compiled.schema.questions.find(
+      (q) => sheet?.answers?.[q.id] !== undefined,
+    );
+    return first
+      ? { [first.id]: "We filled in what we know. Please check it." }
+      : undefined;
+  }, [compiled, sheet]);
+
   // A filled-in answer is shown, not skipped as a remembered one would be.
   const knownForRuntime = useMemo(() => {
     if (!known) return known;
     const rest = { ...known };
     for (const id of Object.keys(prefilled)) delete rest[id];
+    for (const id of Object.keys(sheet?.answers ?? {})) delete rest[id];
     return rest;
-  }, [known, prefilled]);
+  }, [known, prefilled, sheet]);
 
   // A new respondent's seed; a resumed session keeps the one it had.
   const [freshSeed] = useState(newSeed);
@@ -1042,6 +1126,9 @@ export function PublicFormRuntime({
           idempotencyKey: current.idempotencyKey,
           // The language they finished in (P2 spec 10).
           language: languageRef.current,
+          // Locked answers from a sheet (P2 spec 11): the server keeps
+          // the lookup's values whatever the answers say.
+          ...(sheet?.token ? { prefillToken: sheet.token } : {}),
           // Spam trap (see FormRuntime): real respondents never fill it.
           trap: honeypotValue(),
           captchaToken: turnstileRef.current?.token() ?? undefined,
@@ -1326,7 +1413,18 @@ export function PublicFormRuntime({
     );
   }
 
-  if (resumed === undefined) {
+  if (sheet?.stop) {
+    // No row matched and the owner chose to stop (P2 spec 11).
+    return (
+      <Stage theme={theme} className={embedded ? "min-h-[480px]" : "min-h-dvh"}>
+        <p role="status" className="max-w-md px-6 text-center text-lg text-(--st-text)">
+          {sheet.stop}
+        </p>
+      </Stage>
+    );
+  }
+
+  if (resumed === undefined || sheet === undefined) {
     // Loading: the themed background plus a spinner (Part 6 §6.1).
     return (
       <Stage
@@ -1407,12 +1505,25 @@ export function PublicFormRuntime({
                       // A value from the link wins over a saved partial answer, which
                       // wins over a default (P1 spec 15).
                       initialAnswers={
-                        resumed
-                          ? { ...resumed.answers, ...prefilled }
-                          : Object.keys(prefilled).length
-                            ? prefilled
-                            : undefined
+                        sheet
+                          ? {
+                              // From the sheet (P2 spec 11): editable ones
+                              // give way to what they already changed;
+                              // locked ones never do.
+                              ...sheet.answers,
+                              ...resumed?.answers,
+                              ...prefilled,
+                              ...lockedValues(sheet),
+                            }
+                          : resumed
+                            ? { ...resumed.answers, ...prefilled }
+                            : Object.keys(prefilled).length
+                              ? prefilled
+                              : undefined
                       }
+                      locked={sheetLocked.size ? sheetLocked : undefined}
+                      lockedNote="From your records"
+                      answerNotes={sheetNotes}
                       initialQuestionId={resumed?.lastQuestionId}
                       initialHistory={resumed?.history}
                       welcomeBack={!!resumed && !!resumed.lastQuestionId}

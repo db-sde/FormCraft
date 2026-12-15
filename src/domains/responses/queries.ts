@@ -1,3 +1,4 @@
+import { withChoiceSnapshots } from "@/domains/sources/serve";
 import {
   emailCodesAvailable,
   needsVerification,
@@ -910,7 +911,14 @@ export async function completeResponse(
     .eq("id", response.form_version_id)
     .single();
   if (versionError) throw versionError;
-  const compiled = compileFormSchema(parseFormSchema(versionRow.schema));
+  // Sheet choices (P2 spec 11) are checked against the latest snapshot.
+  const compiled = compileFormSchema(
+    await withChoiceSnapshots(
+      admin,
+      response.form_id,
+      parseFormSchema(versionRow.schema),
+    ),
+  );
   // The language it was finished in, if the form offers it.
   let language = response.language;
   if (
@@ -1185,7 +1193,7 @@ export async function runningScores(
 ): Promise<Record<string, unknown> | null> {
   const { data: response } = await admin
     .from("responses")
-    .select("form_version_id, status, hidden_fields, random_seed")
+    .select("form_id, form_version_id, status, hidden_fields, random_seed")
     .eq("id", responseId)
     .maybeSingle();
   if (!response || response.status === "completed") return null;
@@ -1195,7 +1203,13 @@ export async function runningScores(
     .eq("id", response.form_version_id)
     .maybeSingle();
   if (!versionRow) return null;
-  const compiled = compileFormSchema(parseFormSchema(versionRow.schema));
+  const compiled = compileFormSchema(
+    await withChoiceSnapshots(
+      admin,
+      response.form_id,
+      parseFormSchema(versionRow.schema),
+    ),
+  );
   const known = new Set(compiled.schema.questions.map((q) => q.id));
   return stateAt(
     compiled,

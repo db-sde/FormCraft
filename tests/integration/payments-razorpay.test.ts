@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import { completeResponse, startResponse } from "@/domains/responses";
@@ -10,6 +10,8 @@ import {
   verifyRazorpayCheckout,
 } from "@/domains/payments/razorpay-events";
 import { applyStripeEvent } from "@/domains/payments";
+
+vi.mock("server-only", () => ({}));
 
 /**
  * Master spec Phase 7 (F-22/F-35) against the real database, with

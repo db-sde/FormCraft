@@ -8,8 +8,36 @@ Last updated: 2026-12-15
 Owner's order: growth flywheel version 1 first, then the P2 specs with
 their plan gates as written. See DECISIONS.md (2026-12-14).
 
-- **P2 spec 1, integration hub and catalogue: built, not deployed.**
-  Migration 131 (applied locally only). Built on the existing connector
+- **Track A, P2 specs 2, 3 and 11: built, not deployed.** Migrations
+  132 (email marketing), 133 (Teams and Discord) and 134 (sheet
+  sources), applied locally only; the production dry run lists exactly
+  these three. Next: apply them to production with the owner's OK, then
+  commit and push each spec.
+  - **Spec 2, email marketing:** Brevo, ActiveCampaign and MailerLite
+    with the owner's key, next to Mailchimp: lists, mapped fields,
+    names split, phones in E.164, tags, consent, each app's double
+    opt-in (Brevo lands on `/subscribed`), a deleted list pauses the
+    link and emails the owners.
+  - **Spec 3, Teams and Discord:** an Integrations section and
+    catalogue tiles; up to 10 alerts per form, the link stored
+    encrypted, chosen answers, a filter (others stored as skipped),
+    quiet hours with one summary, Send a test. Every plan, like Slack.
+  - **Spec 11, sheets:** "From a sheet" choices in the builder (Google
+    Sheets by pasted link, or Airtable; columns, filter, sort, limit,
+    refresh), a snapshot served to the live form and checked at
+    submit, labels kept for old answers, refresh failures email once a
+    day; Settings → Prefill from a sheet with signed links (link maker,
+    CSV, the secret), plain-link personal-answer rule, locked answers
+    enforced at submit, a 3-second limit, 7-day counts. Pro and up.
+- Checked: unit (all, including `email-marketing`, `chat-alerts`,
+  `sheet-sources`), the whole integration suite (88 files, with
+  `email-marketing` 11, `chat-alerts` 5, `sheet-sources` 10), e2e
+  `sheet-sources` (3) and `integration-hub` (2) on a local production
+  build, and the new screens by hand. The integration suites
+  `payments-crm`, `payments-razorpay` and `history-audit-retention` had
+  been failing since spec 12 (they didn't mock `server-only`); fixed.
+- **P2 spec 1, integration hub and catalogue: deployed.** Migration 131
+  applied to production on 15 Dec 2026. Built on the existing connector
   framework: 7 apps connected with a pasted key (Freshsales, LeadSquared,
   Close, Supabase, Coda, Segment, Mixpanel); the catalogue (search,
   categories, sorting, "On this form", plan badges, "Ask for an
@@ -17,8 +45,7 @@ their plan gates as written. See DECISIONS.md (2026-12-14).
   log (filters, details, Retry, Retry all failed) and 7-day numbers;
   waiting on reconnect (7 days), pausing after 20 failures, on a moved
   form and off-plan, with emails; edits sent where the app updates;
-  90-day clean-up; staff Usage lists the requests. Next: apply 131 to
-  production with the owner's OK, then specs 2, 3, 11.
+  90-day clean-up; staff Usage lists the requests.
 - Checked: unit `integration-hub` (13) and the updated catalogue tests,
   integration `integration-hub` (17) plus connectors, Notion/Zoho,
   Drive, bookings, move-form, sheets, webhooks, response edits and

@@ -50,6 +50,7 @@ import { MetaSubmitSignals } from "@/domains/meta/config";
 import { visitorPlace } from "@/domains/meta/consent";
 import "@/domains/connectors/registry";
 import { isWorkspaceMemberVisit } from "@/lib/auth/member-visit";
+import { enforceLocked } from "@/domains/sources/prefill";
 
 // Background work (emails, PDFs, deliveries) runs after the reply;
 // this bounds it explicitly (seconds) instead of the platform default.
@@ -80,6 +81,9 @@ const CompleteBody = z.object({
     })
     .optional()
     .catch(undefined),
+  /** Prefill from a sheet (P2 spec 11): the lookup's signed note of the
+   * locked answers, which the server puts back over the request's. */
+  prefillToken: z.string().max(20_000).optional().catch(undefined),
   /** The language they finished in (P2 spec 10); kept only if the form
    * offers it. */
   language: z
@@ -142,6 +146,12 @@ async function complete(
   try {
     if (denied) return denied;
     if (!guards) return apiError("not_found", "Response not found.", 404);
+    // Locked answers from a sheet can't be changed by editing the request.
+    parsed.data.answers = enforceLocked(
+      parsed.data.answers,
+      parsed.data.prefillToken,
+      guards.formId,
+    );
 
     // What this form needs at submit: bookings, a product order. Read
     // alongside the password check.

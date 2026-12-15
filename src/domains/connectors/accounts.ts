@@ -21,7 +21,8 @@ export async function accountLabel(
     return res.ok ? ((await res.json()) as Record<string, unknown>) : null;
   };
   switch (provider) {
-    case "google_calendar": {
+    case "google_calendar":
+    case "google_sheets": {
       const me = await get("https://www.googleapis.com/oauth2/v2/userinfo");
       return typeof me?.email === "string" ? me.email : null;
     }

@@ -33,7 +33,9 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
   "src/app/(auth)/two-factor/actions.ts":
     "MFA recovery codes and factor removal (server-only secrets, Auth admin API)",
   "src/app/(dashboard)/actions.ts":
-    "AI credit accounting and its rate limit (server-only tables); moving a form or folder to Trash once the caller is checked as an editor (P1 spec 11: trashed rows are hidden from members)",
+    "AI credit accounting and its rate limit (server-only tables); moving a form or folder to Trash once the caller is checked as an editor (P1 spec 11: trashed rows are hidden from members); copying a duplicated form's choices from a sheet, paused (P2 spec 11: members may only read choice_sources)",
+  "src/app/(form)/forms/[id]/(sections)/integrations/source-actions.ts":
+    "choices and prefill from Google Sheets and Airtable (P2 spec 11), after manage_integrations is checked: members may only read choice_sources and prefill_sources (and never the link secret), so saving, refreshing and the decrypted connection tokens use the service role",
   "src/app/(form)/forms/[id]/asset-actions.ts":
     "media blocks (P1 spec 13): whether a public post a signed-in editor linked is still there (embed_checks, a server-only table with no tenant data)",
   "src/app/(dashboard)/brand-kit/actions.ts":
@@ -134,6 +136,8 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "payment provider webhook: no user, signature-verified",
   "src/app/api/responses/[id]/answers/route.ts":
     "anonymous respondent: authorised by the response id or token, not a session",
+  "src/app/api/responses/prefill/route.ts":
+    "prefill from a sheet as a public form opens (P2 spec 11): anonymous and rate-limited; reads the form's prefill source, its link secret and the connection's tokens, and returns only the mapped answers for one row",
   "src/app/api/responses/[id]/complete/route.ts":
     "anonymous respondent: authorised by the response id or token, not a session",
   "src/app/api/responses/[id]/follow-up/route.ts":

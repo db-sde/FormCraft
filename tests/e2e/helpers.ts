@@ -256,3 +256,34 @@ export async function listenOnFakeAiPort(
     }
   }
 }
+
+/**
+ * Listens on a stand-in's fixed port, waiting while another spec file's
+ * stand-in holds it: the app server sends every connector call to one
+ * address (CONNECTOR_API_BASE), and spec files run in parallel.
+ */
+export async function listenWhenFree(
+  server: import("node:http").Server,
+  port: number,
+  waitMs = 180_000,
+): Promise<void> {
+  const until = Date.now() + waitMs;
+  for (;;) {
+    const error = await new Promise<NodeJS.ErrnoException | null>((resolve) => {
+      const onError = (e: NodeJS.ErrnoException) => {
+        server.off("listening", onListening);
+        resolve(e);
+      };
+      const onListening = () => {
+        server.off("error", onError);
+        resolve(null);
+      };
+      server.once("error", onError);
+      server.once("listening", onListening);
+      server.listen(port, "127.0.0.1");
+    });
+    if (!error) return;
+    if (error.code !== "EADDRINUSE" || Date.now() > until) throw error;
+    await new Promise((r) => setTimeout(r, 250));
+  }
+}

@@ -486,11 +486,27 @@ export function RuntimeQuestionInput({
         );
 
       case "single_select":
+        // Over 300 options from a sheet: a searchable dropdown (P2 spec 11).
+        if (question.settings.fromSheet && question.settings.options.length > 300)
+          return (
+            <Dropdown
+              question={question}
+              options={question.settings.options}
+              value={text}
+              onChange={onChange}
+              label={question.label}
+              autoFocus={focus}
+            />
+          );
         return <SingleSelect question={question} value={value} onChange={onChange} />;
 
       case "multi_select":
-        // The multi-select dropdown (P1 spec 16).
-        if (question.settings.layout === "dropdown")
+        // The multi-select dropdown (P1 spec 16); over 300 options from a
+        // sheet always (P2 spec 11).
+        if (
+          question.settings.layout === "dropdown" ||
+          (question.settings.fromSheet && question.settings.options.length > 300)
+        )
           return (
             <MultiDropdownInput
               question={question}
@@ -899,9 +915,11 @@ function Dropdown({
     .map((o) => ({ ...o, places: stateOf(o.id) }))
     .filter((o) => !o.places.hidden || o.id === value);
   const chosen = options.find((o) => o.id === value);
-  const visible = options.filter((o) =>
+  // A long list from a sheet (P2 spec 11): the first 200 matches.
+  const matching = options.filter((o) =>
     o.label.toLowerCase().includes(filter.trim().toLowerCase()),
   );
+  const visible = matching.slice(0, 200);
 
   function pick(id: string) {
     // A full option can't be chosen (P2 spec 12).
@@ -985,6 +1003,12 @@ function Dropdown({
               className="min-w-0 flex-1 bg-transparent text-(--st-text) outline-none placeholder:text-(--st-muted) focus-visible:shadow-none"
             />
           </label>
+          {matching.length > visible.length && (
+            <p className="border-b border-(--st-line) px-3.5 py-2 text-[13px] text-(--st-muted)">
+              Showing 200 of {matching.length.toLocaleString("en-IN")}. Type to narrow the
+              list.
+            </p>
+          )}
           <ul
             id={listId}
             role="listbox"

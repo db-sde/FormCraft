@@ -1,6 +1,7 @@
 "use client";
 
 import { mediaOf, type ResolvedMedia } from "@/domains/forms/media";
+import { SheetChoicesPanel } from "./sheet-choices-panel";
 import { MediaSettings } from "./media-settings";
 import { editsOptionsOnCanvas } from "./canvas-options";
 import { useState } from "react";
@@ -689,7 +690,11 @@ export function SettingsPanel({
         question.type === "dropdown") && (
         <>
           <SectionHead>Choices</SectionHead>
-          {earlierChoices.length > 0 && (
+          {/* Typed, or from a Google Sheet / Airtable (P2 spec 11). */}
+          {!question.settings.optionsFrom && (
+            <SheetChoicesPanel formId={formId} question={question} onChange={onChange} />
+          )}
+          {earlierChoices.length > 0 && !question.settings.fromSheet && (
             <PanelField
               label="Options come from"
               hint={
@@ -735,7 +740,7 @@ export function SettingsPanel({
               </Select>
             </PanelField>
           )}
-          {question.settings.optionsFrom ? (
+          {question.settings.fromSheet ? null : question.settings.optionsFrom ? (
             <p className="text-muted-foreground col-span-full text-[12.5px]">
               Options are kept in step with question{" "}
               {earlierChoices.find(
@@ -953,9 +958,11 @@ export function SettingsPanel({
                   })
                 }
               />
-              <PanelNote>
-                Tip: paste a list with one option per line to add many at once.
-              </PanelNote>
+              {!question.settings.fromSheet && (
+                <PanelNote>
+                  Tip: paste a list with one option per line to add many at once.
+                </PanelNote>
+              )}
             </>
           )}
         </>

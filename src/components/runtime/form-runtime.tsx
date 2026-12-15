@@ -271,11 +271,19 @@ export function FormRuntime({
   lookups,
   scores,
   locked,
+  lockedNote,
+  answerNotes,
   submitLabel,
 }: {
   /** Edit links (P2 spec 6): questions shown as their answer with a
    * lock, not an input. */
   locked?: ReadonlySet<string>;
+  /** Under a locked answer instead of "This can't be changed" ("From
+   * your records", P2 spec 11). */
+  lockedNote?: string;
+  /** A line under a question's answer, by question id ("We filled in
+   * what we know", P2 spec 11). */
+  answerNotes?: Readonly<Record<string, string>>;
   /** The last button's words instead of Submit ("Update response"). */
   submitLabel?: string;
   /** Public runtime only, for a form that shows a score part-way but
@@ -1472,6 +1480,7 @@ export function FormRuntime({
                           <LockedAnswer
                             question={question}
                             value={answers[question.id]}
+                            note={lockedNote}
                           />
                         ) : (
                           <RuntimeQuestionInput
@@ -1493,6 +1502,11 @@ export function FormRuntime({
                           />
                         )}
                       </LimitAnswersContext.Provider>
+                      {answerNotes?.[question.id] && (
+                        <p className="text-[13px] text-(--st-muted)">
+                          {answerNotes[question.id]}
+                        </p>
+                      )}
                     </div>
 
                     {followUp?.questionId === question.id && (

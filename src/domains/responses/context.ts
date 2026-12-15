@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { withKnownOptions } from "@/domains/sources/serve";
 import type { Database } from "@/lib/supabase/database.types";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import type { Value } from "@/domains/forms/schema/logic-model";
@@ -98,7 +99,12 @@ export async function loadResponseContext(
       .maybeSingle(),
   ]);
   if (!version) return null;
-  const versionSchema = parseFormSchema(version.schema);
+  // Sheet options that left the sheet keep their labels (P2 spec 11).
+  const versionSchema = await withKnownOptions(
+    admin,
+    form.id,
+    parseFormSchema(version.schema),
+  );
   const answers = Object.fromEntries(
     (answerRows ?? []).map((a) => [a.question_id, a.value]),
   );

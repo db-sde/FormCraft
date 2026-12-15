@@ -6,6 +6,7 @@ import {
   createConfirmedUser,
   createPublishedForm,
   deleteUser,
+  listenWhenFree,
   loginViaUI,
   setPlan,
 } from "./helpers";
@@ -63,7 +64,9 @@ test.beforeAll(async () => {
       send(404, { error: "no route" });
     });
   });
-  await new Promise<void>((resolve) => server.listen(PORT, "127.0.0.1", resolve));
+  // Shared with sheet-sources.spec.ts: waits while that file holds it.
+  test.setTimeout(240_000);
+  await listenWhenFree(server, PORT);
 });
 
 test.afterAll(async () => {

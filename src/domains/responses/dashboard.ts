@@ -1,4 +1,5 @@
 import { publishedVersionNumber } from "@/domains/forms/versions/history";
+import { withKnownOptions } from "@/domains/sources/serve";
 import { displayPhone } from "@/domains/leads/phone-checks";
 import { mediaNote } from "@/domains/forms/media";
 import { UPLOAD_ANSWER_TYPES } from "@/domains/forms/schema/question-types";
@@ -658,12 +659,17 @@ async function getSchemaForVersion(
 
   const { data, error } = await supabase
     .from("form_versions")
-    .select("schema")
+    .select("schema, form_id")
     .eq("id", formVersionId)
     .single();
   if (error || !data) return null;
 
-  const parsed = parseFormSchema(data.schema);
+  // Every option a sheet ever gave (P2 spec 11), for old answers' labels.
+  const parsed = await withKnownOptions(
+    supabase,
+    data.form_id,
+    parseFormSchema(data.schema),
+  );
   cache.set(formVersionId, parsed);
   return parsed;
 }
@@ -723,7 +729,11 @@ export async function getResponseDetail(
     .eq("id", response.form_version_id)
     .single();
   if (versionError) throw versionError;
-  const schema = parseFormSchema(versionRow.schema);
+  const schema = await withKnownOptions(
+    supabase,
+    response.form_id,
+    parseFormSchema(versionRow.schema),
+  );
 
   const { data: answerRows, error: answersError } = await supabase
     .from("answers")

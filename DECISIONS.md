@@ -6452,3 +6452,123 @@ Choices made while building:
   (`coda.io/apis/v1`), and Segment's EU host
   (`events.eu1.segmentapis.com`). Worth a check with a real account
   before telling customers.
+
+## 2026-12-15 — P2 spec 2: email marketing beyond Mailchimp (migration 132)
+
+- **Brevo, ActiveCampaign and MailerLite** join Mailchimp as connector
+  apps (the framework of migration 131), each with the owner's own key:
+  Brevo an API key, ActiveCampaign the account's API URL
+  (`<name>.api-usN.com` only, so the key is never sent elsewhere) and
+  key, MailerLite a token. No OAuth apps to register.
+- **One contact per response, created or updated by email.** An
+  existing contact keeps their status: someone who unsubscribed stays
+  unsubscribed. Tags are only added, never removed. No batch endpoints:
+  responses arrive one at a time and the job queue already spaces them.
+- **Consent.** With a consent question set, only people who ticked it
+  on the path they took are subscribed; the others are logged as
+  skipped "No marketing consent". The response is never affected. The
+  app's own consent flag is set only when a consent question was
+  ticked.
+- **Double opt-in** uses each app's own flow: Mailchimp `pending`,
+  MailerLite `unconfirmed`, Brevo's confirmation endpoint with a
+  template tagged "optin" (required when DOI is on), ActiveCampaign the
+  list's own setting. Brevo needs a page to send people to after they
+  confirm: `/subscribed`, a plain Haikuform page.
+- **Names and phones.** "Full name" can be split at the first space.
+  Phones go out in E.164 or not at all. Brevo refuses a phone another
+  contact already has; the contact is then sent without it and the log
+  says so.
+- **A deleted list pauses the link** (`paused_reason =
+'destination_missing'`) and emails the form's owners and admins; new
+  sends wait until someone picks another list. The framework's
+  `missing` result carries this.
+- **Plans:** as written in the spec (Mailchimp's existing gate).
+
+## 2026-12-15 — P2 spec 3: Teams and Discord alerts (migration 133)
+
+- **On the webhook queue, not the connector framework.** Teams and
+  Discord are `webhook_endpoints` kinds next to Slack: same retries,
+  backoff and delivery log. Shown as an Integrations section "Teams and
+  Discord" and as catalogue tiles.
+- **Every plan**, like Slack (owner's answer, 15 Dec 2026): the
+  existing `slack` feature, renamed "Slack, Teams and Discord alerts".
+- **The posting link is a secret.** Anyone with it can post to the
+  channel, so it's stored encrypted (`secret_url`, context
+  `chat-alert:<formId>`), members can't select it, and `url` holds a
+  masked copy. Only `discord.com/api/webhooks/…` and Teams Workflows
+  (`*.logic.azure.com`, `*.environment.api.powerplatform.com`) links are
+  accepted. Old Office 365 connector links (`*.webhook.office.com`) are
+  refused with a note: Microsoft is retiring them.
+- **Messages.** Teams gets an Adaptive Card 1.4; Discord an embed with
+  `allowed_mentions: { parse: [] }`, so an answer containing @everyone
+  pings nobody. Up to 8 chosen answers, and a link to the response if
+  asked. Files, signatures, recordings, payments, bookings and consent
+  answers are never offered or sent.
+- **Filters.** An alert can have a condition (the logic editor's
+  conditions). A response that doesn't match is stored as `skipped`
+  ("Didn't match the alert's filter"), not sent, so the recovery sweep
+  doesn't keep picking it up.
+- **Quiet hours** (start, end, time zone, kept in the alert's config):
+  responses during them wait until the end, then one summary goes out
+  ("N new responses to X during quiet hours"). The summary claims its
+  siblings; if it fails they go back to waiting.
+- **10 alerts per form.**
+
+## 2026-12-15 — P2 spec 11: choices and prefill from Google Sheets and Airtable (migration 134)
+
+- **Pro and up**, on the existing `data_lookups` feature (spec's plan
+  table). Google Sheets is a new connector, `google_sheets`, using the
+  Google app's spreadsheets scope. Airtable asks for `data.records:read`
+  as well now; existing Airtable connections must reconnect to read.
+- **Owners paste the sheet's link** (owner's answer, 15 Dec 2026): no
+  Drive listing, so no Drive scope.
+- **Choices vs immutable versions.** A published version can't change,
+  but the sheet does. So: the draft keeps a capped copy of the options
+  (single select 100, dropdown 200, multi select 100, or 1,000 shown as
+  a dropdown) for the builder and logic; the live form and the server's
+  answer checks use the latest snapshot (`choice_sources.snapshot`);
+  `choice_source_options` keeps every option ever seen, so an answer
+  whose row was later removed still shows its label (detail, list,
+  export, integrations, alerts).
+- **Option ids come from values**: a value that is already id-shaped is
+  the id; otherwise a slug plus 8 characters of its hash. The same row
+  keeps its id across refreshes, so logic and answers keep working.
+- **Refresh** every 15 minutes, hourly or by hand, from the connectors
+  cron (20 per run). A 429 only delays the next try (30 s for
+  Airtable). Any other failure keeps the last good snapshot, shows the
+  error on the question and emails the owners and admins once a day.
+  Workspaces that lose the plan stop refreshing; their snapshot stays.
+- **Over 300 options** the runtime shows a searchable dropdown (first
+  200 matches, "Type to narrow the list").
+- **Prefill** lives in Settings → "Prefill from a sheet": one source
+  per form, up to 20 mapped answers, each editable or locked.
+- **Signed links** (owner's answer): `?pf=` is `base64url(key) + "." +
+base64url(HMAC-SHA256(secret, formId + ":" + key))`, with a per-form
+  secret (encrypted, never readable by members). The owner gets a link
+  maker, a CSV of links for every row (audited as an export) and the
+  secret for their own integrations (audited when shown).
+- **Personal answers only from signed links.** Email, phone and address
+  questions, and questions whose label looks personal (name, mobile,
+  WhatsApp, PIN code, birth date, Aadhaar, PAN, passport…), are never
+  filled from a plain `?email=` or a hidden field: changing the email in
+  the address would show someone else's details. Saving such a mapping
+  without a signed key is refused.
+- **Locked answers are enforced at submit.** The lookup returns a token
+  (signed, 24 hours, bound to the form) holding the locked values; the
+  complete route puts them back over whatever the browser sends. A
+  submit without the token is an ordinary response that wasn't
+  prefilled (the form is public): locking stops a prefilled respondent
+  changing the sheet's value, it doesn't prove where an answer came
+  from.
+  "Show a message and stop" is respondent-facing only: it's not a
+  security boundary (the form is public anyway).
+- **Fast or nothing.** The form waits at most 3 seconds for the lookup,
+  then opens empty. Rate limited per form and visitor. The key leaves
+  the address bar once read. Stats are daily counts only; keys are
+  never stored, and a timeout logs only a hash of the key.
+- **Dates** in cells are read as ISO, `2 Jan 2027`, or day/month/year
+  (the Indian way; never month/day).
+- **Duplicated forms** keep their choices, paused until the owner
+  refreshes; prefill isn't copied (it has its own secret). **Moved
+  forms** (another workspace) keep both, paused and without the old
+  workspace's connection (a trigger). Templates never carry sources.

@@ -63,13 +63,27 @@ export const OAUTH_PROVIDERS: Record<string, OAuthProviderConfig> = {
     extraParams: { access_type: "offline", prompt: "consent" },
     clientAuth: "body",
   },
+  // P2 spec 11: reading a sheet's rows for choices and prefill, through
+  // the same Google app and the scope its Sheets export already has.
+  google_sheets: {
+    provider: "google_sheets",
+    label: "Google Sheets",
+    envPrefix: "GOOGLE_OAUTH",
+    authorizeUrl: "https://accounts.google.com/o/oauth2/v2/auth",
+    tokenUrl: "https://oauth2.googleapis.com/token",
+    scopes: ["https://www.googleapis.com/auth/spreadsheets", "email"],
+    pkce: true,
+    extraParams: { access_type: "offline", prompt: "consent" },
+    clientAuth: "body",
+  },
   airtable: {
     provider: "airtable",
     label: "Airtable",
     envPrefix: "AIRTABLE",
     authorizeUrl: "https://airtable.com/oauth2/v1/authorize",
     tokenUrl: "https://airtable.com/oauth2/v1/token",
-    scopes: ["data.records:write", "schema.bases:read"],
+    // records:read for choices and prefill from a table (P2 spec 11).
+    scopes: ["data.records:read", "data.records:write", "schema.bases:read"],
     pkce: true,
     clientAuth: "basic",
   },

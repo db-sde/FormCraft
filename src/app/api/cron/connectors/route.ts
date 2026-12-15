@@ -6,6 +6,7 @@ import { dispatchConnectorJobs } from "@/domains/connectors/framework";
 import { recoverMissingConnectorSyncs } from "@/domains/connectors/links";
 import { syncCalendarBookings } from "@/domains/bookings/google-calendar";
 import { sendBookingEmails, sendDueReminders } from "@/domains/bookings/emails";
+import { refreshDueChoiceSources } from "@/domains/sources/refresh";
 import {
   emailBrokenConnections,
   purgeOldDeliveries,
@@ -20,7 +21,8 @@ export const maxDuration = 60;
  * events, app records), queues syncs a killed request missed, sends booking reminders, and
  * picks up bookings deleted or moved in Google Calendar. Also (P2 spec
  * 1): resumes links whose plan came back, emails admins about broken
- * connections once a day, and deletes deliveries over 90 days old.
+ * connections once a day, and deletes deliveries over 90 days old. And
+ * (P2 spec 11) refreshes choices that come from a sheet.
  * CRON_SECRET.
  */
 async function run(request: NextRequest) {
@@ -35,6 +37,8 @@ async function run(request: NextRequest) {
   const jobs = await dispatchConnectorJobs(admin);
   const brokenEmails = await emailBrokenConnections(admin).catch(() => 0);
   const purged = await purgeOldDeliveries(admin).catch(() => 0);
+  // Choices from a sheet (P2 spec 11): the due snapshots.
+  const choices = await refreshDueChoiceSources(admin).catch(() => 0);
   const reminders = await sendDueReminders(admin);
   const calendar = await syncCalendarBookings(admin, {
     onCancelled: async (id) => {
@@ -47,6 +51,7 @@ async function run(request: NextRequest) {
     resumed,
     brokenEmails,
     purged,
+    choices,
     reminders,
     calendar,
   });

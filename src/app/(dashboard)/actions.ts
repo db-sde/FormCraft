@@ -1,6 +1,7 @@
 "use server";
 
 import { SWITCHED_OFF, featureEnabled } from "@/domains/flags";
+import { copyChoiceSources } from "@/domains/sources/copy";
 import { cannotCreate } from "@/domains/workspaces/status";
 import { rateLimit } from "@/domains/abuse/limit";
 
@@ -363,6 +364,10 @@ export async function duplicateFormAction(
   try {
     const copy = await duplicateForm(supabase, formId, workspace.id, user.id);
     if (!copy) return { ok: false, message: "Form not found." };
+    // Its choices from a sheet, paused (P2 spec 11). Best effort.
+    await copyChoiceSources(createAdminClient(), formId, copy.id, workspace.id).catch(
+      () => undefined,
+    );
     trackEvent({
       formId: copy.id,
       eventType: "form_created",

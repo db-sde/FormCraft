@@ -1,4 +1,5 @@
 import { pollResults } from "@/domains/responses/after-submit";
+import { sheetPrefillKey } from "@/domains/sources/prefill-run";
 import { openVariantTest } from "@/domains/forms/variant-tests";
 import { featureEnabled } from "@/domains/flags";
 import { assignVariant } from "@/domains/forms/variants";
@@ -487,6 +488,10 @@ export default async function PublicFormPage({
     meta: meta ? metaRuntime(meta, visitorPlace(requestHeaders)) : null,
     // Linked posts the checks found gone (P1 spec 13).
     unavailableEmbeds: await unavailableEmbeds(createAdminClient(), compiled.schema),
+    // Prefill from a sheet (P2 spec 11): where the link's key is.
+    sheetPrefill: entitlements.data_lookups
+      ? await sheetPrefillKey(createAdminClient(), publicForm.formId).catch(() => null)
+      : null,
   };
 
   return (

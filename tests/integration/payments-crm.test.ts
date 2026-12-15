@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import { completeResponse, startResponse } from "@/domains/responses";
@@ -10,6 +10,8 @@ import {
   refreshFromStripe,
 } from "@/domains/payments";
 import { parseFormSchema } from "@/domains/forms/schema";
+
+vi.mock("server-only", () => ({}));
 
 /** Stripe payments and HubSpot sync against the real database, with
  * fake provider APIs: encrypted credentials, a server-computed amount,

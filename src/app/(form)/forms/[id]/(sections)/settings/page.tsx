@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { PrefillPanel } from "@/components/forms/prefill-panel";
+import { supportsPrefill } from "@/domains/forms/prefill";
+import { isPersonalQuestion } from "@/domains/sources/prefill";
 import { cn } from "cn";
 import { notFound } from "next/navigation";
 import { getFormSettings } from "@/domains/forms";
@@ -425,6 +428,19 @@ export default async function FormSettingsPage({
                 .filter((q) => q.type === "single_select" || q.type === "dropdown")
                 .map((q) => ({ id: q.id, label: q.label.trim() || "Untitled" }))}
               canManage={canPublish}
+            />
+          )}
+          {section === "prefill" && draftForm && (
+            <PrefillPanel
+              formId={formId}
+              questions={draftForm.questions
+                .filter((q) => supportsPrefill(q))
+                .map((q) => ({
+                  id: q.id,
+                  label: q.label.replace(/\{\{[^}]*\}\}/g, "…").trim() || "Untitled",
+                  personal: isPersonalQuestion(q),
+                }))}
+              hiddenFields={(draftForm.hiddenFields ?? []).map((h) => h.name)}
             />
           )}
           {section === "seo" && access && (

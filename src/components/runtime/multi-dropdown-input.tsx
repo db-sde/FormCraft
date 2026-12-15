@@ -88,11 +88,15 @@ export function MultiDropdownInput({
 
   // Limits per option (P2 spec 12): full ones can't be picked, or hide.
   const { stateOf } = useOptionStates(question);
-  const visible = options.filter(
-    (o) =>
-      o.label.toLowerCase().includes(filter.trim().toLowerCase()) &&
-      (!stateOf(o.id).hidden || selected.includes(o.id)),
-  );
+  // A long list from a sheet (P2 spec 11) shows the first 200 matches:
+  // typing narrows it.
+  const visible = options
+    .filter(
+      (o) =>
+        o.label.toLowerCase().includes(filter.trim().toLowerCase()) &&
+        (!stateOf(o.id).hidden || selected.includes(o.id)),
+    )
+    .slice(0, 200);
   const isPicked = (optionId: string) =>
     optionId === OTHER_ID ? otherEntry !== undefined : selected.includes(optionId);
 

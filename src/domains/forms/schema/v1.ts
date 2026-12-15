@@ -258,6 +258,9 @@ const SingleSelectSettings = z.object({
   /** Shown in a random order per respondent (answers are option ids). */
   randomizeOptions: z.boolean().optional(),
   optionsFrom: OptionsFrom.optional(),
+  /** Options come from a Google Sheet or Airtable table (P2 spec 11):
+   * `options` is the builder's copy; respondents get the latest snapshot. */
+  fromSheet: z.boolean().optional(),
   ...optionLimitSettings,
 });
 
@@ -277,6 +280,8 @@ const MultiSelectSettings = z
     placeholder: optionalSafeText(200),
     randomizeOptions: z.boolean().optional(),
     optionsFrom: OptionsFrom.optional(),
+    /** From a Google Sheet or Airtable table (P2 spec 11). */
+    fromSheet: z.boolean().optional(),
     minSelections: z.number().int().min(0).optional(),
     maxSelections: z.number().int().min(1).optional(),
     ...optionValueSettings,
@@ -303,6 +308,9 @@ const DropdownSettings = z.object({
   options: z.array(OptionV1).min(1).max(200),
   randomizeOptions: z.boolean().optional(),
   optionsFrom: OptionsFrom.optional(),
+  /** Options come from a Google Sheet or Airtable table (P2 spec 11):
+   * `options` is the builder's copy; respondents get the latest snapshot. */
+  fromSheet: z.boolean().optional(),
   ...optionValueSettings,
   ...optionLimitSettings,
 });

@@ -28,7 +28,8 @@ export type SigningPurpose =
   | "email-code"
   | "repeat-fingerprint"
   | "consent-certificate"
-  | "html-block-preview";
+  | "html-block-preview"
+  | "prefill-lock";
 
 function appSecret(value = process.env.APP_SECRET): string {
   if (!value) throw new Error("APP_SECRET is not set");
