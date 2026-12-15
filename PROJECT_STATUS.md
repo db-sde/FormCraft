@@ -8,9 +8,11 @@ Last updated: 2026-12-15
 Owner's order: growth flywheel version 1 first, then the P2 specs with
 their plan gates as written. See DECISIONS.md (2026-12-14).
 
-- **Track C, P2 specs 9 and 13: built and checked locally.** Migrations
-  135 (shared reports) and 136 (SOC 2 groundwork) wait for the owner's
-  OK on production.
+- **Track C, P2 specs 9 and 13: deployed.** Migrations 135 (shared
+  reports) and 136 (SOC 2 groundwork) applied to production on 15 Dec
+  2026 with the owner's OK; commit 8aeecca. Next for the owner: turn on
+  branch protection for `main` when ready
+  (`docs/security/change-management.md`).
   - **Spec 9, shareable results reports:** Responses → Reports (Pro and
     up, 10 per form): pick and order questions, short answers only when
     turned on (newest 20, any hidden), hide small groups, date range,
