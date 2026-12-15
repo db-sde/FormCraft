@@ -7,6 +7,7 @@ export const FEATURE_FLAGS = [
   "font_library",
   "email_templates",
   "checkout",
+  "custom_code",
 ] as const;
 export type FeatureFlag = (typeof FEATURE_FLAGS)[number];
 
@@ -17,4 +18,5 @@ export const FLAG_LABEL: Record<FeatureFlag, string> = {
   font_library: "Font library",
   email_templates: "Custom email templates",
   checkout: "Checkout (Stripe and Razorpay)",
+  custom_code: "Custom code and HTML blocks",
 };

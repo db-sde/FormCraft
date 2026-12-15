@@ -68,6 +68,14 @@ function featureUses(schema: FormSchemaV1): Use[] {
   if (schema.endings.some((e) => e.blocks?.some((b) => b.kind === "embed"))) {
     uses.push({ feature: "ending_media" });
   }
+  // HTML blocks (P2 spec 7) are Business and up.
+  if (
+    [...schema.questions, ...schema.endings].some((h) =>
+      h.blocks?.some((b) => b.kind === "html"),
+    )
+  ) {
+    uses.push({ feature: "custom_code", label: "HTML blocks", verb: "aren't" });
+  }
   // Name only what's used (QA FC15-49).
   const theme = schema.theme as { customCss?: string; customFont?: unknown };
   if (theme.customCss?.trim()) {

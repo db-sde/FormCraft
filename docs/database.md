@@ -656,6 +656,30 @@ human|machine, locked, needs_look, look_reason, updated_at)`, primary
   is on). `ai_refund(workspace, credits)` gives credits back when a
   model call fails. Both service role only.
 
+## Custom code and HTML blocks (migration 130, P2 spec 7)
+
+- `forms.custom_code jsonb`, `workspaces.custom_code jsonb`: `{ head,
+bodyEnd, afterSubmit, allowedHosts, useWorkspaceCode, updatedAt,
+updatedBy }`, each code box up to 20 KB, up to 30 plain hostnames.
+  Written by the service role only: the `protect_*_custom_code` triggers
+  keep the old value for members (null on insert) and refuse an invalid
+  value.
+- `forms.custom_code_off_at / _by / _reason`: Haikuform staff turned the
+  form's code and HTML blocks off (`admin_set_form_custom_code`, with
+  step-up; owners see `support.custom_code_off` in their audit log).
+- `custom_code_flags (workspace_id, form_id, part head|body_end|
+after_submit|html_block, block_id, pattern, excerpt ≤ 300, reviewed_at,
+reviewed_by, review_note)`: what the scan matched. Service role only;
+  staff read it through `admin_custom_code_flags` and close it with
+  `admin_review_code_flag`; `admin_form_custom_code` gives the side
+  panel's summary.
+- `form_custom_code_hosts(slug, domain_id) → text[]` (anon): the hosts a
+  form page on a verified custom domain of the same workspace allows,
+  or null when no custom code runs there (staff switch, feature switch,
+  no code). The page itself checks the plan and payments.
+- The `custom_code` entitlement (Business, Agency, Enterprise) and the
+  `custom_code` feature switch.
+
 ## Identity & versioning rules encoded in schema
 
 - Question ids are `text` (short nanoid), generated client-side at

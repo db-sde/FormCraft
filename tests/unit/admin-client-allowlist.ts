@@ -6,6 +6,10 @@
  * (recordAudit, rateLimit) or a security-definer function.
  */
 export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
+  "src/app/b/[versionId]/[blockId]/route.ts":
+    "an HTML block's sandboxed page (P2 spec 7): anonymous respondents load it, so the published version, the form's plan and staff switch are read with the service role; it serves only the block's own code",
+  "src/app/b/draft/[formId]/[blockId]/route.ts":
+    "a draft HTML block for the builder's canvas (P2 spec 7): loaded inside a sandboxed frame with no session, so the signed query (made for an editor by htmlBlockPreviewAction) stands in for sign-in and the draft is read with the service role",
   "src/app/(auth)/actions.ts":
     "sign-up: copies where a new account came from (a form's badge or card) and its answer to how they heard of Haikuform into signup_sources (growth flywheel v1, service-role-only table)",
   "src/app/make/actions.ts":

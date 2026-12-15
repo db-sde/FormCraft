@@ -1,4 +1,8 @@
 import type { Metadata } from "next";
+import { CustomCodePanel } from "@/components/forms/custom-code-panel";
+import { readCustomCode } from "@/domains/custom-code/rules";
+import { recentCodeChanges } from "@/domains/custom-code/server";
+import { saveWorkspaceCustomCodeAction } from "./actions";
 import { ScrollStrip } from "@/components/shared/scroll-strip";
 import { featureEnabled } from "@/domains/flags";
 import { aiConfigured } from "@/domains/ai/config";
@@ -76,6 +80,7 @@ const TITLES = {
   audit: "Audit log",
   security: "Security",
   "white-label": "White-label",
+  code: "Custom code",
 };
 
 export async function generateMetadata({
@@ -95,6 +100,7 @@ const TABS = [
   ["white-label", "White-label"],
   ["connections", "Connections"],
   ["api", "API"],
+  ["code", "Custom code"],
   ["plan", "Plan"],
   ["security", "Security"],
   ["audit", "Audit log"],
@@ -113,6 +119,7 @@ const PHONE_TITLES: Record<Tab, string> = {
   plan: "Plan and billing",
   security: "Security and sign-in",
   audit: "Audit log",
+  code: "Custom code",
 };
 
 export default async function SettingsPage({
@@ -295,6 +302,38 @@ export default async function SettingsPage({
       ? (await getWorkspacePlan(supabase, workspace.id)).entitlements
       : null;
 
+  // Custom code (P2 spec 7): owners and admins.
+  const codeData =
+    tab === "code" && canAdmin(workspace.role)
+      ? await (async () => {
+          const admin = createAdminClient();
+          const [{ data: ws }, { data: domains }, plan, changes] = await Promise.all([
+            admin
+              .from("workspaces")
+              .select("custom_code")
+              .eq("id", workspace.id)
+              .single(),
+            admin
+              .from("custom_domains")
+              .select("hostname")
+              .eq("workspace_id", workspace.id)
+              .eq("status", "verified")
+              .order("created_at")
+              .limit(1),
+            getWorkspacePlan(supabase, workspace.id),
+            recentCodeChanges(admin, workspace.id, {
+              type: "workspace",
+              id: workspace.id,
+            }),
+          ]);
+          return {
+            code: readCustomCode(ws?.custom_code),
+            domain: domains?.[0]?.hostname ?? null,
+            allowed: plan.entitlements.custom_code,
+            changes,
+          };
+        })()
+      : null;
   const twoFactorEnabled = tab === "account" && !!(await verifiedTotpFactor(supabase));
   const twoFactor = {
     enabled: twoFactorEnabled,
@@ -529,6 +568,22 @@ export default async function SettingsPage({
           ) : (
             <p className="text-muted-foreground text-sm">
               Only the owner and admins can see security settings.
+            </p>
+          ))}
+        {tab === "code" &&
+          (codeData ? (
+            <CustomCodePanel
+              scope="workspace"
+              initial={codeData.code}
+              save={saveWorkspaceCustomCodeAction}
+              upgrade={codeData.allowed ? null : notOnPlanMessage("custom_code")}
+              canManage
+              domain={codeData.domain}
+              changes={codeData.changes}
+            />
+          ) : (
+            <p className="text-muted-foreground text-sm">
+              Only the owner and admins can see custom code.
             </p>
           ))}
         {tab === "audit" && auditRecords && !fullAudit && (

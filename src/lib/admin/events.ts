@@ -61,6 +61,7 @@ const FLAG_NAME: Record<string, string> = {
   font_library: "the font library",
   email_templates: "email templates",
   checkout: "checkout",
+  custom_code: "custom code and HTML blocks",
 };
 
 const WHY: Record<string, string> = {
@@ -349,6 +350,19 @@ export function describe(e: AuditEntry): Described {
       ];
       if (e.action === "form.paused" && d.message)
         rows = [{ label: "Note to the owners", after: text(d.message) }];
+      break;
+    case "form.custom_code_off":
+    case "form.custom_code_on":
+      parts = [
+        `turned custom code ${e.action.endsWith("_off") ? "off" : "back on"} for the form “${e.target_form_title ?? (text(d.title) || "a form")}”`,
+        ...(ws.length ? [" in ", ...ws] : []),
+      ];
+      break;
+    case "custom_code.flag_reviewed":
+      parts = [
+        `reviewed flagged custom code (${text(d.pattern)}) on “${e.target_form_title ?? "a form"}”`,
+        ...(ws.length ? [" in ", ...ws] : []),
+      ];
       break;
     case "form.viewed":
       parts = [

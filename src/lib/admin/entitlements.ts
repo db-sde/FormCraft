@@ -79,6 +79,7 @@ export const ENTITLEMENTS: Record<string, Entitlement> = {
   email_otp: { kind: "feature", label: "Email codes for respondents" },
   lead_checks: { kind: "feature", label: "Email and phone lead checks" },
   consent_certificates: { kind: "feature", label: "Consent certificates" },
+  custom_code: { kind: "feature", label: "Custom code and HTML blocks" },
   multiple_workspaces: { kind: "feature", label: "Multiple workspaces" },
   granular_permissions: { kind: "feature", label: "Granular permissions" },
   audit_log: { kind: "feature", label: "Audit log" },

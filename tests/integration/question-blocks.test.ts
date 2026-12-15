@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
@@ -13,6 +13,9 @@ import { publishForm, saveDraftSchema } from "@/domains/forms/queries";
 import { FormSchemaError } from "@/domains/forms/schema/validate";
 import { checkKioskPin, setKioskPin } from "@/domains/forms/kiosk";
 import { startResponse } from "@/domains/responses";
+
+// Publishing loads server-only modules (option limits, SEO).
+vi.mock("server-only", () => ({}));
 
 /**
  * Phase 1 against the real database (master spec F-09, F-15): who may

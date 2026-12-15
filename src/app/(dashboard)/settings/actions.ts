@@ -172,3 +172,37 @@ export async function setResponseRetentionAction(
       : "Responses are kept.",
   };
 }
+
+/**
+ * Settings → Custom code (P2 spec 7): the workspace's code, which runs
+ * on every form that keeps "Use the workspace's code too" on. Owners
+ * and admins, on a plan with custom code (clearing it never needs one).
+ */
+export async function saveWorkspaceCustomCodeAction(
+  input: import("@/domains/custom-code/rules").CustomCodeInput,
+): Promise<{ ok: true; flagged?: boolean } | { ok: false; message: string }> {
+  const { getCurrentWorkspace } = await import("@/lib/auth/current-workspace");
+  const { canAdmin } = await import("@/domains/workspaces");
+  const { CustomCodeInput, hasCode } = await import("@/domains/custom-code/rules");
+  const { saveCustomCode } = await import("@/domains/custom-code/server");
+  const { user, workspace, supabase } = await getCurrentWorkspace();
+  if (!canAdmin(workspace.role))
+    return { ok: false, message: "Only the owner and admins can change this." };
+  const parsed = CustomCodeInput.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, message: parsed.error.issues[0]?.message ?? "Check the code." };
+  }
+  if (hasCode(parsed.data)) {
+    const blocked = await planBlocks(supabase, workspace.id, "custom_code");
+    if (blocked) return { ok: false, message: blocked };
+  }
+  const result = await saveCustomCode(
+    createAdminClient(),
+    { workspaceId: workspace.id, formId: null },
+    user.id,
+    parsed.data,
+  );
+  if (!result.ok) return result;
+  revalidatePath("/settings");
+  return { ok: true, flagged: result.flagged };
+}

@@ -177,5 +177,7 @@ export const HANDLER_ROUTES: Record<string, string> = {
   "/api/integrations/stripe/authorize": "payments.spec.ts",
   "/api/integrations/stripe/callback": "payments.spec.ts",
   "/auth/confirm": "password-reset.spec.ts",
+  "/b/[versionId]/[blockId]": "custom-code.spec.ts",
+  "/b/draft/[formId]/[blockId]": "custom-code.spec.ts",
   "/monitoring": "api-contract.spec.ts",
 };

@@ -1,5 +1,6 @@
 import { EMBED_FRAME_ORIGINS } from "@/domains/forms/embeds";
 import { VIDEO_FRAME_ORIGINS } from "@/domains/forms/media";
+import { hostSources } from "@/domains/custom-code/rules";
 
 /**
  * The Content-Security-Policy for every page, built per request with a
@@ -73,6 +74,16 @@ export type CspOptions = {
   /** Served over HTTPS: any stray http:// subresource is upgraded.
    * (Never over plain http, where the upgrade would break every asset.) */
   https?: boolean;
+  /**
+   * A form page whose owner's custom code runs here (P2 spec 7, on their
+   * custom domain): the domains they allowed. Scripts then load only
+   * from this site, the built-in services and these domains (no
+   * 'strict-dynamic', which would let any script the code adds load from
+   * anywhere); the owner's inline code runs with the nonce.
+   */
+  customCodeHosts?: string[] | null;
+  /** HTML blocks served from a separate address (NEXT_PUBLIC_BLOCKS_ORIGIN). */
+  blocksOrigin?: string | null;
 };
 
 /** The https origin a Sentry DSN reports to, if it's a Sentry host. */
@@ -104,6 +115,8 @@ export function buildCsp({
   dev = false,
   https = true,
   sentryDsn = null,
+  customCodeHosts = null,
+  blocksOrigin = null,
 }: CspOptions) {
   const supabase = admin ? null : origin(supabaseUrl);
   // Browser error reports go to the DSN's own host, nothing broader.
@@ -112,18 +125,20 @@ export function buildCsp({
     ? [supabase, supabase.replace(/^http/, "ws")] // realtime/auth sockets
     : [];
   const pixels = publicForm;
+  const owner = publicForm && customCodeHosts ? hostSources(customCodeHosts) : [];
+  const blocks = blocksOrigin ? [blocksOrigin] : [];
 
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
     "script-src": [
       "'self'",
       `'nonce-${nonce}'`,
-      "'strict-dynamic'",
+      ...(publicForm && customCodeHosts ? owner : ["'strict-dynamic'"]),
       ...(pixels ? PIXEL_SCRIPT_HOSTS : []),
       ...(publicForm ? [CAPTCHA_HOST, RAZORPAY_SCRIPT] : []),
       ...(dev ? ["'unsafe-eval'"] : []),
     ],
-    "style-src": ["'self'", "'unsafe-inline'"],
+    "style-src": ["'self'", "'unsafe-inline'", ...owner],
     "img-src": [
       "'self'",
       "data:",
@@ -131,17 +146,19 @@ export function buildCsp({
       ...(supabase ? [supabase] : []),
       ...(pixels ? PIXEL_IMG_HOSTS : []),
       ...(publicForm ? RAZORPAY_IMG : []),
+      ...owner,
     ],
-    "font-src": ["'self'", "data:", ...(supabase ? [supabase] : [])],
+    "font-src": ["'self'", "data:", ...(supabase ? [supabase] : []), ...owner],
     "connect-src": [
       "'self'",
       ...supabaseHosts,
       ...(sentry ? [sentry] : []),
       ...(pixels ? PIXEL_CONNECT_HOSTS : []),
       ...(publicForm ? RAZORPAY_CONNECT : []),
+      ...owner,
       ...(dev ? ["ws:"] : []),
     ],
-    "media-src": ["'self'", ...(supabase ? [supabase] : [])],
+    "media-src": ["'self'", ...(supabase ? [supabase] : []), ...owner],
     "frame-src": [
       "'self'",
       ...SCHEDULER_FRAMES,
@@ -150,6 +167,9 @@ export function buildCsp({
       ...VIDEO_FRAME_ORIGINS,
       // Media blocks (P1 spec 13): on form pages only, after a tap.
       ...(publicForm ? [CAPTCHA_HOST, ...RAZORPAY_FRAMES, ...EMBED_FRAME_ORIGINS] : []),
+      // HTML blocks (P2 spec 7) come from this site unless moved.
+      ...blocks,
+      ...owner,
     ],
     "worker-src": ["'self'", "blob:"],
     "manifest-src": ["'self'"],

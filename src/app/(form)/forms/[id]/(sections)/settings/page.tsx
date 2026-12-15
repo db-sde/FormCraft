@@ -46,6 +46,10 @@ import {
 import { matchProblem, readDuplicateBlocking } from "@/domains/forms/duplicate-blocking";
 import { ResponseEditsPanel } from "@/components/forms/response-edits-panel";
 import { ConsentCertificatesPanel } from "@/components/forms/consent-certificates-panel";
+import { saveFormCustomCodeAction } from "./actions";
+import { CustomCodePanel } from "@/components/forms/custom-code-panel";
+import { hasCode, readCustomCode } from "@/domains/custom-code/rules";
+import { recentCodeChanges } from "@/domains/custom-code/server";
 import { isConsentQuestion } from "@/domains/leads/checks";
 import {
   EditSettings,
@@ -176,6 +180,45 @@ export default async function FormSettingsPage({
         ).count ?? 0)
       : 0;
 
+  // Custom code (P2 spec 7): the form's and the workspace's code, the
+  // custom domain it runs on, and its recent changes.
+  const codeSection =
+    section === "code"
+      ? await (async () => {
+          const [{ data: row }, { data: ws }, { data: domains }, changes] =
+            await Promise.all([
+              admin
+                .from("forms")
+                .select("slug, custom_code, custom_code_off_at, custom_code_off_reason")
+                .eq("id", formId)
+                .single(),
+              admin
+                .from("workspaces")
+                .select("custom_code")
+                .eq("id", workspace.id)
+                .single(),
+              admin
+                .from("custom_domains")
+                .select("hostname")
+                .eq("workspace_id", workspace.id)
+                .eq("status", "verified")
+                .order("created_at")
+                .limit(1),
+              recentCodeChanges(admin, workspace.id, { type: "form", id: formId }),
+            ]);
+          return {
+            slug: row?.slug ?? undefined,
+            code: readCustomCode(row?.custom_code),
+            staffOff: row?.custom_code_off_at
+              ? { reason: row.custom_code_off_reason }
+              : null,
+            workspaceHasCode: hasCode(readCustomCode(ws?.custom_code)),
+            domain: domains?.[0]?.hostname ?? null,
+            changes,
+          };
+        })()
+      : null;
+
   const meta: Partial<Record<SettingsSectionKey, string>> = {
     open: access?.archived_at
       ? "Archived"
@@ -190,6 +233,7 @@ export default async function FormSettingsPage({
     duplicates: access?.duplicate_blocking ? "On" : undefined,
     edits: readEditSettings(access?.response_edits) ? "On" : undefined,
     consent: access?.keep_consent_certificates ? "On" : undefined,
+    code: codeSection && hasCode(codeSection.code) ? "On" : undefined,
     ab: tests.some((t) => t.status === "running") || openTest ? "Running" : undefined,
   };
   // A phone opens on the list of sections (P1-9); a section is ?section=.
@@ -352,6 +396,24 @@ export default async function FormSettingsPage({
               }
               canManage={canPublish}
               count={consentCount}
+            />
+          )}
+          {section === "code" && codeSection && (
+            <CustomCodePanel
+              scope="form"
+              initial={codeSection.code}
+              save={saveFormCustomCodeAction.bind(null, formId)}
+              upgrade={
+                plan.entitlements.custom_code ? null : notOnPlanMessage("custom_code")
+              }
+              canManage={canPublish}
+              domain={codeSection.domain}
+              slug={codeSection.slug}
+              takesPayments={access?.payment_config != null}
+              staffOff={codeSection.staffOff}
+              workspaceHasCode={codeSection.workspaceHasCode}
+              trackingHref={`/forms/${formId}/integrations?section=analytics`}
+              changes={codeSection.changes}
             />
           )}
           {section === "confidential" && access && draftForm && (

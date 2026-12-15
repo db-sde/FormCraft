@@ -5,6 +5,8 @@ import { count, formState, plural } from "@/lib/admin/format";
 import { AdminTime } from "@/components/admin/admin-time";
 import { FilterForm } from "@/components/admin/filter-form";
 import { PauseForm } from "./pause-form";
+import { FormCodeSwitch, ReviewFlag } from "./code-flags";
+import { PATTERN_LABEL, type ScanPattern } from "@/domains/custom-code/scan";
 import {
   Card,
   Empty,
@@ -69,6 +71,34 @@ type Detail = {
   };
 };
 
+type Flag = {
+  id: string;
+  part: "head" | "body_end" | "after_submit" | "html_block";
+  block_id: string | null;
+  pattern: string;
+  excerpt: string;
+  created_at: string;
+  form_id: string | null;
+  form_title: string | null;
+  form_slug: string | null;
+  form_code_off_at: string | null;
+  workspace_id: string;
+  workspace_name: string;
+};
+type FormCode = {
+  has_code: boolean;
+  workspace_has_code: boolean;
+  off_at: string | null;
+  off_reason: string | null;
+  open_flags: number;
+};
+const PART: Record<Flag["part"], string> = {
+  head: "Head code",
+  body_end: "Body code",
+  after_submit: "After-submit code",
+  html_block: "HTML block",
+};
+
 const PAGE = 25;
 const STATES = [
   { id: "", label: "All" },
@@ -102,6 +132,8 @@ type Search = {
   dir?: string;
   page?: string;
   open?: string;
+  /** "code": the flagged custom code list (P2 spec 7). */
+  view?: string;
 };
 type Current = Omit<Search, "test"> & { test?: string };
 
@@ -148,7 +180,8 @@ export default async function FormsPage({
     page: String(page),
   };
 
-  const [result, detail] = await Promise.all([
+  const flaggedView = sp.view === "code";
+  const [result, detail, flags, formCode] = await Promise.all([
     adminCall<{ forms: Row[]; total: number; counts: Counts }>("admin_list_forms", {
       p_query: q || null,
       p_state: state || null,
@@ -159,6 +192,10 @@ export default async function FormsPage({
       p_offset: (page - 1) * PAGE,
     }),
     open ? adminCall<Detail>("admin_form_detail", { p_form_id: open }) : null,
+    adminCall<{ flags: Flag[]; open: number }>("admin_custom_code_flags", {
+      p_include_reviewed: false,
+    }),
+    open ? adminCall<FormCode>("admin_form_custom_code", { p_form_id: open }) : null,
   ]);
   const rows = result.ok ? result.forms : [];
   const total = result.ok ? result.total : 0;
@@ -227,14 +264,24 @@ export default async function FormsPage({
                   page: "1",
                   open: undefined,
                 }),
-                label: s.label,
+                label: s.label as string,
                 count: counts[(s.id || "all") as keyof Counts],
-                on: state === s.id,
-              }))}
+                on: !flaggedView && state === s.id,
+              })).concat({
+                href: "/admin/forms?view=code",
+                label: "Flagged code",
+                count: flags.ok ? flags.open : 0,
+                on: flaggedView,
+              })}
             />
           </div>
 
-          {!result.ok ? (
+          {flaggedView ? (
+            <FlaggedCode
+              result={flags}
+              canReview={staff.permissions.includes("customers.status")}
+            />
+          ) : !result.ok ? (
             <Empty>Couldn&apos;t load forms. Refresh to try again.</Empty>
           ) : rows.length === 0 ? (
             <Empty>
@@ -370,7 +417,10 @@ export default async function FormsPage({
         {open && (
           <FormPanel
             detail={detail}
-            closeHref={href(current, { open: undefined })}
+            code={formCode?.ok ? formCode : null}
+            closeHref={
+              flaggedView ? "/admin/forms?view=code" : href(current, { open: undefined })
+            }
             canPause={staff.permissions.includes("customers.status")}
           />
         )}
@@ -386,10 +436,13 @@ export default async function FormsPage({
 
 function FormPanel({
   detail,
+  code,
   closeHref,
   canPause,
 }: {
   detail: Awaited<ReturnType<typeof adminCall<Detail>>> | null;
+  /** Its custom code (P2 spec 7). */
+  code: FormCode | null;
   closeHref: string;
   canPause: boolean;
 }) {
@@ -442,6 +495,32 @@ function FormPanel({
             Owners see: {form.pause_message}
           </span>
         ) : null}
+      </span>,
+    ]);
+  if (
+    code &&
+    (code.has_code || code.workspace_has_code || code.off_at || code.open_flags)
+  )
+    facts.push([
+      "Custom code",
+      <span key="cc">
+        {code.off_at ? (
+          <>
+            Turned off <AdminTime iso={code.off_at} mode="day" />
+            {code.off_reason ? (
+              <span className="block text-[13px] text-[#5E626B]">{code.off_reason}</span>
+            ) : null}
+          </>
+        ) : code.has_code ? (
+          "Has its own code"
+        ) : (
+          "Uses the workspace's code"
+        )}
+        {code.open_flags > 0 && (
+          <span className="block text-[13px] text-[#9A3412]">
+            {plural(code.open_flags, "open flag")}
+          </span>
+        )}
       </span>,
     ]);
   if (form.closes_at)
@@ -501,6 +580,15 @@ function FormPanel({
         <Link href={`/admin/customers/${workspace.id}`} className={buttonClass()}>
           Go to workspace
         </Link>
+        {canPause &&
+          code &&
+          (code.has_code || code.workspace_has_code || code.off_at) && (
+            <FormCodeSwitch
+              formId={form.id}
+              title={form.title}
+              off={code.off_at !== null}
+            />
+          )}
         {canPause && (
           <PauseForm
             formId={form.id}
@@ -511,5 +599,74 @@ function FormPanel({
         )}
       </div>
     </Card>
+  );
+}
+
+/** Custom code the scan matched (P2 spec 7), newest first: what matched
+ * and where, for a person to look at. Nothing was blocked. */
+function FlaggedCode({
+  result,
+  canReview,
+}: {
+  result: Awaited<ReturnType<typeof adminCall<{ flags: Flag[]; open: number }>>>;
+  canReview: boolean;
+}) {
+  if (!result.ok)
+    return <Empty>Couldn&apos;t load flagged code. Refresh to try again.</Empty>;
+  if (result.flags.length === 0)
+    return (
+      <Empty>
+        Nothing flagged. Code is scanned whenever it&apos;s saved or published.
+      </Empty>
+    );
+  return (
+    <ul aria-label="Flagged code" className="flex flex-col">
+      {result.flags.map((f) => (
+        <li
+          key={f.id}
+          className="flex flex-col gap-2 border-b border-[#E6E3DD] p-4 last:border-b-0"
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <span className="font-semibold">
+              {PATTERN_LABEL[f.pattern as ScanPattern] ?? f.pattern}
+            </span>
+            <span className="text-[13px] text-[#5E626B]">
+              <AdminTime iso={f.created_at} mode="day" />
+            </span>
+          </div>
+          <span className="text-[13px] text-[#5E626B]">
+            {PART[f.part]} in{" "}
+            {f.form_id ? (
+              <Link
+                href={`/admin/forms?view=code&open=${f.form_id}`}
+                scroll={false}
+                className="text-[#17181C] underline"
+              >
+                {f.form_title || "Untitled form"}
+              </Link>
+            ) : (
+              "the workspace's code"
+            )}{" "}
+            ·{" "}
+            <Link href={`/admin/customers/${f.workspace_id}`} className="underline">
+              {f.workspace_name}
+            </Link>
+            {f.form_code_off_at && (
+              <Pill tone="bad" className="ms-2">
+                Code off
+              </Pill>
+            )}
+          </span>
+          <pre className="overflow-x-auto rounded-md bg-[#F4F2EE] px-3 py-2 font-mono text-[12px] [overflow-wrap:anywhere] whitespace-pre-wrap">
+            {f.excerpt}
+          </pre>
+          {canReview && (
+            <div>
+              <ReviewFlag flagId={f.id} />
+            </div>
+          )}
+        </li>
+      ))}
+    </ul>
   );
 }

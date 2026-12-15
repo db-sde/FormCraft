@@ -1260,6 +1260,49 @@ export async function pauseFormAction(input: unknown): Promise<ActionResult> {
   );
 }
 
+const FormCode = z.object({
+  formId: z.string().uuid(),
+  off: z.boolean(),
+  reason: z.string().trim().min(5).max(500),
+  code: z.string().max(12),
+});
+
+/** Turns a form's custom code and HTML blocks off or back on (P2 spec
+ * 7): one staff member, with a reason and the code. Its owners see it. */
+export async function setFormCustomCodeAction(input: unknown): Promise<ActionResult> {
+  const parsed = FormCode.safeParse(input);
+  if (!parsed.success)
+    return { ok: false, error: "Give a reason (5 characters or more) and the code." };
+  const v = parsed.data;
+  const checked = await freshCode(v.code);
+  if (!checked.ok) return checked;
+  const result = await adminCall(
+    "admin_set_form_custom_code",
+    { p_form_id: v.formId, p_off: v.off, p_reason: v.reason },
+    checked.client,
+  );
+  revalidatePath("/admin/forms");
+  return explain(
+    result,
+    v.off ? "Couldn't turn the code off." : "Couldn't turn the code back on.",
+  );
+}
+
+/** Marks flagged code looked at (P2 spec 7), with what was found. */
+export async function reviewCodeFlagAction(input: unknown): Promise<ActionResult> {
+  const parsed = z
+    .object({ flagId: z.string().uuid(), note: z.string().trim().min(5).max(500) })
+    .safeParse(input);
+  if (!parsed.success)
+    return { ok: false, error: "Say what you found (5 characters or more)." };
+  const result = await adminCall("admin_review_code_flag", {
+    p_flag_id: parsed.data.flagId,
+    p_note: parsed.data.note,
+  });
+  revalidatePath("/admin/forms");
+  return explain(result, "Couldn't mark it reviewed.");
+}
+
 const FlagChange = z.object({
   key: z.enum([
     "form_archiving",
@@ -1268,6 +1311,7 @@ const FlagChange = z.object({
     "font_library",
     "email_templates",
     "checkout",
+    "custom_code",
   ]),
   enabled: z.boolean().nullable(),
   workspaceId: z.string().uuid().nullable(),

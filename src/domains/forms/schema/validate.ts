@@ -1,3 +1,4 @@
+import { passableQuestion } from "@/domains/custom-code/rules";
 import { analyzeLogic } from "./analyze";
 import { upgradeDefaultTheme } from "@/domains/themes/presets";
 import { defaultProblem, migrateSliderStarts } from "@/domains/forms/defaults";
@@ -487,6 +488,11 @@ export function blockProblem(schema: FormSchemaV1Type): SchemaProblem | null {
       endingId: e.id,
     })),
   ];
+  // Answers an HTML block may be sent (P2 spec 7).
+  const passable = (id: string) => {
+    const question = schema.questions.find((q) => q.id === id);
+    return !!question && passableQuestion(question);
+  };
   for (const holder of holders) {
     for (const block of holder.blocks ?? []) {
       const problem =
@@ -498,7 +504,11 @@ export function blockProblem(schema: FormSchemaV1Type): SchemaProblem | null {
               ? "has a media block with no link"
               : block.kind === "text" && !block.text.trim()
                 ? "has an empty text block"
-                : null;
+                : block.kind === "html" && !block.code.trim()
+                  ? "has an empty HTML block"
+                  : block.kind === "html" && block.answersIn.some((id) => !passable(id))
+                    ? "has an HTML block passing in an answer it can't have (a payment, file, signature or private answer, or a question that's gone)"
+                    : null;
       if (problem) {
         return {
           message: `${holder.where} ${problem}. Finish it or remove it, then publish.`,

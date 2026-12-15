@@ -44,6 +44,8 @@ const OFF_EFFECT: Record<FeatureFlag, string> = {
   email_templates:
     "Custom email templates aren't used. Emails go out with the default design.",
   checkout: "Customers can't start a subscription or change plan from Billing.",
+  custom_code:
+    "Custom code stops running on every form and HTML blocks stop showing. Nothing is deleted.",
 };
 
 type Change = {

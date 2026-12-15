@@ -1,5 +1,10 @@
 "use client";
 
+import { HtmlBlockContext, createAnswersStore } from "@/components/runtime/html-block";
+import { publishedBlockPath } from "@/domains/custom-code/block-page";
+import { passableQuestion } from "@/domains/custom-code/rules";
+import { pageNonce, runAfterSubmit } from "@/domains/custom-code/runner";
+import { formatAnswerValue } from "@/domains/responses/format";
 import { LanguagePicker } from "@/components/runtime/language-picker";
 import {
   LeadChecksContext,
@@ -283,7 +288,14 @@ export function PublicFormRuntime({
   onCompleted,
   meta = null,
   unavailableEmbeds = [],
+  htmlBlocks = null,
+  afterSubmitCode = null,
 }: {
+  /** HTML blocks show (P2 spec 7), from `origin` when they've been moved
+   * off the form's own address. Null: they don't. */
+  htmlBlocks?: { origin: string | null } | null;
+  /** The owner's after-submit code (P2 spec 7, custom domains only). */
+  afterSubmitCode?: string | null;
   /** A look-only preview (the WordPress block's editor preview, P1 spec
    * 6): counts no view and sends no step analytics. The editor shows it
    * where it can't be clicked, so nothing is answered either. */
@@ -352,6 +364,18 @@ export function PublicFormRuntime({
       live: true,
     }),
     [unavailableKey],
+  );
+  // HTML blocks (P2 spec 7): each is sent only the answers it lists.
+  const answersStore = useMemo(createAnswersStore, []);
+  const blockFrames = useMemo(
+    () => ({
+      src: (blockId: string) =>
+        htmlBlocks
+          ? `${htmlBlocks.origin ?? ""}${publishedBlockPath(formVersionId, blockId)}`
+          : null,
+      answers: answersStore,
+    }),
+    [htmlBlocks, formVersionId, answersStore],
   );
   // In-form variant (F-29): the assigned arm, until a resumed response
   // says which arm it was served.
@@ -493,6 +517,7 @@ export function PublicFormRuntime({
   // External data (phase 24): values the server looked up for this
   // response, layered over the URL's. Needs a saved response, so — like
   // follow-ups — only on forms that save answers as they're given.
+  const afterSubmitRanRef = useRef(false);
   const [lookupValues, setLookupValues] = useState<Record<string, string>>({});
   const shownHidden = useMemo(
     () => ({ ...(resumed?.hidden ?? urlHidden), ...lookupValues }),
@@ -826,6 +851,7 @@ export function PublicFormRuntime({
     currentQuestionId: string,
     history: string[],
   ) {
+    if (blockAnswerIds.size > 0) answersStore.set(blockAnswers(answers));
     const changed = compiled.schema.questions.find((q) => q.id === currentQuestionId);
     if (changed && isConsentQuestion(changed)) {
       consentTicks.note(changed, answers[currentQuestionId]);
@@ -924,6 +950,48 @@ export function PublicFormRuntime({
       // Network hiccup — keep it dirty so the next save/submit carries it.
       dirtyRef.current = true;
     }
+  }
+
+  // The answers HTML blocks are sent, as text: only those a block lists
+  // and may have (never payments, files, signatures or private answers).
+  const blockAnswerIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const holder of [...compiled.schema.questions, ...compiled.schema.endings]) {
+      for (const block of holder.blocks ?? []) {
+        if (block.kind === "html") block.answersIn.forEach((id) => ids.add(id));
+      }
+    }
+    return ids;
+  }, [compiled.schema]);
+  function blockAnswers(answers: AnswerMap): Record<string, string> {
+    const out: Record<string, string> = {};
+    for (const q of compiled.schema.questions) {
+      if (!blockAnswerIds.has(q.id) || !passableQuestion(q)) continue;
+      const text = formatAnswerValue(q, answers[q.id]);
+      if (text) out[q.id] = text.slice(0, 2000);
+    }
+    return out;
+  }
+
+  /** A finished submit runs the owner's after-submit code once (P2 spec
+   * 7), unless the ending sends them elsewhere. */
+  async function completeAndRunCode(answers: AnswerMap): Promise<CompleteOutcome> {
+    const outcome = await handleComplete(answers);
+    if (
+      afterSubmitCode &&
+      outcome.ok &&
+      !outcome.redirecting &&
+      outcome.responseId &&
+      !afterSubmitRanRef.current
+    ) {
+      afterSubmitRanRef.current = true;
+      runAfterSubmit(
+        afterSubmitCode,
+        { id: outcome.responseId, formId, hiddenFields: shownHidden },
+        pageNonce(),
+      );
+    }
+    return outcome;
   }
 
   async function handleComplete(answers: AnswerMap): Promise<CompleteOutcome> {
@@ -1285,115 +1353,118 @@ export function PublicFormRuntime({
     >
       <OrdersChargedProvider value={ordersCharged}>
         <EmbedStateContext.Provider value={embedState}>
-          {/* Radix controls (radio groups, menus) follow the language's
+          <HtmlBlockContext.Provider value={blockFrames}>
+            {/* Radix controls (radio groups, menus) follow the language's
           direction too; on their own they say ltr (QA FC15-50). */}
-          <Direction.Provider
-            dir={RTL_LANGUAGES.has(language as LanguageCode) ? "rtl" : "ltr"}
-          >
-            <div
-              ref={frameRef}
-              dir={RTL_LANGUAGES.has(language as LanguageCode) ? "rtl" : undefined}
-              // No sideways scrolling in a right-to-left form.
-              className="fc-custom-scope relative overflow-x-clip"
+            <Direction.Provider
+              dir={RTL_LANGUAGES.has(language as LanguageCode) ? "rtl" : "ltr"}
             >
-              <FormCustomCss css={compiled.schema.theme.customCss} />
-              {languages.length > 1 && (
-                <LanguagePicker
-                  languages={languages}
-                  value={language}
-                  onChange={setLanguage}
-                />
-              )}
-              {captchaSiteKey && (
-                <Turnstile siteKey={captchaSiteKey} ref={turnstileRef} />
-              )}
-              {paying && (
-                <PaymentStep
-                  theme={theme}
-                  embedded={embedded}
-                  responseId={paying.responseId}
-                  initialQuote={paying.quote}
-                  payLaterUrl={kiosk ? null : paying.payLater}
-                  onPaid={(paid) => {
-                    if (meta?.purchase && metaAllowed) {
-                      pixel("purchase", {
-                        eventId: `pay_${paying.responseId}`,
-                        value:
-                          paid.amount / (paid.currency.toLowerCase() === "jpy" ? 1 : 100),
-                        currency: paid.currency.toUpperCase(),
-                      });
-                    }
-                    paying.resolve("paid");
-                  }}
-                  onLater={() => paying.resolve("later")}
-                  onRedirect={(url) => paying.resolve({ redirect: url })}
-                />
-              )}
-              <LeadChecksContext.Provider value={leadChecker}>
-                <AddressLookupContext.Provider value={{ formId, language }}>
-                  <FormRenderer
-                    compiled={shown}
-                    language={language}
-                    // A value from the link wins over a saved partial answer, which
-                    // wins over a default (P1 spec 15).
-                    initialAnswers={
-                      resumed
-                        ? { ...resumed.answers, ...prefilled }
-                        : Object.keys(prefilled).length
-                          ? prefilled
-                          : undefined
-                    }
-                    initialQuestionId={resumed?.lastQuestionId}
-                    initialHistory={resumed?.history}
-                    welcomeBack={!!resumed && !!resumed.lastQuestionId}
-                    // Not for a resume link: that reopens the same answers anyway.
-                    onStartOver={
-                      resume
-                        ? undefined
-                        : () => {
-                            store.clear(formId);
-                            window.location.reload();
-                          }
-                    }
-                    hidden={shownHidden}
-                    seed={resumed?.seed ?? freshSeed}
-                    madeWith={lookOnly ? null : madeWith}
-                    schedulingAllowed={schedulingAllowed}
-                    redirectOnEnding
-                    onAnswerChange={handleAnswerChange}
-                    onComplete={handleComplete}
-                    getResponseId={() => ensureSession().then((s) => s.responseId)}
-                    savesProgress={savesProgress}
-                    onStepEvent={sendStepEvent}
-                    followUps={followUps}
-                    known={resumed ? known : knownForRuntime}
-                    lookups={lookups}
-                    scores={scores}
-                    onFinishLater={
-                      resumeLinks && savesProgress && !kiosk ? finishLater : undefined
-                    }
-                    notice={
-                      resume && !resume.ok ? RESUME_NOTICE[resume.reason] : undefined
-                    }
-                    submitNote={
-                      meta?.askConsent ? (
-                        <MetaConsentLine
-                          text={meta.consentText}
-                          privacyUrl={meta.privacyUrl}
-                          checked={metaConsent}
-                          onChange={setMetaConsent}
-                        />
-                      ) : undefined
-                    }
-                    // Embedded: natural height, reported to the host page so its
-                    // iframe grows/shrinks to fit (full-viewport height would pin the
-                    // iframe at whatever size it started with).
-                    className={embedded ? "min-h-[480px]" : "min-h-dvh"}
+              <div
+                ref={frameRef}
+                dir={RTL_LANGUAGES.has(language as LanguageCode) ? "rtl" : undefined}
+                // No sideways scrolling in a right-to-left form.
+                className="fc-custom-scope relative overflow-x-clip"
+              >
+                <FormCustomCss css={compiled.schema.theme.customCss} />
+                {languages.length > 1 && (
+                  <LanguagePicker
+                    languages={languages}
+                    value={language}
+                    onChange={setLanguage}
                   />
-                </AddressLookupContext.Provider>
-              </LeadChecksContext.Provider>
-            </div>
-          </Direction.Provider>
+                )}
+                {captchaSiteKey && (
+                  <Turnstile siteKey={captchaSiteKey} ref={turnstileRef} />
+                )}
+                {paying && (
+                  <PaymentStep
+                    theme={theme}
+                    embedded={embedded}
+                    responseId={paying.responseId}
+                    initialQuote={paying.quote}
+                    payLaterUrl={kiosk ? null : paying.payLater}
+                    onPaid={(paid) => {
+                      if (meta?.purchase && metaAllowed) {
+                        pixel("purchase", {
+                          eventId: `pay_${paying.responseId}`,
+                          value:
+                            paid.amount /
+                            (paid.currency.toLowerCase() === "jpy" ? 1 : 100),
+                          currency: paid.currency.toUpperCase(),
+                        });
+                      }
+                      paying.resolve("paid");
+                    }}
+                    onLater={() => paying.resolve("later")}
+                    onRedirect={(url) => paying.resolve({ redirect: url })}
+                  />
+                )}
+                <LeadChecksContext.Provider value={leadChecker}>
+                  <AddressLookupContext.Provider value={{ formId, language }}>
+                    <FormRenderer
+                      compiled={shown}
+                      language={language}
+                      // A value from the link wins over a saved partial answer, which
+                      // wins over a default (P1 spec 15).
+                      initialAnswers={
+                        resumed
+                          ? { ...resumed.answers, ...prefilled }
+                          : Object.keys(prefilled).length
+                            ? prefilled
+                            : undefined
+                      }
+                      initialQuestionId={resumed?.lastQuestionId}
+                      initialHistory={resumed?.history}
+                      welcomeBack={!!resumed && !!resumed.lastQuestionId}
+                      // Not for a resume link: that reopens the same answers anyway.
+                      onStartOver={
+                        resume
+                          ? undefined
+                          : () => {
+                              store.clear(formId);
+                              window.location.reload();
+                            }
+                      }
+                      hidden={shownHidden}
+                      seed={resumed?.seed ?? freshSeed}
+                      madeWith={lookOnly ? null : madeWith}
+                      schedulingAllowed={schedulingAllowed}
+                      redirectOnEnding
+                      onAnswerChange={handleAnswerChange}
+                      onComplete={completeAndRunCode}
+                      getResponseId={() => ensureSession().then((s) => s.responseId)}
+                      savesProgress={savesProgress}
+                      onStepEvent={sendStepEvent}
+                      followUps={followUps}
+                      known={resumed ? known : knownForRuntime}
+                      lookups={lookups}
+                      scores={scores}
+                      onFinishLater={
+                        resumeLinks && savesProgress && !kiosk ? finishLater : undefined
+                      }
+                      notice={
+                        resume && !resume.ok ? RESUME_NOTICE[resume.reason] : undefined
+                      }
+                      submitNote={
+                        meta?.askConsent ? (
+                          <MetaConsentLine
+                            text={meta.consentText}
+                            privacyUrl={meta.privacyUrl}
+                            checked={metaConsent}
+                            onChange={setMetaConsent}
+                          />
+                        ) : undefined
+                      }
+                      // Embedded: natural height, reported to the host page so its
+                      // iframe grows/shrinks to fit (full-viewport height would pin the
+                      // iframe at whatever size it started with).
+                      className={embedded ? "min-h-[480px]" : "min-h-dvh"}
+                    />
+                  </AddressLookupContext.Provider>
+                </LeadChecksContext.Provider>
+              </div>
+            </Direction.Provider>
+          </HtmlBlockContext.Provider>
         </EmbedStateContext.Provider>
       </OrdersChargedProvider>
     </OptionLimitsProvider>

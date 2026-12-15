@@ -115,6 +115,7 @@ const BUSINESS_FEATURES: Feature[] = [
   "sso",
   "scim",
   "consent_certificates",
+  "custom_code",
 ];
 
 const AGENCY_FEATURES: Feature[] = [
@@ -298,7 +299,14 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
   },
   {
     title: "Business and up",
-    features: ["audit_log", "auto_deletion", "sso", "scim", "consent_certificates"],
+    features: [
+      "audit_log",
+      "auto_deletion",
+      "sso",
+      "scim",
+      "consent_certificates",
+      "custom_code",
+    ],
   },
   { title: "Agency", features: ["client_workspaces", "white_label"] },
 ];

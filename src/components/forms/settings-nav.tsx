@@ -14,6 +14,7 @@ export const SETTINGS_SECTIONS = [
   { key: "confidential", label: "Confidential feedback", group: "Responses" },
   { key: "seo", label: "Sharing & SEO", group: "Sharing" },
   { key: "kiosk", label: "Kiosk mode", group: "Sharing" },
+  { key: "code", label: "Custom code", group: "Sharing" },
   { key: "ab", label: "A/B testing", group: "Experiments" },
   { key: "versions", label: "Version history", group: "Form" },
   { key: "archive", label: "Archive form", group: "Form" },

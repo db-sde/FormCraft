@@ -21,6 +21,7 @@ import {
 import type { ContentBlockV1 } from "@/domains/forms/schema/v1";
 import { cn } from "cn";
 import { NoticeText } from "./range-consent-inputs";
+import { HtmlBlock } from "./html-block";
 
 /**
  * Where blocks are shown: which linked posts the daily check found gone
@@ -78,6 +79,7 @@ function finished(block: ContentBlockV1): boolean {
   if (block.kind === "text") return block.text.trim() !== "";
   if (block.kind === "image") return block.url !== "";
   if (block.kind === "embed") return block.embedId !== "";
+  if (block.kind === "html") return block.code.trim() !== "";
   return true;
 }
 
@@ -114,6 +116,8 @@ function Block({
       return <hr className="border-0 border-t border-(--st-line)" />;
     case "embed":
       return <EmbedBlock block={block} preview={preview} />;
+    case "html":
+      return <HtmlBlock block={block} />;
   }
 }
 

@@ -864,6 +864,31 @@ tried again. Purchase (`pay_<responseId>`) is queued when the payment
 provider confirms the payment (`confirmAttemptPaid`), never from the
 browser. The token is never logged, returned or stored in the log.
 
+## Custom code and HTML blocks (P2 spec 7)
+
+- `GET /b/<versionId>/<blockId>`: a published HTML block's page, on the
+  app and on the workspace's custom domains (and only there, when the
+  request came in on one). 404 unless the version went live, the form
+  isn't deleted, paused or switched off by staff, and the workspace has
+  the `custom_code` entitlement and switch; also 404 when the browser
+  opens it as a page of its own (`Sec-Fetch-Dest: document`). Headers:
+  `Content-Security-Policy: sandbox allow-scripts allow-popups
+allow-forms; …; frame-ancestors 'self' <embed sites>` (any site when
+  the form has none), `Referrer-Policy: no-referrer`, `Cache-Control:
+public, max-age=60`, `Vary: Sec-Fetch-Dest`.
+- `GET /b/draft/<formId>/<blockId>?e=<expiry>&t=<signature>`: the
+  builder's view of the saved draft's block, with the query from the
+  `htmlBlockPreviewAction` server action (editors; 15 minutes). Framed
+  by this site only; never cached.
+- Messages between a block and the form (`postMessage`):
+  `{ type: "hk:height", value }` and, in the builder, `{ type: "hk:log",
+level, text }` from the block; `{ type: "hk:answers", values }` to it
+  (only the answers it lists, as text).
+- Server actions: `saveFormCustomCodeAction` (Form Settings → Custom
+  code; publish permission), `saveWorkspaceCustomCodeAction` (Settings →
+  Custom code; owners and admins); staff `setFormCustomCodeAction`
+  (step-up code) and `reviewCodeFlagAction`.
+
 ## Conventions
 
 - Every mutating endpoint requires auth _except_ the public runtime

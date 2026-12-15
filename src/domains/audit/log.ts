@@ -59,6 +59,10 @@ export type AuditAction =
   | "support.trial_started"
   | "support.trial_ended"
   | "support.trial_converted"
+  // P2 spec 7: custom code (with a diff), and staff turning it off.
+  | "custom_code.changed"
+  | "support.custom_code_off"
+  | "support.custom_code_on"
   | "response.answer_corrected"
   | "payment.refunded"
   | "template.created"

@@ -82,6 +82,7 @@ export const ENTITLEMENT_DEFAULTS = {
   email_otp: false,
   lead_checks: false,
   consent_certificates: false,
+  custom_code: false,
   multiple_workspaces: false,
   granular_permissions: false,
   // Business.
@@ -222,6 +223,7 @@ const FEATURE_NAMES: Record<Feature, string> = {
   email_otp: "Email verification codes",
   lead_checks: "Mail-server, throwaway and team-address checks",
   consent_certificates: "Consent certificates",
+  custom_code: "Custom code and HTML blocks",
   multiple_workspaces: "More than one workspace",
   granular_permissions: "Granular permissions",
   audit_log: "The audit log",
@@ -326,6 +328,7 @@ export const MINIMUM_PLAN_HINT: Record<Feature, string> = {
   email_otp: "Available on Pro and up.",
   lead_checks: "Available on Pro and up.",
   consent_certificates: "Available on Business and up.",
+  custom_code: "Available on Business and up.",
   multiple_workspaces: "Available on Pro and up.",
   granular_permissions: "Available on Pro and up.",
   audit_log: "Available on Business and up.",

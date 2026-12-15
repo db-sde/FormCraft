@@ -1,5 +1,6 @@
 "use server";
 
+import { previewQuery, scanPublishedBlocks } from "@/domains/custom-code/server";
 import { cannotCreate } from "@/domains/workspaces/status";
 import { trackAccountEvent } from "@/lib/analytics/account-events";
 import { rateLimit } from "@/domains/abuse/limit";
@@ -127,6 +128,9 @@ export async function publishAction(formId: string): Promise<PublishResult> {
       target: { type: "form", id: formId },
       metadata: { version: result.versionNumber },
     });
+    // HTML blocks are scanned for known bad patterns (P2 spec 7): staff
+    // see matches; nothing is blocked.
+    await scanPublishedBlocks(admin, workspace.id, formId);
     revalidatePath(`/forms/${formId}`);
     trackEvent({
       formId,
@@ -584,6 +588,20 @@ export async function proposeFormEditAction(
  * earlier answers are kept" when it's hidden (P1 spec 10). Read as the
  * signed-in member, so RLS limits it to their own workspace's forms.
  */
+/**
+ * The signed query that shows the draft's HTML blocks on the builder's
+ * canvas for 15 minutes (P2 spec 7). Editors of the form only.
+ */
+export async function htmlBlockPreviewAction(formId: string): Promise<string | null> {
+  const { supabase, workspace } = await getCurrentWorkspace();
+  if (
+    !canEdit(workspace.role) ||
+    !(await formInWorkspace(supabase, formId, workspace.id))
+  )
+    return null;
+  return previewQuery(formId);
+}
+
 export async function questionAnswerCountAction(
   formId: string,
   questionId: string,

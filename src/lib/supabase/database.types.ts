@@ -1304,6 +1304,64 @@ export type Database = {
           },
         ];
       };
+      custom_code_flags: {
+        Row: {
+          block_id: string | null;
+          created_at: string;
+          excerpt: string;
+          form_id: string | null;
+          id: string;
+          part: string;
+          pattern: string;
+          review_note: string | null;
+          reviewed_at: string | null;
+          reviewed_by: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          block_id?: string | null;
+          created_at?: string;
+          excerpt: string;
+          form_id?: string | null;
+          id?: string;
+          part: string;
+          pattern: string;
+          review_note?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          block_id?: string | null;
+          created_at?: string;
+          excerpt?: string;
+          form_id?: string | null;
+          id?: string;
+          part?: string;
+          pattern?: string;
+          review_note?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "custom_code_flags_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "custom_code_flags_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       custom_domains: {
         Row: {
           created_at: string;
@@ -2378,6 +2436,10 @@ export type Database = {
           confidential: Json | null;
           created_at: string;
           created_by: string;
+          custom_code: Json | null;
+          custom_code_off_at: string | null;
+          custom_code_off_by: string | null;
+          custom_code_off_reason: string | null;
           deleted_at: string | null;
           deleted_by: string | null;
           description: string | null;
@@ -2440,6 +2502,10 @@ export type Database = {
           confidential?: Json | null;
           created_at?: string;
           created_by: string;
+          custom_code?: Json | null;
+          custom_code_off_at?: string | null;
+          custom_code_off_by?: string | null;
+          custom_code_off_reason?: string | null;
           deleted_at?: string | null;
           deleted_by?: string | null;
           description?: string | null;
@@ -2501,6 +2567,10 @@ export type Database = {
           confidential?: Json | null;
           created_at?: string;
           created_by?: string;
+          custom_code?: Json | null;
+          custom_code_off_at?: string | null;
+          custom_code_off_by?: string | null;
+          custom_code_off_reason?: string | null;
           deleted_at?: string | null;
           deleted_by?: string | null;
           description?: string | null;
@@ -5310,6 +5380,7 @@ export type Database = {
           agency_id: string | null;
           archived_at: string | null;
           created_at: string;
+          custom_code: Json | null;
           email_branding: Json;
           entitlement_overrides: Json;
           id: string;
@@ -5333,6 +5404,7 @@ export type Database = {
           agency_id?: string | null;
           archived_at?: string | null;
           created_at?: string;
+          custom_code?: Json | null;
           email_branding?: Json;
           entitlement_overrides?: Json;
           id?: string;
@@ -5355,6 +5427,7 @@ export type Database = {
           agency_id?: string | null;
           archived_at?: string | null;
           created_at?: string;
+          custom_code?: Json | null;
           email_branding?: Json;
           entitlement_overrides?: Json;
           id?: string;
@@ -5446,6 +5519,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      admin_custom_code_flags: { Args: { p_include_reviewed?: boolean }; Returns: Json };
       admin_customer_activity: {
         Args: { p_limit?: number; p_workspace_id: string };
         Returns: Json;
@@ -5474,6 +5548,7 @@ export type Database = {
         Returns: Json;
       };
       admin_find_account: { Args: { p_email: string }; Returns: Json };
+      admin_form_custom_code: { Args: { p_form_id: string }; Returns: Json };
       admin_form_detail: { Args: { p_form_id: string }; Returns: Json };
       admin_form_inventory: {
         Args: { p_limit?: number; p_offset?: number; p_query?: string; p_state?: string };
@@ -5596,6 +5671,10 @@ export type Database = {
         Args: { p_limit?: number; p_sort?: string };
         Returns: Json;
       };
+      admin_review_code_flag: {
+        Args: { p_flag_id: string; p_note: string };
+        Returns: Json;
+      };
       admin_revoke_staff_invite: { Args: { p_id: string }; Returns: Json };
       admin_search_customers: {
         Args: { p_limit?: number; p_offset?: number; p_query: string };
@@ -5608,6 +5687,10 @@ export type Database = {
           p_reason: string;
           p_workspace_id: string;
         };
+        Returns: Json;
+      };
+      admin_set_form_custom_code: {
+        Args: { p_form_id: string; p_off: boolean; p_reason: string };
         Returns: Json;
       };
       admin_usage_overview: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -6098,6 +6181,7 @@ export type Database = {
           agency_id: string | null;
           archived_at: string | null;
           created_at: string;
+          custom_code: Json | null;
           email_branding: Json;
           entitlement_overrides: Json;
           id: string;
@@ -6152,6 +6236,10 @@ export type Database = {
       feature_enabled: {
         Args: { p_key: string; p_workspace_id: string };
         Returns: boolean;
+      };
+      form_custom_code_hosts: {
+        Args: { p_domain_id: string; p_slug: string };
+        Returns: string[];
       };
       form_embed_origins: { Args: { p_slug: string }; Returns: string[] };
       form_is_archived: { Args: { p_slug: string }; Returns: boolean };

@@ -3,6 +3,8 @@
 import { isConsentQuestion } from "@/domains/leads/checks";
 import { SWITCHED_OFF, featureEnabled } from "@/domains/flags";
 import { recordAudit } from "@/domains/audit/record";
+import { CustomCodeInput, hasCode } from "@/domains/custom-code/rules";
+import { saveCustomCode } from "@/domains/custom-code/server";
 import { canonicalZone, isTimeZone, scheduleProblem } from "@/domains/forms/schedule";
 
 import { getDraftForEdit, saveDraftSchema, StaleDraftError } from "@/domains/forms";
@@ -1053,4 +1055,45 @@ export async function setConsentCertificatesAction(
   });
   revalidatePath(`/forms/${formId}`, "layout");
   return { ok: true };
+}
+
+/**
+ * Settings → Custom code (P2 spec 7): saves the form's head, body and
+ * after-submit code and its allowed domains. It's live on the next page
+ * load (custom domains only). Publishers, on a plan with custom code;
+ * clearing it never needs the plan. Scanned for known bad patterns and
+ * recorded with a diff in the audit log.
+ */
+export async function saveFormCustomCodeAction(
+  formId: string,
+  input: CustomCodeInput,
+): Promise<SettingsResult & { flagged?: boolean }> {
+  const ctx = await publisherOrFail(formId);
+  if (!ctx) return { ok: false, message: "You don't have permission to change this." };
+  const parsed = CustomCodeInput.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, message: parsed.error.issues[0]?.message ?? "Check the code." };
+  }
+  if (hasCode(parsed.data)) {
+    try {
+      await requireFeature(ctx.supabase, ctx.workspace.id, "custom_code");
+    } catch (error) {
+      if (error instanceof EntitlementError) return { ok: false, message: error.message };
+      throw error;
+    }
+  }
+  const { data: form } = await ctx.supabase
+    .from("forms")
+    .select("title")
+    .eq("id", formId)
+    .maybeSingle();
+  const result = await saveCustomCode(
+    createAdminClient(),
+    { workspaceId: ctx.workspace.id, formId, formTitle: form?.title },
+    ctx.userId,
+    parsed.data,
+  );
+  if (!result.ok) return result;
+  revalidatePath(`/forms/${formId}/settings`);
+  return { ok: true, flagged: result.flagged };
 }

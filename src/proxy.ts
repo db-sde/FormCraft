@@ -21,6 +21,7 @@ import {
   visitorCurrency,
 } from "@/domains/billing/currency";
 import { API_CSP, buildCsp, newNonce } from "@/lib/http/csp";
+import { blocksOrigin } from "@/domains/custom-code/block-page";
 import {
   VISITOR_COOKIE,
   VISITOR_ID_PATTERN,
@@ -35,6 +36,7 @@ function pageCsp(
   publicForm: boolean,
   frameAncestors: string[] | null = null,
   admin = false,
+  customCodeHosts: string[] | null = null,
 ) {
   const nonce = newNonce();
   const policy = buildCsp({
@@ -46,8 +48,18 @@ function pageCsp(
     dev: process.env.NODE_ENV === "development",
     https: request.nextUrl.protocol === "https:",
     sentryDsn: process.env.NEXT_PUBLIC_SENTRY_DSN ?? null,
+    customCodeHosts,
+    blocksOrigin: blocksOrigin(),
   });
   return { nonce, policy };
+}
+
+/** An HTML block's page (P2 spec 7): /b/<version>/<block> or a draft's
+ * /b/draft/<form>/<block>. Its route sets its own sandboxed policy. */
+const BLOCK_PAGE = /^\/b\/(?:draft\/)?[0-9a-f-]{36}\/[A-Za-z0-9_-]{1,64}\/?$/;
+
+function blockPage(headers: Headers): NextResponse {
+  return NextResponse.next({ request: { headers } });
 }
 
 function withCsp(response: NextResponse, policy: string): NextResponse {
@@ -234,6 +246,35 @@ async function embedOrigins(slug: string | null): Promise<string[] | null> {
   return value;
 }
 
+const codeHostsCache = new Map<string, { value: string[] | null; until: number }>();
+
+/** The domains a form on a custom domain allows for its owner's custom
+ * code, or null when none runs there (P2 spec 7), cached for a minute.
+ * A failed lookup is null: no custom code rather than a looser page. */
+async function customCodeHosts(slug: string | null, domainId: string) {
+  if (!slug) return null;
+  const key = `${domainId}:${slug}`;
+  const hit = codeHostsCache.get(key);
+  if (hit && hit.until > Date.now()) return hit.value;
+  let value: string[] | null = null;
+  try {
+    const res = await fetch(`${supabaseEnv.url}/rest/v1/rpc/form_custom_code_hosts`, {
+      method: "POST",
+      headers: restHeaders(),
+      body: JSON.stringify({ p_slug: slug, p_domain_id: domainId }),
+    });
+    const data = res.ok ? ((await res.json()) as unknown) : null;
+    value = Array.isArray(data)
+      ? data.filter((h): h is string => typeof h === "string")
+      : null;
+  } catch {
+    value = null;
+  }
+  if (codeHostsCache.size > 5000) codeHostsCache.clear();
+  codeHostsCache.set(key, { value, until: Date.now() + 60_000 });
+  return value;
+}
+
 const archivedCache = new Map<string, { value: boolean; until: number }>();
 
 /** Whether a form is archived (developer spec item 4), cached for a few
@@ -311,6 +352,7 @@ async function customDomain(request: NextRequest, host: string) {
     return path.startsWith("/api/") ? apiResponse(response, path) : response;
   }
   if (EDIT_PAGE.test(path)) return editPage(request, headers);
+  if (BLOCK_PAGE.test(path)) return blockPage(headers);
   // Stripe brings respondents back to /f/<slug>/payment (P2.17).
   const payment = /^\/f\/([a-z0-9][a-z0-9-]{0,80})\/payment\/?$/.exec(path);
   let slug: string | null = null;
@@ -321,7 +363,16 @@ async function customDomain(request: NextRequest, host: string) {
     slug = match ? match[1] : null;
   }
   if (await isArchived(slug)) return archivedPage();
-  const { nonce, policy } = pageCsp(request, true, await embedOrigins(slug));
+  // The owner's custom code runs on their own domain only (P2 spec 7),
+  // and never on the payment return page.
+  const codeHosts = payment ? null : await customCodeHosts(slug, domain.domainId);
+  const { nonce, policy } = pageCsp(
+    request,
+    true,
+    await embedOrigins(slug),
+    false,
+    codeHosts,
+  );
   headers.set("x-nonce", nonce);
   headers.set("Content-Security-Policy", policy);
   if (payment) {
@@ -418,6 +469,14 @@ async function route(incoming: NextRequest) {
   if (isAppHost(host) && request.headers.has(APP_HOST_HEADER) && blockedOnAppHost(path)) {
     return new NextResponse("Not found", { status: 404 });
   }
+  // A separate address for HTML blocks serves them and nothing else.
+  const blocks = blocksOrigin();
+  if (blocks && host === new URL(blocks).hostname) {
+    if (!BLOCK_PAGE.test(path)) return new NextResponse("Not found", { status: 404 });
+    const headers = new Headers(request.headers);
+    headers.delete(CUSTOM_DOMAIN_HEADER);
+    return blockPage(headers);
+  }
   if (!isAppHost(host)) {
     // An agency's own sign-in address (white-label phase C): the app,
     // in the agency's brand. Otherwise a form domain.
@@ -456,6 +515,11 @@ async function route(incoming: NextRequest) {
     const headers = new Headers(request.headers);
     headers.delete(CUSTOM_DOMAIN_HEADER);
     return editPage(request, headers);
+  }
+  if (BLOCK_PAGE.test(path)) {
+    const headers = new Headers(request.headers);
+    headers.delete(CUSTOM_DOMAIN_HEADER);
+    return blockPage(headers);
   }
   if (path.startsWith("/f/")) {
     if (await isArchived(slugOf(path))) return archivedPage();

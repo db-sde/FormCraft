@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   AlertTriangle,
+  Code2,
   GripVertical,
   Image as ImageIcon,
   Link2,
@@ -39,6 +40,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "cn";
 import { ImageUploadField } from "./image-upload-field";
+import { HtmlBlockFields, useHtmlBlockBuilder } from "./html-block-settings";
 import { PANEL_INPUT, PanelField, PanelNote, SectionHead, Segmented } from "./panel-ui";
 
 type Kind = ContentBlockV1["kind"];
@@ -71,6 +73,8 @@ export function blockTitle(block: ContentBlockV1): string {
     }
     case "divider":
       return "Divider";
+    case "html":
+      return "HTML block";
   }
 }
 
@@ -79,6 +83,7 @@ const ICONS: Record<Kind, typeof Type> = {
   image: ImageIcon,
   embed: Video,
   divider: Minus,
+  html: Code2,
 };
 
 /**
@@ -105,6 +110,7 @@ export function ContentBlocksSettings({
   unavailable?: ReadonlySet<string>;
 }) {
   const list = blocks ?? [];
+  const htmlBlocks = useHtmlBlockBuilder();
   const [selected, setSelected] = useState<string | null>(null);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [overIndex, setOverIndex] = useState<number | null>(null);
@@ -124,7 +130,16 @@ export function ContentBlocksSettings({
           ? { id, kind, url: "", alt: "", fit: "width" }
           : kind === "embed"
             ? { id, kind, provider: "youtube", embedId: "", size: "width", preview: {} }
-            : { id, kind };
+            : kind === "html"
+              ? {
+                  id,
+                  kind,
+                  code: "",
+                  height: { mode: "auto" },
+                  showOnPhones: true,
+                  answersIn: [],
+                }
+              : { id, kind };
     commit([...list, block]);
     setSelected(kind === "divider" ? null : id);
   }
@@ -278,6 +293,17 @@ export function ContentBlocksSettings({
             <DropdownMenuItem onSelect={() => add("divider")}>
               <Minus aria-hidden className="size-4" /> Divider
             </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => add("html")}>
+              <Code2 aria-hidden className="size-4" />
+              <span className="flex flex-col">
+                HTML block
+                <span className="text-muted-foreground text-xs">
+                  {htmlBlocks.allowed
+                    ? "Your own HTML, CSS and JavaScript"
+                    : "Business and up"}
+                </span>
+              </span>
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
         <span className="text-muted-foreground text-xs">
@@ -294,6 +320,9 @@ export function ContentBlocksSettings({
           workspaceId={workspaceId}
           formId={formId}
         />
+      )}
+      {current?.kind === "html" && (
+        <HtmlBlockFields key={current.id} block={current} onChange={update} />
       )}
       {current?.kind === "embed" && (
         <EmbedBlockFields

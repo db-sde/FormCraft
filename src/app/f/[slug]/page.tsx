@@ -10,6 +10,9 @@ import { getPublicFormBySlug } from "@/domains/forms";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PublicFormRuntime } from "./public-form-runtime";
 import { TrackingScripts } from "./tracking-scripts";
+import { htmlBlocks, publicCustomCode } from "@/domains/custom-code/server";
+import { pageCodeScript } from "@/domains/custom-code/runner";
+import { blocksOrigin } from "@/domains/custom-code/block-page";
 import { CUSTOM_DOMAIN_HEADER } from "@/lib/http/custom-domain";
 import { resolveResumeToken, RESUME_PARAM } from "@/domains/responses/resume";
 import { getWorkspacePlan } from "@/domains/billing/entitlements";
@@ -406,8 +409,24 @@ export default async function PublicFormPage({
     );
   }
 
+  // The owner's own code and HTML blocks (P2 spec 7). Never on a
+  // look-only embed (the WordPress block editor's preview).
+  const lookOnly = embedded && query.preview === "1";
+  const custom = lookOnly
+    ? null
+    : await publicCustomCode(createAdminClient(), {
+        formId: publicForm.formId,
+        workspaceId: publicForm.workspaceId,
+        planAllows: entitlements.custom_code,
+        onCustomDomain: domainId !== null,
+        hasBlocks: htmlBlocks(compiled.schema).length > 0,
+      }).catch(() => null);
+  const nonce = requestHeaders.get("x-nonce") ?? undefined;
+
   const runtimeProps = {
     formId: publicForm.formId,
+    htmlBlocks: custom?.blocks ? { origin: blocksOrigin() } : null,
+    afterSubmitCode: custom?.code?.afterSubmit || null,
     limitCounts: placesLeft,
     formVersionId: publicForm.formVersionId,
     // Without correct answers and points the browser doesn't need (QA
@@ -449,7 +468,7 @@ export default async function PublicFormPage({
     schedulingAllowed: entitlements.scheduling,
     leadChecksPro: entitlements.lead_checks,
     embedded: embedded,
-    lookOnly: embedded && query.preview === "1",
+    lookOnly,
     experimentId: experimentId,
     // A resume link keeps the variant its response was served.
     variant:
@@ -491,7 +510,16 @@ export default async function PublicFormPage({
           formId={publicForm.formId}
           consent={publicForm.pixelConsent}
           neutral={whiteLabel !== null}
-          nonce={requestHeaders.get("x-nonce") ?? undefined}
+          nonce={nonce}
+        />
+      )}
+      {custom?.code?.page && (
+        <script
+          nonce={nonce}
+          // The owner's head and body code (P2 spec 7), loaded by our own
+          // script: its inline scripts get this nonce; others must come
+          // from a domain they allowed.
+          dangerouslySetInnerHTML={{ __html: pageCodeScript(custom.code.page) }}
         />
       )}
       {kiosk ? (

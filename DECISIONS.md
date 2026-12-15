@@ -6291,3 +6291,83 @@ right side, screen 08) until version 2.
   date") with "Publish anyway" or "Review them".
 - **Not built**: page breaks have no titles to translate, so none are
   offered; the design's per-question "auto" badge in the builder.
+
+## 2026-12-15 — P2 spec 7: custom HTML blocks and custom code (migration 130)
+
+Owner's answers (15 Dec 2026), on top of 14 Dec's "custom code runs on
+custom domains only":
+
+- **Blocks are served from the form's own address, sandboxed twice**
+  (`/b/<version>/<block>`): the frame has `sandbox="allow-scripts
+allow-popups allow-forms"` (never `allow-same-origin`) and the page's
+  own `Content-Security-Policy: sandbox …`, so a block runs as an opaque
+  origin even when opened on its own: no cookies, no storage, no
+  reaching the form or `parent.document`. A browser opening a block as a
+  page (`Sec-Fetch-Dest: document`) gets a 404, so a block can't pose as
+  a Haikuform page; `Vary: Sec-Fetch-Dest` stops a framed copy being
+  reused for that. `NEXT_PUBLIC_BLOCKS_ORIGIN` can move blocks to a
+  separate address later; that address then serves `/b/` and nothing
+  else.
+- **Head and body code never load on a form that takes payments**
+  (`forms.payment_config` set). After-submit code still runs on the
+  ending, once paid. The panel says so.
+- **Abuse checks: scan and flag, never block.** Code is scanned when
+  it's saved (custom code) or published (HTML blocks) for keyloggers
+  (typing sent to an unlisted site), reading password or card fields and
+  sending data, crypto miners, phishing wording or forms posting to
+  other sites, and hidden code (`eval(atob(…))`). Matches go to
+  `custom_code_flags`; staff see them under Forms → Flagged code and can
+  turn custom code off for a form (with a reason its owners see), a
+  workspace or everyone (the `custom_code` feature switch).
+
+Choices made while building:
+
+- **An HTML block is a fifth content block kind** (`kind: "html"`) in
+  the existing "Under the title" list of a question or ending, rather
+  than a new question type: it reuses ordering, the six-block cap, and
+  the live form's rendering. `{ code ≤ 50 KB, height auto | fixed
+40–2,000 px, showOnPhones, answersIn ≤ 20 question ids }`. Publishing
+  refuses an empty block and one passing in an answer it can't have
+  (payments, files, recordings, signatures, bookings, answers marked
+  private, or a question that's gone). It needs the `custom_code`
+  entitlement (Business and up) to publish.
+- **Answers go in only when listed**, as display text, by
+  `postMessage` to the frame (target `*`, the only one an opaque origin
+  can receive). The block sees `window.haikuform.answers` and a
+  `haikuform:answers` event. Messages from the frame are trusted only
+  from its own window and only for its height (clamped to 2,000 px) and,
+  in the builder, its console.
+- **The builder shows the saved draft's block** through
+  `/b/draft/<form>/<block>?e=…&t=…`: an HMAC (`html-block-preview`) made
+  for an editor by a server action, 15 minutes, framed by this site only,
+  never cached. A changed block reloads after the next autosave. Its
+  console errors and the scripts it loaded show under the code box.
+- **Custom code lives on the form and the workspace, not in versions**
+  (`forms.custom_code`, `workspaces.custom_code`): it's live on save
+  and moves with the form. Members can't write it themselves; triggers
+  keep the old value, and only the server (after the publish permission
+  and the plan check) saves it. Duplicating a form doesn't copy it.
+  Workspace code runs first, then the form's; a form can leave the
+  workspace's out.
+- **How it runs:** a nonced inline loader parses the owner's HTML and
+  re-creates each script, so inline scripts carry the page's nonce and
+  external scripts load only from the domains the owner listed. On such
+  a page the policy drops `'strict-dynamic'` (which would let any script
+  the code adds load from anywhere) and lists those domains (HTTPS, with
+  subdomains) for scripts, connections, pictures, frames, styles and
+  fonts. Built-in tracking keeps working. The proxy asks the database
+  (`form_custom_code_hosts`, cached a minute) only on custom-domain form
+  pages.
+- **Where it never runs:** Haikuform's own address, the builder and
+  previews, look-only embeds (the WordPress editor preview), the edit
+  page, the payment return page and emails.
+- **After-submit code** runs once after a successful submit, not when
+  the ending redirects, with `window.haikuform.response = { id, formId,
+hiddenFields }`, never answers.
+- **Every change is in the audit log** (`custom_code.changed`, one entry
+  per part with lines added and removed and a short diff); Settings
+  shows the last five, with support's own switches.
+- **Not built:** a separate "Code" item in the builder's sidebar (the
+  design shows one; blocks live with the question instead), syntax
+  highlighting in the code boxes, and a per-workspace staff switch
+  other than the existing feature switch overrides.

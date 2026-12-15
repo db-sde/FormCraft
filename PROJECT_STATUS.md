@@ -8,6 +8,23 @@ Last updated: 2026-12-15
 Owner's order: growth flywheel version 1 first, then the P2 specs with
 their plan gates as written. See DECISIONS.md (2026-12-14).
 
+- **P2 spec 7, custom HTML blocks and custom code: deployed.** Migration 130 (`forms.custom_code`, the staff switch
+  columns, `workspaces.custom_code`, `custom_code_flags`, the staff
+  functions, `form_custom_code_hosts`, the `custom_code` entitlement and
+  feature switch) applied to production on 15 Dec 2026. Built: the HTML block (a fifth
+  "Under the title" block: code box with size, console, height, phones,
+  answers it can read) in a double sandbox from `/b/…`; Form Settings →
+  Custom code and Settings → Custom code (head, after-submit, body end,
+  allowed domains, workspace code, where it runs, recent changes);
+  custom-domain-only running with a page policy built from the allowed
+  domains; no head or body code on payment forms; the scan and the staff
+  Forms → Flagged code view with the per-form switch. Next: track A
+  (specs 1, 2, 3, 11).
+- Checked: `npm run check`, unit `custom-code` (22), integration
+  `custom-code` (9), e2e `custom-code` (4) plus `custom-domain`,
+  `media-embeds`, `security-headers`, `form-settings`, `form-access`,
+  `creator-setup`, `phase4` on a local production build, and the staff
+  portal's flagged-code and form inventory tests on the staff build.
 - **P2 spec 10, AI auto-translation: deployed.** Migration
   129 (`form_translations`, `translation_jobs`,
   `forms.translation_options`, the `form_translate` AI feature,
@@ -17,8 +34,7 @@ their plan gates as written. See DECISIONS.md (2026-12-14).
   progress, pause and stop, the review table (filters, search, edit by
   hand, retranslate), stale warnings on Publish, the respondent's globe
   picker and phone sheet, the language recorded at submit, the CSV
-  Language column and translated confirmation emails. Next on track B:
-  spec 7.
+  Language column and translated confirmation emails.
 - Checked: `npm run check` (1316 unit tests), integration
   `ai-translation` (13, with a stand-in Messages API) and 16 related
   suites (145), e2e `ai-translation` (2) and `multilingual` (3) on a

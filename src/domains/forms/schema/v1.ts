@@ -10,6 +10,13 @@ import { EMBED_PROVIDERS, EMBED_UNSUPPORTED, validEmbedId } from "../embeds";
 import { ENDING_ICONS } from "../celebration";
 import { z } from "zod";
 import {
+  BLOCK_MAX_HEIGHT,
+  BLOCK_MIN_HEIGHT,
+  HTML_BLOCK_MAX_BYTES,
+  MAX_ANSWERS_IN,
+  byteLength,
+} from "@/domains/custom-code/rules";
+import {
   ADDRESS_FIELDS,
   CONTACT_FIELDS,
   LOGIC_OPERATORS,
@@ -829,6 +836,30 @@ export const ContentBlockV1 = z.discriminatedUnion("kind", [
       path: ["embedId"],
     }),
   z.object({ id: stableId, kind: z.literal("divider") }),
+  /** The owner's own HTML, CSS and JavaScript (P2 spec 7), run in a
+   * sandboxed frame from /b/… that can't reach the form. Business and
+   * up. Only the answers listed in `answersIn` are sent in. */
+  z.object({
+    id: stableId,
+    kind: z.literal("html"),
+    code: z
+      .string()
+      .max(HTML_BLOCK_MAX_BYTES)
+      .refine((c) => byteLength(c) <= HTML_BLOCK_MAX_BYTES, {
+        message: "An HTML block can hold up to 50 KB.",
+      }),
+    height: z
+      .discriminatedUnion("mode", [
+        z.object({ mode: z.literal("auto") }),
+        z.object({
+          mode: z.literal("fixed"),
+          px: z.number().int().min(BLOCK_MIN_HEIGHT).max(BLOCK_MAX_HEIGHT),
+        }),
+      ])
+      .default({ mode: "auto" }),
+    showOnPhones: z.boolean().default(true),
+    answersIn: z.array(stableId).max(MAX_ANSWERS_IN).default([]),
+  }),
 ]);
 export type ContentBlockV1 = z.infer<typeof ContentBlockV1>;
 

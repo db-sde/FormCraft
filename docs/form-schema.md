@@ -373,6 +373,16 @@ minColumnPx }[]`, the classic layout's questions side by side.
   a picture without alt text. Blocks are never answers: responses,
   exports, PDFs and emails don't include them. A media block on an
   ending needs the `ending_media` entitlement (Pro and up) to publish.
+- HTML blocks (P2 spec 7, 2026-12-15): `{ id, kind: "html", code,
+height: { mode: "auto" } | { mode: "fixed", px: 40–2000 }, showOnPhones,
+answersIn: questionId[] }`. `code` is up to 50 KB of the owner's HTML,
+  CSS and JavaScript, run in a sandboxed frame from
+  `/b/<versionId>/<blockId>`. `answersIn` (at most 20) lists the answers
+  sent in; payments, files, recordings, signatures, bookings and
+  questions marked `sensitive` can't be listed. Publishing refuses an
+  empty block or one listing an answer it can't have
+  (`unfinished_block`) and needs the `custom_code` entitlement
+  (Business and up). Block code is never translated.
 
 ### Calculations (Formflow features, stage 2, still schemaVersion 1)
 
