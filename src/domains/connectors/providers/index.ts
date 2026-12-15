@@ -13,6 +13,9 @@ import { close } from "./close";
 import { supabase } from "./supabase";
 import { coda } from "./coda";
 import { mixpanel, segment } from "./analytics";
+import { brevo } from "./brevo";
+import { activecampaign } from "./activecampaign";
+import { mailerlite } from "./mailerlite";
 
 /** The server half of each business app (importing registers their
  * `sync_response` actions). */
@@ -31,4 +34,7 @@ export const ADAPTERS: Record<LinkProvider, ProviderAdapter> = {
   coda,
   segment,
   mixpanel,
+  brevo,
+  activecampaign,
+  mailerlite,
 };

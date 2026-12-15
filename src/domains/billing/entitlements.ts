@@ -186,7 +186,7 @@ const FEATURE_NAMES: Record<Feature, string> = {
   popup_embeds: "Popup and button embeds",
   multilingual: "Multiple languages",
   scheduling: "Bookings",
-  slack: "Slack",
+  slack: "Slack, Teams and Discord alerts",
   payments: "Payments",
   api_access: "The API",
   remove_branding: "Removing the Haikuform badge",
@@ -197,7 +197,7 @@ const FEATURE_NAMES: Record<Feature, string> = {
   tracking_pixels: "Google Analytics, Tag Manager and Meta pixels",
   calendar_sync: "Google Calendar sync",
   business_apps:
-    "HubSpot, Mailchimp, Airtable, Notion, Google Drive, Supabase, Coda, Segment and Mixpanel",
+    "HubSpot, Mailchimp, Brevo, ActiveCampaign, MailerLite, Airtable, Notion, Google Drive, Supabase, Coda, Segment and Mixpanel",
   partial_responses: "Unfinished responses",
   advanced_analytics: "Drop-off, sources and score analytics",
   pdf_documents: "PDF documents",

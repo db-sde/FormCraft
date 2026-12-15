@@ -269,6 +269,8 @@ describe("only approved connectors are offered (roadmap v3.1 §J1.4)", () => {
     "pipedrive",
     "google_drive",
     "google_calendar",
+    // P2 spec 11: reading sheets for choices and prefill.
+    "google_sheets",
   ];
   // P2 spec 1 (owner, 15 Dec 2026): connected with the owner's own key,
   // never a "Connect with…" sign-in.
@@ -280,6 +282,10 @@ describe("only approved connectors are offered (roadmap v3.1 §J1.4)", () => {
     "coda",
     "segment",
     "mixpanel",
+    // P2 spec 2.
+    "brevo",
+    "activecampaign",
+    "mailerlite",
   ];
   const DEFERRED =
     /paypal|microsoft|outlook|office|teams|onedrive|twilio|msg91|sms|whatsapp|zendesk|intercom|smtp/i;

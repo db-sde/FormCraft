@@ -34,6 +34,8 @@ import {
   type LinkProvider,
 } from "@/domains/connectors/links";
 import { Mapping } from "@/domains/connectors/mapping";
+import { marketingProblem } from "@/domains/connectors/marketing-rules";
+import { parseFormSchema } from "@/domains/forms/schema";
 import {
   appInfo,
   isReplayable,
@@ -166,6 +168,30 @@ export async function saveConnectorLinkAction(
           : "Property names start with a letter and use letters, numbers, spaces, _ - . or $ (up to 60).",
       };
   }
+  // Email apps (spec 2): an email question, and consent or a lawful reason.
+  const app = appInfo(ctx.provider);
+  if (app?.marketing) {
+    const { data: draft } = await ctx.supabase
+      .from("form_versions")
+      .select("schema")
+      .eq("form_id", formId)
+      .eq("status", "draft")
+      .maybeSingle();
+    let schema = null;
+    try {
+      schema = draft ? parseFormSchema(draft.schema) : null;
+    } catch {
+      schema = null;
+    }
+    const problem = marketingProblem(app, s, schema);
+    if (problem) return { ok: false, message: problem };
+  }
+  const { data: before } = await ctx.supabase
+    .from("connector_links")
+    .select("id, paused_reason")
+    .eq("form_id", formId)
+    .eq("provider", ctx.provider)
+    .maybeSingle();
   const { error } = await ctx.supabase.from("connector_links").upsert(
     {
       ...linkRow({
@@ -182,6 +208,15 @@ export async function saveConnectorLinkAction(
     { onConflict: "form_id,provider" },
   );
   if (error) return { ok: false, message: "Couldn't save. Please try again." };
+  // A deleted list was the reason for the pause: picking one resumes it.
+  if (before?.paused_reason === "destination_missing") {
+    const admin = createAdminClient();
+    await admin
+      .from("connector_links")
+      .update({ paused_reason: null, paused_at: null, consecutive_failures: 0 })
+      .eq("id", before.id);
+    await releaseHeldJobs(admin, { linkId: before.id, reason: "paused" });
+  }
   revalidatePath(`/forms/${formId}/integrations`);
   return { ok: true };
 }

@@ -16,6 +16,11 @@ import {
   type SettingSpec,
 } from "@/domains/connectors/catalog";
 import type { MappingRow } from "@/domains/connectors/mapping";
+import {
+  consentQuestionId,
+  emailSources,
+  NO_EMAIL_QUESTION,
+} from "@/domains/connectors/marketing-rules";
 import type { Condition } from "@/domains/forms/schema/logic-model";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import { ConditionEditor } from "@/components/builder/logic/condition-editor";
@@ -55,13 +60,22 @@ type QuestionOption = { id: string; label: string; type: string };
 const NONE = "__none";
 const FIXED = "__fixed";
 
-function defaults(app: AppInfo): Record<string, unknown> {
+function defaults(app: AppInfo, schema: FormSchemaV1 | null): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const s of app.settings) {
     if (s.kind === "static") out[s.key] = s.options[0]?.id;
-    if (s.kind === "switch") out[s.key] = s.key === "doubleOptIn";
+    if (s.kind === "switch") out[s.key] = s.default ?? false;
     if (s.kind === "tags") out[s.key] = [];
     if (s.kind === "text" && s.default) out[s.key] = s.default;
+    // The form's consent box (spec 5) and first email question (spec 2).
+    if (s.kind === "question" && s.prefer === "consent") {
+      const id = consentQuestionId(schema);
+      if (id) out[s.key] = id;
+    }
+    if (s.kind === "source" && s.key === "emailSource" && app.marketing) {
+      const first = emailSources(schema)[0];
+      if (first) out[s.key] = first;
+    }
   }
   return out;
 }
@@ -161,6 +175,7 @@ function RemoteChoice({
       value={value}
       options={state.choices}
       onChange={onChange}
+      optional={spec.optional}
     />
   );
 }
@@ -293,7 +308,7 @@ export function LinkEditor({
   onDone: (saved: AppLinkState | null | "removed") => void;
 }) {
   const [settings, setSettings] = useState<Record<string, unknown>>(
-    initial?.settings ?? defaults(app),
+    initial?.settings ?? defaults(app, schema),
   );
   const [mapping, setMapping] = useState<MappingRow[]>(initial?.mapping ?? []);
   const [condition, setCondition] = useState<Condition | undefined>(
@@ -357,6 +372,12 @@ export function LinkEditor({
   const id = `app-${app.provider}`;
   // Google Drive copies files: nothing to map (F-50).
   const hasMapping = app.provider !== "google_drive";
+  // Email apps (spec 2) need an email question, and only offer those.
+  const emails = app.marketing ? emailSources(schema) : [];
+  const noEmail = Boolean(app.marketing && schema && !emails.length);
+  const visible = app.settings.filter(
+    (spec) => !spec.when || settings[spec.when] === true,
+  );
 
   return (
     <form
@@ -379,8 +400,13 @@ export function LinkEditor({
         });
       }}
     >
+      {noEmail && (
+        <p role="alert" className="text-sm text-[var(--alert-warning-fg)]">
+          {NO_EMAIL_QUESTION(app.label)}
+        </p>
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
-        {app.settings.map((spec) => (
+        {visible.map((spec) => (
           <div key={spec.key} className="flex flex-col gap-1.5">
             {spec.kind === "switch" ? (
               <label className="flex items-center gap-2 text-sm">
@@ -445,7 +471,13 @@ export function LinkEditor({
               <Picker
                 label={spec.label}
                 value={str(spec.key)}
-                options={sources.map((s) => ({ id: s.value, name: s.label }))}
+                options={sources
+                  .filter(
+                    (s) =>
+                      !(app.marketing && spec.key === "emailSource") ||
+                      emails.includes(s.value),
+                  )
+                  .map((s) => ({ id: s.value, name: s.label }))}
                 onChange={(v) => set(spec.key, v)}
               />
             )}
@@ -483,6 +515,25 @@ export function LinkEditor({
           </div>
         ))}
       </div>
+
+      {app.marketing && !str("consentQuestionId") && (
+        <div className="flex flex-col gap-2 rounded-sm border border-[var(--alert-warning-border,var(--border))] bg-[var(--alert-warning-bg)] p-3 text-sm">
+          <p className="text-[var(--alert-warning-fg)]">
+            People who fill this form haven&apos;t agreed to marketing emails. Add a
+            consent checkbox, or only use this {app.destination ?? "list"} for replies to
+            their enquiry.
+          </p>
+          <label className="flex items-start gap-2">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4"
+              checked={settings.lawfulBasis === true}
+              onChange={(e) => set("lawfulBasis", e.target.checked)}
+            />
+            <span>I have another lawful reason to email these people</span>
+          </label>
+        </div>
+      )}
 
       <div className="flex flex-col gap-1.5">
         {/* Apps with nothing to map (Google Drive copies files, F-50). */}
@@ -567,7 +618,7 @@ export function LinkEditor({
         On
       </label>
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" size="sm" disabled={pending}>
+        <Button type="submit" size="sm" disabled={pending || noEmail}>
           {pending && <ButtonSpinner />}
           Save
         </Button>

@@ -46,6 +46,10 @@ export const LINK_PROVIDERS = [
   "coda",
   "segment",
   "mixpanel",
+  // P2 spec 2: email marketing.
+  "brevo",
+  "activecampaign",
+  "mailerlite",
 ] as const;
 export type LinkProvider = (typeof LINK_PROVIDERS)[number];
 
@@ -68,7 +72,8 @@ export type ConnectorLink = {
   consecutiveFailures: number;
 };
 
-export type PausedReason = "auto_paused_failures" | "moved_form" | "plan";
+export type PausedReason =
+  "auto_paused_failures" | "moved_form" | "plan" | "destination_missing";
 
 function toLink(
   row: Database["public"]["Tables"]["connector_links"]["Row"],

@@ -16,6 +16,8 @@ export const CONNECTOR_PLAN_FEATURE: Record<string, Feature> = {
   airtable: "business_apps",
   notion: "business_apps",
   google_drive: "business_apps",
+  // P2 spec 11: choices and prefill from a sheet, Pro and up.
+  google_sheets: "data_lookups",
   salesforce: "crm",
   // The provider's id is zoho_crm: under "zoho" alone it had no plan
   // check, so it connected on Starter (QA FC17-13).
@@ -32,6 +34,10 @@ export const CONNECTOR_PLAN_FEATURE: Record<string, Feature> = {
   coda: "business_apps",
   segment: "business_apps",
   mixpanel: "business_apps",
+  // P2 spec 2: email marketing from Starter, like Mailchimp.
+  brevo: "business_apps",
+  activecampaign: "business_apps",
+  mailerlite: "business_apps",
 };
 
 export async function connectorAllowed(

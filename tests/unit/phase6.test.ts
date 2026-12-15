@@ -173,9 +173,9 @@ describe("mapping (spec §5.3)", () => {
 
 describe("the app catalog", () => {
   it("covers every app the database accepts, each with settings", () => {
-    // The latest migration to set the list (P2 spec 1's apps joined in 131).
+    // The latest migration to set the list (P2 spec 2's apps joined in 132).
     const sql = readFileSync(
-      "supabase/migrations/00000000000131_integration_hub.sql",
+      "supabase/migrations/00000000000132_email_marketing.sql",
       "utf8",
     );
     for (const p of LINK_PROVIDERS) {

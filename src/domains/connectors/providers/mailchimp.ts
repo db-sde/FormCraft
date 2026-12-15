@@ -9,6 +9,14 @@ import {
 } from "../framework";
 import { asText, loadSync, mappingProblem } from "../links";
 import { emailFrom } from "../mapping";
+import {
+  FULL_NAME_FIELD,
+  hasConsent,
+  marketingTags,
+  NO_CONSENT,
+  toE164,
+  withNames,
+} from "./marketing";
 import { byName, configCall, type ApiCtx, type ProviderAdapter } from "./shared";
 
 /**
@@ -20,7 +28,9 @@ import { byName, configCall, type ApiCtx, type ProviderAdapter } from "./shared"
  * to confirm) when double opt-in is on, which is the default. Existing
  * contacts keep their status — someone who unsubscribed stays so. Tags
  * are added, never removed. Mailchimp allows 10 concurrent connections;
- * 429 retries with backoff.
+ * 429 retries with backoff. Since P2 spec 2 it shares the other email
+ * apps' consent (checkbox or yes/no), "already on the list", tags from an
+ * answer, the full-name split and pausing when the audience is deleted.
  */
 
 const METADATA = "https://login.mailchimp.com/oauth2/metadata";
@@ -87,13 +97,15 @@ export const mailchimp: ProviderAdapter = {
     const data = await configCall<{
       merge_fields?: { tag: string; name: string; type: string; required: boolean }[];
     }>(ctx, `${await base(ctx)}/lists/${encodeURIComponent(id)}/merge-fields?count=100`);
-    return (data.merge_fields ?? []).map((f): FieldInfo => ({
+    const fields = (data.merge_fields ?? []).map((f): FieldInfo => ({
       key: f.tag,
-      label: f.name,
+      label: f.type === "phone" ? `${f.name} (sent as +919822012345)` : f.name,
       type: f.type,
       required: f.required,
       supported: SUPPORTED.has(f.type),
     }));
+    const tags = new Set(fields.map((f) => f.key));
+    return tags.has("FNAME") && tags.has("LNAME") ? [FULL_NAME_FIELD, ...fields] : fields;
   },
 };
 
@@ -108,12 +120,7 @@ registerAction(
     if (!parsed.success) return mappingProblem("Choose an audience and the email answer");
     const settings = parsed.data;
 
-    if (settings.consentQuestionId) {
-      const onPath = response.path.some((q) => q.id === settings.consentQuestionId);
-      if (!onPath || response.answers[settings.consentQuestionId] !== true) {
-        return { ok: true, skipped: "No marketing consent" };
-      }
-    }
+    if (!hasConsent(response, settings)) return { ok: true, skipped: NO_CONSENT };
     const email = emailFrom(response, settings.emailSource);
     if (!email) return { ok: true, skipped: "No email address in the response" };
 
@@ -123,11 +130,22 @@ registerAction(
     const token = connection.tokens.accessToken;
 
     const mergeFields: Record<string, unknown> = {};
-    for (const [tag, value] of Object.entries(fields)) {
+    for (const [tag, value] of Object.entries(withNames(fields, "FNAME", "LNAME"))) {
       if (tag === "EMAIL") continue;
+      if (tag === "PHONE") {
+        const phone = toE164(value);
+        if (phone) mergeFields[tag] = phone;
+        continue;
+      }
       mergeFields[tag] = typeof value === "string" ? asText(value, 255) : value;
     }
-    const member = `${root}/lists/${encodeURIComponent(settings.audienceId)}/members/${memberId(email)}`;
+    const list = `${root}/lists/${encodeURIComponent(settings.audienceId)}`;
+    const member = `${list}/members/${memberId(email)}`;
+    if (!settings.updateExisting) {
+      const found = await providerCall(fetch, member, { token });
+      if (found.ok) return { ok: true, skipped: "Already on the list" };
+      if ((found.result as { code?: number }).code !== 404) return found.result;
+    }
     const res = await providerCall(fetch, member, {
       token,
       method: "PUT",
@@ -137,13 +155,27 @@ registerAction(
         ...(Object.keys(mergeFields).length ? { merge_fields: mergeFields } : {}),
       }),
     });
-    if (!res.ok) return res.result;
-    if (settings.tags.length) {
+    if (!res.ok) {
+      const failure = res.result as Extract<ActionResult, { ok: false }>;
+      if (!failure.retry && !failure.auth) {
+        const audience = await providerCall(fetch, list, { token });
+        if (!audience.ok && (audience.result as { code?: number }).code === 404)
+          return {
+            ...failure,
+            missing: true,
+            error: "The Mailchimp audience was deleted",
+          };
+      }
+      return failure;
+    }
+    // Mailchimp's tag names go up to 100 characters.
+    const tags = marketingTags(response, settings, 100);
+    if (tags.length) {
       const tagged = await providerCall(fetch, `${member}/tags`, {
         token,
         method: "POST",
         body: JSON.stringify({
-          tags: settings.tags.map((name) => ({ name, status: "active" })),
+          tags: tags.map((name) => ({ name, status: "active" })),
         }),
       });
       if (!tagged.ok) return tagged.result;

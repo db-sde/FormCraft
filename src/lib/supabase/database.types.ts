@@ -915,6 +915,132 @@ export type Database = {
           },
         ];
       };
+      choice_source_options: {
+        Row: {
+          form_id: string;
+          label: string;
+          option_id: string;
+          question_id: string;
+          seen_at: string;
+          value: string;
+        };
+        Insert: {
+          form_id: string;
+          label: string;
+          option_id: string;
+          question_id: string;
+          seen_at?: string;
+          value: string;
+        };
+        Update: {
+          form_id?: string;
+          label?: string;
+          option_id?: string;
+          question_id?: string;
+          seen_at?: string;
+          value?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "choice_source_options_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      choice_sources: {
+        Row: {
+          connection_id: string | null;
+          created_at: string;
+          failing_since: string | null;
+          failure_emailed_at: string | null;
+          form_id: string;
+          id: string;
+          last_error: string | null;
+          locator: Json;
+          mapping: Json;
+          next_refresh_at: string;
+          option_count: number;
+          paused: boolean;
+          provider: string;
+          question_id: string;
+          refresh: string;
+          refreshed_at: string | null;
+          skipped_duplicates: number;
+          snapshot: Json | null;
+          updated_at: string;
+          workspace_id: string;
+        };
+        Insert: {
+          connection_id?: string | null;
+          created_at?: string;
+          failing_since?: string | null;
+          failure_emailed_at?: string | null;
+          form_id: string;
+          id?: string;
+          last_error?: string | null;
+          locator: Json;
+          mapping: Json;
+          next_refresh_at?: string;
+          option_count?: number;
+          paused?: boolean;
+          provider: string;
+          question_id: string;
+          refresh?: string;
+          refreshed_at?: string | null;
+          skipped_duplicates?: number;
+          snapshot?: Json | null;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          connection_id?: string | null;
+          created_at?: string;
+          failing_since?: string | null;
+          failure_emailed_at?: string | null;
+          form_id?: string;
+          id?: string;
+          last_error?: string | null;
+          locator?: Json;
+          mapping?: Json;
+          next_refresh_at?: string;
+          option_count?: number;
+          paused?: boolean;
+          provider?: string;
+          question_id?: string;
+          refresh?: string;
+          refreshed_at?: string | null;
+          skipped_duplicates?: number;
+          snapshot?: Json | null;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "choice_sources_connection_id_fkey";
+            columns: ["connection_id"];
+            isOneToOne: false;
+            referencedRelation: "connector_connections";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "choice_sources_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "choice_sources_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       confirmation_email_log: {
         Row: {
           created_at: string;
@@ -3523,6 +3649,126 @@ export type Database = {
         };
         Relationships: [];
       };
+      prefill_lookup_days: {
+        Row: {
+          day: string;
+          failures: number;
+          form_id: string;
+          lookups: number;
+          no_match: number;
+          timeouts: number;
+        };
+        Insert: {
+          day: string;
+          failures?: number;
+          form_id: string;
+          lookups?: number;
+          no_match?: number;
+          timeouts?: number;
+        };
+        Update: {
+          day?: string;
+          failures?: number;
+          form_id?: string;
+          lookups?: number;
+          no_match?: number;
+          timeouts?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "prefill_lookup_days_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      prefill_sources: {
+        Row: {
+          connection_id: string | null;
+          created_at: string;
+          enabled: boolean;
+          failing_since: string | null;
+          failure_emailed_at: string | null;
+          fields: Json;
+          form_id: string;
+          id: string;
+          key: Json;
+          last_error: string | null;
+          link_secret: Json;
+          locator: Json;
+          on_no_match: string;
+          paused: boolean;
+          provider: string;
+          stop_message: string | null;
+          updated_at: string;
+          workspace_id: string;
+        };
+        Insert: {
+          connection_id?: string | null;
+          created_at?: string;
+          enabled?: boolean;
+          failing_since?: string | null;
+          failure_emailed_at?: string | null;
+          fields: Json;
+          form_id: string;
+          id?: string;
+          key: Json;
+          last_error?: string | null;
+          link_secret: Json;
+          locator: Json;
+          on_no_match?: string;
+          paused?: boolean;
+          provider: string;
+          stop_message?: string | null;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          connection_id?: string | null;
+          created_at?: string;
+          enabled?: boolean;
+          failing_since?: string | null;
+          failure_emailed_at?: string | null;
+          fields?: Json;
+          form_id?: string;
+          id?: string;
+          key?: Json;
+          last_error?: string | null;
+          link_secret?: Json;
+          locator?: Json;
+          on_no_match?: string;
+          paused?: boolean;
+          provider?: string;
+          stop_message?: string | null;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "prefill_sources_connection_id_fkey";
+            columns: ["connection_id"];
+            isOneToOne: false;
+            referencedRelation: "connector_connections";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "prefill_sources_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: true;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "prefill_sources_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           created_at: string;
@@ -5121,6 +5367,7 @@ export type Database = {
           id: string;
           kind: string;
           paused_at: string | null;
+          secret_url: Json | null;
           signing_secret: string;
           updated_at: string;
           url: string;
@@ -5137,6 +5384,7 @@ export type Database = {
           id?: string;
           kind?: string;
           paused_at?: string | null;
+          secret_url?: Json | null;
           signing_secret: string;
           updated_at?: string;
           url: string;
@@ -5152,6 +5400,7 @@ export type Database = {
           id?: string;
           kind?: string;
           paused_at?: string | null;
+          secret_url?: Json | null;
           signing_secret?: string;
           updated_at?: string;
           url?: string;
@@ -6270,6 +6519,10 @@ export type Database = {
         };
         Returns: number;
       };
+      count_prefill_lookup: {
+        Args: { p_form_id: string; p_outcome: string };
+        Returns: undefined;
+      };
       create_form_with_draft: {
         Args: {
           p_created_by?: string;
@@ -6943,7 +7196,8 @@ export type Database = {
       response_status: "in_progress" | "partial" | "completed";
       sheets_sync_status: "pending" | "succeeded" | "failed" | "exhausted";
       upload_status: "pending" | "clean" | "quarantined" | "deleted";
-      webhook_delivery_status: "pending" | "succeeded" | "failed" | "exhausted";
+      webhook_delivery_status:
+        "pending" | "succeeded" | "failed" | "exhausted" | "skipped";
       workspace_role: "owner" | "editor" | "admin" | "viewer";
     };
     CompositeTypes: {
@@ -7065,7 +7319,7 @@ export const Constants = {
       response_status: ["in_progress", "partial", "completed"],
       sheets_sync_status: ["pending", "succeeded", "failed", "exhausted"],
       upload_status: ["pending", "clean", "quarantined", "deleted"],
-      webhook_delivery_status: ["pending", "succeeded", "failed", "exhausted"],
+      webhook_delivery_status: ["pending", "succeeded", "failed", "exhausted", "skipped"],
       workspace_role: ["owner", "editor", "admin", "viewer"],
     },
   },

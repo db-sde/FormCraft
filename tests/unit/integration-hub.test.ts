@@ -93,19 +93,24 @@ describe("the catalogue", () => {
     }
   });
 
-  it("marks the 7 new apps New, and every LINK_PROVIDER is offered", () => {
+  it("marks the new apps New, and every LINK_PROVIDER is offered", () => {
     expect(
       TILES.filter((t) => t.isNew)
         .map((t) => t.key)
         .sort(),
     ).toEqual([
+      "activecampaign",
+      "brevo",
       "close",
       "coda",
+      "discord",
       "freshsales",
       "leadsquared",
+      "mailerlite",
       "mixpanel",
       "segment",
       "supabase",
+      "teams",
     ]);
     for (const p of LINK_PROVIDERS)
       expect(TILES.some((t) => t.target.kind === "app" && t.target.provider === p)).toBe(
@@ -117,7 +122,7 @@ describe("the catalogue", () => {
     const popular = sortTiles(TILES, "popular").map((t) => t.key);
     expect(popular[0]).toBe("hubspot");
     const fresh = sortTiles(TILES, "new");
-    expect(fresh.slice(0, 7).every((t) => t.isNew)).toBe(true);
+    expect(fresh.slice(0, 12).every((t) => t.isNew)).toBe(true);
     const named = sortTiles(TILES, "name").map((t) => t.name);
     expect(named).toEqual([...named].sort((a, b) => a.localeCompare(b)));
     const crm = TILES.filter((t) => matchesSearch(t, "crm")).map((t) => t.key);

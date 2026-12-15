@@ -66,7 +66,8 @@ import { toast } from "@/lib/toast";
 import { cn } from "cn";
 
 export type DetailLink = AppLinkState & {
-  pausedReason: "auto_paused_failures" | "moved_form" | "plan" | null;
+  pausedReason:
+    "auto_paused_failures" | "moved_form" | "plan" | "destination_missing" | null;
   pausedAt: string | null;
 };
 
@@ -181,6 +182,7 @@ export function AppDetail({
   lockedPlan,
   link,
   stats,
+  preview,
   log,
   query,
   tab,
@@ -205,6 +207,8 @@ export function AppDetail({
   lockedPlan: string | null;
   link: DetailLink | null;
   stats: LinkStats | null;
+  /** What the app gets from the newest response (spec 2). */
+  preview: Preview | null;
   log: ConnectorLog | null;
   query: { filter: LogFilter; range: LogRange; before: string | null };
   tab: "setup" | "log";
@@ -346,6 +350,30 @@ export function AppDetail({
             workspace&apos;s {app.label}, then resume.
           </Banner>
         )}
+        {link?.pausedReason === "destination_missing" && (
+          <Banner
+            tone="err"
+            action={
+              canManage && (
+                <Button
+                  size="sm"
+                  disabled={pending}
+                  onClick={() =>
+                    run(() => resumeLinkAction(formId, app.provider), "Resumed.")
+                  }
+                >
+                  Resume
+                </Button>
+              )
+            }
+          >
+            <b>
+              Paused: the {app.label} {app.destination ?? "list"} was deleted.
+            </b>{" "}
+            Responses are saved and wait. Pick another {app.destination ?? "list"} below
+            and save: everything waiting goes out.
+          </Banner>
+        )}
         {link?.pausedReason === "plan" && (
           <Banner tone="warn">
             <b>Paused: your plan doesn&apos;t include {app.label}.</b> Responses are saved
@@ -400,6 +428,7 @@ export function AppDetail({
             schema={schema}
             sources={sources}
             questions={questions}
+            preview={preview}
           />
         ) : (
           <DeliveryLog
@@ -534,6 +563,7 @@ function Setup({
   schema,
   sources,
   questions,
+  preview,
 }: {
   formId: string;
   app: AppInfo;
@@ -547,6 +577,7 @@ function Setup({
   schema: FormSchemaV1 | null;
   sources: Option[];
   questions: QuestionOption[];
+  preview: Preview | null;
 }) {
   const router = useRouter();
   if (!canManage)
@@ -601,8 +632,64 @@ function Setup({
           onDone={() => router.refresh()}
         />
       </div>
+      {link && preview && preview.rows.length > 0 && (
+        <PreviewCard app={app} preview={preview} formId={formId} />
+      )}
       {link && <SendTest formId={formId} app={app} />}
     </div>
+  );
+}
+
+type Preview = { responseId: string; rows: { field: string; value: string }[] };
+
+/** "Example: latest response" (email-01): what the app gets, with the
+ * values blurred until asked for. */
+function PreviewCard({
+  app,
+  preview,
+  formId,
+}: {
+  app: AppInfo;
+  preview: Preview;
+  formId: string;
+}) {
+  const [shown, setShown] = useState(false);
+  return (
+    <section
+      aria-label="Example from the newest response"
+      className="border-border flex flex-col gap-2 rounded-sm border p-3.5"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-sm font-semibold">
+          What {app.label} gets from the{" "}
+          <Link
+            href={`/forms/${formId}/responses/${preview.responseId}`}
+            className="underline"
+          >
+            newest response
+          </Link>
+        </h3>
+        <Button size="sm" variant="ghost" onClick={() => setShown((v) => !v)}>
+          {shown ? "Hide values" : "Show values"}
+        </Button>
+      </div>
+      <dl className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] gap-x-3 gap-y-1 text-[13px]">
+        {preview.rows.map((r) => (
+          <div key={r.field} className="contents">
+            <dt className="text-muted-foreground truncate font-mono text-[12px]">
+              {r.field === "__full_name" ? "Full name (split)" : r.field}
+            </dt>
+            <dd
+              className={cn("truncate", !shown && "blur-[5px] select-none")}
+              aria-hidden={!shown}
+            >
+              {r.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="text-muted-foreground text-xs">From the saved settings.</p>
+    </section>
   );
 }
 

@@ -148,6 +148,9 @@ const CONNECTOR_LABEL: Record<string, string> = {
   coda: "Coda",
   segment: "Segment",
   mixpanel: "Mixpanel",
+  brevo: "Brevo",
+  activecampaign: "ActiveCampaign",
+  mailerlite: "MailerLite",
 };
 
 const REVIEW_LABEL: Record<string, string> = {

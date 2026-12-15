@@ -30,22 +30,31 @@ export function fieldMatches(field: FieldInfo, types: string[] | undefined): boo
   );
 }
 
-export type SettingSpec = { key: string; label: string; help?: string } & (
+export type SettingSpec = {
+  key: string;
+  label: string;
+  help?: string;
+  /** Shown only while this switch setting is on (a confirmation email
+   * only with double opt-in). */
+  when?: string;
+} & (
   | {
       kind: "choice";
       /** What to load from the app (bases, tables, databases…). */
       source: string;
       /** A setting this one depends on (a base's tables). */
       parent?: string;
+      optional?: boolean;
     }
   | { kind: "static"; options: Choice[] }
   /** A field of the destination, limited to these types. */
   | { kind: "field"; types?: string[]; optional?: boolean }
-  /** A question of the form, of these types. */
-  | { kind: "question"; types: string[]; optional?: boolean }
+  /** A question of the form, of these types. `prefer: "consent"` picks
+   * the form's consent question (spec 5) for a new link. */
+  | { kind: "question"; types: string[]; optional?: boolean; prefer?: "consent" }
   /** Any mapping source (an email answer). */
   | { kind: "source" }
-  | { kind: "switch" }
+  | { kind: "switch"; default?: boolean }
   | { kind: "tags" }
   /** Short text typed in (an event name). */
   | { kind: "text"; placeholder?: string; max: number; default?: string }
@@ -83,15 +92,30 @@ export const NotionSettings = z.object({
   idProperty: id,
 });
 
-export const MailchimpSettings = z.object({
-  audienceId: id,
+/**
+ * What every email-marketing app shares (P2 spec 2): the email, consent,
+ * whether existing contacts are updated, and tags.
+ */
+const Marketing = {
   /** Where the email address comes from (a mapping source). */
   emailSource: id,
-  /** A yes/no question respondents must answer yes to be added. */
+  /** A yes/no or checkbox question that must be ticked to subscribe. */
   consentQuestionId: optionalId,
+  /** No consent question: the owner said they have another lawful
+   * reason to email these people. Required to save without one. */
+  lawfulBasis: z.boolean().default(false),
+  /** Off: people already in the app are skipped ("Already on the list"). */
+  updateExisting: z.boolean().default(true),
+  tags: z.array(z.string().trim().min(1).max(100)).max(10).default([]),
+  /** A choice question: each chosen option becomes a tag too. */
+  tagQuestionId: optionalId,
+};
+
+export const MailchimpSettings = z.object({
+  audienceId: id,
+  ...Marketing,
   /** New contacts confirm by email before they're subscribed. */
   doubleOptIn: z.boolean().default(true),
-  tags: z.array(z.string().trim().min(1).max(100)).max(10).default([]),
 });
 
 export const ZohoSettings = z.object({
@@ -146,6 +170,25 @@ export const SegmentSettings = AnalyticsSettings.extend({
 });
 export const MixpanelSettings = AnalyticsSettings;
 
+// --- P2 spec 2: email marketing ---------------------------------------------
+
+/** Brevo has no tags: lists and attributes do that job. */
+export const BrevoSettings = z.object({
+  listId: id,
+  ...Marketing,
+  doubleOptIn: z.boolean().default(false),
+  /** Brevo's double opt-in template (tagged "optin" there). */
+  templateId: optionalId,
+});
+/** ActiveCampaign's double opt-in is the list's own setting. */
+export const ActiveCampaignSettings = z.object({ listId: id, ...Marketing });
+/** MailerLite's groups do the job of tags. */
+export const MailerLiteSettings = z.object({
+  groupId: id,
+  ...Marketing,
+  doubleOptIn: z.boolean().default(false),
+});
+
 export const SETTINGS_SCHEMAS = {
   airtable: AirtableSettings,
   salesforce: SalesforceSettings,
@@ -161,6 +204,9 @@ export const SETTINGS_SCHEMAS = {
   coda: CodaSettings,
   segment: SegmentSettings,
   mixpanel: MixpanelSettings,
+  brevo: BrevoSettings,
+  activecampaign: ActiveCampaignSettings,
+  mailerlite: MailerLiteSettings,
 } as const;
 
 /** A field of a key-based connection (spec 1): what the owner pastes. */
@@ -203,6 +249,51 @@ export type AppInfo = {
   freeFields?: boolean;
   /** The worker spaces a connection's sends to stay under this. */
   maxPerMinute?: number;
+  /** An email-marketing app (spec 2): it needs an email question and
+   * asks about consent. */
+  marketing?: boolean;
+  /** What the link sends to there, for messages ("list", "audience"). */
+  destination?: string;
+};
+
+/** Questions whose answers are choices (tags from an answer). */
+const CHOICE_TYPES = ["single_select", "multi_select", "dropdown"];
+
+/** The email, consent and "already there" settings of an email app. */
+function marketingSettings(list: string): SettingSpec[] {
+  return [
+    {
+      key: "emailSource",
+      label: "Email address",
+      kind: "source",
+      help: "Contacts are matched on it (lower-cased), so nobody is added twice.",
+    },
+    {
+      key: "consentQuestionId",
+      label: "Only subscribe people who tick",
+      kind: "question",
+      types: ["checkbox", "yes_no"],
+      optional: true,
+      prefer: "consent",
+      help: "Responses without the tick still reach Responses; they just aren't subscribed.",
+    },
+    {
+      key: "updateExisting",
+      label: `Update people already on the ${list}`,
+      kind: "switch",
+      default: true,
+      help: `Off: people already there are left as they are ("Already on the list").`,
+    },
+  ];
+}
+
+const TAG_QUESTION: SettingSpec = {
+  key: "tagQuestionId",
+  label: "Tags from an answer",
+  kind: "question",
+  types: CHOICE_TYPES,
+  optional: true,
+  help: 'Each option chosen becomes a tag ("Buy", "Pune").',
 };
 
 export const APPS: AppInfo[] = [
@@ -299,26 +390,22 @@ export const APPS: AppInfo[] = [
     noun: "contact",
     settings: [
       { key: "audienceId", label: "Audience", kind: "choice", source: "audiences" },
-      { key: "emailSource", label: "Email address", kind: "source" },
-      {
-        key: "consentQuestionId",
-        label: "Only with consent from",
-        kind: "question",
-        types: ["yes_no"],
-        optional: true,
-        help: "A yes/no question; only people who answer yes are added.",
-      },
+      ...marketingSettings("audience"),
       {
         key: "doubleOptIn",
         label: "Ask new contacts to confirm by email",
         kind: "switch",
+        default: true,
         help: "Double opt-in: they're subscribed once they confirm.",
       },
       { key: "tags", label: "Tags", kind: "tags" },
+      TAG_QUESTION,
     ],
     fieldsNeed: ["audienceId"],
     dedupe:
       "Contacts are matched by email and updated; people who unsubscribed stay unsubscribed.",
+    marketing: true,
+    destination: "audience",
   },
   {
     provider: "zoho_crm",
@@ -613,6 +700,113 @@ APPS.push(
         },
       ],
       where: "In Mixpanel, open Project Settings → Overview and copy the project token.",
+      check: "verified",
+    },
+  },
+);
+
+APPS.push(
+  {
+    provider: "brevo",
+    label: "Brevo",
+    description: "Add respondents to a Brevo list, with their details as attributes.",
+    noun: "contact",
+    settings: [
+      { key: "listId", label: "List", kind: "choice", source: "lists" },
+      ...marketingSettings("list"),
+      {
+        key: "doubleOptIn",
+        label: "Double opt-in",
+        kind: "switch",
+        help: "Brevo emails people a confirm link and adds them once they click it.",
+      },
+      {
+        key: "templateId",
+        label: "Confirmation email",
+        kind: "choice",
+        source: "templates",
+        when: "doubleOptIn",
+        help: 'A Brevo template with the "optin" tag and a {{ doubleoptin }} link.',
+      },
+    ],
+    fieldsNeed: [],
+    dedupe:
+      "Contacts are matched by email and updated. Brevo has no tags: use a list or an attribute.",
+    updates: true,
+    marketing: true,
+    destination: "list",
+    keyAuth: {
+      fields: [{ key: "apiKey", label: "API key", secret: true }],
+      where:
+        "In Brevo, open your name (top right) → SMTP & API → API keys, then generate a new API key (v3).",
+      check: "verified",
+    },
+  },
+  {
+    provider: "activecampaign",
+    label: "ActiveCampaign",
+    description: "Add respondents to an ActiveCampaign list, with tags.",
+    noun: "contact",
+    settings: [
+      {
+        key: "listId",
+        label: "List",
+        kind: "choice",
+        source: "lists",
+        help: "Double opt-in is the list's own setting in ActiveCampaign.",
+      },
+      ...marketingSettings("list"),
+      { key: "tags", label: "Tags", kind: "tags" },
+      TAG_QUESTION,
+    ],
+    fieldsNeed: [],
+    dedupe: "Contacts are matched by email and updated; tags are added, never removed.",
+    updates: true,
+    marketing: true,
+    destination: "list",
+    // ActiveCampaign allows 5 calls a second per account; a send makes up to 6.
+    maxPerMinute: 40,
+    keyAuth: {
+      fields: [
+        {
+          key: "url",
+          label: "API URL",
+          secret: false,
+          placeholder: "https://yourname.api-us1.com",
+        },
+        { key: "apiKey", label: "API key", secret: true },
+      ],
+      where: "In ActiveCampaign, open Settings → Developer. Copy the URL and the key.",
+      check: "verified",
+    },
+  },
+  {
+    provider: "mailerlite",
+    label: "MailerLite",
+    description: "Add respondents to a MailerLite group; tags become groups too.",
+    noun: "subscriber",
+    settings: [
+      { key: "groupId", label: "Group", kind: "choice", source: "groups" },
+      ...marketingSettings("group"),
+      {
+        key: "doubleOptIn",
+        label: "Double opt-in",
+        kind: "switch",
+        help: "New subscribers get MailerLite's confirmation email and join once they confirm.",
+      },
+      { key: "tags", label: "Also add to groups (tags)", kind: "tags" },
+      TAG_QUESTION,
+    ],
+    fieldsNeed: [],
+    dedupe: "Subscribers are matched by email and updated; unsubscribed people stay so.",
+    updates: true,
+    marketing: true,
+    destination: "group",
+    // MailerLite allows about 120 calls a minute; a send makes up to 3.
+    maxPerMinute: 40,
+    keyAuth: {
+      fields: [{ key: "apiKey", label: "API token", secret: true }],
+      where: "In MailerLite, open Integrations → API, then generate a new token.",
       check: "verified",
     },
   },

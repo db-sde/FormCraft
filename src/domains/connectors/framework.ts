@@ -64,6 +64,9 @@ export type ActionResult =
       code?: number;
       /** The app's Retry-After, honoured when it's longer than backoff. */
       retryAfterMs?: number;
+      /** The list or table it sends to is gone there (spec 2): no retry,
+       * and the link pauses until the owner picks another. */
+      missing?: boolean;
     };
 
 export type ActionContext = {
@@ -536,7 +539,12 @@ async function finish(
       .update({
         ...base,
         status: "succeeded",
-        last_error: null,
+        // A note on a delivery that worked ("Sent without the phone"),
+        // shown in the log; never an error.
+        last_error:
+          typeof outcome.result?.note === "string"
+            ? outcome.result.note.slice(0, 500)
+            : null,
         result: (outcome.result ?? null) as Json,
       })
       .eq("id", job.id);
@@ -547,7 +555,8 @@ async function finish(
       });
     return;
   }
-  const backoff = outcome.retry ? nextBackoffDelayMs(job.attempt_count) : null;
+  const backoff =
+    outcome.retry && !outcome.missing ? nextBackoffDelayMs(job.attempt_count) : null;
   const delay =
     backoff === null
       ? null
@@ -562,13 +571,25 @@ async function finish(
       next_attempt_at: new Date(Date.now() + (delay ?? 0)).toISOString(),
     })
     .eq("id", job.id);
+  // A deleted list pauses its link at once (spec 2); tests don't.
+  if (outcome.missing && delivery && job.link_id && job.event !== "test") {
+    const { data: paused } = await admin
+      .from("connector_links")
+      .update({ paused_reason: "destination_missing", paused_at: now })
+      .eq("id", job.link_id)
+      .is("paused_reason", null)
+      .select("id");
+    if (paused?.length)
+      await onLinkAutoPaused?.(admin, job.link_id, "destination_missing");
+    return;
+  }
   // A delivery that's given up counts towards pausing its link.
   if (final && delivery && job.link_id && job.event !== "test") {
     const { data: paused } = await admin.rpc("connector_link_outcome", {
       p_link_id: job.link_id,
       p_failed: true,
     });
-    if (paused) await onLinkAutoPaused?.(admin, job.link_id);
+    if (paused) await onLinkAutoPaused?.(admin, job.link_id, "auto_paused_failures");
   }
 }
 
@@ -576,10 +597,13 @@ async function finish(
 const MAX_RETRY_AFTER_MS = 12 * 60 * 60_000;
 
 /** Set by the email module (kept out of this file's imports). */
-let onLinkAutoPaused: ((admin: Client, linkId: string) => Promise<void>) | null = null;
-export function setLinkAutoPausedHandler(
-  handler: (admin: Client, linkId: string) => Promise<void>,
-) {
+type PausedHandler = (
+  admin: Client,
+  linkId: string,
+  reason: "auto_paused_failures" | "destination_missing",
+) => Promise<void>;
+let onLinkAutoPaused: PausedHandler | null = null;
+export function setLinkAutoPausedHandler(handler: PausedHandler) {
   onLinkAutoPaused = handler;
 }
 

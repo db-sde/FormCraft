@@ -18,7 +18,7 @@ const appUrl = () => process.env.NEXT_PUBLIC_APP_URL ?? "";
 const label = (provider: string) => appInfo(provider)?.label ?? provider;
 
 /** A workspace's owner and admins: who hears about broken connections. */
-async function adminEmails(admin: Client, workspaceId: string): Promise<string[]> {
+export async function adminEmails(admin: Client, workspaceId: string): Promise<string[]> {
   const { data } = await admin
     .from("workspace_members")
     .select("role, profiles(email)")
@@ -30,12 +30,14 @@ async function adminEmails(admin: Client, workspaceId: string): Promise<string[]
   return [...new Set(emails)];
 }
 
-/** Tells the form's owners that a link paused itself after 20 failures
- * in a row. Best effort: the page shows the pause either way. */
+/** Tells the form's owners that a link paused itself: after 20 failures
+ * in a row, or because its list was deleted in the app (spec 2). Best
+ * effort: the page shows the pause either way. */
 export async function emailLinkPaused(
   admin: Client,
   linkId: string,
   send: Send | null = defaultSender(),
+  reason: "auto_paused_failures" | "destination_missing" = "auto_paused_failures",
 ): Promise<boolean> {
   if (!send) return false;
   const { data: link } = await admin
@@ -49,10 +51,17 @@ export async function emailLinkPaused(
   if (!to.length) return false;
   const app = label(link.provider);
   const href = `${appUrl()}/forms/${link.form_id}/integrations?section=apps&app=${link.provider}`;
-  const body = `Sending ${form.title}'s responses to ${app} failed 20 times in a row, so Haikuform paused it. Responses are still saved, and new ones wait. Check the delivery log for what ${app} said, fix it, then resume: everything waiting goes out.`;
+  const what = appInfo(link.provider)?.destination ?? "list";
+  const body =
+    reason === "destination_missing"
+      ? `The ${app} ${what} that ${form.title} sends to was deleted (or Haikuform can no longer see it), so Haikuform paused sending there. Responses are still saved, and new ones wait. Pick another ${what} on the form's ${app} page, then resume: everything waiting goes out.`
+      : `Sending ${form.title}'s responses to ${app} failed 20 times in a row, so Haikuform paused it. Responses are still saved, and new ones wait. Check the delivery log for what ${app} said, fix it, then resume: everything waiting goes out.`;
   const result = await send({
     to,
-    subject: `${app} paused on ${form.title}`,
+    subject:
+      reason === "destination_missing"
+        ? `Your ${app} ${what} was deleted`
+        : `${app} paused on ${form.title}`,
     html: renderEmailHtml({
       tag: "Integration paused",
       tagColor: "#fdecea",
@@ -63,13 +72,13 @@ export async function emailLinkPaused(
       sentTo: to.join(", "),
     }),
     text: `${body}\n\nOpen the delivery log: ${href}`,
-    idempotencyKey: `link-paused:${linkId}:${new Date().toISOString().slice(0, 10)}`,
+    idempotencyKey: `link-paused:${reason}:${linkId}:${new Date().toISOString().slice(0, 10)}`,
   });
   return result.ok;
 }
 
-setLinkAutoPausedHandler(async (admin, linkId) => {
-  await emailLinkPaused(admin, linkId).catch(() => false);
+setLinkAutoPausedHandler(async (admin, linkId, reason) => {
+  await emailLinkPaused(admin, linkId, defaultSender(), reason).catch(() => false);
 });
 
 /**

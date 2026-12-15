@@ -2,6 +2,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { MAX_DELIVERY_ATTEMPTS } from "@/domains/webhooks/backoff";
 import { respondentFromAnswers } from "@/domains/webhooks/log";
+import { loadResponseContext } from "@/domains/responses/context";
+import { applyMapping, emailFrom, type MappingRow } from "./mapping";
 
 type Client = SupabaseClient<Database>;
 
@@ -220,4 +222,40 @@ export async function weekStatsByLink(
       linkIds.map(async (id) => [id, await linkStats(supabase, id, since)] as const),
     ),
   );
+}
+
+/**
+ * What the app would get from the form's newest response with the saved
+ * settings (P2 spec 2's "Example: latest response"): field names and
+ * values, for people who may read responses. The page blurs the values
+ * until clicked. Null when there's no response yet or the form is
+ * confidential (nothing is sent then).
+ */
+export async function linkPreview(
+  admin: Client,
+  link: { formId: string; mapping: MappingRow[]; settings: Record<string, unknown> },
+): Promise<{ responseId: string; rows: { field: string; value: string }[] } | null> {
+  const [{ data: form }, { data: newest }] = await Promise.all([
+    admin.from("forms").select("confidential").eq("id", link.formId).maybeSingle(),
+    admin
+      .from("responses")
+      .select("id")
+      .eq("form_id", link.formId)
+      .eq("status", "completed")
+      .order("completed_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+  ]);
+  if (!newest || form?.confidential) return null;
+  const ctx = await loadResponseContext(admin, newest.id);
+  if (!ctx) return null;
+  const rows: { field: string; value: string }[] = [];
+  const email =
+    typeof link.settings.emailSource === "string"
+      ? emailFrom(ctx, link.settings.emailSource)
+      : null;
+  if (email) rows.push({ field: "Email", value: email });
+  for (const [field, value] of Object.entries(applyMapping(ctx, link.mapping)))
+    rows.push({ field, value: String(value).slice(0, 120) });
+  return { responseId: newest.id, rows: rows.slice(0, 30) };
 }
