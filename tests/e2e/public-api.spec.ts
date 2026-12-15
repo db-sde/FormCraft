@@ -39,6 +39,7 @@ const schema: FormSchemaV1 = {
 
 test("Zapier/Make: authenticate, list forms, sample, subscribe and unsubscribe", async ({
   request,
+  baseURL,
 }) => {
   const owner = await createConfirmedUser("e2e-api");
   const other = await createConfirmedUser("e2e-api-other");
@@ -111,10 +112,13 @@ test("Zapier/Make: authenticate, list forms, sample, subscribe and unsubscribe",
         name: "API form",
         slug: expect.stringMatching(/^e2e-form-/),
         status: "live",
-        url: expect.stringMatching(/^http:\/\/localhost:3007\/f\/e2e-form-/),
+        url: expect.stringMatching(/\/f\/e2e-form-/),
         updated_at: expect.any(String),
       },
     ]);
+    // On the app's own address (the server's NEXT_PUBLIC_APP_URL), which
+    // the Playwright config sets to the base URL: 3000 in CI.
+    expect(forms.forms[0].url).toBe(`${baseURL}/f/${forms.forms[0].slug}`);
     const found = await (
       await request.get("/api/v1/forms?search=api%20f&limit=5", { headers: auth })
     ).json();

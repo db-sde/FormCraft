@@ -206,7 +206,11 @@ test.describe("who can respond", () => {
     await page.goto(`/forms/${formId}/settings?section=password`);
     const panel = page.getByTestId("form-access-panel");
 
-    await panel.getByLabel("Password", { exact: true }).fill("letmein");
+    // The field, not the "Password" settings section around it.
+    await panel
+      .locator("input")
+      .and(panel.getByLabel("Password", { exact: true }))
+      .fill("letmein");
     await panel.getByRole("button", { name: "Set password" }).click();
     await expect(panel.getByTestId("password-status")).toHaveText(
       "On: the form asks for a password.",
