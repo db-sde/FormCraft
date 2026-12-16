@@ -1,5 +1,6 @@
 "use client";
 
+import { COUNTRY_BLOCKED } from "@/domains/geo/rule";
 import { HtmlBlockContext, createAnswersStore } from "@/components/runtime/html-block";
 import { publishedBlockPath } from "@/domains/custom-code/block-page";
 import { passableQuestion } from "@/domains/custom-code/rules";
@@ -227,7 +228,16 @@ async function startSession(
     res = await send();
   }
   if (res.status === 410) throw new FormClosedSignal(await closedMessageOf(res));
-  if (res.status === 403) throw new FormLockedSignal();
+  if (res.status === 403) {
+    // Restrict by country (P3 spec 54): the owner's message, like a
+    // closed form. Any other 403 is the password.
+    const body = (await res.json().catch(() => null)) as {
+      error?: { code?: string; message?: string };
+    } | null;
+    if (body?.error?.code === "country_blocked")
+      throw new FormClosedSignal(body.error.message ?? COUNTRY_BLOCKED);
+    throw new FormLockedSignal();
+  }
   if (!res.ok) throw new Error(`start failed: ${res.status}`);
   return (await res.json()) as { responseId: string; formVersionId: string };
 }
@@ -1291,6 +1301,11 @@ export function PublicFormRuntime({
       if (res.status === 410) {
         const message =
           body?.error?.message ?? "This form is no longer accepting responses.";
+        setClosedMessage(message);
+        return { ok: false, message };
+      }
+      if (res.status === 403 && body?.error?.code === "country_blocked") {
+        const message = body.error.message ?? COUNTRY_BLOCKED;
         setClosedMessage(message);
         return { ok: false, message };
       }

@@ -67,6 +67,7 @@ import { renderRecall } from "@/domains/logic/recall";
 import { resolveEntitlements } from "@/domains/billing/entitlements";
 import { emailChecksOf, emailNeedsServer, phoneChecksOf } from "@/domains/leads/checks";
 import { checkPhone } from "@/domains/leads/phone-checks";
+import { phoneCountryErrors } from "@/domains/geo/lookup";
 // Server-only (DNS, signing keys): loaded when a submit needs them.
 import type { SealedCertificate } from "@/domains/leads/certificates";
 
@@ -852,6 +853,18 @@ export async function checkAnswers(
 
   // Lead checks (P2 spec 5), on answers that passed everything else.
   for (const failure of await leadCheckErrors(
+    admin,
+    responseId,
+    pathQuestions.filter(
+      (q) => !context.skip?.has(q.id) && !errors.some((e) => e.questionId === q.id),
+    ),
+    knownAnswers,
+  )) {
+    errors.push(failure);
+  }
+
+  // Phone numbers from countries the form keeps out (P3 spec 54).
+  for (const failure of await phoneCountryErrors(
     admin,
     responseId,
     pathQuestions.filter(

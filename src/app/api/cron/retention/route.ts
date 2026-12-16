@@ -12,6 +12,7 @@ import type { Json } from "@/lib/supabase/database.types";
 import { purgeOldBlockedRepeats } from "@/domains/responses/repeats";
 import { purgeExpiredTrash } from "@/domains/trash";
 import { purgeExpiredTestResponses } from "@/domains/testing/responses";
+import { purgeOldCountryBlocks } from "@/domains/geo/log";
 
 // A batch of background work: bounded explicitly (seconds).
 export const maxDuration = 60;
@@ -78,6 +79,10 @@ async function run(request: NextRequest) {
     blocked_repeats: await job(admin, "blocked_repeats", async () => ({
       deleted: await purgeOldBlockedRepeats(admin),
     })),
+    // Blocked visits (P3 spec 54) are kept for 30 days.
+    country_blocks: await job(admin, "country_blocks", () =>
+      purgeOldCountryBlocks(admin),
+    ),
     rate_limits: await job(admin, "rate_limits", async () => {
       await pruneRateLimits(admin);
       return {};

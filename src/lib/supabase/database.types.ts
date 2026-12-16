@@ -2692,6 +2692,7 @@ export type Database = {
           folder_id: string | null;
           full_message: string | null;
           ga_measurement_id: string | null;
+          geo_rule: Json | null;
           gtm_container_id: string | null;
           id: string;
           import_report: Json | null;
@@ -2758,6 +2759,7 @@ export type Database = {
           folder_id?: string | null;
           full_message?: string | null;
           ga_measurement_id?: string | null;
+          geo_rule?: Json | null;
           gtm_container_id?: string | null;
           id?: string;
           import_report?: Json | null;
@@ -2823,6 +2825,7 @@ export type Database = {
           folder_id?: string | null;
           full_message?: string | null;
           ga_measurement_id?: string | null;
+          geo_rule?: Json | null;
           gtm_container_id?: string | null;
           id?: string;
           import_report?: Json | null;
@@ -2896,6 +2899,85 @@ export type Database = {
             columns: ["workspace_template_id"];
             isOneToOne: false;
             referencedRelation: "workspace_templates";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      geo_block_days: {
+        Row: {
+          blocked: number;
+          day: string;
+          form_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          blocked?: number;
+          day: string;
+          form_id: string;
+        };
+        Update: {
+          blocked?: number;
+          day?: string;
+          form_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "geo_block_days_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      geo_blocks: {
+        Row: {
+          country: string;
+          created_at: string;
+          device: string;
+          form_id: string;
+          hour_bucket: string;
+          id: number;
+          kind: string;
+          visitor_hash: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          country: string;
+          created_at?: string;
+          device: string;
+          form_id: string;
+          hour_bucket?: string;
+          id?: never;
+          kind: string;
+          visitor_hash: string;
+          workspace_id: string;
+        };
+        Update: {
+          country?: string;
+          created_at?: string;
+          device?: string;
+          form_id?: string;
+          hour_bucket?: string;
+          id?: never;
+          kind?: string;
+          visitor_hash?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "geo_blocks_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "geo_blocks_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
             referencedColumns: ["id"];
           },
         ];
@@ -6806,6 +6888,17 @@ export type Database = {
         Args: { p_form_id: string; p_outcome: string };
         Returns: undefined;
       };
+      country_block_summary: {
+        Args: { p_form_id: string };
+        Returns: {
+          blocked: number;
+          country: string;
+        }[];
+      };
+      country_rule_for: {
+        Args: { p_form_id?: string; p_response_id?: string };
+        Returns: Json;
+      };
       create_form_with_draft: {
         Args: {
           p_created_by?: string;
@@ -6889,6 +6982,7 @@ export type Database = {
       };
       form_embed_origins: { Args: { p_slug: string }; Returns: string[] };
       form_is_archived: { Args: { p_slug: string }; Returns: boolean };
+      form_public_gate: { Args: { p_slug: string }; Returns: Json };
       form_workspace_status: { Args: { p_form_id: string }; Returns: string };
       has_permission: {
         Args: { permission: string; target_workspace_id: string };
@@ -6912,6 +7006,7 @@ export type Database = {
           status: string;
         }[];
       };
+      is_form_member: { Args: { p_form_id: string }; Returns: boolean };
       is_workspace_member: { Args: { target_workspace_id: string }; Returns: boolean };
       issue_response_document: {
         Args: { p_document_id: string; p_response_id: string };
@@ -6943,6 +7038,16 @@ export type Database = {
           utm_source: string;
           value: Json;
         }[];
+      };
+      log_country_block: {
+        Args: {
+          p_country: string;
+          p_device: string;
+          p_form_id: string;
+          p_kind: string;
+          p_visitor_hash: string;
+        };
+        Returns: undefined;
       };
       mfa_satisfied: { Args: Record<PropertyKey, never>; Returns: boolean };
       move_form: {
@@ -7460,6 +7565,8 @@ export type Database = {
         }[];
       };
       valid_embed_origins: { Args: { p_origins: string[] }; Returns: boolean };
+      valid_geo_rule: { Args: { p: Json }; Returns: boolean };
+      valid_geo_texts: { Args: { p: Json }; Returns: boolean };
       webhook_endpoint_wants: {
         Args: { p_config: Json; p_event: string };
         Returns: boolean;

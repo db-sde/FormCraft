@@ -1,3 +1,4 @@
+import { countryRefusal } from "@/domains/geo/server";
 import { enqueuePartialSaveEvents } from "@/domains/webhooks";
 import { z } from "zod";
 import type { NextRequest } from "next/server";
@@ -63,6 +64,9 @@ export async function PATCH(
     // Only the browser that started it may change it (QA FC4-14).
     const denied = await writeDenied(request, admin, id);
     if (denied) return denied;
+    // Restrict by country (P3 spec 54).
+    const refused = await countryRefusal(request, admin, { responseId: id });
+    if (refused) return refused;
     const result = await saveResponseAnswers(
       admin,
       id,

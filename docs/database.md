@@ -785,6 +785,24 @@ never runs (production doesn't install plpgsql_check). Behaviour is
 unchanged. A new function that creates a temporary table needs the same
 line, or the lint step fails.
 
+## Restrict by country (migration 139, P3 spec 54)
+
+- `forms.geo_rule` (jsonb, null = off): `mode` (`allow`/`block`),
+  `countries` (1–250 ISO codes), `unknown` (`allow`/`block`), `message`
+  and `phone_message` (language → 1–200 characters), `show_country`,
+  `check_phone`. Shape checked by `public.valid_geo_rule`; codes against
+  the ISO list by the server.
+- `geo_blocks`: blocked visits (country or `XX`, kind `view`/`submit`/
+  `phone`, device, a daily-salted visitor hash, `hour_bucket`). Unique
+  per form, visitor, kind and hour. Members read; only
+  `log_country_block` (service role) writes. Deleted after 30 days.
+- `geo_block_days`: blocked visits a day per form, for analytics.
+- `form_public_gate(slug)` (anyone): archived, and the rule with the
+  blocked page's name, colours, logo and language while the plan has
+  `country_rules`. `is_form_member(form)` (signed in).
+  `country_rule_for(form, response)` (service role).
+  `country_block_summary(form)` (as the caller).
+
 ## Test or staging mode (migration 138, P3 spec 55)
 
 - `form_test_links`: a form's test links. `token_hash` is the SHA-256 of

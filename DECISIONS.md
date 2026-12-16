@@ -6760,3 +6760,51 @@ recovery code for encryption (spec 38), and new documents stored.
   respondent comes back (Stripe) or by the Checkout signature
   (Razorpay); no test webhook secret is asked for. They never count as
   revenue (reports leave previews out).
+
+## 2026-12-16 — P3 pack, spec 54: restrict by country (migration 139)
+
+- **Where the country comes from:** Vercel's `x-vercel-ip-country`
+  (two letters, upper-cased; anything else is "unknown"). Vercel sets it
+  and overwrites a browser's own; locally nothing sets it, so tests send
+  it. The settings say plainly that a VPN gets round it.
+- **Plan:** a new `country_rules` feature, Pro and up. Both the proxy's
+  and the server's lookups ignore a rule while the plan lacks it, so a
+  downgrade opens the form again without touching the saved rule.
+- **The proxy** looks the form up once (`form_public_gate`, which also
+  replaces `form_is_archived`), cached 5 seconds per server instead of
+  the spec's 60, so a changed rule (and a restored form) applies within
+  seconds on every server; a save can't clear other servers' memory. A
+  blocked visitor gets plain HTML (no scripts) with status 403,
+  `private, no-store`, `noindex`, a strict CSP, and the form's name,
+  colours, logo and message, nothing else. The payment return page,
+  edit links and test links aren't blocked (a test link is the owner's
+  own tool; it never counts anyway).
+- **Members** are never blocked: the proxy asks the database
+  (`is_form_member`, with the visitor's session) only for a visitor it
+  would block who has a session cookie.
+- **The server is the rule:** start, saving answers, uploads and submit
+  each check again and answer 403 in the API's usual shape,
+  `{"error":{"code":"country_blocked","message":<owner's message>}}`
+  (the spec's flat `{"error":"country_blocked"}` would break every
+  client that reads `error.code`). A retried submit that already went
+  through isn't stopped. The form page shows the message as it shows a
+  closed form, rather than reloading.
+- **Phone numbers:** parsed with libphonenumber (the question's default
+  country for a number without a code); a number whose country can't be
+  told is left to the question's own checks. The phone message keeps a
+  `{countries}` placeholder that fills itself in, so the list never
+  goes out of date; the default for "Block" mode says "can't be used".
+- **Messages** are stored per language (`{ "en": "…", "hi": "…" }`); the
+  form's own language is required, others fall back to it. The blocked
+  page picks `?lang=`, then the browser's languages, then the form's.
+- **The log:** one row per visitor, kind and hour (unique index, the
+  database ignores repeats); the visitor is an HMAC of IP and browser
+  with the day in it, keyed by a server secret, so it can't be traced
+  back or matched across days. Written only by the server
+  (`log_country_block`, service role) after the reply, giving up after
+  300 ms. Rows go after 30 days (retention job); a daily total
+  (`geo_block_days`) stays for analytics and shows under Views on
+  Responses.
+- **Not built (no spec 40 yet):** the personal-links warning ("12
+  contacts have phone numbers from countries this form blocks") comes
+  with spec 40.

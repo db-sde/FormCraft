@@ -79,6 +79,7 @@ import { CopyLinkField } from "@/components/forms/copy-link-field";
 import { ExportMenu } from "@/components/shared/export-menu";
 import { SearchBox } from "@/components/shared/search-box";
 import { StatCard } from "@/components/shared/stat-card";
+import { blockedByCountry } from "@/domains/geo/log";
 import { StepsView } from "@/components/responses/steps-view";
 import { currentAppHost } from "@/lib/white-label/current-app-host";
 import { STEP_RANGES, loadStepsData } from "./steps-data";
@@ -554,7 +555,7 @@ export default async function ResponsesPage({
     tab === "table"
       ? await listBlockedRepeats(supabase, formId, blockedView ? 20 : 1).catch(() => null)
       : null;
-  const [responses, counts, funnel, dropoff, summary, insights, ai, reach] =
+  const [responses, counts, funnel, dropoff, summary, insights, ai, reach, geoBlocked] =
     await Promise.all([
       tab === "table"
         ? listResponses(supabase, formId, {
@@ -584,6 +585,8 @@ export default async function ResponsesPage({
       tab === "summary" && entitlements.advanced_analytics
         ? getReach(supabase, formId, filters.since)
         : null,
+      // Restrict by country (P3 spec 54): visits kept out, apart from views.
+      blockedByCountry(supabase, formId, filters.since ?? null).catch(() => 0),
     ]);
 
   // Cross-tab (F-30): two choice or scale questions.
@@ -933,7 +936,9 @@ export default async function ResponsesPage({
                     ? `${funnel.scheduledViews.toLocaleString()} ${
                         funnel.scheduledViews === 1 ? "visit" : "visits"
                       } before opening, not counted`
-                    : "People who opened the form"
+                    : geoBlocked > 0
+                      ? `Blocked by country: ${geoBlocked.toLocaleString()}, not counted`
+                      : "People who opened the form"
                 }
                 info={{
                   label: "What counts as a view",
@@ -941,7 +946,11 @@ export default async function ResponsesPage({
                     <>
                       <b>View</b>: one visit that loaded the form. Counted once per
                       visitor session, so a refresh doesn&apos;t add a view. Visits before
-                      a set opening time are counted apart.
+                      a set opening time are counted apart, and so are visits blocked by
+                      country
+                      {geoBlocked > 0 &&
+                        ` (${geoBlocked.toLocaleString()} in this range)`}
+                      .
                     </>
                   ),
                 }}

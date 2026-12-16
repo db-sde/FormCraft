@@ -5,9 +5,21 @@ import {
   VISITOR_SIG_COOKIE,
   visitorSignature,
 } from "@/domains/experiments/visitor-signature";
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, type NextFetchEvent } from "next/server";
+import { createServerClient } from "@supabase/ssr";
+import type { Database } from "@/lib/supabase/database.types";
+import { resolveClientIp } from "@/lib/http/ip";
+import { blockedPageHtml, type BlockedPageTheme } from "@/domains/geo/blocked-page";
+import { countryName, headerCountry } from "@/domains/geo/countries";
+import {
+  DEFAULT_BLOCKED_MESSAGE,
+  isBlocked,
+  readGeoRule,
+  textFor,
+} from "@/domains/geo/rule";
+import { logCountryBlock } from "@/domains/geo/visit";
 import { updateSession } from "@/lib/supabase/middleware";
-import { supabaseEnv } from "@/lib/supabase/env";
+import { sessionCookieOptions, supabaseEnv } from "@/lib/supabase/env";
 import { CUSTOM_DOMAIN_HEADER } from "@/lib/http/custom-domain";
 import {
   APP_HOST_HEADER,
@@ -275,31 +287,144 @@ async function customCodeHosts(slug: string | null, domainId: string) {
   return value;
 }
 
-const archivedCache = new Map<string, { value: boolean; until: number }>();
+/** What the proxy needs to know about a form before its page: whether
+ * it's archived (developer spec item 4) and its country rule, with what
+ * the blocked page shows (P3 spec 54). */
+type FormGate = {
+  archived: boolean;
+  geo: {
+    form_id: string;
+    rule: unknown;
+    title: string;
+    language: string;
+    theme: BlockedPageTheme | null;
+  } | null;
+};
+const OPEN_GATE: FormGate = { archived: false, geo: null };
+const gateCache = new Map<string, { value: FormGate; until: number }>();
 
-/** Whether a form is archived (developer spec item 4), cached for a few
- * seconds. A failed lookup lets the page decide (it shows the form as
- * unavailable too). */
-async function isArchived(slug: string | null): Promise<boolean> {
-  if (!slug) return false;
-  const hit = archivedCache.get(slug);
+/** The form's gate, cached for a few seconds. A failed lookup lets the
+ * page decide (an archived form shows as unavailable there too; the
+ * respondent API checks the country rule itself). */
+async function formGate(slug: string | null): Promise<FormGate> {
+  if (!slug) return OPEN_GATE;
+  const hit = gateCache.get(slug);
   if (hit && hit.until > Date.now()) return hit.value;
-  let value = false;
+  let value = OPEN_GATE;
   try {
-    const res = await fetch(`${supabaseEnv.url}/rest/v1/rpc/form_is_archived`, {
+    const res = await fetch(`${supabaseEnv.url}/rest/v1/rpc/form_public_gate`, {
       method: "POST",
       headers: restHeaders(),
       body: JSON.stringify({ p_slug: slug }),
     });
-    value = res.ok ? (await res.json()) === true : false;
+    const body = res.ok ? ((await res.json()) as FormGate | null) : null;
+    if (body) value = { archived: body.archived === true, geo: body.geo ?? null };
   } catch {
-    value = false;
+    value = OPEN_GATE;
   }
-  if (archivedCache.size > 5000) archivedCache.clear();
+  if (gateCache.size > 5000) gateCache.clear();
   // Seconds, not a minute: a restored and republished form must answer
-  // every visitor again straight away (QA FC17-02).
-  archivedCache.set(slug, { value, until: Date.now() + 5_000 });
+  // every visitor again straight away (QA FC17-02), and a changed country
+  // rule applies at once.
+  gateCache.set(slug, { value, until: Date.now() + 5_000 });
   return value;
+}
+
+/** Whether the signed-in visitor (if any) is a member of the form's
+ * workspace: members are never blocked, so owners abroad can test.
+ * Asked only for a visitor the rule would block who has a session. */
+async function isFormMember(request: NextRequest, formId: string): Promise<boolean> {
+  if (!request.cookies.getAll().some((c) => /^sb-.*-auth-token/.test(c.name)))
+    return false;
+  try {
+    const supabase = createServerClient<Database>(supabaseEnv.url, supabaseEnv.anonKey, {
+      cookieOptions: sessionCookieOptions,
+      cookies: { getAll: () => request.cookies.getAll(), setAll: () => {} },
+    });
+    const { data } = await supabase.rpc("is_form_member", { p_form_id: formId });
+    return data === true;
+  } catch {
+    return false;
+  }
+}
+
+/** The language for the blocked page: ?lang=, else the browser's first
+ * that the owner wrote a message in, else the form's own. */
+function pageLanguage(
+  request: NextRequest,
+  messages: Record<string, string>,
+  fallback: string,
+) {
+  const asked = request.nextUrl.searchParams.get("lang");
+  if (asked && messages[asked]) return asked;
+  for (const part of (request.headers.get("accept-language") ?? "").split(",")) {
+    const code = part.trim().slice(0, 2).toLowerCase();
+    if (messages[code]) return code;
+  }
+  return fallback;
+}
+
+/**
+ * Restrict by country (P3 spec 54): a visitor from a country the form
+ * keeps out gets the blocked page (403, never cached or indexed) instead
+ * of the form, before any page is rendered or served from a cache.
+ * `?country_preview=1` shows it to anyone, and isn't logged. Null: show
+ * the form.
+ */
+async function countryBlockedPage(
+  request: NextRequest,
+  slug: string,
+  geo: FormGate["geo"],
+  event: NextFetchEvent,
+): Promise<NextResponse | null> {
+  const rule = geo ? readGeoRule(geo.rule) : null;
+  if (!geo || !rule) return null;
+  const preview = request.nextUrl.searchParams.get("country_preview") === "1";
+  const country = headerCountry(request.headers.get(COUNTRY_HEADER));
+  if (!preview) {
+    if (!isBlocked(rule, country)) return null;
+    if (await isFormMember(request, geo.form_id)) return null;
+    event.waitUntil(
+      logCountryBlock({
+        formId: geo.form_id,
+        country,
+        kind: "view",
+        ip: resolveClientIp((name) => request.headers.get(name)),
+        userAgent: request.headers.get("user-agent"),
+      }),
+    );
+  }
+  const lang = pageLanguage(request, rule.message, geo.language);
+  const origins = await embedOrigins(slug);
+  return new NextResponse(
+    blockedPageHtml({
+      title: geo.title,
+      message: textFor(rule.message, lang, geo.language, DEFAULT_BLOCKED_MESSAGE),
+      countryLine:
+        rule.show_country && country
+          ? `We think you're in ${countryName(country, lang)}.`
+          : null,
+      theme: geo.theme,
+      lang,
+    }),
+    {
+      status: 403,
+      headers: {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-store",
+        "x-robots-tag": "noindex, nofollow",
+        "content-security-policy": `default-src 'none'; img-src https:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors ${
+          origins?.length ? ["'self'", ...origins].join(" ") : "*"
+        }`,
+        "permissions-policy": PERMISSIONS_POLICY,
+      },
+    },
+  );
+}
+
+/** /f/<slug> itself (with any query): the form, not its payment page. */
+function isFormPage(path: string): boolean {
+  return /^\/f\/[a-z0-9][a-z0-9-]{0,80}\/?$/.test(path);
 }
 
 /** An archived form's link, custom domain, embed and resume links: gone
@@ -317,6 +442,9 @@ const archivedPage = () =>
     },
   );
 
+/** The visitor's country, set by Vercel on every request (P3 spec 54). */
+const COUNTRY_HEADER = "x-vercel-ip-country";
+
 /** The form a public path is for: /f/<slug>[/…]. */
 function slugOf(path: string): string | null {
   return /^\/f\/([a-z0-9][a-z0-9-]{0,80})(?:\/|$)/.exec(path)?.[1] ?? null;
@@ -330,7 +458,7 @@ const notConnected = () =>
 
 /** A request on a customer's domain: their published forms and the
  * respondent API only — never the app (no sign-in on customer domains). */
-async function customDomain(request: NextRequest, host: string) {
+async function customDomain(request: NextRequest, host: string, event: NextFetchEvent) {
   const domain = await resolveDomain(host);
   if (!domain) return notConnected();
   const path = request.nextUrl.pathname;
@@ -363,7 +491,12 @@ async function customDomain(request: NextRequest, host: string) {
     const match = /^\/(?:f\/)?([a-z0-9][a-z0-9-]{0,80})\/?$/.exec(path);
     slug = match ? match[1] : null;
   }
-  if (await isArchived(slug)) return archivedPage();
+  const gate = await formGate(slug);
+  if (gate.archived) return archivedPage();
+  if (slug && !payment) {
+    const blocked = await countryBlockedPage(request, slug, gate.geo, event);
+    if (blocked) return blocked;
+  }
   // The owner's custom code runs on their own domain only (P2 spec 7),
   // and never on the payment return page.
   const codeHosts = payment ? null : await customCodeHosts(slug, domain.domainId);
@@ -456,7 +589,7 @@ function reportPage(request: NextRequest, headers: Headers): NextResponse {
 
 /** Every request gets an id (foundations §1): set here for the server
  * code behind it, and returned to the caller. */
-export async function proxy(incoming: NextRequest) {
+export async function proxy(incoming: NextRequest, event: NextFetchEvent) {
   const requestId = newRequestId(incoming.headers);
   const headers = new Headers(incoming.headers);
   headers.set(REQUEST_ID_HEADER, requestId);
@@ -467,7 +600,7 @@ export async function proxy(incoming: NextRequest) {
     headers.delete(APP_HOST_HEADER);
   }
   const request = new NextRequest(incoming, { headers });
-  const response = await route(request);
+  const response = await route(request, event);
   response.headers.set(REQUEST_ID_HEADER, requestId);
   if (!response.headers.has("Permissions-Policy")) {
     response.headers.set("Permissions-Policy", PERMISSIONS_POLICY);
@@ -475,7 +608,7 @@ export async function proxy(incoming: NextRequest) {
   return response;
 }
 
-async function route(incoming: NextRequest) {
+async function route(incoming: NextRequest, event: NextFetchEvent) {
   let request = incoming;
   const path = request.nextUrl.pathname;
   // The Super Admin portal (docs/super-admin-design.md §3.1): the admin
@@ -508,7 +641,7 @@ async function route(incoming: NextRequest) {
     // An agency's own sign-in address (white-label phase C): the app,
     // in the agency's brand. Otherwise a form domain.
     const app = await resolveAppHost(host);
-    if (!app) return customDomain(request, host);
+    if (!app) return customDomain(request, host, event);
     if (!app.on) return notInUsePage();
     if (blockedOnAppHost(path)) {
       return new NextResponse("Not found", {
@@ -559,7 +692,13 @@ async function route(incoming: NextRequest) {
     return blockPage(headers);
   }
   if (path.startsWith("/f/")) {
-    if (await isArchived(slugOf(path))) return archivedPage();
+    const slug = slugOf(path);
+    const gate = await formGate(slug);
+    if (gate.archived) return archivedPage();
+    if (slug && isFormPage(path)) {
+      const blocked = await countryBlockedPage(request, slug, gate.geo, event);
+      if (blocked) return blocked;
+    }
     const headers = new Headers(request.headers);
     headers.delete(CUSTOM_DOMAIN_HEADER);
     const { nonce, policy } = pageCsp(request, true, await embedOrigins(slugOf(path)));

@@ -69,6 +69,12 @@ const SECTIONS: LegalSection[] = [
           error reports, used for security, rate limiting and fixing problems.
         </li>
         <li>
+          <b>Your country:</b> we use your country, from your internet address, to check
+          whether a form is open to you, when its creator limits it by country. If a form
+          isn&apos;t, its creator sees only the country, when and the kind of device,
+          never your address.
+        </li>
+        <li>
           <b>Product usage:</b> which features are used (events carry ids, never form
           answers), to improve the product.
         </li>

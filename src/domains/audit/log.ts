@@ -135,6 +135,7 @@ export type AuditAction =
   | "report.new_link"
   | "report.deleted"
   | "form.test_link_created"
+  | "form.country_rule_changed"
   | "form.test_link_revoked"
   | "form.test_responses_cleared"
   // P2 spec 13: sign-ins, workspace security and the log itself.

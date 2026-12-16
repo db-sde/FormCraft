@@ -51,6 +51,7 @@ import { visitorPlace } from "@/domains/meta/consent";
 import "@/domains/connectors/registry";
 import { isWorkspaceMemberVisit } from "@/lib/auth/member-visit";
 import { enforceLocked } from "@/domains/sources/prefill";
+import { countryRefusal, logPhoneBlock } from "@/domains/geo/server";
 
 // Background work (emails, PDFs, deliveries) runs after the reply;
 // this bounds it explicitly (seconds) instead of the platform default.
@@ -146,6 +147,12 @@ async function complete(
   try {
     if (denied) return denied;
     if (!guards) return apiError("not_found", "Response not found.", 404);
+    // Restrict by country (P3 spec 54); a retry of a submit that already
+    // went through isn't stopped.
+    if (!guards.completed) {
+      const refused = await countryRefusal(request, admin, { responseId: id });
+      if (refused) return refused;
+    }
     // Locked answers from a sheet can't be changed by editing the request.
     parsed.data.answers = enforceLocked(
       parsed.data.answers,
@@ -325,6 +332,9 @@ async function complete(
       );
     }
     if (!result.ok) {
+      // A phone number from a country the form keeps out (P3 spec 54).
+      if (result.errors.some((e) => e.reason === "country"))
+        logPhoneBlock(request, guards.formId);
       return NextResponse.json(
         {
           error: {

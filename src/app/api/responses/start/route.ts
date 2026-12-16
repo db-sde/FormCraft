@@ -28,6 +28,7 @@ import {
 import { trimTestResponses } from "@/domains/testing/responses";
 import { apiError, getClientIp, notOpenResponse, readJsonBody } from "../shared";
 import { isWorkspaceMemberVisit } from "@/lib/auth/member-visit";
+import { countryRefusal } from "@/domains/geo/server";
 
 const StartBody = z.object({
   formId: z.string().uuid(),
@@ -146,6 +147,11 @@ export async function POST(request: NextRequest) {
 
   try {
     const admin = createAdminClient();
+    // Restrict by country (P3 spec 54): a test link is never blocked.
+    if (!test) {
+      const refused = await countryRefusal(request, admin, { formId });
+      if (refused) return refused;
+    }
     const unlock = request.cookies.get(unlockCookieName(parsed.data.formId))?.value;
     if (!(await isUnlocked(admin, parsed.data.formId, unlock))) {
       return apiError("locked", "Enter the form's password to continue.", 403);

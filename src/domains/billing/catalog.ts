@@ -105,6 +105,7 @@ const PRO_FEATURES: Feature[] = [
   "email_otp",
   "lead_checks",
   "shared_reports",
+  "country_rules",
   "multiple_workspaces",
   "granular_permissions",
 ];
@@ -294,6 +295,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       "email_otp",
       "lead_checks",
       "shared_reports",
+      "country_rules",
       "crm",
       "advanced_pixels",
       "team_hosts",

@@ -56,6 +56,8 @@ import { isTurnstileConfigured } from "@/domains/abuse/turnstile";
 import { KioskConfig, KIOSK_PIN_PATTERN, setKioskPin } from "@/domains/forms/kiosk";
 import { notSetUpMessage } from "@/lib/not-set-up";
 import { planBlocks } from "@/domains/billing/entitlements";
+import { GeoRule } from "@/domains/geo/rule";
+import { forgetCountryRule } from "@/domains/geo/server";
 import { FormSeo, isOwnUpload } from "@/domains/forms/seo";
 
 export type SettingsResult = { ok: true } | { ok: false; message: string };
@@ -1096,4 +1098,51 @@ export async function saveFormCustomCodeAction(
   if (!result.ok) return result;
   revalidatePath(`/forms/${formId}/settings`);
   return { ok: true, flagged: result.flagged };
+}
+
+/**
+ * Settings → Restrict by country (P3 spec 54): the rule, or null to turn
+ * it off. Publishers, on Pro and up. Country codes are checked against
+ * the ISO list; the database checks the rest of its shape again.
+ */
+export async function saveCountryRuleAction(
+  formId: string,
+  input: unknown,
+): Promise<SettingsResult> {
+  const ctx = await publisherOrFail(formId);
+  if (!ctx) return { ok: false, message: "You don't have permission to change this." };
+  let rule: GeoRule | null = null;
+  if (input !== null) {
+    const parsed = GeoRule.safeParse(input);
+    if (!parsed.success) {
+      return { ok: false, message: parsed.error.issues[0]?.message ?? "Check the rule." };
+    }
+    rule = parsed.data;
+    try {
+      await requireFeature(ctx.supabase, ctx.workspace.id, "country_rules");
+    } catch (error) {
+      if (error instanceof EntitlementError) return { ok: false, message: error.message };
+      throw error;
+    }
+  }
+  const { data, error } = await ctx.supabase
+    .from("forms")
+    .update({ geo_rule: rule as unknown as Json })
+    .eq("id", formId)
+    .eq("workspace_id", ctx.workspace.id)
+    .is("deleted_at", null)
+    .select("id");
+  if (error || !data?.length) return { ok: false, message: "Couldn't save that." };
+  forgetCountryRule(formId);
+  await recordAudit({
+    workspaceId: ctx.workspace.id,
+    actorId: ctx.userId,
+    action: "form.country_rule_changed",
+    target: { type: "form", id: formId },
+    metadata: rule
+      ? { mode: rule.mode, countries: rule.countries.join(","), unknown: rule.unknown }
+      : { mode: "off" },
+  });
+  revalidatePath(`/forms/${formId}`, "layout");
+  return { ok: true };
 }

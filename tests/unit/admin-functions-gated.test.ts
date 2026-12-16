@@ -18,9 +18,10 @@ const sql = readdirSync(dir)
 /** Each admin_* function's latest definition (a later migration wins). */
 function adminFunctions(): Map<string, string> {
   const found = new Map<string, string>();
+  // `$$ … $$` or a tagged `$function$ … $function$` body.
   const re =
-    /create (?:or replace )?function public\.(admin_\w+)\s*\(([\s\S]*?)\$\$([\s\S]*?)\$\$;/g;
-  for (const m of sql.matchAll(re)) found.set(m[1], m[3]);
+    /create (?:or replace )?function public\.(admin_\w+)\s*\(([\s\S]*?)\$(\w*)\$([\s\S]*?)\$\3\$;/g;
+  for (const m of sql.matchAll(re)) found.set(m[1], m[4]);
   return found;
 }
 

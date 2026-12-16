@@ -27,6 +27,9 @@ import { getWorkspacePlan, notOnPlanMessage } from "@/domains/billing/entitlemen
 import { hasPermission } from "@/domains/workspaces/permissions";
 import { loadFormForPage } from "../../load-form";
 import { FormAccessPanel } from "@/components/forms/form-access-panel";
+import { CountryRulePanel } from "@/components/forms/country-rule-panel";
+import { countryBlockLog } from "@/domains/geo/log";
+import { readGeoRule } from "@/domains/geo/rule";
 import { FormKioskPanel } from "@/components/forms/form-kiosk-panel";
 import { getKioskPinHash, readKioskConfig } from "@/domains/forms/kiosk";
 import { countAcceptedResponses } from "@/domains/forms/availability";
@@ -127,7 +130,7 @@ export default async function FormSettingsPage({
     supabase
       .from("forms")
       .select(
-        "duplicate_blocking, opens_at, schedule_tz, not_open_title, not_open_message, not_open_button_label, not_open_button_url, not_open_countdown, closes_at, closed_message, closed_title, closed_button_label, closed_button_url, response_cap, full_message, captcha_required, kiosk_config, confidential, seo, archived_at, response_edits, payment_config, keep_consent_certificates",
+        "duplicate_blocking, opens_at, schedule_tz, not_open_title, not_open_message, not_open_button_label, not_open_button_url, not_open_countdown, closes_at, closed_message, closed_title, closed_button_label, closed_button_url, response_cap, full_message, captcha_required, kiosk_config, confidential, seo, archived_at, response_edits, payment_config, keep_consent_certificates, geo_rule",
       )
       .eq("id", formId)
       .single(),
@@ -222,6 +225,17 @@ export default async function FormSettingsPage({
         })()
       : null;
 
+  // Restrict by country (P3 spec 54): the log beside the settings.
+  const countryLog =
+    section === "country"
+      ? await countryBlockLog(supabase, formId).catch(() => ({
+          total: 0,
+          byCountry: [],
+          recent: [],
+        }))
+      : null;
+  const countryRule = readGeoRule(access?.geo_rule);
+
   const meta: Partial<Record<SettingsSectionKey, string>> = {
     open: access?.archived_at
       ? "Archived"
@@ -232,6 +246,7 @@ export default async function FormSettingsPage({
           : undefined,
     password: passwordHash !== null ? "On" : undefined,
     spam: access?.captcha_required ? "On" : undefined,
+    country: countryRule ? "On" : undefined,
     unfinished: settings.savePartialResponses ? "On" : "Off",
     duplicates: access?.duplicate_blocking ? "On" : undefined,
     edits: readEditSettings(access?.response_edits) ? "On" : undefined,
@@ -354,6 +369,27 @@ export default async function FormSettingsPage({
               }}
               captchaAvailable={isTurnstileConfigured()}
               canManage={canPublish}
+            />
+          )}
+          {section === "country" && countryLog && (
+            <CountryRulePanel
+              formId={formId}
+              initial={countryRule}
+              languages={{
+                default: (liveForm ?? draftForm)?.languages?.default ?? "en",
+                others: (liveForm ?? draftForm)?.languages?.others ?? [],
+              }}
+              upgrade={
+                plan.entitlements.country_rules ? null : notOnPlanMessage("country_rules")
+              }
+              canManage={canPublish}
+              log={countryLog}
+              previewUrl={
+                isLive
+                  ? `${process.env.NEXT_PUBLIC_APP_URL ?? ""}/f/${settings.slug}?country_preview=1`
+                  : null
+              }
+              workspaceName={workspace.name}
             />
           )}
           {section === "unfinished" && (

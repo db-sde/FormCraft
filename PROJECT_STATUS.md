@@ -9,9 +9,23 @@ Owner's order: quick wins first (55, 54, 52, 49, 56, 57), then tracks
 A (29, 30, 26, 28, 27, 31), B (39, 40, 41, 42, 62), C (58, 50) and
 D (59, 60, 51, 38). See DECISIONS.md (2026-12-16).
 
-- **Spec 55, test or staging mode: built, not deployed.** Migration 138
+- **Spec 54, restrict by country: built, not deployed.** Migration 139
   is applied locally only; it needs the owner's OK for production before
   the code goes to `main`.
+  - Settings → Restrict by country (Pro and up): Off, only allow, or
+    block a list of countries; what to do when the country is unknown;
+    the message (in each of the form's languages); "We think you're in
+    Brazil."; optionally phone numbers by country code.
+  - The proxy shows a blocked visitor a 403 page in the form's colours
+    (never cached or indexed) before any form page; start, save, upload
+    and submit check again (403 `country_blocked`); phone answers from
+    other countries get 422 with the phone message. Signed-in members
+    and test links are never blocked. `?country_preview=1` shows the page.
+  - The log beside the settings: 30 days by country, the 20 latest,
+    CSV; one row per visitor an hour, no IP addresses. "Blocked by
+    country" under Views on Responses.
+- **Spec 55, test or staging mode: deployed** (migration 138, e964557;
+  CI fixed in 76cc698).
   - Share → Test links (five per form): live version or draft, expiry,
     owner emails with "[Test]", confirmation only to members, webhooks
     marked as tests, keep 7/30/90 days. Copy once; revoke.

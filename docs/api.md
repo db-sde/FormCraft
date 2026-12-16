@@ -978,6 +978,15 @@ level, text }` from the block; `{ type: "hk:answers", values }` to it
 
 ## Test or staging mode (P3 spec 55)
 
+- Restrict by country (P3 spec 54): a form page for a visitor the form
+  keeps out is a 403 HTML page (no form content, `no-store`). `POST
+/api/responses/start`, `PATCH /api/responses/{id}/answers`, uploads
+  and `POST /api/responses/{id}/complete` answer 403
+  `{"error":{"code":"country_blocked","message":…}}`. With "Also check
+  phone numbers", submit answers 422 with `reason: "country"` and the
+  phone message on the question.
+- `GET /api/forms/{id}/country-blocks.csv` (signed in): the form's
+  blocked visits of the last 30 days.
 - `GET /t/<token>`: the form through a test link (app host and custom
   domains). An expired, revoked or unknown token shows "This test link
   has expired". `noindex`, `no-referrer`, no-store.
