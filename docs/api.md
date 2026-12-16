@@ -1024,6 +1024,38 @@ currency }` for a test response when the workspace has no test keys;
   `testDraftAction` (owners and editors), `clearTestResponsesAction`
   (editors), `connectTestKeysAction` (owners and admins).
 
+## Quiz timer (P3 spec 49)
+
+- `POST /api/responses/{id}/timer` (the response's write cookie), body
+  one of:
+  - `{ "action": "start", "tab", "extra"?: boolean, "link"?: token }`:
+    starts the attempt (or returns the running one). Answers the
+    attempt: `{ outcome: "started" | "running" | "elsewhere" |
+"submitted", server_now, started_at, deadline, question, factor,
+extra, timed_out, grace_ms }` (times in epoch ms), or
+    `{ outcome: "untimed" }` when the form isn't timed. A used,
+    revoked or unknown extra-time link: 409 `link_used`. A second
+    attempt that duplicate blocking refuses: 409 `duplicate_response`.
+    Starting is limited to 5 an hour per browser and 200 an hour per IP
+    for each form (429).
+  - `{ "action": "enter", "tab", "questionId", "timedOut"?: boolean }`:
+    a question was shown (starts its own clock).
+  - `{ "action": "claim", "tab" }`: Continue here.
+- `PATCH /api/responses/{id}/answers` on a timed quiz takes the
+  `X-Quiz-Tab` header. 409 `quiz_time_over` after the time and grace,
+  409 `question_time_over` (with `question_id`) after a question's own
+  time, 409 `quiz_moved` from a window that no longer holds the attempt.
+- `POST /api/responses/{id}/complete` takes `timeUp: true` when the
+  browser submits at zero; required answers left blank are then allowed.
+- `GET|POST /api/cron/quiz` (cron secret): submits attempts past their
+  deadline and grace. Answers `{ due, submitted, failed }`.
+- Webhook, Zapier, Make and n8n payloads of a timed response carry
+  `quiz: { time_taken_seconds, timed_out, timed_out_questions,
+extra_time }`. The CSV adds the same columns when any response was
+  timed.
+- Server actions: `createExtraTimeLinkAction` (returns the token once),
+  `revokeExtraTimeLinkAction` (editors).
+
 ## Conventions
 
 - Every mutating endpoint requires auth _except_ the public runtime

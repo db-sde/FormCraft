@@ -880,6 +880,35 @@ const contentBlocks = z
 
 // --- discriminated question union --------------------------------------
 
+/**
+ * Quiz timer (P3 spec 49): a time limit on the whole quiz, on each
+ * question, or both. Only used on forms with quiz scoring, on Starter and
+ * up; the server keeps the time (src/domains/quiz).
+ */
+export const QuizTimerV1 = z.object({
+  mode: z.enum(["quiz", "question", "both"]),
+  /** Whole quiz, in whole minutes. */
+  quizMinutes: z.number().int().min(1).max(180).default(20),
+  /** Each question, in seconds; a question can set its own. */
+  questionSeconds: z.number().int().min(5).max(600).default(30),
+  /** When a question's time runs out: the next question, or submit. */
+  onQuestionEnd: z.enum(["next", "submit"]).default("next"),
+  /** The countdown always shows, or only in the last 2 minutes. */
+  countdown: z.enum(["always", "last2"]).default("always"),
+  /** Answers that reach the server this long after zero still count. */
+  graceSeconds: z.number().int().min(0).max(30).default(10),
+  extra: z
+    .object({
+      /** "I need extra time": a tick box under Start quiz. */
+      ask: z.boolean().default(false),
+      /** Extra-time links for named people (Pro). */
+      links: z.boolean().default(false),
+      factor: z.union([z.literal(1.25), z.literal(1.5), z.literal(2)]).default(1.5),
+    })
+    .default({ ask: false, links: false, factor: 1.5 }),
+});
+export type QuizTimerV1 = z.infer<typeof QuizTimerV1>;
+
 const baseQuestionFields = {
   id: stableId,
   order: z.number().int().min(0),
@@ -919,6 +948,9 @@ const baseQuestionFields = {
   hiddenFromRespondents: z.boolean().optional(),
   /** Multiplies the option scores this question adds (default 1). */
   weight: z.number().finite().min(0).max(100).optional(),
+  /** Quiz timer (P3 spec 49): this question's own time, in seconds,
+   * instead of the form's "Each question" time. */
+  timeLimitSeconds: z.number().int().min(5).max(600).optional(),
   /** "Ask once per person" (phase 23): skipped for a visitor who already
    * answered a question with this key on any form in the workspace. */
   profileKey: z
@@ -1392,6 +1424,8 @@ export const FormSchemaV1 = z.object({
     /** Quizzes: the ending lists each scored question with the right
      * answer and its explanation. */
     answerReview: z.boolean().optional(),
+    /** Quiz timer (P3 spec 49). Unset: no time limit. */
+    quizTimer: QuizTimerV1.optional(),
     /** Where people go after any ending without its own redirect (P2.9). */
     defaultRedirect: z
       .object({

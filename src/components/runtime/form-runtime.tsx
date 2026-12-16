@@ -1,5 +1,6 @@
 "use client";
 
+import type { RuntimeTimer } from "./quiz-timer";
 import { questionsLeftOut, seededShuffle } from "@/domains/logic/random";
 import { availableOptionIds } from "@/domains/forms/options";
 import { endingRedirect } from "@/domains/forms/redirect";
@@ -274,7 +275,10 @@ export function FormRuntime({
   lockedNote,
   answerNotes,
   submitLabel,
+  timer,
 }: {
+  /** Public runtime only: a timed quiz (P3 spec 49). */
+  timer?: RuntimeTimer;
   /** Edit links (P2 spec 6): questions shown as their answer with a
    * lock, not an input. */
   locked?: ReadonlySet<string>;
@@ -443,6 +447,7 @@ export function FormRuntime({
   // The guard reads the ref: the continuation runs before React has
   // re-rendered with `thinking` back to false.
   const thinkingRef = useRef(false);
+  const timerStartedRef = useRef(false);
   const askedFollowUpsRef = useRef(new Set<string>());
   // Lookups already run, by question and answer (a changed answer looks
   // up again), and a counter that resumes the step once one returns.
@@ -661,6 +666,24 @@ export function FormRuntime({
   function goNext(currentAnswers: AnswerMap = answers) {
     if (!question || submitting || thinkingRef.current || review) return;
     if (holdActive) return;
+    // A timed quiz starts on the welcome screen's button (P3 spec 49):
+    // the server starts the clock, then on to the first question.
+    if (question.type === "welcome_screen" && timer && !timerStartedRef.current) {
+      thinkingRef.current = true;
+      setThinking(true);
+      void timer
+        .onStart()
+        .catch(() => false)
+        .then((started) => {
+          thinkingRef.current = false;
+          setThinking(false);
+          if (!started) return;
+          timerStartedRef.current = true;
+          goNextRef.current();
+          timerStartedRef.current = false;
+        });
+      return;
+    }
     if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
     if (pendingSaves > 0) {
       advanceWhenSavedRef.current = true;
@@ -934,6 +957,7 @@ export function FormRuntime({
   }
 
   function goBack() {
+    if (timer?.hidesBack(currentId, history.at(-1))) return;
     if (contactStep > 0 && !submitting) {
       setContactStep(contactStep - 1);
       setDirection("back");
@@ -988,6 +1012,63 @@ export function FormRuntime({
     if (heading && (ending || review || focusIsLost))
       heading.focus({ preventScroll: true });
   }, [currentId, ending, review]);
+
+  // A timed quiz (P3 spec 49): the clock hears which question is on
+  // screen, and can move on (or submit) when time runs out.
+  const timerShow = timer?.onShow;
+  useEffect(() => {
+    if (!timerShow || ending || review || !currentId) return;
+    const type = compiled.schema.questions.find((q) => q.id === currentId)?.type;
+    if (type === "welcome_screen") return;
+    timerShow(currentId);
+  }, [timerShow, currentId, ending, review, compiled]);
+  const timerBind = timer?.bind;
+  useEffect(() => {
+    if (!timerBind) return;
+    timerBind({
+      questionTimeUp: (id, beforeSubmit) => {
+        if (id !== currentId || ending || submitting || review) return false;
+        if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
+        setFollowUp(null);
+        setError(null);
+        // Its number as shown (worked out as below, where `number` is).
+        const leftOutNow = seed ? questionsLeftOut(compiled.schema, seed) : new Set();
+        const counted = (qid: string) => {
+          const type = compiled.schema.questions.find((q) => q.id === qid)?.type;
+          return (
+            type !== "welcome_screen" && type !== "page_break" && !leftOutNow.has(qid)
+          );
+        };
+        const shownNumber = counted(id) ? history.filter(counted).length + 1 : null;
+        onStepEvent?.(
+          formQuestion && hasAnswer(formQuestion, answers[id])
+            ? "question_answered"
+            : "question_skipped",
+          id,
+        );
+        const next = stepFrom(id, answers);
+        if (next.type === "ending") {
+          beforeSubmit();
+          void finish(answers, next.endingId);
+          return { number: shownNumber, submitted: true };
+        }
+        const path = [...history, id];
+        setDirection("forward");
+        setHistory(path);
+        setCurrentId(next.questionId);
+        landOn(next.questionId, "forward");
+        onAnswerChange?.(answers, next.questionId, path);
+        return { number: shownNumber, submitted: false };
+      },
+      submitNow: () => {
+        if (ending || submitting) return;
+        setReview(null);
+        setFollowUp(null);
+        setError(null);
+        void finish(answers, walkForm(compiled, answers, engineOptions).endingId);
+      },
+    });
+  });
 
   // Latest goNext for the document-level listener below, which is
   // registered once rather than on every render.
@@ -1177,6 +1258,7 @@ export function FormRuntime({
         sentLine={t.responseSent}
         countdown={t.takingYouTo}
         stayHere={t.stayHere}
+        note={timer?.endingNote}
       />
     );
   }
@@ -1216,7 +1298,11 @@ export function FormRuntime({
     : 0;
   const movesOnByItself = autoAdvances(question, compiled.schema.meta);
   const primaryLabel = entry
-    ? recall(question.settings.buttonLabel) ||
+    ? (timer &&
+      question.type === "welcome_screen" &&
+      (!question.settings.buttonLabel || question.settings.buttonLabel === "Start")
+        ? timer.startLabel
+        : recall(question.settings.buttonLabel)) ||
       (isLastStep
         ? (submitLabel ?? t.submit)
         : question.type === "statement"
@@ -1267,8 +1353,11 @@ export function FormRuntime({
             badge={madeWith ? <MadeWithBadge madeWith={madeWith} /> : undefined}
             progress={compiled.schema.theme.showProgress === false ? undefined : progress}
             progressLabel={progressLabel}
+            corner={timer?.corner}
             banner={
-              notice && history.length === 0 ? (
+              timer?.note ? (
+                <NoticeBanner>{timer.note}</NoticeBanner>
+              ) : notice && history.length === 0 ? (
                 <NoticeBanner>{notice}</NoticeBanner>
               ) : welcomeBack && history.length === resumedAt ? (
                 <WelcomeBackBanner
@@ -1378,6 +1467,7 @@ export function FormRuntime({
                           recall={(text) => recall(text) ?? ""}
                         />
                       )}
+                      {welcome && timer?.welcomeText}
                       {error && <StageError>{error}</StageError>}
                       {isLastStep && !compiled.schema.meta.reviewStep && submitNote}
                       <div className="mt-2 flex items-center gap-3 in-data-[mode=phone]:w-full max-md:in-data-[mode=auto]:w-full">
@@ -1398,7 +1488,7 @@ export function FormRuntime({
                           )}
                         <StageButton
                           onClick={() => goNext()}
-                          disabled={submitting || holdActive}
+                          disabled={submitting || holdActive || (welcome && thinking)}
                           className={cn(
                             "relative overflow-hidden px-[26px] in-data-[mode=phone]:flex-1 max-md:in-data-[mode=auto]:flex-1",
                             holdActive && "opacity-70 disabled:cursor-not-allowed",
@@ -1420,12 +1510,20 @@ export function FormRuntime({
                           </span>
                         )}
                       </div>
+                      {welcome && timer?.welcomeExtra}
                       {watchedNote}
                     </MediaShell>
                   </div>
                 ) : (
                   <MediaShell media={media} node={mediaNode}>
-                    {number > 0 && <StageNumber n={number} />}
+                    {number > 0 && (timer?.ring?.(question.id) ?? null) ? (
+                      <div className="flex items-center justify-between gap-3">
+                        <StageNumber n={number} />
+                        {timer?.ring?.(question.id)}
+                      </div>
+                    ) : (
+                      number > 0 && <StageNumber n={number} />
+                    )}
                     <div className="flex flex-col gap-2">
                       <h2
                         ref={questionHeadingRef}
@@ -1541,7 +1639,8 @@ export function FormRuntime({
                     <StageActions
                       backLabel={t.back}
                       showBack={
-                        contactStep > 0 || history.some((id) => !autoFilled.has(id))
+                        (contactStep > 0 || history.some((id) => !autoFilled.has(id))) &&
+                        !timer?.hidesBack(question.id, history.at(-1))
                       }
                       onBack={goBack}
                       onNext={() => goNext()}
@@ -1715,7 +1814,11 @@ export function EndingScreen({
   countdown = "Taking you to {host} in {n}…",
   stayHere = "Stay here",
   extras = null,
+  note = null,
 }: {
+  /** Above everything: "Time's up. Your answers were submitted." (P3
+   * spec 49). */
+  note?: string | null;
   /** The countdown line and its link, in the form's language. */
   countdown?: string;
   stayHere?: string;
@@ -1785,6 +1888,14 @@ export function EndingScreen({
           media={media}
           node={media ? <QuestionMediaView key={ending.id} media={media} /> : null}
         >
+          {note && (
+            <p
+              role="status"
+              className="rounded-full border border-(--st-line) px-3.5 py-1 text-[14px] font-semibold text-(--st-text)"
+            >
+              {note}
+            </p>
+          )}
           {extras?.changesSaved && (
             <p
               role="status"

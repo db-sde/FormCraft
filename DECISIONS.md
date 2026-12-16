@@ -6868,3 +6868,59 @@ recovery code for encryption (spec 38), and new documents stored.
   when visitors leave" for the whole site, by post type, category or
   page, with "Don't show on" winning. The site-wide popup has no
   launcher button (`data-launcher="off"`).
+
+## 2026-12-17 — P3 pack, spec 49: quiz timer (migration 142)
+
+- **Plans:** the timer is Starter and up (`quiz_timer`); extra-time
+  links are Pro and up (`quiz_extra_time_links`). Publishing is refused
+  below them, and the public form runs untimed when the plan lapses.
+  It applies only to a scored form (a question with a correct answer).
+- **An attempt is a response.** `quiz_attempts` is keyed by
+  `response_id`; answers keep using `PATCH /api/responses/{id}/answers`.
+  The spec's `/q/{form}/attempts` calls are `POST
+/api/responses/{id}/timer` (`start`, `enter`, `claim`), authorised by
+  the response's write cookie like every other runtime call.
+- **The database's clock decides.** Every check runs in a `security
+definer` function (service role only) that locks the attempt row
+  `for update` and compares with `now()`; the browser only displays the
+  time left, corrected for its clock's offset. The attempt keeps a copy
+  of the limits it started with, so editing the form never changes a
+  running attempt.
+- **When it starts:** on Start quiz (turning the timer on adds a welcome
+  screen with that button). An API caller that never pressed it is
+  timed from its first answer. A question's own clock starts the first
+  time it's shown; a refresh doesn't restart it.
+- **One window:** the attempt belongs to one tab (`X-Quiz-Tab`, kept in
+  sessionStorage). Another tab sees "already in progress" with Continue
+  here, which moves it; the first then sees "moved to another window"
+  and its saves get 409 `quiz_moved`.
+- **Saving:** a timed quiz always saves answers as they're given, even
+  when the form keeps no unfinished answers, so time running out can
+  submit them. After the time and its grace a save gets 409
+  (`quiz_time_over`; `question_time_over` for a question whose own time
+  ended, unless the answer is unchanged).
+- **Submitting at zero:** the browser submits what it has (`timeUp`),
+  and the required checks are waived for questions left blank. "Ran
+  out" counts only questions whose time ended before the next one was
+  shown. A browser that claims time is up early is treated as a normal
+  submit. Time taken is capped at the limit.
+- **Auto-submit job:** `/api/cron/quiz` every minute (pg_cron job
+  `haikuform-quiz-timer`) submits up to 500 attempts past their deadline
+  plus grace, with `skip locked`, as `auto_server`. Attempts timed only
+  per question are not auto-submitted (there's no overall deadline).
+  An attempt the submit refuses for good is marked finished.
+- **Closed forms:** an attempt that started before the form closed may
+  still finish.
+- **Duplicate blocking:** "Same browser" and "Same IP" also refuse a
+  second Start quiz, before its clock starts.
+- **Extra time:** an "I need extra time" tick box (any timed plan) and
+  per-person links (Pro), at 1.25x, 1.5x or 2x. A link is 32 random
+  bytes (`?xt=`); only its hash is stored; it works once; up to 200 a
+  form. A used, revoked or unknown link says so and lets them start
+  without it. The extra time and where it came from show on the
+  response, in exports and in payloads.
+- **Rate limits:** starting is 5 an hour per browser per form and 200 an
+  hour per IP per form (a class shares one); the timer route allows 120
+  calls a minute per IP per response.
+- **Builder Preview** shows no timer. A timed quiz always shows one
+  question at a time.

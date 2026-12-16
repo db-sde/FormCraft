@@ -12,6 +12,8 @@ import {
   StaleResponseWriteError,
 } from "@/domains/responses";
 import { hitRateLimit } from "@/domains/abuse";
+import { QuizMovedError, QuizTimeOverError } from "@/domains/quiz/attempts";
+import { MOVED_WINDOW, QUESTION_OVER, QUIZ_OVER } from "@/domains/quiz/timer";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   apiError,
@@ -20,6 +22,7 @@ import {
   writeDenied,
   notOpenResponse,
   ANSWERS_BODY_BYTES,
+  quizTab,
 } from "../../shared";
 
 const AnswersBody = z.object({
@@ -73,6 +76,7 @@ export async function PATCH(
       parsed.data.clientRevision,
       parsed.data.lastQuestionId,
       parsed.data.answers,
+      { tab: quizTab(request) },
     );
     // Partial-response webhooks (F-53): queued after the reply, never
     // holding it up or failing it.
@@ -81,6 +85,22 @@ export async function PATCH(
   } catch (error) {
     if (error instanceof ResponseNotFoundError) {
       return apiError("not_found", "Response not found.", 404);
+    }
+    // A timed quiz (P3 spec 49): the server's clock decides.
+    if (error instanceof QuizTimeOverError) {
+      return NextResponse.json(
+        {
+          error: {
+            code: error.scope === "quiz" ? "quiz_time_over" : "question_time_over",
+            message: error.scope === "quiz" ? QUIZ_OVER : QUESTION_OVER,
+          },
+          ...(error.questionId ? { question_id: error.questionId } : {}),
+        },
+        { status: 409 },
+      );
+    }
+    if (error instanceof QuizMovedError) {
+      return apiError("quiz_moved", MOVED_WINDOW, 409);
     }
     if (error instanceof ResponseAlreadySubmittedError) {
       return apiError("already_submitted", "This response was already submitted.", 409);

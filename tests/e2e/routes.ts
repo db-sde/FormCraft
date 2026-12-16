@@ -157,6 +157,8 @@ export const HANDLER_ROUTES: Record<string, string> = {
   "/fonts/file/[...path]": "smoke.spec.ts",
   "/api/cron/payments": "api-contract.spec.ts",
   "/api/cron/ops": "api-contract.spec.ts",
+  "/api/cron/quiz": "api-contract.spec.ts",
+  "/api/responses/[id]/timer": "quiz-timer.spec.ts",
   "/favicon.ico": "smoke.spec.ts",
   "/api/[...unknown]": "qa-run4.spec.ts",
   "/api/uploads/[uploadId]": "qa-run4.spec.ts",

@@ -1,4 +1,5 @@
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
+import { timerOf } from "@/domains/quiz/timer";
 import {
   featureName,
   featureVerb,
@@ -96,6 +97,17 @@ function featureUses(schema: FormSchemaV1): Use[] {
       label: "AI follow-up questions",
       verb: "aren't",
     });
+  }
+  // Quiz timer (P3 spec 49): Starter and up; extra-time links Pro.
+  const timer = timerOf(schema);
+  if (timer) {
+    uses.push({ feature: "quiz_timer" });
+    if (timer.extra.links)
+      uses.push({
+        feature: "quiz_extra_time_links",
+        label: "Extra-time links",
+        verb: "aren't",
+      });
   }
   return uses;
 }

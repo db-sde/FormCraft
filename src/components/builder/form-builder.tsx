@@ -15,6 +15,8 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { draftPlanWarning } from "@/domains/billing/schema-features";
 import type { Entitlements } from "@/domains/billing/entitlements";
+import { isQuizForm } from "@/domains/quiz/timer";
+import { QuizTimerSettings } from "./quiz-timer-settings";
 import { useArchiveForm } from "@/components/forms/use-archive-form";
 import { recallChoices, unknownRecallTokens } from "@/domains/logic/recall";
 import { pipeTexts } from "@/domains/logic/pipes";
@@ -3398,6 +3400,19 @@ export function FormBuilder({
                           <QuestionRowSection
                             schema={schema}
                             question={panelQuestion}
+                            onChange={(next, message) => {
+                              const before = schema;
+                              setSchema(next);
+                              if (message) announceWithUndo(message, before, next);
+                            }}
+                          />
+                        )}
+                        {panelQuestion && isQuizForm(schema) && (
+                          <QuizTimerSettings
+                            schema={schema}
+                            question={panelQuestion}
+                            allowed={entitlements?.quiz_timer ?? true}
+                            linksAllowed={entitlements?.quiz_extra_time_links ?? true}
                             onChange={(next, message) => {
                               const before = schema;
                               setSchema(next);

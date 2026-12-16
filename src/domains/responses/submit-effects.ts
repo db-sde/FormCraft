@@ -1,0 +1,155 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/lib/supabase/database.types";
+import { dispatchOwnerEmails, enqueueOwnerEmails } from "@/domains/notifications";
+import { sendConfirmationEmail } from "@/domains/notifications/confirmation";
+import { reportError } from "@/lib/observability/report";
+import { enqueueWebhookDeliveries, dispatchDueDeliveries } from "@/domains/webhooks";
+import { enqueueSheetsSync, dispatchDueSheetsSyncs } from "@/domains/sheets";
+import { recordAnalyticsEvent } from "@/domains/analytics";
+import { captureServerEvent } from "@/lib/analytics/posthog-server";
+import { rememberProfile } from "@/domains/responses/profile";
+import { emailEvent, logResponseEvent } from "@/domains/responses/timeline";
+import { issueDocumentsForResponse } from "@/domains/documents/issue";
+import { sendRuleEmails } from "@/domains/notifications/rules";
+import { emailConfirmed } from "@/domains/bookings/submit";
+import { enqueueConnectorSyncs } from "@/domains/connectors/links";
+import { dispatchDueMetaEvents, recordMetaSubmit } from "@/domains/meta/capi";
+import "@/domains/connectors/registry";
+
+type Client = SupabaseClient<Database>;
+
+/**
+ * Everything a completed response sets off, after the respondent has
+ * their reply: analytics, emails, Meta, webhooks, Sheets, documents,
+ * notification rules and business apps. Run by the submit route, and by
+ * the quiz timer's job for a quiz the server submits (P3 spec 49).
+ *
+ * The canonical write already succeeded, so a failure in any of these
+ * (missing API key, an unreachable webhook endpoint, ...) can never
+ * affect the response itself (see ARCHITECTURE.md).
+ */
+export async function runSubmitEffects(
+  admin: Client,
+  input: {
+    responseId: string;
+    formId: string;
+    endingId: string;
+    test: boolean;
+    /** Bookings confirmed by this submit, to email. */
+    confirmedBookings?: Parameters<typeof emailConfirmed>[1];
+    /** The edit link, when it goes in the confirmation email. */
+    editLinkUrl?: string;
+    /** What Meta needs to match the event (stage 3). */
+    metaInput?: Parameters<typeof recordMetaSubmit>[3];
+  },
+): Promise<void> {
+  const id = input.responseId;
+  const result = { formId: input.formId, endingId: input.endingId };
+  const test = input.test;
+  if (input.confirmedBookings) {
+    await emailConfirmed(admin, input.confirmedBookings).catch((error) =>
+      reportError(error, { operation: "submit.bookings", responseId: id }),
+    );
+  }
+  // Each step is independent: one failing (analytics down, no
+  // email key, a webhook consumer erroring) must not skip the
+  // rest. Anything that still doesn't happen is picked up by the
+  // cron recovery sweeps, which create the missing jobs.
+  const step = async (operation: string, work: () => Promise<unknown>) => {
+    try {
+      await work();
+    } catch (error) {
+      // Never affects the response — but reported, not lost.
+      reportError(error, {
+        operation: `submit.${operation}`,
+        responseId: id,
+        formId: result.formId,
+      });
+    }
+  };
+  // A test (P3 spec 55) is left out of analytics and never
+  // remembered as a respondent's answers.
+  if (!test) {
+    await step("analytics", () =>
+      recordAnalyticsEvent(admin, {
+        formId: result.formId,
+        eventType: "form_submitted",
+        sessionId: id,
+        metadata: { endingId: result.endingId || null },
+      }),
+    );
+    await step("posthog", () =>
+      captureServerEvent({
+        distinctId: id,
+        event: "form_submitted",
+        properties: { formId: result.formId, endingId: result.endingId || null },
+      }),
+    );
+    await step("profile", () => rememberProfile(admin, id));
+  }
+  // Emails go on the response's timeline (F-31) with their outcome.
+  const logEmail = async (
+    kind: "email_respondent",
+    sent: Parameters<typeof emailEvent>[0],
+  ) => {
+    const event = emailEvent(sent);
+    if (!event) return;
+    await logResponseEvent(admin, {
+      responseId: id,
+      kind,
+      outcome: event.outcome,
+      detail: event.reason ? { reason: event.reason } : {},
+    });
+  };
+  // New-response emails (P0-8): one queued per recipient, then sent
+  // right away; anything that fails is retried by the once-a-minute
+  // job, and every attempt is in the email log.
+  await step("email_owner", async () => {
+    const { queued } = await enqueueOwnerEmails(admin, id);
+    if (queued > 0) await dispatchOwnerEmails(admin, { responseId: id });
+  });
+  await step("email_respondent", async () =>
+    logEmail(
+      "email_respondent",
+      await sendConfirmationEmail(admin, id, { editLink: input.editLinkUrl }),
+    ),
+  );
+  // Confidential feedback (F-30): nothing that carries individual
+  // answers leaves (webhooks and their Slack/HubSpot/Zapier kinds,
+  // Sheets, PDFs, rule emails). The owner's alert has no answers.
+  const { data: formRow } = await admin
+    .from("forms")
+    .select("confidential")
+    .eq("id", result.formId)
+    .maybeSingle();
+  if (formRow?.confidential) return;
+  // Meta Conversions API (stage 3): the consent, then the Lead,
+  // queued and sent now; the once-a-minute job retries.
+  // Webhooks, Sheets and apps log a test as skipped themselves; Meta
+  // never hears of one.
+  if (!test && input.metaInput) {
+    const metaInput = input.metaInput;
+    await step("meta", async () => {
+      const queued = await recordMetaSubmit(admin, id, result.formId, metaInput);
+      if (queued) await dispatchDueMetaEvents(admin, { responseId: id });
+    });
+  }
+  await step("webhooks", async () => {
+    await enqueueWebhookDeliveries(admin, id);
+    // Send right away rather than waiting for the next scheduled
+    // sweep; the sweep covers retries.
+    await dispatchDueDeliveries(admin, { responseId: id });
+  });
+  await step("sheets", async () => {
+    const enqueued = await enqueueSheetsSync(admin, result.formId, id);
+    if (enqueued) await dispatchDueSheetsSyncs(admin, { responseId: id });
+  });
+  // PDF documents (F-07): numbered and emailed once; failures are
+  // on the response's timeline.
+  await step("documents", () => issueDocumentsForResponse(admin, id));
+  // Notification rules (F-25): teammates, by condition.
+  if (!test) await step("rule_emails", () => sendRuleEmails(admin, id));
+  // Business apps (Phase 6): one job per linked app, run now; the
+  // connectors cron retries and recovers.
+  await step("connectors", () => enqueueConnectorSyncs(admin, id));
+}

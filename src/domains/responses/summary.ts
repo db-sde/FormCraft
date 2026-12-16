@@ -1,4 +1,9 @@
 import { formatSliderValue, histogram, sliderStats, snap } from "@/domains/forms/slider";
+import {
+  summarizeQuizTimes,
+  type AttemptTimesRow,
+  type QuizTimesSummary,
+} from "@/domains/quiz/analytics";
 import { keptDefault } from "@/domains/forms/defaults";
 import { questionNumbers } from "@/domains/forms/question-numbers";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -139,6 +144,9 @@ export type ResponseSummary = {
   capped: boolean;
   questions: QuestionSummary[];
   outcomes: OutcomeSummary;
+  /** A timed quiz (P3 spec 49): time per question, and how often each
+   * ran out. */
+  quizTimes?: QuizTimesSummary | null;
 };
 
 /** Net Promoter Score (F-30): promoters answer 9–10, passives 7–8,
@@ -678,7 +686,26 @@ export async function getResponseSummary(
       schema,
       await walkResponses(supabase, schema, rows, byResponse),
     ),
+    quizTimes: schema.meta.quizTimer ? await loadQuizTimes(supabase, schema, ids) : null,
   };
+}
+
+/** The attempts of these responses, read as the caller (P3 spec 49). */
+async function loadQuizTimes(
+  supabase: Client,
+  schema: FormSchemaV1,
+  ids: string[],
+): Promise<QuizTimesSummary | null> {
+  const attempts: AttemptTimesRow[] = [];
+  for (let i = 0; i < ids.length; i += 200) {
+    const { data, error } = await supabase
+      .from("quiz_attempts")
+      .select("question_started, timed_out_questions, finished_at")
+      .in("response_id", ids.slice(i, i + 200));
+    if (error) throw error;
+    attempts.push(...(data ?? []));
+  }
+  return attempts.length > 0 ? summarizeQuizTimes(schema, attempts) : null;
 }
 
 /**

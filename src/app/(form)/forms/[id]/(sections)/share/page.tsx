@@ -28,6 +28,12 @@ import { customDomainOf } from "@/domains/domains/custom-domains";
 import { effectiveWhiteLabel } from "@/domains/white-label";
 import { canAdmin } from "@/domains/workspaces";
 import { TestLinksCard, type TestLinkItem } from "@/components/forms/test-links-card";
+import {
+  ExtraTimeLinksCard,
+  type ExtraTimeLinkItem,
+} from "@/components/forms/extra-time-links-card";
+import { MAX_EXTRA_TIME_LINKS } from "@/domains/quiz/links";
+import { EXTRA_LINKS_LOCKED, timerOf } from "@/domains/quiz/timer";
 import { assignableMembers } from "@/domains/responses/records";
 import { isActive } from "@/domains/testing/settings";
 
@@ -72,13 +78,20 @@ export default async function SharePage({
     savesUnfinished: settings?.savePartialResponses ?? true,
   });
 
-  const [embedStats, exitStats, customHost, whiteLabel, testLinks] = await Promise.all([
-    embedStatsFor(supabase, formId),
-    exitStatsFor(supabase, formId),
-    customDomainOf(supabase, workspace.id).catch(() => null),
-    effectiveWhiteLabel(supabase, workspace.id).catch(() => null),
-    viewOnly ? null : testLinksFor(supabase, formId, workspace.id),
-  ]);
+  // A timed quiz (P3 spec 49): its extra-time links (Pro).
+  const quizSchema = draft?.schema ?? published ?? null;
+  const quizTimer = quizSchema ? timerOf(quizSchema) : null;
+  const [embedStats, exitStats, customHost, whiteLabel, testLinks, extraLinks] =
+    await Promise.all([
+      embedStatsFor(supabase, formId),
+      exitStatsFor(supabase, formId),
+      customDomainOf(supabase, workspace.id).catch(() => null),
+      effectiveWhiteLabel(supabase, workspace.id).catch(() => null),
+      viewOnly ? null : testLinksFor(supabase, formId, workspace.id),
+      !viewOnly && quizTimer?.extra.links && entitlements.quiz_extra_time_links
+        ? extraTimeLinksFor(supabase, formId)
+        : null,
+    ]);
   const { data: embedAllowed } = await supabase
     .from("forms")
     .select("embed_origins, embed_config")
@@ -281,6 +294,31 @@ export default async function SharePage({
         </div>
       )}
 
+      {!viewOnly && quizTimer && (
+        <SettingsSection
+          title="Extra-time links"
+          description="A link for one person that gives their attempt more time, for example Farah Qureshi · 2x."
+          wide
+        >
+          {!entitlements.quiz_extra_time_links ? (
+            <p className="text-muted-foreground text-[13.5px]">{EXTRA_LINKS_LOCKED}</p>
+          ) : extraLinks ? (
+            <ExtraTimeLinksCard
+              formId={formId}
+              links={extraLinks}
+              formUrl={url}
+              defaultFactor={quizTimer.extra.factor}
+              max={MAX_EXTRA_TIME_LINKS}
+            />
+          ) : (
+            <p className="text-muted-foreground text-[13.5px]">
+              Turn on Extra-time links in the quiz timer (Build → select a question → Quiz
+              timer), then make them here.
+            </p>
+          )}
+        </SettingsSection>
+      )}
+
       {testLinks && (
         <SettingsSection
           title="Test links"
@@ -396,6 +434,28 @@ async function exitStatsFor(
     computer: { shown: cShown, responses: cAnswered },
     phone: { shown: pShown, responses: pAnswered },
   };
+}
+
+/** The form's extra-time links (P3 spec 49), newest first. Read
+ * through row-level security; the token's hash isn't readable. */
+async function extraTimeLinksFor(
+  supabase: Awaited<ReturnType<typeof loadFormForPage>>["supabase"],
+  formId: string,
+): Promise<ExtraTimeLinkItem[]> {
+  const { data } = await supabase
+    .from("quiz_extra_time_links")
+    .select("id, label, factor, created_at, used_at")
+    .eq("form_id", formId)
+    .is("revoked_at", null)
+    .order("created_at", { ascending: false })
+    .limit(MAX_EXTRA_TIME_LINKS);
+  return (data ?? []).map((r) => ({
+    id: r.id,
+    label: r.label,
+    factor: Number(r.factor),
+    createdAt: r.created_at,
+    usedAt: r.used_at,
+  }));
 }
 
 /** The form's working test links (P3 spec 55), newest first, with how

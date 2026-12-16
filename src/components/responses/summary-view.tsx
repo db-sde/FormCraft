@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { QuizTimesSummary } from "@/domains/quiz/analytics";
 import { BarChart3, EyeOff, Star } from "lucide-react";
 import type {
   OutcomeSummary,
@@ -57,6 +58,7 @@ export function SummaryView({
         </p>
       )}
       <Outcomes outcomes={summary.outcomes} />
+      {summary.quizTimes && <QuizTimes times={summary.quizTimes} />}
       <div className="grid gap-[18px] md:grid-cols-2">
         {summary.questions.map((q) => (
           <SummaryCard
@@ -551,6 +553,66 @@ function Outcomes({ outcomes }: { outcomes: OutcomeSummary }) {
       </div>
     </section>
   );
+}
+
+/** Quiz timer (P3 spec 49): time per question, and how often it ran out. */
+function QuizTimes({ times }: { times: QuizTimesSummary }) {
+  if (times.questions.length === 0) return null;
+  return (
+    <section
+      aria-labelledby="quiz-times-heading"
+      className="border-ink bg-card flex min-w-0 flex-col gap-3 rounded-lg border p-[18px]"
+    >
+      <div className="flex flex-col gap-1">
+        <h2 id="quiz-times-heading" className="font-heading text-base font-bold">
+          Time per question
+        </h2>
+        <span className="text-muted-foreground text-[12.5px]">
+          From {times.attempts.toLocaleString()} timed{" "}
+          {times.attempts === 1 ? "attempt" : "attempts"}
+        </span>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-muted-foreground border-border border-b text-left text-[12px]">
+              <th scope="col" className="py-1.5 pr-3 font-semibold">
+                Question
+              </th>
+              <th scope="col" className="py-1.5 pr-3 text-right font-semibold">
+                Average time
+              </th>
+              <th scope="col" className="py-1.5 text-right font-semibold">
+                Time ran out
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {times.questions.map((q) => (
+              <tr key={q.questionId} className="border-border border-b last:border-0">
+                <td className="max-w-[360px] truncate py-1.5 pr-3">{q.label}</td>
+                <td className="py-1.5 pr-3 text-right tabular-nums">
+                  {q.averageMs === null ? "—" : secondsLabel(q.averageMs)}
+                </td>
+                <td className="py-1.5 text-right tabular-nums">
+                  {q.ranOut === 0
+                    ? "Never"
+                    : `${q.ranOut.toLocaleString()} (${Math.round((q.ranOut / Math.max(q.count, 1)) * 100)}%)`}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+/** "42 s", "3 min 05 s". */
+function secondsLabel(ms: number): string {
+  const total = Math.round(ms / 1000);
+  if (total < 60) return `${total} s`;
+  return `${Math.floor(total / 60)} min ${String(total % 60).padStart(2, "0")} s`;
 }
 
 /** "lead_score" → "Lead score": a variable's name, as a title. */

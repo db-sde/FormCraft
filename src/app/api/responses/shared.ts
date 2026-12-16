@@ -85,3 +85,9 @@ export async function writeDenied(
     403,
   );
 }
+
+/** A timed quiz's window id (P3 spec 49), from the X-Quiz-Tab header. */
+export function quizTab(request: NextRequest): string | null {
+  const tab = request.headers.get("x-quiz-tab");
+  return tab && /^[A-Za-z0-9_-]{8,64}$/.test(tab) ? tab : null;
+}

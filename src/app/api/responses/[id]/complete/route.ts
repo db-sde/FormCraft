@@ -4,14 +4,9 @@ import { z } from "zod";
 import type { NextRequest } from "next/server";
 import { NextResponse, after } from "next/server";
 import { completeResponse, ResponseNotFoundError } from "@/domains/responses";
-import { dispatchOwnerEmails, enqueueOwnerEmails } from "@/domains/notifications";
-import { sendConfirmationEmail } from "@/domains/notifications/confirmation";
+import { runSubmitEffects } from "@/domains/responses/submit-effects";
 import { quotePayment } from "@/domains/payments/flow";
 import { reportError } from "@/lib/observability/report";
-import { enqueueWebhookDeliveries, dispatchDueDeliveries } from "@/domains/webhooks";
-import { enqueueSheetsSync, dispatchDueSheetsSyncs } from "@/domains/sheets";
-import { recordAnalyticsEvent } from "@/domains/analytics";
-import { captureServerEvent } from "@/lib/analytics/posthog-server";
 import { hitRateLimit } from "@/domains/abuse";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
@@ -22,21 +17,11 @@ import {
   ANSWERS_BODY_BYTES,
   notOpenResponse,
 } from "../../shared";
-import { rememberProfile } from "@/domains/responses/profile";
 import { markCaptchaVerified, submissionGuards } from "@/domains/responses/guards";
 import { isUnlocked, unlockCookieName } from "@/domains/forms/access";
 import { verifyTurnstile } from "@/domains/abuse/turnstile";
-import { emailEvent, logResponseEvent } from "@/domains/responses/timeline";
 import { saveOrder } from "@/domains/responses/orders";
-import { issueDocumentsForResponse } from "@/domains/documents/issue";
-import { sendRuleEmails } from "@/domains/notifications/rules";
-import {
-  emailConfirmed,
-  holdBookings,
-  settleBookings,
-  type Held,
-} from "@/domains/bookings/submit";
-import { enqueueConnectorSyncs } from "@/domains/connectors/links";
+import { holdBookings, settleBookings, type Held } from "@/domains/bookings/submit";
 import {
   ALL_FULL_MESSAGE,
   holdOptionPlaces,
@@ -45,10 +30,8 @@ import {
 import { notifyFilledOptions } from "@/domains/limits/filled";
 import { editLinkUrl, issueEditLink } from "@/domains/responses/edits";
 import { requestOrigin } from "@/lib/http/origin";
-import { dispatchDueMetaEvents, recordMetaSubmit } from "@/domains/meta/capi";
 import { MetaSubmitSignals } from "@/domains/meta/config";
 import { visitorPlace } from "@/domains/meta/consent";
-import "@/domains/connectors/registry";
 import { isWorkspaceMemberVisit } from "@/lib/auth/member-visit";
 import { enforceLocked } from "@/domains/sources/prefill";
 import { countryRefusal, logPhoneBlock } from "@/domains/geo/server";
@@ -92,6 +75,9 @@ const CompleteBody = z.object({
     .regex(/^[a-z]{2}$/)
     .optional()
     .catch(undefined),
+  /** A timed quiz (P3 spec 49): sent because the time ran out. The
+   * server believes it only when its own clock agrees. */
+  timeUp: z.boolean().optional().catch(undefined),
 });
 
 /** How long the server took, in the reply's Server-Timing header, so a
@@ -287,6 +273,7 @@ async function complete(
             userAgent: request.headers.get("user-agent") ?? undefined,
           },
           language: parsed.data.language,
+          auto: parsed.data.timeUp,
         },
       );
     } catch (error) {
@@ -390,113 +377,17 @@ async function complete(
       // write already succeeded above, so a failure in any of these
       // (missing API key, an unreachable webhook endpoint, ...) can
       // never affect the response itself (see ARCHITECTURE.md).
-      after(async () => {
-        await emailConfirmed(admin, confirmedBookings).catch((error) =>
-          reportError(error, { operation: "submit.bookings", responseId: id }),
-        );
-        // Each step is independent: one failing (analytics down, no
-        // email key, a webhook consumer erroring) must not skip the
-        // rest. Anything that still doesn't happen is picked up by the
-        // cron recovery sweeps, which create the missing jobs.
-        const step = async (operation: string, work: () => Promise<unknown>) => {
-          try {
-            await work();
-          } catch (error) {
-            // Never affects the response — but reported, not lost.
-            reportError(error, {
-              operation: `submit.${operation}`,
-              responseId: id,
-              formId: result.formId,
-            });
-          }
-        };
-        // A test (P3 spec 55) is left out of analytics and never
-        // remembered as a respondent's answers.
-        if (!test) {
-          await step("analytics", () =>
-            recordAnalyticsEvent(admin, {
-              formId: result.formId,
-              eventType: "form_submitted",
-              sessionId: id,
-              metadata: { endingId: result.endingId || null },
-            }),
-          );
-          await step("posthog", () =>
-            captureServerEvent({
-              distinctId: id,
-              event: "form_submitted",
-              properties: { formId: result.formId, endingId: result.endingId || null },
-            }),
-          );
-          await step("profile", () => rememberProfile(admin, id));
-        }
-        // Emails go on the response's timeline (F-31) with their outcome.
-        const logEmail = async (
-          kind: "email_respondent",
-          result: Parameters<typeof emailEvent>[0],
-        ) => {
-          const event = emailEvent(result);
-          if (!event) return;
-          await logResponseEvent(admin, {
-            responseId: id,
-            kind,
-            outcome: event.outcome,
-            detail: event.reason ? { reason: event.reason } : {},
-          });
-        };
-        // New-response emails (P0-8): one queued per recipient, then sent
-        // right away; anything that fails is retried by the once-a-minute
-        // job, and every attempt is in the email log.
-        await step("email_owner", async () => {
-          const { queued } = await enqueueOwnerEmails(admin, id);
-          if (queued > 0) await dispatchOwnerEmails(admin, { responseId: id });
-        });
-        await step("email_respondent", async () =>
-          logEmail(
-            "email_respondent",
-            await sendConfirmationEmail(admin, id, {
-              editLink: editLink?.viaEmail ? editLink.url : undefined,
-            }),
-          ),
-        );
-        // Confidential feedback (F-30): nothing that carries individual
-        // answers leaves (webhooks and their Slack/HubSpot/Zapier kinds,
-        // Sheets, PDFs, rule emails). The owner's alert has no answers.
-        const { data: formRow } = await admin
-          .from("forms")
-          .select("confidential")
-          .eq("id", result.formId)
-          .maybeSingle();
-        if (formRow?.confidential) return;
-        // Meta Conversions API (stage 3): the consent, then the Lead,
-        // queued and sent now; the once-a-minute job retries.
-        // Webhooks, Sheets and apps log a test as skipped themselves; Meta
-        // never hears of one.
-        if (!test) {
-          await step("meta", async () => {
-            const queued = await recordMetaSubmit(admin, id, result.formId, metaInput);
-            if (queued) await dispatchDueMetaEvents(admin, { responseId: id });
-          });
-        }
-        await step("webhooks", async () => {
-          await enqueueWebhookDeliveries(admin, id);
-          // Send right away rather than waiting for the next scheduled
-          // sweep; the sweep covers retries.
-          await dispatchDueDeliveries(admin, { responseId: id });
-        });
-        await step("sheets", async () => {
-          const enqueued = await enqueueSheetsSync(admin, result.formId, id);
-          if (enqueued) await dispatchDueSheetsSyncs(admin, { responseId: id });
-        });
-        // PDF documents (F-07): numbered and emailed once; failures are
-        // on the response's timeline.
-        await step("documents", () => issueDocumentsForResponse(admin, id));
-        // Notification rules (F-25): teammates, by condition.
-        if (!test) await step("rule_emails", () => sendRuleEmails(admin, id));
-        // Business apps (Phase 6): one job per linked app, run now; the
-        // connectors cron retries and recovers.
-        await step("connectors", () => enqueueConnectorSyncs(admin, id));
-      });
+      after(() =>
+        runSubmitEffects(admin, {
+          responseId: id,
+          formId: result.formId,
+          endingId: result.endingId,
+          test: !!test,
+          confirmedBookings,
+          editLinkUrl: editLink?.viaEmail ? editLink.url : undefined,
+          metaInput,
+        }),
+      );
     }
 
     // The order from any product blocks (F-04), priced by the server.

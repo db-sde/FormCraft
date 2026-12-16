@@ -927,3 +927,32 @@ Exact DDL lives in `supabase/migrations/`.
 - **`analytics_events`** gains `embed_submitted` (a response sent from
   an embed), and embed events may carry `metadata.device` (`computer`,
   `phone`) and `metadata.embed_trigger = 'exit'`.
+
+## Quiz timer (migration 142, P3 spec 49)
+
+- **Plan features** `quiz_timer` (Starter and up) and
+  `quiz_extra_time_links` (Pro and up).
+- **`responses.time_taken_ms`** (from Start quiz to submit, capped at
+  the limit) and **`responses.timed_out`** (time ran out on the quiz or
+  a question).
+- **`quiz_attempts`** (one per timed response, keyed by `response_id`):
+  `form_id`, `workspace_id`, `limits` (a copy of the limits it started
+  with), `extra_factor`, `extra_source` (`checkbox`, `link`),
+  `extra_link_id`, `started_at`, `deadline_at`, `tab_id`,
+  `last_question_id`, `question_started` (when each question was first
+  shown), `timed_out_questions`, `status` (`running`, `submitted`),
+  `finalized_by` (`respondent`, `auto_browser`, `auto_server`),
+  `finished_at`. Members read their workspace's attempts; only the
+  service role writes.
+- **`quiz_extra_time_links`**: `label`, `factor` (1.25, 1.5, 2),
+  `token_hash` (the token itself is never stored), `used_at`,
+  `used_by_response_id`, `revoked_at`. At most 200 a form (a trigger).
+  Editors create and revoke them through the app.
+- **Functions** (security definer, service role only): `quiz_start`,
+  `quiz_enter`, `quiz_claim`, `save_timed_progress` (a save checked
+  against the clock), `quiz_submit_view` (what ran out at submit),
+  `quiz_finish`, `quiz_due_attempts` (for the job).
+  `complete_response_atomic` lets a running attempt finish after the
+  form closes.
+- **pg_cron** `haikuform-quiz-timer` calls `/api/cron/quiz` every
+  minute.

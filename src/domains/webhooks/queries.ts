@@ -3,6 +3,12 @@ import {
   labelsForResponse,
   shownSchema,
 } from "@/domains/responses/results";
+import {
+  QUIZ_RESPONSE_COLUMNS,
+  quizFields,
+  quizOutput,
+  type QuizResponseRow,
+} from "@/domains/quiz/outputs";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import { readTestSettings } from "@/domains/testing/settings";
@@ -232,7 +238,7 @@ async function loadResponseForDelivery(admin: Client, responseId: string) {
   const { data: response, error } = await admin
     .from("responses")
     .select(
-      "form_id, form_version_id, status, spam_suspected, ending_id, completed_at, hidden_fields, random_seed, is_test, form_test_links(settings)",
+      `form_id, form_version_id, status, spam_suspected, ending_id, completed_at, hidden_fields, random_seed, is_test, form_test_links(settings), ${QUIZ_RESPONSE_COLUMNS}`,
     )
     .eq("id", responseId)
     .maybeSingle();
@@ -274,6 +280,11 @@ async function loadResponseForDelivery(admin: Client, responseId: string) {
         }
       : null,
     consentCertificateId: certificate?.id ?? null,
+    // A timed quiz (P3 spec 49).
+    quiz: (() => {
+      const quiz = quizOutput(response as QuizResponseRow);
+      return quiz ? quizFields(quiz) : null;
+    })(),
     endingId: response.ending_id,
     submittedAt: response.completed_at ?? new Date().toISOString(),
     answers,
@@ -377,6 +388,7 @@ export async function enqueueWebhookDeliveries(
       shownLabels: response.shownLabels,
       consentCertificateId: response.consentCertificateId,
       test: !!response.test,
+      quiz: response.quiz,
     });
     const timing = chatTiming.get(endpoint.id);
     const testSkip = response.test ? testSkipReason(endpoint.kind, response.test) : null;
@@ -446,6 +458,7 @@ export async function enqueueResponseUpdated(
           shownLabels: response.shownLabels,
           consentCertificateId: response.consentCertificateId,
           test: !!response.test,
+          quiz: response.quiz,
         }),
         eventType: "response.updated",
         version: edit.version,

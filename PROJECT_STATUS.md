@@ -9,6 +9,22 @@ Owner's order: quick wins first (55, 54, 52, 49, 56, 57), then tracks
 A (29, 30, 26, 28, 27, 31), B (39, 40, 41, 42, 62), C (58, 50) and
 D (59, 60, 51, 38). See DECISIONS.md (2026-12-16).
 
+- **Spec 49, quiz timer: built, not deployed.** Migration 142 is
+  applied locally only; it needs the owner's OK for production before
+  the code goes to `main`.
+  - Build → a question → Quiz timer (Starter and up): whole quiz, each
+    question (with a question's own time), or both; next question or
+    submit when a question's time ends; countdown always or in the last
+    2 minutes; grace; extra time by tick box and, on Pro, per-person
+    links (Share → Extra-time links).
+  - Respondent: Start quiz, a countdown pill (bar on phones) and a ring
+    for a question's time, warnings at 5 and 1 minute, "Read time left"
+    (T), Back hidden on timed questions, refresh keeps the time, one
+    window at a time, submitted at zero.
+  - The server refuses late answers (409) and a job submits abandoned
+    attempts every minute. Responses, CSV, webhooks, apps and Sheets
+    carry time taken, timed out and extra time; Summary shows time per
+    question.
 - **Spec 52, exit-intent popups: built, not deployed.** Migration 141
   is applied locally only; it needs the owner's OK for production before
   the code goes to `main`.

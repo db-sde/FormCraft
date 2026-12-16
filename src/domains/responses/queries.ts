@@ -1,5 +1,14 @@
 import { withChoiceSnapshots } from "@/domains/sources/serve";
 import {
+  ensureAttempt,
+  finishAttempt,
+  QuizMovedError,
+  QuizTimeOverError,
+  submitView,
+  timedAnswers,
+  type FinalizedBy,
+} from "@/domains/quiz/attempts";
+import {
   emailCodesAvailable,
   needsVerification,
   verifiedEmails,
@@ -538,6 +547,11 @@ export async function saveResponseAnswers(
   expectedRevision: number,
   lastQuestionId: string,
   answers: AnswerMap,
+  options: {
+    /** A timed quiz's window (P3 spec 49): only the window holding the
+     * attempt may save. */
+    tab?: string | null;
+  } = {},
 ): Promise<{ status: ResponseStatus; revision: number }> {
   const { data: response, error: responseError } = await admin
     .from("responses")
@@ -548,16 +562,24 @@ export async function saveResponseAnswers(
   if (!response) throw new ResponseNotFoundError();
   // Submitted: nothing more is stored, and the caller is told so.
   if (response.status === "completed") throw new ResponseAlreadySubmittedError();
-  // A closed form keeps no new answers either.
-  await assertAcceptingResponses(admin, response.form_id);
 
   const { data: versionRow, error: versionError } = await admin
     .from("form_versions")
-    .select("schema, forms!inner(duplicate_blocking)")
+    .select("schema, forms!inner(duplicate_blocking, workspace_id)")
     .eq("id", response.form_version_id)
     .single();
   if (versionError) throw versionError;
   const version = parseFormSchema(versionRow.schema);
+  // A timed quiz (P3 spec 49): the attempt keeps the time. One that's
+  // running still finishes after the form closes.
+  const timed = await ensureAttempt(
+    admin,
+    responseId,
+    version,
+    versionRow.forms.workspace_id,
+  );
+  // A closed form keeps no new answers either.
+  if (timed !== "running") await assertAcceptingResponses(admin, response.form_id);
   // Hidden on the live form (P1 spec 10): only a link value is kept.
   const known = storableAnswers(
     version,
@@ -571,16 +593,36 @@ export async function saveResponseAnswers(
       ? repeatKey(response.form_id, version, repeats, { answers: known })
       : null;
 
-  const { data, error } = await admin.rpc("save_response_progress", {
-    p_response_id: responseId,
-    p_revision: expectedRevision,
-    p_last_question_id: lastQuestionId,
-    p_answers: toAnswersJson(known),
-    p_has_answer: Object.values(known).some(isAnswered),
-  });
-  if (error) throw error;
-
-  const result = data?.[0];
+  const save = async () => {
+    if (timed === "running") {
+      const { data, error } = await admin.rpc("save_timed_progress", {
+        p_response_id: responseId,
+        p_revision: expectedRevision,
+        p_last_question_id: lastQuestionId,
+        p_answers: toAnswersJson(known),
+        p_has_answer: Object.values(known).some(isAnswered),
+        p_tab: (options.tab ?? null) as unknown as string,
+      });
+      if (error) throw error;
+      const row = data?.[0];
+      if (row?.outcome === "quiz_over") throw new QuizTimeOverError("quiz");
+      if (row?.outcome === "question_over")
+        throw new QuizTimeOverError("question", row.question_id);
+      if (row?.outcome === "moved") throw new QuizMovedError();
+      // Submitted meanwhile by the server: an ordinary save says so.
+      if (row?.outcome !== "not_started") return row;
+    }
+    const { data, error } = await admin.rpc("save_response_progress", {
+      p_response_id: responseId,
+      p_revision: expectedRevision,
+      p_last_question_id: lastQuestionId,
+      p_answers: toAnswersJson(known),
+      p_has_answer: Object.values(known).some(isAnswered),
+    });
+    if (error) throw error;
+    return data?.[0];
+  };
+  const result = await save();
   if (!result || result.outcome === "not_found") throw new ResponseNotFoundError();
   if (result.outcome === "stale") {
     throw new StaleResponseWriteError(Number(result.client_revision));
@@ -766,6 +808,9 @@ export async function checkAnswers(
     seed?: string;
     /** Locked answers kept as they were: not checked again. */
     skip?: ReadonlySet<string>;
+    /** A timed quiz (P3 spec 49): questions that may be left blank
+     * because their time (or the quiz's) ran out. */
+    timedOut?: (questionId: string) => boolean;
   },
 ): Promise<CheckedAnswers> {
   const walk = walkForm(compiled, knownAnswers, {
@@ -781,7 +826,10 @@ export async function checkAnswers(
   const pathQuestions = compiled.schema.questions
     .filter((q) => reached.has(q.id))
     .map((q) => withRuleRequired(q, walk.required));
+  const ranOut = (q: QuestionV1) =>
+    !!context.timedOut?.(q.id) && !hasAnswer(q, knownAnswers[q.id]);
   const errors: AnswerError[] = pathQuestions.flatMap((q) => {
+    if (ranOut(q)) return [];
     const result = validateAnswer(q, knownAnswers[q.id]);
     if (!result.ok) return [{ questionId: q.id, message: result.message }];
     // Carried-forward options: only the ones this respondent was offered.
@@ -792,6 +840,8 @@ export async function checkAnswers(
   });
   // The form's own conditional / cross-field checks, on the path taken.
   for (const failure of walk.validationErrors) {
+    const q = pathQuestions.find((x) => x.id === failure.questionId);
+    if (q && ranOut(q)) continue;
     if (!errors.some((e) => e.questionId === failure.questionId)) errors.push(failure);
   }
 
@@ -924,6 +974,10 @@ export async function completeResponse(
     /** The language it was filled in at the end (the respondent may have
      * switched): recorded if the form offers it (P2 spec 10). */
     language?: string;
+    /** A timed quiz (P3 spec 49): the browser submits because time ran
+     * out (believed only when it has), or the server's job does. */
+    auto?: boolean;
+    finalizedBy?: FinalizedBy;
   } = {},
 ): Promise<CompleteResult> {
   const { data: response, error } = await admin
@@ -990,6 +1044,18 @@ export async function completeResponse(
       .neq("status", "completed");
     if (languageError) throw languageError;
   }
+  // A timed quiz (P3 spec 49): what still counts, by the server's clock.
+  const timed = await ensureAttempt(
+    admin,
+    responseId,
+    compiled.schema,
+    versionRow.forms.workspace_id,
+  );
+  const quiz =
+    timed === "running"
+      ? await submitView(admin, responseId, !!options.auto || !!options.finalizedBy)
+      : null;
+  if (quiz) answers = timedAnswers(quiz, answers);
   const repeatSettings = readDuplicateBlocking(versionRow.forms.duplicate_blocking);
   const repeats =
     repeatSettings &&
@@ -1008,8 +1074,13 @@ export async function completeResponse(
   // Said before any answer is checked: fixing answers can't help once
   // the form has closed. complete_response_atomic decides for certain.
   const availability = await checkAvailability(admin, response.form_id);
-  // A test goes through a closed or not-yet-open form (P3 spec 55).
-  if (!availability.open && !(response.is_test && testsGoThrough(availability))) {
+  // A test goes through a closed or not-yet-open form (P3 spec 55), and
+  // a running quiz finishes (P3 spec 49).
+  if (
+    !availability.open &&
+    !quiz &&
+    !(response.is_test && testsGoThrough(availability))
+  ) {
     if (availability.reason === "scheduled") {
       return { ok: false, code: "form_not_open", opensAt: availability.opensAt };
     }
@@ -1045,9 +1116,12 @@ export async function completeResponse(
     return { ok: false, code: "duplicate", message: repeatText() };
   }
 
+  const timeUp = !!quiz && (quiz.time_up || quiz.quiz_over || !!options.finalizedBy);
+  const ranOut = new Set(quiz?.ran_out ?? []);
   const checked = await checkAnswers(admin, responseId, compiled, knownAnswers, answers, {
     hidden: storedHidden(response.hidden_fields),
     seed: response.random_seed ?? undefined,
+    ...(quiz ? { timedOut: (id: string) => timeUp || ranOut.has(id) } : {}),
   });
   if (!checked.ok) return checked;
   const { walk, fileQuestions, pathAnswers } = checked;
@@ -1148,6 +1222,15 @@ export async function completeResponse(
         },
       ),
     };
+  }
+  // Who submitted a timed quiz, how long it took, what ran out.
+  if (quiz && result.outcome !== "already") {
+    await finishAttempt(
+      admin,
+      responseId,
+      options.finalizedBy ?? (timeUp && options.auto ? "auto_browser" : "respondent"),
+      [...ranOut],
+    );
   }
   // Calculations (Formflow features): the server's values, from the
   // answers on the path taken, are the ones kept and charged.
@@ -1280,6 +1363,60 @@ export async function runningScores(
       seed: response.random_seed ?? undefined,
     },
   ).variables;
+}
+
+/**
+ * A timed quiz's Start quiz (P3 spec 49): "Same browser" and "Same IP"
+ * blocking stop a second attempt before its clock starts, not only its
+ * submit. Like a blocked submit, nothing of it is kept.
+ */
+export async function checkRepeatAtStart(
+  admin: Client,
+  responseId: string,
+  ip: string | null,
+  isMember?: (workspaceId: string) => Promise<boolean>,
+): Promise<{ duplicate: false } | { duplicate: true; message: string }> {
+  const { data: response, error } = await admin
+    .from("responses")
+    .select(
+      "form_id, status, visitor_id, hidden_fields, form_versions!inner(schema), forms!inner(workspace_id, duplicate_blocking)",
+    )
+    .eq("id", responseId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!response || response.status === "completed") return { duplicate: false };
+  const settings = readDuplicateBlocking(response.forms.duplicate_blocking);
+  if (settings?.method !== "browser" && settings?.method !== "ip")
+    return { duplicate: false };
+  const schema = parseFormSchema(response.form_versions.schema);
+  const key =
+    settings.method === "ip"
+      ? repeatKey(response.form_id, schema, settings, { ip })
+      : null;
+  const repeated =
+    settings.method === "browser"
+      ? !!response.visitor_id &&
+        (await browserRepeatExists(
+          admin,
+          response.form_id,
+          settings,
+          response.visitor_id,
+          responseId,
+        ))
+      : !!key && (await repeatExists(admin, response.form_id, settings, key, responseId));
+  if (!repeated || (await isMember?.(response.forms.workspace_id)))
+    return { duplicate: false };
+  await recordBlocked(admin, response.form_id, settings.method, null);
+  await discardResponse(admin, responseId);
+  return {
+    duplicate: true,
+    message: renderRecall(repeatMessage(settings), {
+      schema,
+      answers: {},
+      variables: {},
+      hidden: storedHidden(response.hidden_fields),
+    }),
+  };
 }
 
 /**

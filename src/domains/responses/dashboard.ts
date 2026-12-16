@@ -1,4 +1,11 @@
 import { revisionLabel } from "@/domains/testing/settings";
+import {
+  QUIZ_RESPONSE_COLUMNS,
+  quizFields,
+  quizOutput,
+  type QuizOutput,
+  type QuizResponseRow,
+} from "@/domains/quiz/outputs";
 import { publishedVersionNumber } from "@/domains/forms/versions/history";
 import { withKnownOptions } from "@/domains/sources/serve";
 import { displayPhone } from "@/domains/leads/phone-checks";
@@ -251,6 +258,8 @@ export type ResponseListItem = {
   stoppedAt: { number: number; total: number } | null;
   /** A test response (P3 spec 55): its link and what it tested. */
   test: { linkName: string | null; revision: string | null } | null;
+  /** A timed quiz (P3 spec 49): time taken, timed out, extra time. */
+  quiz: QuizOutput | null;
 };
 
 export type ResponseListPage = {
@@ -380,7 +389,7 @@ type ResponseRow = {
   is_test: boolean;
   form_revision: string | null;
   form_test_links: { name: string } | null;
-};
+} & QuizResponseRow;
 
 /**
  * Creator-facing response list — always scoped by the caller's own
@@ -408,7 +417,7 @@ export async function listResponses(
     formId,
     view,
     options,
-    "id, status, started_at, completed_at, last_active_at, last_question_id, ending_id, form_version_id, referrer, utm_source, hidden_fields, random_seed, review_status, assignee_id, seen_at, starred_at, calculations, edit_count, is_test, form_revision, form_test_links(name)",
+    `id, status, started_at, completed_at, last_active_at, last_question_id, ending_id, form_version_id, referrer, utm_source, hidden_fields, random_seed, review_status, assignee_id, seen_at, starred_at, calculations, edit_count, is_test, form_revision, form_test_links(name), ${QUIZ_RESPONSE_COLUMNS}`,
   );
   query =
     view === "completed"
@@ -605,6 +614,7 @@ export async function listResponses(
             revision: revisionLabel(row.form_revision),
           }
         : null,
+      quiz: quizOutput(row),
     });
   }
 
@@ -734,6 +744,8 @@ export type ResponseDetail = {
   /** A test response (P3 spec 55): what it tested, and its link. */
   isTest: boolean;
   test: { linkName: string | null; revision: string | null } | null;
+  /** A timed quiz (P3 spec 49). */
+  quiz: QuizOutput | null;
 };
 
 export async function getResponseDetail(
@@ -743,7 +755,7 @@ export async function getResponseDetail(
   const { data: response, error } = await supabase
     .from("responses")
     .select(
-      "id, form_id, status, started_at, completed_at, last_active_at, last_question_id, ending_id, form_version_id, referrer, utm_source, utm_medium, utm_campaign, utm_term, utm_content, hidden_fields, random_seed, meta_consent, meta_consent_at, is_test, form_revision, form_test_links(name)",
+      `id, form_id, status, started_at, completed_at, last_active_at, last_question_id, ending_id, form_version_id, referrer, utm_source, utm_medium, utm_campaign, utm_term, utm_content, hidden_fields, random_seed, meta_consent, meta_consent_at, is_test, form_revision, form_test_links(name), ${QUIZ_RESPONSE_COLUMNS}`,
     )
     .eq("id", responseId)
     .maybeSingle();
@@ -823,6 +835,7 @@ export async function getResponseDetail(
     utmContent: response.utm_content,
     metaConsent: response.meta_consent,
     metaConsentAt: response.meta_consent_at,
+    quiz: quizOutput(response as QuizResponseRow),
     answers,
     // In publish order, as Version history numbers it (QA FC15-24).
     versionNumber:
@@ -1099,7 +1112,7 @@ export async function buildResponsesTable(
   // PostgREST caps every request at max_rows (1000 by default, locally
   // and on hosted Supabase), so a single select would silently truncate
   // larger exports — page explicitly instead.
-  const responses: {
+  const responses: ({
     id: string;
     completed_at: string | null;
     last_active_at: string;
@@ -1119,14 +1132,14 @@ export async function buildResponsesTable(
     edit_count: number;
     language: string | null;
     is_test: boolean;
-  }[] = [];
+  } & QuizResponseRow)[] = [];
   for (let from = 0; ; from += FETCH_PAGE) {
     const { data, error } = await filteredResponses<(typeof responses)[number]>(
       supabase,
       formId,
       view,
       filters,
-      "id, completed_at, last_active_at, started_at, ending_id, form_version_id, referrer, utm_source, utm_medium, utm_campaign, utm_term, utm_content, hidden_fields, random_seed, calculations, last_edited_at, edit_count, language, is_test",
+      `id, completed_at, last_active_at, started_at, ending_id, form_version_id, referrer, utm_source, utm_medium, utm_campaign, utm_term, utm_content, hidden_fields, random_seed, calculations, last_edited_at, edit_count, language, is_test, ${QUIZ_RESPONSE_COLUMNS}`,
       undefined,
     )
       .order(view === "completed" ? "completed_at" : "last_active_at", {
@@ -1202,6 +1215,7 @@ export async function buildResponsesTable(
   const referenceIds = new Set(referenceQuestions.map((q) => q.id));
   const deletedColumns = new Set<string>();
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "";
+  let quizColumns = false;
   for (const response of responses) {
     const versionSchema = await getSchemaForVersion(
       supabase,
@@ -1306,6 +1320,21 @@ export async function buildResponsesTable(
     }
 
     if (languageColumn) row.Language = response.language ?? "";
+    // A timed quiz (P3 spec 49).
+    const quiz = quizOutput(response);
+    if (quiz) {
+      quizColumns = true;
+      const fields = quizFields(quiz);
+      row.time_taken_seconds = fields.time_taken_seconds ?? "";
+      row.timed_out = fields.timed_out ? "yes" : "no";
+      row.timed_out_questions = quiz.timedOutQuestions
+        .map((id) => {
+          const q = schema?.questions.find((x) => x.id === id);
+          return q ? questionColumnLabel(q) : id;
+        })
+        .join("; ");
+      row.extra_time = fields.extra_time ?? "";
+    }
     // "Include test responses" (P3 spec 55): which ones are tests.
     if (filters.kind === "all" || filters.kind === "test")
       row["Is test"] = response.is_test ? "yes" : "no";
@@ -1332,6 +1361,9 @@ export async function buildResponsesTable(
     ...defaultQuestions.map(keptColumn),
     ...(options.choiceIds ? choiceIdQuestions.map(choiceIdColumn) : []),
     ...(languageColumn ? ["Language"] : []),
+    ...(quizColumns
+      ? ["time_taken_seconds", "timed_out", "timed_out_questions", "extra_time"]
+      : []),
     ...(filters.kind === "all" || filters.kind === "test" ? ["Is test"] : []),
     ...ATTRIBUTION_COLUMNS,
   ];

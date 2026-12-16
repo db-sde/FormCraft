@@ -84,6 +84,15 @@ import { isDarkBackground } from "@/components/runtime/stage-theme";
 import type { MadeWith } from "@/components/runtime/made-with";
 import { UNAVAILABLE_MESSAGE } from "@/domains/forms/availability";
 import { parseFormSchema } from "@/domains/forms/schema/validate";
+import { timerOf } from "@/domains/quiz/timer";
+import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
+
+/** A timed quiz runs one question at a time, whatever its layout. */
+function oneAtATime(schema: FormSchemaV1, timed: boolean): FormSchemaV1 {
+  return timed && schema.meta.layout === "classic"
+    ? { ...schema, meta: { ...schema.meta, layout: undefined } }
+    : schema;
+}
 
 /** One lookup per request, shared by the page and its metadata. */
 const loadPublicForm = cache(async (slug: string) => {
@@ -470,6 +479,10 @@ export async function renderPublicForm(
       }).catch(() => null);
   const nonce = requestHeaders.get("x-nonce") ?? undefined;
 
+  // Quiz timer (P3 spec 49): from the whole form (the browser's copy has
+  // no right answers), on plans that include it. A timed quiz shows one
+  // question at a time.
+  const quizTimer = entitlements.quiz_timer ? timerOf(publicForm.compiled.schema) : null;
   const runtimeProps = {
     formId: publicForm.formId,
     htmlBlocks: custom?.blocks ? { origin: blocksOrigin() } : null,
@@ -482,16 +495,22 @@ export async function renderPublicForm(
     compiled: {
       ...compiled,
       // No codes without an email service: the form asks for none (#8).
-      schema: respondentSchema(
-        capRecordings(
-          emailCodesAvailable()
-            ? compiled.schema
-            : withoutEmailVerification(compiled.schema),
-          entitlements.recording_seconds,
+      schema: oneAtATime(
+        respondentSchema(
+          capRecordings(
+            emailCodesAvailable()
+              ? compiled.schema
+              : withoutEmailVerification(compiled.schema),
+            entitlements.recording_seconds,
+          ),
         ),
+        !!quizTimer,
       ),
     },
-    savesProgress: publicForm.savePartialResponses,
+    // A timed quiz always keeps answers as they're given (P3 spec 49):
+    // the server's clock counts what it has.
+    savesProgress: publicForm.savePartialResponses || !!quizTimer,
+    quizTimer,
     // "Same answer" (P1 spec 8): checked once they move past the
     // question too, so they learn early. The submit's check counts.
     repeatQuestionId: matchQuestion(

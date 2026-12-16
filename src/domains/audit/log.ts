@@ -135,6 +135,8 @@ export type AuditAction =
   | "report.new_link"
   | "report.deleted"
   | "form.test_link_created"
+  | "form.extra_time_link_created"
+  | "form.extra_time_link_revoked"
   | "form.country_rule_changed"
   | "form.test_link_revoked"
   | "form.test_responses_cleared"

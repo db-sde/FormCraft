@@ -54,6 +54,17 @@ export type WebhookPayload = {
   consentCertificateId?: string;
   /** A test response (P3 spec 55); absent on real ones. */
   test?: true;
+  /** A timed quiz (P3 spec 49); absent on untimed responses. */
+  quiz?: QuizPayload;
+};
+
+export type QuizPayload = {
+  time_taken_seconds: number | null;
+  timed_out: boolean;
+  /** Question ids whose own time ran out. */
+  timed_out_questions: string[];
+  /** "2x (link for Farah Qureshi)", or null without extra time. */
+  extra_time: string | null;
 };
 
 /** Deterministic key ordering so the same logical event always
@@ -73,6 +84,7 @@ export function buildWebhookPayload(input: {
   shownLabels?: Record<string, string[]>;
   consentCertificateId?: string | null;
   test?: boolean;
+  quiz?: QuizPayload | null;
 }): WebhookPayload {
   return {
     eventId: input.eventId,
@@ -90,6 +102,7 @@ export function buildWebhookPayload(input: {
       ? { consentCertificateId: input.consentCertificateId }
       : {}),
     ...(input.test ? { test: true as const } : {}),
+    ...(input.quiz ? { quiz: input.quiz } : {}),
   };
 }
 

@@ -82,6 +82,7 @@ const STARTER_FEATURES: Feature[] = [
   "folders",
   "respondent_edits",
   "exit_intent",
+  "quiz_timer",
 ];
 
 const PRO_FEATURES: Feature[] = [
@@ -107,6 +108,7 @@ const PRO_FEATURES: Feature[] = [
   "lead_checks",
   "shared_reports",
   "country_rules",
+  "quiz_extra_time_links",
   "multiple_workspaces",
   "granular_permissions",
 ];
@@ -275,6 +277,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       "folders",
       "respondent_edits",
       "exit_intent",
+      "quiz_timer",
     ],
   },
   {
@@ -298,6 +301,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       "lead_checks",
       "shared_reports",
       "country_rules",
+      "quiz_extra_time_links",
       "crm",
       "advanced_pixels",
       "team_hosts",

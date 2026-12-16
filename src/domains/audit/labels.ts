@@ -116,6 +116,8 @@ const LABEL: Record<string, string> = {
   "report.new_link": "Made a new report link",
   "report.deleted": "Deleted a results report",
   "form.test_link_created": "Made a test link",
+  "form.extra_time_link_created": "Made an extra-time link",
+  "form.extra_time_link_revoked": "Revoked an extra-time link",
   "form.country_rule_changed": "Changed who can open a form by country",
   "form.test_link_revoked": "Revoked a test link",
   "form.test_responses_cleared": "Cleared test responses",

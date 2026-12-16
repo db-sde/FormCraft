@@ -4096,6 +4096,161 @@ export type Database = {
           },
         ];
       };
+      quiz_attempts: {
+        Row: {
+          current_question_id: string | null;
+          deadline_at: string | null;
+          extra_factor: number;
+          extra_link_id: string | null;
+          extra_source: string | null;
+          finalized_by: string | null;
+          finalizing_at: string | null;
+          finished_at: string | null;
+          form_id: string;
+          limits: Json;
+          question_started: Json;
+          response_id: string;
+          started_at: string;
+          status: string;
+          tab_id: string | null;
+          timed_out_questions: string[];
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          current_question_id?: string | null;
+          deadline_at?: string | null;
+          extra_factor?: number;
+          extra_link_id?: string | null;
+          extra_source?: string | null;
+          finalized_by?: string | null;
+          finalizing_at?: string | null;
+          finished_at?: string | null;
+          form_id: string;
+          limits: Json;
+          question_started?: Json;
+          response_id: string;
+          started_at?: string;
+          status?: string;
+          tab_id?: string | null;
+          timed_out_questions?: string[];
+          workspace_id: string;
+        };
+        Update: {
+          current_question_id?: string | null;
+          deadline_at?: string | null;
+          extra_factor?: number;
+          extra_link_id?: string | null;
+          extra_source?: string | null;
+          finalized_by?: string | null;
+          finalizing_at?: string | null;
+          finished_at?: string | null;
+          form_id?: string;
+          limits?: Json;
+          question_started?: Json;
+          response_id?: string;
+          started_at?: string;
+          status?: string;
+          tab_id?: string | null;
+          timed_out_questions?: string[];
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "quiz_attempts_extra_link_id_fkey";
+            columns: ["extra_link_id"];
+            isOneToOne: false;
+            referencedRelation: "quiz_extra_time_links";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "quiz_attempts_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "quiz_attempts_response_id_fkey";
+            columns: ["response_id"];
+            isOneToOne: true;
+            referencedRelation: "responses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "quiz_attempts_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      quiz_extra_time_links: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          factor: number;
+          form_id: string;
+          id: string;
+          label: string;
+          response_id: string | null;
+          revoked_at: string | null;
+          token_hash: string;
+          used_at: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          factor: number;
+          form_id: string;
+          id?: string;
+          label: string;
+          response_id?: string | null;
+          revoked_at?: string | null;
+          token_hash: string;
+          used_at?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          factor?: number;
+          form_id?: string;
+          id?: string;
+          label?: string;
+          response_id?: string | null;
+          revoked_at?: string | null;
+          token_hash?: string;
+          used_at?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "quiz_extra_time_links_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "quiz_extra_time_links_response_id_fkey";
+            columns: ["response_id"];
+            isOneToOne: false;
+            referencedRelation: "responses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "quiz_extra_time_links_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       rate_limits: {
         Row: {
           count: number;
@@ -4662,6 +4817,8 @@ export type Database = {
           started_at: string;
           status: Database["public"]["Enums"]["response_status"];
           test_link_id: string | null;
+          time_taken_ms: number | null;
+          timed_out: boolean;
           utm_campaign: string | null;
           utm_content: string | null;
           utm_medium: string | null;
@@ -4714,6 +4871,8 @@ export type Database = {
           started_at?: string;
           status?: Database["public"]["Enums"]["response_status"];
           test_link_id?: string | null;
+          time_taken_ms?: number | null;
+          timed_out?: boolean;
           utm_campaign?: string | null;
           utm_content?: string | null;
           utm_medium?: string | null;
@@ -4765,6 +4924,8 @@ export type Database = {
           started_at?: string;
           status?: Database["public"]["Enums"]["response_status"];
           test_link_id?: string | null;
+          time_taken_ms?: number | null;
+          timed_out?: boolean;
           utm_campaign?: string | null;
           utm_content?: string | null;
           utm_medium?: string | null;
@@ -7277,6 +7438,41 @@ export type Database = {
         Returns: number;
       };
       purge_old_connector_deliveries: { Args: { p_limit?: number }; Returns: number };
+      quiz_claim: { Args: { p_response_id: string; p_tab: string }; Returns: Json };
+      quiz_due_attempts: {
+        Args: { p_limit?: number };
+        Returns: {
+          response_id: string;
+        }[];
+      };
+      quiz_enter: {
+        Args: {
+          p_question_id: string;
+          p_response_id: string;
+          p_tab: string;
+          p_timed_out?: string;
+        };
+        Returns: Json;
+      };
+      quiz_finish: {
+        Args: { p_by: string; p_ran_out: string[]; p_response_id: string };
+        Returns: undefined;
+      };
+      quiz_start: {
+        Args: {
+          p_factor: number;
+          p_limits: Json;
+          p_link_hash: string;
+          p_response_id: string;
+          p_source: string;
+          p_tab: string;
+        };
+        Returns: Json;
+      };
+      quiz_submit_view: {
+        Args: { p_auto: boolean; p_response_id: string };
+        Returns: Json;
+      };
       reconcile_option_limits: { Args: Record<PropertyKey, never>; Returns: number };
       record_payment_paid: {
         Args: { p_provider_payment_id: string; p_provider_ref: string };
@@ -7431,6 +7627,22 @@ export type Database = {
         Returns: {
           client_revision: number;
           outcome: string;
+          status: Database["public"]["Enums"]["response_status"];
+        }[];
+      };
+      save_timed_progress: {
+        Args: {
+          p_answers: Json;
+          p_has_answer: boolean;
+          p_last_question_id: string;
+          p_response_id: string;
+          p_revision: number;
+          p_tab: string;
+        };
+        Returns: {
+          client_revision: number;
+          outcome: string;
+          question_id: string;
           status: Database["public"]["Enums"]["response_status"];
         }[];
       };

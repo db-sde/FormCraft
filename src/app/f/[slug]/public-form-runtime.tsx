@@ -37,6 +37,8 @@ import {
   type StepEventType,
 } from "@/components/runtime/form-runtime";
 import { StepTracker } from "@/components/runtime/step-tracker";
+import { useQuizTimer } from "@/components/runtime/quiz-timer";
+import type { QuizTimer } from "@/domains/quiz/timer";
 import { NON_ANSWERABLE_TYPES } from "@/domains/forms/schema/question-types";
 import type { Value } from "@/domains/forms/schema/logic-model";
 import { FormCustomCss, FormRenderer } from "@/components/runtime/form-renderer";
@@ -332,7 +334,11 @@ export function PublicFormRuntime({
   htmlBlocks = null,
   afterSubmitCode = null,
   sheetPrefill = null,
+  quizTimer = null,
 }: {
+  /** A timed quiz (P3 spec 49), when the plan includes the timer. The
+   * schema the browser gets has no right answers, so the server says. */
+  quizTimer?: QuizTimer | null;
   /** Prefill from a sheet (P2 spec 11): where the link's key is. Null:
    * the form has none. */
   sheetPrefill?: { from: "signed" | "param" | "hidden"; name: string } | null;
@@ -617,6 +623,54 @@ export function PublicFormRuntime({
   const ensureSessionRef = useRef(ensureSession);
   ensureSessionRef.current = ensureSession;
 
+  // Quiz timer (P3 spec 49). An extra-time link's token is read once and
+  // taken out of the address bar.
+  const [extraLink] = useState<string | null>(() => {
+    if (typeof window === "undefined" || !quizTimer) return null;
+    const value = new URLSearchParams(window.location.search).get("xt");
+    return value && /^[A-Za-z0-9_-]{20,64}$/.test(value) ? value : null;
+  });
+  useEffect(() => {
+    if (!extraLink) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("xt");
+    window.history.replaceState(window.history.state, "", url);
+  }, [extraLink]);
+  const showRepeatRef = useRef<(message: string) => void>(() => {});
+  showRepeatRef.current = (message) => showRepeat(message);
+  const flushNowRef = useRef<() => Promise<void>>(async () => {});
+  flushNowRef.current = () => {
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = null;
+    if (!sessionRef.current) return Promise.resolve();
+    updateSession(progressRef.current);
+    dirtyRef.current = true;
+    return flushSaves();
+  };
+  const quizCalls = useMemo(
+    () => ({
+      responseId: () => sessionRef.current?.responseId ?? null,
+      ensureResponse: () =>
+        ensureSessionRef.current({ force: true }).then((s) => s.responseId),
+      flush: () => flushNowRef.current(),
+      onFinished: () => {
+        submittedRef.current = true;
+        store.clear(formId);
+      },
+      onRepeat: (message: string) => showRepeatRef.current(message),
+    }),
+    [store, formId],
+  );
+  const quiz = useQuizTimer({
+    formId,
+    timer: quizTimer,
+    schema: shown.schema,
+    linkToken: extraLink,
+    ...quizCalls,
+  });
+  const quizRef = useRef(quiz);
+  quizRef.current = quiz;
+
   // External data (phase 24): values the server looked up for this
   // response, layered over the URL's. Needs a saved response, so — like
   // follow-ups — only on forms that save answers as they're given.
@@ -749,7 +803,7 @@ export function PublicFormRuntime({
       if (!claimed) return;
       void fetch(`/api/responses/${claimed.responseId}/answers`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: quizHeaders(),
         keepalive: true,
         body: JSON.stringify({
           clientRevision: claimed.revision,
@@ -885,6 +939,15 @@ export function PublicFormRuntime({
     };
   }, [formId, formVersionId, savesProgress, resume, store]);
 
+  /** A timed quiz's saves say which window they come from. */
+  function quizHeaders(): Record<string, string> {
+    const tab = quizRef.current.tab;
+    return {
+      "Content-Type": "application/json",
+      ...(tab ? { "X-Quiz-Tab": tab } : {}),
+    };
+  }
+
   function updateSession(patch: Partial<StoredResponse>) {
     const current = sessionRef.current;
     if (!current) return null;
@@ -1012,7 +1075,7 @@ export function PublicFormRuntime({
     try {
       const res = await fetch(`/api/responses/${claimed.responseId}/answers`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: quizHeaders(),
         body: JSON.stringify({
           clientRevision: claimed.revision,
           lastQuestionId: claimed.lastQuestionId,
@@ -1027,6 +1090,13 @@ export function PublicFormRuntime({
         } | null;
         // Already submitted (in another tab): nothing left to save.
         if (body?.error?.code === "already_submitted") return;
+        // A timed quiz (P3 spec 49): the server's clock said no. Nothing
+        // to retry; the timer acts on it.
+        const code = body?.error?.code ?? "";
+        if (/^(quiz_time_over|question_time_over|quiz_moved)$/.test(code)) {
+          quizRef.current.refused(code);
+          return;
+        }
         // The server already holds a newer revision (e.g. this response
         // is open in another tab). Jump past it and save again — these
         // are the respondent's own answers either way.
@@ -1159,6 +1229,9 @@ export function PublicFormRuntime({
           idempotencyKey: current.idempotencyKey,
           // The language they finished in (P2 spec 10).
           language: languageRef.current,
+          // A timed quiz submitted at zero (P3 spec 49): believed only
+          // if the server's clock agrees.
+          ...(quizRef.current.autoRef.current ? { timeUp: true } : {}),
           // Locked answers from a sheet (P2 spec 11): the server keeps
           // the lookup's values whatever the answers say.
           ...(sheet?.token ? { prefillToken: sheet.token } : {}),
@@ -1253,6 +1326,7 @@ export function PublicFormRuntime({
         // Only now is the response durably complete — clearing earlier
         // would lose the respondent's answers if the submit failed.
         store.clear(formId);
+        quizRef.current.submitted();
         reportCompleted();
         return {
           ok: true,
@@ -1276,6 +1350,7 @@ export function PublicFormRuntime({
       if (res.status === 409 && body?.error?.code === "already_submitted") {
         submittedRef.current = true;
         store.clear(formId);
+        quizRef.current.submitted();
         reportCompleted();
         return {
           ok: true,
@@ -1483,6 +1558,15 @@ export function PublicFormRuntime({
     );
   }
 
+  // A timed quiz open in another window, or already submitted at zero.
+  if (quiz.blocked) {
+    return (
+      <Stage theme={theme} className={embedded ? "min-h-[480px]" : "min-h-dvh"}>
+        {quiz.blocked}
+      </Stage>
+    );
+  }
+
   return (
     <OptionLimitsProvider
       formId={formId}
@@ -1585,6 +1669,7 @@ export function PublicFormRuntime({
                       onComplete={completeAndRunCode}
                       getResponseId={() => ensureSession().then((s) => s.responseId)}
                       savesProgress={savesProgress}
+                      timer={quiz.runtime}
                       onStepEvent={sendStepEvent}
                       followUps={followUps}
                       known={resumed ? known : knownForRuntime}

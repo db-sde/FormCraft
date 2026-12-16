@@ -37,7 +37,7 @@ export type MappingValue = string | number | boolean | null;
 /** What a mapping reads: a loaded response (see responses/context). */
 export type MappingContext = Pick<
   ResponseContext,
-  "id" | "completedAt" | "form" | "schema" | "answers" | "hidden" | "variables"
+  "id" | "completedAt" | "form" | "schema" | "answers" | "hidden" | "variables" | "quiz"
 > & {
   /** Questions on the path the respondent took; answers left behind on
    * a skipped branch aren't sent. Absent: every answer counts. */
@@ -79,6 +79,13 @@ export function resolveSource(ctx: MappingContext, source: string): MappingValue
       if (ref === "response_id") return ctx.id;
       if (ref === "submitted_at") return ctx.completedAt;
       if (ref === "form_title") return ctx.form.title;
+      // A timed quiz (P3 spec 49).
+      if (ref === "time_taken_seconds")
+        return ctx.quiz?.timeTakenMs != null
+          ? Math.round(ctx.quiz.timeTakenMs / 1000)
+          : null;
+      if (ref === "timed_out") return ctx.quiz ? ctx.quiz.timedOut : null;
+      if (ref === "extra_time") return ctx.quiz?.extraShort ?? null;
       return null;
     case "hidden":
       return ctx.hidden[ref] ?? null;
@@ -155,6 +162,12 @@ export function sourceOptions(schema: FormSchemaV1): { value: string; label: str
     { value: "meta:submitted_at", label: "Submitted at" },
     { value: "meta:form_title", label: "Form title" },
   );
+  if (schema.meta.quizTimer)
+    out.push(
+      { value: "meta:time_taken_seconds", label: "Time taken (seconds)" },
+      { value: "meta:timed_out", label: "Timed out" },
+      { value: "meta:extra_time", label: "Extra time" },
+    );
   return out;
 }
 

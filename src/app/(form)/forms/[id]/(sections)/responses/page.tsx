@@ -57,6 +57,7 @@ import {
 import { FilterChip, type FilterGroup } from "@/components/responses/filter-chip";
 import { ReviewChip } from "@/components/responses/review-chip";
 import { TestChip, TestSwitch } from "@/components/responses/test-switch";
+import { takenText } from "@/domains/quiz/outputs";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { CrossTabView } from "@/components/responses/crosstab-view";
 import { FeedbackReportView } from "@/components/responses/feedback-report-view";
@@ -1592,6 +1593,24 @@ function buildTable(
         {item.test && (
           <TestChip revision={item.test.revision} linkName={item.test.linkName} />
         )}
+        {/* A timed quiz submitted at zero (P3 spec 49). */}
+        {item.quiz?.timedOut && (
+          <span
+            data-testid="timed-out-tag"
+            className="rounded-full border border-[#b42318] px-1.5 py-px text-[11px] font-bold text-[#b42318]"
+          >
+            Timed out
+          </span>
+        )}
+        {item.quiz?.extraShort && (
+          <span
+            data-testid="extra-time-tag"
+            title={item.quiz.extraTime ?? undefined}
+            className="border-border rounded-full border px-1.5 py-px text-[11px] font-bold"
+          >
+            Extra time {item.quiz.extraShort.split(" ")[0]}
+          </span>
+        )}
         {/* Changed from the respondent's edit link (P2 spec 6). */}
         {item.edited && (
           <span
@@ -1622,7 +1641,13 @@ function buildTable(
         MUTED_DASH
       );
       titles.ending = item.endingTitle ?? undefined;
-      cells.time = duration(item.startedAt, item.completedAt) ?? MUTED_DASH;
+      // A timed quiz: the server's time, from Start quiz (P3 spec 49).
+      cells.time =
+        item.quiz?.timeTakenMs != null ? (
+          <span className="tabular-nums">{takenText(item.quiz.timeTakenMs)}</span>
+        ) : (
+          (duration(item.startedAt, item.completedAt) ?? MUTED_DASH)
+        );
       for (const name of responses.resultColumns) {
         cells[`result:${name}`] = (
           <span className="tabular-nums">{item.results[name] || MUTED_DASH}</span>

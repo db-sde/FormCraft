@@ -100,6 +100,7 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
   "src/app/api/cron/domains/route.ts": "scheduled worker: no user, CRON_SECRET",
   "src/app/api/cron/payments/route.ts": "scheduled worker: no user, CRON_SECRET",
   "src/app/api/cron/ops/route.ts": "scheduled worker: no user, CRON_SECRET",
+  "src/app/api/cron/quiz/route.ts": "scheduled worker: no user, CRON_SECRET",
   "src/app/api/cron/health/route.ts": "scheduled worker: no user, CRON_SECRET",
   "src/app/api/cron/retention/route.ts": "scheduled worker: no user, CRON_SECRET",
   "src/app/api/cron/sheets/dispatch/route.ts": "scheduled worker: no user, CRON_SECRET",
@@ -140,6 +141,8 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "payment provider webhook: no user, signature-verified",
   "src/app/api/responses/[id]/answers/route.ts":
     "anonymous respondent: authorised by the response id or token, not a session",
+  "src/app/api/responses/[id]/timer/route.ts":
+    "anonymous respondent (quiz timer, P3 spec 49): authorised by the response's write secret, not a session",
   "src/app/api/responses/prefill/route.ts":
     "prefill from a sheet as a public form opens (P2 spec 11): anonymous and rate-limited; reads the form's prefill source, its link secret and the connection's tokens, and returns only the mapped answers for one row",
   "src/app/api/responses/[id]/complete/route.ts":

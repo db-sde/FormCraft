@@ -6,6 +6,8 @@ import { canEdit } from "@/domains/workspaces";
 import { parseEmbedOrigins } from "@/domains/forms/embed-origins";
 import { ExitConfig, EXIT_INTENT_LOCKED } from "@/domains/forms/exit-intent";
 import { planBlocks } from "@/domains/billing/entitlements";
+import { createExtraTimeLink, revokeExtraTimeLink } from "@/domains/quiz/links";
+import { EXTRA_LINKS_LOCKED } from "@/domains/quiz/timer";
 import { createApiKeyAction } from "@/app/(dashboard)/settings/api-key-actions";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -203,6 +205,68 @@ export async function revokeTestLinkAction(
     workspaceId: form.workspace.id,
     actorId: form.user.id,
     action: "form.test_link_revoked",
+    target: { type: "form", id: formId },
+    metadata: { linkId },
+    outcome: "succeeded",
+  });
+  revalidatePath(`/forms/${formId}/share`);
+  return { ok: true };
+}
+
+/** A new extra-time link (P3 spec 49, Pro): for one person, one
+ * attempt. Its token is shown this once. */
+export async function createExtraTimeLinkAction(
+  formId: string,
+  input: unknown,
+): Promise<TestLinkResult> {
+  const parsed = z
+    .object({
+      label: z.string().trim().min(1).max(80),
+      factor: z.union([z.literal(1.25), z.literal(1.5), z.literal(2)]),
+    })
+    .safeParse(input);
+  if (!parsed.success) return { ok: false, message: "Add the person's name." };
+  const form = await editableForm(formId);
+  if (!form)
+    return { ok: false, message: "Only owners and editors can make extra-time links." };
+  const admin = createAdminClient();
+  if (await planBlocks(admin, form.workspace.id, "quiz_extra_time_links"))
+    return { ok: false, message: EXTRA_LINKS_LOCKED };
+  const made = await createExtraTimeLink(admin, {
+    workspaceId: form.workspace.id,
+    formId,
+    label: parsed.data.label,
+    factor: parsed.data.factor,
+    createdBy: form.user.id,
+  });
+  if (!made.ok) return made;
+  await recordAudit({
+    workspaceId: form.workspace.id,
+    actorId: form.user.id,
+    action: "form.extra_time_link_created",
+    target: { type: "form", id: formId },
+    metadata: { linkId: made.id, factor: parsed.data.factor },
+    outcome: "succeeded",
+  });
+  revalidatePath(`/forms/${formId}/share`);
+  return { ok: true, token: made.token };
+}
+
+export async function revokeExtraTimeLinkAction(
+  formId: string,
+  linkId: string,
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  const form = await editableForm(formId);
+  if (!form || !z.string().uuid().safeParse(linkId).success)
+    return { ok: false, message: "Only owners and editors can revoke extra-time links." };
+  if (
+    !(await revokeExtraTimeLink(createAdminClient(), form.workspace.id, formId, linkId))
+  )
+    return { ok: false, message: "That link is already revoked." };
+  await recordAudit({
+    workspaceId: form.workspace.id,
+    actorId: form.user.id,
+    action: "form.extra_time_link_revoked",
     target: { type: "form", id: formId },
     metadata: { linkId },
     outcome: "succeeded",

@@ -1,4 +1,6 @@
 import { formatAmount, PROVIDER_LABEL } from "@/domains/payments/config";
+import { takenText } from "@/domains/quiz/outputs";
+import { NO_ANSWER_TIMED_OUT } from "@/domains/quiz/timer";
 import { ConsentCertificateCard } from "@/components/responses/consent-certificate-card";
 import { certificateRows, type CertificateBody } from "@/domains/leads/certificates";
 import { appBaseUrlFor } from "@/domains/white-label/app-host";
@@ -519,7 +521,19 @@ export default async function ResponseDetailPage({
               )}
             </span>
           )}
-          <span>Took {formatDuration(detail.startedAt, endedAt)}</span>
+          <span>
+            Took{" "}
+            {detail.quiz?.timeTakenMs != null
+              ? takenText(detail.quiz.timeTakenMs)
+              : formatDuration(detail.startedAt, endedAt)}
+          </span>
+          {/* A timed quiz (P3 spec 49). */}
+          {detail.quiz?.timedOut && (
+            <b data-testid="timed-out" className="text-[#b42318]">
+              Timed out
+            </b>
+          )}
+          {detail.quiz?.extraTime && <span>{detail.quiz.extraTime}</span>}
           {detail.test ? (
             <TestChip revision={detail.test.revision} linkName={detail.test.linkName} />
           ) : (
@@ -858,7 +872,14 @@ export default async function ResponseDetailPage({
                 </p>
               ) : (
                 <p className="text-subtle-foreground text-[17px] leading-[1.45] font-semibold italic">
-                  {completed ? "Skipped" : "Not answered yet"}
+                  {completed &&
+                  detail.quiz &&
+                  (detail.quiz.timedOut ||
+                    detail.quiz.timedOutQuestions.includes(answer.questionId))
+                    ? NO_ANSWER_TIMED_OUT
+                    : completed
+                      ? "Skipped"
+                      : "Not answered yet"}
                 </p>
               )}
               {revisionsByQuestion.get(answer.questionId) && (

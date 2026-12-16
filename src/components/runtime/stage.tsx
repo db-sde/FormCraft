@@ -18,12 +18,16 @@ export function Stage({
   progress,
   progressLabel,
   banner,
+  corner,
   badge,
   className,
   contentClassName,
   children,
   ...props
 }: Omit<React.ComponentProps<"div">, "style"> & {
+  /** Placed by itself against the stage (the quiz timer's countdown,
+   * P3 spec 49); stays put while the content scrolls. */
+  corner?: React.ReactNode;
   theme: ThemeV1;
   mode?: StageMode;
   /** 0–1; omit to hide the bar. */
@@ -99,6 +103,7 @@ export function Stage({
           className="absolute top-[22px] left-(--st-pad-x) z-[1] h-8 max-w-40 object-contain object-left"
         />
       )}
+      {corner}
       {banner && (
         <div className="absolute top-[22px] left-1/2 z-[1] -translate-x-1/2">
           {banner}

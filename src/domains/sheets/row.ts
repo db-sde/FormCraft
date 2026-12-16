@@ -1,4 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import {
+  QUIZ_RESPONSE_COLUMNS,
+  quizFields,
+  quizOutput,
+  type QuizResponseRow,
+} from "@/domains/quiz/outputs";
 import type { Database } from "@/lib/supabase/database.types";
 import { parseFormSchema } from "@/domains/forms/schema";
 import type { AnswerMap } from "@/domains/logic";
@@ -45,7 +51,9 @@ export async function buildResponseRowForSheet(
 
   const { data: response } = await supabase
     .from("responses")
-    .select("completed_at, form_version_id, hidden_fields, random_seed")
+    .select(
+      `completed_at, form_version_id, hidden_fields, random_seed, ${QUIZ_RESPONSE_COLUMNS}`,
+    )
     .eq("id", responseId)
     .maybeSingle();
   // Choices as the respondent saw them (P1 spec 14), from the version
@@ -83,12 +91,19 @@ export async function buildResponseRowForSheet(
     }
   }
 
+  // A timed quiz (P3 spec 49): the same fields as the CSV, at the end.
+  const timed = !!schema?.meta.quizTimer;
+  const quiz = response ? quizOutput(response as QuizResponseRow) : null;
+  const quizCells = quiz ? quizFields(quiz) : null;
   return {
     header: [
       // The time in UTC, as Sheets reads a date (QA FC15-53).
       "Submitted at (UTC)",
       "Ending shown",
       ...referenceQuestions.flatMap(questionColumnLabels),
+      ...(timed
+        ? ["time_taken_seconds", "timed_out", "timed_out_questions", "extra_time"]
+        : []),
     ],
     values: [
       sheetDateTime(response?.completed_at ?? new Date().toISOString()),
@@ -98,6 +113,21 @@ export async function buildResponseRowForSheet(
           uploadNames,
         }),
       ),
+      ...(timed
+        ? [
+            quizCells?.time_taken_seconds != null
+              ? String(quizCells.time_taken_seconds)
+              : "",
+            quizCells ? (quizCells.timed_out ? "yes" : "no") : "",
+            (quizCells?.timed_out_questions ?? [])
+              .map((id) => {
+                const q = schema?.questions.find((x) => x.id === id);
+                return q ? (questionColumnLabels(q)[0] ?? id) : id;
+              })
+              .join("; "),
+            quizCells?.extra_time ?? "",
+          ]
+        : []),
     ],
   };
 }
