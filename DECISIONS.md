@@ -6808,3 +6808,16 @@ recovery code for encryption (spec 38), and new documents stored.
 - **Not built (no spec 40 yet):** the personal-links warning ("12
   contacts have phone numbers from countries this form blocks") comes
   with spec 40.
+
+## 2026-12-16 — QA retest: a form half-deleted on Free (migration 140)
+
+- **What QA saw:** "Form moved to Trash", then "Couldn't delete.
+  Nothing was removed." The form stayed in the list, and a second
+  delete worked. Moving a form to Trash was three separate requests
+  (take it offline, mark it deleted, add the Trash item), so a failure
+  after the first left it offline but listed, and the error was thrown
+  away.
+- **Now:** `trash_form` and `trash_folder` (service role only, after
+  the server's own checks) do it in one transaction, so a failure
+  changes nothing, and the action reports the real error to Sentry.
+  The plan doesn't matter: Free was only where QA happened to try it.

@@ -102,125 +102,58 @@ export async function findTrashItem(
   return data ? toItem(data as ItemRow, new Date()) : null;
 }
 
-async function responseCount(admin: Client, formIds: string[]): Promise<number> {
-  if (formIds.length === 0) return 0;
-  const { count } = await admin
-    .from("responses")
-    .select("id", { count: "exact", head: true })
-    .in("form_id", formIds);
-  return count ?? 0;
-}
-
-/** Takes the form offline: its published version is archived, so the
- * link says "This form isn't available" at once. */
-async function takeOffline(admin: Client, formIds: string[]) {
-  if (formIds.length === 0) return;
-  const { error } = await admin
-    .from("form_versions")
-    .update({ status: "archived" })
-    .in("form_id", formIds)
-    .eq("status", "published");
-  if (error) throw error;
-}
-
 export type TrashResult =
   { ok: true; itemId: string; name: string } | { ok: false; message: string };
 
-/** Moves a form to Trash with everything in it. */
+/**
+ * Moves a form to Trash with everything in it, in one transaction
+ * (`trash_form`): its published version is archived (the link says
+ * "This form isn't available" at once), it's marked deleted and the
+ * Trash item is added, or none of it happens (QA retest, 16 Dec 2026).
+ */
 export async function trashForm(
   admin: Client,
   input: { workspaceId: string; formId: string; actor: TrashActor },
 ): Promise<TrashResult> {
-  const { data: form } = await admin
-    .from("forms")
-    .select("id, title")
-    .eq("id", input.formId)
-    .eq("workspace_id", input.workspaceId)
-    .is("deleted_at", null)
-    .maybeSingle();
-  if (!form) return { ok: false, message: "Form not found." };
-
-  await takeOffline(admin, [form.id]);
-  const deletedAt = new Date().toISOString();
-  const { error } = await admin
-    .from("forms")
-    .update({ deleted_at: deletedAt, deleted_by: input.actor.userId })
-    .eq("id", form.id)
-    .is("deleted_at", null);
+  const { data, error } = await admin.rpc("trash_form", {
+    p_workspace_id: input.workspaceId,
+    p_form_id: input.formId,
+    p_actor: input.actor.userId ?? undefined,
+    p_actor_name: input.actor.name ?? "",
+  });
   if (error) throw error;
-  const { data: item, error: itemError } = await admin
-    .from("trash_items")
-    .insert({
-      workspace_id: input.workspaceId,
-      kind: "form",
-      form_id: form.id,
-      name: form.title.slice(0, 300),
-      item_count: await responseCount(admin, [form.id]),
-      deleted_by: input.actor.userId,
-      deleted_by_name: input.actor.name || null,
-      deleted_at: deletedAt,
-    })
-    .select("id")
-    .single();
-  if (itemError) throw itemError;
+  const moved = data as { item_id: string; name: string } | null;
+  if (!moved) return { ok: false, message: "Form not found." };
   await queueTrashEvents(admin, [
-    { type: "form.deleted", formId: form.id, key: item.id },
+    { type: "form.deleted", formId: input.formId, key: moved.item_id },
   ]);
-  return { ok: true, itemId: item.id, name: form.title };
+  return { ok: true, itemId: moved.item_id, name: moved.name };
 }
 
-/** Moves a folder to Trash with the forms in it. */
+/** Moves a folder to Trash with the forms in it, in one transaction
+ * (`trash_folder`), like a form. */
 export async function trashFolder(
   admin: Client,
   input: { workspaceId: string; folderId: string; actor: TrashActor },
 ): Promise<TrashResult> {
-  const { data: folder } = await admin
-    .from("folders")
-    .select("id, name")
-    .eq("id", input.folderId)
-    .eq("workspace_id", input.workspaceId)
-    .is("deleted_at", null)
-    .maybeSingle();
-  if (!folder) return { ok: false, message: "Folder not found." };
-
-  const { data: forms, error: formsError } = await admin
-    .from("forms")
-    .select("id")
-    .eq("folder_id", folder.id)
-    .is("deleted_at", null);
-  if (formsError) throw formsError;
-  const formIds = (forms ?? []).map((f) => f.id);
-
-  await takeOffline(admin, formIds);
-  const deletedAt = new Date().toISOString();
-  const stamp = { deleted_at: deletedAt, deleted_by: input.actor.userId };
-  if (formIds.length) {
-    const { error } = await admin.from("forms").update(stamp).in("id", formIds);
-    if (error) throw error;
-  }
-  const { error } = await admin.from("folders").update(stamp).eq("id", folder.id);
+  const { data, error } = await admin.rpc("trash_folder", {
+    p_workspace_id: input.workspaceId,
+    p_folder_id: input.folderId,
+    p_actor: input.actor.userId ?? undefined,
+    p_actor_name: input.actor.name ?? "",
+  });
   if (error) throw error;
-  const { data: item, error: itemError } = await admin
-    .from("trash_items")
-    .insert({
-      workspace_id: input.workspaceId,
-      kind: "folder",
-      folder_id: folder.id,
-      form_ids: formIds,
-      name: folder.name.slice(0, 300),
-      item_count: await responseCount(admin, formIds),
-      deleted_by: input.actor.userId,
-      deleted_by_name: input.actor.name || null,
-      deleted_at: deletedAt,
-    })
-    .select("id")
-    .single();
-  if (itemError) throw itemError;
+  const moved = data as { item_id: string; name: string; form_ids: string[] } | null;
+  if (!moved) return { ok: false, message: "Folder not found." };
   await queueTrashEvents(
     admin,
-    formIds.map((formId) => ({ type: "form.deleted" as const, formId, key: item.id })),
+    moved.form_ids.map((formId) => ({
+      type: "form.deleted" as const,
+      formId,
+      key: moved.item_id,
+    })),
   );
-  return { ok: true, itemId: item.id, name: folder.name };
+  return { ok: true, itemId: moved.item_id, name: moved.name };
 }
 
 /**

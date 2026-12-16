@@ -785,6 +785,14 @@ never runs (production doesn't install plpgsql_check). Behaviour is
 unchanged. A new function that creates a temporary table needs the same
 line, or the lint step fails.
 
+## Moving to Trash in one step (migration 140)
+
+- `trash_form(workspace, form, actor?, actor_name?)` and
+  `trash_folder(…)` (service role): take the forms offline, mark them
+  deleted and add the Trash item in one transaction, or do nothing.
+  They return `{item_id, name[, form_ids]}`, or null when there's
+  nothing to delete.
+
 ## Restrict by country (migration 139, P3 spec 54)
 
 - `forms.geo_rule` (jsonb, null = off): `mode` (`allow`/`block`),

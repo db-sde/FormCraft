@@ -53,6 +53,7 @@ import type { Json } from "@/lib/supabase/database.types";
 import { notSetUpMessage } from "@/lib/not-set-up";
 import { planBlocks } from "@/domains/billing/entitlements";
 import { actorName, trashFolder, trashForm } from "@/domains/trash";
+import { reportError } from "@/lib/observability/report";
 
 export async function createFormAction(): Promise<void> {
   const { supabase, user, workspace } = await getCurrentWorkspace();
@@ -410,7 +411,13 @@ export async function deleteFormAction(
     revalidatePath("/dashboard");
     revalidatePath("/trash");
     return { ok: true };
-  } catch {
+  } catch (error) {
+    // Nothing was changed (it's one transaction); say why in the reports.
+    reportError(error, {
+      operation: "forms.trash",
+      formId,
+      workspaceId: workspace.id,
+    });
     return { ok: false, message: "Couldn't delete the form. Please try again." };
   }
 }
@@ -626,6 +633,8 @@ export async function deleteFolderAction(folderId: string): Promise<FolderResult
     revalidatePath("/trash");
     return { ok: true };
   } catch (error) {
+    if (!(error instanceof FolderError))
+      reportError(error, { operation: "folders.trash", workspaceId: ctx.workspace.id });
     return {
       ok: false,
       message: error instanceof FolderError ? error.message : "Couldn't delete it.",

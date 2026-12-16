@@ -233,6 +233,53 @@ describe("a form in Trash", () => {
     expect(direct ?? []).toEqual([]);
   });
 
+  it("goes all at once or not at all: a failure part way leaves it live and listed", async () => {
+    // QA retest (16 Dec 2026): "Form moved to Trash", then "Couldn't
+    // delete. Nothing was removed." with the form left offline. Force the
+    // last step to fail: a leftover Trash item for the same form.
+    const f = await form("Wakad open house");
+    const { data: stale } = await admin
+      .from("trash_items")
+      .insert({ workspace_id: workspaceId, kind: "form", form_id: f.id, name: "stale" })
+      .select("id")
+      .single();
+    await expect(
+      trashForm(admin, { workspaceId, formId: f.id, actor: actor() }),
+    ).rejects.toBeTruthy();
+    const { data: still } = await admin
+      .from("forms")
+      .select("deleted_at")
+      .eq("id", f.id)
+      .single();
+    expect(still?.deleted_at).toBeNull();
+    const { data: version } = await admin
+      .from("form_versions")
+      .select("status")
+      .eq("id", f.versionId)
+      .single();
+    expect(version?.status).toBe("published");
+
+    // Without it, the same delete goes through; through the API there's
+    // no person, only the key's name.
+    await admin.from("trash_items").delete().eq("id", stale!.id);
+    const result = await trashForm(admin, {
+      workspaceId,
+      formId: f.id,
+      actor: { userId: null, name: "API key: Zapier" },
+    });
+    expect(result.ok).toBe(true);
+    const { data: item } = await admin
+      .from("trash_items")
+      .select("deleted_by, deleted_by_name")
+      .eq("form_id", f.id)
+      .single();
+    expect(item).toEqual({ deleted_by: null, deleted_by_name: "API key: Zapier" });
+    // A second delete finds nothing to delete.
+    expect(await trashForm(admin, { workspaceId, formId: f.id, actor: actor() })).toEqual(
+      { ok: false, message: "Form not found." },
+    );
+  });
+
   it("comes back as an unpublished draft with its responses, integrations off with a note", async () => {
     const f = await form("Old brochure request");
     const responseId = await response(f, "rahul@example.com");

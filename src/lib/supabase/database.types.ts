@@ -7540,6 +7540,24 @@ export type Database = {
           out_question: string;
         }[];
       };
+      trash_folder: {
+        Args: {
+          p_actor?: string;
+          p_actor_name?: string;
+          p_folder_id: string;
+          p_workspace_id: string;
+        };
+        Returns: Json;
+      };
+      trash_form: {
+        Args: {
+          p_actor?: string;
+          p_actor_name?: string;
+          p_form_id: string;
+          p_workspace_id: string;
+        };
+        Returns: Json;
+      };
       trash_responses: { Args: { p_ids: string[]; p_item: string }; Returns: number };
       unpublish_form: { Args: { target_form_id: string }; Returns: undefined };
       unschedule_background_jobs: {
