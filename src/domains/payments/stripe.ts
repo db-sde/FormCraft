@@ -56,13 +56,17 @@ export async function createCheckout(
     amountMinor: number;
     successUrl: string;
     cancelUrl: string;
+    /** A test response's test keys (P3 spec 55), in place of the live ones. */
+    secrets?: StripeSecrets;
   },
   fetchImpl: typeof fetch = fetch,
 ): Promise<
   | { ok: true; id: string; url: string; livemode: boolean }
   | { ok: false; message: string }
 > {
-  const secrets = await loadCredential<StripeSecrets>(admin, input.workspaceId, "stripe");
+  const secrets =
+    input.secrets ??
+    (await loadCredential<StripeSecrets>(admin, input.workspaceId, "stripe"));
   if (!secrets) return { ok: false, message: "Payments aren't set up for this form." };
   const res = await fetchImpl(`${apiBase()}/v1/checkout/sessions`, {
     method: "POST",

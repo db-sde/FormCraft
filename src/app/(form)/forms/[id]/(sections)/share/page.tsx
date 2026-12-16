@@ -25,6 +25,9 @@ import { ShareWordPress } from "@/components/forms/share-wordpress";
 import { customDomainOf } from "@/domains/domains/custom-domains";
 import { effectiveWhiteLabel } from "@/domains/white-label";
 import { canAdmin } from "@/domains/workspaces";
+import { TestLinksCard, type TestLinkItem } from "@/components/forms/test-links-card";
+import { assignableMembers } from "@/domains/responses/records";
+import { isActive } from "@/domains/testing/settings";
 
 export async function generateMetadata({
   params,
@@ -45,8 +48,15 @@ export default async function SharePage({
 }) {
   const { id: formId } = await params;
   const { embed } = await searchParams;
-  const { supabase, workspace, form, isLive, hasUnpublishedChanges, publishState } =
-    await loadFormForPage(formId);
+  const {
+    supabase,
+    workspace,
+    form,
+    isLive,
+    hasUnpublishedChanges,
+    publishState,
+    viewOnly,
+  } = await loadFormForPage(formId);
   const [draft, published, settings, { entitlements }] = await Promise.all([
     getDraftForEdit(supabase, formId, workspace.id),
     getPublishedSchema(supabase, formId),
@@ -60,10 +70,11 @@ export default async function SharePage({
     savesUnfinished: settings?.savePartialResponses ?? true,
   });
 
-  const [embedStats, customHost, whiteLabel] = await Promise.all([
+  const [embedStats, customHost, whiteLabel, testLinks] = await Promise.all([
     embedStatsFor(supabase, formId),
     customDomainOf(supabase, workspace.id).catch(() => null),
     effectiveWhiteLabel(supabase, workspace.id).catch(() => null),
+    viewOnly ? null : testLinksFor(supabase, formId, workspace.id),
   ]);
   const { data: embedAllowed } = await supabase
     .from("forms")
@@ -261,6 +272,21 @@ export default async function SharePage({
         </div>
       )}
 
+      {testLinks && (
+        <SettingsSection
+          title="Test links"
+          description="Run the form for real, or try unpublished changes, without counting responses."
+          wide
+        >
+          <TestLinksCard
+            formId={formId}
+            links={testLinks}
+            published={!!published}
+            linkBase={`${customHost ? `https://${customHost}` : appUrl}/t/`}
+          />
+        </SettingsSection>
+      )}
+
       <SettingsSection
         title={leadCapture.title}
         description={leadCapture.description}
@@ -328,4 +354,45 @@ async function embedStatsFor(
         .gte("created_at", since),
     ]);
   return { impressions, opens, completed: completed ?? 0, wordpress: wordpress ?? 0 };
+}
+
+/** The form's working test links (P3 spec 55), newest first, with how
+ * many test responses each has sent. Read through row-level security. */
+async function testLinksFor(
+  supabase: Awaited<ReturnType<typeof loadFormForPage>>["supabase"],
+  formId: string,
+  workspaceId: string,
+): Promise<TestLinkItem[]> {
+  const [{ data: rows }, { data: tests }, members] = await Promise.all([
+    supabase
+      .from("form_test_links")
+      .select("id, name, target, created_by, created_at, expires_at, revoked_at")
+      .eq("form_id", formId)
+      .is("revoked_at", null)
+      .order("created_at", { ascending: false })
+      .limit(50),
+    supabase
+      .from("responses")
+      .select("test_link_id")
+      .eq("form_id", formId)
+      .eq("is_test", true)
+      .not("test_link_id", "is", null)
+      .limit(1000),
+    assignableMembers(supabase, workspaceId),
+  ]);
+  const counts = new Map<string, number>();
+  for (const t of tests ?? [])
+    if (t.test_link_id) counts.set(t.test_link_id, (counts.get(t.test_link_id) ?? 0) + 1);
+  const names = new Map(members.map((m) => [m.id, m.name]));
+  return (rows ?? [])
+    .filter((r) => isActive(r))
+    .map((r) => ({
+      id: r.id,
+      name: r.name,
+      target: r.target === "draft" ? "draft" : "live",
+      madeBy: (r.created_by && names.get(r.created_by)) || "A former teammate",
+      createdAt: r.created_at,
+      expiresAt: r.expires_at,
+      tests: counts.get(r.id) ?? 0,
+    }));
 }

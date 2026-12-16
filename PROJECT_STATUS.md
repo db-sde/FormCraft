@@ -1,8 +1,30 @@
 # Project Status
 
-Last updated: 2026-12-15
+Last updated: 2026-12-16
 
 ## Current milestone
+
+**P3 pack** (`haikuform-p3-features.zip`, 16 Dec 2026, 23 specs).
+Owner's order: quick wins first (55, 54, 52, 49, 56, 57), then tracks
+A (29, 30, 26, 28, 27, 31), B (39, 40, 41, 42, 62), C (58, 50) and
+D (59, 60, 51, 38). See DECISIONS.md (2026-12-16).
+
+- **Spec 55, test or staging mode: built, not deployed.** Migration 138
+  is applied locally only; it needs the owner's OK for production before
+  the code goes to `main`.
+  - Share → Test links (five per form): live version or draft, expiry,
+    owner emails with "[Test]", confirmation only to members, webhooks
+    marked as tests, keep 7/30/90 days. Copy once; revoke.
+  - `/t/<token>` runs the form with a fixed "Test mode" banner (and
+    "Draft r14"), through a closed or full form, without counting.
+  - Builder → Preview → "Test the draft" opens a 24-hour draft link.
+  - Responses: Live / Test / All, a Test tag with the revision and link,
+    "Clear test responses", exports with "Is test".
+  - Integrations log "Skipped: test" with "Send this one".
+  - Settings → Connections → Payments in test mode: Stripe and Razorpay
+    test keys; without them, simulated payments.
+
+**P2 + Flywheel pack** (previous).
 
 **P2 + Flywheel pack** (`P2 + Flywheel features.zip`, 14 Dec 2026).
 Owner's order: growth flywheel version 1 first, then the P2 specs with

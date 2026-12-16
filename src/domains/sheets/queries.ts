@@ -145,7 +145,7 @@ export async function disconnectForm(
 
 export type SyncLogEntry = {
   id: string;
-  status: "pending" | "succeeded" | "failed" | "exhausted";
+  status: "pending" | "succeeded" | "failed" | "exhausted" | "skipped";
   attemptCount: number;
   lastError: string | null;
   createdAt: string;
@@ -186,7 +186,7 @@ export async function enqueueSheetsSync(
 ): Promise<string | null> {
   const { data: response, error: responseError } = await admin
     .from("responses")
-    .select("status, spam_suspected")
+    .select("status, spam_suspected, is_test")
     .eq("id", responseId)
     .maybeSingle();
   if (responseError) throw responseError;
@@ -204,7 +204,16 @@ export async function enqueueSheetsSync(
   const { data: inserted, error: insertError } = await admin
     .from("sheets_sync_log")
     .upsert(
-      { connection_id: connection.id, response_id: responseId, status: "pending" },
+      // A test response (P3 spec 55) is logged, not sent; "Send this one"
+      // sends it on purpose.
+      response.is_test
+        ? {
+            connection_id: connection.id,
+            response_id: responseId,
+            status: "skipped" as const,
+            last_error: "Skipped: test",
+          }
+        : { connection_id: connection.id, response_id: responseId, status: "pending" },
       { onConflict: "connection_id,response_id", ignoreDuplicates: true },
     )
     .select("id")
@@ -241,6 +250,7 @@ export async function enqueueSheetsUpdate(
     return;
   }
   if (job.status !== "succeeded" && job.status !== "exhausted") return;
+  // (A skipped test stays skipped.)
   const { error } = await admin
     .from("sheets_sync_log")
     .update({

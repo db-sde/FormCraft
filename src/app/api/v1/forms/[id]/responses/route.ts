@@ -62,6 +62,7 @@ export async function GET(
       )
       .eq("form_id", id)
       .eq("status", "completed")
+      .eq("is_test", false)
       .eq("spam_suspected", false)
       .order("completed_at", { ascending: false })
       .order("id", { ascending: false })

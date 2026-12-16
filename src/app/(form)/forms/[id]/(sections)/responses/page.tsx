@@ -56,6 +56,7 @@ import {
 } from "@/components/responses/phone-inbox";
 import { FilterChip, type FilterGroup } from "@/components/responses/filter-chip";
 import { ReviewChip } from "@/components/responses/review-chip";
+import { TestChip, TestSwitch } from "@/components/responses/test-switch";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { CrossTabView } from "@/components/responses/crosstab-view";
 import { FeedbackReportView } from "@/components/responses/feedback-report-view";
@@ -116,6 +117,8 @@ type Params = {
   show?: string;
   /** "1": blocked repeat attempts instead of responses (P1 spec 8). */
   blocked?: string;
+  /** "test" or "all": test responses (P3 spec 55); live by default. */
+  kind?: string;
   /** Question by question (Formflow features, stage 1). */
   range?: string;
   device?: string;
@@ -519,7 +522,9 @@ export default async function ResponsesPage({
     period: period.id,
     search: sp.search,
     source: sp.source,
+    kind: sp.kind,
   });
+  const kind = fromUrl.kind ?? "live";
   // Records view (F-03): only a known status, and only a teammate who can
   // be assigned (or "none").
   const members = await assignableMembers(supabase, workspace.id);
@@ -559,6 +564,7 @@ export default async function ResponsesPage({
             reviewStatus,
             assigneeId: assignee,
             inbox,
+            kind,
           })
         : null,
       getResponseCounts(supabase, formId),
@@ -615,6 +621,7 @@ export default async function ResponsesPage({
     y: tab === "crosstab" ? crossColumn : undefined,
     show: inbox,
     blocked: blockedView ? "1" : undefined,
+    kind: kind === "live" ? undefined : kind,
   };
   const href = (
     patch: Partial<Record<keyof typeof current | "page", string | undefined>>,
@@ -633,7 +640,8 @@ export default async function ResponsesPage({
     reviewStatus ||
     assignee ||
     filters.source ||
-    inbox
+    inbox ||
+    kind !== "live"
   );
   const memberName = new Map(members.map((m) => [m.id, m.name]));
 
@@ -652,7 +660,8 @@ export default async function ResponsesPage({
     responses?.totalCount ??
     summary?.total ??
     (sp.view === "incomplete" ? counts.partial : counts.completed);
-  const hasAnyResponses = counts.completed + counts.partial > 0;
+  // Test responses (P3 spec 55) count here: their switch is on the page.
+  const hasAnyResponses = counts.completed + counts.partial + counts.test > 0;
   // Before the first response, people may still have opened the form and
   // left at question 1: Question by question shows that, so its tab opens
   // with no responses and the empty state links to it.
@@ -689,6 +698,7 @@ export default async function ResponsesPage({
       status: current.status,
       assignee: current.assignee,
       source: current.source,
+      kind: current.kind,
     }).filter((e): e is [string, string] => typeof e[1] === "string"),
   );
 
@@ -862,6 +872,21 @@ export default async function ResponsesPage({
               </nav>
             )}
           </div>
+
+          {tab === "table" && (counts.test > 0 || kind !== "live") && (
+            <TestSwitch
+              formId={formId}
+              kind={kind}
+              live={counts.completed}
+              test={counts.test}
+              hrefs={{
+                live: href({ kind: undefined, page: undefined, blocked: undefined }),
+                test: href({ kind: "test", page: undefined, blocked: undefined }),
+                all: href({ kind: "all", page: undefined, blocked: undefined }),
+              }}
+              canClear={!viewOnly}
+            />
+          )}
 
           <div className="flex flex-wrap items-end justify-between gap-5 max-md:hidden">
             <div>
@@ -1554,6 +1579,10 @@ function buildTable(
     cells[completed ? "submitted" : "last_active"] = (
       <span className="text-muted-foreground inline-flex items-center gap-1.5">
         <LocalTime variant="day" iso={when} />
+        {/* A test response (P3 spec 55): what it tested, and its link. */}
+        {item.test && (
+          <TestChip revision={item.test.revision} linkName={item.test.linkName} />
+        )}
         {/* Changed from the respondent's edit link (P2 spec 6). */}
         {item.edited && (
           <span

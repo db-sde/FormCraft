@@ -52,6 +52,8 @@ export type WebhookPayload = {
   changed?: string[];
   /** The response's consent certificate (P2 spec 5), when it has one. */
   consentCertificateId?: string;
+  /** A test response (P3 spec 55); absent on real ones. */
+  test?: true;
 };
 
 /** Deterministic key ordering so the same logical event always
@@ -70,6 +72,7 @@ export function buildWebhookPayload(input: {
   calculations?: Record<string, number>;
   shownLabels?: Record<string, string[]>;
   consentCertificateId?: string | null;
+  test?: boolean;
 }): WebhookPayload {
   return {
     eventId: input.eventId,
@@ -86,6 +89,7 @@ export function buildWebhookPayload(input: {
     ...(input.consentCertificateId
       ? { consentCertificateId: input.consentCertificateId }
       : {}),
+    ...(input.test ? { test: true as const } : {}),
   };
 }
 

@@ -837,6 +837,8 @@ export function isReplayable(job: {
   return (
     job.status === "skipped" &&
     job.action === "sync_response" &&
-    /disconnected|reconnect/i.test(job.last_error ?? "")
+    // A test response's (P3 spec 55): "Send this one".
+    (/disconnected|reconnect/i.test(job.last_error ?? "") ||
+      job.last_error === "Skipped: test")
   );
 }

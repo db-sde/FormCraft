@@ -7,7 +7,8 @@ import { getWorkspacePlan } from "@/domains/billing/entitlements";
 import { walkForm } from "@/domains/logic/walk";
 import { getOrder, saveOrder } from "@/domains/responses/orders";
 import type { OrderLine } from "@/domains/forms/products";
-import { loadCredential } from "@/domains/integrations/credentials";
+import { randomUUID } from "node:crypto";
+import { isStripeTestKey, paymentSecrets } from "./test-mode";
 import { logResponseEvent } from "@/domains/responses/timeline";
 import { issueDocumentsForResponse } from "@/domains/documents/issue";
 import { dispatchDueMetaEvents, enqueueMetaPurchase } from "@/domains/meta/capi";
@@ -85,6 +86,8 @@ type Payable = {
   subtotal: number;
   lines: OrderLine[] | null;
   paymentStatus: string | null;
+  /** A test response (P3 spec 55): test keys only, or simulated. */
+  test: boolean;
 };
 
 /** The response's payment, or null when its form takes none. */
@@ -95,7 +98,7 @@ async function loadPayable(
   const { data: response } = await admin
     .from("responses")
     .select(
-      "id, form_id, form_version_id, random_seed, completed_at, status, spam_suspected, forms!inner(workspace_id, title, payment_config)",
+      "id, form_id, form_version_id, random_seed, completed_at, status, spam_suspected, is_test, forms!inner(workspace_id, title, payment_config)",
     )
     .eq("id", responseId)
     .maybeSingle();
@@ -162,6 +165,7 @@ async function loadPayable(
       subtotal: amount.minor,
       lines: order?.lines ?? null,
       paymentStatus: payment?.status ?? null,
+      test: response.is_test,
     },
   };
 }
@@ -253,6 +257,9 @@ export async function quotePayment(
 
 export type StartResult =
   | { kind: "paid" }
+  /** A test response with no test keys (P3 spec 55): the respondent
+   * picks what happens, and nothing is charged. */
+  | { kind: "simulated"; amount: number; currency: string }
   | { kind: "error"; message: string }
   | { kind: "redirect"; url: string }
   | {
@@ -316,6 +323,57 @@ async function markPending(admin: Client, p: Payable, attempt: AttemptRow) {
 }
 
 /**
+ * "Pay (simulated)" or "Fail (simulated)" (P3 spec 55): a test
+ * response's payment when the workspace has no test keys. Recorded as an
+ * attempt like any other, never in live mode, and refused for anything
+ * but a test response.
+ */
+export async function simulatePayment(
+  admin: Client,
+  responseId: string,
+  outcome: "paid" | "failed",
+  couponCode?: string | null,
+): Promise<{ ok: true; status: "paid" | "failed" } | { ok: false; message: string }> {
+  const loaded = await loadPayable(admin, responseId);
+  if (!loaded) return { ok: false, message: "There's nothing to pay." };
+  if (!loaded.ok) return { ok: false, message: loaded.message };
+  const p = loaded.payable;
+  if (!p.test) return { ok: false, message: "There's nothing to pay." };
+  if (p.paymentStatus === "paid" || p.paymentStatus === "refunded")
+    return { ok: true, status: "paid" };
+  if (await paymentSecrets(admin, p.workspaceId, p.config.provider, true))
+    return { ok: false, message: "This form has test keys: pay with them." };
+  const priced = await price(admin, p, couponCode, Date.now());
+  if (priced.couponError) return { ok: false, message: priced.couponError };
+  const ref = `sim_${randomUUID().replaceAll("-", "")}`;
+  const { data: row, error } = await admin
+    .from("payment_attempts")
+    .insert({
+      response_id: responseId,
+      form_id: p.formId,
+      subtotal: priced.quote.subtotal,
+      discount: priced.quote.discount,
+      amount: priced.quote.total,
+      currency: priced.quote.currency,
+      coupon_id: priced.couponId,
+      coupon_code: priced.quote.coupon?.code ?? null,
+      provider: p.config.provider,
+      provider_ref: ref,
+      livemode: false,
+    })
+    .select("*")
+    .single();
+  if (error || !row) throw error ?? new Error("attempt not saved");
+  await markPending(admin, p, row);
+  if (outcome === "paid") {
+    await confirmAttemptPaid(admin, ref, `${ref}_pay`);
+    return { ok: true, status: "paid" };
+  }
+  await markAttemptFailed(admin, ref, "failed", "Failed (simulated)");
+  return { ok: true, status: "failed" };
+}
+
+/**
  * Starts (or resumes) paying for a response. Razorpay: an order for the
  * in-form Checkout. Stripe: a Checkout page to send the respondent to.
  * Free after a coupon: recorded as paid at once.
@@ -370,13 +428,28 @@ export async function startPayment(
     return { kind: "paid" };
   }
 
+  if (p.test) {
+    // Test keys only, never live ones: with none, it's simulated.
+    const hasTestKeys = await paymentSecrets(
+      admin,
+      p.workspaceId,
+      p.config.provider,
+      true,
+    );
+    if (!hasTestKeys)
+      return { kind: "simulated", amount: quote.total, currency: quote.currency };
+  }
+
   if (p.config.provider === "razorpay") {
-    const secrets = await loadCredential<RazorpaySecrets>(
+    const secrets = await paymentSecrets<RazorpaySecrets>(
       admin,
       p.workspaceId,
       "razorpay",
+      p.test,
     );
     if (!secrets)
+      return { kind: "error", message: "Payments aren't set up for this form." };
+    if (p.test && !isTestKey(secrets.keyId))
       return { kind: "error", message: "Payments aren't set up for this form." };
     let row = await openAttempt(admin, p, priced, 7 * 86_400_000);
     if (!row) {
@@ -417,8 +490,15 @@ export async function startPayment(
     };
   }
 
-  const secrets = await loadCredential<StripeSecrets>(admin, p.workspaceId, "stripe");
+  const secrets = await paymentSecrets<StripeSecrets>(
+    admin,
+    p.workspaceId,
+    "stripe",
+    p.test,
+  );
   if (!secrets)
+    return { kind: "error", message: "Payments aren't set up for this form." };
+  if (p.test && !isStripeTestKey(secrets.secretKey))
     return { kind: "error", message: "Payments aren't set up for this form." };
   // A Checkout Session stays open for 24 hours: reuse one for the same
   // amount rather than letting two be paid.
@@ -439,6 +519,7 @@ export async function startPayment(
       amountMinor: quote.total,
       successUrl: `${back}?session_id={CHECKOUT_SESSION_ID}`,
       cancelUrl: `${back}?response=${responseId}&canceled=1`,
+      ...(p.test ? { secrets } : {}),
     },
     fetchImpl,
   );

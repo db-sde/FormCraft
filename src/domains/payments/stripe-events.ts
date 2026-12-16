@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
-import { loadCredential } from "@/domains/integrations/credentials";
+import { attemptIsTest, paymentSecrets } from "./test-mode";
 import { confirmAttemptPaid, markAttemptFailed, recordRefund } from "./flow";
 import { stripeApiBase, type Session, type StripeSecrets } from "./stripe";
 
@@ -109,7 +109,13 @@ export async function refreshFromStripe(
   fetchImpl: typeof fetch = fetch,
 ): Promise<"paid" | "pending" | "failed" | "expired" | "canceled" | "refunded" | null> {
   if (!/^cs_(test|live)_[A-Za-z0-9]+$/.test(sessionId)) return null;
-  const secrets = await loadCredential<StripeSecrets>(admin, workspaceId, "stripe");
+  // A test response's session was made with the test keys (P3 spec 55).
+  const secrets = await paymentSecrets<StripeSecrets>(
+    admin,
+    workspaceId,
+    "stripe",
+    await attemptIsTest(admin, sessionId),
+  );
   if (!secrets) return null;
   const res = await fetchImpl(`${stripeApiBase()}/v1/checkout/sessions/${sessionId}`, {
     headers: { Authorization: `Bearer ${secrets.secretKey}` },

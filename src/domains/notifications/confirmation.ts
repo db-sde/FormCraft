@@ -2,7 +2,8 @@ import "server-only";
 import { Resend } from "resend";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "@/lib/supabase/database.types";
+import type { Database, Json } from "@/lib/supabase/database.types";
+import { readTestSettings } from "@/domains/testing/settings";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import { compileFormSchema, parseFormSchema } from "@/domains/forms/schema";
 import { translateSchema } from "@/domains/forms/i18n";
@@ -199,7 +200,11 @@ export type ConfirmationResult =
         | "email_quota"
         | "no_api_key"
         | "spam"
-        | "send_failed";
+        | "send_failed"
+        /** A test (P3 spec 55) whose link has the confirmation off, or
+         * whose address isn't a member of the workspace. */
+        | "test_off"
+        | "test_outside_workspace";
     };
 
 /** The email's subject, message and button in `language`, line by line
@@ -235,6 +240,23 @@ export async function translatedConfirmation(
 
 /** Sends the confirmation for a completed response, at most once.
  * Never throws: it runs after the response is saved. Service role. */
+/** Whether this address belongs to a member of the workspace. */
+export async function isMemberEmail(
+  admin: Client,
+  workspaceId: string,
+  email: string,
+): Promise<boolean> {
+  const { data } = await admin
+    .from("workspace_members")
+    .select("profiles!inner(email)")
+    .eq("workspace_id", workspaceId);
+  const wanted = email.trim().toLowerCase();
+  return (data ?? []).some(
+    (m) =>
+      (m.profiles as { email: string | null } | null)?.email?.toLowerCase() === wanted,
+  );
+}
+
 export async function sendConfirmationEmail(
   admin: Client,
   responseId: string,
@@ -257,7 +279,7 @@ export async function sendConfirmationEmail(
     const { data: response } = await admin
       .from("responses")
       .select(
-        "form_id, form_version_id, status, spam_suspected, hidden_fields, random_seed, completed_at, language, forms!inner(workspace_id)",
+        "form_id, form_version_id, status, spam_suspected, hidden_fields, random_seed, completed_at, language, is_test, forms!inner(workspace_id), form_test_links(settings)",
       )
       .eq("id", responseId)
       .single();
@@ -288,6 +310,16 @@ export async function sendConfirmationEmail(
     const question = schema.questions.find((q) => q.id === settings.recipientQuestionId);
     const to = recipientFrom(question, answers[settings.recipientQuestionId]);
     if (!to) return { sent: false, reason: "no_recipient" };
+    // A test never emails anyone outside the workspace, so a colleague
+    // typing a customer's address can't reach that customer.
+    if (response.is_test) {
+      const testSettings = readTestSettings(
+        (response.form_test_links as { settings: Json } | null)?.settings,
+      );
+      if (testSettings.confirmation === "off") return { sent: false, reason: "test_off" };
+      if (!(await isMemberEmail(admin, workspaceId, to)))
+        return { sent: false, reason: "test_outside_workspace" };
+    }
 
     const send =
       options.send ??

@@ -553,12 +553,14 @@ async function editsSectionData(
       .select("id", { count: "exact", head: true })
       .eq("form_id", formId)
       .eq("status", "completed")
+      .eq("is_test", false)
       .gte("completed_at", since),
     admin
       .from("responses")
       .select("id", { count: "exact", head: true })
       .eq("form_id", formId)
       .eq("status", "completed")
+      .eq("is_test", false)
       .gte("completed_at", since)
       .gt("edit_count", 0),
   ]);

@@ -788,7 +788,8 @@ function completedQuery(supabase: Client, formId: string, filters: ResponseFilte
     .from("responses")
     .select(select, { count: "exact" })
     .eq("form_id", formId)
-    .eq("status", "completed");
+    .eq("status", "completed")
+    .eq("is_test", false);
   if (filters.since) query = query.gte("completed_at", filters.since.toISOString());
   if (filters.endingId) query = query.eq("ending_id", filters.endingId);
   if (answer) {

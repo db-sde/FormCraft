@@ -274,6 +274,7 @@ test.describe("phase 5", () => {
       );
       await page.goto(`/forms/${formId}`);
       await page.getByRole("button", { name: "Preview" }).first().click();
+      await page.getByRole("menuitem", { name: "Preview (nothing is saved)" }).click();
       // The email question comes first.
       const dialog = page.getByRole("dialog");
       await dialog.getByRole("textbox").first().fill("ada@example.com");

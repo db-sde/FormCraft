@@ -28,6 +28,8 @@ export async function GET(
         "id, form_id, completed_at, ending_id, status, calculations, form_version_id, hidden_fields, random_seed, answers(question_id, value), forms!inner(workspace_id, confidential), consent_certificates(id)",
       )
       .eq("id", id)
+      // Test responses (P3 spec 55) stay out of the API, as from its list.
+      .eq("is_test", false)
       .maybeSingle();
     if (
       !r ||

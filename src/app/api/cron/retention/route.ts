@@ -11,6 +11,7 @@ import { rejectUnlessCron } from "@/lib/http/cron-auth";
 import type { Json } from "@/lib/supabase/database.types";
 import { purgeOldBlockedRepeats } from "@/domains/responses/repeats";
 import { purgeExpiredTrash } from "@/domains/trash";
+import { purgeExpiredTestResponses } from "@/domains/testing/responses";
 
 // A batch of background work: bounded explicitly (seconds).
 export const maxDuration = 60;
@@ -65,6 +66,10 @@ async function run(request: NextRequest) {
     ),
     completed_responses: await job(admin, "completed_responses", () =>
       purgeExpiredCompletedResponses(admin),
+    ),
+    // Test responses (P3 spec 55) past their link's keep period.
+    test_responses: await job(admin, "test_responses", () =>
+      purgeExpiredTestResponses(admin),
     ),
     // Trash (P1 spec 11): what has waited 30 days, with its files.
     trash: await job(admin, "trash", () => purgeExpiredTrash(admin)),

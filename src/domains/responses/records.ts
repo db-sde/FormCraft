@@ -231,13 +231,25 @@ export async function replayAttempt(
     next_attempt_at: new Date().toISOString(),
   };
   let integration: string | null = null;
+  // A test response's skipped delivery (P3 spec 55) may be sent on
+  // purpose, too.
+  const table = input.target === "webhook" ? "webhook_deliveries" : "sheets_sync_log";
+  const { data: current } = await admin
+    .from(table)
+    .select("status, last_error")
+    .eq("id", input.id)
+    .eq("response_id", input.responseId)
+    .maybeSingle();
+  const sendTest =
+    current?.status === "skipped" && current.last_error === "Skipped: test";
+  const from = sendTest ? (["skipped"] as const) : (["failed", "exhausted"] as const);
   if (input.target === "webhook") {
     const { data } = await admin
       .from("webhook_deliveries")
       .update(reset)
       .eq("id", input.id)
       .eq("response_id", input.responseId)
-      .in("status", ["failed", "exhausted"])
+      .in("status", [...from])
       .select("id, webhook_endpoints(kind)");
     if (!data?.length) return false;
     integration = (data[0].webhook_endpoints as { kind: string } | null)?.kind ?? null;
@@ -247,7 +259,7 @@ export async function replayAttempt(
       .update(reset)
       .eq("id", input.id)
       .eq("response_id", input.responseId)
-      .in("status", ["failed", "exhausted"])
+      .in("status", [...from])
       .select("id");
     if (!data?.length) return false;
   }
@@ -255,7 +267,12 @@ export async function replayAttempt(
     responseId: input.responseId,
     kind: "replay",
     actorId: input.actorId,
-    detail: { target: input.target, integration, attempt: input.id },
+    detail: {
+      target: input.target,
+      integration,
+      attempt: input.id,
+      ...(sendTest ? { test: true } : {}),
+    },
   });
   return true;
 }

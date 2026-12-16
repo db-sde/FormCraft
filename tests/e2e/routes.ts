@@ -82,6 +82,7 @@ export const PAGE_ROUTES = [
   "/r/[slug]",
   "/consent/verify",
   "/subscribed",
+  "/t/[token]",
   "/invite/[token]",
   "/f/[slug]/payment",
   "/clients",
@@ -97,6 +98,7 @@ export const PAGE_ROUTES = [
 export const HANDLER_ROUTES: Record<string, string> = {
   "/api/payments/quote": "phase7.spec.ts",
   "/api/payments/start": "phase7.spec.ts",
+  "/api/payments/simulate": "test-mode.spec.ts",
   "/api/payments/razorpay/verify": "phase7.spec.ts",
   "/api/payments/razorpay/[workspaceId]": "phase7.spec.ts",
   "/api/connectors/[provider]/authorize": "phase5.spec.ts",

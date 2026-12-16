@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "@/lib/supabase/database.types";
+import type { Database, Json } from "@/lib/supabase/database.types";
+import { readTestSettings } from "@/domains/testing/settings";
 import { takeQuota } from "@/domains/billing/quotas";
 import { getWorkspacePlan } from "@/domains/billing/entitlements";
 import {
@@ -84,10 +85,17 @@ export async function enqueueOwnerEmails(
 ): Promise<{ queued: number }> {
   const { data: response } = await admin
     .from("responses")
-    .select("form_id")
+    .select("form_id, is_test, form_test_links(settings)")
     .eq("id", responseId)
     .maybeSingle();
   if (!response) return { queued: 0 };
+  // A test (P3 spec 55) emails the owner only when its link says so.
+  if (
+    response.is_test &&
+    !readTestSettings((response.form_test_links as { settings: Json } | null)?.settings)
+      .notify
+  )
+    return { queued: 0 };
   const who = await ownerEmailRecipients(admin, response.form_id);
   if (!who || who.recipients.length === 0) return { queued: 0 };
   const rows = who.recipients.map((recipient) => ({
@@ -341,9 +349,22 @@ async function deliver(
  * up) or the standard one with the first answers (none for a
  * confidential form). */
 async function composeOwnerEmail(admin: Client, row: LogRow) {
+  const email = await composeOwnerEmailBody(admin, row);
+  if (!email || !email.test) return email;
+  // A test response (P3 spec 55): said in the subject.
+  return { ...email, subject: testSubject(email.subject) };
+}
+
+/** "[Test] New response to …": once, whatever the template says. */
+export function testSubject(subject: string): string {
+  return subject.startsWith("[Test]") ? subject : `[Test] ${subject}`;
+}
+
+async function composeOwnerEmailBody(admin: Client, row: LogRow) {
   if (!row.response_id) return null;
   const ctx = await loadResponseContext(admin, row.response_id);
   if (!ctx) return null;
+  const test = ctx.isTest;
   // The agency's own sign-in address, when it has one (white-label C).
   const appUrl = await appBaseUrlFor(admin, row.workspace_id);
   const responseUrl = `${appUrl}/forms/${row.form_id}/responses/${row.response_id}`;
@@ -357,7 +378,7 @@ async function composeOwnerEmail(admin: Client, row: LogRow) {
     entitlements,
   );
   if (stored) {
-    return renderForSend(admin, {
+    const rendered = await renderForSend(admin, {
       workspaceId: row.workspace_id,
       stored,
       merge: mergeContextFromResponse(ctx),
@@ -365,6 +386,7 @@ async function composeOwnerEmail(admin: Client, row: LogRow) {
       footerReason:
         "You're getting this because you get new-response emails for this form.",
     });
+    return rendered ? { ...rendered, test } : rendered;
   }
   const { data: form } = await admin
     .from("forms")
@@ -396,5 +418,6 @@ async function composeOwnerEmail(admin: Client, row: LogRow) {
     fromName,
     from,
     replyTo: process.env.EMAIL_REPLY_TO || undefined,
+    test,
   };
 }

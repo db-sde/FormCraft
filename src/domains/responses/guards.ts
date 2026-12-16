@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
+import { readTestSettings, type TestLinkSettings } from "@/domains/testing/settings";
 
 type Client = SupabaseClient<Database>;
 
@@ -18,6 +19,9 @@ export type SubmissionGuards = {
   /** The version answered: which steps the submit needs (bookings,
    * products) is read from it. */
   formVersionId: string;
+  /** A test response (P3 spec 55), with its link's settings (the
+   * defaults when the link has since been deleted). */
+  test: { linkId: string | null; settings: TestLinkSettings } | null;
 };
 
 export async function submissionGuards(
@@ -27,7 +31,7 @@ export async function submissionGuards(
   const { data, error } = await admin
     .from("responses")
     .select(
-      "form_id, form_version_id, status, captcha_verified_at, forms!inner(captcha_required, payment_config)",
+      "form_id, form_version_id, status, captcha_verified_at, is_test, test_link_id, forms!inner(captcha_required, payment_config), form_test_links(settings)",
     )
     .eq("id", responseId)
     .maybeSingle();
@@ -40,6 +44,14 @@ export async function submissionGuards(
     needsCaptcha: form.captcha_required && data.captcha_verified_at === null,
     takesPayment: form.payment_config !== null && form.payment_config !== undefined,
     formVersionId: data.form_version_id,
+    test: data.is_test
+      ? {
+          linkId: data.test_link_id,
+          settings: readTestSettings(
+            (data.form_test_links as { settings: unknown } | null)?.settings as never,
+          ),
+        }
+      : null,
   };
 }
 

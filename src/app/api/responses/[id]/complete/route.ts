@@ -209,8 +209,10 @@ async function complete(
     // completes; a slot that's gone is an answer error. A submit caught by
     // the spam trap is kept quietly but books nothing — otherwise a bot
     // could fill a host's calendar.
+    // A test response (P3 spec 55) books nothing either.
+    const test = guards.test;
     const holds =
-      parsed.data.trap || !questionTypes.has("booking")
+      parsed.data.trap || test || !questionTypes.has("booking")
         ? { ok: true as const, held: [] as Held[] }
         : await holdBookings(admin, id, parsed.data.answers);
     if (!holds.ok) {
@@ -398,22 +400,26 @@ async function complete(
             });
           }
         };
-        await step("analytics", () =>
-          recordAnalyticsEvent(admin, {
-            formId: result.formId,
-            eventType: "form_submitted",
-            sessionId: id,
-            metadata: { endingId: result.endingId || null },
-          }),
-        );
-        await step("posthog", () =>
-          captureServerEvent({
-            distinctId: id,
-            event: "form_submitted",
-            properties: { formId: result.formId, endingId: result.endingId || null },
-          }),
-        );
-        await step("profile", () => rememberProfile(admin, id));
+        // A test (P3 spec 55) is left out of analytics and never
+        // remembered as a respondent's answers.
+        if (!test) {
+          await step("analytics", () =>
+            recordAnalyticsEvent(admin, {
+              formId: result.formId,
+              eventType: "form_submitted",
+              sessionId: id,
+              metadata: { endingId: result.endingId || null },
+            }),
+          );
+          await step("posthog", () =>
+            captureServerEvent({
+              distinctId: id,
+              event: "form_submitted",
+              properties: { formId: result.formId, endingId: result.endingId || null },
+            }),
+          );
+          await step("profile", () => rememberProfile(admin, id));
+        }
         // Emails go on the response's timeline (F-31) with their outcome.
         const logEmail = async (
           kind: "email_respondent",
@@ -454,10 +460,14 @@ async function complete(
         if (formRow?.confidential) return;
         // Meta Conversions API (stage 3): the consent, then the Lead,
         // queued and sent now; the once-a-minute job retries.
-        await step("meta", async () => {
-          const queued = await recordMetaSubmit(admin, id, result.formId, metaInput);
-          if (queued) await dispatchDueMetaEvents(admin, { responseId: id });
-        });
+        // Webhooks, Sheets and apps log a test as skipped themselves; Meta
+        // never hears of one.
+        if (!test) {
+          await step("meta", async () => {
+            const queued = await recordMetaSubmit(admin, id, result.formId, metaInput);
+            if (queued) await dispatchDueMetaEvents(admin, { responseId: id });
+          });
+        }
         await step("webhooks", async () => {
           await enqueueWebhookDeliveries(admin, id);
           // Send right away rather than waiting for the next scheduled
@@ -472,7 +482,7 @@ async function complete(
         // on the response's timeline.
         await step("documents", () => issueDocumentsForResponse(admin, id));
         // Notification rules (F-25): teammates, by condition.
-        await step("rule_emails", () => sendRuleEmails(admin, id));
+        if (!test) await step("rule_emails", () => sendRuleEmails(admin, id));
         // Business apps (Phase 6): one job per linked app, run now; the
         // connectors cron retries and recovers.
         await step("connectors", () => enqueueConnectorSyncs(admin, id));

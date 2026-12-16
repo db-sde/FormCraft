@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
-import { loadCredential } from "@/domains/integrations/credentials";
+import { attemptIsTest, paymentSecrets, SIMULATED_REF } from "./test-mode";
 import { confirmAttemptPaid } from "./flow";
 import {
   fetchRazorpayOrderPayments,
@@ -40,6 +40,8 @@ export async function reconcilePendingPayments(
   if (error) throw error;
   const summary: ReconcileSummary = { checked: 0, paid: 0, unchanged: 0, errors: 0 };
   for (const attempt of due ?? []) {
+    // A simulated test payment (P3 spec 55) has no provider to ask.
+    if (SIMULATED_REF.test(attempt.provider_ref)) continue;
     summary.checked += 1;
     // Asked now, whatever the answer: not again for an hour.
     await admin
@@ -70,10 +72,11 @@ export async function reconcilePendingPayments(
         else summary.unchanged += 1;
         continue;
       }
-      const secrets = await loadCredential<RazorpaySecrets>(
+      const secrets = await paymentSecrets<RazorpaySecrets>(
         admin,
         workspaceId,
         "razorpay",
+        await attemptIsTest(admin, attempt.provider_ref),
       );
       if (!secrets) {
         summary.errors += 1;

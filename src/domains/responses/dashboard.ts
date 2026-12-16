@@ -1,3 +1,4 @@
+import { revisionLabel } from "@/domains/testing/settings";
 import { publishedVersionNumber } from "@/domains/forms/versions/history";
 import { withKnownOptions } from "@/domains/sources/serve";
 import { displayPhone } from "@/domains/leads/phone-checks";
@@ -87,6 +88,8 @@ export function filtersFromParams(params: {
   assignee?: string | null;
   /** Chosen rows, comma-separated (export selected). */
   ids?: string | null;
+  /** Live (the default), test or all responses (P3 spec 55). */
+  kind?: string | null;
 }): ResponseFilters {
   const period = RESPONSE_PERIODS.find((p) => p.id === params.period);
   const search = params.search?.trim().slice(0, MAX_RESPONSE_SEARCH);
@@ -97,6 +100,7 @@ export function filtersFromParams(params: {
     .filter((id) => UUID.test(id))
     .slice(0, MAX_SELECTED_IDS);
   return {
+    kind: params.kind === "test" || params.kind === "all" ? params.kind : undefined,
     ids: ids?.length ? ids : undefined,
     reviewStatus: isReviewStatus(params.status) ? params.status : undefined,
     assigneeId:
@@ -138,7 +142,11 @@ export type ResponseFilters = {
   /** The phone inbox's chips (phone fixes P1-7): finished responses
    * nobody on the team has opened yet, or starred ones. */
   inbox?: InboxFilter;
+  /** Test responses (P3 spec 55) are left out unless asked for. */
+  kind?: ResponseKind;
 };
+
+export type ResponseKind = "live" | "test" | "all";
 
 export const INBOX_FILTERS = ["new", "starred"] as const;
 export type InboxFilter = (typeof INBOX_FILTERS)[number];
@@ -168,6 +176,7 @@ export async function listSources(supabase: Client, formId: string): Promise<str
     .select("utm_source")
     .eq("form_id", formId)
     .eq("status", "completed")
+    .eq("is_test", false)
     .not("utm_source", "is", null)
     .order("completed_at", { ascending: false })
     .limit(1000);
@@ -240,6 +249,8 @@ export type ResponseListItem = {
   /** Where an unfinished respondent stopped: the question's place among
    * the ones they could answer. */
   stoppedAt: { number: number; total: number } | null;
+  /** A test response (P3 spec 55): its link and what it tested. */
+  test: { linkName: string | null; revision: string | null } | null;
 };
 
 export type ResponseListPage = {
@@ -319,6 +330,7 @@ function filteredResponses<Row = ResponseRow>(
     .select(select, count ? { count } : undefined)
     .eq("form_id", formId)
     .eq("status", view === "completed" ? "completed" : "partial");
+  if (filters.kind !== "all") query = query.eq("is_test", filters.kind === "test");
   if (filters.since) {
     query = query.gte(
       view === "completed" ? "completed_at" : "last_active_at",
@@ -365,6 +377,9 @@ type ResponseRow = {
   starred_at: string | null;
   calculations: unknown;
   edit_count: number;
+  is_test: boolean;
+  form_revision: string | null;
+  form_test_links: { name: string } | null;
 };
 
 /**
@@ -393,7 +408,7 @@ export async function listResponses(
     formId,
     view,
     options,
-    "id, status, started_at, completed_at, last_active_at, last_question_id, ending_id, form_version_id, referrer, utm_source, hidden_fields, random_seed, review_status, assignee_id, seen_at, starred_at, calculations, edit_count",
+    "id, status, started_at, completed_at, last_active_at, last_question_id, ending_id, form_version_id, referrer, utm_source, hidden_fields, random_seed, review_status, assignee_id, seen_at, starred_at, calculations, edit_count, is_test, form_revision, form_test_links(name)",
   );
   query =
     view === "completed"
@@ -584,6 +599,12 @@ export async function listResponses(
         stoppedIndex >= 0
           ? { number: stoppedIndex + 1, total: ownAnswerable.length }
           : null,
+      test: row.is_test
+        ? {
+            linkName: row.form_test_links?.name ?? null,
+            revision: revisionLabel(row.form_revision),
+          }
+        : null,
     });
   }
 
@@ -614,6 +635,8 @@ export async function getAdjacentResponseIds(
     status: string;
     completedAt: string | null;
     lastActiveAt: string;
+    /** Tests page among tests, live among live (P3 spec 55). */
+    isTest?: boolean;
   },
 ): Promise<{ newerId: string | null; olderId: string | null }> {
   const completed = current.status === "completed";
@@ -626,7 +649,8 @@ export async function getAdjacentResponseIds(
       .from("responses")
       .select("id")
       .eq("form_id", formId)
-      .eq("status", completed ? "completed" : "partial");
+      .eq("status", completed ? "completed" : "partial")
+      .eq("is_test", current.isTest ?? false);
 
   const [newer, older] = await Promise.all([
     base()
@@ -707,6 +731,9 @@ export type ResponseDetail = {
   results: ResponseResults;
   /** The published version this response was given on (P3.10). */
   versionNumber: number;
+  /** A test response (P3 spec 55): what it tested, and its link. */
+  isTest: boolean;
+  test: { linkName: string | null; revision: string | null } | null;
 };
 
 export async function getResponseDetail(
@@ -716,7 +743,7 @@ export async function getResponseDetail(
   const { data: response, error } = await supabase
     .from("responses")
     .select(
-      "id, form_id, status, started_at, completed_at, last_active_at, last_question_id, ending_id, form_version_id, referrer, utm_source, utm_medium, utm_campaign, utm_term, utm_content, hidden_fields, random_seed, meta_consent, meta_consent_at",
+      "id, form_id, status, started_at, completed_at, last_active_at, last_question_id, ending_id, form_version_id, referrer, utm_source, utm_medium, utm_campaign, utm_term, utm_content, hidden_fields, random_seed, meta_consent, meta_consent_at, is_test, form_revision, form_test_links(name)",
     )
     .eq("id", responseId)
     .maybeSingle();
@@ -814,6 +841,13 @@ export async function getResponseDetail(
             seed: response.random_seed,
           })
         : NO_RESULTS,
+    isTest: response.is_test,
+    test: response.is_test
+      ? {
+          linkName: (response.form_test_links as { name: string } | null)?.name ?? null,
+          revision: revisionLabel(response.form_revision),
+        }
+      : null,
   };
 }
 
@@ -934,34 +968,46 @@ export type ResponseCounts = {
   inProgress: number;
   /** Finished, and nobody on the team has opened them yet (P1-7). */
   unseen: number;
+  /** Finished test responses (P3 spec 55), counted apart. */
+  test: number;
 };
 
 export async function getResponseCounts(
   supabase: Client,
   formId: string,
 ): Promise<ResponseCounts> {
-  const [completed, partial, inProgress, unseen] = await Promise.all([
+  const [completed, partial, inProgress, unseen, test] = await Promise.all([
     supabase
       .from("responses")
       .select("id", { count: "exact", head: true })
       .eq("form_id", formId)
+      .eq("is_test", false)
       .eq("status", "completed"),
     supabase
       .from("responses")
       .select("id", { count: "exact", head: true })
       .eq("form_id", formId)
+      .eq("is_test", false)
       .eq("status", "partial"),
     supabase
       .from("responses")
       .select("id", { count: "exact", head: true })
       .eq("form_id", formId)
+      .eq("is_test", false)
       .eq("status", "in_progress"),
     supabase
       .from("responses")
       .select("id", { count: "exact", head: true })
       .eq("form_id", formId)
+      .eq("is_test", false)
       .eq("status", "completed")
       .is("seen_at", null),
+    supabase
+      .from("responses")
+      .select("id", { count: "exact", head: true })
+      .eq("form_id", formId)
+      .eq("is_test", true)
+      .eq("status", "completed"),
   ]);
 
   if (completed.error) throw completed.error;
@@ -974,6 +1020,7 @@ export async function getResponseCounts(
     partial: partial.count ?? 0,
     inProgress: inProgress.count ?? 0,
     unseen: unseen.count ?? 0,
+    test: test.count ?? 0,
   };
 }
 
@@ -1071,6 +1118,7 @@ export async function buildResponsesTable(
     last_edited_at: string | null;
     edit_count: number;
     language: string | null;
+    is_test: boolean;
   }[] = [];
   for (let from = 0; ; from += FETCH_PAGE) {
     const { data, error } = await filteredResponses<(typeof responses)[number]>(
@@ -1078,7 +1126,7 @@ export async function buildResponsesTable(
       formId,
       view,
       filters,
-      "id, completed_at, last_active_at, started_at, ending_id, form_version_id, referrer, utm_source, utm_medium, utm_campaign, utm_term, utm_content, hidden_fields, random_seed, calculations, last_edited_at, edit_count, language",
+      "id, completed_at, last_active_at, started_at, ending_id, form_version_id, referrer, utm_source, utm_medium, utm_campaign, utm_term, utm_content, hidden_fields, random_seed, calculations, last_edited_at, edit_count, language, is_test",
       undefined,
     )
       .order(view === "completed" ? "completed_at" : "last_active_at", {
@@ -1258,6 +1306,9 @@ export async function buildResponsesTable(
     }
 
     if (languageColumn) row.Language = response.language ?? "";
+    // "Include test responses" (P3 spec 55): which ones are tests.
+    if (filters.kind === "all" || filters.kind === "test")
+      row["Is test"] = response.is_test ? "yes" : "no";
     Object.assign(row, {
       Referrer: response.referrer ?? "",
       "UTM source": response.utm_source ?? "",
@@ -1281,6 +1332,7 @@ export async function buildResponsesTable(
     ...defaultQuestions.map(keptColumn),
     ...(options.choiceIds ? choiceIdQuestions.map(choiceIdColumn) : []),
     ...(languageColumn ? ["Language"] : []),
+    ...(filters.kind === "all" || filters.kind === "test" ? ["Is test"] : []),
     ...ATTRIBUTION_COLUMNS,
   ];
   if (rows.length > MAX_SYNCHRONOUS_EXPORT_ROWS) {

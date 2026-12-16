@@ -809,6 +809,8 @@ export async function duplicateForm(
 export type PublicForm = {
   formId: string;
   formVersionId: string;
+  /** The draft's save count, when the draft was loaded (P3 spec 55). */
+  draftRevision: number | null;
   compiled: CompiledFormV1;
   /** Creator setting: autosave answers from respondents who don't finish. */
   savePartialResponses: boolean;
@@ -917,6 +919,10 @@ export async function updatePartialResponseSettings(
 export async function getPublicFormBySlug(
   supabase: Client,
   slug: string,
+  /** A draft test link (P3 spec 55): the draft as saved now. It's
+   * compiled like a publish would, so a draft that couldn't be published
+   * throws FormSchemaError with what to fix. */
+  options: { draft?: boolean } = {},
 ): Promise<PublicForm | null> {
   const { data: form, error: formError } = await supabase
     .from("forms")
@@ -931,20 +937,23 @@ export async function getPublicFormBySlug(
 
   const { data: version, error: versionError } = await supabase
     .from("form_versions")
-    .select("id, schema")
+    .select("id, schema, revision")
     .eq("form_id", form.id)
-    .eq("status", "published")
+    .eq("status", options.draft ? "draft" : "published")
     .maybeSingle();
   if (versionError) throw versionError;
   if (!version) return null;
 
   // Choices from a sheet (P2 spec 11): the latest snapshot.
+  const parsed = parseFormSchema(version.schema);
+  if (options.draft) validateForPublish(parsed);
   const compiled = compileFormSchema(
-    await withChoiceSnapshots(supabase, form.id, parseFormSchema(version.schema)),
+    await withChoiceSnapshots(supabase, form.id, parsed),
   );
   return {
     formId: form.id,
     formVersionId: version.id,
+    draftRevision: options.draft ? version.revision : null,
     compiled,
     savePartialResponses: form.save_partial_responses,
     resumeLinksEnabled: form.resume_links_enabled,

@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
-import { loadCredential } from "@/domains/integrations/credentials";
+import { paymentSecrets } from "./test-mode";
 import { confirmAttemptPaid, markAttemptFailed, recordRefund } from "./flow";
 import {
   fetchRazorpayPayment,
@@ -15,7 +15,9 @@ type Client = SupabaseClient<Database>;
 async function attemptFor(admin: Client, orderId: string) {
   const { data } = await admin
     .from("payment_attempts")
-    .select("response_id, amount, status, provider, forms!inner(workspace_id)")
+    .select(
+      "response_id, amount, status, provider, forms!inner(workspace_id), responses!inner(is_test)",
+    )
     .eq("provider_ref", orderId)
     .eq("provider", "razorpay")
     .maybeSingle();
@@ -25,6 +27,7 @@ async function attemptFor(admin: Client, orderId: string) {
     amount: data.amount,
     status: data.status,
     workspaceId: (data.forms as { workspace_id: string }).workspace_id,
+    test: (data.responses as { is_test: boolean }).is_test,
   };
 }
 
@@ -42,10 +45,12 @@ export async function verifyRazorpayCheckout(
   const attempt = await attemptFor(admin, input.orderId);
   if (!attempt || attempt.responseId !== input.responseId) return "invalid";
   if (attempt.status === "paid") return "paid";
-  const secrets = await loadCredential<RazorpaySecrets>(
+  // A test response's order was made with the test keys (P3 spec 55).
+  const secrets = await paymentSecrets<RazorpaySecrets>(
     admin,
     attempt.workspaceId,
     "razorpay",
+    attempt.test,
   );
   if (!secrets || !verifyCheckoutSignature(input, secrets.keySecret)) return "invalid";
   const payment = await fetchRazorpayPayment(secrets, input.paymentId, fetchImpl);

@@ -99,6 +99,7 @@ export async function unanalyzedResponseIds(
     .select("id, response_insights(response_id)")
     .eq("form_id", formId)
     .eq("status", "completed")
+    .eq("is_test", false)
     .eq("spam_suspected", false)
     .order("completed_at", { ascending: false })
     .limit(500);
@@ -295,6 +296,7 @@ export async function generateFormSummary(
     .select("id")
     .eq("form_id", input.formId)
     .eq("status", "completed")
+    .eq("is_test", false)
     .eq("spam_suspected", false)
     .order("completed_at", { ascending: false })
     .limit(SUMMARY_RESPONSES);

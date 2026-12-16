@@ -6692,3 +6692,71 @@ base64url(HMAC-SHA256(secret, formId + ":" + key))`, with a per-form
   for this site".
 - **BUG-58:** the client login panel shows the check's result straight
   away instead of waiting for the page to refresh.
+
+## 2026-12-16 — P3 pack, spec 55: test or staging mode (migration 138)
+
+Owner's choices for the P3 pack: quick wins first (55, 54, 52, 49, 56,
+57, then the README's tracks), plan gates as written, a separate
+recovery code for encryption (spec 38), and new documents stored.
+
+- **A test response is also a preview.** `responses.is_test` implies
+  `is_preview` (check constraint), so every place that already leaves
+  previews out (analytics, usage, poll counts, option limits, duplicate
+  checks, staff counts, Meta, question reach, the open-date trigger,
+  shared reports) leaves tests out too. Both flags are fixed once set
+  (trigger). Places that didn't filter previews now filter tests or
+  previews: the Responses list, counts and exports, sources, the form's
+  overview count, the edit counts in Settings, summary and AI insights,
+  the public API (list and single response), the response cap, drop-off,
+  leads and staff's view of a customer's responses.
+- **No `forms.draft_revision` column.** The spec's draft revision is the
+  existing `form_versions.revision` of the draft row, which every
+  autosave already bumps. A draft test points `form_version_id` at the
+  draft row; `form_revision` records `draft:<revision>` or `v<number>`,
+  shown as "Draft r14" or "v12".
+- **Links are hashed.** Only the SHA-256 of a link's token is stored, so
+  a link can be copied once, when it's made. "Test the draft" in the
+  builder can't hand back an earlier link: it revokes that member's
+  previous builder link and makes a new 24-hour one, so repeated clicks
+  don't use up the form's five.
+- **Tests go through a closed or full form** (by date, cap or not yet
+  open) with a "closed to the public" line on the banner, and never take
+  a place under a cap (the cap counts in `complete_response_atomic` and
+  the app leave previews out). A paused, archived or deleted form still
+  refuses them. Tests hold no bookings and no option places, repeat
+  nothing, are in no A/B or variant test, and aren't blocked as
+  duplicates.
+- **What a test reaches.** Owner emails only when the link's
+  "Email me the notifications" is on, with "[Test]" in the subject; the
+  confirmation email only to members of the workspace (or off); webhook,
+  Zapier, Make and n8n endpoints only when the link sends webhooks, with
+  `"test": true` and `X-Haikuform-Test: 1` (Slack, Teams, Discord and
+  HubSpot never). Everything else is logged as skipped with
+  "Skipped: test": Sheets (a new `skipped` sync status), webhooks (the
+  existing `skipped`), connectors (a skipped job). "Send this one" on
+  the response's timeline sends that one through the existing replay,
+  after a confirm. Rule emails, Meta, PostHog, the respondent profile,
+  the view beacon and step tracking are off; documents are still
+  issued, as they are part of checking the form.
+- **The test page** turns off owner page code, after-submit code,
+  tracking pixels, the made-with badge, experiments, duplicate blocking,
+  kiosk and resume links; HTML blocks stay. It's `noindex`,
+  `no-referrer` and `no-store`, on the app host and custom domains.
+- **Limits.** Five working links per form (trigger), 20 starts a minute
+  per link and 200 a day per form, 1,000 stored test responses per form
+  (oldest deleted first). Test responses are deleted for good after the
+  link's keep period (7, 30 or 90 days; 30 when the link is gone) by the
+  nightly retention job, and by "Clear test responses", never through
+  Trash. A form moved to another workspace has its links revoked.
+- **Responses** shows Live (default), Test or All. Exports follow the
+  choice; with tests included the file gets an "Is test" column. This
+  stands in for a separate "Include test responses" checkbox.
+- **Test payments use test keys only.** Test keys are stored as their
+  own credentials (`stripe_test`, `razorpay_test`), checked with the
+  provider, and a live key is refused. A test response is only ever
+  charged with them; with none, the payment step offers "Pay
+  (simulated)" and "Fail (simulated)", recorded as an attempt with a
+  `sim_` reference in test mode. Test payments are confirmed when the
+  respondent comes back (Stripe) or by the Checkout signature
+  (Razorpay); no test webhook secret is asked for. They never count as
+  revenue (reports leave previews out).

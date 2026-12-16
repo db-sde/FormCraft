@@ -36,6 +36,7 @@ import {
 } from "@/domains/logic";
 import type { ResponseStatus } from "./state-machine";
 import { experimentForResponse } from "@/domains/experiments";
+import { publishedVersionNumber } from "@/domains/forms/versions/history";
 import { VISITOR_ID_PATTERN } from "@/domains/experiments/visitor";
 import { usesProfiles } from "./profile";
 import { lookupPlan } from "@/domains/integrations/lookups";
@@ -150,6 +151,30 @@ async function opensAtOf(admin: Client, formId: string): Promise<string> {
   return data?.opens_at ?? new Date().toISOString();
 }
 
+/** A test opens a closed or not-yet-open form (P3 spec 55), but not one
+ * that's archived, paused by Haikuform staff or in a suspended
+ * workspace. */
+async function assertTestable(admin: Client, formId: string): Promise<void> {
+  const availability = await checkAvailability(admin, formId);
+  if (
+    !availability.open &&
+    availability.reason !== "scheduled" &&
+    !testsGoThrough(availability)
+  ) {
+    throw new FormClosedError(availability.reason, availability.message);
+  }
+}
+
+/** Closed by its date or limit, or not open yet: a test still goes
+ * through. Archived, paused or suspended: it doesn't. */
+export function testsGoThrough(
+  availability: Awaited<ReturnType<typeof checkAvailability>>,
+) {
+  return (
+    availability.open || availability.reason === "scheduled" || !availability.unavailable
+  );
+}
+
 async function assertAcceptingResponses(admin: Client, formId: string): Promise<void> {
   const availability = await checkAvailability(admin, formId);
   if (!availability.open && availability.reason === "scheduled") {
@@ -191,6 +216,9 @@ export type StartAttribution = {
   /** Whether the sender is a signed-in member of this workspace (asked
    * only when it matters): members can always test (P1 spec 8). */
   isMember?: (workspaceId: string) => Promise<boolean>;
+  /** From a test link the server has checked (P3 spec 55): the response
+   * is a test, of the live version or of the draft. */
+  test?: { linkId: string; target: "live" | "draft" };
 };
 
 /** Only the hidden fields the published form declares, as short strings —
@@ -240,15 +268,17 @@ export async function startResponse(
   if (formError) throw formError;
   if (!form) throw new FormNotAvailableError();
 
+  const test = attribution.test;
   const { data: version, error: versionError } = await admin
     .from("form_versions")
-    .select("id, schema")
+    .select("id, schema, version_number, revision")
     .eq("form_id", formId)
-    .eq("status", "published")
+    .eq("status", test?.target === "draft" ? "draft" : "published")
     .maybeSingle();
   if (versionError) throw versionError;
   if (!version) throw new FormNotAvailableError();
-  await assertAcceptingResponses(admin, formId);
+  if (test) await assertTestable(admin, formId);
+  else await assertAcceptingResponses(admin, formId);
   const schema = parseFormSchema(version.schema);
   const visitorId =
     attribution.visitorId && VISITOR_ID_PATTERN.test(attribution.visitorId)
@@ -257,9 +287,9 @@ export async function startResponse(
   // Duplicate blocking (P1 spec 8): "Same browser" or "Same IP" that
   // already sent it. Without a visitor cookie (blocked in some embeds)
   // there's no telling, and the form isn't refused. Members can test.
-  const repeats = attribution.kiosk
-    ? null
-    : readDuplicateBlocking(form.duplicate_blocking);
+  // Tests are never repeats, and never block anyone (P3 spec 55).
+  const repeats =
+    attribution.kiosk || test ? null : readDuplicateBlocking(form.duplicate_blocking);
   const member =
     repeats?.method === "ip" && (await attribution.isMember?.(form.workspace_id));
   const ipKey =
@@ -291,18 +321,19 @@ export async function startResponse(
     for (const field of (await lookupPlan(admin, formId)).fields) delete hidden[field];
   }
 
-  const experimentId = await experimentForResponse(
-    admin,
-    attribution.experimentId,
-    formId,
-  );
+  // A test is in no A/B or variant test.
+  const experimentId = test
+    ? null
+    : await experimentForResponse(admin, attribution.experimentId, formId);
 
-  const variantTag = await validVariantTag(
-    admin,
-    formId,
-    attribution.variantTestId,
-    attribution.variant,
-  );
+  const variantTag = test
+    ? null
+    : await validVariantTag(
+        admin,
+        formId,
+        attribution.variantTestId,
+        attribution.variant,
+      );
 
   const { data: response, error } = await admin
     .from("responses")
@@ -332,6 +363,18 @@ export async function startResponse(
         attribution.language && /^[a-z]{2}$/.test(attribution.language)
           ? attribution.language
           : null,
+      ...(test
+        ? {
+            is_test: true,
+            // Every count, rollup and check already leaves previews out.
+            is_preview: true,
+            test_link_id: test.linkId,
+            form_revision:
+              test.target === "draft"
+                ? `draft:${version.revision}`
+                : `v${(await publishedVersionNumber(admin, formId, version.id)) ?? version.version_number}`,
+          }
+        : {}),
     })
     .select("id, form_version_id")
     .single();
@@ -873,7 +916,7 @@ export async function completeResponse(
   const { data: response, error } = await admin
     .from("responses")
     .select(
-      "status, form_id, form_version_id, ending_id, hidden_fields, random_seed, idempotency_key, visitor_id, language, is_preview",
+      "status, form_id, form_version_id, ending_id, hidden_fields, random_seed, idempotency_key, visitor_id, language, is_preview, is_test",
     )
     .eq("id", responseId)
     .maybeSingle();
@@ -936,7 +979,9 @@ export async function completeResponse(
   }
   const repeatSettings = readDuplicateBlocking(versionRow.forms.duplicate_blocking);
   const repeats =
-    repeatSettings && !(await options.isMember?.(versionRow.forms.workspace_id))
+    repeatSettings &&
+    !response.is_test &&
+    !(await options.isMember?.(versionRow.forms.workspace_id))
       ? repeatSettings
       : null;
   // A "save" default (P1 spec 15) with nothing sent is their answer: an
@@ -950,10 +995,11 @@ export async function completeResponse(
   // Said before any answer is checked: fixing answers can't help once
   // the form has closed. complete_response_atomic decides for certain.
   const availability = await checkAvailability(admin, response.form_id);
-  if (!availability.open && availability.reason === "scheduled") {
-    return { ok: false, code: "form_not_open", opensAt: availability.opensAt };
-  }
-  if (!availability.open) {
+  // A test goes through a closed or not-yet-open form (P3 spec 55).
+  if (!availability.open && !(response.is_test && testsGoThrough(availability))) {
+    if (availability.reason === "scheduled") {
+      return { ok: false, code: "form_not_open", opensAt: availability.opensAt };
+    }
     return {
       ok: false,
       code: "form_closed",

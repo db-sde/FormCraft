@@ -976,6 +976,30 @@ level, text }` from the block; `{ type: "hk:answers", values }` to it
   `setRequireMfaAction`, `setSessionDaysAction`, `endAllSessionsAction`,
   `setInviteDomainsAction`. Staff: `openResponsesAction`.
 
+## Test or staging mode (P3 spec 55)
+
+- `GET /t/<token>`: the form through a test link (app host and custom
+  domains). An expired, revoked or unknown token shows "This test link
+  has expired". `noindex`, `no-referrer`, no-store.
+- `POST /api/responses/start` takes `testToken`: a working link's token
+  makes the response a test (the server decides; `is_test` in a body is
+  ignored). A bad token: 410 `test_link_expired`. 20 starts a minute per
+  link and 200 a day per form: 429.
+- Webhooks for a test response (only when the link sends them, and only
+  to webhook, Zapier, Make and n8n endpoints) carry `"test": true` and
+  the header `X-Haikuform-Test: 1`.
+- The public API (`/api/v1/forms/{id}/responses`,
+  `/api/v1/responses/{id}`) never returns test responses.
+- `POST /api/payments/start` may answer `{ "kind": "simulated", amount,
+currency }` for a test response when the workspace has no test keys;
+  `POST /api/payments/simulate { responseId, coupon?, outcome:
+"paid" | "failed" }` then records it (test responses only).
+- The Responses export takes `kind=test|all`; with tests included it
+  adds an "Is test" column.
+- Server actions: `createTestLinkAction`, `revokeTestLinkAction`,
+  `testDraftAction` (owners and editors), `clearTestResponsesAction`
+  (editors), `connectTestKeysAction` (owners and admins).
+
 ## Conventions
 
 - Every mutating endpoint requires auth _except_ the public runtime

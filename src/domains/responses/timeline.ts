@@ -30,7 +30,12 @@ export type TimelineEntry = {
   /** Who did it, for the team's own actions. */
   actor?: string | null;
   /** A failed integration attempt that may be sent again. */
-  replay?: { target: "webhook" | "sheets" | "connector"; id: string };
+  replay?: {
+    target: "webhook" | "sheets" | "connector";
+    id: string;
+    /** A test response's skipped delivery (P3 spec 55): "Send this one". */
+    test?: boolean;
+  };
   /** Where to fix what stopped it, as a path under the form. */
   fix?: { label: string; section: string };
 };
@@ -159,8 +164,14 @@ const REVIEW_LABEL: Record<string, string> = {
   done: "Done",
 };
 
+/** Logged, not sent, because the response is a test (P3 spec 55). */
+export const SKIPPED_TEST = "Skipped: test";
+const skippedTest = (status: string, lastError: string | null) =>
+  status === "skipped" && lastError === SKIPPED_TEST;
+
 function jobOutcome(status: string): TimelineOutcome {
   if (status === "succeeded") return "ok";
+  if (status === "skipped") return "skipped";
   // Waiting for a reconnect, a resume or the plan (P2 spec 1).
   if (status === "pending" || status === "running" || status === "held") return "pending";
   return "failed";
@@ -171,6 +182,7 @@ function attempts(count: number) {
 }
 
 function jobDetail(status: string, count: number, lastError: string | null) {
+  if (status === "skipped") return lastError ?? undefined;
   if (status === "succeeded")
     return count > 1 ? `Sent after ${attempts(count)}` : undefined;
   if (status === "pending")
@@ -352,7 +364,9 @@ export function buildTimeline(sources: TimelineSources): TimelineEntry[] {
       replay:
         d.status === "failed" || d.status === "exhausted"
           ? { target: "webhook", id: d.id }
-          : undefined,
+          : skippedTest(d.status, d.lastError)
+            ? { target: "webhook", id: d.id, test: true }
+            : undefined,
       rank: 3,
     });
   }
@@ -366,7 +380,9 @@ export function buildTimeline(sources: TimelineSources): TimelineEntry[] {
       replay:
         s.status === "failed" || s.status === "exhausted"
           ? { target: "sheets", id: s.id }
-          : undefined,
+          : skippedTest(s.status, s.lastError)
+            ? { target: "sheets", id: s.id, test: true }
+            : undefined,
       rank: 3,
     });
   }
@@ -389,7 +405,11 @@ export function buildTimeline(sources: TimelineSources): TimelineEntry[] {
         action: j.action,
         last_error: j.lastError,
       })
-        ? { target: "connector", id: j.id }
+        ? {
+            target: "connector",
+            id: j.id,
+            ...(skippedTest(j.status, j.lastError) ? { test: true } : {}),
+          }
         : undefined,
       rank: 3,
     });
@@ -706,6 +726,13 @@ export function emailEvent(
       return { outcome: "skipped", reason: "The owner has no email address" };
     case "daily_cap":
       return { outcome: "skipped", reason: "Daily limit for this form reached" };
+    case "test_off":
+      return { outcome: "skipped", reason: "Skipped: test" };
+    case "test_outside_workspace":
+      return {
+        outcome: "skipped",
+        reason: "Skipped: test, to an address outside the workspace",
+      };
     default:
       return null;
   }

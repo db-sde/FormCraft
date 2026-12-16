@@ -132,6 +132,8 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "anonymous respondent: authorised by the response id or token, not a session",
   "src/app/api/payments/start/route.ts":
     "anonymous respondent: authorised by the response id or token, not a session",
+  "src/app/api/payments/simulate/route.ts":
+    "anonymous respondent: authorised by the response id or token, not a session; test responses only",
   "src/app/api/payments/stripe/[workspaceId]/route.ts":
     "payment provider webhook: no user, signature-verified",
   "src/app/api/responses/[id]/answers/route.ts":
@@ -171,8 +173,12 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
   "src/app/auth/confirm/route.ts": "email confirmation before a session exists",
   "src/app/booking/[token]/page.tsx":
     "anonymous respondent: authorised by the response id or token, not a session",
-  "src/app/f/[slug]/page.tsx":
+  "src/app/f/[slug]/form-page.tsx":
     "anonymous respondent: authorised by the response id or token, not a session",
+  "src/app/(form)/forms/[id]/(sections)/share/actions.ts":
+    "test links (P3 spec 55): written by the server after checking the member may edit the form; only a hash of the token is kept",
+  "src/app/t/[token]/page.tsx":
+    "test link (P3 spec 55): authorised by the link's token, not a session",
   "src/app/f/[slug]/payment/page.tsx":
     "anonymous respondent: authorised by the response id or token, not a session",
   "src/app/invite/[token]/page.tsx":

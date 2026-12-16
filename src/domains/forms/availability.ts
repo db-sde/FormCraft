@@ -153,7 +153,9 @@ export async function countAcceptedResponses(
     .select("id", { count: "exact", head: true })
     .eq("form_id", formId)
     .eq("status", "completed")
-    .eq("spam_suspected", false);
+    .eq("spam_suspected", false)
+    // Previews and test responses (P3 spec 55) never use up a cap.
+    .eq("is_preview", false);
   if (error) throw error;
   return count ?? 0;
 }

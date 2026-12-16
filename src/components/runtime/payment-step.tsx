@@ -18,6 +18,7 @@ type RazorpayStart = {
 };
 type StartReply =
   | { kind: "paid" }
+  | { kind: "simulated"; amount: number; currency: string }
   | { kind: "redirect"; url: string }
   | RazorpayStart
   | { error?: { message?: string } };
@@ -93,7 +94,26 @@ export function PaymentStep({
   const [busy, setBusy] = useState<"coupon" | "pay" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  /** A test response with no test keys (P3 spec 55). */
+  const [simulated, setSimulated] = useState(false);
   const money = (m: number) => formatAmount(m, quote.currency);
+
+  async function simulate(outcome: "paid" | "failed") {
+    setBusy("pay");
+    setError(null);
+    const { ok, data } = await post<{ status?: string; error?: { message?: string } }>(
+      "/api/payments/simulate",
+      { responseId, coupon: quote.coupon?.code ?? null, outcome },
+    );
+    setBusy(null);
+    if (ok && data.status === "paid")
+      return onPaid({ amount: quote.total, currency: quote.currency });
+    setError(
+      ok
+        ? "The payment failed (simulated). You can try again."
+        : (data.error?.message ?? "That didn't work. Please try again."),
+    );
+  }
 
   async function applyCode() {
     setBusy("coupon");
@@ -131,6 +151,12 @@ export function PaymentStep({
     const paid = { amount: quote.total, currency: quote.currency };
     if (data.kind === "paid") return onPaid(paid);
     if (data.kind === "redirect") return onRedirect(data.url);
+    if (data.kind === "simulated") {
+      setBusy(null);
+      setSimulated(true);
+      setNote("Test mode: no test keys are added, so the payment is simulated.");
+      return;
+    }
     try {
       const Razorpay = await loadRazorpay(data.script);
       const checkout = new Razorpay({
@@ -262,9 +288,25 @@ export function PaymentStep({
             {note}
           </p>
         )}
-        <StageButton onClick={() => void pay()} disabled={busy !== null}>
-          {busy === "pay" ? "Opening payment…" : `Pay ${money(quote.total)}`}
-        </StageButton>
+        {simulated ? (
+          <div className="flex flex-wrap gap-2">
+            <StageButton onClick={() => void simulate("paid")} disabled={busy !== null}>
+              Pay (simulated)
+            </StageButton>
+            <button
+              type="button"
+              onClick={() => void simulate("failed")}
+              disabled={busy !== null}
+              className="h-(--st-btn-h) rounded-(--st-br) border border-(--st-line) px-4 font-semibold disabled:opacity-50"
+            >
+              Fail (simulated)
+            </button>
+          </div>
+        ) : (
+          <StageButton onClick={() => void pay()} disabled={busy !== null}>
+            {busy === "pay" ? "Opening payment…" : `Pay ${money(quote.total)}`}
+          </StageButton>
+        )}
         <p className={stageDescClass}>
           {payLaterUrl ? (
             <>

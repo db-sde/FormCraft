@@ -193,6 +193,7 @@ async function startSession(
   experimentId: string | undefined,
   kiosk: boolean,
   variant: { testId?: string; id: string } | undefined,
+  testToken?: string,
 ): Promise<{
   responseId: string;
   formVersionId: string;
@@ -212,6 +213,9 @@ async function startSession(
         ...(variant?.testId
           ? { variantTestId: variant.testId, variant: variant.id }
           : {}),
+        // A test link (P3 spec 55): the server checks it and marks the
+        // response as a test; nothing the browser says makes one.
+        ...(testToken ? { testToken } : {}),
       }),
     });
   let res = await send();
@@ -295,6 +299,7 @@ export function PublicFormRuntime({
   savesProgress = true,
   repeatQuestionId,
   embedded = false,
+  test,
   resumeLinks = false,
   resume = null,
   madeWith = null,
@@ -378,6 +383,8 @@ export function PublicFormRuntime({
   resume?: ResumeResult | null;
   /** Rendered inside another site's iframe (Share → Embed). */
   embedded?: boolean;
+  /** Opened from a test link (P3 spec 55). */
+  test?: { token: string };
   formId: string;
   formVersionId: string;
   compiled: CompiledFormV1;
@@ -428,22 +435,24 @@ export function PublicFormRuntime({
   const sessionRef = useRef<StoredResponse | null>(null);
   // This browser's copy of an unfinished response, for picking up after
   // a refresh — none in a kiosk, where the next person mustn't see it.
-  const store = useMemo(
-    () =>
-      kiosk
-        ? { read: () => null, write: () => {}, clear: () => {} }
-        : {
-            read: readStored,
-            // Never once submitted: a save finishing after the submit
-            // wrote the finished response back, and a reload reopened it
-            // (QA FC17-18).
-            write: (id: string, value: StoredResponse) => {
-              if (!submittedRef.current) writeStored(id, value);
-            },
-            clear: clearStored,
+  // A test link keeps its own copy, so a test is never picked up on the
+  // live link, or the other way round (P3 spec 55).
+  const testToken = test?.token;
+  const store = useMemo(() => {
+    const key = (id: string) => (testToken ? `${id}:test` : id);
+    return kiosk
+      ? { read: () => null, write: () => {}, clear: () => {} }
+      : {
+          read: (id: string) => readStored(key(id)),
+          // Never once submitted: a save finishing after the submit
+          // wrote the finished response back, and a reload reopened it
+          // (QA FC17-18).
+          write: (id: string, value: StoredResponse) => {
+            if (!submittedRef.current) writeStored(key(id), value);
           },
-    [kiosk],
-  );
+          clear: (id: string) => clearStored(key(id)),
+        };
+  }, [kiosk, testToken]);
   const progressRef = useRef<Progress>({
     answers: {},
     lastQuestionId: compiled.orderedQuestionIds[0] ?? "",
@@ -689,7 +698,8 @@ export function PublicFormRuntime({
 
   // One view per page load, sent by the page itself (embeds included).
   useEffect(() => {
-    if (viewSentRef.current || lookOnly) return;
+    // A test (P3 spec 55) isn't a view.
+    if (viewSentRef.current || lookOnly || testToken) return;
     viewSentRef.current = true;
     const body = JSON.stringify({ formId, embedded });
     try {
@@ -703,7 +713,7 @@ export function PublicFormRuntime({
       keepalive: true,
       body,
     }).catch(() => undefined);
-  }, [formId, embedded, lookOnly]);
+  }, [formId, embedded, lookOnly, testToken]);
 
   // Leaving the page (closing the tab, navigating away, switching apps on
   // a phone): send whatever hasn't been saved yet, in a request the
@@ -897,6 +907,7 @@ export function PublicFormRuntime({
         experimentId,
         kiosk,
         activeVariant,
+        testToken,
       ).then(
         (data) => {
           const fresh: StoredResponse = {
@@ -1369,6 +1380,8 @@ export function PublicFormRuntime({
     if (type === "question_answered" && questionId === repeatQuestionId) {
       void checkRepeat(questionId);
     }
+    // Nor are its steps part of drop-off (P3 spec 55).
+    if (testToken) return;
     try {
       trackerRef.current ??= new StepTracker({
         formId,

@@ -785,6 +785,27 @@ never runs (production doesn't install plpgsql_check). Behaviour is
 unchanged. A new function that creates a temporary table needs the same
 line, or the lint step fails.
 
+## Test or staging mode (migration 138, P3 spec 55)
+
+- `form_test_links`: a form's test links. `token_hash` is the SHA-256 of
+  the link's token (the token itself is never stored); `target` is
+  `live` or `draft`; `settings` holds notify, confirmation
+  (`members`/`off`), webhooks and keepDays; `expires_at` (null: never),
+  `revoked_at`. Five working links per form (trigger,
+  `test_links_limit`). Members who may see responses can read it,
+  without `token_hash`; only the server writes. Moving a form to another
+  workspace revokes its links.
+- `responses.is_test`, `test_link_id`, `form_revision` (`v12` or
+  `draft:14`). `is_test` implies `is_preview` (check), and neither
+  changes once set (trigger). Partial index on test responses per form.
+- `sheets_sync_status` gains `skipped` (a test response's row).
+- `integration_credentials.provider` allows `stripe_test` and
+  `razorpay_test`.
+- `count_completed_response` and the cap count in
+  `complete_response_atomic` leave previews (and so tests) out; a test
+  ignores the close date and cap and never repeats. `response_dropoff`,
+  `list_leads` and `admin_customer_responses` leave previews out.
+
 ## Identity & versioning rules encoded in schema
 
 - Question ids are `text` (short nanoid), generated client-side at

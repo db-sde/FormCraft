@@ -5,6 +5,7 @@ import {
 } from "@/domains/responses/results";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
+import { readTestSettings } from "@/domains/testing/settings";
 import type { AnswerMap } from "@/domains/logic";
 import {
   buildWebhookPayload,
@@ -231,7 +232,7 @@ async function loadResponseForDelivery(admin: Client, responseId: string) {
   const { data: response, error } = await admin
     .from("responses")
     .select(
-      "form_id, form_version_id, status, spam_suspected, ending_id, completed_at, hidden_fields, random_seed",
+      "form_id, form_version_id, status, spam_suspected, ending_id, completed_at, hidden_fields, random_seed, is_test, form_test_links(settings)",
     )
     .eq("id", responseId)
     .maybeSingle();
@@ -263,6 +264,15 @@ async function loadResponseForDelivery(admin: Client, responseId: string) {
   ) as AnswerMap;
   return {
     formId: response.form_id,
+    // A test (P3 spec 55): sent only to webhooks and Zapier, and only when
+    // its link says so.
+    test: response.is_test
+      ? {
+          webhooks: readTestSettings(
+            (response.form_test_links as { settings: Json } | null)?.settings,
+          ).webhooks,
+        }
+      : null,
     consentCertificateId: certificate?.id ?? null,
     endingId: response.ending_id,
     submittedAt: response.completed_at ?? new Date().toISOString(),
@@ -282,6 +292,15 @@ async function loadResponseForDelivery(admin: Client, responseId: string) {
       seed: response.random_seed,
     }),
   };
+}
+
+/** Kinds a test response may go to, when its link's setting is on. */
+export const TEST_WEBHOOK_KINDS = new Set(["webhook", "zapier", "make", "n8n"]);
+export const SKIPPED_TEST = "Skipped: test";
+
+/** Why a test response isn't sent to this endpoint, or null to send it. */
+export function testSkipReason(kind: string, test: { webhooks: boolean }): string | null {
+  return test.webhooks && TEST_WEBHOOK_KINDS.has(kind) ? null : SKIPPED_TEST;
 }
 
 /**
@@ -357,16 +376,19 @@ export async function enqueueWebhookDeliveries(
       calculations: response.results.calculations,
       shownLabels: response.shownLabels,
       consentCertificateId: response.consentCertificateId,
+      test: !!response.test,
     });
     const timing = chatTiming.get(endpoint.id);
+    const testSkip = response.test ? testSkipReason(endpoint.kind, response.test) : null;
+    const skip = testSkip ?? (timing?.skip ? "Didn't match the alert's filter" : null);
     return {
       endpoint_id: endpoint.id,
       response_id: responseId,
       event_id: payload.eventId,
       event_type: payload.eventType,
       payload: payload as unknown as Json,
-      status: timing?.skip ? ("skipped" as const) : ("pending" as const),
-      ...(timing?.skip ? { last_error: "Didn't match the alert's filter" } : {}),
+      status: skip ? ("skipped" as const) : ("pending" as const),
+      ...(skip ? { last_error: skip } : {}),
       // Quiet hours: due when they end, sent with the others as a summary.
       ...(timing?.until
         ? {
@@ -399,7 +421,7 @@ export async function enqueueResponseUpdated(
   edit: { version: number; changed: string[]; editedAt: string },
 ): Promise<string[]> {
   const response = await loadResponseForDelivery(admin, responseId);
-  if (!response) return [];
+  if (!response || (response.test && !response.test.webhooks)) return [];
   const { data: endpoints, error } = await admin
     .from("webhook_endpoints")
     .select("id, config")
@@ -423,6 +445,7 @@ export async function enqueueResponseUpdated(
           calculations: response.results.calculations,
           shownLabels: response.shownLabels,
           consentCertificateId: response.consentCertificateId,
+          test: !!response.test,
         }),
         eventType: "response.updated",
         version: edit.version,
@@ -735,6 +758,7 @@ async function processDelivery(
     ...(endpoint.kind === "slack"
       ? {}
       : withLegacyNames({ "X-Haikuform-Delivery": delivery.id })),
+    ...(payload.test && endpoint.kind !== "slack" ? { "X-Haikuform-Test": "1" } : {}),
   });
 
   if (result.status === "succeeded") {

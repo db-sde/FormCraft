@@ -43,6 +43,8 @@ import {
   ChevronLeft,
   Share2,
   LayoutTemplate,
+  ChevronDown,
+  FlaskConical,
 } from "lucide-react";
 import {
   FormSchemaV1,
@@ -227,6 +229,7 @@ import { PageBoard } from "./page-board";
 import { QuestionRowSection, RowLayoutPanel } from "./row-settings";
 import { embedKey, embedsIn } from "@/domains/forms/embeds";
 import { embedStatusAction } from "@/app/(form)/forms/[id]/asset-actions";
+import { testDraftAction } from "@/app/(form)/forms/[id]/(sections)/share/actions";
 import { optionPlacesAction } from "@/app/(form)/forms/[id]/actions";
 import {
   BuilderLimitsContext,
@@ -325,6 +328,29 @@ function liveHidden(published: unknown): ReadonlySet<string> {
   return Array.isArray(questions)
     ? hiddenQuestionIds({ questions: questions as QuestionV1[] })
     : new Set();
+}
+
+/**
+ * "Test the draft" (P3 spec 55): a 24-hour test link to the saved draft,
+ * opened in a new tab. The tab is opened at once, before the link is
+ * made, so a popup blocker lets it through.
+ */
+async function testTheDraft(formId: string) {
+  const tab = window.open("", "_blank");
+  const result = await testDraftAction(formId);
+  if (!result.ok) {
+    tab?.close();
+    toast.error(result.message);
+    return;
+  }
+  const url = `/t/${result.token}`;
+  if (tab) {
+    tab.opener = null;
+    tab.location.replace(url);
+  } else {
+    // A blocked popup: the link opens here instead.
+    window.location.assign(new URL(url, window.location.origin).href);
+  }
 }
 
 export function FormBuilder({
@@ -2307,16 +2333,31 @@ export function FormBuilder({
                       <Sparkles /> <span className="max-xl:sr-only">Edit with AI</span>
                     </Button>
                   )}
-                  <Button
-                    variant="outline"
-                    className="h-9 px-3"
-                    onClick={() => {
-                      setPreviewOpen(true);
-                      track("form_previewed");
-                    }}
-                  >
-                    <Eye /> <span className="max-xl:sr-only">Preview</span>
-                  </Button>
+                  {/* Preview, or test the draft for real (P3 spec 55). */}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="outline" className="h-9 px-3">
+                        <Eye /> <span className="max-xl:sr-only">Preview</span>
+                        <ChevronDown className="size-3.5 opacity-70" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-[250px]">
+                      <DropdownMenuItem
+                        onSelect={() => {
+                          setPreviewOpen(true);
+                          track("form_previewed");
+                        }}
+                      >
+                        <Eye /> Preview (nothing is saved)
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        disabled={archived}
+                        onSelect={() => void testTheDraft(formId)}
+                      >
+                        <FlaskConical /> Test the draft
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                   {mapIssues.length > 0 && (
                     <Button
                       variant="outline"

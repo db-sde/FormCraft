@@ -12,6 +12,7 @@ import {
   requeueOwnerEmails,
 } from "@/domains/notifications";
 import { actorName, trashResponses } from "@/domains/trash";
+import { clearTestResponses } from "@/domains/testing/responses";
 
 /**
  * Moves a response to Trash (P1 spec 11), for 30 days. Only an editor
@@ -133,4 +134,39 @@ export async function resendNotificationsAction(
           ? "The email service refused it. It's tried again in a few minutes."
           : undefined,
   };
+}
+
+/**
+ * "Clear test responses" (P3 spec 55): every test response of the form,
+ * deleted for good with its files, never through Trash. Only an editor;
+ * the form is read back through row-level security first.
+ */
+export async function clearTestResponsesAction(
+  formId: string,
+): Promise<{ ok: true; deleted: number } | { ok: false; message: string }> {
+  const { supabase, user, workspace } = await getCurrentWorkspace();
+  if (!z.string().uuid().safeParse(formId).success || !canEdit(workspace.role))
+    return { ok: false, message: "You have view-only access." };
+  const { data: form } = await supabase
+    .from("forms")
+    .select("id")
+    .eq("id", formId)
+    .eq("workspace_id", workspace.id)
+    .maybeSingle();
+  if (!form) return { ok: false, message: "That form isn't in this workspace." };
+  try {
+    const deleted = await clearTestResponses(createAdminClient(), formId);
+    await recordAudit({
+      workspaceId: workspace.id,
+      actorId: user.id,
+      action: "form.test_responses_cleared",
+      target: { type: "form", id: formId },
+      metadata: { deleted },
+      outcome: "succeeded",
+    });
+    revalidatePath(`/forms/${formId}/responses`);
+    return { ok: true, deleted };
+  } catch {
+    return { ok: false, message: "Couldn't clear them. Please try again." };
+  }
 }

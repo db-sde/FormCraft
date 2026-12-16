@@ -42,6 +42,8 @@ export async function GET(
     assignee: search.get("assignee"),
     // "Export selected" on the responses table.
     ids: search.get("ids"),
+    // "Include test responses" (P3 spec 55), or the Test view.
+    kind: search.get("kind"),
   });
   const { supabase, workspace } = await getCurrentWorkspace();
   if (!(await hasPermission(supabase, workspace.id, "export_responses"))) {

@@ -15,7 +15,13 @@ type Client = SupabaseClient<Database>;
  * Service-role client only.
  */
 
-export type Provider = "hubspot" | "stripe" | "razorpay";
+export type Provider =
+  | "hubspot"
+  | "stripe"
+  | "razorpay"
+  // Test keys (P3 spec 55): only test responses are paid with them.
+  | "stripe_test"
+  | "razorpay_test";
 
 export async function saveCredential(
   admin: Client,

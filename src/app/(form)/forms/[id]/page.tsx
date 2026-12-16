@@ -86,7 +86,8 @@ export default async function FormBuilderPage({
       .from("responses")
       .select("id", { count: "exact", head: true })
       .eq("form_id", id)
-      .eq("status", "completed"),
+      .eq("status", "completed")
+      .eq("is_test", false),
     workspaceSetup(supabase, workspace.id),
   ]);
   if (!draft) notFound();

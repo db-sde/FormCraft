@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TestPaymentKeys } from "@/components/dashboard/test-payment-keys";
 import { CustomCodePanel } from "@/components/forms/custom-code-panel";
 import { readCustomCode } from "@/domains/custom-code/rules";
 import { recentCodeChanges } from "@/domains/custom-code/server";
@@ -720,6 +721,18 @@ export default async function SettingsPage({
             connectResult={stripeConnectResult ?? null}
             stripeWebhookUrl={`${process.env.NEXT_PUBLIC_APP_URL ?? ""}/api/payments/stripe/${workspace.id}`}
             razorpayWebhookUrl={`${process.env.NEXT_PUBLIC_APP_URL ?? ""}/api/payments/razorpay/${workspace.id}`}
+          />
+        )}
+
+        {connectionData && connectionData[1].entitlements.payments && (
+          <TestPaymentKeys
+            stripe={
+              connectionData[0].data?.find((c) => c.provider === "stripe_test") ?? null
+            }
+            razorpay={
+              connectionData[0].data?.find((c) => c.provider === "razorpay_test") ?? null
+            }
+            isAdmin={canAdmin(workspace.role)}
           />
         )}
 

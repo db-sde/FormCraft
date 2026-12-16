@@ -152,15 +152,25 @@ export function linkRow(
 export async function enqueueConnectorSyncs(
   admin: Client,
   responseId: string,
-  options: { fetch?: typeof fetch; dispatch?: boolean; edit?: string } = {},
+  options: {
+    fetch?: typeof fetch;
+    dispatch?: boolean;
+    edit?: string;
+    /** "Send this one" on a test response: only this link, sent. */
+    sendTest?: { linkId: string };
+  } = {},
 ): Promise<number> {
   const ctx = await loadResponseContext(admin, responseId);
   if (!ctx || ctx.status !== "completed") return 0;
-  const { data: rows } = await admin
+  // A test's edits go nowhere.
+  if (ctx.isTest && options.edit) return 0;
+  let linkQuery = admin
     .from("connector_links")
     .select("*")
     .eq("form_id", ctx.form.id)
     .eq("enabled", true);
+  if (options.sendTest) linkQuery = linkQuery.eq("id", options.sendTest.linkId);
+  const { data: rows } = await linkQuery;
   const event: DeliveryEvent = options.edit ? "response.updated" : "response.created";
   let queued = 0;
   for (const link of (rows ?? []).map(toLink)) {
@@ -171,12 +181,20 @@ export async function enqueueConnectorSyncs(
       action: "sync_response",
       idempotencyKey: options.edit
         ? `${link.provider}:${link.id}:${responseId}:edit:${options.edit}`
-        : `${link.provider}:${link.id}:${responseId}`,
+        : options.sendTest
+          ? `${link.provider}:${link.id}:${responseId}:test-send`
+          : `${link.provider}:${link.id}:${responseId}`,
       responseId,
       linkId: link.id,
       event,
       payload: { linkId: link.id },
     };
+    // A test response (P3 spec 55) is logged, not sent. "Send this one"
+    // sends it to one app on purpose.
+    if (ctx.isTest && !options.sendTest) {
+      await enqueueJob(admin, { ...job, connectionId: null, skipped: "Skipped: test" });
+      continue;
+    }
     if (link.condition && !conditionHolds(ctx, link.condition)) {
       await enqueueJob(admin, {
         ...job,

@@ -6,6 +6,16 @@ import { canEdit } from "@/domains/workspaces";
 import { parseEmbedOrigins } from "@/domains/forms/embed-origins";
 import { planBlocks } from "@/domains/billing/entitlements";
 import { createApiKeyAction } from "@/app/(dashboard)/settings/api-key-actions";
+import { z } from "zod";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { recordAudit } from "@/domains/audit/record";
+import {
+  builderDraftLink,
+  createTestLink,
+  revokeTestLink,
+  TEST_EXPIRY,
+  TestLinkSettings,
+} from "@/domains/testing/links";
 
 type Result = { ok: true; origins: string[] | null } | { ok: false; message: string };
 
@@ -63,4 +73,104 @@ function siteHost(input: string): string {
   } catch {
     return "";
   }
+}
+
+const NewTestLinkInput = z.object({
+  name: z.string().trim().min(1).max(60),
+  target: z.enum(["live", "draft"]),
+  expiry: z.enum(TEST_EXPIRY),
+  settings: TestLinkSettings,
+});
+
+type TestLinkResult = { ok: true; token: string } | { ok: false; message: string };
+
+/** The form, read through the member's own session, and whether it's
+ * ever been published. Owners and editors only (P3 spec 55). */
+async function editableForm(formId: string) {
+  const { supabase, user, workspace } = await getCurrentWorkspace();
+  if (!z.string().uuid().safeParse(formId).success) return null;
+  if (!canEdit(workspace.role) || workspace.status === "suspended") return null;
+  const { data: form } = await supabase
+    .from("forms")
+    .select("id, form_versions(status)")
+    .eq("id", formId)
+    .eq("workspace_id", workspace.id)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (!form) return null;
+  const published = (form.form_versions as { status: string }[]).some(
+    (v) => v.status === "published",
+  );
+  return { user, workspace, published };
+}
+
+/** A new test link (P3 spec 55). Its token is shown this once. */
+export async function createTestLinkAction(
+  formId: string,
+  input: unknown,
+): Promise<TestLinkResult> {
+  const parsed = NewTestLinkInput.safeParse(input);
+  if (!parsed.success) return { ok: false, message: "Check the link's settings." };
+  const form = await editableForm(formId);
+  if (!form)
+    return { ok: false, message: "Only owners and editors can make test links." };
+  if (parsed.data.target === "live" && !form.published)
+    return {
+      ok: false,
+      message: "This form isn't published yet, so only the draft can be tested.",
+    };
+  const made = await createTestLink(createAdminClient(), {
+    workspaceId: form.workspace.id,
+    formId,
+    name: parsed.data.name,
+    target: parsed.data.target,
+    expiry: parsed.data.expiry,
+    settings: parsed.data.settings,
+    createdBy: form.user.id,
+  });
+  if (!made.ok) return made;
+  await recordAudit({
+    workspaceId: form.workspace.id,
+    actorId: form.user.id,
+    action: "form.test_link_created",
+    target: { type: "form", id: formId },
+    metadata: { linkId: made.id, target: parsed.data.target, expiry: parsed.data.expiry },
+    outcome: "succeeded",
+  });
+  revalidatePath(`/forms/${formId}/share`);
+  return { ok: true, token: made.token };
+}
+
+export async function revokeTestLinkAction(
+  formId: string,
+  linkId: string,
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  const form = await editableForm(formId);
+  if (!form || !z.string().uuid().safeParse(linkId).success)
+    return { ok: false, message: "Only owners and editors can revoke test links." };
+  if (!(await revokeTestLink(createAdminClient(), form.workspace.id, linkId)))
+    return { ok: false, message: "That link is already revoked." };
+  await recordAudit({
+    workspaceId: form.workspace.id,
+    actorId: form.user.id,
+    action: "form.test_link_revoked",
+    target: { type: "form", id: formId },
+    metadata: { linkId },
+    outcome: "succeeded",
+  });
+  revalidatePath(`/forms/${formId}/share`);
+  return { ok: true };
+}
+
+/** "Test the draft" in the builder: a 24-hour draft link. */
+export async function testDraftAction(formId: string): Promise<TestLinkResult> {
+  const form = await editableForm(formId);
+  if (!form) return { ok: false, message: "Only owners and editors can test the draft." };
+  const made = await builderDraftLink(createAdminClient(), {
+    workspaceId: form.workspace.id,
+    formId,
+    userId: form.user.id,
+  });
+  if (made.ok) revalidatePath(`/forms/${formId}/share`);
+  return made;
 }

@@ -51,6 +51,7 @@ function ctx(overrides: Partial<ResponseContext> = {}): ResponseContext {
   return {
     id: "r1",
     status: "completed",
+    isTest: false,
     completedAt: "2026-10-30T10:00:00.000Z",
     form: { id: "f1", title: "Quiz", workspaceId: "w1" },
     schema,

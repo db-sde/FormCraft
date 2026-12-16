@@ -1,12 +1,13 @@
 import { StatusChip, type ChipTone } from "@/components/ui/status-chip";
 
-type Status = "pending" | "succeeded" | "failed" | "exhausted";
+type Status = "pending" | "succeeded" | "failed" | "exhausted" | "skipped";
 
 const TONE: Record<Status, ChipTone> = {
   succeeded: "live",
   pending: "pending",
   failed: "failed",
   exhausted: "exhausted",
+  skipped: "default",
 };
 
 const LABEL: Record<Status, string> = {
@@ -14,6 +15,8 @@ const LABEL: Record<Status, string> = {
   pending: "Pending",
   failed: "Failed",
   exhausted: "Exhausted",
+  // A test response (P3 spec 55).
+  skipped: "Skipped",
 };
 
 /** One line of a webhook delivery log or a Sheets sync log. */

@@ -20,6 +20,12 @@ import {
   VISITOR_SIG_COOKIE,
 } from "@/domains/experiments/visitor-signature";
 import { writeSecretCookie } from "@/domains/responses/write-secret";
+import {
+  resolveTestToken,
+  TEST_LINK_EXPIRED,
+  TOO_MANY_TESTS,
+} from "@/domains/testing/links";
+import { trimTestResponses } from "@/domains/testing/responses";
 import { apiError, getClientIp, notOpenResponse, readJsonBody } from "../shared";
 import { isWorkspaceMemberVisit } from "@/lib/auth/member-visit";
 
@@ -55,6 +61,9 @@ const StartBody = z.object({
   /** A kiosk session (F-15): one device, many people, so the response
    * isn't tied to the device's visitor id. */
   kiosk: z.boolean().optional(),
+  /** A test link's token (P3 spec 55). The server checks it; without a
+   * valid one the response is a live one. */
+  testToken: z.string().max(64).optional(),
 });
 
 export async function POST(request: NextRequest) {
@@ -117,6 +126,24 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  // A test link (P3 spec 55): checked here, and only here, so nothing the
+  // browser says can make a response a test. 20 a minute per link, 200 a
+  // day per form, and at most 1,000 kept per form (the oldest go).
+  let test: { linkId: string; target: "live" | "draft" } | undefined;
+  if (parsed.data.testToken) {
+    const link = await resolveTestToken(createAdminClient(), parsed.data.testToken);
+    if (!link || link.form_id !== formId)
+      return apiError("test_link_expired", TEST_LINK_EXPIRED, 410);
+    for (const [key, limit, windowMs] of [
+      [`test-link:${link.id}`, 20, 60 * 1000],
+      [`test-form:${formId}`, 200, 24 * 60 * 60 * 1000],
+    ] as const) {
+      if (!(await hitRateLimit(createAdminClient(), key, limit, windowMs)).allowed)
+        return apiError("rate_limited", TOO_MANY_TESTS, 429);
+    }
+    test = { linkId: link.id, target: link.target };
+  }
+
   try {
     const admin = createAdminClient();
     const unlock = request.cookies.get(unlockCookieName(parsed.data.formId))?.value;
@@ -145,7 +172,9 @@ export async function POST(request: NextRequest) {
       ip,
       kiosk: parsed.data.kiosk,
       isMember: (workspaceId) => isWorkspaceMemberVisit(admin, workspaceId),
+      test,
     });
+    if (test) after(() => trimTestResponses(admin, formId).catch(() => null));
 
     // A response row only gets created here — never on a resumed
     // session (see PublicFormRuntime) — so this is exactly the "valid
@@ -156,6 +185,8 @@ export async function POST(request: NextRequest) {
       request.headers.get("user-agent"),
     );
     after(async () => {
+      // A test is left out of views and funnels (P3 spec 55).
+      if (test) return;
       // Every start was a view (QA FC15-59): see startNeedsView.
       try {
         if (await startNeedsView(admin, who, parsed.data.formId)) {

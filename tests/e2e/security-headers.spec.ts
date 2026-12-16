@@ -164,6 +164,7 @@ test("the signed-in app runs without a CSP violation", async ({ page }) => {
     // The builder: the most script-heavy screen.
     await page.goto(`/forms/${formId}`);
     await page.getByRole("button", { name: "Preview" }).click();
+    await page.getByRole("menuitem", { name: "Preview (nothing is saved)" }).click();
     await expect(page.getByRole("dialog").getByText("Your name")).toBeVisible();
     expect(violations).toEqual([]);
   } finally {

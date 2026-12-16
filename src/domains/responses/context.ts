@@ -41,6 +41,8 @@ export type ResponseContext = {
   >;
   order: SavedOrder | null;
   payment: ResponsePayment | null;
+  /** A test response (P3 spec 55). */
+  isTest: boolean;
 };
 
 /** A response's payment (F-22): amounts in minor units. */
@@ -66,7 +68,7 @@ export async function loadResponseContext(
   const { data: response } = await admin
     .from("responses")
     .select(
-      "id, status, completed_at, ending_id, form_version_id, hidden_fields, random_seed, forms!inner(id, title, workspace_id)",
+      "id, status, completed_at, ending_id, form_version_id, hidden_fields, random_seed, is_test, forms!inner(id, title, workspace_id)",
     )
     .eq("id", responseId)
     .maybeSingle();
@@ -135,6 +137,7 @@ export async function loadResponseContext(
   return {
     id: response.id,
     status: response.status,
+    isTest: response.is_test,
     completedAt: response.completed_at,
     form: { id: form.id, title: form.title, workspaceId: form.workspace_id },
     schema,

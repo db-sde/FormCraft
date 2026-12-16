@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/confirm";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -245,14 +246,24 @@ export function ResponseTimeline({
   const [busy, setBusy] = useState<string | null>(null);
   const [, startTransition] = useTransition();
 
-  function replay(entry: TimelineEntry) {
+  async function replay(entry: TimelineEntry) {
     if (!entry.replay) return;
-    const { target, id } = entry.replay;
+    const { target, id, test } = entry.replay;
+    // A test response (P3 spec 55) goes out as a real record.
+    if (
+      test &&
+      !(await confirmDialog({
+        title: `Send this test response to ${entry.title}?`,
+        description: `This sends a test response to ${entry.title} as a real record.`,
+        confirmLabel: "Send",
+      }))
+    )
+      return;
     setBusy(entry.key);
     startTransition(async () => {
       const result = await replayAttemptAction(formId, responseId, target, id);
       setBusy(null);
-      if (result.ok) toast.success("Sent again.");
+      if (result.ok) toast.success(test ? "Sent." : "Sent again.");
       else toast.error(result.message);
       router.refresh();
     });
@@ -310,14 +321,14 @@ export function ResponseTimeline({
                 variant="outline"
                 className="shrink-0"
                 disabled={busy !== null}
-                onClick={() => replay(entry)}
+                onClick={() => void replay(entry)}
               >
                 {busy === entry.key ? (
                   <ButtonSpinner />
                 ) : (
                   <RotateCw className="size-3.5" />
                 )}
-                Send again
+                {entry.replay.test ? "Send this one" : "Send again"}
               </Button>
             )}
           </li>

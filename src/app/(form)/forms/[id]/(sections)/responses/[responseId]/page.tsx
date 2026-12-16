@@ -19,6 +19,7 @@ import {
   CONTACT_FIELDS,
 } from "@/domains/forms/schema/question-types";
 import { getUploadSignedUrl } from "@/domains/uploads";
+import { TestChip } from "@/components/responses/test-switch";
 import { formatValue } from "@/domains/logic/recall";
 import { DeleteResponseButton } from "@/components/responses/delete-response-button";
 import {
@@ -519,7 +520,11 @@ export default async function ResponseDetailPage({
             </span>
           )}
           <span>Took {formatDuration(detail.startedAt, endedAt)}</span>
-          <span>Version {detail.versionNumber}</span>
+          {detail.test ? (
+            <TestChip revision={detail.test.revision} linkName={detail.test.linkName} />
+          ) : (
+            <span>Version {detail.versionNumber}</span>
+          )}
           {(record?.edit_count ?? 0) > 0 && (
             <span data-testid="edited-count">
               <b className="text-foreground">

@@ -20,6 +20,11 @@ import {
   verifyRazorpayKeys,
 } from "@/domains/payments/razorpay";
 import { canAdmin } from "@/domains/workspaces";
+import {
+  isStripeTestKey,
+  LIVE_RAZORPAY_KEY,
+  LIVE_STRIPE_KEY,
+} from "@/domains/payments/test-mode";
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { notOnPlanMessage } from "@/domains/billing/entitlements";
@@ -136,6 +141,69 @@ export async function connectRazorpayAction(
   return { ok: true, message: "Razorpay connected." };
 }
 
+/**
+ * Test keys (P3 spec 55): Stripe's or Razorpay's test keys, kept apart
+ * from the live ones and used only for test responses. A live key is
+ * refused. No webhook secret: a test payment is confirmed by asking the
+ * provider when the respondent comes back.
+ */
+export async function connectTestKeysAction(
+  provider: "stripe" | "razorpay",
+  key: string,
+  secret?: string,
+): Promise<ConnectionResult> {
+  const id = key.trim();
+  const value = (secret ?? "").trim();
+  if (provider === "stripe") {
+    if (/^(sk|rk)_live_/.test(id)) return { ok: false, message: LIVE_STRIPE_KEY };
+    if (!isStripeSecretKey(id) || !isStripeTestKey(id))
+      return {
+        ok: false,
+        message: "Paste a Stripe test secret key (sk_test_… or rk_test_…).",
+      };
+  } else {
+    if (id.startsWith("rzp_live_")) return { ok: false, message: LIVE_RAZORPAY_KEY };
+    if (!isRazorpayKeyId(id) || !isTestKey(id))
+      return { ok: false, message: "Paste a Razorpay test key id (rzp_test_…)." };
+    if (!isRazorpaySecret(value))
+      return { ok: false, message: "Paste the key secret shown with that key id." };
+  }
+  const allowed = await adminWithFeature("payments");
+  if ("error" in allowed) return { ok: false, message: allowed.error ?? "Not allowed." };
+  if (provider === "stripe") {
+    const base = process.env.STRIPE_API_BASE ?? "https://api.stripe.com";
+    const check = await fetch(`${base}/v1/balance`, {
+      headers: { Authorization: `Bearer ${id}` },
+    }).catch(() => null);
+    if (!check?.ok) return { ok: false, message: "Stripe didn't accept that key." };
+    await saveCredential(
+      createAdminClient(),
+      allowed.ctx.workspace.id,
+      "stripe_test",
+      { secretKey: id, webhookSecret: "" },
+      maskSecret(id),
+    );
+  } else {
+    if (!(await verifyRazorpayKeys({ keyId: id, keySecret: value })))
+      return { ok: false, message: "Razorpay didn't accept that key id and secret." };
+    await saveCredential(
+      createAdminClient(),
+      allowed.ctx.workspace.id,
+      "razorpay_test",
+      { keyId: id, keySecret: value, webhookSecret: "" },
+      `${id.slice(0, 9)}••••${id.slice(-4)}`,
+    );
+  }
+  await recordAudit({
+    workspaceId: allowed.ctx.workspace.id,
+    actorId: allowed.ctx.user.id,
+    action: "integration.connected",
+    metadata: { provider: `${provider}_test`, mode: "test" },
+  });
+  revalidatePath("/settings");
+  return { ok: true, message: "Test keys saved." };
+}
+
 /** HubSpot: a private-app access token, checked with HubSpot first. */
 export async function connectHubspotAction(token: string): Promise<ConnectionResult> {
   const value = token.trim();
@@ -171,7 +239,13 @@ export async function connectHubspotAction(token: string): Promise<ConnectionRes
 }
 
 export async function disconnectAction(provider: Provider): Promise<ConnectionResult> {
-  if (provider !== "stripe" && provider !== "hubspot" && provider !== "razorpay")
+  if (
+    provider !== "stripe" &&
+    provider !== "hubspot" &&
+    provider !== "razorpay" &&
+    provider !== "stripe_test" &&
+    provider !== "razorpay_test"
+  )
     return { ok: false, message: "Unknown." };
   const ctx = await getCurrentWorkspace();
   if (!canAdmin(ctx.workspace.role))

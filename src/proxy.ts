@@ -352,6 +352,7 @@ async function customDomain(request: NextRequest, host: string) {
     return path.startsWith("/api/") ? apiResponse(response, path) : response;
   }
   if (EDIT_PAGE.test(path)) return editPage(request, headers);
+  if (TEST_PAGE.test(path)) return testPage(request, headers);
   if (BLOCK_PAGE.test(path)) return blockPage(headers);
   // Stripe brings respondents back to /f/<slug>/payment (P2.17).
   const payment = /^\/f\/([a-z0-9][a-z0-9-]{0,80})\/payment\/?$/.exec(path);
@@ -425,6 +426,16 @@ function editPage(request: NextRequest, headers: Headers): NextResponse {
   response.headers.set("Cache-Control", "private, no-store");
   response.headers.set("X-Robots-Tag", "noindex, nofollow");
   return response;
+}
+
+/** A test link (P3 spec 55): `/t/<token>`. */
+const TEST_PAGE = /^\/t\/[A-Za-z0-9_-]{43}\/?$/;
+
+/** A test link, on the app or a form's own domain: a form page (no
+ * owner code, so the form's policy without its code hosts), sending no
+ * Referer (the token is the key), never cached or indexed. */
+function testPage(request: NextRequest, headers: Headers): NextResponse {
+  return editPage(request, headers);
 }
 
 /** A shared results report (P2 spec 9): `/r/<slug>`. */
@@ -536,6 +547,11 @@ async function route(incoming: NextRequest) {
     const headers = new Headers(request.headers);
     headers.delete(CUSTOM_DOMAIN_HEADER);
     return reportPage(request, headers);
+  }
+  if (TEST_PAGE.test(path)) {
+    const headers = new Headers(request.headers);
+    headers.delete(CUSTOM_DOMAIN_HEADER);
+    return testPage(request, headers);
   }
   if (BLOCK_PAGE.test(path)) {
     const headers = new Headers(request.headers);

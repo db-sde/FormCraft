@@ -2504,6 +2504,64 @@ export type Database = {
           },
         ];
       };
+      form_test_links: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          expires_at: string | null;
+          form_id: string;
+          id: string;
+          name: string;
+          revoked_at: string | null;
+          settings: Json;
+          target: string;
+          token_hash: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          expires_at?: string | null;
+          form_id: string;
+          id?: string;
+          name: string;
+          revoked_at?: string | null;
+          settings?: Json;
+          target?: string;
+          token_hash: string;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          expires_at?: string | null;
+          form_id?: string;
+          id?: string;
+          name?: string;
+          revoked_at?: string | null;
+          settings?: Json;
+          target?: string;
+          token_hash?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "form_test_links_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "form_test_links_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       form_translations: {
         Row: {
           form_id: string;
@@ -4494,11 +4552,13 @@ export type Database = {
           ending_id: string | null;
           experiment_id: string | null;
           form_id: string;
+          form_revision: string | null;
           form_version_id: string;
           hidden_fields: Json;
           id: string;
           idempotency_key: string | null;
           is_preview: boolean;
+          is_test: boolean;
           language: string | null;
           last_active_at: string;
           last_edited_at: string | null;
@@ -4516,6 +4576,7 @@ export type Database = {
           starred_at: string | null;
           started_at: string;
           status: Database["public"]["Enums"]["response_status"];
+          test_link_id: string | null;
           utm_campaign: string | null;
           utm_content: string | null;
           utm_medium: string | null;
@@ -4543,11 +4604,13 @@ export type Database = {
           ending_id?: string | null;
           experiment_id?: string | null;
           form_id: string;
+          form_revision?: string | null;
           form_version_id: string;
           hidden_fields?: Json;
           id?: string;
           idempotency_key?: string | null;
           is_preview?: boolean;
+          is_test?: boolean;
           language?: string | null;
           last_active_at?: string;
           last_edited_at?: string | null;
@@ -4565,6 +4628,7 @@ export type Database = {
           starred_at?: string | null;
           started_at?: string;
           status?: Database["public"]["Enums"]["response_status"];
+          test_link_id?: string | null;
           utm_campaign?: string | null;
           utm_content?: string | null;
           utm_medium?: string | null;
@@ -4591,11 +4655,13 @@ export type Database = {
           ending_id?: string | null;
           experiment_id?: string | null;
           form_id?: string;
+          form_revision?: string | null;
           form_version_id?: string;
           hidden_fields?: Json;
           id?: string;
           idempotency_key?: string | null;
           is_preview?: boolean;
+          is_test?: boolean;
           language?: string | null;
           last_active_at?: string;
           last_edited_at?: string | null;
@@ -4613,6 +4679,7 @@ export type Database = {
           starred_at?: string | null;
           started_at?: string;
           status?: Database["public"]["Enums"]["response_status"];
+          test_link_id?: string | null;
           utm_campaign?: string | null;
           utm_content?: string | null;
           utm_medium?: string | null;
@@ -4651,6 +4718,13 @@ export type Database = {
             columns: ["form_version_id"];
             isOneToOne: false;
             referencedRelation: "form_versions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "responses_test_link_id_fkey";
+            columns: ["test_link_id"];
+            isOneToOne: false;
+            referencedRelation: "form_test_links";
             referencedColumns: ["id"];
           },
           {
@@ -7420,7 +7494,7 @@ export type Database = {
     Enums: {
       form_version_status: "draft" | "published" | "archived";
       response_status: "in_progress" | "partial" | "completed";
-      sheets_sync_status: "pending" | "succeeded" | "failed" | "exhausted";
+      sheets_sync_status: "pending" | "succeeded" | "failed" | "exhausted" | "skipped";
       upload_status: "pending" | "clean" | "quarantined" | "deleted";
       webhook_delivery_status:
         "pending" | "succeeded" | "failed" | "exhausted" | "skipped";
@@ -7543,7 +7617,7 @@ export const Constants = {
     Enums: {
       form_version_status: ["draft", "published", "archived"],
       response_status: ["in_progress", "partial", "completed"],
-      sheets_sync_status: ["pending", "succeeded", "failed", "exhausted"],
+      sheets_sync_status: ["pending", "succeeded", "failed", "exhausted", "skipped"],
       upload_status: ["pending", "clean", "quarantined", "deleted"],
       webhook_delivery_status: ["pending", "succeeded", "failed", "exhausted", "skipped"],
       workspace_role: ["owner", "editor", "admin", "viewer"],
