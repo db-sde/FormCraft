@@ -25,9 +25,8 @@ D (59, 60, 51, 38). See DECISIONS.md (2026-12-16).
     attempts every minute. Responses, CSV, webhooks, apps and Sheets
     carry time taken, timed out and extra time; Summary shows time per
     question.
-- **Spec 52, exit-intent popups: built, not deployed.** Migration 141
-  is applied locally only; it needs the owner's OK for production before
-  the code goes to `main`.
+- **Spec 52, exit-intent popups: deployed** (migration 141, 7e9013c,
+  redeployed by 01a83eb, 17 Dec 2026).
   - Share → Embed → "Opens: when they're about to leave" (Starter and
     up): phones (scroll up, time, both, off), wait, scroll depth, how
     often, stop after a response, wait for cookie consent, pages to show
