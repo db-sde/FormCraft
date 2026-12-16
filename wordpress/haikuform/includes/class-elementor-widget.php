@@ -132,6 +132,7 @@ class Haikuform_Elementor_Widget extends \Elementor\Widget_Base {
 					'load'   => __( 'When the page loads', 'haikuform' ),
 					'delay'  => __( 'After a delay', 'haikuform' ),
 					'scroll' => __( 'When they scroll down', 'haikuform' ),
+					'exit'   => __( 'When they\'re about to leave', 'haikuform' ),
 				),
 				'default'   => 'click',
 				'condition' => array( 'type' => array( 'popup', 'slider', 'full_page' ) ),
@@ -162,6 +163,33 @@ class Haikuform_Elementor_Widget extends \Elementor\Widget_Base {
 				'condition' => array(
 					'type'    => array( 'popup', 'slider', 'full_page' ),
 					'trigger' => 'scroll',
+				),
+			)
+		);
+		$this->add_control(
+			'exit_mobile',
+			array(
+				'label'     => __( 'On phones', 'haikuform' ),
+				'type'      => \Elementor\Controls_Manager::SELECT,
+				'options'   => haikuform_exit_mobile_labels(),
+				'default'   => '',
+				'condition' => array(
+					'type'    => array( 'popup', 'slider', 'full_page' ),
+					'trigger' => 'exit',
+				),
+			)
+		);
+		$this->add_control(
+			'cap',
+			array(
+				'label'       => __( 'How often', 'haikuform' ),
+				'type'        => \Elementor\Controls_Manager::SELECT,
+				'options'     => haikuform_exit_cap_labels(),
+				'default'     => '',
+				'description' => __( 'The wait, page rules and consent are set on the form in Haikuform, under Share → Embed.', 'haikuform' ),
+				'condition'   => array(
+					'type'    => array( 'popup', 'slider', 'full_page' ),
+					'trigger' => 'exit',
 				),
 			)
 		);
@@ -249,6 +277,8 @@ class Haikuform_Elementor_Widget extends \Elementor\Widget_Base {
 			'trigger'      => isset( $s['trigger'] ) ? $s['trigger'] : 'click',
 			'delay'        => isset( $s['delay'] ) ? (int) $s['delay'] : 5,
 			'scroll'       => isset( $s['scroll'] ) ? (int) $s['scroll'] : 50,
+			'exit_mobile'  => isset( $s['exit_mobile'] ) ? $s['exit_mobile'] : '',
+			'cap'          => isset( $s['cap'] ) ? $s['cap'] : '',
 			'theme'        => isset( $s['theme'] ) ? $s['theme'] : '',
 			'page_details' => isset( $s['page_details'] ) && 'yes' === $s['page_details'],
 			'user_details' => isset( $s['user_details'] ) && 'yes' === $s['user_details'],

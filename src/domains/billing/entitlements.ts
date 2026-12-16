@@ -84,6 +84,8 @@ export const ENTITLEMENT_DEFAULTS = {
   shared_reports: false,
   /** Restrict a form by country (P3 spec 54). */
   country_rules: false,
+  /** Exit-intent popups (P3 spec 52). */
+  exit_intent: false,
   consent_certificates: false,
   custom_code: false,
   multiple_workspaces: false,
@@ -229,6 +231,7 @@ const FEATURE_NAMES: Record<Feature, string> = {
   lead_checks: "Mail-server, throwaway and team-address checks",
   shared_reports: "Shareable results reports",
   country_rules: "Restrict by country",
+  exit_intent: "Exit-intent popups",
   consent_certificates: "Consent certificates",
   custom_code: "Custom code and HTML blocks",
   multiple_workspaces: "More than one workspace",
@@ -337,6 +340,7 @@ export const MINIMUM_PLAN_HINT: Record<Feature, string> = {
   lead_checks: "Available on Pro and up.",
   shared_reports: "Available on Pro and up.",
   country_rules: "Available on Pro and up.",
+  exit_intent: "Available on Starter and up.",
   consent_certificates: "Available on Business and up.",
   custom_code: "Available on Business and up.",
   multiple_workspaces: "Available on Pro and up.",

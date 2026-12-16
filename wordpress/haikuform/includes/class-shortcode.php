@@ -1,6 +1,7 @@
 <?php
 /**
  * [haikuform form="…" type="popup" button_text="Book a call" trigger="delay" delay="8"]
+ * [haikuform form="…" type="popup" trigger="exit" exit_mobile="scroll-up" cap="7d"]
  *
  * @package Haikuform
  */
@@ -37,6 +38,14 @@ class Haikuform_Shortcode {
 				'trigger'      => 'click',
 				'delay'        => 5,
 				'scroll'       => 50,
+				'exit_mobile'  => '',
+				'exit_time'    => '',
+				'cap'          => '',
+				'min_time'     => '',
+				'min_scroll'   => '',
+				'pages'        => '',
+				'exclude'      => '',
+				'consent'      => '',
 				'theme'        => '',
 				'page_details' => $defaults['page_details'] ? 'yes' : 'no',
 				'user_details' => $defaults['user_details'] ? 'yes' : 'no',
@@ -54,6 +63,14 @@ class Haikuform_Shortcode {
 				'trigger'      => $atts['trigger'],
 				'delay'        => (int) $atts['delay'],
 				'scroll'       => (int) $atts['scroll'],
+				'exit_mobile'  => $atts['exit_mobile'],
+				'exit_time'    => $atts['exit_time'],
+				'cap'          => $atts['cap'],
+				'min_time'     => $atts['min_time'],
+				'min_scroll'   => $atts['min_scroll'],
+				'pages'        => $atts['pages'],
+				'exclude'      => $atts['exclude'],
+				'consent'      => $atts['consent'],
 				'theme'        => $atts['theme'],
 				'page_details' => self::yes( $atts['page_details'] ),
 				'user_details' => self::yes( $atts['user_details'] ),

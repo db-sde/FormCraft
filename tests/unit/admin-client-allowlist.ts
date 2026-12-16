@@ -6,6 +6,8 @@
  * (recordAudit, rateLimit) or a security-definer function.
  */
 export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
+  "src/app/api/embed/config/[slug]/route.ts":
+    "the embed script's public settings for a form (P3 spec 52): anonymous visitors of other sites ask, so the form's status, plan and saved exit-intent settings are read with the service role; it returns only those",
   "src/app/b/[versionId]/[blockId]/route.ts":
     "an HTML block's sandboxed page (P2 spec 7): anonymous respondents load it, so the published version, the form's plan and staff switch are read with the service role; it serves only the block's own code",
   "src/app/b/draft/[formId]/[blockId]/route.ts":

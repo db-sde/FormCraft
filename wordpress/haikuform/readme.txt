@@ -4,7 +4,7 @@ Tags: form, contact form, survey, lead generation, quiz
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,7 +62,7 @@ Installing plugins on WordPress.com needs one of its plans that allow plugins. O
 
 = What are the shortcode's options? =
 
-`form` (the form's link), `type` (inline, popup, slider, side_tab, full_page or button), `height` (inline: auto or e.g. 600px), `button_text`, `button_color` (e.g. #c93a23), `trigger` (click, load, delay or scroll), `delay` (seconds), `scroll` (percent), `theme` (a link theme's id), `page_details` and `user_details` (yes or no).
+`form` (the form's link), `type` (inline, popup, slider, side_tab, full_page or button), `height` (inline: auto or e.g. 600px), `button_text`, `button_color` (e.g. #c93a23), `trigger` (click, load, delay, scroll or exit), `delay` (seconds), `scroll` (percent), for `trigger="exit"`: `exit_mobile` (scroll-up, time, both or off), `exit_time` (seconds), `cap` (visit, 1d, 7d, 30d, once or always), `min_time` (seconds), `min_scroll` (percent), `pages` and `exclude` (paths such as /pricing*, comma-separated) and `consent` (yes or no), `theme` (a link theme's id), `page_details` and `user_details` (yes or no).
 
 = Can my clients see the plugin's name? =
 
@@ -75,6 +75,9 @@ Visitors never see it: forms on your custom domain load from that domain alone. 
 3. A form on a page, on a phone.
 
 == Changelog ==
+
+= 1.1.0 =
+* Exit-intent popups: popups, slide-ins and full-page forms can open as a visitor is about to leave (block, shortcode `trigger="exit"` and Elementor widget), and Settings → Haikuform can show one form on chosen pages, post types and categories site-wide. Needs Haikuform's Starter plan or above.
 
 = 1.0.0 =
 * First release: the block, the shortcode, the Elementor widget and oEmbed links.

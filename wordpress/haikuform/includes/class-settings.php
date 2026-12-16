@@ -1,7 +1,7 @@
 <?php
 /**
  * Settings → Haikuform: the API key, the forms list's cache, form
- * domains and the defaults for new blocks.
+ * domains, the defaults for new blocks and the site-wide exit popup.
  *
  * @package Haikuform
  */
@@ -351,6 +351,8 @@ class Haikuform_Settings {
 						</td>
 					</tr>
 				</table>
+
+				<?php Haikuform_Site_Popup::fields(); ?>
 				<?php submit_button( __( 'Save changes', 'haikuform' ) ); ?>
 			</form>
 

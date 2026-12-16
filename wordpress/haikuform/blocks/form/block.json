@@ -2,7 +2,7 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "haikuform/form",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"title": "Haikuform form",
 	"category": "embed",
 	"description": "A Haikuform form, inline or as a popup, slide-in, side tab, full page or button.",
@@ -19,6 +19,8 @@
 		"trigger": { "type": "string", "default": "click" },
 		"delay": { "type": "number", "default": 5 },
 		"scroll": { "type": "number", "default": 50 },
+		"exitMobile": { "type": "string", "default": "" },
+		"exitCap": { "type": "string", "default": "" },
 		"theme": { "type": "string", "default": "" },
 		"pageDetails": { "type": "boolean", "default": false },
 		"userDetails": { "type": "boolean", "default": false }

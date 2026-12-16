@@ -1099,6 +1099,18 @@ export function PublicFormRuntime({
     return outcome;
   }
 
+  /** Sent: the kiosk's callback, and in an embed, the page around it
+   * (an exit popup stops showing there, P3 spec 52). The SDK only acts on
+   * it from a frame it made, on this app's origin. */
+  function reportCompleted() {
+    if (embedded && window.parent !== window) {
+      for (const type of ["haikuform:submitted", "form:submitted"]) {
+        window.parent.postMessage({ type, formId }, "*");
+      }
+    }
+    onCompleted?.();
+  }
+
   async function handleComplete(answers: AnswerMap): Promise<CompleteOutcome> {
     progressRef.current = { ...progressRef.current, answers };
     let session: StoredResponse;
@@ -1229,7 +1241,7 @@ export function PublicFormRuntime({
             window.location.assign(how.redirect);
             return { ok: true, endingId: data.endingId, redirecting: true };
           }
-          onCompleted?.();
+          reportCompleted();
           return {
             ok: true,
             endingId: data.endingId,
@@ -1241,7 +1253,7 @@ export function PublicFormRuntime({
         // Only now is the response durably complete — clearing earlier
         // would lose the respondent's answers if the submit failed.
         store.clear(formId);
-        onCompleted?.();
+        reportCompleted();
         return {
           ok: true,
           endingId: data.endingId,
@@ -1264,7 +1276,7 @@ export function PublicFormRuntime({
       if (res.status === 409 && body?.error?.code === "already_submitted") {
         submittedRef.current = true;
         store.clear(formId);
-        onCompleted?.();
+        reportCompleted();
         return {
           ok: true,
           endingId: body.error.endingId ?? "",

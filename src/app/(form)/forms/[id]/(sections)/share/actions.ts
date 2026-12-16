@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
 import { canEdit } from "@/domains/workspaces";
 import { parseEmbedOrigins } from "@/domains/forms/embed-origins";
+import { ExitConfig, EXIT_INTENT_LOCKED } from "@/domains/forms/exit-intent";
 import { planBlocks } from "@/domains/billing/entitlements";
 import { createApiKeyAction } from "@/app/(dashboard)/settings/api-key-actions";
 import { z } from "zod";
@@ -18,6 +19,54 @@ import {
 } from "@/domains/testing/links";
 
 type Result = { ok: true; origins: string[] | null } | { ok: false; message: string };
+
+/** Exit-intent settings (P3 spec 52), saved on the form: the embed
+ * script reads them, so sites need no new code. Starter and up. */
+export async function saveExitIntentAction(
+  formId: string,
+  input: unknown,
+): Promise<{ ok: true; config: ExitConfig } | { ok: false; message: string }> {
+  if (!z.string().uuid().safeParse(formId).success)
+    return { ok: false, message: "Form not found." };
+  const parsed = ExitConfig.safeParse(input);
+  if (!parsed.success)
+    return { ok: false, message: "Check the settings: one of them isn't allowed." };
+  const config: ExitConfig = {
+    ...parsed.data,
+    include: [...new Set(parsed.data.include)],
+    exclude: [...new Set(parsed.data.exclude)],
+  };
+  const { supabase, workspace } = await getCurrentWorkspace();
+  if (!canEdit(workspace.role))
+    return { ok: false, message: "You have view-only access." };
+  if (await planBlocks(supabase, workspace.id, "exit_intent"))
+    return { ok: false, message: EXIT_INTENT_LOCKED };
+  const { data: form } = await supabase
+    .from("forms")
+    .select("embed_config")
+    .eq("id", formId)
+    .eq("workspace_id", workspace.id)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (!form) return { ok: false, message: "Form not found." };
+  const current =
+    form.embed_config &&
+    typeof form.embed_config === "object" &&
+    !Array.isArray(form.embed_config)
+      ? form.embed_config
+      : {};
+  const { data, error } = await supabase
+    .from("forms")
+    .update({ embed_config: { ...current, exit: config } })
+    .eq("id", formId)
+    .eq("workspace_id", workspace.id)
+    .is("deleted_at", null)
+    .select("id");
+  if (error || !data?.length)
+    return { ok: false, message: "Couldn't save. Please try again." };
+  revalidatePath(`/forms/${formId}/share`);
+  return { ok: true, config };
+}
 
 /** Which sites may embed this form (hardening, 2026-11-03). Null: any. */
 export async function saveEmbedOriginsAction(

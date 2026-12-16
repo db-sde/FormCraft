@@ -13,6 +13,8 @@ import { leadCaptureStatus } from "@/domains/leads";
 import { FormSectionHeader } from "@/components/forms/form-top-bar";
 import { CopyLinkField } from "@/components/forms/copy-link-field";
 import { ShareEmbed, ShareQr } from "@/components/forms/share-popover";
+import type { ExitStats } from "@/components/forms/exit-intent-settings";
+import { EXIT_INTENT_LOCKED, readExitConfig } from "@/domains/forms/exit-intent";
 import { EmbedOriginsForm } from "@/components/forms/embed-origins-form";
 import { PublishButton } from "@/components/forms/publish-button";
 import { SettingsSection } from "@/components/dashboard/account-settings";
@@ -70,15 +72,16 @@ export default async function SharePage({
     savesUnfinished: settings?.savePartialResponses ?? true,
   });
 
-  const [embedStats, customHost, whiteLabel, testLinks] = await Promise.all([
+  const [embedStats, exitStats, customHost, whiteLabel, testLinks] = await Promise.all([
     embedStatsFor(supabase, formId),
+    exitStatsFor(supabase, formId),
     customDomainOf(supabase, workspace.id).catch(() => null),
     effectiveWhiteLabel(supabase, workspace.id).catch(() => null),
     viewOnly ? null : testLinksFor(supabase, formId, workspace.id),
   ]);
   const { data: embedAllowed } = await supabase
     .from("forms")
-    .select("embed_origins")
+    .select("embed_origins, embed_config")
     .eq("id", formId)
     .maybeSingle();
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "";
@@ -240,6 +243,12 @@ export default async function SharePage({
                     id,
                     name,
                   }))}
+                  exit={{
+                    initial: readExitConfig(embedAllowed?.embed_config),
+                    locked: entitlements.exit_intent ? null : EXIT_INTENT_LOCKED,
+                    canEdit: !viewOnly,
+                    stats: entitlements.exit_intent ? exitStats : null,
+                  }}
                 />
                 <EmbedOriginsForm
                   formId={form.id}
@@ -354,6 +363,39 @@ async function embedStatsFor(
         .gte("created_at", since),
     ]);
   return { impressions, opens, completed: completed ?? 0, wordpress: wordpress ?? 0 };
+}
+
+/** Exit popups (P3 spec 52), last 30 days: how often one opened and how
+ * many responses came from one, on computers and on phones. */
+async function exitStatsFor(
+  supabase: Awaited<ReturnType<typeof loadFormForPage>>["supabase"],
+  formId: string,
+): Promise<ExitStats> {
+  const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
+  const count = async (eventType: string, device: "computer" | "phone") =>
+    (
+      await supabase
+        .from("analytics_events")
+        .select("id", { count: "exact", head: true })
+        .eq("form_id", formId)
+        .eq("event_type", eventType)
+        .eq("is_preview", false)
+        .eq("metadata->>embed_trigger", "exit")
+        .eq("metadata->>device", device)
+        .gte("created_at", since)
+    ).count ?? 0;
+  const [cShown, cAnswered, pShown, pAnswered] = await Promise.all([
+    count("embed_opened", "computer"),
+    count("embed_submitted", "computer"),
+    count("embed_opened", "phone"),
+    count("embed_submitted", "phone"),
+  ]);
+  return {
+    shown: cShown + pShown,
+    responses: cAnswered + pAnswered,
+    computer: { shown: cShown, responses: cAnswered },
+    phone: { shown: pShown, responses: pAnswered },
+  };
 }
 
 /** The form's working test links (P3 spec 55), newest first, with how

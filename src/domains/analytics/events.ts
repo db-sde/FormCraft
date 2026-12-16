@@ -18,6 +18,8 @@ export const ANALYTICS_EVENT_TYPES = [
   // Embed SDK (F-24): a launcher or inline form shown, an overlay opened.
   "embed_impression",
   "embed_opened",
+  // A response sent from an exit popup (P3 spec 52).
+  "embed_submitted",
   // Creator product events.
   "form_created",
   "question_added",

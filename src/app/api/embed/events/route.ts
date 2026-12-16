@@ -10,7 +10,8 @@ import { getClientIp } from "../../responses/shared";
 
 const EventBody = z.object({
   slug: z.string().regex(/^[a-z0-9][a-z0-9-]{0,80}$/),
-  event: z.enum(["impression", "open"]),
+  /** "submit": a response sent from an exit popup (P3 spec 52). */
+  event: z.enum(["impression", "open", "submit"]),
   mode: z.enum(EMBED_MODES),
   trigger: z.string().max(20),
   pageview: z.string().regex(/^[a-z0-9]{6,40}$/),
@@ -19,10 +20,13 @@ const EventBody = z.object({
     .string()
     .regex(/^[a-z]{1,20}$/)
     .optional(),
+  /** Exit popups: the kind of device (P3 spec 52). */
+  device: z.enum(["computer", "phone"]).optional(),
 });
 
 /**
- * Embed analytics (F-24): an impression or an open, sent by the embed
+ * Embed analytics (F-24): an impression, an open or (exit popups, P3
+ * spec 52) a response sent from one, sent by the embed
  * SDK as a beacon from another site (a text body, so no preflight). One
  * of each per page load: the SDK sends it once and this refuses a
  * repeat of the same page view. Only live forms count; bots are skipped.
@@ -55,7 +59,12 @@ export async function POST(request: NextRequest) {
     .is("deleted_at", null)
     .maybeSingle();
   if (!form) return done;
-  const eventType = parsed.data.event === "open" ? "embed_opened" : "embed_impression";
+  const eventType =
+    parsed.data.event === "open"
+      ? "embed_opened"
+      : parsed.data.event === "submit"
+        ? "embed_submitted"
+        : "embed_impression";
   const { count } = await admin
     .from("analytics_events")
     .select("id", { count: "exact", head: true })
@@ -71,6 +80,8 @@ export async function POST(request: NextRequest) {
       mode: parsed.data.mode,
       trigger: parsed.data.trigger,
       ...(parsed.data.source ? { embed_source: parsed.data.source } : {}),
+      ...(parsed.data.trigger === "exit" ? { embed_trigger: "exit" } : {}),
+      ...(parsed.data.device ? { device: parsed.data.device } : {}),
     },
   }).catch(() => undefined);
   return done;

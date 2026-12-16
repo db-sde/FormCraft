@@ -9,6 +9,7 @@ import {
   createPublishedForm,
   deleteUser,
   loginViaUI,
+  setPlan,
 } from "./helpers";
 
 /**
@@ -124,9 +125,14 @@ function quoteForm(title: string): FormSchemaV1 {
 
 async function wpLogin(context: BrowserContext): Promise<Page> {
   const p = await context.newPage();
-  await p.goto(`${WP}/wp-login.php`);
+  // After the page loads, its own script moves the focus to the user
+  // box; typing before then can land in the wrong one.
+  await p.goto(`${WP}/wp-login.php`, { waitUntil: "load" });
+  await p.waitForTimeout(300);
+  const password = readFileSync(PASSWORD_FILE, "utf8").trim();
   await p.locator("#user_login").fill("admin");
-  await p.locator("#user_pass").fill(readFileSync(PASSWORD_FILE, "utf8").trim());
+  await p.locator("#user_pass").fill(password);
+  await expect(p.locator("#user_login")).toHaveValue("admin");
   await p.locator("#wp-submit").click();
   await p.waitForURL(/wp-admin/);
   return p;
@@ -726,8 +732,115 @@ test.describe("the WordPress plugin", () => {
     await context.close();
   });
 
+  test("exit intent: the shortcode's options, and leaving opens the popup (1.1)", async ({
+    browser,
+  }) => {
+    await setPlan(user.userId, "starter");
+    const url = page(
+      `[haikuform form="${APP}/f/${slug}" type="popup" trigger="exit" exit_mobile="time" exit_time="45" cap="1d" min_time="0" pages="/*,bad path" consent="no"]`,
+    );
+    const visitor = await browser.newContext();
+    const p = await visitor.newPage();
+    const loaded = p.waitForResponse((r) => r.url().includes("/api/embed/config/"));
+    await p.goto(url);
+    await loaded;
+    const holder = p.locator(`div[data-haikuform="${slug}"]`);
+    await expect(holder).toHaveAttribute("data-trigger", "exit");
+    await expect(holder).toHaveAttribute("data-exit-mobile", "time");
+    await expect(holder).toHaveAttribute("data-exit-time", "45");
+    await expect(holder).toHaveAttribute("data-cap", "1d");
+    await expect(holder).toHaveAttribute("data-min-time", "0");
+    await expect(holder).toHaveAttribute("data-pages", "/*");
+    await expect(holder).toHaveAttribute("data-consent", "0");
+    await expect(p.getByRole("button", { name: "Open form" })).toBeVisible();
+    await leaveThroughTop(p);
+    await expect(p.getByRole("dialog")).toBeVisible();
+    await visitor.close();
+  });
+
+  test("exit intent site-wide: Settings → Haikuform shows it on one category's posts only", async ({
+    browser,
+  }) => {
+    await setPlan(user.userId, "starter");
+    await adminClient()
+      .from("forms")
+      .update({ embed_config: { exit: { min_time_s: 0 } } })
+      .eq("id", formId);
+    const category = `Kitchens ${Date.now()}`;
+    const kitchens = wp("term", "create", "category", category, "--porcelain");
+    try {
+      const post = (title: string, category: string) => {
+        const id = wp(
+          "post",
+          "create",
+          "--post_status=publish",
+          `--post_title=${title}`,
+          `--post_category=${category}`,
+          "--porcelain",
+        );
+        posts.push(id);
+        return `${WP}/?p=${id}`;
+      };
+      const inKitchens = post("Five kitchen layouts", kitchens);
+      const elsewhere = post("Garden rooms", "1");
+
+      const admin = await browser.newContext();
+      const settings = await wpLogin(admin);
+      await settings.goto(`${WP}/wp-admin/options-general.php?page=haikuform`);
+      await expect(
+        settings.getByRole("heading", { name: "Show a form when visitors leave" }),
+      ).toBeVisible();
+      await settings.getByLabel("Show a form when visitors leave").check();
+      // Connected (as it is by now): a list of the account's forms.
+      await settings
+        .getByLabel("Form", { exact: true })
+        .selectOption({ label: "Workshop quote" });
+      await settings.getByLabel("Only these:").check();
+      await settings
+        .locator('input[name="haikuform_exit[categories][]"]')
+        .and(settings.getByLabel(category))
+        .check();
+      await settings.getByRole("button", { name: "Save changes" }).click();
+      await expect(settings.getByText("Settings saved.")).toBeVisible();
+      await admin.close();
+      expect(
+        JSON.parse(wp("option", "get", "haikuform_exit", "--format=json")),
+      ).toMatchObject({
+        enabled: true,
+        form: expect.stringMatching(new RegExp(`/${slug}$`)),
+        where: "some",
+        categories: [Number(kitchens)],
+      });
+      // The list offers the form at the workspace's custom domain (set
+      // up earlier in this file), which doesn't resolve here.
+      wp(
+        "eval",
+        `$o = get_option('haikuform_exit'); $o['form'] = '${APP}/f/${slug}'; update_option('haikuform_exit', $o);`,
+      );
+
+      const visitor = await browser.newContext();
+      const p = await visitor.newPage();
+      await p.goto(elsewhere);
+      await expect(p.locator("div[data-haikuform]")).toHaveCount(0);
+      const loaded = p.waitForResponse((r) => r.url().includes("/api/embed/config/"));
+      await p.goto(inKitchens);
+      await loaded;
+      const holder = p.locator(`div[data-haikuform="${slug}"]`);
+      await expect(holder).toHaveAttribute("data-trigger", "exit");
+      await expect(holder).toHaveAttribute("data-launcher", "off");
+      await expect(p.getByRole("button", { name: "Open form" })).toHaveCount(0);
+      await leaveThroughTop(p);
+      await expect(p.getByRole("dialog")).toBeVisible();
+      await visitor.close();
+    } finally {
+      wp("option", "delete", "haikuform_exit");
+      wp("term", "delete", "category", kitchens);
+    }
+  });
+
   test("uninstalling removes every haikuform_ option and transient", async () => {
     wp("option", "update", "haikuform_defaults", '{"type":"popup"}', "--format=json");
+    wp("option", "update", "haikuform_exit", '{"enabled":false}', "--format=json");
     wp("transient", "set", "haikuform_forms", "x", "300");
     wp(
       "eval",
@@ -737,6 +850,16 @@ test.describe("the WordPress plugin", () => {
     expect(left).toBe("");
   });
 });
+
+/** The pointer leaving the window through its top edge (the test's
+ * mouse can't leave the page, so the page is told). */
+async function leaveThroughTop(p: Page) {
+  await p.evaluate(() =>
+    document.dispatchEvent(
+      new MouseEvent("mouseout", { bubbles: true, clientY: 0, relatedTarget: null }),
+    ),
+  );
+}
 
 async function viewCount(formId: string): Promise<number> {
   const { count } = await adminClient()

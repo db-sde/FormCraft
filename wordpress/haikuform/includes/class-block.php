@@ -105,6 +105,8 @@ class Haikuform_Block {
 			'trigger'      => isset( $a['trigger'] ) ? $a['trigger'] : 'click',
 			'delay'        => isset( $a['delay'] ) ? (int) $a['delay'] : 5,
 			'scroll'       => isset( $a['scroll'] ) ? (int) $a['scroll'] : 50,
+			'exit_mobile'  => isset( $a['exitMobile'] ) ? $a['exitMobile'] : '',
+			'cap'          => isset( $a['exitCap'] ) ? $a['exitCap'] : '',
 			'theme'        => isset( $a['theme'] ) ? $a['theme'] : '',
 			'page_details' => ! empty( $a['pageDetails'] ),
 			'user_details' => ! empty( $a['userDetails'] ),

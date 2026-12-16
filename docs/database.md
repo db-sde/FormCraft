@@ -912,3 +912,18 @@ Exact DDL lives in `supabase/migrations/`.
 - **`integration_requests`** — "Ask for an integration": workspace,
   user, app name, details. No member access; the server writes, staff
   read through **`admin_integration_requests(days)`** (`ops.read`).
+
+## Exit-intent popups (migration 141, P3 spec 52)
+
+- **`forms.embed_config`** (jsonb, default `{}`): settings for the
+  form's embeds. `exit` holds the exit-intent settings (`mobile`,
+  `mobile_time_s`, `min_time_s`, `min_scroll_pct`, `cap`,
+  `stop_after_submit`, `consent_required`, `include`, `exclude`).
+  Checked by `valid_embed_config` (an object of at most 16 KB) and
+  `valid_embed_rules` (at most 20 page rules of 1–200 characters);
+  the server validates the rest. Members who can edit the form write it
+  (RLS on `forms`).
+- **Plan feature** `exit_intent`: Starter and up.
+- **`analytics_events`** gains `embed_submitted` (a response sent from
+  an embed), and embed events may carry `metadata.device` (`computer`,
+  `phone`) and `metadata.embed_trigger = 'exit'`.

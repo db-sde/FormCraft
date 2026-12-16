@@ -80,6 +80,7 @@ export const ENTITLEMENTS: Record<string, Entitlement> = {
   lead_checks: { kind: "feature", label: "Email and phone lead checks" },
   shared_reports: { kind: "feature", label: "Shareable results reports" },
   country_rules: { kind: "feature", label: "Restrict by country" },
+  exit_intent: { kind: "feature", label: "Exit-intent popups" },
   consent_certificates: { kind: "feature", label: "Consent certificates" },
   custom_code: { kind: "feature", label: "Custom code and HTML blocks" },
   multiple_workspaces: { kind: "feature", label: "Multiple workspaces" },

@@ -14,6 +14,7 @@ $haikuform_options = array(
 	'haikuform_form_hosts',
 	'haikuform_forms_fetched',
 	'haikuform_notice_dismissed',
+	'haikuform_exit',
 );
 foreach ( $haikuform_options as $haikuform_option ) {
 	delete_option( $haikuform_option );

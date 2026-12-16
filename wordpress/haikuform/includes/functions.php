@@ -42,6 +42,38 @@ function haikuform_embed_type_labels() {
 }
 
 /**
+ * Exit intent on phones, for pickers. Empty: what the form says.
+ *
+ * @return array<string,string>
+ */
+function haikuform_exit_mobile_labels() {
+	return array(
+		''          => __( 'As set on the form', 'haikuform' ),
+		'scroll-up' => __( 'Fast scroll up', 'haikuform' ),
+		'time'      => __( 'After a time on the page', 'haikuform' ),
+		'both'      => __( 'Both', 'haikuform' ),
+		'off'       => __( 'Don\'t show on phones', 'haikuform' ),
+	);
+}
+
+/**
+ * How often an exit popup may show, for pickers. Empty: what the form says.
+ *
+ * @return array<string,string>
+ */
+function haikuform_exit_cap_labels() {
+	return array(
+		''       => __( 'As set on the form', 'haikuform' ),
+		'visit'  => __( 'Once a visit', 'haikuform' ),
+		'1d'     => __( 'Once a day', 'haikuform' ),
+		'7d'     => __( 'Once every 7 days', 'haikuform' ),
+		'30d'    => __( 'Once every 30 days', 'haikuform' ),
+		'once'   => __( 'Only once', 'haikuform' ),
+		'always' => __( 'Every time (for testing)', 'haikuform' ),
+	);
+}
+
+/**
  * Haikuform's own address, without a trailing slash.
  *
  * @return string
@@ -167,9 +199,18 @@ function haikuform_defaults() {
  *     @type string $height       Inline only: 'auto' (grows with the form) or pixels, e.g. '600px'.
  *     @type string $button_text  Popup, slider, side tab, full page and button types.
  *     @type string $button_color A hex colour, e.g. '#c93a23'.
- *     @type string $trigger      click | load | delay | scroll (popup, slider and full page).
+ *     @type string $trigger      click | load | delay | scroll | exit (popup, slider and full page).
  *     @type int    $delay        Seconds, when trigger is delay.
  *     @type int    $scroll       Percent of the page, when trigger is scroll.
+ *     @type string $exit_mobile  Exit: scroll-up | time | both | off. Empty: the form's setting.
+ *     @type int    $exit_time    Exit, phones: seconds on the page (10 to 300).
+ *     @type string $cap          Exit: visit | 1d | 7d | 30d | once | always.
+ *     @type int    $min_time     Exit: seconds before it can show (0 to 60).
+ *     @type int    $min_scroll   Exit: percent scrolled before it can show (0 to 90).
+ *     @type string $pages        Exit: paths it shows on, comma-separated, * a wildcard.
+ *     @type string $exclude      Exit: paths it never shows on.
+ *     @type string $consent      Exit: yes to wait for haikuform.consent(true).
+ *     @type bool   $no_button    Opens by itself only: no button of its own.
  *     @type string $theme        A link theme's id (?theme=).
  *     @type array  $hidden       Hidden-field values, name => value.
  *     @type bool   $page_details Send the page's address, title and UTM values.
@@ -215,6 +256,9 @@ function haikuform_render_embed( $args ) {
 			$attrs['data-trigger'] = 'delay:' . min( max( (int) ( isset( $args['delay'] ) ? $args['delay'] : 5 ), 0 ), 120 );
 		} elseif ( 'scroll' === $trigger ) {
 			$attrs['data-trigger'] = 'scroll:' . min( max( (int) ( isset( $args['scroll'] ) ? $args['scroll'] : 50 ), 1 ), 100 );
+		} elseif ( 'exit' === $trigger ) {
+			$attrs['data-trigger'] = 'exit';
+			$attrs                 = array_merge( $attrs, haikuform_exit_attrs( $args ) );
 		}
 	}
 
@@ -250,6 +294,11 @@ function haikuform_render_embed( $args ) {
 	if ( ! empty( $args['page_details'] ) ) {
 		$attrs['data-page-details'] = '1';
 	}
+	// A form that only opens by itself, with no button of its own (the
+	// site-wide exit popup).
+	if ( ! empty( $args['no_button'] ) && isset( $attrs['data-trigger'] ) ) {
+		$attrs['data-launcher'] = 'off';
+	}
 
 	haikuform_enqueue_embed_script( $form['origin'] );
 
@@ -260,6 +309,82 @@ function haikuform_render_embed( $args ) {
 	$html .= '></div>';
 	$html .= '<noscript><a href="' . esc_url( $form['url'] ) . '">' . esc_html__( 'Open the form', 'haikuform' ) . '</a></noscript>';
 	return $html;
+}
+
+/**
+ * Exit intent's options as the embed's attributes. Anything empty or
+ * malformed is left out, so the form's own settings in Haikuform apply.
+ *
+ * @param array $args See haikuform_render_embed().
+ * @return array<string,string>
+ */
+function haikuform_exit_attrs( $args ) {
+	$out    = array();
+	$pick   = function ( $key, $allowed ) use ( $args ) {
+		$value = isset( $args[ $key ] ) ? strtolower( trim( (string) $args[ $key ] ) ) : '';
+		return in_array( $value, $allowed, true ) ? $value : '';
+	};
+	$number = function ( $key, $min, $max ) use ( $args ) {
+		if ( ! isset( $args[ $key ] ) || '' === trim( (string) $args[ $key ] ) || ! is_numeric( $args[ $key ] ) ) {
+			return '';
+		}
+		return (string) min( max( (int) $args[ $key ], $min ), $max );
+	};
+	$mobile = $pick( 'exit_mobile', array( 'scroll-up', 'time', 'both', 'off' ) );
+	if ( '' !== $mobile ) {
+		$out['data-exit-mobile'] = $mobile;
+	}
+	$cap = $pick( 'cap', array( 'visit', '1d', '7d', '30d', 'once', 'always' ) );
+	if ( '' !== $cap ) {
+		$out['data-cap'] = $cap;
+	}
+	foreach ( array(
+		'exit_time'  => array( 'data-exit-time', 10, 300 ),
+		'min_time'   => array( 'data-min-time', 0, 60 ),
+		'min_scroll' => array( 'data-min-scroll', 0, 90 ),
+	) as $key => $spec ) {
+		$value = $number( $key, $spec[1], $spec[2] );
+		if ( '' !== $value ) {
+			$out[ $spec[0] ] = $value;
+		}
+	}
+	foreach ( array(
+		'pages'   => 'data-pages',
+		'exclude' => 'data-exclude',
+	) as $key => $name ) {
+		if ( isset( $args[ $key ] ) && '' !== $args[ $key ] ) {
+			$rules = haikuform_path_rules( $args[ $key ] );
+			if ( $rules ) {
+				$out[ $name ] = implode( ',', $rules );
+			}
+		}
+	}
+	$consent = isset( $args['consent'] ) ? strtolower( trim( (string) $args['consent'] ) ) : '';
+	if ( in_array( $consent, array( 'yes', 'true', '1', 'on' ), true ) ) {
+		$out['data-consent'] = '1';
+	} elseif ( in_array( $consent, array( 'no', 'false', '0', 'off' ), true ) ) {
+		$out['data-consent'] = '0';
+	}
+	return $out;
+}
+
+/**
+ * Page rules for exit intent: paths with * as the only wildcard, at most
+ * 20, each up to 200 characters.
+ *
+ * @param string|string[] $value Comma-separated, or a list.
+ * @return string[]
+ */
+function haikuform_path_rules( $value ) {
+	$items = is_array( $value ) ? $value : explode( ',', (string) $value );
+	$rules = array();
+	foreach ( $items as $item ) {
+		$rule = trim( (string) $item );
+		if ( preg_match( '#^[/*][^\s?\#,"<>]{0,199}$#', $rule ) && ! in_array( $rule, $rules, true ) ) {
+			$rules[] = $rule;
+		}
+	}
+	return array_slice( $rules, 0, 20 );
 }
 
 /**

@@ -1,3 +1,5 @@
+import { EXIT_MATCH_JS } from "./exit-intent";
+
 /**
  * The embed SDK (master spec F-24): one script, served from this app,
  * that turns `<div data-haikuform="slug">` elements on another site into
@@ -23,9 +25,24 @@
  * per browser session per form, so visitors aren't nagged. `data-source`
  * (the WordPress plugin sends "wordpress", P1 spec 6) tags those events.
  *
+ * Exit intent (P3 spec 52): `data-trigger="exit"` opens a popup, slide-in
+ * or full-screen overlay as the visitor is about to leave: the pointer
+ * leaving through the top on a computer, a quick scroll back up or a
+ * time on the page on a phone. Its settings come from the form
+ * (`/api/embed/config/<slug>`); `data-exit-mobile`, `data-exit-time`,
+ * `data-min-time`, `data-min-scroll`, `data-cap`, `data-consent`,
+ * `data-pages` and `data-exclude` override them. How often it showed is
+ * kept in this site's own storage (`hk_exit_<slug>`: timestamps, a count
+ * and whether this browser answered), and with "Ask for consent first",
+ * not even read until the site calls `Haikuform.consent(true)`. One exit
+ * popup per page; never while another is open, and never on a closed
+ * form or one this browser has answered.
+ *
  * Hidden fields: `data-hidden` (a JSON object of name → value) and
  * `data-page-details` (this page's address, title and UTM values) go on
  * the form's link; the form keeps only the hidden fields it declares.
+ * `data-launcher="off"` leaves out the button of a popup or slide-in
+ * that opens by itself (P3 spec 52).
  * `data-height` fixes an inline form's height in pixels instead of
  * letting it grow.
  */
@@ -60,9 +77,12 @@ export const AUTO_OPEN_MODES: readonly EmbedSdkMode[] = [
 export type EmbedTrigger =
   | { kind: "click" }
   | { kind: "delay"; seconds: number }
-  | { kind: "scroll"; percent: number };
+  | { kind: "scroll"; percent: number }
+  /** About to leave (P3 spec 52); the settings are saved on the form. */
+  | { kind: "exit" };
 
 export function triggerAttribute(trigger: EmbedTrigger): string {
+  if (trigger.kind === "exit") return "exit";
   if (trigger.kind === "delay") return `delay:${trigger.seconds}`;
   if (trigger.kind === "scroll") return `scroll:${trigger.percent}`;
   return "click";
@@ -70,6 +90,7 @@ export function triggerAttribute(trigger: EmbedTrigger): string {
 
 /** Reads `data-trigger`; anything malformed is a click. */
 export function parseTrigger(raw: string | null | undefined): EmbedTrigger {
+  if (raw === "exit") return { kind: "exit" };
   const m = /^(delay|scroll):(\d{1,3})$/.exec(raw ?? "");
   if (!m) return { kind: "click" };
   const n = Number(m[2]);
@@ -165,11 +186,12 @@ export const EMBED_SDK_SOURCE = String.raw`(function () {
   var sent = {};
   var open = null;
 
-  function beacon(slug, event, mode, trigger) {
+  function beacon(slug, event, mode, trigger, device) {
     var key = slug + ":" + event + ":" + mode;
     if (sent[key]) return;
     sent[key] = true;
     var data = { slug: slug, event: event, mode: mode, trigger: trigger, pageview: pageview };
+    if (device) data.device = device;
     if (sources[slug]) data.source = sources[slug];
     var body = JSON.stringify(data);
     try {
@@ -238,6 +260,17 @@ export const EMBED_SDK_SOURCE = String.raw`(function () {
     var type = d && typeof d.type === "string" ? d.type.replace(/^formcraft:/, "haikuform:") : "";
     if (type === "haikuform:escape" && open && open.frame.contentWindow === e.source) {
       close();
+      return;
+    }
+    // A response sent from one of this script's frames: that form's exit
+    // popup won't open on this page (or, after "Stop after they submit",
+    // in this browser), and an exit popup's response is counted.
+    if (type === "haikuform:submitted" && e.origin === origin) {
+      var from = frameSlug(e.source);
+      if (!from) return;
+      submitted[from] = true;
+      if (from === exitSlug && exitConfig) writeExit(from, { submitted: true });
+      if (open && open.frame.contentWindow === e.source && open.trigger === "exit") beacon(from, "submit", open.mode, "exit", open.device);
       return;
     }
     // An ending's redirect (P1 spec 17): the form asks, the page goes.
@@ -317,10 +350,10 @@ export const EMBED_SDK_SOURCE = String.raw`(function () {
     if (!slide && !full) shade.addEventListener("click", function (e) { if (e.target === shade) close(); });
     root.appendChild(shade);
     document.body.appendChild(host);
-    open = { host: host, root: root, overflow: overflow, last: document.activeElement, closeButton: x, frame: f };
+    open = { host: host, root: root, overflow: overflow, last: document.activeElement, closeButton: x, frame: f, slug: slug, mode: mode, trigger: options.trigger || "api", device: options.device };
     document.addEventListener("keydown", onKey, true);
     x.focus();
-    beacon(slug, "open", mode, options.trigger || "api");
+    beacon(slug, "open", mode, options.trigger || "api", options.device);
   }
 
   function launcher(el, slug, mode, label, color, opensAs) {
@@ -366,6 +399,175 @@ export const EMBED_SDK_SOURCE = String.raw`(function () {
     window.addEventListener("scroll", onScroll, { passive: true });
   }
 
+  // Exit intent (P3 spec 52).
+  var EXIT_KEY = "hk_exit_";
+  var EXIT_CAP_DAYS = { "1d": 1, "7d": 7, "30d": 30 };
+  var EXIT_RULE = /^[\/*][^\s?#,]{0,199}$/;
+  var exitSlug = null;
+  var exitConfig = null;
+  var consented = false;
+  var waitingConsent = null;
+  var submitted = {};
+  var shownThisView = false;
+  // "Wait before it can show" counts time on the page, from here.
+  var pageStart = Date.now();
+${EXIT_MATCH_JS}
+  // The frame a message came from: an inline form, or the open overlay.
+  function frameSlug(source) {
+    var frames = document.querySelectorAll("iframe[data-haikuform-frame]");
+    for (var i = 0; i < frames.length; i++) if (frames[i].contentWindow === source) return frames[i].getAttribute("data-haikuform-frame");
+    return open && open.frame.contentWindow === source ? open.slug : null;
+  }
+  function storageAllowed() {
+    return !!exitConfig && (!exitConfig.consent_required || consented);
+  }
+  // This browser's record for a form: {} when there's none, null when
+  // storage can't be used (some private modes).
+  function readExit(slug) {
+    try {
+      var v = JSON.parse(localStorage.getItem(EXIT_KEY + slug) || "{}");
+      return v && typeof v === "object" ? v : {};
+    } catch (e) {
+      return null;
+    }
+  }
+  function writeExit(slug, change) {
+    if (!storageAllowed()) return;
+    try {
+      var v = readExit(slug) || {};
+      for (var k in change) v[k] = change[k];
+      localStorage.setItem(EXIT_KEY + slug, JSON.stringify(v));
+    } catch (e) {}
+  }
+  function capAllows(slug, c) {
+    var v = readExit(slug);
+    if (v === null) return !shownThisView;
+    if (c.stop_after_submit && v.submitted) return false;
+    if (c.cap === "always") return true;
+    if (c.cap === "visit") {
+      try { return !sessionStorage.getItem(EXIT_KEY + slug); } catch (e) { return !shownThisView; }
+    }
+    if (c.cap === "once") return !v.count;
+    var days = EXIT_CAP_DAYS[c.cap] || 7;
+    return !(typeof v.last === "number" && Date.now() - v.last < days * 86400000);
+  }
+  function noteShown(slug, c) {
+    shownThisView = true;
+    var v = readExit(slug) || {};
+    writeExit(slug, { last: Date.now(), count: (typeof v.count === "number" ? v.count : 0) + 1 });
+    if (c.cap === "visit" && storageAllowed()) {
+      try { sessionStorage.setItem(EXIT_KEY + slug, "1"); } catch (e) {}
+    }
+  }
+  function exitRules(value) {
+    var out = [], parts = String(value).split(",");
+    for (var i = 0; i < parts.length && out.length < 20; i++) {
+      var r = parts[i].replace(/^\s+|\s+$/g, "");
+      if (EXIT_RULE.test(r)) out.push(r);
+    }
+    return out;
+  }
+  // The embed's own attributes, over the form's saved settings.
+  function exitAttrs(el) {
+    var o = {}, v;
+    v = el.getAttribute("data-exit-mobile") || "";
+    if (/^(scroll-up|time|both|off)$/.test(v)) o.mobile = v;
+    v = el.getAttribute("data-exit-time") || "";
+    if (/^\d{1,3}$/.test(v)) o.mobile_time_s = Math.min(Math.max(Number(v), 10), 300);
+    v = el.getAttribute("data-min-time") || "";
+    if (/^\d{1,2}$/.test(v)) o.min_time_s = Math.min(Number(v), 60);
+    v = el.getAttribute("data-min-scroll") || "";
+    if (/^\d{1,2}$/.test(v)) o.min_scroll_pct = Math.min(Number(v), 90);
+    v = el.getAttribute("data-cap") || "";
+    if (/^(visit|1d|7d|30d|once|always)$/.test(v)) o.cap = v;
+    v = el.getAttribute("data-consent");
+    if (v === "1" || v === "0") o.consent_required = v === "1";
+    v = el.getAttribute("data-pages");
+    if (v !== null) o.include = exitRules(v);
+    v = el.getAttribute("data-exclude");
+    if (v !== null) o.exclude = exitRules(v);
+    return o;
+  }
+
+  function exitIntent(el, slug, mode, label, color, quiet) {
+    if (exitSlug) {
+      if (window.console && console.warn) console.warn("Only one exit-intent popup opens per page: " + slug + " won't.");
+      return;
+    }
+    exitSlug = slug;
+    var attrs = exitAttrs(el);
+    fetch(origin + "/api/embed/config/" + slug, { credentials: "omit" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (cfg) {
+        if (!cfg || typeof cfg !== "object") return;
+        // Not on the plan: a button that opens on a click instead.
+        if (!cfg.exit) {
+          if (mode === "full-page" && !quiet) launcher(el, slug, "button", label, color, "full-page");
+          return;
+        }
+        if (cfg.status !== "live") return;
+        var c = {}, k;
+        for (k in cfg.exit) c[k] = cfg.exit[k];
+        for (k in attrs) c[k] = attrs[k];
+        exitConfig = c;
+        var begin = function () { watchExit(slug, mode, label, c); };
+        if (c.consent_required && !consented) waitingConsent = begin;
+        else begin();
+      })
+      .catch(function () {});
+  }
+
+  function watchExit(slug, mode, title, c) {
+    var fired = false, coarse = false, deepest = 0;
+    try { coarse = window.matchMedia("(pointer: coarse)").matches; } catch (e) {}
+    var device = coarse ? "phone" : "computer";
+    function depth() {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      var d = max > 0 ? window.scrollY / max : 1;
+      if (d > deepest) deepest = d;
+      return deepest;
+    }
+    function fire() {
+      if (fired || open || submitted[slug]) return;
+      if (Date.now() - pageStart < c.min_time_s * 1000 || depth() * 100 < c.min_scroll_pct) return;
+      // Checked as it happens, so a single-page app's new route counts.
+      if (!exitPageAllowed(c, location.pathname)) return;
+      fired = true;
+      if (!capAllows(slug, c)) return;
+      noteShown(slug, c);
+      openForm(slug, { mode: mode, title: title, trigger: "exit", device: device });
+    }
+    if (!coarse) {
+      // Leaving the window through the top edge: the tabs, the address
+      // bar, the close button. Sides and bottom are scrollbars and docks.
+      document.addEventListener("mouseout", function (e) {
+        if (e.relatedTarget || e.toElement || e.clientY > 0) return;
+        fire();
+      });
+      return;
+    }
+    if (c.mobile === "scroll-up" || c.mobile === "both") {
+      var samples = [];
+      window.addEventListener("scroll", function () {
+        var y = window.scrollY, now = Date.now();
+        samples.push({ t: now, y: y });
+        while (samples.length && now - samples[0].t > 400) samples.shift();
+        if (depth() < 0.3) return;
+        var top = y;
+        for (var i = 0; i < samples.length; i++) if (samples[i].y > top) top = samples[i].y;
+        if (top - y >= window.innerHeight * 0.25) fire();
+      }, { passive: true });
+    }
+    if (c.mobile === "time" || c.mobile === "both") {
+      var seen = 0;
+      var timer = setInterval(function () {
+        if (fired) { clearInterval(timer); return; }
+        if (document.visibilityState !== "hidden") seen++;
+        if (seen >= c.mobile_time_s) fire();
+      }, 1000);
+    }
+  }
+
   function mount(el) {
     if (el.getAttribute("data-haikuform-mounted") || el.getAttribute("data-formcraft-mounted")) return;
     var slug = el.getAttribute("data-haikuform") || el.getAttribute("data-formcraft") || "";
@@ -381,6 +583,9 @@ export const EMBED_SDK_SOURCE = String.raw`(function () {
     var color = el.getAttribute("data-color");
     if (!COLOR.test(color || "")) color = "#1f1f1f";
     var trigger = el.getAttribute("data-trigger") || "click";
+    // No button of its own, for a form that only opens by itself (the
+    // WordPress plugin's site-wide exit popup, P3 spec 52).
+    var quiet = el.getAttribute("data-launcher") === "off" && trigger !== "click";
     if (mode === "inline") {
       var f = frame(slug, label);
       f.setAttribute("data-haikuform-inline", "1");
@@ -391,8 +596,11 @@ export const EMBED_SDK_SOURCE = String.raw`(function () {
     } else if (mode === "full-page" && trigger === "click") {
       launcher(el, slug, "button", label, color, "full-page");
     } else if (mode === "popup" || mode === "slide-in" || mode === "side-tab" || mode === "button" || mode === "full-page") {
-      if (mode !== "full-page") launcher(el, slug, mode, label, color, mode === "side-tab" ? "slide-in" : mode === "button" ? "popup" : mode);
-      if (mode === "popup" || mode === "slide-in" || mode === "full-page") autoOpen(slug, mode, trigger, label);
+      if (mode !== "full-page" && !(quiet && (mode === "popup" || mode === "slide-in"))) launcher(el, slug, mode, label, color, mode === "side-tab" ? "slide-in" : mode === "button" ? "popup" : mode);
+      if (mode === "popup" || mode === "slide-in" || mode === "full-page") {
+        if (trigger === "exit") exitIntent(el, slug, mode, label, color, quiet);
+        else autoOpen(slug, mode, trigger, label);
+      }
     } else return;
     beacon(slug, "impression", mode, trigger);
   }
@@ -402,8 +610,31 @@ export const EMBED_SDK_SOURCE = String.raw`(function () {
     for (var i = 0; i < els.length; i++) mount(els[i]);
   }
 
-  window.Haikuform = { __v: 1, open: openForm, close: close, scan: scan };
+  window.Haikuform = {
+    __v: 1,
+    open: openForm,
+    close: close,
+    scan: scan,
+    // For a site's cookie banner (P3 spec 52, "Ask for consent first").
+    consent: function (yes) {
+      consented = !!yes;
+      if (consented && waitingConsent) {
+        var go = waitingConsent;
+        waitingConsent = null;
+        go();
+      }
+    },
+    // For testing: show the exit popup again in this browser.
+    resetExitCap: function (slug) {
+      try {
+        localStorage.removeItem(EXIT_KEY + slug);
+        sessionStorage.removeItem(EXIT_KEY + slug);
+      } catch (e) {}
+      shownThisView = false;
+    }
+  };
   window.FormCraft = window.Haikuform;
+  window.haikuform = window.Haikuform;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scan);
   else scan();
 })();
@@ -431,6 +662,8 @@ export const NEUTRAL_EMBED_SDK_SOURCE = (() => {
     ['"[data-haikuform], [data-formcraft]"', '"[data-form]"'],
     [' || sessionStorage.getItem("formcraft:auto:" + slug)', ""],
     ["  window.FormCraft = window.Haikuform;\n", ""],
+    ["  window.haikuform = window.Haikuform;\n", ""],
+    ['var EXIT_KEY = "hk_exit_";', 'var EXIT_KEY = "fm_exit_";'],
     ["window.Haikuform =", "window.__forms ="],
   ];
   for (const [from, to] of swaps) {

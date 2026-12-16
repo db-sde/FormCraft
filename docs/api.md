@@ -753,10 +753,25 @@ takes signature questions: `image/png` only, 512 KB at most.
   `data-page-details="1"` (this page's `page_url`, `page_title` and
   `utm_*` values). Hidden values go on the form's link; the form keeps
   the hidden fields it declares.
-- `POST /api/embed/events` — `{ slug, event: "impression" | "open",
-mode, trigger, pageview, source? }` as a text body; always 204;
-  deduped per page view. `source` (e.g. `wordpress`) is stored as
-  `metadata.embed_source`. Also served on custom domains.
+- `POST /api/embed/events` — `{ slug, event: "impression" | "open" |
+"submit", mode, trigger, pageview, source?, device? }` as a text body;
+  always 204; deduped per page view. `source` (e.g. `wordpress`) is
+  stored as `metadata.embed_source`, `device` (`computer`, `phone`) as
+  `metadata.device`, and an exit trigger as `metadata.embed_trigger`.
+  "submit" is stored as `embed_submitted`. Also served on custom
+  domains.
+- `GET /api/embed/config/{slug}` (P3 spec 52) — `{ status: "live" |
+"closed" | "scheduled" | "missing", exit }`: the form's exit-intent
+  settings merged over the defaults, or `exit: null` when the plan is
+  below Starter. Public, CORS `*`, cached 60 s at the edge
+  (`stale-while-revalidate=600`). Also served on custom domains.
+- Exit intent in the script: `data-trigger="exit"` with optional
+  `data-exit-mobile`, `data-exit-time`, `data-min-time`,
+  `data-min-scroll`, `data-cap`, `data-consent`, `data-pages`,
+  `data-exclude` (comma-separated patterns) and `data-launcher="off"`.
+  `window.Haikuform.consent(true)` and `.resetExitCap(slug)`. An
+  embedded form posts `haikuform:submitted` (and `form:submitted`) to
+  its page after a response.
 - `GET /api/oembed?url=…&maxwidth=…&maxheight=…&source=…` (P1 spec 6) —
   oEmbed for a form link (`https://<app>/f/<slug>`, or
   `https://<verified custom domain>/<slug>`): `{ version: "1.0", type:

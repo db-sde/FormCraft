@@ -6821,3 +6821,50 @@ recovery code for encryption (spec 38), and new documents stored.
   the server's own checks) do it in one transaction, so a failure
   changes nothing, and the action reports the real error to Sentry.
   The plan doesn't matter: Free was only where QA happened to try it.
+
+## 2026-12-17 — P3 pack, spec 52: exit-intent popups (migration 141)
+
+- **Plan:** Starter and up (`exit_intent`). Below Starter an embed set
+  to "when they're about to leave" stays a button (a popup, slide-in or
+  full-page launcher), and Share → Embed says "Exit intent needs Starter
+  or above." The API checks the plan, not the browser.
+- **Attributes:** today's names (`data-trigger="exit"`, `data-cap`,
+  `data-pages`, …), not the spec's `data-hk-*`, so every embed keeps one
+  set of names. Attributes on the page override the form's settings.
+- **Settings live on the form** (`forms.embed_config.exit`), so editing
+  them needs no new embed code. The script reads them from
+  `GET /api/embed/config/{slug}`, cached 60 seconds at the edge and not
+  purged: changes reach sites within a minute, which Save says. Nothing
+  saved means the defaults (phones: scroll up; wait 5 s; 7 days; stop
+  after a response).
+- **Triggers:** on computers, the pointer leaving through the top of the
+  window. On phones, a quick scroll back up (a rise of a quarter of the
+  screen within 400 ms, after reading 30% of the page), after a number
+  of seconds on the page, both, or off. The wait counts from page load,
+  not from when consent is given.
+- **Page rules** are patterns (`/pricing*`), lower-cased, with the query
+  and a trailing slash ignored; "Don't show on" wins. They're checked at
+  the moment the popup would open, so single-page sites need no history
+  patching. The same matcher runs in the server (Test a URL) and in the
+  script.
+- **How often:** once per visit, a day, 7 days, 30 days, once ever, or
+  every exit. It's kept in the visitor's browser (`hk_exit_<slug>`;
+  `fm_exit_` in the neutral script), so no storage means no popup
+  rather than one on every exit. Even "every exit" stops after a
+  response when that's on. `Haikuform.resetExitCap(slug)` clears it.
+- **Consent:** with "Wait for cookie consent" on, nothing is stored or
+  shown until the site calls `Haikuform.consent(true)`.
+- **After a response:** the form tells the page
+  (`haikuform:submitted`, accepted only from the form's origin and its
+  own frame), which records it and sends an `embed_submitted` event.
+- **Stats:** `embed_opened` (with `embed_trigger: "exit"`) and
+  `embed_submitted` events, each with the device (computer or phone),
+  give "shown N times · M responses" for the last 30 days on Share →
+  Embed. Previews are left out.
+- **One per page:** only the first exit-intent embed on a page listens;
+  the console says so for the rest.
+- **WordPress 1.1:** the shortcode, block and Elementor widget take the
+  exit trigger and its options; Settings → Haikuform adds "Show a form
+  when visitors leave" for the whole site, by post type, category or
+  page, with "Don't show on" winning. The site-wide popup has no
+  launcher button (`data-launcher="off"`).

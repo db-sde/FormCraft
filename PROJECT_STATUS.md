@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-16
+Last updated: 2026-12-17
 
 ## Current milestone
 
@@ -9,9 +9,22 @@ Owner's order: quick wins first (55, 54, 52, 49, 56, 57), then tracks
 A (29, 30, 26, 28, 27, 31), B (39, 40, 41, 42, 62), C (58, 50) and
 D (59, 60, 51, 38). See DECISIONS.md (2026-12-16).
 
-- **Spec 54, restrict by country: built, not deployed.** Migration 139
+- **Spec 52, exit-intent popups: built, not deployed.** Migration 141
   is applied locally only; it needs the owner's OK for production before
   the code goes to `main`.
+  - Share → Embed → "Opens: when they're about to leave" (Starter and
+    up): phones (scroll up, time, both, off), wait, scroll depth, how
+    often, stop after a response, wait for cookie consent, pages to show
+    on and not, "Test a URL", and 30-day stats by device.
+  - The embed script opens it as the pointer leaves the top of the
+    window, or on a quick scroll up on phones; below Starter it stays a
+    button.
+  - WordPress plugin 1.1: the exit trigger in the shortcode, block and
+    Elementor widget, and a site-wide popup by post type, category or
+    page (Settings → Haikuform). Releasing 1.1 (zip, WordPress.org) is
+    the owner's step.
+- **Spec 54, restrict by country: deployed** (migrations 139 and 140,
+  02692c5 and fe1dbf6, 17 Dec 2026).
   - Settings → Restrict by country (Pro and up): Off, only allow, or
     block a list of countries; what to do when the country is unknown;
     the message (in each of the form's languages); "We think you're in

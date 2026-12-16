@@ -123,6 +123,12 @@
 			if ( a.trigger === 'scroll' ) {
 				out += ' scroll="' + Number( a.scroll || 50 ) + '"';
 			}
+			if ( a.trigger === 'exit' && a.exitMobile ) {
+				out += ' exit_mobile="' + clean( a.exitMobile ) + '"';
+			}
+			if ( a.trigger === 'exit' && a.exitCap ) {
+				out += ' cap="' + clean( a.exitCap ) + '"';
+			}
 		}
 		if ( a.theme ) {
 			out += ' theme="' + clean( a.theme ) + '"';
@@ -320,6 +326,8 @@
 			} else if ( a.trigger === 'scroll' ) {
 				/* translators: %d: percent */
 				when = sprintf( __( 'It also opens by itself at %d%% down the page, once per visit.', 'haikuform' ), a.scroll || 50 );
+			} else if ( a.trigger === 'exit' ) {
+				when = __( 'It also opens by itself when a visitor is about to leave the page (Starter plan and up).', 'haikuform' );
 			}
 		}
 		return el(
@@ -478,6 +486,7 @@
 									{ value: 'load', label: __( 'When the page loads', 'haikuform' ) },
 									{ value: 'delay', label: __( 'After a delay', 'haikuform' ) },
 									{ value: 'scroll', label: __( 'When they scroll down', 'haikuform' ) },
+									{ value: 'exit', label: __( 'When they\'re about to leave', 'haikuform' ) },
 								],
 								onChange: function ( v ) {
 									set( { trigger: v } );
@@ -504,6 +513,43 @@
 										value: a.scroll,
 										onChange: function ( v ) {
 											set( { scroll: v || 50 } );
+										},
+								  } )
+								: null,
+							a.trigger === 'exit'
+								? el( c.SelectControl, {
+										__nextHasNoMarginBottom: true,
+										label: __( 'On phones', 'haikuform' ),
+										value: a.exitMobile || '',
+										options: [
+											{ value: '', label: __( 'As set on the form', 'haikuform' ) },
+											{ value: 'scroll-up', label: __( 'Fast scroll up', 'haikuform' ) },
+											{ value: 'time', label: __( 'After a time on the page', 'haikuform' ) },
+											{ value: 'both', label: __( 'Both', 'haikuform' ) },
+											{ value: 'off', label: __( 'Don\'t show on phones', 'haikuform' ) },
+										],
+										onChange: function ( v ) {
+											set( { exitMobile: v } );
+										},
+								  } )
+								: null,
+							a.trigger === 'exit'
+								? el( c.SelectControl, {
+										__nextHasNoMarginBottom: true,
+										label: __( 'How often', 'haikuform' ),
+										help: __( 'The wait, page rules and consent are set on the form in Haikuform, under Share → Embed.', 'haikuform' ),
+										value: a.exitCap || '',
+										options: [
+											{ value: '', label: __( 'As set on the form', 'haikuform' ) },
+											{ value: 'visit', label: __( 'Once a visit', 'haikuform' ) },
+											{ value: '1d', label: __( 'Once a day', 'haikuform' ) },
+											{ value: '7d', label: __( 'Once every 7 days', 'haikuform' ) },
+											{ value: '30d', label: __( 'Once every 30 days', 'haikuform' ) },
+											{ value: 'once', label: __( 'Only once', 'haikuform' ) },
+											{ value: 'always', label: __( 'Every time (for testing)', 'haikuform' ) },
+										],
+										onChange: function ( v ) {
+											set( { exitCap: v } );
 										},
 								  } )
 								: null
@@ -611,6 +657,8 @@
 						trigger: named( 'trigger', 'click' ),
 						delay: num( 'delay', 5 ),
 						scroll: num( 'scroll', 50 ),
+						exitMobile: named( 'exit_mobile', '' ),
+						exitCap: named( 'cap', '' ),
 						theme: named( 'theme', '' ),
 						pageDetails: yes( 'page_details' ),
 						userDetails: yes( 'user_details' ),

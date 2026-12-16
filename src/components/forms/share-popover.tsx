@@ -25,6 +25,8 @@ import {
 import { CopyLinkField } from "./copy-link-field";
 import { cn } from "cn";
 import { notOnPlanMessage } from "@/domains/billing/entitlements";
+import type { ExitConfig } from "@/domains/forms/exit-intent";
+import { ExitIntentSettings, type ExitStats } from "./exit-intent-settings";
 
 type Tab = "link" | "qr" | "embed";
 type EmbedMode = "standard" | "full";
@@ -273,6 +275,7 @@ export function ShareEmbed({
   themes = [],
   formUrl,
   neutral = false,
+  exit,
 }: {
   slug: string;
   formId: string;
@@ -287,6 +290,13 @@ export function ShareEmbed({
   popupEmbeds?: boolean;
   /** The form's button colour, for the launcher. */
   color?: string;
+  /** Exit-intent settings (P3 spec 52), on the Share page only. */
+  exit?: {
+    initial: ExitConfig;
+    locked: string | null;
+    canEdit: boolean;
+    stats: ExitStats | null;
+  };
 }) {
   const [mode, setMode] = useState<EmbedMode | EmbedSdkMode>("standard");
   const [label, setLabel] = useState("Open form");
@@ -384,7 +394,9 @@ export function ShareEmbed({
                   ? { kind: "delay", seconds: 5 }
                   : e.target.value === "scroll"
                     ? { kind: "scroll", percent: 50 }
-                    : { kind: "click" },
+                    : e.target.value === "exit"
+                      ? { kind: "exit" }
+                      : { kind: "click" },
               )
             }
             className="border-input bg-field h-8 rounded-sm border px-2 font-normal"
@@ -392,8 +404,9 @@ export function ShareEmbed({
             <option value="click">when the button is clicked</option>
             <option value="delay">after a delay</option>
             <option value="scroll">when the visitor scrolls</option>
+            <option value="exit">when they&apos;re about to leave</option>
           </select>
-          {trigger.kind !== "click" && (
+          {(trigger.kind === "delay" || trigger.kind === "scroll") && (
             <>
               <input
                 type="number"
@@ -415,11 +428,41 @@ export function ShareEmbed({
           )}
         </div>
       )}
-      {canAutoOpen && trigger.kind !== "click" && (
+      {canAutoOpen && (trigger.kind === "delay" || trigger.kind === "scroll") && (
         <p className="text-muted-foreground text-xs">
           It opens on its own at most once per visit.
         </p>
       )}
+      {canAutoOpen &&
+        trigger.kind === "exit" &&
+        (exit ? (
+          <ExitIntentSettings
+            formId={formId}
+            slug={slug}
+            embedType={
+              mode === "slide-in"
+                ? "slider"
+                : mode === "full-page"
+                  ? "full_page"
+                  : "popup"
+            }
+            initial={exit.initial}
+            locked={exit.locked}
+            canEdit={exit.canEdit}
+            stats={exit.stats}
+          />
+        ) : (
+          <p className="text-muted-foreground text-xs">
+            Choose when it shows (phones, how often, which pages) under{" "}
+            <Link
+              href={`/forms/${formId}/share?embed=1`}
+              className="underline underline-offset-2"
+            >
+              Share → Embed
+            </Link>
+            .
+          </p>
+        ))}
       <pre className="max-h-48 overflow-auto rounded-sm bg-[#17181c] p-3 font-mono text-xs leading-[1.55] break-all whitespace-pre-wrap text-[#edebe7]">
         {code}
       </pre>

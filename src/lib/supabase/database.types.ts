@@ -2688,6 +2688,7 @@ export type Database = {
           deleted_by: string | null;
           description: string | null;
           duplicate_blocking: Json | null;
+          embed_config: Json;
           embed_origins: string[] | null;
           folder_id: string | null;
           full_message: string | null;
@@ -2755,6 +2756,7 @@ export type Database = {
           deleted_by?: string | null;
           description?: string | null;
           duplicate_blocking?: Json | null;
+          embed_config?: Json;
           embed_origins?: string[] | null;
           folder_id?: string | null;
           full_message?: string | null;
@@ -2821,6 +2823,7 @@ export type Database = {
           deleted_by?: string | null;
           description?: string | null;
           duplicate_blocking?: Json | null;
+          embed_config?: Json;
           embed_origins?: string[] | null;
           folder_id?: string | null;
           full_message?: string | null;
@@ -7582,7 +7585,9 @@ export type Database = {
           short: Json;
         }[];
       };
+      valid_embed_config: { Args: { p: Json }; Returns: boolean };
       valid_embed_origins: { Args: { p_origins: string[] }; Returns: boolean };
+      valid_embed_rules: { Args: { p: Json }; Returns: boolean };
       valid_geo_rule: { Args: { p: Json }; Returns: boolean };
       valid_geo_texts: { Args: { p: Json }; Returns: boolean };
       webhook_endpoint_wants: {

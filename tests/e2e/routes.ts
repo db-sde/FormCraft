@@ -123,6 +123,7 @@ export const HANDLER_ROUTES: Record<string, string> = {
   "/api/embed/sdk.js": "phase3.spec.ts",
   "/embed.js": "white-label.spec.ts",
   "/api/embed/events": "phase3.spec.ts",
+  "/api/embed/config/[slug]": "exit-intent.spec.ts",
   "/api/oembed": "wordpress.spec.ts",
   "/api/v1/workspaces": "client-workspaces.spec.ts",
   "/api/cron/digests": "api-contract.spec.ts",
