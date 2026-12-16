@@ -1,3 +1,4 @@
+import { reportError } from "@/lib/observability/report";
 import { resolveTxt } from "node:dns/promises";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
@@ -83,6 +84,10 @@ export interface DomainProvider {
   get(id: string): Promise<ProviderDomain>;
   remove(id: string): Promise<void>;
 }
+
+/** Shown when the site's email provider key can't add domains. */
+export const SENDING_DOMAINS_OFF =
+  "Sending from your own domain isn't available on this site yet. Our team has been told; please try again later.";
 
 export class ProviderError extends Error {
   constructor(
@@ -364,6 +369,19 @@ export async function addEmailDomain(
   try {
     created = await provider.create(domain);
   } catch (error) {
+    // 401/403: the site's key can't manage domains (a send-only key,
+    // QA BUG-55). That's ours to fix, not the customer's: say so plainly
+    // and report it, rather than passing the provider's wording on.
+    if (
+      error instanceof ProviderError &&
+      (error.status === 401 || error.status === 403)
+    ) {
+      reportError(error, {
+        operation: "white_label.email_domain_add",
+        workspaceId: input.workspaceId ?? undefined,
+      });
+      throw new DomainError(SENDING_DOMAINS_OFF);
+    }
     throw new DomainError(
       error instanceof ProviderError
         ? `The email provider didn't take that domain: ${error.message}`

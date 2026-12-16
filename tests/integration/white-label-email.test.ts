@@ -1,9 +1,11 @@
 import { execFileSync } from "node:child_process";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { DomainError } from "@/domains/domains/custom-domains";
 import {
+  ProviderError,
+  SENDING_DOMAINS_OFF,
   addEmailDomain,
   checkDueEmailDomains,
   checkEmailDomain,
@@ -12,8 +14,11 @@ import {
   type DomainProvider,
   type ProviderDomain,
 } from "@/domains/white-label/email-domains";
+import { reportError } from "@/lib/observability/report";
 import { workspaceEmailBrand } from "@/domains/notifications/branding";
 import { ownFromAddress, type OutgoingEmail } from "@/domains/notifications/mailer";
+
+vi.mock("@/lib/observability/report", () => ({ reportError: vi.fn() }));
 
 /**
  * White-label phase B (P1 spec 3, migration 118) against the real
@@ -202,6 +207,33 @@ describeLocal("emails from the agency's domain (migration 118)", () => {
         noDns,
       ),
     ).rejects.toBeInstanceOf(DomainError);
+  });
+
+  it("says plainly when the site's key can't add domains, and reports it (QA BUG-55)", async () => {
+    const sendOnly: DomainProvider = {
+      ...fake.provider,
+      create: async () => {
+        throw new ProviderError("This API key is restricted to only send emails", 401);
+      },
+    };
+    const agency = crypto.randomUUID();
+    await expect(
+      addEmailDomain(
+        admin,
+        sendOnly,
+        { agencyId: agency, workspaceId: null, domain: `keyless-${domain}` },
+        noDns,
+      ),
+    ).rejects.toThrow(SENDING_DOMAINS_OFF);
+    expect(vi.mocked(reportError)).toHaveBeenCalledWith(
+      expect.any(ProviderError),
+      expect.objectContaining({ operation: "white_label.email_domain_add" }),
+    );
+    const { data } = await admin
+      .from("email_domains")
+      .select("id")
+      .eq("domain", `keyless-${domain}`);
+    expect(data).toEqual([]);
   });
 
   it("pauses after more than 5% bounce in a day, and tells the owner", async () => {

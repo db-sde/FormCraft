@@ -96,7 +96,10 @@ export function EndingSettingsPanel({
         mediaNote={
           endingMediaAllowed
             ? undefined
-            : "Media on endings is on Pro and up. Text, pictures and dividers are on every plan."
+            : // QA BUG-54: say which media. A picture, GIF or video in the
+              // Media section is every plan (P1 spec 2); posts and videos
+              // from a link under the title are Pro (P1 spec 13).
+              "Posts and videos from a link under the title are on Pro and up on endings. Text, pictures, dividers and the Media section below are on every plan."
         }
       />
       <EndingButtonFields

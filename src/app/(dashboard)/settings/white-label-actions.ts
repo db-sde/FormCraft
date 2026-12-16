@@ -301,7 +301,17 @@ export async function addAppHostAction(input: { host?: unknown }): Promise<Domai
   return { ok: true, message: "Added. Now add the two records at your DNS provider." };
 }
 
-export async function checkAppHostAction(): Promise<DomainResult> {
+/** The check's result with the host's new state, so the page can show
+ * it straight away instead of waiting for a refresh (QA BUG-58). */
+export type AppHostCheckResult = DomainResult & {
+  host?: {
+    host: string;
+    status: "pending" | "verified" | "error";
+    lastError: string | null;
+  };
+};
+
+export async function checkAppHostAction(): Promise<AppHostCheckResult> {
   const ctx = await appHostContext();
   if (!ctx) return { ok: false, message: HOME_ONLY };
   const host = await appHostForAgency(ctx.admin, ctx.agencyId);
@@ -313,11 +323,21 @@ export async function checkAppHostAction(): Promise<DomainResult> {
   }
   const checked = await verifyAppHost(ctx.admin, host.id);
   revalidatePath("/settings");
+  const state = {
+    host: checked.host,
+    status: checked.status,
+    lastError: checked.lastError,
+  };
   return checked.status === "verified"
-    ? { ok: true, message: `Verified. Your clients can sign in at ${checked.host}.` }
+    ? {
+        ok: true,
+        message: `Verified. Your clients can sign in at ${checked.host}.`,
+        host: state,
+      }
     : {
         ok: false,
         message: checked.lastError ?? "Not verified yet. DNS changes can take a while.",
+        host: state,
       };
 }
 

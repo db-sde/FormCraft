@@ -6668,3 +6668,27 @@ base64url(HMAC-SHA256(secret, formId + ":" + key))`, with a per-form
 - **Branch protection is the owner's GitHub setting**, documented in
   `docs/security/change-management.md` and not changed here: the
   current flow pushes straight to `main`.
+
+## 2026-12-16 — QA retest addendum, BUG-54 to BUG-58 (no migration)
+
+- **BUG-54, ending media on Free:** kept as specified. The Media section
+  (picture, GIF or video, P1 spec 2) is on every plan; posts and videos
+  from a link added under the title of an ending (P1 spec 13) are Pro.
+  The upgrade note now says exactly that instead of "Media on endings is
+  on Pro". If the owner wants videos on endings to be Pro either way, the
+  Media section's video tab needs the `ending_media` gate too.
+- **BUG-55, send-only Resend key:** the site's key is the owner's to
+  replace (full access). A 401/403 from the provider now shows "Sending
+  from your own domain isn't available on this site yet…" and is
+  reported, instead of passing the provider's wording to the customer.
+- **BUG-56, verified domains don't serve:** the code already adds
+  verified domains to the Vercel project, but only when
+  `VERCEL_API_TOKEN` and `VERCEL_PROJECT_ID` are set, and they aren't on
+  production. That's setup for the owner, not a code change. Domains are
+  added at the moment they verify, so ones verified before the token
+  existed need removing and adding again (QA removed theirs).
+- **BUG-57:** "Your forms are live on this domain" only when domains are
+  attached automatically; otherwise "…once custom domains are switched on
+  for this site".
+- **BUG-58:** the client login panel shows the check's result straight
+  away instead of waiting for the page to refresh.

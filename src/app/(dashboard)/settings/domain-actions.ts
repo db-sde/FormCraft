@@ -5,6 +5,7 @@ import { recordAudit } from "@/domains/audit/record";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { addDomain, DomainError, verifyDomain } from "@/domains/domains";
+import { customDomainsServing } from "@/domains/domains/custom-domains";
 import { canAdmin } from "@/domains/workspaces";
 import { hitRateLimit } from "@/domains/abuse/shared-rate-limit";
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
@@ -73,7 +74,13 @@ export async function verifyDomainAction(domainId: string): Promise<DomainResult
   }
   revalidatePath("/settings");
   return result.status === "verified"
-    ? { ok: true, message: "Verified. Your forms are live on this domain." }
+    ? {
+        ok: true,
+        // QA BUG-57: "live" only when the site attaches domains to the host.
+        message: customDomainsServing()
+          ? "Verified. Your forms are live on this domain."
+          : "Verified. Your forms will show on this domain once custom domains are switched on for this site.",
+      }
     : { ok: false, message: result.lastError ?? "Not verified yet." };
 }
 

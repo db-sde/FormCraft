@@ -23,6 +23,11 @@ export type ClientLoginView = {
 };
 
 type Result = { ok: true; message?: string } | { ok: false; message: string };
+type CheckedHost = {
+  host: string;
+  status: ClientLoginView["status"];
+  lastError: string | null;
+};
 
 /**
  * "Client login": clients sign in at the agency's own address, such as
@@ -30,7 +35,7 @@ type Result = { ok: true; message?: string } | { ok: false; message: string };
  * workspace sets it up; client workspaces see where their people sign in.
  */
 export function WhiteLabelClientLogin({
-  login,
+  login: loaded,
   isHome,
   productName,
   agencyName,
@@ -47,11 +52,19 @@ export function WhiteLabelClientLogin({
   const [pending, start] = useTransition();
   const [host, setHost] = useState("");
   const [error, setError] = useState<string | null>(null);
+  // What "Check records" just found, shown at once rather than after the
+  // page refreshes (QA BUG-58). Only for the address it was checked for.
+  const [checked, setChecked] = useState<CheckedHost | null>(null);
+  const login =
+    loaded && checked?.host === loaded.host
+      ? { ...loaded, status: checked.status, lastError: checked.lastError }
+      : loaded;
 
-  function run(action: () => Promise<Result>) {
+  function run(action: () => Promise<Result & { host?: CheckedHost }>) {
     setError(null);
     start(async () => {
       const result = await action();
+      setChecked(result.host ?? null);
       if (!result.ok) {
         setError(result.message);
         toast.error(result.message);

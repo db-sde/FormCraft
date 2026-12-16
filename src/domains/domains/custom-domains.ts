@@ -279,6 +279,12 @@ export async function recheckDomains(
   return { checked: data?.length ?? 0, verified, failing };
 }
 
+/** Whether verified domains are attached to the host automatically
+ * (Vercel's API is configured). Without it they verify but don't serve. */
+export function customDomainsServing(): boolean {
+  return Boolean(process.env.VERCEL_API_TOKEN && process.env.VERCEL_PROJECT_ID);
+}
+
 /**
  * Asks the hosting platform to serve the domain (and issue its TLS
  * certificate). Vercel when configured; otherwise nothing to call —

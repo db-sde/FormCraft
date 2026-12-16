@@ -62,7 +62,7 @@ import { WhiteLabelClientLogin } from "@/components/dashboard/white-label-client
 import { appHostForAgency, appHostRecords } from "@/domains/white-label/app-host";
 import { emailDomainsFor, sendingHealth } from "@/domains/white-label/email-domains";
 import { canManageWhiteLabel, whiteLabelSettings } from "@/domains/white-label";
-import { customDomainOf } from "@/domains/domains/custom-domains";
+import { customDomainOf, customDomainsServing } from "@/domains/domains/custom-domains";
 import { readEmailBranding } from "@/domains/notifications/branding";
 import {
   SettingsPhoneBack,
@@ -792,9 +792,7 @@ export default async function SettingsPage({
             forms={domainData[1].map((f) => ({ id: f.id, title: f.title }))}
             isAdmin={canAdmin(workspace.role)}
             limit={domainData[2].entitlements.custom_domains}
-            autoConnect={Boolean(
-              process.env.VERCEL_API_TOKEN && process.env.VERCEL_PROJECT_ID,
-            )}
+            autoConnect={customDomainsServing()}
           />
         )}
 
