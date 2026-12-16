@@ -290,6 +290,12 @@ test.describe("smoke: every page renders cleanly", () => {
         page.getByRole("heading", { name: "This link has expired" }),
       ).toBeVisible();
       visited.add("/e/[token]");
+      // A test link that doesn't work (P3 spec 55) shows no form.
+      await expectHealthy(page, `/t/${"x".repeat(43)}`, problems);
+      await expect(
+        page.getByRole("heading", { name: "Test link expired" }),
+      ).toBeVisible();
+      visited.add("/t/[token]");
       await expectHealthy(page, `/r/${reportSlug}`, problems);
       await expect(
         page.getByRole("heading", { name: "This report is paused" }),

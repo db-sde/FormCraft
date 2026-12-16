@@ -274,7 +274,10 @@ test.describe("phase 5", () => {
       );
       await page.goto(`/forms/${formId}`);
       await page.getByRole("button", { name: "Preview" }).first().click();
-      await page.getByRole("menuitem", { name: "Preview (nothing is saved)" }).click();
+      // On a computer Preview is a menu (P3 spec 55); a phone opens it at once.
+      const plain = page.getByRole("menuitem", { name: "Preview (nothing is saved)" });
+      await plain.or(page.getByRole("dialog")).first().waitFor();
+      if (await plain.isVisible()) await plain.click();
       // The email question comes first.
       const dialog = page.getByRole("dialog");
       await dialog.getByRole("textbox").first().fill("ada@example.com");
