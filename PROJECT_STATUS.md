@@ -9,8 +9,10 @@ Owner's order: quick wins first (55, 54, 52, 49, 56, 57), then tracks
 A (29, 30, 26, 28, 27, 31), B (39, 40, 41, 42, 62), C (58, 50) and
 D (59, 60, 51, 38). See DECISIONS.md (2026-12-16).
 
-- **Spec 29, documents from your own templates: built, not deployed**
-  (migration 145).
+- **Spec 29, documents from your own templates: deployed** (migration
+  145, b6af059, 17 Dec; CI installs Chromium before the integration
+  tests, 86f2aa4). Next: spec 30.
+  - Not yet seen on production: a document made by Vercel's Chromium.
   - Integrations → PDF documents → "From your own templates": New
     template (HTML) or Use a Word file; the editor at
     `/forms/{id}/integrations/documents/{template}` has the tags panel
