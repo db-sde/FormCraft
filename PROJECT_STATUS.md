@@ -9,8 +9,9 @@ Owner's order: quick wins first (55, 54, 52, 49, 56, 57), then tracks
 A (29, 30, 26, 28, 27, 31), B (39, 40, 41, 42, 62), C (58, 50) and
 D (59, 60, 51, 38). See DECISIONS.md (2026-12-16).
 
-- **Spec 30, fillable PDFs: built, on the branch** (migration 146 not
-  yet on production). Next: spec 26.
+- **Spec 30, fillable PDFs: deployed** (migration 146, 687699f, 17
+  Dec; CI green). Next: spec 26.
+  - Not yet seen on production: a PDF filled on Vercel.
   - Integrations → PDF documents → "Fill in your own PDF": upload (20
     MB, 50 pages, 300 fields; locked and XFA-only refused, a flat PDF
     gets "No fields found"); each PDF listed with "N of M fields
