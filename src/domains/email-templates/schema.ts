@@ -27,7 +27,7 @@ export const KIND_LABEL: Record<TemplateKind, string> = {
 
 /** Merge tags, e.g. {{answer:q1}} or {{answer:q1 | "there"}}. */
 export const MERGE_TAG =
-  /\{\{\s*(answer:[A-Za-z0-9_-]{1,64}|hidden:[A-Za-z0-9_-]{1,64}|form\.title|response\.id|response\.submitted_at|score|ending|respondent\.email|booking\.type|booking\.time)\s*(?:\|\s*"([^"{}\r\n]{0,100})"\s*)?\}\}/g;
+  /\{\{\s*(answer:[A-Za-z0-9_-]{1,64}|hidden:[A-Za-z0-9_-]{1,64}|form\.title|response\.id|response\.submitted_at|score|ending|outcome|outcome\.description|outcome\.points\.[a-z0-9_]{1,40}|respondent\.email|booking\.type|booking\.time)\s*(?:\|\s*"([^"{}\r\n]{0,100})"\s*)?\}\}/g;
 const ANY_TAG = /\{\{[^}]*\}\}/g;
 
 /** The {{…}} in a text that aren't merge tags this app knows. */
@@ -212,6 +212,9 @@ export function mergeTagsFor(kind: TemplateKind): { tag: string; label: string }
     { tag: "{{respondent.email}}", label: "Respondent's email" },
     { tag: "{{score}}", label: "Score" },
     { tag: "{{ending}}", label: "Ending reached" },
+    // Outcome quizzes (P3 spec 56).
+    { tag: "{{outcome}}", label: "Outcome" },
+    { tag: "{{outcome.description}}", label: "Outcome description" },
   ];
   return kind === "booking_confirmation" || kind === "booking_reminder"
     ? [

@@ -1,4 +1,5 @@
 import { emailCodesAvailable } from "@/domains/verification/email-code";
+import { usedOutcomeKeys } from "@/domains/quiz/outcome-results";
 import { placesConfigured } from "@/domains/places";
 import type { Metadata } from "next";
 import { cache } from "react";
@@ -71,6 +72,7 @@ export default async function FormBuilderPage({
     { data: imported },
     { count: responseCount },
     setup,
+    outcomeKeys,
   ] = await Promise.all([
     loadDraft(id),
     getPublishInfo(supabase, id),
@@ -89,6 +91,8 @@ export default async function FormBuilderPage({
       .eq("status", "completed")
       .eq("is_test", false),
     workspaceSetup(supabase, workspace.id),
+    // Outcome quizzes (P3 spec 56): keys responses have are fixed.
+    usedOutcomeKeys(supabase, id).catch(() => [] as string[]),
   ]);
   if (!draft) notFound();
   const importReport = ImportReport.safeParse(imported?.import_report);
@@ -121,6 +125,7 @@ export default async function FormBuilderPage({
           initialSchema={draft.schema}
           initialPlanWarning={draftPlanWarning(draft.schema, entitlements)}
           entitlements={entitlements}
+          usedOutcomeKeys={outcomeKeys}
           initialPublishInfo={{
             isPublished: publishInfo?.isPublished ?? false,
             publishedAt: publishInfo?.publishedAt ?? null,

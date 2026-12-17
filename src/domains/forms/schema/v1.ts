@@ -946,8 +946,22 @@ const baseQuestionFields = {
    * read as empty. On a page break, hides the whole page after it. A
    * link value for it is still saved. */
   hiddenFromRespondents: z.boolean().optional(),
-  /** Multiplies the option scores this question adds (default 1). */
+  /** Multiplies the option scores this question adds (default 1). On an
+   * outcome quiz (P3 spec 56) it also multiplies the outcome points, and
+   * is 1, 2 or 3. */
   weight: z.number().finite().min(0).max(100).optional(),
+  /** Outcome quizzes (P3 spec 56): the points each answer gives each
+   * outcome, by answer (an option's id; "yes"/"no"; a rating or scale
+   * value) and then by outcome id. Whole numbers from -5 to 10. */
+  outcomePoints: z
+    .record(
+      z.string().min(1).max(64),
+      z.record(stableId, z.number().int().min(-5).max(10)),
+    )
+    .refine((m) => Object.keys(m).length <= 200, {
+      message: "Too many answers with points.",
+    })
+    .optional(),
   /** Quiz timer (P3 spec 49): this question's own time, in seconds,
    * instead of the form's "Each question" time. */
   timeLimitSeconds: z.number().int().min(5).max(600).optional(),
@@ -1353,6 +1367,14 @@ export const TranslationV1 = z.object({
       }),
     )
     .optional(),
+  /** Outcome quizzes (P3 spec 56): each outcome's name and description,
+   * by outcome id. */
+  outcomes: z
+    .record(
+      stableId,
+      z.object({ label: translatedText(60), description: translatedText(300) }),
+    )
+    .optional(),
 });
 export type TranslationV1 = z.infer<typeof TranslationV1>;
 
@@ -1393,6 +1415,60 @@ export const RowV1 = z.object({
   minColumnPx: z.number().int().min(100).max(240).default(140),
 });
 export type RowV1 = z.infer<typeof RowV1>;
+
+/** One outcome of an outcome quiz (P3 spec 56). Points refer to it by
+ * its id; the key is what integrations and exports see. */
+export const OutcomeV1 = z.object({
+  id: stableId,
+  /** `explorer`: fixed once the form has responses with it. */
+  key: z
+    .string()
+    .regex(/^[a-z0-9_]{1,40}$/, "lower-case letters, numbers and _")
+    // "none" filters responses with no clear outcome.
+    .refine((k) => k !== "none", "“none” can't be an outcome's key."),
+  label: safeText(60).refine((v) => v.trim().length > 0, "Give the outcome a name."),
+  description: optionalSafeText(300),
+  /** An emoji, or an image (the image wins). */
+  emoji: z.string().max(16).optional(),
+  imageUrl: webUrl.optional(),
+  /** The ending it opens. Two outcomes may share one. */
+  endingId: stableId.optional(),
+  /** Left out of scoring, kept for the responses that have it. */
+  hidden: z.boolean().optional(),
+});
+export type OutcomeV1 = z.infer<typeof OutcomeV1>;
+
+export const OUTCOME_TIE_BREAKS = ["deciding", "first", "all", "random"] as const;
+
+export const OutcomesV1 = z.object({
+  /** "Outcomes" scoring. Off: the outcomes are kept (hidden) for 30 days
+   * after `offSince`, then dropped. */
+  on: z.boolean(),
+  offSince: z.string().max(40).optional(),
+  list: z
+    .array(OutcomeV1)
+    .max(12)
+    .refine((list) => new Set(list.map((o) => o.id)).size === list.length, {
+      message: "Two outcomes share the same id.",
+    })
+    .refine((list) => new Set(list.map((o) => o.key)).size === list.length, {
+      message: "Two outcomes have the same key.",
+    }),
+  /** When outcomes tie: a deciding question then list order (default),
+   * the one listed first, all of them, or one at random. */
+  tie: z.enum(OUTCOME_TIE_BREAKS).default("deciding"),
+  /** A single-choice question; among the tied outcomes, the one that
+   * got the most points from it wins. */
+  decidingQuestionId: stableId.optional(),
+  /** "No clear outcome": a winning total under this opens the fallback
+   * ending. */
+  minimum: z
+    .object({ total: z.number().int().min(1).max(100), endingId: stableId })
+    .optional(),
+  /** "Show how you scored" on the outcome's ending. */
+  showScores: z.boolean().optional(),
+});
+export type OutcomesV1 = z.infer<typeof OutcomesV1>;
 
 export const FormSchemaV1 = z.object({
   schemaVersion: z.literal(1),
@@ -1451,6 +1527,8 @@ export const FormSchemaV1 = z.object({
     })
     .optional(),
   rules: z.array(RuleV1).max(500).optional(),
+  /** Outcome quizzes (P3 spec 56): "Which one are you?" */
+  outcomes: OutcomesV1.optional(),
   hiddenFields: z.array(HiddenFieldV1).max(20).optional(),
   /** Ask a random few of a group of questions (logic spec phase 19). */
   pools: z.array(QuestionPoolV1).max(20).optional(),

@@ -120,6 +120,7 @@ const LABEL: Record<string, string> = {
   "form.extra_time_link_revoked": "Revoked an extra-time link",
   "form.country_rule_changed": "Changed who can open a form by country",
   "form.test_link_revoked": "Revoked a test link",
+  "form.outcomes_recalculated": "Recalculated quiz outcomes",
   "form.test_responses_cleared": "Cleared test responses",
   "auth.signed_in": "Signed in",
   "auth.sign_in_failed": "Failed to sign in",

@@ -444,6 +444,38 @@ Limits follow the option id, never its label. Publishing copies them to
 "Other" never has a limit. Options carried forward from another
 question can't have limits.
 
+### Outcome quizzes (P3 spec 56)
+
+```ts
+outcomes?: {
+  on: boolean,                     // "Outcomes" scoring
+  offSince?: string,               // switched back: kept 30 days
+  list: {                          // 2..12 to publish
+    id: StableId,
+    key: string,                   // ^[a-z0-9_]{1,40}$, not "none"
+    label: string,                 // 60
+    description?: string,          // 300
+    emoji?: string,
+    imageUrl?: string,
+    endingId?: EndingId,           // two outcomes may share one
+    hidden?: boolean,              // out of scoring, kept for old responses
+  }[],
+  tie: "deciding" | "first" | "all" | "random",   // default "deciding"
+  decidingQuestionId?: QuestionId, // a single-choice question
+  minimum?: { total: number, endingId: EndingId }, // "No clear outcome"
+  showScores?: boolean,            // bars on the ending
+}
+```
+
+Questions of type `single_select`, `multi_select`, `dropdown`, `yes_no`,
+`rating` and `opinion_scale` may carry
+`outcomePoints: Record<answer, Record<OutcomeId, -5..10>>`, where the
+answer is an option id, `yes`/`no`, or the rating or scale value as
+text. `weight` (1, 2 or 3 on an outcome quiz) multiplies them. Points
+never reach the respondent's browser. Translations carry
+`outcomes[id].label` and `.description`. Logic conditions in ending
+rules may read `{ type: "outcome" }` (the winning outcome's id).
+
 ## Validation pipeline (matches `ARCHITECTURE.md`)
 
 1. **Transport decode** — `JSON.parse` with a size cap and NUL/invalid-

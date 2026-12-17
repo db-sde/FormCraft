@@ -56,9 +56,11 @@ export const EARLY_MS = 2_000;
 /** Scored forms: quiz answers marked right, or score variables. The
  * timer is only offered (and only runs) on these. */
 export function isQuizForm(
-  schema: Pick<FormSchemaV1, "questions" | "variables">,
+  schema: Pick<FormSchemaV1, "questions" | "variables" | "outcomes">,
 ): boolean {
   return (
+    // Outcome quizzes (P3 spec 56).
+    !!schema.outcomes?.on ||
     (schema.variables?.length ?? 0) > 0 ||
     schema.questions.some(
       (q) =>

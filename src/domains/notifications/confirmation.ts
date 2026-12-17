@@ -1,4 +1,5 @@
 import "server-only";
+import { savedOutcome, type SavedOutcome } from "@/domains/quiz/outcomes";
 import { Resend } from "resend";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -136,12 +137,15 @@ export function buildConfirmationEmail(input: {
   hidden: Record<string, string>;
   to: string;
   brand?: EmailBrand;
+  /** Outcome quizzes (P3 spec 56): for {{outcome}}. */
+  outcome?: SavedOutcome | null;
 }) {
   const source = {
     schema: input.schema,
     answers: input.answers,
     variables: input.variables as Record<string, never>,
     hidden: input.hidden,
+    outcome: input.outcome ?? null,
   };
   // Newlines and tabs in a subject line could be header tricks.
   const subject = renderRecall(input.settings.subject, source)
@@ -414,6 +418,8 @@ export async function sendConfirmationEmail(
               variables: walk.variables,
               hidden,
               to,
+              // The same scoring as at submit (this response's version).
+              outcome: walk.outcome ? savedOutcome(walk.outcome) : null,
             }),
             fromName,
             from,

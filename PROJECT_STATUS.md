@@ -9,9 +9,33 @@ Owner's order: quick wins first (55, 54, 52, 49, 56, 57), then tracks
 A (29, 30, 26, 28, 27, 31), B (39, 40, 41, 42, 62), C (58, 50) and
 D (59, 60, 51, 38). See DECISIONS.md (2026-12-16).
 
-- **Spec 49, quiz timer: built, not deployed.** Migration 142 is
-  applied locally only; it needs the owner's OK for production before
-  the code goes to `main`.
+- **Spec 56, personality quizzes with outcomes: built, not deployed.**
+  Migration 143 is applied locally only; it needs the owner's OK for
+  production before the code goes to `main`.
+  - Build → Quiz scoring (left column): "How this quiz scores" (Right or
+    wrong answers / Outcomes; outcomes kept 30 days after switching
+    back), 2 to 12 outcomes (name, emoji, description, key, ending page,
+    hide, reorder), when outcomes tie (deciding question, listed first,
+    show all, random), "No clear outcome" with a fallback ending, "Show
+    how you scored", highest possible totals, the rare-outcome warning,
+    and Test the scoring. Each outcome gets its own ending ("You're
+    {{outcome}}").
+  - A question's right panel → Points: answer × outcome grid (−5 to 10),
+    weight 1/2/3, "Give each option to one outcome"; "pts" in the list.
+  - The server scores on submit (one function with the browser and the
+    builder), saves the outcome in the same transaction and opens its
+    ending; the browser can't pick another. The ending shows the
+    outcome's picture, name, description and bars; `{{outcome}}`,
+    `{{outcome.description}}`, `{{outcome.points.key}}` in endings and
+    emails.
+  - Responses: Outcome column and filter, hidden Points columns, CSV,
+    detail; webhooks `outcome`; apps "Outcome", "Outcome key", "Points:
+    name"; Sheets; email-marketing "Tag with the outcome"; ending rules
+    can check Outcome; Summary and shared reports chart outcomes;
+    "Scoring changed on … Recalculate outcomes" (once an hour, logged).
+  - Starter and up to publish; Free can build and preview.
+- **Spec 49, quiz timer: deployed** (migration 142, d798e48, 17 Dec
+  2026).
   - Build → a question → Quiz timer (Starter and up): whole quiz, each
     question (with a question's own time), or both; next question or
     submit when a question's time ends; countdown always or in the last

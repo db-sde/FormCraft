@@ -781,5 +781,22 @@ export function translateSchema(schema: FormSchemaV1, language: string): FormSch
         buttonLabel: pickOptional(te.buttonLabel, e.buttonLabel),
       };
     }),
+    // Outcome quizzes (P3 spec 56): names and descriptions.
+    ...(schema.outcomes
+      ? {
+          outcomes: {
+            ...schema.outcomes,
+            list: schema.outcomes.list.map((o) => {
+              const to = t.outcomes?.[o.id];
+              if (!to) return o;
+              return {
+                ...o,
+                label: pick(to.label, o.label),
+                description: pickOptional(to.description, o.description),
+              };
+            }),
+          },
+        }
+      : {}),
   };
 }

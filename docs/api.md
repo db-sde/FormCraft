@@ -1056,6 +1056,27 @@ extra_time }`. The CSV adds the same columns when any response was
 - Server actions: `createExtraTimeLinkAction` (returns the token once),
   `revokeExtraTimeLinkAction` (editors).
 
+### Outcome quizzes (P3 spec 56)
+
+- `POST /api/responses/{id}/complete` on an outcome quiz answers
+  `outcome: { key, label, points, tie, alsoKeys }` next to `endingId`.
+  The server scores the answers; the request can't choose the outcome
+  or the ending (unknown fields are dropped). `key` is null for "No
+  clear outcome".
+- Webhook, Zapier, Make and n8n payloads carry
+  `outcome: { key, label, points, tie }` (points by outcome key).
+- `GET /api/forms/{id}/export.csv?outcome=<key|none>` filters completed
+  responses by outcome; the CSV adds Outcome, Outcome key and one
+  "Points: name" column per outcome. The responses page takes the same
+  `?outcome=`.
+- App mapping sources: `meta:outcome`, `meta:outcome_key`,
+  `meta:outcome_points:<key>`. Email-marketing apps take
+  `tagWithOutcome` (the key becomes a tag).
+- Email merge tags: `{{outcome}}`, `{{outcome.description}}`,
+  `{{outcome.points.<key>}}`.
+- Server action: `recalculateOutcomesAction(formId)` (editors, once an
+  hour per form; `rate limited` message otherwise).
+
 ## Conventions
 
 - Every mutating endpoint requires auth _except_ the public runtime

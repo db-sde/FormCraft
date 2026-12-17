@@ -1,5 +1,15 @@
 "use client";
 
+import { OutcomesEditor } from "./outcomes-editor";
+import { OutcomePointsSettings } from "./outcome-points-settings";
+import {
+  givesPoints,
+  MAX_OUTCOMES,
+  POINTS_TYPES,
+  prunedPoints,
+  rareOutcomeWarnings,
+} from "@/domains/quiz/outcomes";
+import { addOutcome } from "@/domains/quiz/outcome-builder";
 import { badgeSwitchOn } from "@/domains/flywheel/branding";
 import { readableRecall } from "@/domains/logic/recall-pattern";
 import type { RuleProposal } from "@/domains/ai/rule-draft";
@@ -248,7 +258,9 @@ type Selection =
   | { kind: "theme" }
   | { kind: "logic" }
   | { kind: "languages" }
-  | { kind: "calculation"; id: string };
+  | { kind: "calculation"; id: string }
+  // Outcome quizzes (P3 spec 56).
+  | { kind: "outcomes" };
 
 // The flow map (Formflow features, stage 4) and its libraries load only
 // when someone opens the Map view.
@@ -367,6 +379,7 @@ export function FormBuilder({
   archived = false,
   initialPlanWarning = null,
   entitlements,
+  usedOutcomeKeys = [],
   initialPublishInfo,
   publishedSchema,
   onPublish,
@@ -465,6 +478,9 @@ export function FormBuilder({
   initialPlanWarning?: string | null;
   /** The workspace's plan, to recheck that as the form changes. */
   entitlements?: Entitlements;
+  /** Outcome quizzes (P3 spec 56): outcome keys responses have, which
+   * can't change or be deleted. */
+  usedOutcomeKeys?: string[];
   initialPublishInfo: PublishInfo;
   /** What respondents see now (null before the first publish). */
   publishedSchema?: unknown;
@@ -1067,7 +1083,17 @@ export function FormBuilder({
     updateQuestion(next);
   }
 
-  function updateQuestion(next: QuestionV1) {
+  function updateQuestion(changed: QuestionV1) {
+    // An outcome quiz (P3 spec 56): a deleted option's points go with it.
+    let next = changed;
+    if (next.outcomePoints) {
+      const pruned = prunedPoints(
+        next,
+        new Set((schema.outcomes?.list ?? []).map((o) => o.id)),
+      );
+      if (JSON.stringify(pruned) !== JSON.stringify(next.outcomePoints))
+        next = { ...next, outcomePoints: pruned } as QuestionV1;
+    }
     // Deleting an option a logic rule checks would leave the rule
     // pointing at nothing, so those rules go with it (and we say so).
     const remaining = (next.settings as { options?: { id: string }[] }).options;
@@ -2526,7 +2552,8 @@ export function FormBuilder({
                         : "grid-cols-[minmax(0,1fr)]"
                     : selection.kind === "logic" ||
                         selection.kind === "languages" ||
-                        selection.kind === "calculation"
+                        selection.kind === "calculation" ||
+                        selection.kind === "outcomes"
                       ? "grid-cols-[280px_minmax(0,1fr)] max-xl:grid-cols-[248px_minmax(0,1fr)]"
                       : "grid-cols-[280px_minmax(0,1fr)_300px] max-xl:grid-cols-[248px_minmax(0,1fr)_300px]",
                 )}
@@ -2667,6 +2694,13 @@ export function FormBuilder({
                             rowTags={
                               schema.meta.layout === "classic"
                                 ? rowTags(schema)
+                                : undefined
+                            }
+                            pointsQuestionIds={
+                              schema.outcomes?.on
+                                ? new Set(
+                                    schema.questions.filter(givesPoints).map((q) => q.id),
+                                  )
                                 : undefined
                             }
                           />
@@ -2820,6 +2854,72 @@ export function FormBuilder({
                         </ol>
                       </div>
 
+                      {schema.outcomes?.on && (
+                        // Outcome quizzes (P3 spec 56).
+                        <div
+                          className="flex flex-col gap-0.5"
+                          data-testid="outcomes-list"
+                        >
+                          <div className="flex items-center justify-between px-2 pb-1.5">
+                            <span className="text-muted-foreground text-[11.5px] font-bold tracking-[0.1em] uppercase">
+                              Outcomes · {schema.outcomes.list.length}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSchema((s) => addOutcome(s));
+                                setSelection({ kind: "outcomes" });
+                              }}
+                              disabled={schema.outcomes.list.length >= MAX_OUTCOMES}
+                              aria-label="Add outcome"
+                              title="Add outcome"
+                              className="fc-focus border-ink bg-card hover:bg-hover-wash grid size-6 place-items-center rounded-[5px] border disabled:opacity-40"
+                            >
+                              <Plus className="size-[13px]" />
+                            </button>
+                          </div>
+                          <ol className="flex flex-col gap-0.5" aria-label="Outcomes">
+                            {schema.outcomes.list.map((o) => (
+                              <li key={o.id}>
+                                <button
+                                  type="button"
+                                  onClick={() => setSelection({ kind: "outcomes" })}
+                                  className={cn(
+                                    "fc-focus flex h-10 w-full items-center gap-2 rounded-sm pr-2 pl-2.5 text-left max-lg:h-[52px]",
+                                    selection.kind === "outcomes"
+                                      ? "bg-hover-wash"
+                                      : "hover:bg-hover-wash",
+                                    o.hidden && "opacity-60",
+                                  )}
+                                >
+                                  <span
+                                    aria-hidden
+                                    className="border-ink grid size-6 shrink-0 place-items-center rounded-[6px] border text-[13px]"
+                                  >
+                                    {o.emoji || "★"}
+                                  </span>
+                                  <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium">
+                                    {o.label || "Untitled outcome"}
+                                  </span>
+                                  <span className="text-muted-foreground font-mono text-[11.5px]">
+                                    {o.key}
+                                  </span>
+                                </button>
+                              </li>
+                            ))}
+                          </ol>
+                          {rareOutcomeWarnings(schema).map((w) => (
+                            <p
+                              key={w.outcomeId}
+                              role="note"
+                              className="px-2 text-[12.5px] leading-[1.45] text-[var(--alert-warning-fg)]"
+                            >
+                              {w.message}
+                            </p>
+                          ))}
+                        </div>
+                      )}
+
                       <div className="flex flex-col gap-0.5">
                         <div className="flex items-center justify-between px-2 pb-1.5">
                           <span className="text-muted-foreground text-[11.5px] font-bold tracking-[0.1em] uppercase">
@@ -2920,6 +3020,15 @@ export function FormBuilder({
                               : null,
                           },
                           {
+                            kind: "outcomes" as const,
+                            label: "Quiz scoring",
+                            icon: <Sparkles className="size-[13px]" />,
+                            tint: "scale",
+                            meta: schema.outcomes?.on
+                              ? `${schema.outcomes.list.length} outcome${schema.outcomes.list.length === 1 ? "" : "s"}`
+                              : null,
+                          },
+                          {
                             kind: "logic" as const,
                             label: "Logic",
                             icon: <Split className="size-[13px]" />,
@@ -3003,13 +3112,15 @@ export function FormBuilder({
                     <PhoneBackBar onBack={() => setMobilePane("questions")}>
                       {selection.kind === "logic"
                         ? "Logic"
-                        : selection.kind === "calculation"
-                          ? "Calculation"
-                          : selection.kind === "languages"
-                            ? "Languages"
-                            : selectedEnding
-                              ? "Ending"
-                              : "As respondents see it"}
+                        : selection.kind === "outcomes"
+                          ? "Quiz scoring"
+                          : selection.kind === "calculation"
+                            ? "Calculation"
+                            : selection.kind === "languages"
+                              ? "Languages"
+                              : selectedEnding
+                                ? "Ending"
+                                : "As respondents see it"}
                     </PhoneBackBar>
                   )}
                   {importReport && onDismissImportReport && (
@@ -3061,6 +3172,17 @@ export function FormBuilder({
                       allowed={multilingual}
                       run={translationRun}
                       flush={flushPendingSave}
+                    />
+                  ) : selection.kind === "outcomes" ? (
+                    <OutcomesEditor
+                      schema={schema}
+                      allowed={entitlements?.outcome_quiz ?? true}
+                      usedKeys={usedOutcomeKeys}
+                      onChange={(next, message) => {
+                        const before = schema;
+                        setSchema(next);
+                        if (message) announceWithUndo(message, before, next);
+                      }}
                     />
                   ) : selection.kind === "calculation" ? (
                     calculationEditor(selection.id, false)
@@ -3442,6 +3564,25 @@ export function FormBuilder({
                             }}
                           />
                         )}
+                        {panelQuestion &&
+                          schema.outcomes?.on &&
+                          POINTS_TYPES.has(panelQuestion.type) && (
+                            <OutcomePointsSettings
+                              schema={schema}
+                              question={panelQuestion}
+                              onChange={(next, message) => {
+                                const before = schema;
+                                updateQuestion(next);
+                                if (message)
+                                  announceWithUndo(message, before, {
+                                    ...schema,
+                                    questions: schema.questions.map((q) =>
+                                      q.id === next.id ? next : q,
+                                    ),
+                                  });
+                              }}
+                            />
+                          )}
                         {panelQuestion && (
                           <QuestionLogicPanel
                             schema={schema}

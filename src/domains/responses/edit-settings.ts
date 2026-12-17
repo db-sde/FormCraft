@@ -104,6 +104,8 @@ export const LOCK_REASON_TEXT: Record<LockReason, string> = {
  * could change answers after seeing their score. */
 export function editsUnavailableReason(schema: FormSchemaV1): string | null {
   const scored =
+    // Outcome quizzes (P3 spec 56).
+    !!schema.outcomes?.on ||
     (schema.variables?.length ?? 0) > 0 ||
     schema.questions.some(
       (q) =>

@@ -22,6 +22,8 @@ type MarketingSettings = {
   consentQuestionId?: string;
   tags: string[];
   tagQuestionId?: string;
+  /** Outcome quizzes (P3 spec 56): tag with the outcome's key. */
+  tagWithOutcome?: boolean;
 };
 
 /** Whether this response may be subscribed: no consent question set, or
@@ -57,6 +59,9 @@ export function marketingTags(
   const fromAnswer = settings.tagQuestionId
     ? asList(resolveSource(response, `answer:${settings.tagQuestionId}`))
     : [];
+  // An outcome quiz (P3 spec 56): the outcome's key.
+  if (settings.tagWithOutcome && response.outcome?.key)
+    fromAnswer.push(response.outcome.key);
   const out: string[] = [];
   const seen = new Set<string>();
   for (const raw of [...settings.tags, ...fromAnswer]) {

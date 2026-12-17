@@ -83,6 +83,7 @@ export const ENTITLEMENTS: Record<string, Entitlement> = {
   exit_intent: { kind: "feature", label: "Exit-intent popups" },
   quiz_timer: { kind: "feature", label: "Quiz timer" },
   quiz_extra_time_links: { kind: "feature", label: "Extra-time links for quizzes" },
+  outcome_quiz: { kind: "feature", label: "Outcome quizzes" },
   consent_certificates: { kind: "feature", label: "Consent certificates" },
   custom_code: { kind: "feature", label: "Custom code and HTML blocks" },
   multiple_workspaces: { kind: "feature", label: "Multiple workspaces" },

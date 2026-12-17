@@ -10,6 +10,7 @@ import { SUMMARY_RESPONSE_LIMIT } from "@/domains/responses";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LocalTime } from "@/components/local-time";
 import { CountModeArea } from "./count-mode";
+import { OutcomeChartCard } from "./outcome-chart";
 import { cn } from "cn";
 
 /** Counts hide when the summary shows percentages only, and the other
@@ -31,6 +32,8 @@ export function SummaryView({
   tableHref,
   editHref,
   typeLabels = {},
+  outcomeHref,
+  scoring,
 }: {
   summary: ResponseSummary;
   /** The table with the same filters — "See all N answers". */
@@ -39,6 +42,10 @@ export function SummaryView({
   editHref?: (questionId: string) => string;
   /** Each question's type, as the builder names it. */
   typeLabels?: Record<string, string>;
+  /** An outcome quiz (P3 spec 56): the table filtered to an outcome. */
+  outcomeHref?: (key: string) => string;
+  /** An outcome quiz: responses scored with older points. */
+  scoring?: React.ComponentProps<typeof OutcomeChartCard>["scoring"];
 }) {
   if (summary.total === 0) {
     return (
@@ -56,6 +63,22 @@ export function SummaryView({
           Based on the newest {SUMMARY_RESPONSE_LIMIT.toLocaleString()} of{" "}
           {summary.total.toLocaleString()} responses. Add a date filter to narrow it down.
         </p>
+      )}
+      {summary.outcomeChart && (
+        <OutcomeChartCard
+          chart={summary.outcomeChart}
+          filterHrefs={
+            outcomeHref
+              ? Object.fromEntries(
+                  summary.outcomeChart.bars.map((b) => [
+                    b.key ?? "none",
+                    outcomeHref(b.key ?? "none"),
+                  ]),
+                )
+              : undefined
+          }
+          scoring={scoring}
+        />
       )}
       <Outcomes outcomes={summary.outcomes} />
       {summary.quizTimes && <QuizTimes times={summary.quizTimes} />}

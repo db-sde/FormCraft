@@ -6,6 +6,7 @@ import { evaluateCalculations, formatCalculation, type CalcValues } from "./calc
 import { hasRecall, RECALL_PATTERN } from "./recall-pattern";
 import { isTicked } from "@/domains/forms/toggles";
 import { isHiddenQuestion } from "@/domains/forms/hidden-ids";
+import { activeOutcomes, outcomesOf, type SavedOutcome } from "@/domains/quiz/outcomes";
 
 export {
   hasRecall,
@@ -32,6 +33,9 @@ export type RecallSource = {
   hidden: Record<string, string>;
   /** Calculation values by id; worked out from the answers when absent. */
   calcs?: CalcValues;
+  /** Outcome quizzes (P3 spec 56): the response's outcome, once known
+   * (endings and emails). */
+  outcome?: SavedOutcome | null;
 };
 
 const calcCache = new WeakMap<RecallSource, CalcValues>();
@@ -104,6 +108,12 @@ function lookup(token: string, source: RecallSource): string {
     }
     return formatAnswerValue(question, value);
   }
+  if (
+    outcomesOf(source.schema) &&
+    (token === "outcome" || token.startsWith("outcome."))
+  ) {
+    return outcomeText(token, source);
+  }
   const name = token.startsWith("calc:") ? token.slice("calc:".length) : token;
   const calc = (source.schema.calculations ?? []).find((c) => c.name === name);
   if (calc) return formatCalculation(calcsOf(source)[calc.id] ?? 0, calc.format);
@@ -111,6 +121,36 @@ function lookup(token: string, source: RecallSource): string {
   const variable = (source.schema.variables ?? []).find((v) => v.name === token);
   if (variable) return formatValue(source.variables[variable.id]);
   return source.hidden[token] ?? "";
+}
+
+/** {{outcome}}, {{outcome.description}} and {{outcome.points.KEY}}, in
+ * the source's language (its schema is the translated one). */
+function outcomeText(token: string, source: RecallSource): string {
+  const outcome = source.outcome;
+  if (!outcome) return "";
+  if (token.startsWith("outcome.points.")) {
+    const points = outcome.points[token.slice("outcome.points.".length)];
+    return points === undefined ? "" : String(points);
+  }
+  const own = outcome.key
+    ? source.schema.outcomes?.list.find((o) => o.key === outcome.key)
+    : undefined;
+  if (token === "outcome.description") return own?.description ?? "";
+  return own?.label ?? outcome.label;
+}
+
+/** The outcome tokens a form offers (only at endings and in emails). */
+function outcomeTokens(schema: FormSchemaV1): { token: string; label: string }[] {
+  const outcomes = outcomesOf(schema);
+  if (!outcomes) return [];
+  return [
+    { token: "{{outcome}}", label: "Outcome" },
+    { token: "{{outcome.description}}", label: "Outcome description" },
+    ...activeOutcomes(outcomes).map((o) => ({
+      token: `{{outcome.points.${o.key}}}`,
+      label: `Points: ${o.label}`,
+    })),
+  ];
 }
 
 export type RecallOptions = {
@@ -201,6 +241,7 @@ export function recallTokens(
   schema: FormSchemaV1,
 ): { token: string; label: string; sample?: string }[] {
   return [
+    ...outcomeTokens(schema),
     ...(schema.calculations ?? []).map((c) => ({
       token: `{{calc:${c.name}}}`,
       label: `${c.name} (calculation)`,
@@ -250,6 +291,8 @@ export function unknownRecallTokens(
     ...(schema.variables ?? []).map((v) => v.name),
     ...(schema.hiddenFields ?? []).map((h) => h.name),
     ...(schema.calculations ?? []).flatMap((c) => [c.name, `calc:${c.name}`]),
+    // The outcome is known at endings and in emails only.
+    ...(at === -1 ? outcomeTokens(schema).map((t) => t.token.slice(2, -2)) : []),
   ]);
   const unknown: string[] = [];
   for (const match of text.matchAll(RECALL_PATTERN)) {
@@ -278,6 +321,8 @@ export function recallChoices(
     (at === -1 ? ordered : ordered.slice(0, at)).map((q) => `{{answer:${q.id}}}`),
   );
   return recallTokens(schema).filter(
-    (t) => !t.token.startsWith("{{answer:") || earlier.has(t.token),
+    (t) =>
+      (!t.token.startsWith("{{answer:") || earlier.has(t.token)) &&
+      (at === -1 || !t.token.startsWith("{{outcome")),
   );
 }

@@ -376,7 +376,9 @@ export function LinkEditor({
   const emails = app.marketing ? emailSources(schema) : [];
   const noEmail = Boolean(app.marketing && schema && !emails.length);
   const visible = app.settings.filter(
-    (spec) => !spec.when || settings[spec.when] === true,
+    (spec) =>
+      (!spec.when || settings[spec.when] === true) &&
+      (!spec.outcomeQuiz || !!schema?.outcomes?.on),
   );
 
   return (

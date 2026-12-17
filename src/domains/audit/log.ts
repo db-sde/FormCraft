@@ -140,6 +140,7 @@ export type AuditAction =
   | "form.country_rule_changed"
   | "form.test_link_revoked"
   | "form.test_responses_cleared"
+  | "form.outcomes_recalculated"
   // P2 spec 13: sign-ins, workspace security and the log itself.
   | "auth.signed_in"
   | "auth.sign_in_failed"

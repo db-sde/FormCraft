@@ -1,6 +1,14 @@
 import { unknownRecallTokens } from "@/domains/logic/recall";
 import { isKnownCurrency } from "@/domains/forms/products";
 import { variantProblems } from "@/domains/forms/variants";
+import {
+  activeOutcomes,
+  givesPoints,
+  MAX_OUTCOMES,
+  MAX_POINTS_QUESTIONS,
+  MIN_OUTCOMES,
+  outcomesOf,
+} from "@/domains/quiz/outcomes";
 import { optionsFromOf } from "../options";
 import type { FormSchemaV1, QuestionV1 } from "./v1";
 import {
@@ -147,7 +155,7 @@ function depthOf(node: Expr | Condition): number {
 function checkExpr(
   ctx: Ctx,
   expr: Expr,
-  where: { label: string; questionId?: string; ruleId?: string },
+  where: { label: string; questionId?: string; ruleId?: string; endingRule?: boolean },
 ) {
   const error = (code: string, message: string) =>
     ctx.issues.push({
@@ -185,6 +193,19 @@ function checkExpr(
         error("missing_calculation", "it uses a calculation that was deleted.");
       }
       break;
+    case "outcome":
+      if (!outcomesOf(ctx.schema)) {
+        error(
+          "no_outcomes",
+          "it uses the outcome, but this form doesn't score outcomes.",
+        );
+      } else if (!where.endingRule) {
+        error(
+          "outcome_too_early",
+          "the outcome is only known when the form ends. Use it in an ending rule.",
+        );
+      }
+      break;
     case "hidden":
       if (!ctx.hidden.has(expr.name)) {
         error(
@@ -215,7 +236,7 @@ function checkExpr(
 function checkCondition(
   ctx: Ctx,
   condition: Condition,
-  where: { label: string; questionId?: string; ruleId?: string },
+  where: { label: string; questionId?: string; ruleId?: string; endingRule?: boolean },
 ) {
   if (depthOf(condition) > MAX_DEPTH) {
     ctx.issues.push({
@@ -483,7 +504,11 @@ function checkAction(ctx: Ctx, rule: RuleV1, action: ActionV1, label: string) {
       ) {
         error("division_by_zero", "it divides by zero.");
       }
-      checkExpr(ctx, action.value, { label, ruleId: rule.id });
+      checkExpr(ctx, action.value, {
+        label,
+        ruleId: rule.id,
+        endingRule: rule.on.event === "form_completed",
+      });
       break;
     }
   }
@@ -868,7 +893,12 @@ export function analyzeLogic(schema: FormSchemaV1): LogicIssue[] {
         ruleId: rule.id,
       });
     }
-    if (rule.when) checkCondition(ctx, rule.when, { label, ruleId: rule.id });
+    if (rule.when)
+      checkCondition(ctx, rule.when, {
+        label,
+        ruleId: rule.id,
+        endingRule: rule.on.event === "form_completed",
+      });
     rule.then.forEach((a) => checkAction(ctx, rule, a, label));
 
     const navigates = rule.then.some((a) => NAVIGATION_ACTIONS.has(a.type));
@@ -1001,5 +1031,98 @@ export function analyzeLogic(schema: FormSchemaV1): LogicIssue[] {
     where((ending as { description?: string }).description, label);
   }
 
+  checkOutcomes(ctx);
   return ctx.issues;
+}
+
+/** Outcome quizzes (P3 spec 56): the outcomes, their endings, the
+ * tie-break's question and the points. */
+function checkOutcomes(ctx: Ctx) {
+  const outcomes = outcomesOf(ctx.schema);
+  if (!outcomes) return;
+  const push = (
+    severity: LogicIssue["severity"],
+    code: string,
+    message: string,
+    questionId?: string,
+  ) => ctx.issues.push({ severity, code, message, questionId });
+  const active = activeOutcomes(outcomes);
+  // {{outcome}} is the outcome's.
+  const named = [
+    ...(ctx.schema.variables ?? []).map((v) => v.name),
+    ...(ctx.schema.hiddenFields ?? []).map((h) => h.name),
+    ...(ctx.schema.calculations ?? []).map((c) => c.name),
+  ];
+  if (named.includes("outcome")) {
+    push(
+      "error",
+      "reserved_name",
+      "“outcome” is the quiz's outcome in recall. Rename the variable, calculation or URL field called “outcome”.",
+    );
+  }
+  if (active.length < MIN_OUTCOMES) {
+    push("error", "too_few_outcomes", "An outcome quiz needs at least 2 outcomes.");
+  }
+  if (outcomes.list.length > MAX_OUTCOMES) {
+    push("error", "too_many_outcomes", "An outcome quiz can have up to 12 outcomes.");
+  }
+  for (const outcome of outcomes.list) {
+    if (outcome.endingId && !ctx.endings.has(outcome.endingId)) {
+      push(
+        "error",
+        "missing_ending",
+        `Outcome “${outcome.label}”: its ending page was deleted. Pick another.`,
+      );
+    }
+  }
+  if (outcomes.minimum && !ctx.endings.has(outcomes.minimum.endingId)) {
+    push(
+      "error",
+      "missing_ending",
+      "No clear outcome: its fallback ending was deleted. Pick another.",
+    );
+  }
+  if (outcomes.tie === "deciding" && outcomes.decidingQuestionId) {
+    const q = ctx.questions.get(outcomes.decidingQuestionId);
+    if (!q) {
+      push(
+        "error",
+        "missing_question",
+        "When outcomes tie: the deciding question was deleted.",
+      );
+    } else if (q.type !== "single_select") {
+      push(
+        "error",
+        "deciding_not_single",
+        "When outcomes tie: the deciding question must be a single-choice question.",
+        q.id,
+      );
+    }
+  }
+  const withPoints = ctx.schema.questions.filter(givesPoints);
+  if (withPoints.length > MAX_POINTS_QUESTIONS) {
+    push(
+      "error",
+      "too_many_point_questions",
+      `Up to ${MAX_POINTS_QUESTIONS} questions can give points.`,
+    );
+  }
+  for (const q of withPoints) {
+    const w = q.weight ?? 1;
+    if (w !== 1 && w !== 2 && w !== 3) {
+      push(
+        "error",
+        "outcome_weight",
+        `Question ${number(ctx, q.id)}: its weight must be 1, 2 or 3 on an outcome quiz.`,
+        q.id,
+      );
+    }
+  }
+  if (withPoints.length === 0) {
+    push(
+      "warning",
+      "no_points",
+      "No answer gives points yet, so every respondent ties. Add points in each question's Points grid.",
+    );
+  }
 }

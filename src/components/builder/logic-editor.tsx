@@ -1,5 +1,6 @@
 "use client";
 
+import { OutcomeOperandContext } from "./logic/operand";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
@@ -760,13 +761,16 @@ function RuleCard({
               })}
             </div>
             {rule.when && (
-              <ConditionEditor
-                schema={schema}
-                value={rule.when}
-                onChange={(when) => onChange({ ...rule, when })}
-                preferredLeft={preferredLeft}
-                label={`Rule ${index + 1}`}
-              />
+              // Ending rules can check an outcome quiz's outcome (P3 spec 56).
+              <OutcomeOperandContext.Provider value={rule.on.event === "form_completed"}>
+                <ConditionEditor
+                  schema={schema}
+                  value={rule.when}
+                  onChange={(when) => onChange({ ...rule, when })}
+                  preferredLeft={preferredLeft}
+                  label={`Rule ${index + 1}`}
+                />
+              </OutcomeOperandContext.Provider>
             )}
           </div>
         </div>

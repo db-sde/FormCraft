@@ -224,6 +224,21 @@ export function mergeContextFromResponse(ctx: ResponseContext): MergeContext {
     hidden: ctx.hidden,
     score: score === undefined || score === null ? undefined : String(score),
     ending: ending?.title,
+    // An outcome quiz (P3 spec 56): the outcome saved at submit, worded
+    // in the response's version.
+    ...(ctx.outcome
+      ? {
+          outcome: {
+            label: ctx.outcome.label,
+            description:
+              (ctx.outcome.key &&
+                ctx.schema.outcomes?.list.find((o) => o.key === ctx.outcome!.key)
+                  ?.description) ||
+              "",
+            points: ctx.outcome.points,
+          },
+        }
+      : {}),
     respondentEmail,
     answerLines: answerLines(ctx).map((l) => ({ label: l.label, value: l.value })),
   };

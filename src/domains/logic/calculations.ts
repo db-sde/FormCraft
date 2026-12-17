@@ -246,6 +246,9 @@ export function calcNumber(expr: Expr, env: Env, depth = 0): number {
       return tidy(asNumber(env.input.hidden?.[expr.name] ?? null) ?? 0);
     case "calc":
       return env.calcs[expr.calcId] ?? 0;
+    // Not known while answering (P3 spec 56): calculations never read it.
+    case "outcome":
+      return 0;
     case "binary": {
       // The left side of a chain stays at this depth (see nestingDepth).
       const a = calcNumber(expr.left, env, depth);

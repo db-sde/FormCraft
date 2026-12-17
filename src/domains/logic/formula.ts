@@ -322,6 +322,8 @@ function print(expr: Expr, schema: FormSchemaV1, parent: number, byId: boolean):
       );
     case "hidden":
       return expr.name;
+    case "outcome":
+      return "outcome";
     case "calc":
       return (
         (schema.calculations ?? []).find((c) => c.id === expr.calcId)?.name ??

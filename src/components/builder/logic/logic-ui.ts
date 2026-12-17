@@ -191,6 +191,8 @@ export function exprKind(expr: Expr, schema: FormSchemaV1): OperandKind {
   }
   if (expr.type === "hidden") return "text";
   if (expr.type === "calc") return "number";
+  // Outcome quizzes (P3 spec 56): one outcome id, like a single choice.
+  if (expr.type === "outcome") return "choice";
   return "unknown";
 }
 
@@ -245,6 +247,13 @@ export function defaultValue(
     return undefined;
   }
   const kind = exprKind(left, schema);
+  if (left.type === "outcome") {
+    const first = schema.outcomes?.list[0]?.id ?? null;
+    return {
+      type: "literal",
+      value: op === "any_of" || op === "none_of" ? (first ? [first] : []) : first,
+    };
+  }
   if (left.type === "answer" && (kind === "choice" || kind === "multi")) {
     const q = schema.questions.find((x) => x.id === left.questionId);
     const first = answerChoices(q, left.field)?.[0]?.id ?? null;
@@ -273,6 +282,7 @@ export function describeExpr(expr: Expr, schema: FormSchemaV1): string {
       : name;
   }
   if (expr.type === "literal") return literalText(expr.value);
+  if (expr.type === "outcome") return "Outcome";
   return printFormula(expr, schema);
 }
 
@@ -284,6 +294,15 @@ function literalText(value: Value): string {
 /** A literal compared with a question's answer, in the creator's terms
  * (option labels, Yes/No). */
 function valueText(left: Expr, right: Expr, schema: FormSchemaV1): string {
+  if (right.type === "literal" && left.type === "outcome") {
+    const name = (v: Value) => {
+      const o = schema.outcomes?.list.find((x) => x.id === v);
+      return o ? `“${o.label}”` : literalText(v);
+    };
+    return Array.isArray(right.value)
+      ? right.value.map((v) => name(v)).join(", ")
+      : name(right.value);
+  }
   if (right.type !== "literal" || left.type !== "answer")
     return describeExpr(right, schema);
   const q = schema.questions.find((x) => x.id === left.questionId);

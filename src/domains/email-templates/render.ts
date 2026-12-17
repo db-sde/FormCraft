@@ -21,6 +21,9 @@ export type MergeContext = {
   score?: string;
   ending?: string;
   respondentEmail?: string;
+  /** Outcome quizzes (P3 spec 56): the outcome's name, description and
+   * points by key. */
+  outcome?: { label: string; description: string; points: Record<string, number> };
   booking?: { type: string; time: string };
   /** The "All answers" table. */
   answerLines: { label: string; value: string }[];
@@ -46,7 +49,15 @@ const oneLine = (s: string) => s.replace(/[\r\n\t\u2028\u2029]+/g, " ").trim();
 function tagValue(tag: string, ctx: MergeContext): string {
   if (tag.startsWith("answer:")) return ctx.answers[tag.slice(7)] ?? "";
   if (tag.startsWith("hidden:")) return ctx.hidden[tag.slice(7)] ?? "";
+  if (tag.startsWith("outcome.points.")) {
+    const points = ctx.outcome?.points[tag.slice("outcome.points.".length)];
+    return points === undefined ? "" : String(points);
+  }
   switch (tag) {
+    case "outcome":
+      return ctx.outcome?.label ?? "";
+    case "outcome.description":
+      return ctx.outcome?.description ?? "";
     case "form.title":
       return ctx.formTitle;
     case "response.id":

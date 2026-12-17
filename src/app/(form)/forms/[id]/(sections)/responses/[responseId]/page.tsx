@@ -534,6 +534,24 @@ export default async function ResponseDetailPage({
             </b>
           )}
           {detail.quiz?.extraTime && <span>{detail.quiz.extraTime}</span>}
+          {/* An outcome quiz (P3 spec 56): the outcome and every
+              outcome's points. */}
+          {detail.outcome && (
+            <span data-testid="response-outcome">
+              Outcome: <b className="text-foreground">{detail.outcome.label}</b>
+              {Object.keys(detail.outcome.points).length > 0 && (
+                <span className="tabular-nums">
+                  {" "}
+                  (
+                  {Object.entries(detail.outcome.points)
+                    .sort(([, a], [, b]) => b - a)
+                    .map(([key, points]) => `${key} ${points}`)
+                    .join(", ")}
+                  )
+                </span>
+              )}
+            </span>
+          )}
           {detail.test ? (
             <TestChip revision={detail.test.revision} linkName={detail.test.linkName} />
           ) : (

@@ -77,6 +77,11 @@ import { resolveEntitlements } from "@/domains/billing/entitlements";
 import { emailChecksOf, emailNeedsServer, phoneChecksOf } from "@/domains/leads/checks";
 import { checkPhone } from "@/domains/leads/phone-checks";
 import { phoneCountryErrors } from "@/domains/geo/lookup";
+import {
+  endingOutcome,
+  scoringFingerprint,
+  type EndingOutcome,
+} from "@/domains/quiz/outcomes";
 // Server-only (DNS, signing keys): loaded when a submit needs them.
 import type { SealedCertificate } from "@/domains/leads/certificates";
 
@@ -646,6 +651,9 @@ export type CompleteResult =
       /** The final scores and results, by variable id, for the ending's
        * recall: the respondent's browser doesn't get option points. */
       variables?: Record<string, unknown>;
+      /** Outcome quizzes (P3 spec 56): the outcome the server scored, for
+       * the ending's card, recall and "Show how you scored". */
+      outcome?: EndingOutcome;
     }
   | {
       ok: false;
@@ -1165,6 +1173,16 @@ export async function completeResponse(
     p_answers: toAnswersJson(pathAnswers),
     p_ending_id: walk.endingId,
     p_idempotency_key: idempotencyKey,
+    // Outcome quizzes (P3 spec 56): scored here, never by the browser.
+    ...(walk.outcome
+      ? {
+          p_outcome: {
+            key: walk.outcome.key,
+            points: walk.outcome.points,
+            scored_with: scoringFingerprint(compiled.schema),
+          } as unknown as Json,
+        }
+      : {}),
     p_spam: options.spamSuspected ?? false,
     ...(repeat && repeats
       ? {
@@ -1249,6 +1267,7 @@ export async function completeResponse(
     // "already": another request completed it first; its ending stands.
     alreadyCompleted: result.outcome === "already",
     variables: result.outcome === "already" ? undefined : walk.variables,
+    ...(walk.outcome ? { outcome: endingOutcome(compiled.schema, walk.outcome) } : {}),
   };
 }
 

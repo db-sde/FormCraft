@@ -16,7 +16,8 @@ import type { FormSchemaV1, QuestionV1 } from "./schema/v1";
  *   back with the ending (see /complete), so an ending's "You scored
  *   {{score}}" still reads right;
  * - no end-of-form rules: the server chooses the ending;
- * - no quiz explanations: they come back with the ending's answer review.
+ * - no quiz explanations: they come back with the ending's answer review;
+ * - no outcome points (P3 spec 56): the server scores the outcome.
  */
 export function respondentSchema(schema: FormSchemaV1): FormSchemaV1 {
   const adaptive = new Set(
@@ -49,8 +50,10 @@ function stripQuestion(
 ): QuestionV1 {
   // A quiz explanation gives the answer away: it comes back with the
   // answer review once the response is in (see /complete).
+  // Outcome points (P3 spec 56) never decide anything before the end:
+  // the server scores the outcome and sends it back with the ending.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { explanation, ...rest } = withExplanation;
+  const { explanation, outcomePoints, ...rest } = withExplanation;
   const question = rest as QuestionV1;
   const settings = question.settings as { options?: unknown };
   if (!Array.isArray(settings.options)) return question;

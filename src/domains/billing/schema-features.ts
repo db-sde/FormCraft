@@ -1,5 +1,6 @@
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import { timerOf } from "@/domains/quiz/timer";
+import { outcomesOf } from "@/domains/quiz/outcomes";
 import {
   featureName,
   featureVerb,
@@ -109,6 +110,9 @@ function featureUses(schema: FormSchemaV1): Use[] {
         verb: "aren't",
       });
   }
+  // Outcome quizzes (P3 spec 56): Starter and up. Free can build and
+  // preview one.
+  if (outcomesOf(schema)) uses.push({ feature: "outcome_quiz", verb: "aren't" });
   return uses;
 }
 

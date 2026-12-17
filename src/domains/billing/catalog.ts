@@ -83,6 +83,7 @@ const STARTER_FEATURES: Feature[] = [
   "respondent_edits",
   "exit_intent",
   "quiz_timer",
+  "outcome_quiz",
 ];
 
 const PRO_FEATURES: Feature[] = [
@@ -278,6 +279,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       "respondent_edits",
       "exit_intent",
       "quiz_timer",
+      "outcome_quiz",
     ],
   },
   {

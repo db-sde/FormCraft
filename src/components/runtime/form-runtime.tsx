@@ -59,6 +59,13 @@ import { ChevronLeft } from "lucide-react";
 import { EndingCelebration } from "./celebration";
 import { celebrationOf, redirectsByItself } from "@/domains/forms/celebration";
 import { EndingExtrasView } from "./ending-extras";
+import {
+  namesOutcome,
+  OutcomeBadge,
+  OutcomeExtras,
+  OutcomeSummary,
+} from "./outcome-ending";
+import { endingOutcome } from "@/domains/quiz/outcomes";
 import { LockedAnswer } from "./locked-answer";
 import { answerReview, type EndingExtras } from "@/domains/responses/after-submit";
 import { usePendingSaves } from "./pending-saves";
@@ -605,14 +612,23 @@ export function FormRuntime({
     extras?: EndingExtras,
   ) {
     setEnding(compiled.schema.endings.find((e) => e.id === endingId) ?? null);
-    setEndingExtras(extras ?? localEndingExtras(compiled.schema, finalAnswers));
     const walk = walkForm(compiled, finalAnswers, engineOptions);
+    // Outcome quizzes (P3 spec 56): the server's outcome; in the
+    // builder's preview, the one worked out here.
+    const outcome =
+      extras?.outcome ??
+      (walk.outcome && !onComplete
+        ? endingOutcome(compiled.schema, walk.outcome)
+        : undefined);
+    const shown = extras ?? localEndingExtras(compiled.schema, finalAnswers);
+    setEndingExtras(outcome ? { ...shown, outcome } : shown);
     setEndingRecall({
       schema: compiled.schema,
       answers: finalAnswers,
       variables: { ...walk.variables, ...serverVariables },
       hidden: resolvedHidden,
       calcs: walk.calculations,
+      outcome: outcome ?? null,
     });
   }
   const isLastStep =
@@ -1913,6 +1929,9 @@ export function EndingScreen({
               still={mode === "canvas"}
             />
           ) : null}
+          {extras?.outcome && recallSource && (
+            <OutcomeBadge schema={recallSource.schema} outcome={extras.outcome} />
+          )}
           <h2
             ref={headingRef}
             tabIndex={-1}
@@ -1920,6 +1939,11 @@ export function EndingScreen({
           >
             {recall(ending.title)}
           </h2>
+          {extras?.outcome &&
+            recallSource &&
+            !namesOutcome(ending.title, ending.description) && (
+              <OutcomeSummary schema={recallSource.schema} outcome={extras.outcome} />
+            )}
           <p className={cn(stageDescClass, "max-w-[460px]")}>
             {ending.description ? recall(ending.description) : sentLine}
           </p>
@@ -1929,6 +1953,9 @@ export function EndingScreen({
             centered
             className="max-w-[560px]"
           />
+          {extras?.outcome && recallSource && (
+            <OutcomeExtras schema={recallSource.schema} outcome={extras.outcome} />
+          )}
           {extras && recallSource && (
             <EndingExtrasView
               extras={extras}

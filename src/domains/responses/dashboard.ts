@@ -1,6 +1,11 @@
 import { revisionLabel } from "@/domains/testing/settings";
 import {
   QUIZ_RESPONSE_COLUMNS,
+  OUTCOME_RESPONSE_COLUMNS,
+  outcomeOutput,
+  outcomePointColumns,
+  type OutcomeOutput,
+  type OutcomeRow,
   quizFields,
   quizOutput,
   type QuizOutput,
@@ -97,6 +102,8 @@ export function filtersFromParams(params: {
   ids?: string | null;
   /** Live (the default), test or all responses (P3 spec 55). */
   kind?: string | null;
+  /** An outcome's key, or "none" for no clear outcome (P3 spec 56). */
+  outcome?: string | null;
 }): ResponseFilters {
   const period = RESPONSE_PERIODS.find((p) => p.id === params.period);
   const search = params.search?.trim().slice(0, MAX_RESPONSE_SEARCH);
@@ -118,6 +125,10 @@ export function filtersFromParams(params: {
     source: source && /^[\w .:/-]+$/.test(source) ? source : undefined,
     since: period?.days ? new Date(Date.now() - period.days * 86_400_000) : undefined,
     endingId: params.ending || undefined,
+    outcome:
+      params.outcome && /^[a-z0-9_]{1,40}$/.test(params.outcome)
+        ? params.outcome
+        : undefined,
     answer:
       params.q && params.a
         ? {
@@ -128,12 +139,31 @@ export function filtersFromParams(params: {
   };
 }
 
+/** Responses with this outcome, or "none": scored, with no clear one. */
+export function withOutcome<Q extends OutcomeFilterable<Q>>(
+  query: Q,
+  outcome: string,
+): Q {
+  return outcome === "none"
+    ? query.is("outcome_key", null).not("outcome_points", "is", null)
+    : query.eq("outcome_key", outcome);
+}
+
+type OutcomeFilterable<Q> = {
+  is(column: string, value: null): Q;
+  not(column: string, operator: string, value: null): Q;
+  eq(column: string, value: string): Q;
+};
+
 /** Filters shared by the response table and the summary charts. */
 export type ResponseFilters = {
   /** Submitted (completed) or last active (incomplete) on/after this. */
   since?: Date;
   /** Completed responses that reached this ending. */
   endingId?: string;
+  /** Outcome quizzes (P3 spec 56): completed responses with this
+   * outcome's key, or "none" (no clear outcome). */
+  outcome?: string;
   answer?: AnswerFilter;
   /** Text any answer contains (case-insensitive). */
   search?: string;
@@ -260,6 +290,8 @@ export type ResponseListItem = {
   test: { linkName: string | null; revision: string | null } | null;
   /** A timed quiz (P3 spec 49): time taken, timed out, extra time. */
   quiz: QuizOutput | null;
+  /** An outcome quiz's outcome (P3 spec 56). */
+  outcome: OutcomeOutput | null;
 };
 
 export type ResponseListPage = {
@@ -349,6 +381,8 @@ function filteredResponses<Row = ResponseRow>(
   if (filters.endingId && view === "completed") {
     query = query.eq("ending_id", filters.endingId);
   }
+  if (filters.outcome && view === "completed")
+    query = withOutcome(query, filters.outcome);
   if (filters.answer) {
     query = query
       .eq("answer_match.question_id", filters.answer.questionId)
@@ -389,7 +423,8 @@ type ResponseRow = {
   is_test: boolean;
   form_revision: string | null;
   form_test_links: { name: string } | null;
-} & QuizResponseRow;
+} & QuizResponseRow &
+  OutcomeRow;
 
 /**
  * Creator-facing response list — always scoped by the caller's own
@@ -417,7 +452,7 @@ export async function listResponses(
     formId,
     view,
     options,
-    `id, status, started_at, completed_at, last_active_at, last_question_id, ending_id, form_version_id, referrer, utm_source, hidden_fields, random_seed, review_status, assignee_id, seen_at, starred_at, calculations, edit_count, is_test, form_revision, form_test_links(name), ${QUIZ_RESPONSE_COLUMNS}`,
+    `id, status, started_at, completed_at, last_active_at, last_question_id, ending_id, form_version_id, referrer, utm_source, hidden_fields, random_seed, review_status, assignee_id, seen_at, starred_at, calculations, edit_count, is_test, form_revision, form_test_links(name), ${QUIZ_RESPONSE_COLUMNS}, ${OUTCOME_RESPONSE_COLUMNS}`,
   );
   query =
     view === "completed"
@@ -615,6 +650,7 @@ export async function listResponses(
           }
         : null,
       quiz: quizOutput(row),
+      outcome: outcomeOutput(row, latest),
     });
   }
 
@@ -746,6 +782,8 @@ export type ResponseDetail = {
   test: { linkName: string | null; revision: string | null } | null;
   /** A timed quiz (P3 spec 49). */
   quiz: QuizOutput | null;
+  /** An outcome quiz's outcome (P3 spec 56). */
+  outcome: OutcomeOutput | null;
 };
 
 export async function getResponseDetail(
@@ -755,7 +793,7 @@ export async function getResponseDetail(
   const { data: response, error } = await supabase
     .from("responses")
     .select(
-      `id, form_id, status, started_at, completed_at, last_active_at, last_question_id, ending_id, form_version_id, referrer, utm_source, utm_medium, utm_campaign, utm_term, utm_content, hidden_fields, random_seed, meta_consent, meta_consent_at, is_test, form_revision, form_test_links(name), ${QUIZ_RESPONSE_COLUMNS}`,
+      `id, form_id, status, started_at, completed_at, last_active_at, last_question_id, ending_id, form_version_id, referrer, utm_source, utm_medium, utm_campaign, utm_term, utm_content, hidden_fields, random_seed, meta_consent, meta_consent_at, is_test, form_revision, form_test_links(name), ${QUIZ_RESPONSE_COLUMNS}, ${OUTCOME_RESPONSE_COLUMNS}`,
     )
     .eq("id", responseId)
     .maybeSingle();
@@ -836,6 +874,7 @@ export async function getResponseDetail(
     metaConsent: response.meta_consent,
     metaConsentAt: response.meta_consent_at,
     quiz: quizOutput(response as QuizResponseRow),
+    outcome: outcomeOutput(response as OutcomeRow, schema),
     answers,
     // In publish order, as Version history numbers it (QA FC15-24).
     versionNumber:
@@ -1132,14 +1171,15 @@ export async function buildResponsesTable(
     edit_count: number;
     language: string | null;
     is_test: boolean;
-  } & QuizResponseRow)[] = [];
+  } & QuizResponseRow &
+    OutcomeRow)[] = [];
   for (let from = 0; ; from += FETCH_PAGE) {
     const { data, error } = await filteredResponses<(typeof responses)[number]>(
       supabase,
       formId,
       view,
       filters,
-      `id, completed_at, last_active_at, started_at, ending_id, form_version_id, referrer, utm_source, utm_medium, utm_campaign, utm_term, utm_content, hidden_fields, random_seed, calculations, last_edited_at, edit_count, language, is_test, ${QUIZ_RESPONSE_COLUMNS}`,
+      `id, completed_at, last_active_at, started_at, ending_id, form_version_id, referrer, utm_source, utm_medium, utm_campaign, utm_term, utm_content, hidden_fields, random_seed, calculations, last_edited_at, edit_count, language, is_test, ${QUIZ_RESPONSE_COLUMNS}, ${OUTCOME_RESPONSE_COLUMNS}`,
       undefined,
     )
       .order(view === "completed" ? "completed_at" : "last_active_at", {
@@ -1216,6 +1256,9 @@ export async function buildResponsesTable(
   const deletedColumns = new Set<string>();
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "";
   let quizColumns = false;
+  // Outcome quizzes (P3 spec 56): filled in once every row's points are
+  // known, so the columns cover outcomes only old responses have.
+  const outcomeRows: [Record<string, unknown>, OutcomeOutput][] = [];
   for (const response of responses) {
     const versionSchema = await getSchemaForVersion(
       supabase,
@@ -1335,6 +1378,8 @@ export async function buildResponsesTable(
         .join("; ");
       row.extra_time = fields.extra_time ?? "";
     }
+    const outcome = view === "completed" ? outcomeOutput(response, latestSchema) : null;
+    if (outcome) outcomeRows.push([row, outcome]);
     // "Include test responses" (P3 spec 55): which ones are tests.
     if (filters.kind === "all" || filters.kind === "test")
       row["Is test"] = response.is_test ? "yes" : "no";
@@ -1350,10 +1395,23 @@ export async function buildResponsesTable(
     rows.push(row);
   }
 
+  const pointColumns = outcomePointColumns(
+    latestSchema,
+    outcomeRows.map(([, o]) => o),
+  );
+  for (const [row, outcome] of outcomeRows) {
+    row.Outcome = outcome.label;
+    row["Outcome key"] = outcome.key ?? "";
+    for (const [key, label] of pointColumns)
+      row[`Points: ${label}`] = outcome.points[key] ?? "";
+  }
   const columns = [
     ...(view === "completed"
       ? ["Submitted at (UTC)", "Ending", "Last edited at (UTC)", "Edit count"]
       : ["Last active (UTC)"]),
+    ...(outcomeRows.length > 0
+      ? ["Outcome", "Outcome key", ...pointColumns.map(([, label]) => `Points: ${label}`)]
+      : []),
     ...referenceQuestions.flatMap(exportColumnLabels),
     ...deletedColumns,
     ...variableNames.map(variableColumn),

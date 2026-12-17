@@ -37,6 +37,8 @@ export type SettingSpec = {
   /** Shown only while this switch setting is on (a confirmation email
    * only with double opt-in). */
   when?: string;
+  /** Shown only on an outcome quiz (P3 spec 56). */
+  outcomeQuiz?: boolean;
 } & (
   | {
       kind: "choice";
@@ -109,6 +111,8 @@ const Marketing = {
   tags: z.array(z.string().trim().min(1).max(100)).max(10).default([]),
   /** A choice question: each chosen option becomes a tag too. */
   tagQuestionId: optionalId,
+  /** An outcome quiz (P3 spec 56): the outcome's key becomes a tag too. */
+  tagWithOutcome: z.boolean().default(false),
 };
 
 export const MailchimpSettings = z.object({
@@ -296,6 +300,16 @@ const TAG_QUESTION: SettingSpec = {
   help: 'Each option chosen becomes a tag ("Buy", "Pune").',
 };
 
+/** Outcome quizzes (P3 spec 56). */
+const TAG_OUTCOME: SettingSpec = {
+  key: "tagWithOutcome",
+  label: "Tag with the outcome",
+  kind: "switch",
+  default: false,
+  outcomeQuiz: true,
+  help: 'The outcome\'s key becomes a tag ("explorer").',
+};
+
 export const APPS: AppInfo[] = [
   {
     provider: "airtable",
@@ -400,6 +414,7 @@ export const APPS: AppInfo[] = [
       },
       { key: "tags", label: "Tags", kind: "tags" },
       TAG_QUESTION,
+      TAG_OUTCOME,
     ],
     fieldsNeed: ["audienceId"],
     dedupe:
@@ -758,6 +773,7 @@ APPS.push(
       ...marketingSettings("list"),
       { key: "tags", label: "Tags", kind: "tags" },
       TAG_QUESTION,
+      TAG_OUTCOME,
     ],
     fieldsNeed: [],
     dedupe: "Contacts are matched by email and updated; tags are added, never removed.",
@@ -796,6 +812,7 @@ APPS.push(
       },
       { key: "tags", label: "Also add to groups (tags)", kind: "tags" },
       TAG_QUESTION,
+      TAG_OUTCOME,
     ],
     fieldsNeed: [],
     dedupe: "Subscribers are matched by email and updated; unsubscribed people stay so.",

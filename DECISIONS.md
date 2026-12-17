@@ -6924,3 +6924,52 @@ definer` function (service role only) that locks the attempt row
   calls a minute per IP per response.
 - **Builder Preview** shows no timer. A timed quiz always shows one
   question at a time.
+
+## 2026-12-17 — P3 pack, spec 56: personality quizzes with outcomes (migration 143)
+
+- **Where outcomes live:** in the form definition (`schema.outcomes`),
+  not a table, so each published version carries its own outcomes,
+  points and tie settings, and translation and ending references work
+  like the rest of the form. Outcome ids are the stable identity; the
+  key (`explorer`) is for people and integrations.
+- **Points** live on the question: `outcomePoints[answer][outcomeId]`,
+  where the answer is an option id, `yes`/`no`, or a rating or scale
+  value. That covers single and multiple choice, dropdowns, yes/no,
+  ratings and opinion scales the same way (multi-select dropdowns are
+  multiple choice here). The question's existing `weight` is the
+  weight; outcome quizzes allow only 1, 2 or 3.
+- **Scoring settings** (tie-break, deciding question, "No clear
+  outcome", score bars) are edited in the builder's Quiz scoring panel,
+  not Settings, because they belong to the version that scored a
+  response.
+- **One scoring function** (`domains/quiz/outcomes.ts`) runs in the
+  logic engine on the server, in the builder's Test the scoring, and in
+  recalculation. Only questions shown and answered on the respondent's
+  path count; "Other" gives nothing. Random tie-breaks are seeded by
+  the response's `random_seed`, so a response always gets the same
+  outcome, including when rescored.
+- **Ending order:** a question rule's jump, then an ending rule (which
+  can check Outcome), then the outcome's ending, then the default.
+- **Saved:** `outcome_key`, `outcome_points` and `outcome_scored_with`
+  (a fingerprint of the scoring) are written by `complete_response_atomic`
+  in the submit transaction. The browser sends no ending or outcome; the
+  submit body's schema drops anything else. The respondent's copy of the
+  form has no points.
+- **No clear outcome:** a null key with points saved; the responses
+  filter calls it `none` (so `none` can't be a key).
+- **Changed points:** saved outcomes stay. Summary counts responses
+  whose fingerprint differs from the live form's and offers "Recalculate
+  outcomes": editors only, once an hour per form (shared rate limit),
+  batches of 500 through `recalculate_outcomes`, logged as
+  `form.outcomes_recalculated`. Only the outcome changes; the ending
+  they saw stays and integrations aren't sent again.
+- **Fixed keys:** an outcome responses have can't be deleted or have
+  its key changed (checked in the builder and again at publish:
+  "Hide it instead").
+- **Switching back** to right or wrong answers keeps the outcomes,
+  hidden from scoring, for 30 days (`offSince`).
+- **Plan:** `outcome_quiz`, Starter and up, checked at publish in the
+  house wording; Free can build and preview.
+- **Edit after submit** is off on outcome quizzes, like other quizzes.
+- **Shared reports** chart outcomes from `report_source` (each row now
+  carries its outcome key), with small groups hidden as elsewhere.

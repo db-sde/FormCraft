@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
+import type { EndingOutcome } from "@/domains/quiz/outcomes";
 import { OTHER_PREFIX } from "@/domains/logic/validate-answer";
 import { yesNoLabels } from "@/domains/forms/toggles";
 
@@ -21,6 +22,8 @@ export type EndingExtras = {
   editLink?: { url: string; expiresAt: string | null };
   /** P2 spec 6: shown after an edit ("Your changes are saved"). */
   changesSaved?: boolean;
+  /** Outcome quizzes (P3 spec 56): the outcome the server scored. */
+  outcome?: EndingOutcome;
 };
 
 export type PollResults = {

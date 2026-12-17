@@ -1,4 +1,5 @@
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
+import { summarizeOutcomeCounts } from "@/domains/quiz/outcomes";
 import { formatSliderValue, histogram, sliderStats, snap } from "@/domains/forms/slider";
 import { yesNoLabels } from "@/domains/forms/toggles";
 import { hasAnswer } from "@/domains/logic/validate-answer";
@@ -16,7 +17,14 @@ import { reportKind, SMALL_GROUP, TEXT_ANSWERS, type ReportConfig } from "./conf
  * can't single out one person's answer.
  */
 
-export type SourceRow = { id: string; at: string; answers: Record<string, unknown> };
+export type SourceRow = {
+  id: string;
+  at: string;
+  answers: Record<string, unknown>;
+  /** An outcome quiz (P3 spec 56): once scored, its outcome's key (null:
+   * no clear outcome). */
+  outcome?: { key: string | null } | null;
+};
 export type SourceStats = {
   completed: number;
   started: number;
@@ -101,6 +109,8 @@ export type ReportData = {
   firstAt: string | null;
   lastAt: string | null;
   cards: ReportCard[];
+  /** An outcome quiz (P3 spec 56): how many got each outcome. */
+  outcomes?: Bar[] | null;
 };
 
 const REMOVED = "(removed option)";
@@ -446,7 +456,29 @@ export function buildReport(input: {
     firstAt: stats.firstAt,
     lastAt: stats.lastAt,
     cards,
+    outcomes: notEnough ? null : outcomeBars(schema, rows, config.hideSmallGroups),
   };
+}
+
+/** The outcome chart (P3 spec 56): every shown outcome, most first;
+ * small groups hidden like the question cards. */
+function outcomeBars(
+  schema: FormSchemaV1,
+  rows: readonly SourceRow[],
+  hideSmall: boolean,
+): Bar[] | null {
+  const chart = summarizeOutcomeCounts(
+    schema,
+    rows.map((r) => ({
+      outcome_key: r.outcome?.key ?? null,
+      outcome_points: r.outcome ? {} : null,
+    })),
+  );
+  if (!chart || chart.total === 0) return null;
+  return chart.bars.map((bar) => ({
+    label: bar.emoji ? `${bar.emoji} ${bar.label}` : bar.label,
+    ...shown(bar.count, chart.total, hideSmall),
+  }));
 }
 
 /** "1m 52s", "48s", "2h 5m". */

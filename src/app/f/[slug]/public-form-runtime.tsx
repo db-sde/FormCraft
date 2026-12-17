@@ -1274,6 +1274,8 @@ export function PublicFormRuntime({
           pollResults: data.pollResults,
           resultsLater: data.resultsLater,
           review: data.review,
+          // Outcome quizzes (P3 spec 56): what the server scored.
+          outcome: data.outcome,
           // Their link to change their answers (P2 spec 6).
           editLink:
             data.editLink && /^https?:\/\//.test(data.editLink.url)

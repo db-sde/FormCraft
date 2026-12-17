@@ -34,6 +34,7 @@ export async function GET(
   const filters = filtersFromParams({
     period: search.get("period"),
     ending: view === "completed" ? search.get("ending") : null,
+    outcome: view === "completed" ? search.get("outcome") : null,
     q: search.get("q"),
     a: search.get("a"),
     search: search.get("search"),

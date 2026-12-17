@@ -56,6 +56,16 @@ export type WebhookPayload = {
   test?: true;
   /** A timed quiz (P3 spec 49); absent on untimed responses. */
   quiz?: QuizPayload;
+  /** An outcome quiz (P3 spec 56): `{key, label, points: {explorer: 11,
+   * foodie: 7}, tie}`. A null key: no clear outcome. */
+  outcome?: OutcomePayload;
+};
+
+export type OutcomePayload = {
+  key: string | null;
+  label: string;
+  points: Record<string, number>;
+  tie: boolean;
 };
 
 export type QuizPayload = {
@@ -85,6 +95,7 @@ export function buildWebhookPayload(input: {
   consentCertificateId?: string | null;
   test?: boolean;
   quiz?: QuizPayload | null;
+  outcome?: OutcomePayload | null;
 }): WebhookPayload {
   return {
     eventId: input.eventId,
@@ -103,6 +114,7 @@ export function buildWebhookPayload(input: {
       : {}),
     ...(input.test ? { test: true as const } : {}),
     ...(input.quiz ? { quiz: input.quiz } : {}),
+    ...(input.outcome ? { outcome: input.outcome } : {}),
   };
 }
 

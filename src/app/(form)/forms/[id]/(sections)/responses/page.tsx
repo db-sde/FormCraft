@@ -20,6 +20,7 @@ import {
   ShieldBan,
   ShieldCheck,
   Share2,
+  Sparkles,
 } from "lucide-react";
 import {
   getConversionInsights,
@@ -57,7 +58,9 @@ import {
 import { FilterChip, type FilterGroup } from "@/components/responses/filter-chip";
 import { ReviewChip } from "@/components/responses/review-chip";
 import { TestChip, TestSwitch } from "@/components/responses/test-switch";
-import { takenText } from "@/domains/quiz/outputs";
+import { outcomePointColumns, takenText } from "@/domains/quiz/outputs";
+import { outcomeFilterChoices } from "@/domains/quiz/outcomes";
+import { outcomeScoringStatus } from "@/domains/quiz/outcome-results";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { CrossTabView } from "@/components/responses/crosstab-view";
 import { FeedbackReportView } from "@/components/responses/feedback-report-view";
@@ -107,6 +110,8 @@ type Params = {
   tab?: string;
   period?: string;
   ending?: string;
+  /** Outcome quizzes (P3 spec 56): a key, or "none". */
+  outcome?: string;
   q?: string;
   a?: string;
   search?: string;
@@ -513,6 +518,11 @@ export default async function ResponsesPage({
 
   // Only accept an ending / answer that exists on the form.
   const ending = completed ? endings.find((e) => e.id === sp.ending) : undefined;
+  // Outcome quizzes (P3 spec 56): the outcomes to filter by.
+  const outcomeChoices = outcomeFilterChoices(latest);
+  const outcomeFilter = completed
+    ? outcomeChoices.find((o) => o.key === sp.outcome)
+    : undefined;
   const answerQuestion = choiceQuestions.find((c) => c.question.id === sp.q);
   const answerChoice = answerQuestion?.choices.find((c) => String(c.value) === sp.a);
   const answer: AnswerFilter | undefined =
@@ -544,6 +554,7 @@ export default async function ResponsesPage({
   const filters: ResponseFilters = {
     since: fromUrl.since,
     endingId: ending?.id,
+    outcome: outcomeFilter?.key,
     answer,
     search: fromUrl.search,
     source: fromUrl.source,
@@ -556,39 +567,53 @@ export default async function ResponsesPage({
     tab === "table"
       ? await listBlockedRepeats(supabase, formId, blockedView ? 20 : 1).catch(() => null)
       : null;
-  const [responses, counts, funnel, dropoff, summary, insights, ai, reach, geoBlocked] =
-    await Promise.all([
-      tab === "table"
-        ? listResponses(supabase, formId, {
-            page,
-            view,
-            ...filters,
-            reviewStatus,
-            assigneeId: assignee,
-            inbox,
-            kind,
-          })
-        : null,
-      getResponseCounts(supabase, formId),
-      getFunnelSummaryForForm(supabase, formId, filters.since),
-      view === "incomplete" ? getDropoff(supabase, formId) : null,
-      tab === "summary" ? getResponseSummary(supabase, formId, filters) : null,
-      tab === "summary" && entitlements.advanced_analytics
-        ? getConversionInsights(supabase, formId, filters.since)
-        : null,
-      tab === "summary"
-        ? Promise.all([
-            getFormSummary(supabase, formId),
-            insightTotals(supabase, formId),
-            supabase.from("forms").select("ai_lead_criteria").eq("id", formId).single(),
-          ])
-        : null,
-      tab === "summary" && entitlements.advanced_analytics
-        ? getReach(supabase, formId, filters.since)
-        : null,
-      // Restrict by country (P3 spec 54): visits kept out, apart from views.
-      blockedByCountry(supabase, formId, filters.since ?? null).catch(() => 0),
-    ]);
+  const [
+    responses,
+    counts,
+    funnel,
+    dropoff,
+    summary,
+    insights,
+    ai,
+    reach,
+    geoBlocked,
+    scoringStatus,
+  ] = await Promise.all([
+    tab === "table"
+      ? listResponses(supabase, formId, {
+          page,
+          view,
+          ...filters,
+          reviewStatus,
+          assigneeId: assignee,
+          inbox,
+          kind,
+        })
+      : null,
+    getResponseCounts(supabase, formId),
+    getFunnelSummaryForForm(supabase, formId, filters.since),
+    view === "incomplete" ? getDropoff(supabase, formId) : null,
+    tab === "summary" ? getResponseSummary(supabase, formId, filters) : null,
+    tab === "summary" && entitlements.advanced_analytics
+      ? getConversionInsights(supabase, formId, filters.since)
+      : null,
+    tab === "summary"
+      ? Promise.all([
+          getFormSummary(supabase, formId),
+          insightTotals(supabase, formId),
+          supabase.from("forms").select("ai_lead_criteria").eq("id", formId).single(),
+        ])
+      : null,
+    tab === "summary" && entitlements.advanced_analytics
+      ? getReach(supabase, formId, filters.since)
+      : null,
+    // Restrict by country (P3 spec 54): visits kept out, apart from views.
+    blockedByCountry(supabase, formId, filters.since ?? null).catch(() => 0),
+    // An outcome quiz (P3 spec 56): responses scored with older points.
+    tab === "summary" && outcomeChoices.length > 0
+      ? outcomeScoringStatus(supabase, formId).catch(() => null)
+      : null,
+  ]);
 
   // Cross-tab (F-30): two choice or scale questions.
   const crossable = latest ? crossTabQuestions(latest) : [];
@@ -615,6 +640,7 @@ export default async function ResponsesPage({
     tab: tab === "table" ? undefined : tab,
     period: period.id === "all" ? undefined : period.id,
     ending: ending?.id,
+    outcome: outcomeFilter?.key,
     q: answer?.questionId,
     a: answer ? String(answer.value) : undefined,
     search: filters.search,
@@ -639,6 +665,7 @@ export default async function ResponsesPage({
   const filtered = !!(
     filters.since ||
     ending ||
+    outcomeFilter ||
     answer ||
     filters.search ||
     reviewStatus ||
@@ -681,6 +708,7 @@ export default async function ResponsesPage({
         workflow,
         questionTypes,
         memberName: new Map(members.map((m) => [m.id, m.name])),
+        outcomePoints: outcomeChoices.length > 0 ? outcomePointColumns(latest) : [],
       })
     : null;
   const notifyBlocked =
@@ -696,6 +724,7 @@ export default async function ResponsesPage({
     Object.entries({
       period: current.period,
       ending: current.ending,
+      outcome: current.outcome,
       q: current.q,
       a: current.a,
       search: current.search,
@@ -1138,6 +1167,20 @@ export default async function ResponsesPage({
                     }))}
                   />
                 )}
+                {completed && outcomeChoices.length > 0 && (
+                  <FilterChip
+                    icon={<Sparkles />}
+                    label={outcomeFilter ? outcomeFilter.label : "Outcome"}
+                    active={!!outcomeFilter}
+                    clearHref={href({ outcome: undefined, page: undefined })}
+                    clearLabel="Clear the outcome filter"
+                    options={outcomeChoices.map((o) => ({
+                      label: o.label,
+                      href: href({ outcome: o.key, page: undefined }),
+                      selected: o.key === outcomeFilter?.key,
+                    }))}
+                  />
+                )}
                 {answerGroups.length > 0 && (
                   <FilterChip
                     icon={<Plus />}
@@ -1320,6 +1363,14 @@ export default async function ResponsesPage({
               typeLabels={Object.fromEntries(
                 (latest?.questions ?? []).map((q) => [q.id, questionTypeLabel(q)]),
               )}
+              outcomeHref={(key) =>
+                href({ tab: undefined, page: undefined, outcome: key })
+              }
+              scoring={
+                scoringStatus
+                  ? { formId, ...scoringStatus, canRecalculate: !viewOnly }
+                  : null
+              }
             />
           )}
 
@@ -1516,9 +1567,11 @@ function buildTable(
     workflow: boolean;
     questionTypes: Map<string, string>;
     memberName: Map<string, string>;
+    /** Outcome quizzes (P3 spec 56): each outcome's key and label. */
+    outcomePoints: [key: string, label: string][];
   },
 ): { columns: TableColumn[]; rows: TableRow[] } {
-  const { completed, workflow, questionTypes, memberName } = options;
+  const { completed, workflow, questionTypes, memberName, outcomePoints } = options;
   const columns: TableColumn[] = [
     ...responses.previewColumns.map((c, i) => ({
       key: `q:${c.questionId}`,
@@ -1536,6 +1589,19 @@ function buildTable(
           { key: "submitted", label: "Submitted", width: 150 },
           { key: "source", label: "Source", width: 150 },
           { key: "ending", label: "Ending", width: 170 },
+          // Outcome quizzes (P3 spec 56): the outcome, and each one's
+          // points (hidden until chosen).
+          ...(outcomePoints.length > 0
+            ? [
+                { key: "outcome", label: "Outcome", width: 160 },
+                ...outcomePoints.map(([key, label]) => ({
+                  key: `points:${key}`,
+                  label: `Points: ${label}`,
+                  width: 120,
+                  hiddenByDefault: true,
+                })),
+              ]
+            : []),
           { key: "time", label: "Time taken", width: 120, hiddenByDefault: true },
           ...responses.resultColumns.map((name) => ({
             key: `result:${name}`,
@@ -1641,6 +1707,21 @@ function buildTable(
         MUTED_DASH
       );
       titles.ending = item.endingTitle ?? undefined;
+      cells.outcome = item.outcome ? (
+        <span
+          data-testid="outcome-cell"
+          className="bg-accent border-border rounded-full border px-2 py-0.5 text-[11.5px] font-bold"
+        >
+          {item.outcome.label}
+        </span>
+      ) : (
+        MUTED_DASH
+      );
+      for (const [key] of outcomePoints) {
+        cells[`points:${key}`] = (
+          <span className="tabular-nums">{item.outcome?.points[key] ?? MUTED_DASH}</span>
+        );
+      }
       // A timed quiz: the server's time, from Start quiz (P3 spec 49).
       cells.time =
         item.quiz?.timeTakenMs != null ? (

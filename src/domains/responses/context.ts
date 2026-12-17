@@ -1,6 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   QUIZ_RESPONSE_COLUMNS,
+  OUTCOME_RESPONSE_COLUMNS,
+  outcomeOutput,
+  type OutcomeOutput,
+  type OutcomeRow,
   quizOutput,
   type QuizOutput,
   type QuizResponseRow,
@@ -51,6 +55,8 @@ export type ResponseContext = {
   isTest: boolean;
   /** A timed quiz (P3 spec 49). */
   quiz?: QuizOutput | null;
+  /** An outcome quiz's outcome (P3 spec 56), as saved at submit. */
+  outcome?: OutcomeOutput | null;
 };
 
 /** A response's payment (F-22): amounts in minor units. */
@@ -76,7 +82,7 @@ export async function loadResponseContext(
   const { data: response } = await admin
     .from("responses")
     .select(
-      `id, status, completed_at, ending_id, form_version_id, hidden_fields, random_seed, is_test, forms!inner(id, title, workspace_id), ${QUIZ_RESPONSE_COLUMNS}`,
+      `id, status, completed_at, ending_id, form_version_id, hidden_fields, random_seed, is_test, forms!inner(id, title, workspace_id), ${QUIZ_RESPONSE_COLUMNS}, ${OUTCOME_RESPONSE_COLUMNS}`,
     )
     .eq("id", responseId)
     .maybeSingle();
@@ -147,6 +153,7 @@ export async function loadResponseContext(
     status: response.status,
     isTest: response.is_test,
     quiz: quizOutput(response as QuizResponseRow),
+    outcome: outcomeOutput(response as OutcomeRow, versionSchema),
     completedAt: response.completed_at,
     form: { id: form.id, title: form.title, workspaceId: form.workspace_id },
     schema,

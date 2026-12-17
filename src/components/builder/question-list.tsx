@@ -120,9 +120,12 @@ export function QuestionList({
   onToggleHidden,
   logic,
   rowTags,
+  pointsQuestionIds,
 }: {
   /** "row 2" beside questions that share a row (P1 spec 7). */
   rowTags?: Map<string, string>;
+  /** Outcome quizzes (P3 spec 56): questions whose answers give points. */
+  pointsQuestionIds?: ReadonlySet<string>;
   /** Hide from respondents / show again (P1 spec 10). */
   onToggleHidden?: (id: string) => void;
   /** Logic marks per question (builder fixes §3, §8): jumps after it,
@@ -312,6 +315,16 @@ export function QuestionList({
                   className="text-muted-foreground ml-auto size-3.5 shrink-0"
                   aria-label={ownHidden ? "Hidden from respondents" : "On a hidden page"}
                 />
+              )}
+              {/* Outcome quizzes (P3 spec 56). */}
+              {pointsQuestionIds?.has(question.id) && (
+                <span
+                  data-testid="points-tag"
+                  title="Its answers give outcome points"
+                  className="text-muted-foreground border-border ml-auto shrink-0 rounded-full border px-1.5 text-[10.5px] font-semibold"
+                >
+                  pts
+                </span>
               )}
               {/* Limits per option (P2 spec 12). */}
               {!selected && activeLimits(question) && (

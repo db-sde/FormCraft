@@ -1,4 +1,5 @@
 import { formatSliderValue, histogram, sliderStats, snap } from "@/domains/forms/slider";
+import { summarizeOutcomeCounts, type OutcomeChart } from "@/domains/quiz/outcomes";
 import {
   summarizeQuizTimes,
   type AttemptTimesRow,
@@ -22,6 +23,7 @@ import {
   searchPattern,
   type AnswerFilter,
   type ResponseFilters,
+  withOutcome,
   withSource,
 } from "./dashboard";
 import { yesNoLabels } from "@/domains/forms/toggles";
@@ -147,6 +149,9 @@ export type ResponseSummary = {
   /** A timed quiz (P3 spec 49): time per question, and how often each
    * ran out. */
   quizTimes?: QuizTimesSummary | null;
+  /** An outcome quiz (P3 spec 56): how many got each outcome. Tests
+   * aren't counted. */
+  outcomeChart?: OutcomeChart | null;
 };
 
 /** Net Promoter Score (F-30): promoters answer 9–10, passives 7–8,
@@ -604,6 +609,8 @@ type CompletedRow = {
   hidden_fields: unknown;
   completed_at: string | null;
   random_seed: string | null;
+  outcome_key: string | null;
+  outcome_points: unknown;
 };
 
 function storedHidden(value: unknown): Record<string, string> {
@@ -687,6 +694,7 @@ export async function getResponseSummary(
       await walkResponses(supabase, schema, rows, byResponse),
     ),
     quizTimes: schema.meta.quizTimer ? await loadQuizTimes(supabase, schema, ids) : null,
+    outcomeChart: summarizeOutcomeCounts(schema, rows),
   };
 }
 
@@ -803,7 +811,7 @@ async function walkResponses(
 }
 
 const COMPLETED_COLUMNS =
-  "id, ending_id, form_version_id, hidden_fields, completed_at, random_seed";
+  "id, ending_id, form_version_id, hidden_fields, completed_at, random_seed, outcome_key, outcome_points";
 
 function completedQuery(supabase: Client, formId: string, filters: ResponseFilters) {
   const answer: AnswerFilter | undefined = filters.answer;
@@ -819,6 +827,7 @@ function completedQuery(supabase: Client, formId: string, filters: ResponseFilte
     .eq("is_test", false);
   if (filters.since) query = query.gte("completed_at", filters.since.toISOString());
   if (filters.endingId) query = query.eq("ending_id", filters.endingId);
+  if (filters.outcome) query = withOutcome(query, filters.outcome);
   if (answer) {
     query = query
       .eq("answer_match.question_id", answer.questionId)

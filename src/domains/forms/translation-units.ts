@@ -224,6 +224,21 @@ export function translationUnits(
         kind: "button",
       });
   });
+  // Outcome quizzes (P3 spec 56): each outcome's name and description.
+  if (schema.outcomes?.on)
+    for (const o of schema.outcomes.list) {
+      const group = `Outcome: ${o.label}`;
+      push({ key: `o.${o.id}.label`, group, label: "Name", text: o.label, max: 60 });
+      if (o.description)
+        push({
+          key: `o.${o.id}.description`,
+          group,
+          label: "Description",
+          text: o.description,
+          max: 300,
+          kind: "long",
+        });
+    }
   if (email) {
     const group = "Confirmation email";
     push({
@@ -268,6 +283,10 @@ export function draftTranslation(t: TranslationV1 | undefined, key: string): str
     const field = parts[2] as "title" | "description" | "buttonLabel";
     return t.endings?.[parts[1]]?.[field] ?? "";
   }
+  if (parts[0] === "o") {
+    const field = parts[2] as "label" | "description";
+    return t.outcomes?.[parts[1]]?.[field] ?? "";
+  }
   if (parts[0] !== "q") return "";
   const tq = t.questions?.[parts[1]];
   if (!tq) return "";
@@ -298,6 +317,13 @@ export function withDraftTranslation(
     next.endings = {
       ...next.endings,
       [parts[1]]: { ...next.endings?.[parts[1]], [parts[2]]: v },
+    };
+    return next;
+  }
+  if (parts[0] === "o") {
+    next.outcomes = {
+      ...next.outcomes,
+      [parts[1]]: { ...next.outcomes?.[parts[1]], [parts[2]]: v },
     };
     return next;
   }

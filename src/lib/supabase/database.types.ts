@@ -4808,6 +4808,9 @@ export type Database = {
           meta_consent_at: string | null;
           meta_consent_text_hash: string | null;
           meta_signals: Json | null;
+          outcome_key: string | null;
+          outcome_points: Json | null;
+          outcome_scored_with: string | null;
           random_seed: string | null;
           referrer: string | null;
           review_status: string;
@@ -4862,6 +4865,9 @@ export type Database = {
           meta_consent_at?: string | null;
           meta_consent_text_hash?: string | null;
           meta_signals?: Json | null;
+          outcome_key?: string | null;
+          outcome_points?: Json | null;
+          outcome_scored_with?: string | null;
           random_seed?: string | null;
           referrer?: string | null;
           review_status?: string;
@@ -4915,6 +4921,9 @@ export type Database = {
           meta_consent_at?: string | null;
           meta_consent_text_hash?: string | null;
           meta_signals?: Json | null;
+          outcome_key?: string | null;
+          outcome_points?: Json | null;
+          outcome_scored_with?: string | null;
           random_seed?: string | null;
           referrer?: string | null;
           review_status?: string;
@@ -7000,6 +7009,7 @@ export type Database = {
           p_ending_id: string;
           p_idempotency_key: string;
           p_last_question_id: string;
+          p_outcome?: Json;
           p_repeat_count_partial?: boolean;
           p_repeat_fingerprint?: string;
           p_repeat_kind?: string;
@@ -7472,6 +7482,10 @@ export type Database = {
       quiz_submit_view: {
         Args: { p_auto: boolean; p_response_id: string };
         Returns: Json;
+      };
+      recalculate_outcomes: {
+        Args: { p_form_id: string; p_rows: Json };
+        Returns: number;
       };
       reconcile_option_limits: { Args: Record<PropertyKey, never>; Returns: number };
       record_payment_paid: {

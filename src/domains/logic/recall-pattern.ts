@@ -1,12 +1,14 @@
 /**
- * Recall placeholders ({{answer:q1}}, {{calc:total}}, {{score}}), with no
+ * Recall placeholders ({{answer:q1}}, {{calc:total}}, {{score}}, and on
+ * outcome quizzes {{outcome}}, {{outcome.description}} and
+ * {{outcome.points.explorer}}), with no
  * imports so the response formatters can use them too. A pipe may carry
  * its own fallback after a bar (P1 spec 14): `{{answer:q5|your
  * chosen area}}`, shown when there's no answer. Group 1 is the name,
  * group 2 the fallback (undefined when there's none).
  */
 export const RECALL_PATTERN =
-  /\{\{\s*(answer:[A-Za-z0-9_-]+|calc:[a-z][a-z0-9_]*|[a-z][a-z0-9_]*)\s*(?:\|([^{}|]{0,60}))?\}\}/g;
+  /\{\{\s*(answer:[A-Za-z0-9_-]+|calc:[a-z][a-z0-9_]*|outcome\.(?:description|points\.[a-z0-9_]{1,40})|[a-z][a-z0-9_]*)\s*(?:\|([^{}|]{0,60}))?\}\}/g;
 
 /** Longest fallback a pipe can carry. */
 export const PIPE_FALLBACK_MAX = 60;

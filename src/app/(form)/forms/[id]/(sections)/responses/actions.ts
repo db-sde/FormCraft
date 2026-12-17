@@ -13,6 +13,11 @@ import {
 } from "@/domains/notifications";
 import { actorName, trashResponses } from "@/domains/trash";
 import { clearTestResponses } from "@/domains/testing/responses";
+import { hitRateLimit } from "@/domains/abuse/shared-rate-limit";
+import {
+  RECALCULATE_EVERY_MS,
+  recalculateOutcomes,
+} from "@/domains/quiz/outcome-results";
 
 /**
  * Moves a response to Trash (P1 spec 11), for 30 days. Only an editor
@@ -168,5 +173,52 @@ export async function clearTestResponsesAction(
     return { ok: true, deleted };
   } catch {
     return { ok: false, message: "Couldn't clear them. Please try again." };
+  }
+}
+
+/**
+ * "Recalculate outcomes" (P3 spec 56): rescoring the form's responses
+ * with the live form's points, in batches of 500. Only an editor, once
+ * an hour per form; logged. Integrations aren't sent again.
+ */
+export async function recalculateOutcomesAction(
+  formId: string,
+): Promise<{ ok: true; updated: number } | { ok: false; message: string }> {
+  const { supabase, user, workspace } = await getCurrentWorkspace();
+  if (!z.string().uuid().safeParse(formId).success || !canEdit(workspace.role))
+    return { ok: false, message: "You have view-only access." };
+  const { data: form } = await supabase
+    .from("forms")
+    .select("id")
+    .eq("id", formId)
+    .eq("workspace_id", workspace.id)
+    .maybeSingle();
+  if (!form) return { ok: false, message: "That form isn't in this workspace." };
+  const admin = createAdminClient();
+  const limit = await hitRateLimit(
+    admin,
+    `recalculate-outcomes:${formId}`,
+    1,
+    RECALCULATE_EVERY_MS,
+  );
+  if (!limit.allowed)
+    return {
+      ok: false,
+      message: "Outcomes were recalculated in the last hour. Try again later.",
+    };
+  try {
+    const { updated } = await recalculateOutcomes(admin, formId);
+    await recordAudit({
+      workspaceId: workspace.id,
+      actorId: user.id,
+      action: "form.outcomes_recalculated",
+      target: { type: "form", id: formId },
+      metadata: { updated },
+      outcome: "succeeded",
+    });
+    revalidatePath(`/forms/${formId}/responses`);
+    return { ok: true, updated };
+  } catch {
+    return { ok: false, message: "Couldn't recalculate them. Please try again." };
   }
 }

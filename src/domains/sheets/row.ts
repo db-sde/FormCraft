@@ -1,6 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   QUIZ_RESPONSE_COLUMNS,
+  OUTCOME_RESPONSE_COLUMNS,
+  outcomeOutput,
+  outcomePointColumns,
+  type OutcomeRow,
   quizFields,
   quizOutput,
   type QuizResponseRow,
@@ -52,7 +56,7 @@ export async function buildResponseRowForSheet(
   const { data: response } = await supabase
     .from("responses")
     .select(
-      `completed_at, form_version_id, hidden_fields, random_seed, ${QUIZ_RESPONSE_COLUMNS}`,
+      `completed_at, form_version_id, hidden_fields, random_seed, ${QUIZ_RESPONSE_COLUMNS}, ${OUTCOME_RESPONSE_COLUMNS}`,
     )
     .eq("id", responseId)
     .maybeSingle();
@@ -95,11 +99,23 @@ export async function buildResponseRowForSheet(
   const timed = !!schema?.meta.quizTimer;
   const quiz = response ? quizOutput(response as QuizResponseRow) : null;
   const quizCells = quiz ? quizFields(quiz) : null;
+  // An outcome quiz (P3 spec 56): Outcome, Outcome key and each
+  // outcome's points, after the ending.
+  const outcomes = !!schema?.outcomes?.on && schema.outcomes.list.length > 0;
+  const outcome = response ? outcomeOutput(response as OutcomeRow, schema) : null;
+  const pointColumns = outcomes ? outcomePointColumns(schema) : [];
   return {
     header: [
       // The time in UTC, as Sheets reads a date (QA FC15-53).
       "Submitted at (UTC)",
       "Ending shown",
+      ...(outcomes
+        ? [
+            "Outcome",
+            "Outcome key",
+            ...pointColumns.map(([, label]) => `Points: ${label}`),
+          ]
+        : []),
       ...referenceQuestions.flatMap(questionColumnLabels),
       ...(timed
         ? ["time_taken_seconds", "timed_out", "timed_out_questions", "extra_time"]
@@ -108,6 +124,15 @@ export async function buildResponseRowForSheet(
     values: [
       sheetDateTime(response?.completed_at ?? new Date().toISOString()),
       endingTitle,
+      ...(outcomes
+        ? [
+            outcome?.label ?? "",
+            outcome?.key ?? "",
+            ...pointColumns.map(([key]) =>
+              outcome?.points[key] !== undefined ? String(outcome.points[key]) : "",
+            ),
+          ]
+        : []),
       ...referenceQuestions.flatMap((q) =>
         answerCells(q, shown?.questions.find((x) => x.id === q.id) ?? q, answers[q.id], {
           uploadNames,

@@ -20,6 +20,15 @@ import {
   withoutHiddenAnswers,
 } from "@/domains/forms/hidden-ids";
 import { STATE_ACTIONS as STATE_ACTION_TYPES } from "@/domains/forms/schema/logic-model";
+import type { OutcomesV1 } from "@/domains/forms/schema/v1";
+import {
+  addToTally,
+  decideOutcome,
+  emptyTally,
+  outcomesOf,
+  type OutcomeResult,
+  type OutcomeTally,
+} from "@/domains/quiz/outcomes";
 
 /**
  * The logic engine (docs/logic-engine.md §2). One deterministic,
@@ -57,7 +66,7 @@ export type TraceEntry =
       kind: "ending";
       endingId: string;
       ruleId?: string;
-      reason: "rule" | "highest" | "default";
+      reason: "rule" | "highest" | "outcome" | "default";
     }
   | { kind: "warning"; message: string; ruleId?: string };
 
@@ -77,6 +86,10 @@ export type EngineState = {
    * out of a random pool, or hidden) — it stands in for the question's
    * own rules, where it would have been. */
   skippedEnding?: NextStep & { ruleId: string };
+  /** Outcome quizzes (P3 spec 56): points so far, and the outcome once
+   * the form ends. */
+  tally?: OutcomeTally;
+  outcome?: OutcomeResult | null;
 };
 
 const MAX_TRACE = 2000;
@@ -97,6 +110,8 @@ type Run = {
    * group starts in the form's order. */
   adaptive: Map<string, AdaptiveGroup>;
   seed: string;
+  /** The outcome quiz's scoring, when it's on (P3 spec 56). */
+  outcomes: OutcomesV1 | null;
   rules: NormalizedRule[];
   variables: Map<string, VariableV1>;
   questions: Map<string, QuestionV1>;
@@ -211,6 +226,7 @@ function createRun(
     answers,
     adaptive,
     seed: options.seed ?? "",
+    outcomes: outcomesOf(schema),
     ctxBase: {
       answers,
       hidden: resolveHidden(schema, options.hidden),
@@ -300,8 +316,11 @@ function onHiddenPage(run: Run, state: EngineState, questionId: string): boolean
 }
 
 function ctxOf(run: Run, state: EngineState): ExprContext {
+  const base = state.outcome
+    ? { ...run.ctxBase, outcome: state.outcome.outcomeId }
+    : run.ctxBase;
   if (!run.schema.calculations?.length) {
-    return { ...run.ctxBase, variables: state.variables };
+    return { ...base, variables: state.variables };
   }
   let calcs = run.calcCache.get(state.variables);
   if (!calcs) {
@@ -313,7 +332,7 @@ function ctxOf(run: Run, state: EngineState): ExprContext {
     });
     run.calcCache.set(state.variables, calcs);
   }
-  return { ...run.ctxBase, variables: state.variables, calcs };
+  return { ...base, variables: state.variables, calcs };
 }
 
 function trace(state: EngineState, entry: TraceEntry) {
@@ -661,7 +680,11 @@ function nextVisible(
 // --- lifecycle ---------------------------------------------------------------------------
 
 function startState(run: Run): EngineState {
-  const state: EngineState = { variables: {}, trace: [] };
+  const state: EngineState = {
+    variables: {},
+    trace: [],
+    ...(run.outcomes ? { tally: emptyTally() } : {}),
+  };
   for (const variable of run.variables.values()) {
     state.variables[variable.id] = defaultFor(variable);
   }
@@ -678,6 +701,9 @@ function leave(
 ): (NextStep & { ruleId: string }) | null {
   const question = run.questions.get(questionId);
   if (question) applyOptionScores(run, state, question);
+  if (question && run.outcomes && state.tally) {
+    addToTally(state.tally, run.outcomes, question, run.answers[question.id]);
+  }
   return runRules(
     run,
     state,
@@ -736,6 +762,11 @@ function finish(
   state: EngineState,
   chosen: (NextStep & { ruleId: string }) | null,
 ): string {
+  // The outcome is known now, before the ending rules, which can route
+  // on it (P3 spec 56).
+  if (run.outcomes && state.tally) {
+    state.outcome = decideOutcome(run.outcomes, state.tally, run.seed);
+  }
   const completion = runRules(
     run,
     state,
@@ -758,6 +789,11 @@ function finish(
       reason,
     });
     return pick.endingId;
+  }
+  const outcomeEnding = state.outcome?.endingId;
+  if (outcomeEnding && endings.some((e) => e.id === outcomeEnding)) {
+    trace(state, { kind: "ending", endingId: outcomeEnding, reason: "outcome" });
+    return outcomeEnding;
   }
   trace(state, {
     kind: "ending",
@@ -782,6 +818,9 @@ export type WalkResult = {
    * (true) or optional (false), and the pages rules hide. */
   required: Record<string, boolean>;
   hiddenPages: string[];
+  /** Outcome quizzes (P3 spec 56): the outcome, with every outcome's
+   * points. Null on other forms. */
+  outcome: OutcomeResult | null;
 };
 
 /** The first question a respondent sees (hidden ones are skipped). */
@@ -849,6 +888,7 @@ export function walkForm(
     validationErrors,
     required: Object.fromEntries(states.required),
     hiddenPages: [...states.hiddenPages],
+    outcome: state.outcome ?? null,
   };
 }
 

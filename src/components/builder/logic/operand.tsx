@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeftRight, X } from "lucide-react";
+import { createContext, useContext } from "react";
 import type { CompareOperator, Expr, Value } from "@/domains/forms/schema/logic-model";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import {
@@ -30,8 +31,13 @@ export function operandKey(expr: Expr | undefined): string {
   if (expr.type === "variable") return `v:${expr.variableId}`;
   if (expr.type === "hidden") return `h:${expr.name}`;
   if (expr.type === "calc") return `c:${expr.calcId}`;
+  if (expr.type === "outcome") return "o:outcome";
   return "";
 }
+
+/** Outcome quizzes (P3 spec 56): ending rules can check the outcome
+ * (worked out when the form ends, so only there). */
+export const OutcomeOperandContext = createContext(false);
 
 export function operandFromKey(key: string): Expr | undefined {
   const [kind, a, b] = key.split(":");
@@ -39,6 +45,7 @@ export function operandFromKey(key: string): Expr | undefined {
   if (kind === "v" && a) return { type: "variable", variableId: a };
   if (kind === "h" && a) return { type: "hidden", name: a };
   if (kind === "c" && a) return { type: "calc", calcId: a };
+  if (kind === "o") return { type: "outcome" };
   return undefined;
 }
 
@@ -66,12 +73,19 @@ export function OperandSelect({
   const variables = schema.variables ?? [];
   const hidden = schema.hiddenFields ?? [];
   const calculations = schema.calculations ?? [];
+  const outcome = useContext(OutcomeOperandContext) && !!schema.outcomes?.on;
   return (
     <Select value={operandKey(value)} onValueChange={(k) => onChange(operandFromKey(k)!)}>
       <SelectTrigger size="sm" className={TRIGGER} aria-label={label}>
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent position="popper" className="max-h-80">
+        {outcome && (
+          <SelectGroup>
+            <SelectLabel>Quiz</SelectLabel>
+            <SelectItem value="o:outcome">Outcome</SelectItem>
+          </SelectGroup>
+        )}
         {questions.length > 0 && (
           <SelectGroup>
             <SelectLabel>Questions</SelectLabel>
@@ -273,10 +287,10 @@ export function ValueInput({
     left.type === "answer"
       ? schema.questions.find((q) => q.id === left.questionId)
       : undefined;
-  const options = answerChoices(
-    question,
-    left.type === "answer" ? left.field : undefined,
-  );
+  const options =
+    left.type === "outcome"
+      ? (schema.outcomes?.list ?? []).map((o) => ({ id: o.id, label: o.label }))
+      : answerChoices(question, left.type === "answer" ? left.field : undefined);
 
   if ((kind === "choice" || kind === "multi") && options) {
     if (MULTI_OPS.has(op)) {

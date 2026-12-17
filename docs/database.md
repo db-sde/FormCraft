@@ -956,3 +956,22 @@ Exact DDL lives in `supabase/migrations/`.
   form closes.
 - **pg_cron** `haikuform-quiz-timer` calls `/api/cron/quiz` every
   minute.
+
+## Outcome quizzes (migration 143, P3 spec 56)
+
+- **Plan feature** `outcome_quiz` (Starter and up).
+- **`responses.outcome_key`** (`^[a-z0-9_]{1,40}$`; null with points
+  saved means "No clear outcome"), **`responses.outcome_points`** (points
+  by outcome key, a JSON object up to 4 KB) and
+  **`responses.outcome_scored_with`** (a fingerprint of the scoring the
+  outcome came from). Index `responses_form_outcome (form_id,
+outcome_key)` where points are saved.
+- **`complete_response_atomic`** takes `p_outcome jsonb` (`{key, points,
+scored_with}`) and saves it in the submit transaction.
+- **`recalculate_outcomes(form, rows)`** (security definer, service role
+  only): rewrites up to 500 completed responses' outcomes in one
+  statement; nothing else about them changes.
+- **`report_source`** rows carry `outcome: {key}` once scored.
+- Outcomes, points and tie settings themselves are part of the form
+  schema (`outcomes`, and `outcomePoints` on questions): see
+  form-schema.md.

@@ -381,6 +381,17 @@ export function ReportView({
                 Charts use the newest 20,000 responses.
               </p>
             )}
+            {data.outcomes && (
+              // An outcome quiz (P3 spec 56).
+              <section
+                aria-label="Outcomes"
+                data-testid="report-outcomes"
+                className="bg-card flex break-inside-avoid flex-col gap-3 rounded-[14px] border p-4"
+              >
+                <h3 className="text-[15px] leading-snug font-semibold">Outcomes</h3>
+                <Bars bars={data.outcomes} accent={brand.accent} />
+              </section>
+            )}
             {data.cards.length ? (
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2 print:grid-cols-1">
                 {data.cards.map((card) => (

@@ -67,6 +67,9 @@ export type Expr =
   | { type: "hidden"; name: string }
   /** A calculation's value (Formflow features, stage 2). */
   | { type: "calc"; calcId: string }
+  /** An outcome quiz's outcome (P3 spec 56), as the outcome's id. Known
+   * only when the form ends, so only ending rules can read it. */
+  | { type: "outcome" }
   | { type: "binary"; op: BinaryOperator; left: Expr; right: Expr }
   | { type: "call"; fn: ExpressionFunction; args: Expr[] };
 
@@ -81,6 +84,7 @@ export const Expr: z.ZodType<Expr> = z.lazy(() =>
     z.object({ type: z.literal("variable"), variableId: stableId }),
     z.object({ type: z.literal("hidden"), name: z.string().max(40) }),
     z.object({ type: z.literal("calc"), calcId: stableId }),
+    z.object({ type: z.literal("outcome") }),
     z.object({
       type: z.literal("binary"),
       op: z.enum(BINARY_OPERATORS),

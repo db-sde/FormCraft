@@ -13,6 +13,8 @@ export type ExprContext = {
   today: string;
   /** Calculation values, by calculation id (Formflow features). */
   calcs?: Record<string, number>;
+  /** The outcome quiz's outcome id, once the form ends (P3 spec 56). */
+  outcome?: string | null;
 };
 
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})/;
@@ -126,6 +128,8 @@ export function evaluateExpr(expr: Expr, ctx: ExprContext, depth = 0): Value {
       return ctx.hidden[expr.name] ?? null;
     case "calc":
       return ctx.calcs?.[expr.calcId] ?? 0;
+    case "outcome":
+      return ctx.outcome ?? null;
     case "binary": {
       const left = evaluateExpr(expr.left, ctx, depth + 1);
       const right = evaluateExpr(expr.right, ctx, depth + 1);

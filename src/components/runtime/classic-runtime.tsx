@@ -1,5 +1,6 @@
 "use client";
 
+import { endingOutcome } from "@/domains/quiz/outcomes";
 import { LeadProblemContext, useLeadChecks } from "./lead-checks";
 import { MadeWithBadge } from "./made-with";
 import { LockedAnswer } from "./locked-answer";
@@ -360,8 +361,16 @@ export function ClassicFormRuntime({
       extras?: EndingExtras,
     ) => {
       setEnding(compiled.schema.endings.find((e) => e.id === id) ?? null);
-      setEndingExtras(extras ?? localEndingExtras(compiled.schema, finalAnswers));
       const walked = walkForm(compiled, finalAnswers, engineOptions);
+      // Outcome quizzes (P3 spec 56): the server's outcome; in the
+      // builder's preview, the one worked out here.
+      const outcome =
+        extras?.outcome ??
+        (walked.outcome && !onComplete
+          ? endingOutcome(compiled.schema, walked.outcome)
+          : undefined);
+      const shown = extras ?? localEndingExtras(compiled.schema, finalAnswers);
+      setEndingExtras(outcome ? { ...shown, outcome } : shown);
       setEndingRecall({
         schema: compiled.schema,
         answers: finalAnswers,
@@ -370,6 +379,7 @@ export function ClassicFormRuntime({
         variables: { ...walked.variables, ...serverVariables },
         hidden: resolvedHidden,
         calcs: walked.calculations,
+        outcome: outcome ?? null,
       });
     };
     if (!onComplete) return show(endingId);

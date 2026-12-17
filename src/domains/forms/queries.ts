@@ -609,6 +609,14 @@ export async function publishForm(
   );
   const blocked = publishBlockedBy(parsed, entitlements);
   if (blocked) throw new FormSchemaError(blocked, "not_on_plan");
+  // Outcome quizzes (P3 spec 56): outcomes responses have stay, by key.
+  {
+    const { missingUsedOutcome, usedOutcomeKeys } =
+      await import("@/domains/quiz/outcome-results");
+    const missing = missingUsedOutcome(parsed, await usedOutcomeKeys(admin, formId));
+    if (missing)
+      throw new FormSchemaError("outcome in use", "outcome_in_use", { message: missing });
+  }
   const compiled = compileFormSchema(parsed);
 
   const { data, error } = await admin.rpc("publish_form_version", {

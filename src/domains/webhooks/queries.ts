@@ -5,6 +5,9 @@ import {
 } from "@/domains/responses/results";
 import {
   QUIZ_RESPONSE_COLUMNS,
+  OUTCOME_RESPONSE_COLUMNS,
+  outcomeOutput,
+  outcomePayload,
   quizFields,
   quizOutput,
   type QuizResponseRow,
@@ -238,7 +241,7 @@ async function loadResponseForDelivery(admin: Client, responseId: string) {
   const { data: response, error } = await admin
     .from("responses")
     .select(
-      `form_id, form_version_id, status, spam_suspected, ending_id, completed_at, hidden_fields, random_seed, is_test, form_test_links(settings), ${QUIZ_RESPONSE_COLUMNS}`,
+      `form_id, form_version_id, status, spam_suspected, ending_id, completed_at, hidden_fields, random_seed, is_test, form_test_links(settings), ${QUIZ_RESPONSE_COLUMNS}, ${OUTCOME_RESPONSE_COLUMNS}`,
     )
     .eq("id", responseId)
     .maybeSingle();
@@ -284,6 +287,15 @@ async function loadResponseForDelivery(admin: Client, responseId: string) {
     quiz: (() => {
       const quiz = quizOutput(response as QuizResponseRow);
       return quiz ? quizFields(quiz) : null;
+    })(),
+    // An outcome quiz (P3 spec 56).
+    outcome: (() => {
+      // A published version (validated when it was published).
+      const outcome = outcomeOutput(
+        response,
+        version.schema as Pick<FormSchemaV1, "outcomes"> | null,
+      );
+      return outcome ? outcomePayload(outcome) : null;
     })(),
     endingId: response.ending_id,
     submittedAt: response.completed_at ?? new Date().toISOString(),
@@ -389,6 +401,7 @@ export async function enqueueWebhookDeliveries(
       consentCertificateId: response.consentCertificateId,
       test: !!response.test,
       quiz: response.quiz,
+      outcome: response.outcome,
     });
     const timing = chatTiming.get(endpoint.id);
     const testSkip = response.test ? testSkipReason(endpoint.kind, response.test) : null;
@@ -459,6 +472,7 @@ export async function enqueueResponseUpdated(
           consentCertificateId: response.consentCertificateId,
           test: !!response.test,
           quiz: response.quiz,
+          outcome: response.outcome,
         }),
         eventType: "response.updated",
         version: edit.version,

@@ -444,6 +444,8 @@ async function complete(
       // Final scores for the ending's recall ("You scored {{score}}"): the
       // browser wasn't sent option points (QA FC4-02).
       ...(result.variables ? { variables: result.variables } : {}),
+      // Outcome quizzes (P3 spec 56): the outcome the server scored.
+      ...(result.outcome ? { outcome: result.outcome } : {}),
       // The respondent pays in the form's payment step (F-22).
       ...(owes
         ? {
