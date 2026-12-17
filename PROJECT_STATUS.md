@@ -9,9 +9,8 @@ Owner's order: quick wins first (55, 54, 52, 49, 56, 57), then tracks
 A (29, 30, 26, 28, 27, 31), B (39, 40, 41, 42, 62), C (58, 50) and
 D (59, 60, 51, 38). See DECISIONS.md (2026-12-16).
 
-- **Spec 56, personality quizzes with outcomes: built, not deployed.**
-  Migration 143 is applied locally only; it needs the owner's OK for
-  production before the code goes to `main`.
+- **Spec 56, personality quizzes with outcomes: deployed** (migration
+  143, 346e88a and 01a79c9, 17 Dec 2026).
   - Build → Quiz scoring (left column): "How this quiz scores" (Right or
     wrong answers / Outcomes; outcomes kept 30 days after switching
     back), 2 to 12 outcomes (name, emoji, description, key, ending page,
