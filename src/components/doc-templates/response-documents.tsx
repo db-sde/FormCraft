@@ -114,6 +114,12 @@ export function ResponseDocuments({
               {d.error && d.status !== "ready" && (
                 <span className="text-destructive text-xs">{d.error}</span>
               )}
+              {/* A filled PDF's notes: "Address didn't fit in its box". */}
+              {d.error && d.status === "ready" && (
+                <span className="text-warning text-xs whitespace-pre-line">
+                  {d.error}
+                </span>
+              )}
             </span>
             <span
               className={`ml-auto rounded px-1.5 py-0.5 text-xs ${d.status === "ready" ? "bg-muted" : d.status === "queued" ? "bg-muted text-muted-foreground" : "bg-destructive/10 text-destructive"}`}

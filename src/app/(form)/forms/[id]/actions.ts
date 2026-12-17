@@ -26,6 +26,7 @@ import { parseFormSchema } from "@/domains/forms/schema";
 import { after } from "next/server";
 import { markFirstPublished } from "@/domains/flywheel/server";
 import { notifyMissingTags } from "@/domains/doc-templates/manage";
+import { notifyBrokenPdfLinks } from "@/domains/fillable-pdfs/manage";
 import { classifyForm } from "@/domains/flywheel/classify";
 import { hitRateLimit } from "@/domains/abuse/shared-rate-limit";
 import type { RuleProposal } from "@/domains/ai/rule-draft";
@@ -142,9 +143,9 @@ export async function publishAction(formId: string): Promise<PublishResult> {
         .eq("status", "published")
         .maybeSingle();
       if (live) {
-        await notifyMissingTags(admin, formId, parseFormSchema(live.schema)).catch(
-          () => undefined,
-        );
+        const schema = parseFormSchema(live.schema);
+        await notifyMissingTags(admin, formId, schema).catch(() => undefined);
+        await notifyBrokenPdfLinks(admin, formId, schema).catch(() => undefined);
       }
     });
     revalidatePath(`/forms/${formId}`);

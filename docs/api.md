@@ -1131,3 +1131,21 @@ page?, settings?, responseId?, format}`: the PDF (or DOCX), nothing
   makes due documents; the function that carries Chromium on Vercel.
 - The submit reply adds `documents: [{id, token, buttonText, format,
 emailed}]` for templates the respondent may download.
+
+## Fillable PDFs (P3 spec 30)
+
+- `POST /api/forms/{id}/pdf-templates` (multipart: `file`, `id?` for a
+  new version): editors, Pro and up, 10 an hour per member; reads the
+  fields and returns `{id, version, fields, noFields, added, removed}`
+  or the refusal (locked, XFA, too many pages or fields).
+- `PATCH /api/forms/{id}/pdf-templates/{pdf}` `{name, drawn, links,
+settings}` saves; `DELETE` deletes it (documents already made stay).
+- `GET /api/forms/{id}/pdf-templates/{pdf}/source`: the original file,
+  for the mapper; members only.
+- `POST /api/forms/{id}/pdf-templates/{pdf}/preview` `{drawn?, links?,
+responseId?}`: the filled PDF, nothing stored; 20 a minute per
+  member; `x-preview-with` and `x-fill-log` (URI-encoded).
+- `POST /api/forms/{id}/pdf-templates/{pdf}/make-form`: makes a form
+  from the PDF; `{formId}`.
+- Documents from fillable PDFs use spec 29's routes (`/api/documents/…`);
+  "Make again" takes a PDF's id as `templateId`.

@@ -91,6 +91,13 @@ import { loadFormForPage } from "../../load-form";
 import { ReconnectNote } from "@/components/integrations/reconnect-note";
 import { DocumentsPanel } from "@/components/integrations/documents-panel";
 import { TemplatesList } from "@/components/doc-templates/templates-list";
+import { FillablePdfList } from "@/components/fillable-pdfs/pdf-list";
+import {
+  linkedCount,
+  parseFields,
+  parseLinks,
+  parsePdfSettings,
+} from "@/domains/fillable-pdfs/fields";
 import { knownTags, type SavedKeys } from "@/domains/doc-templates/keys";
 import { parseDocSettings } from "@/domains/doc-templates/settings";
 import { NotificationRulesPanel } from "@/components/integrations/notification-rules-panel";
@@ -291,14 +298,21 @@ export default async function IntegrationsPage({
   // (migration 58 grants every other column).
   const lookups = await listLookups(supabase, formId);
   // Documents from the owner's own templates (P3 spec 29).
-  const [{ data: docTemplates }, { data: tagKeyRow }] = await Promise.all([
-    supabase
-      .from("document_templates")
-      .select("id, name, kind, settings, version, tags_used")
-      .eq("form_id", formId)
-      .order("created_at"),
-    supabase.from("forms").select("document_tag_keys").eq("id", formId).single(),
-  ]);
+  // ... and from fillable PDFs (P3 spec 30).
+  const [{ data: docTemplates }, { data: tagKeyRow }, { data: pdfTemplates }] =
+    await Promise.all([
+      supabase
+        .from("document_templates")
+        .select("id, name, kind, settings, version, tags_used")
+        .eq("form_id", formId)
+        .order("created_at"),
+      supabase.from("forms").select("document_tag_keys").eq("id", formId).single(),
+      supabase
+        .from("pdf_templates")
+        .select("id, name, source_name, page_count, fields, links, settings, version")
+        .eq("form_id", formId)
+        .order("created_at"),
+    ]);
   const [documents, members, rules, { data: digest }, { data: coupons }] =
     await Promise.all([
       listFormDocuments(supabase, formId),
@@ -1093,6 +1107,34 @@ export default async function IntegrationsPage({
                   trigger: parseDocSettings(t.settings).trigger,
                   version: t.version,
                   missing: schema ? t.tags_used.filter((x) => !known.has(x)).length : 0,
+                };
+              })}
+            />
+            <FillablePdfList
+              formId={formId}
+              allowed={entitlements.document_templates}
+              limit={entitlements.pdf_templates_per_form}
+              pdfs={(pdfTemplates ?? []).map((t) => {
+                const fields = parseFields(t.fields);
+                const questionIds = new Set((schema?.questions ?? []).map((q) => q.id));
+                return {
+                  id: t.id,
+                  name: t.name,
+                  sourceName: t.source_name,
+                  pages: t.page_count,
+                  fields: fields.length,
+                  linked: linkedCount(
+                    fields,
+                    Object.fromEntries(
+                      Object.entries(parseLinks(t.links)).filter(
+                        ([, l]) =>
+                          l.source.kind !== "question" ||
+                          questionIds.has(l.source.questionId),
+                      ),
+                    ),
+                  ),
+                  trigger: parsePdfSettings(t.settings).trigger,
+                  version: t.version,
                 };
               })}
             />

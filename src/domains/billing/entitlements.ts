@@ -29,6 +29,8 @@ export const ENTITLEMENT_DEFAULTS = {
   documents_per_month: 0 as number | null,
   /** Document templates per form (P3 spec 29). */
   document_templates_per_form: 0 as number | null,
+  /** Fillable PDFs per form (P3 spec 30). */
+  pdf_templates_per_form: 0 as number | null,
   recording_seconds: 60 as number | null,
   booking_types: 1 as number | null,
   api_requests_per_minute: 60 as number | null,

@@ -22,11 +22,99 @@ import {
   type DocTemplateSettings,
 } from "./settings";
 import { buildScope } from "./values";
-import type { SavedKeys } from "./keys";
+import { tagKeys, type SavedKeys } from "./keys";
+import {
+  parseFields,
+  parseLinks,
+  parsePdfSettings,
+  type MetaSource,
+  type PdfTemplateSettings,
+} from "@/domains/fillable-pdfs/fields";
+import { fillPdf, type FillValue } from "@/domains/fillable-pdfs/fill";
+import { PdfReadError } from "@/domains/fillable-pdfs/read";
 
 type Client = SupabaseClient<Database>;
 export type TemplateRow = Database["public"]["Tables"]["document_templates"]["Row"];
 export type DocumentRow = Database["public"]["Tables"]["generated_documents"]["Row"];
+export type PdfTemplateRow = Database["public"]["Tables"]["pdf_templates"]["Row"];
+
+/**
+ * A template of either kind as the queue sees it: a document template
+ * (spec 29) or a fillable PDF (spec 30). Both make documents for the
+ * same responses, counted and delivered the same way.
+ */
+type Source = {
+  kind: "doc" | "pdf";
+  id: string;
+  workspace_id: string;
+  name: string;
+  version: number;
+  formats: ("pdf" | "docx")[];
+  settings: DocTemplateSettings | PdfTemplateSettings;
+};
+
+function docSource(t: TemplateRow): Source {
+  const settings = parseDocSettings(t.settings);
+  return {
+    kind: "doc",
+    id: t.id,
+    workspace_id: t.workspace_id,
+    name: t.name,
+    version: t.version,
+    formats: formatsFor(t.kind as "html" | "docx", settings.output),
+    settings,
+  };
+}
+
+function pdfSource(t: PdfTemplateRow): Source {
+  return {
+    kind: "pdf",
+    id: t.id,
+    workspace_id: t.workspace_id,
+    name: t.name,
+    version: t.version,
+    formats: ["pdf"],
+    settings: parsePdfSettings(t.settings),
+  };
+}
+
+/** The template a document was made from (either kind). */
+export function templateIdOf(
+  row: Pick<DocumentRow, "document_template_id" | "pdf_template_id">,
+): string | null {
+  return row.document_template_id ?? row.pdf_template_id ?? null;
+}
+
+function madeFrom(row: DocumentRow, source: Source): boolean {
+  return source.kind === "doc"
+    ? row.document_template_id === source.id
+    : row.pdf_template_id === source.id;
+}
+
+/** Delivery settings of the templates behind some documents, by id. */
+async function deliverySettings(
+  admin: Client,
+  rows: Pick<DocumentRow, "document_template_id" | "pdf_template_id">[],
+): Promise<Map<string, DocTemplateSettings | PdfTemplateSettings>> {
+  const docIds = [
+    ...new Set(rows.map((r) => r.document_template_id).filter(Boolean)),
+  ] as string[];
+  const pdfIds = [
+    ...new Set(rows.map((r) => r.pdf_template_id).filter(Boolean)),
+  ] as string[];
+  const [{ data: docs }, { data: pdfs }] = await Promise.all([
+    docIds.length
+      ? admin.from("document_templates").select("id, settings").in("id", docIds)
+      : Promise.resolve({ data: [] as { id: string; settings: unknown }[] }),
+    pdfIds.length
+      ? admin.from("pdf_templates").select("id, settings").in("id", pdfIds)
+      : Promise.resolve({ data: [] as { id: string; settings: unknown }[] }),
+  ]);
+  const out = new Map<string, DocTemplateSettings | PdfTemplateSettings>();
+  for (const t of docs ?? []) out.set(t.id, parseDocSettings(t.settings));
+  for (const t of pdfs ?? []) out.set(t.id, parsePdfSettings(t.settings));
+  return out;
+}
 
 /**
  * Making documents (P3 spec 29). A response's documents are queued as
@@ -55,8 +143,8 @@ export function documentPath(
 
 /** Whether a template makes a document for this response by itself. */
 function triggers(
-  settings: DocTemplateSettings,
-  holds: (s: DocTemplateSettings) => boolean,
+  settings: Pick<DocTemplateSettings, "trigger" | "condition">,
+  holds: (s: Pick<DocTemplateSettings, "trigger" | "condition">) => boolean,
 ): boolean {
   if (settings.trigger === "every") return true;
   if (settings.trigger === "matching")
@@ -84,12 +172,23 @@ export async function queueDocuments(
     .maybeSingle();
   if (!response || response.status !== "completed") return [];
   if ((response.forms as { confidential: unknown } | null)?.confidential) return [];
-  const { data: templates } = await admin
-    .from("document_templates")
-    .select("*")
-    .eq("form_id", response.form_id)
-    .order("created_at");
-  if (!templates?.length) return [];
+  const [{ data: docTemplates }, { data: pdfTemplates }] = await Promise.all([
+    admin
+      .from("document_templates")
+      .select("*")
+      .eq("form_id", response.form_id)
+      .order("created_at"),
+    admin
+      .from("pdf_templates")
+      .select("*")
+      .eq("form_id", response.form_id)
+      .order("created_at"),
+  ]);
+  const templates = [
+    ...(docTemplates ?? []).map(docSource),
+    ...(pdfTemplates ?? []).map(pdfSource),
+  ];
+  if (!templates.length) return [];
   const ctx = await loadResponseContext(admin, responseId);
   if (!ctx) return [];
   const { entitlements } = await getWorkspacePlan(admin, ctx.form.workspaceId);
@@ -102,27 +201,21 @@ export async function queueDocuments(
   const made = existing ?? [];
   const rows: Database["public"]["Tables"]["generated_documents"]["Insert"][] = [];
   for (const template of templates) {
-    const settings = parseDocSettings(template.settings);
-    const formats = formatsFor(template.kind as "html" | "docx", settings.output);
-    for (const format of formats) {
+    const settings = template.settings;
+    for (const format of template.formats) {
       if (madeBy === "trigger") {
         if (!triggers(settings, (s) => conditionHolds(ctx, s.condition!))) continue;
         if (
           made.some(
             (d) =>
-              d.made_by === "trigger" &&
-              d.document_template_id === template.id &&
-              d.format === format,
+              d.made_by === "trigger" && madeFrom(d, template) && d.format === format,
           )
         ) {
           continue;
         }
       } else {
         if (!settings.remakeOnEdit) continue;
-        if (
-          !made.some((d) => d.document_template_id === template.id && d.format === format)
-        )
-          continue;
+        if (!made.some((d) => madeFrom(d, template) && d.format === format)) continue;
       }
       rows.push(newRow(template, ctx.form.id, responseId, format, madeBy, ctx.isTest));
     }
@@ -142,7 +235,7 @@ export async function queueDocuments(
 }
 
 function newRow(
-  template: TemplateRow,
+  template: Source,
   formId: string,
   responseId: string,
   format: "pdf" | "docx",
@@ -153,7 +246,8 @@ function newRow(
     workspace_id: template.workspace_id,
     form_id: formId,
     response_id: responseId,
-    document_template_id: template.id,
+    document_template_id: template.kind === "doc" ? template.id : null,
+    pdf_template_id: template.kind === "pdf" ? template.id : null,
     template_version: template.version,
     template_name: template.name,
     format,
@@ -170,17 +264,24 @@ export async function queueManual(
 ): Promise<DocumentRow[]> {
   const ctx = await loadResponseContext(admin, input.responseId);
   if (!ctx || ctx.status !== "completed") return [];
-  const { data: template } = await admin
-    .from("document_templates")
-    .select("*")
-    .eq("id", input.templateId)
-    .eq("form_id", ctx.form.id)
-    .maybeSingle();
+  const [{ data: doc }, { data: pdf }] = await Promise.all([
+    admin
+      .from("document_templates")
+      .select("*")
+      .eq("id", input.templateId)
+      .eq("form_id", ctx.form.id)
+      .maybeSingle(),
+    admin
+      .from("pdf_templates")
+      .select("*")
+      .eq("id", input.templateId)
+      .eq("form_id", ctx.form.id)
+      .maybeSingle(),
+  ]);
+  const template = doc ? docSource(doc) : pdf ? pdfSource(pdf) : null;
   if (!template) return [];
-  const settings = parseDocSettings(template.settings);
-  const rows = formatsFor(template.kind as "html" | "docx", settings.output).map(
-    (format) =>
-      newRow(template, ctx.form.id, input.responseId, format, "manual", ctx.isTest),
+  const rows = template.formats.map((format) =>
+    newRow(template, ctx.form.id, input.responseId, format, "manual", ctx.isTest),
   );
   const { data, error } = await admin
     .from("generated_documents")
@@ -226,6 +327,15 @@ export async function scopeForResponse(
   responseId: string,
   images: boolean,
 ): Promise<Scope> {
+  return (await responseScope(admin, responseId, images)).scope;
+}
+
+/** The scope and each question's tag key (question id -> key). */
+export async function responseScope(
+  admin: Client,
+  responseId: string,
+  images: boolean,
+): Promise<{ scope: Scope; keys: Map<string, string> }> {
   const ctx = await loadResponseContext(admin, responseId);
   if (!ctx) throw new RenderError("The response is no longer there.", false);
   const [{ data: form }, { data: workspace }, { data: response }, { data: number }] =
@@ -239,13 +349,94 @@ export async function scopeForResponse(
       admin.from("responses").select("calculations").eq("id", responseId).maybeSingle(),
       admin.rpc("response_number", { p_response_id: responseId }),
     ]);
-  return buildScope(admin, ctx, {
-    savedKeys: (form?.document_tag_keys ?? {}) as SavedKeys,
+  const savedKeys = (form?.document_tag_keys ?? {}) as SavedKeys;
+  const scope = await buildScope(admin, ctx, {
+    savedKeys,
     number: typeof number === "number" ? number : null,
     workspaceName: workspace?.name ?? "",
     calculations: (response?.calculations ?? {}) as Record<string, unknown>,
     images,
   });
+  return { scope, keys: tagKeys(ctx.schema, savedKeys) };
+}
+
+/** What fills a PDF for a response: answers by question id, and details. */
+export async function pdfValuesForResponse(
+  admin: Client,
+  responseId: string,
+): Promise<{ answers: Map<string, FillValue>; meta: Record<MetaSource, FillValue> }> {
+  const { scope, keys } = await responseScope(admin, responseId, true);
+  const answers = new Map<string, FillValue>();
+  for (const [questionId, key] of keys) {
+    const value = scope[`answer.${key}`];
+    if (value) answers.set(questionId, value);
+  }
+  const blank: FillValue = { text: "", truthy: false };
+  return {
+    answers,
+    meta: {
+      "response.number": scope["response.number"] ?? blank,
+      "response.date": scope["response.date"] ?? blank,
+      "form.title": scope["form.title"] ?? blank,
+      "workspace.name": scope["workspace.name"] ?? blank,
+    },
+  };
+}
+
+/** A fillable PDF filled with some values, and its file name. */
+export async function fillPdfTemplate(
+  admin: Client,
+  template: Pick<PdfTemplateRow, "source_path" | "fields" | "links" | "settings">,
+  values: Awaited<ReturnType<typeof pdfValuesForResponse>>,
+  fileNameScope: Scope,
+): Promise<{ bytes: Uint8Array; fileName: string; pages: number; log: string[] }> {
+  const settings = parsePdfSettings(template.settings);
+  const { data: file } = await admin.storage
+    .from(TEMPLATES_BUCKET)
+    .download(template.source_path);
+  if (!file)
+    throw new RenderError("The uploaded PDF is missing. Upload it again.", false);
+  try {
+    const filled = await withDeadline(
+      fillPdf(new Uint8Array(await file.arrayBuffer()), {
+        fields: parseFields(template.fields),
+        links: parseLinks(template.links),
+        settings,
+        answers: values.answers,
+        meta: values.meta,
+      }),
+      FILL_DEADLINE_MS,
+    );
+    return {
+      bytes: filled.bytes,
+      pages: filled.pages,
+      log: filled.log,
+      fileName: safeFileName(renderText(settings.fileName, fileNameScope), "pdf"),
+    };
+  } catch (error) {
+    if (error instanceof PdfReadError) throw new RenderError(error.message, false);
+    throw error;
+  }
+}
+
+/** Spec 30: 30 seconds per PDF. */
+const FILL_DEADLINE_MS = 30_000;
+
+async function withDeadline<T>(work: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      work,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(
+          () => reject(new RenderError("Filling the PDF took longer than 30 seconds.")),
+          ms,
+        );
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** A template as it's being edited, or as saved. */
@@ -291,12 +482,23 @@ export async function fillTemplate(
 
 async function makeDocument(admin: Client, row: DocumentRow): Promise<void> {
   try {
-    const { data: template } = await admin
-      .from("document_templates")
-      .select("*")
-      .eq("id", row.document_template_id ?? "")
-      .maybeSingle();
-    if (!template) {
+    const [{ data: template }, { data: pdfTemplate }] = await Promise.all([
+      row.document_template_id
+        ? admin
+            .from("document_templates")
+            .select("*")
+            .eq("id", row.document_template_id)
+            .maybeSingle()
+        : Promise.resolve({ data: null }),
+      row.pdf_template_id
+        ? admin
+            .from("pdf_templates")
+            .select("*")
+            .eq("id", row.pdf_template_id)
+            .maybeSingle()
+        : Promise.resolve({ data: null }),
+    ]);
+    if (!template && !pdfTemplate) {
       await finish(admin, row.id, {
         status: "failed",
         error: "The template was deleted.",
@@ -335,17 +537,31 @@ async function makeDocument(admin: Client, row: DocumentRow): Promise<void> {
       await admin.from("generated_documents").update({ counted: true }).eq("id", row.id);
     }
 
-    const scope = await scopeForResponse(
-      admin,
-      row.response_id,
-      template.kind === "html",
-    );
-    const { bytes, fileName } = await fillTemplate(
-      admin,
-      template,
-      scope,
-      row.format as "pdf" | "docx",
-    );
+    let bytes: Uint8Array;
+    let fileName: string;
+    let log: string[] = [];
+    if (pdfTemplate) {
+      const values = await pdfValuesForResponse(admin, row.response_id);
+      const scope = await scopeForResponse(admin, row.response_id, false);
+      ({ bytes, fileName, log } = await fillPdfTemplate(
+        admin,
+        pdfTemplate,
+        values,
+        scope,
+      ));
+    } else {
+      const scope = await scopeForResponse(
+        admin,
+        row.response_id,
+        template!.kind === "html",
+      );
+      ({ bytes, fileName } = await fillTemplate(
+        admin,
+        template!,
+        scope,
+        row.format as "pdf" | "docx",
+      ));
+    }
     const path = documentPath(row);
     const { error: uploadError } = await admin.storage
       .from(DOCUMENTS_BUCKET)
@@ -362,9 +578,12 @@ async function makeDocument(admin: Client, row: DocumentRow): Promise<void> {
       sha256: createHash("sha256").update(bytes).digest("hex"),
       file_name: fileName,
       ready_at: new Date().toISOString(),
-      error: null,
+      // What didn't fit or match ("Address didn't fit in its box on page 2").
+      error: log.length ? log.slice(0, 20).join("\n") : null,
     });
-    const settings = parseDocSettings(template.settings);
+    const settings = pdfTemplate
+      ? parsePdfSettings(pdfTemplate.settings)
+      : parseDocSettings(template!.settings);
     if (settings.drive) {
       await queueDriveCopy(
         admin,
@@ -491,20 +710,12 @@ export async function endingDocuments(
   rows: DocumentRow[],
   options: { confirmationEmail: boolean },
 ): Promise<EndingDocument[]> {
-  const ids = [
-    ...new Set(rows.map((r) => r.document_template_id).filter(Boolean)),
-  ] as string[];
-  if (!ids.length) return [];
-  const { data: templates } = await admin
-    .from("document_templates")
-    .select("id, settings")
-    .in("id", ids);
-  const byId = new Map(
-    (templates ?? []).map((t) => [t.id, parseDocSettings(t.settings)]),
-  );
+  if (!rows.some((r) => templateIdOf(r))) return [];
+  const byId = await deliverySettings(admin, rows);
   const out: EndingDocument[] = [];
   for (const row of rows) {
-    const settings = row.document_template_id ? byId.get(row.document_template_id) : null;
+    const id = templateIdOf(row);
+    const settings = id ? byId.get(id) : null;
     if (!settings?.respondentDownload || !row.response_id) continue;
     out.push({
       id: row.id,
@@ -556,25 +767,19 @@ export async function documentsForEmail(
     .eq("status", "ready")
     .order("created_at", { ascending: false });
   if (!rows?.length) return delivery;
-  const ids = [
-    ...new Set(rows.map((r) => r.document_template_id).filter(Boolean)),
-  ] as string[];
-  const { data: templates } = await admin
-    .from("document_templates")
-    .select("id, settings")
-    .in("id", ids);
+  const settings = await deliverySettings(admin, rows);
   const wanted = new Set(
-    (templates ?? [])
-      .filter((t) => {
-        const s = parseDocSettings(t.settings);
-        return which === "confirmation" ? s.attachConfirmation : s.attachOwner;
-      })
-      .map((t) => t.id),
+    [...settings]
+      .filter(([, s]) =>
+        which === "confirmation" ? s.attachConfirmation : s.attachOwner,
+      )
+      .map(([id]) => id),
   );
   const newest = new Map<string, DocumentRow>();
   for (const row of rows) {
-    if (!row.document_template_id || !wanted.has(row.document_template_id)) continue;
-    const key = `${row.document_template_id}:${row.format}`;
+    const id = templateIdOf(row);
+    if (!id || !wanted.has(id)) continue;
+    const key = `${id}:${row.format}`;
     if (!newest.has(key)) newest.set(key, row);
   }
   const picked = [...newest.values()];
@@ -608,7 +813,7 @@ export async function documentsForEmail(
 async function queueDriveCopy(
   admin: Client,
   row: DocumentRow,
-  settings: DocTemplateSettings,
+  settings: Pick<DocTemplateSettings, "driveByDate">,
 ): Promise<void> {
   const { data: link } = await admin
     .from("connector_links")

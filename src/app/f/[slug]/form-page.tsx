@@ -9,6 +9,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { cookies, headers } from "next/headers";
 import { getPublicFormBySlug } from "@/domains/forms";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { pdfNoteFor } from "@/domains/fillable-pdfs/manage";
 import { PublicFormRuntime } from "./public-form-runtime";
 import { TrackingScripts } from "./tracking-scripts";
 import { htmlBlocks, publicCustomCode } from "@/domains/custom-code/server";
@@ -404,7 +405,7 @@ export async function renderPublicForm(
   // tied to the device — no remembered answers, no resume link.
   const kiosk = query.kiosk === "1" && !test ? publicForm.kiosk : null;
   const hasProducts = compiled.schema.questions.some((q) => q.type === "products");
-  const [known, lookup, resume, kioskPin, paymentRow, meta] = await Promise.all([
+  const [known, lookup, resume, kioskPin, paymentRow, meta, pdfNote] = await Promise.all([
     !kiosk && VISITOR_ID_PATTERN.test(visitorId)
       ? knownAnswersFor(
           createAdminClient(),
@@ -433,6 +434,8 @@ export async function renderPublicForm(
     publicForm.tracking.meta
       ? metaSetup(createAdminClient(), publicForm.formId).catch(() => null)
       : null,
+    // A form made from a PDF says so at the top (P3 spec 30).
+    pdfNoteFor(createAdminClient(), publicForm.formId).catch(() => null),
   ]);
 
   // Views are counted by the page itself once it loads (see
@@ -485,6 +488,7 @@ export async function renderPublicForm(
   const quizTimer = entitlements.quiz_timer ? timerOf(publicForm.compiled.schema) : null;
   const runtimeProps = {
     formId: publicForm.formId,
+    pdfNote: pdfNote ?? undefined,
     htmlBlocks: custom?.blocks ? { origin: blocksOrigin() } : null,
     // The owner's code runs on no test (it may fire their own tracking).
     afterSubmitCode: test ? null : custom?.code?.afterSubmit || null,

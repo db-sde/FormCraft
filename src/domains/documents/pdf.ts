@@ -54,17 +54,33 @@ const SUBSETS = [
   "devanagari",
 ] as const;
 
-const FONT_DIR = path.join(process.cwd(), "node_modules/@fontsource/noto-sans/files");
+const FONTSOURCE = path.join(process.cwd(), "node_modules/@fontsource");
+
+/**
+ * Fillable PDFs (P3 spec 30) also print Tamil and Bengali answers, from
+ * Noto's own files for those scripts (regular weight only).
+ */
+export const FILL_SUBSETS = [...SUBSETS, "tamil", "bengali"] as const;
+const OWN_PACKAGE: Record<string, string> = {
+  tamil: "noto-sans-tamil",
+  bengali: "noto-sans-bengali",
+};
 
 type FontFile = { bytes: Uint8Array; has: (cp: number) => boolean };
 const fileCache = new Map<string, FontFile>();
 
 function fontFile(subset: string, weight: 400 | 700): FontFile {
-  const key = `${subset}-${weight}`;
+  const own = OWN_PACKAGE[subset];
+  // The script packages have no bold: their regular stands in.
+  const w = own ? 400 : weight;
+  const key = `${subset}-${w}`;
   let file = fileCache.get(key);
   if (!file) {
+    const pkg = own ?? "noto-sans";
     const bytes = new Uint8Array(
-      readFileSync(path.join(FONT_DIR, `noto-sans-${subset}-${weight}-normal.woff`)),
+      readFileSync(
+        path.join(FONTSOURCE, pkg, "files", `${pkg}-${subset}-${w}-normal.woff`),
+      ),
     );
     const font = fontkit.create(Buffer.from(bytes));
     file = { bytes, has: (cp) => font.hasGlyphForCodePoint(cp) };
@@ -76,7 +92,10 @@ function fontFile(subset: string, weight: 400 | 700): FontFile {
 /** Fonts for one document: embedded on first use. */
 export class FontStack {
   private embedded = new Map<string, PDFFont>();
-  constructor(private doc: PDFDocument) {}
+  constructor(
+    private doc: PDFDocument,
+    private subsets: readonly string[] = SUBSETS,
+  ) {}
 
   private async font(subset: string, weight: 400 | 700): Promise<PDFFont> {
     const key = `${subset}-${weight}`;
@@ -97,7 +116,9 @@ export class FontStack {
     let current: { text: string; subset: string } | null = null;
     for (const ch of text) {
       const cp = ch.codePointAt(0)!;
-      let subset: string | undefined = SUBSETS.find((s) => fontFile(s, weight).has(cp));
+      let subset: string | undefined = this.subsets.find((s) =>
+        fontFile(s, weight).has(cp),
+      );
       let glyph = ch;
       if (!subset) {
         subset = "latin";

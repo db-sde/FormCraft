@@ -24,14 +24,13 @@ import {
   type TagGroup,
 } from "@/domains/doc-templates/keys";
 import {
-  DEFAULT_BUTTON_TEXT,
   formatBytes,
   type DocPage,
   type DocTemplateSettings,
 } from "@/domains/doc-templates/settings";
 import { sampleScope } from "@/domains/doc-templates/sample";
 import { documentHtml } from "@/domains/doc-templates/preview-html";
-import { ConditionEditor } from "@/components/builder/logic/condition-editor";
+import { DeliverySettings } from "./delivery-settings";
 import { PlanBadge } from "@/components/shared/plan-badge";
 import { Button, ButtonSpinner } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -249,13 +248,6 @@ export function TemplateEditor({
       router.push(`/forms/${formId}/integrations?section=pdf`);
     });
 
-  const triggerLabel =
-    settings.trigger === "every"
-      ? "Every new response"
-      : settings.trigger === "matching"
-        ? "Responses that match"
-        : "Only by hand";
-
   return (
     <div className="flex flex-col gap-4" data-testid="doc-template-editor">
       <div className="flex flex-wrap items-center gap-3">
@@ -422,34 +414,15 @@ export function TemplateEditor({
         </section>
 
         <aside className="flex flex-col gap-4">
-          <div className="bg-card flex flex-col gap-3 rounded-lg border p-3">
-            <h2 className="text-sm font-semibold">Settings</h2>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="doc-trigger">Make a document</Label>
-              <Select
-                value={settings.trigger}
-                onValueChange={(v) =>
-                  set({ trigger: v as DocTemplateSettings["trigger"] })
-                }
-              >
-                <SelectTrigger id="doc-trigger" className="w-full">
-                  <SelectValue>{triggerLabel}</SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="every">Every new response</SelectItem>
-                  <SelectItem value="matching">Responses that match</SelectItem>
-                  <SelectItem value="manual">Only by hand</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            {settings.trigger === "matching" && (
-              <ConditionEditor
-                schema={schema}
-                value={settings.condition}
-                onChange={(condition) => set({ condition })}
-                label="Only when"
-              />
-            )}
+          <DeliverySettings
+            settings={settings}
+            onChange={set}
+            schema={schema}
+            hasEmailQuestion={hasEmailQuestion}
+            confirmationOn={confirmationOn}
+            driveLinked={driveLinked}
+            makeLabel="Make a document"
+          >
             {initial.kind === "docx" && (
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="doc-output">Output</Label>
@@ -470,73 +443,7 @@ export function TemplateEditor({
                 </Select>
               </div>
             )}
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="doc-file-name">File name</Label>
-              <Input
-                id="doc-file-name"
-                maxLength={120}
-                value={settings.fileName}
-                onChange={(e) => set({ fileName: e.target.value })}
-              />
-            </div>
-            <Toggle
-              label="Respondent can download it"
-              hint="A button on the ending page; the link works for 24 hours."
-              checked={settings.respondentDownload}
-              onChange={(respondentDownload) => set({ respondentDownload })}
-            />
-            {settings.respondentDownload && (
-              <Input
-                aria-label="Button text"
-                maxLength={60}
-                value={settings.buttonText}
-                placeholder={DEFAULT_BUTTON_TEXT}
-                onChange={(e) => set({ buttonText: e.target.value })}
-              />
-            )}
-            <Toggle
-              label="Attach to the confirmation email"
-              hint={
-                !hasEmailQuestion
-                  ? "Needs an email question on the form."
-                  : !confirmationOn
-                    ? "Turn on the confirmation email in Email notifications too."
-                    : "Up to 10 MB attached; bigger ones go as a link."
-              }
-              checked={settings.attachConfirmation}
-              disabled={!hasEmailQuestion}
-              onChange={(attachConfirmation) => set({ attachConfirmation })}
-            />
-            <Toggle
-              label="Attach to new-response emails"
-              checked={settings.attachOwner}
-              onChange={(attachOwner) => set({ attachOwner })}
-            />
-            <Toggle
-              label="Save to Google Drive"
-              hint={
-                driveLinked
-                  ? "In the form's Drive folder."
-                  : "Link Google Drive on the Integrations page first."
-              }
-              checked={settings.drive}
-              disabled={!driveLinked && !settings.drive}
-              onChange={(drive) => set({ drive })}
-            />
-            {settings.drive && (
-              <Toggle
-                label="A folder for each day"
-                checked={settings.driveByDate}
-                onChange={(driveByDate) => set({ driveByDate })}
-              />
-            )}
-            <Toggle
-              label="Make it again when the response is edited"
-              hint="Old versions stay on the response."
-              checked={settings.remakeOnEdit}
-              onChange={(remakeOnEdit) => set({ remakeOnEdit })}
-            />
-          </div>
+          </DeliverySettings>
 
           <Preview
             formId={formId}
@@ -594,30 +501,6 @@ function starter(catalog: TagEntry[]): string {
   return first
     ? STARTER_HTML.replace("answer.name", first.tag)
     : STARTER_HTML.replace("Dear {{answer.name}},", "Hello,");
-}
-
-function Toggle({
-  label,
-  hint,
-  checked,
-  disabled,
-  onChange,
-}: {
-  label: string;
-  hint?: string;
-  checked: boolean;
-  disabled?: boolean;
-  onChange: (v: boolean) => void;
-}) {
-  return (
-    <label className="flex items-start justify-between gap-3 text-sm">
-      <span className="flex flex-col">
-        <span>{label}</span>
-        {hint && <span className="text-muted-foreground text-xs">{hint}</span>}
-      </span>
-      <Switch checked={checked} disabled={disabled} onCheckedChange={onChange} />
-    </label>
-  );
 }
 
 function PageSetup({

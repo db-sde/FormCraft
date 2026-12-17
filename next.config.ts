@@ -11,11 +11,16 @@ const PRINTER_FILES = [
   "./node_modules/@fontsource/noto-sans*/files/*-normal.woff2",
 ];
 
+/** Fonts a fillable PDF (P3 spec 30) is filled in with (fontkit reads
+ * WOFF, not WOFF2). */
+const FILLER_FILES = ["./node_modules/@fontsource/noto-sans*/files/*-normal.woff"];
+
 const nextConfig: NextConfig = {
   serverExternalPackages: ["@sparticuz/chromium", "playwright-core"],
   outputFileTracingIncludes: {
-    "/api/documents/run": PRINTER_FILES,
+    "/api/documents/run": [...PRINTER_FILES, ...FILLER_FILES],
     "/api/forms/[id]/document-templates/preview": PRINTER_FILES,
+    "/api/forms/[id]/pdf-templates/[templateId]/preview": FILLER_FILES,
   },
   // Don't advertise the framework (X-Powered-By: Next.js).
   poweredByHeader: false,

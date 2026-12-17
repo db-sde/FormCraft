@@ -1019,3 +1019,18 @@ scored_with}`) and saves it in the submit transaction.
 - Triggers queue files in `private.storage_deletions` when a document,
   a Trash snapshot holding documents, or a template with a Word file is
   deleted (not when a response goes to Trash).
+
+## Fillable PDFs (migration 146, P3 spec 30)
+
+- `pdf_templates`: a form's fillable PDFs: the file in the private
+  `document-templates` bucket (`source_path`, `source_name`,
+  `source_sha256`, `source_bytes`, `page_count` up to 50,
+  `page_sizes`), `fields` (read from the file plus drawn boxes, up to
+  300), `links`, `settings`, `version`, `made_form_id` (the last form
+  made from it) and `missing_notified`. Members read; the server
+  writes after an editor check.
+- `generated_documents.pdf_template_id` (on delete set null), with a
+  unique index for one automatic copy per response and PDF.
+- The `document-templates` bucket takes PDFs up to 20 MB. A trigger
+  queues the file in `private.storage_deletions` when a PDF is deleted
+  or a new version replaces it.

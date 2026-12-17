@@ -20,6 +20,16 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "renaming a tag key for document templates (P3 spec 29): after an editor check, updates the form's keys and rewrites its templates (server-written)",
   "src/app/api/forms/[id]/document-templates/preview/route.ts":
     "a template preview (P3 spec 29): after an editor check, fills the template with a chosen response (view_responses checked) or stand-in values and prints it; nothing is stored, rate limited per member",
+  "src/app/api/forms/[id]/pdf-templates/route.ts":
+    "uploading a fillable PDF (P3 spec 30): after an editor and plan check, reads its fields, stores it in the private templates bucket and writes the row (server-written table); rate limited per member",
+  "src/app/api/forms/[id]/pdf-templates/[templateId]/route.ts":
+    "saving or deleting a fillable PDF (P3 spec 30): after an editor check, checks each link against the form's questions and writes the row (server-written table)",
+  "src/app/api/forms/[id]/pdf-templates/[templateId]/source/route.ts":
+    "showing a fillable PDF in the mapper (P3 spec 30): the member's own client must read the row first (RLS), then the file is read from the private bucket with the service role",
+  "src/app/api/forms/[id]/pdf-templates/[templateId]/preview/route.ts":
+    "a fillable PDF preview (P3 spec 30): after an editor check, fills it with the newest response (view_responses checked) or stand-in values; nothing is stored, rate limited per member",
+  "src/app/api/forms/[id]/pdf-templates/[templateId]/make-form/route.ts":
+    "making a form from a fillable PDF (P3 spec 30): after editor and form-limit checks, copies the stored PDF for the new form and writes its row (server-written table)",
   "src/app/api/f/[formId]/choices/[questionId]/route.ts":
     "a dependent dropdown's choices (P3 spec 57): anonymous respondents ask for one level under the answers above, so the published version and the workspace's list (or GeoNames places) are read with the service role; it returns only that level's choices, rate limited per IP",
   "src/app/api/cron/places/route.ts":

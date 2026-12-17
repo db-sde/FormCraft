@@ -413,12 +413,13 @@ export default async function ResponseDetailPage({
   }
 
   // Documents from the owner's own templates (P3 spec 29).
-  const [{ data: madeDocs }, { data: docTemplates }] = completed
+  // Fillable PDFs (spec 30) are made again the same way.
+  const [{ data: madeDocs }, { data: htmlTemplates }, { data: pdfTemplates }] = completed
     ? await Promise.all([
         supabase
           .from("generated_documents")
           .select(
-            "id, file_name, format, status, error, size_bytes, document_template_id, template_name, template_version, made_by, created_at",
+            "id, file_name, format, status, error, size_bytes, document_template_id, pdf_template_id, template_name, template_version, made_by, created_at",
           )
           .eq("response_id", responseId)
           .order("created_at", { ascending: false }),
@@ -427,8 +428,14 @@ export default async function ResponseDetailPage({
           .select("id, name, version")
           .eq("form_id", formId)
           .order("created_at"),
+        supabase
+          .from("pdf_templates")
+          .select("id, name, version")
+          .eq("form_id", formId)
+          .order("created_at"),
       ])
-    : [{ data: [] }, { data: [] }];
+    : [{ data: [] }, { data: [] }, { data: [] }];
+  const docTemplates = [...(htmlTemplates ?? []), ...(pdfTemplates ?? [])];
   const templateDocuments: ResponseDocument[] = (madeDocs ?? []).map((d) => ({
     id: d.id,
     fileName: d.file_name,
@@ -436,7 +443,7 @@ export default async function ResponseDetailPage({
     status: d.status as ResponseDocument["status"],
     error: d.error,
     sizeBytes: d.size_bytes,
-    templateId: d.document_template_id,
+    templateId: d.document_template_id ?? d.pdf_template_id,
     templateName: d.template_name,
     templateVersion: d.template_version,
     madeBy: d.made_by,
@@ -633,12 +640,12 @@ export default async function ResponseDetailPage({
         </nav>
       )}
 
-      {(templateDocuments.length > 0 || (docTemplates ?? []).length > 0) && (
+      {(templateDocuments.length > 0 || docTemplates.length > 0) && (
         <ResponseDocuments
           formId={formId}
           responseId={responseId}
           documents={templateDocuments}
-          templates={entitlements.document_templates ? (docTemplates ?? []) : []}
+          templates={entitlements.document_templates ? docTemplates : []}
           canMake={!viewOnly && entitlements.document_templates}
         />
       )}

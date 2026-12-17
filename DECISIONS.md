@@ -7157,3 +7157,71 @@ definer` function (service role only) that locks the attempt row
   the missing tags.
 - **Audit:** `document_template.saved`, `document_template.deleted`,
   `document_template.key_renamed`, `document.made_again`.
+
+## 2026-12-17 — P3 pack, spec 30: fillable PDFs (migration 146)
+
+- **Reading:** pdf-lib reads the AcroForm (names, kinds, boxes on each
+  page, tooltips, comb and maximum length, multi-line, options, a date
+  format from the field's AFDate script). A password-locked file and an
+  XFA-only form are refused with the spec's words; a hybrid form (XFA
+  plus AcroForm fields) is accepted and filled through its AcroForm,
+  its XFA part dropped. Over 50 pages or 300 fields is refused; a file
+  with no fields is accepted with "No fields found. Draw boxes where
+  the answers should go." The browser shows pages with pdf.js, the file
+  streamed through our own route (members only; the bucket stays
+  private).
+- **Links** (`pdf_templates.links`, field id → link): an answer, a
+  response detail (number, date, form title, workspace name), fixed
+  text, or left empty; font size Auto (10 pt down to 6 in half points,
+  then cut with "…" and logged) or 6–14; alignment; capitals; a
+  checkbox's "ticked when"; a radio or list's option map. Saving
+  refuses a link to a question not on the draft, or an answer that
+  can't fill the field (a file upload never fills text; only a
+  signature fills a signature).
+- **Auto-link** runs in the browser, without AI: field names and
+  tooltips against question titles and tag keys (common words dropped,
+  a few synonym groups such as name/applicant, PIN/postcode, mobile/
+  phone), only where the answer fits, skipping ties and questions
+  already used, never over the owner's links; each guess is marked
+  "Check" until the owner says it looks right.
+- **Drawn boxes** (Text, Checkbox, Date, Signature) are always drawn as
+  text or ticks onto the page, not added as PDF fields, so they look
+  the same flattened or not. Built-in plus drawn stay at 300 at most.
+- **Filling:** Haikuform draws the values itself (Noto fonts per
+  script, so Marathi prints in Devanagari) and removes the fields when
+  flattening (the default). Kept editable, text fields get the value
+  and an appearance in one font, the field's main script. Line breaks
+  in single-line fields become ", ". JavaScript, open actions and field
+  actions are stripped from every output. What didn't fit or match
+  ("No PDF option for 'Part-time' in Course") is the fill log, kept in
+  the ready document's `error` and shown under it on the response.
+- **Jobs** are spec 29's: `generated_documents` rows with
+  `pdf_template_id`, the same queue, retries at 1/5/30 minutes, 30 s
+  per PDF, the monthly documents count, respondent download, email
+  attachments and Drive. "From an automation" waits for spec 27; a
+  signature field going to a spec 28 signer waits for spec 28.
+- **Make a form:** one question per field in reading order (page, then
+  top to bottom, then left to right), titled by the tooltip or a
+  readable name; text → short or long text (multi-line or taller than
+  40 pt), checkbox → yes/no, radio/dropdown → single choice, date →
+  date, signature → signature. Fields linked to fixed text, a response
+  detail or left empty aren't asked. One page per PDF page, the
+  progress label "Page 1 of 3". The new form gets its own copy of the
+  file and a PDF row linked to its questions (every response,
+  respondent download on, the note on); if anything fails the new form
+  and the copy are removed.
+- **Note on the form** (screen pdf-m1): "This form fills in
+  {file}. You can download the filled PDF at the end." when a PDF has
+  the note on and respondent download on.
+- **New version:** uploading over a PDF keeps the links of fields with
+  the same name and kind, and the drawn boxes; the old file is removed.
+- **Deleted questions:** after a publish, a PDF linking to a question
+  the form no longer has shows "Not linked" there and emails whoever
+  last saved it once per missing question.
+- **Plans:** Pro and up (the `document_templates` feature); 5 PDFs a
+  form on Pro, 20 on Business, Agency and Enterprise
+  (`pdf_templates_per_form`). Uploads 10 an hour per member, previews
+  20 a minute. Preview uses the newest response when the member may
+  see responses, otherwise stand-in values (digits in comb boxes).
+- **Audit:** `pdf_template.uploaded`, `pdf_template.saved`,
+  `pdf_template.deleted`, `pdf_template.form_made`.

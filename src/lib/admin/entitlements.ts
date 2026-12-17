@@ -30,6 +30,11 @@ export const ENTITLEMENTS: Record<string, Entitlement> = {
     label: "Document templates per form",
     unit: "count",
   },
+  pdf_templates_per_form: {
+    kind: "limit",
+    label: "Fillable PDFs per form",
+    unit: "count",
+  },
   recording_seconds: { kind: "limit", label: "Longest recording", unit: "seconds" },
   booking_types: { kind: "limit", label: "Booking types", unit: "count" },
   api_keys: { kind: "limit", label: "API keys", unit: "count" },

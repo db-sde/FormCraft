@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { test, expect, type Page } from "@playwright/test";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import {
@@ -9,6 +9,8 @@ import {
   loginViaUI,
 } from "./helpers";
 import { PAGE_ROUTES } from "./routes";
+import { readPdf } from "@/domains/fillable-pdfs/read";
+import { scholarshipPdf } from "../fixtures/scholarship-pdf";
 import type { Json } from "@/lib/supabase/database.types";
 
 /**
@@ -222,6 +224,33 @@ test.describe("smoke: every page renders cleanly", () => {
       signedIn["/lists"] = "/lists";
       signedIn["/forms/[id]/integrations/documents/[templateId]"] =
         `/forms/${formId}/integrations/documents/new`;
+      // A fillable PDF (P3 spec 30), shown with pdf.js.
+      const pdfBytes = await scholarshipPdf();
+      const read = await readPdf(pdfBytes);
+      const pdfPath = `${workspace!.id}/${formId}/${randomUUID()}.pdf`;
+      await adminClient()
+        .storage.from("document-templates")
+        .upload(pdfPath, pdfBytes, { contentType: "application/pdf" });
+      const { data: pdfTemplate } = await adminClient()
+        .from("pdf_templates")
+        .insert({
+          workspace_id: workspace!.id,
+          form_id: formId,
+          name: "Scholarship application",
+          source_path: pdfPath,
+          source_name: "Scholarship application.pdf",
+          source_sha256: createHash("sha256").update(pdfBytes).digest("hex"),
+          source_bytes: pdfBytes.byteLength,
+          page_count: read.pageCount,
+          page_sizes: read.pageSizes,
+          fields: read.fields as unknown as Json,
+          created_by: user.userId,
+          updated_by: user.userId,
+        })
+        .select("id")
+        .single();
+      signedIn["/forms/[id]/integrations/pdfs/[templateId]"] =
+        `/forms/${formId}/integrations/pdfs/${pdfTemplate!.id}`;
       // Not an agency: the page says what the Agency plan adds.
       signedIn["/clients"] = "/clients";
       // Not an agency either: the brand kit says which plan has it.

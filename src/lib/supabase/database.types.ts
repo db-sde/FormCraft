@@ -3218,6 +3218,13 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
+            foreignKeyName: "generated_documents_pdf_template_id_fkey";
+            columns: ["pdf_template_id"];
+            isOneToOne: false;
+            referencedRelation: "pdf_templates";
+            referencedColumns: ["id"];
+          },
+          {
             foreignKeyName: "generated_documents_response_id_fkey";
             columns: ["response_id"];
             isOneToOne: false;
@@ -4170,6 +4177,98 @@ export type Database = {
             columns: ["response_id"];
             isOneToOne: true;
             referencedRelation: "responses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      pdf_templates: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          fields: Json;
+          form_id: string;
+          id: string;
+          links: Json;
+          made_form_id: string | null;
+          missing_notified: string[];
+          name: string;
+          page_count: number;
+          page_sizes: Json;
+          settings: Json;
+          source_bytes: number;
+          source_name: string;
+          source_path: string;
+          source_sha256: string;
+          updated_at: string;
+          updated_by: string | null;
+          version: number;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          fields?: Json;
+          form_id: string;
+          id?: string;
+          links?: Json;
+          made_form_id?: string | null;
+          missing_notified?: string[];
+          name: string;
+          page_count: number;
+          page_sizes: Json;
+          settings?: Json;
+          source_bytes: number;
+          source_name: string;
+          source_path: string;
+          source_sha256: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          fields?: Json;
+          form_id?: string;
+          id?: string;
+          links?: Json;
+          made_form_id?: string | null;
+          missing_notified?: string[];
+          name?: string;
+          page_count?: number;
+          page_sizes?: Json;
+          settings?: Json;
+          source_bytes?: number;
+          source_name?: string;
+          source_path?: string;
+          source_sha256?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "pdf_templates_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "pdf_templates_made_form_id_fkey";
+            columns: ["made_form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "pdf_templates_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
             referencedColumns: ["id"];
           },
         ];

@@ -9,9 +9,28 @@ Owner's order: quick wins first (55, 54, 52, 49, 56, 57), then tracks
 A (29, 30, 26, 28, 27, 31), B (39, 40, 41, 42, 62), C (58, 50) and
 D (59, 60, 51, 38). See DECISIONS.md (2026-12-16).
 
+- **Spec 30, fillable PDFs: built, on the branch** (migration 146 not
+  yet on production). Next: spec 26.
+  - Integrations → PDF documents → "Fill in your own PDF": upload (20
+    MB, 50 pages, 300 fields; locked and XFA-only refused, a flat PDF
+    gets "No fields found"); each PDF listed with "N of M fields
+    linked".
+  - The mapper at `/forms/{id}/integrations/pdfs/{pdf}` (screen
+    pdf-01): fields by page, the page drawn with pdf.js and its boxes,
+    the field panel (fill with an answer, a response detail, fixed text
+    or empty; font size, alignment, capitals, "ticked when", option
+    map), Auto-link with "Check" guesses, Draw a field, settings (spec
+    29's, plus Flatten), upload a new version, "Preview with a
+    response", "Make a form from this PDF".
+  - Filled after each response like spec 29's documents (same queue,
+    count, download, emails, Drive); the fill log shows under the
+    document on the response. A form made from a PDF says so at the
+    top (screen pdf-m1).
+  - Waiting on other specs: signer fields (spec 28) and "From an
+    automation" (spec 27).
 - **Spec 29, documents from your own templates: deployed** (migration
   145, b6af059, 17 Dec; CI installs Chromium before the integration
-  tests, 86f2aa4). Next: spec 30.
+  tests, 86f2aa4).
   - Not yet seen on production: a document made by Vercel's Chromium.
   - Integrations → PDF documents → "From your own templates": New
     template (HTML) or Use a Word file; the editor at

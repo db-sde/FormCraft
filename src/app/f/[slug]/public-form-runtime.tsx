@@ -312,6 +312,7 @@ export function PublicFormRuntime({
   repeatQuestionId,
   embedded = false,
   test,
+  pdfNote,
   resumeLinks = false,
   resume = null,
   madeWith = null,
@@ -401,6 +402,8 @@ export function PublicFormRuntime({
   embedded?: boolean;
   /** Opened from a test link (P3 spec 55). */
   test?: { token: string };
+  /** "This form fills in …pdf" on a form made from a PDF (P3 spec 30). */
+  pdfNote?: string;
   formId: string;
   formVersionId: string;
   compiled: CompiledFormV1;
@@ -1691,7 +1694,7 @@ export function PublicFormRuntime({
                         resumeLinks && savesProgress && !kiosk ? finishLater : undefined
                       }
                       notice={
-                        resume && !resume.ok ? RESUME_NOTICE[resume.reason] : undefined
+                        resume && !resume.ok ? RESUME_NOTICE[resume.reason] : pdfNote
                       }
                       submitNote={
                         meta?.askConsent ? (

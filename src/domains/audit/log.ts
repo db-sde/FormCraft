@@ -148,6 +148,10 @@ export type AuditAction =
   | "document_template.deleted"
   | "document_template.key_renamed"
   | "document.made_again"
+  | "pdf_template.uploaded"
+  | "pdf_template.saved"
+  | "pdf_template.deleted"
+  | "pdf_template.form_made"
   // P2 spec 13: sign-ins, workspace security and the log itself.
   | "auth.signed_in"
   | "auth.sign_in_failed"
