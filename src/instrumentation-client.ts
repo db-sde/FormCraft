@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/nextjs";
+import { scrubEvent } from "@/lib/observability/scrub";
 import { z } from "zod";
 
 // Runs in the browser before the app's own code (Next.js loads this
@@ -14,6 +15,8 @@ if (process.env.NEXT_PUBLIC_SENTRY_DSN) {
   Sentry.init({
     dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
     tracesSampleRate: 0,
+    // Personal links' keys never reach a report.
+    beforeSend: scrubEvent,
     // Reports go to this site, which passes them on (src/app/monitoring),
     // so no page's security policy has to allow another host (QA AR1-16).
     tunnel: "/monitoring",

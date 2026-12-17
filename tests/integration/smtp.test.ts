@@ -405,7 +405,7 @@ describe("custom SMTP", () => {
     serverMode = "ok";
     await admin
       .from("outgoing_emails")
-      .update({ next_attempt_at: new Date().toISOString() })
+      .update({ next_attempt_at: new Date(Date.now() - 60_000).toISOString() })
       .eq("workspace_id", workspaceId)
       .eq("label", "Busy");
     await runSmtpQueue(admin, { ...deps(), send });

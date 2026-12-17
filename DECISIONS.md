@@ -7561,3 +7561,63 @@ definer` function (service role only) that locks the attempt row
   over 10 warns), DKIM at `{selector}._domainkey` (Can't tell without a
   selector), DMARC. Advice only; checked after each save, on Check
   again, and daily.
+
+## 2026-12-18 — P3 pack, spec 40: send surveys to a contact list (migration 152)
+
+- **Plan:** `survey_sends` on Starter and up, as written. Daily emails,
+  contacts per list and lists: Starter 200 / 2,000 / 5, Pro 1,000 /
+  10,000 / 25, Business and up 5,000 / 50,000 / unlimited. Invites and
+  reminders count against the day (in the workspace's time zone); test
+  emails don't. Agencies: 20,000 a day across all clients (UTC day).
+- **Where:** a new **Contacts** page (sidebar, after Leads) for lists
+  and contacts, and **Email to a list** on a form's Share page with
+  "Sends on this form"; each send has its own page,
+  `/forms/{id}/share/email/{sendId}` (setup while a draft, then status).
+- **Links:** `/s/` is taken by signing links, so personal survey links
+  are `/i/{token}` and the Unsubscribe page is `/u/{id}.{signature}`.
+  The token is an HMAC of the recipient's id with the app's secret
+  (so reminders can carry the same link); only its SHA-256 is stored,
+  set when the invite goes. Links close 30 days after the invite, or
+  with the form. Pages are no-referrer, no-store and noindex, on the
+  app and custom domains. Error reports have link keys removed (a
+  Sentry `beforeSend` for every token path), and our own logs carry ids
+  only.
+- **Prefill** reuses the Sheets prefill path: the link fills hidden
+  fields the published form declares and prefillable questions, and
+  locked answers are enforced by the completion route as for Sheet
+  links. The response is tied to the recipient at start; a trigger on
+  the response's status marks them Started (first answer) and
+  Completed. A completed recipient's link says "You've already
+  answered. Thanks!" (or opens the edit when the form allows edits).
+- **Unsubscribe:** List-Unsubscribe is the https one-click link only
+  (no mailto: Haikuform receives no mail). Opening `/u/…` only asks;
+  the button (or the one-click POST) unsubscribes the contact from
+  every survey the workspace sends. Someone who already completed stays
+  Completed.
+- **Bounces and complaints** come from the existing Resend webhook by
+  the survey email's message id: the recipient and the contact are
+  marked, queued invites to them are skipped, and the address goes on
+  a hashed suppression list shared by all workspaces. Each webhook
+  event is applied once.
+- **Auto-pause:** after 200 sent, more than 5% bounces or 0.3%
+  complaints pauses the send and emails the workspace's admins
+  ("We paused 'December NPS' because 7% of emails bounced. Check the
+  list before resuming."). Three automatic pauses in 30 days stop
+  sending for the workspace until support clears it
+  (`workspaces.surveys_cleared_at`; a staff screen for it is later).
+- **Sending:** every minute, 100 at a time through Resend's batch
+  endpoint, inside the send's window; a 429 or 5xx retries after 1, 5
+  and 30 minutes. From is the owner's From name at `SURVEY_EMAIL_FROM`
+  (a separate sending subdomain), or the agency's verified domain under
+  white-label. Reply-to must be a member's address or on a verified
+  domain of the workspace.
+- **Lists:** a contact belongs to the workspace (merged by email) and
+  can be on many lists; imports fill empty fields only and never
+  overwrite a hand edit. Response and Sheet lists are read again before
+  each send (Sheets also daily; row 1 names the columns). A list a send
+  used can't be deleted (its contacts can).
+- **Time zone:** the workspace's, set by its first send's picker; later
+  sends use it.
+- **Left for spec 41:** recurring surveys and the first question
+  inside the email (`schedule_id`, `wave_no`, `first_question_in_email`
+  and `inmail_answer` are in the schema, unused).

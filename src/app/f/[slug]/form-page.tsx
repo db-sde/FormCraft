@@ -123,6 +123,16 @@ export type PublicQuery = {
 /** Opened from a test link (P3 spec 55), already checked. */
 export type TestView = { token: string; draft: boolean };
 
+/** Opened from a personal survey link (P3 spec 40), already checked:
+ * what the contact's fields fill in. */
+export type InviteView = {
+  token: string;
+  answers: Record<string, unknown>;
+  locked: string[];
+  lockToken?: string;
+  hidden: Record<string, string>;
+};
+
 /**
  * The public form, for /f/{slug} and for a test link /t/{token}. A test
  * is the real form (logic, piping, payments, password) but is never a
@@ -133,6 +143,7 @@ export async function renderPublicForm(
   slug: string,
   query: PublicQuery,
   test?: TestView,
+  invite?: InviteView,
 ) {
   // Set by the embed code on the Share page.
   const embedded = query.embed === "1";
@@ -542,6 +553,7 @@ export async function renderPublicForm(
     lookOnly,
     experimentId: experimentId,
     test: test ? { token: test.token } : undefined,
+    invite,
     // A resume link keeps the variant its response was served.
     variant:
       resume?.ok && resume.response.variant

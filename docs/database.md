@@ -1178,3 +1178,39 @@ scored_with}`) and saves it in the submit transaction.
   `smtp_take_slot`, `smtp_prune`. Deleting settings (or a retired
   secret) deletes the Vault secret.
 - pg_cron `haikuform-smtp` calls `/api/cron/smtp` every minute.
+
+## Survey sends (migration 152, P3 spec 40)
+
+- `workspaces.time_zone` (from the first send) and
+  `workspaces.surveys_cleared_at` (support clears a stopped workspace).
+- `contacts`: one per email per workspace (lower-cased), `first_name`,
+  `last_name`, `fields` (custom fields by key), `edited` (fields
+  changed by hand, never overwritten by imports), `status`
+  active/unsubscribed/bounced/complained with `status_at`.
+- `contact_lists` (`source` csv/responses/sheet, `source_ref`,
+  `field_names`, `last_synced_at`, `last_error`) and
+  `contact_list_members`.
+- `survey_sends`: a form's send to a list (`email` settings, `status`
+  draft/scheduled/sending/paused/sent/cancelled, `time_zone`, sending
+  window in minutes, `scheduled_at`, `started_at`, `paused_reason`,
+  `auto_paused_at`, `manual_reminder_at`). A list a send used can't be
+  deleted on its own.
+- `survey_send_recipients`: one per contact per send (`status`
+  queued/sent/opened/started/completed/bounced/unsubscribed/skipped/
+  failed, `skip_reason`, `token_hash` — SHA-256 of the link's token,
+  which is never stored — `provider_message_id`, timestamps,
+  `response_id`, `reminders_sent`, retry and lock columns). Members
+  read every column but `token_hash`.
+- `survey_messages` (provider message id → recipient),
+  `survey_email_events` (webhook events applied once),
+  `survey_suppressions` (hashed addresses that bounced or complained),
+  `send_daily_usage` and `agency_send_usage` (the daily caps). Server
+  only, except members read their own usage.
+- Functions (service role): `contacts_import` (merge, keeps hand
+  edits, list size limit), `contacts_list_keep`, `survey_audience`,
+  `survey_add_recipients`, `survey_reserve` / `survey_release` (caps),
+  `survey_claim` (invites and due reminders, skip locked),
+  `survey_invite` (a link by its token's hash), `survey_send_stats`,
+  `survey_prune`. A trigger on `responses.status` marks the linked
+  recipient Started or Completed.
+- pg_cron `haikuform-surveys` calls `/api/cron/surveys` every minute.

@@ -222,6 +222,7 @@ test.describe("smoke: every page renders cleanly", () => {
       signedIn["/blocks/[id]"] = `/blocks/${block!.id}`;
       // Dependent dropdowns' lists (P3 spec 57).
       signedIn["/lists"] = "/lists";
+      signedIn["/contacts"] = "/contacts";
       signedIn["/forms/[id]/integrations/documents/[templateId]"] =
         `/forms/${formId}/integrations/documents/new`;
       // A fillable PDF (P3 spec 30), shown with pdf.js.
@@ -312,6 +313,29 @@ test.describe("smoke: every page renders cleanly", () => {
         .single();
       signedIn["/forms/[id]/automations/[automationId]"] =
         `/forms/${formId}/automations/${automation!.id}`;
+      // A send to a contact list (P3 spec 40), a draft.
+      const { data: surveySend } = await adminClient()
+        .from("survey_sends")
+        .insert({
+          workspace_id: workspace!.id,
+          form_id: formId,
+          name: "Smoke send",
+          email: {
+            fromName: "Smoke",
+            replyTo: "",
+            subject: "Hello",
+            message: "Hi",
+            button: "Start",
+            postalAddress: "",
+            prefill: [],
+            reminders: [],
+          },
+          created_by: user.userId,
+        })
+        .select("id")
+        .single();
+      signedIn["/forms/[id]/share/email/[sendId]"] =
+        `/forms/${formId}/share/email/${surveySend!.id}`;
       for (const [route, path] of Object.entries(signedIn)) {
         await expectHealthy(page, path, problems);
         visited.add(route);
@@ -378,6 +402,21 @@ test.describe("smoke: every page renders cleanly", () => {
         page.getByRole("heading", { name: "This link isn't valid" }),
       ).toBeVisible();
       visited.add("/s/[token]");
+      // A survey link and an unsubscribe link that don't work (P3 spec 40).
+      await expectHealthy(page, `/i/${"x".repeat(43)}`, problems);
+      await expect(
+        page.getByRole("heading", { name: "This survey has closed." }),
+      ).toBeVisible();
+      visited.add("/i/[token]");
+      await expectHealthy(
+        page,
+        `/u/00000000-0000-0000-0000-000000000000.${"x".repeat(22)}`,
+        problems,
+      );
+      await expect(
+        page.getByRole("heading", { name: "This link isn't valid." }),
+      ).toBeVisible();
+      visited.add("/u/[token]");
       await expectHealthy(page, "/verify", problems);
       await expect(
         page.getByRole("heading", { name: "Check a signed document" }),

@@ -43,6 +43,8 @@ export type EmailEvent =
   | { kind: "soft_bounce"; messageId: string; message: string | null; from?: string }
   | { kind: "complaint"; messageId: string; to: string[]; from?: string }
   | { kind: "delivered"; messageId: string; from?: string }
+  /** Survey emails' open pixel, as the provider saw it (P3 spec 40). */
+  | { kind: "opened"; messageId: string; from?: string }
   | { kind: "ignored" };
 
 /** What one provider event means for the log. */
@@ -77,6 +79,8 @@ export function readEmailEvent(payload: unknown): EmailEvent {
       return { kind: "complaint", messageId, to, ...from };
     case "email.delivered":
       return { kind: "delivered", messageId, ...from };
+    case "email.opened":
+      return { kind: "opened", messageId, ...from };
     default:
       return { kind: "ignored" };
   }

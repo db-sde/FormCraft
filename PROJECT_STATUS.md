@@ -9,10 +9,35 @@ Owner's order: quick wins first (55, 54, 52, 49, 56, 57), then tracks
 A (29, 30, 26, 28, 27, 31), B (39, 40, 41, 42, 62), C (58, 50) and
 D (59, 60, 51, 38). See DECISIONS.md (2026-12-16).
 
+- **Spec 40, send surveys to a contact list: built, on
+  `claude/hardening`, not deployed** (migration 152 not applied to
+  production yet). Next: specs 41, 42, 62, then tracks C and D; all
+  migrations go to production together at the end, with the owner's OK.
+  - Contacts page (Starter and up): lists from a CSV (mapped columns,
+    up to 20 custom fields, the permission tick, a report naming bad
+    rows), past responses (an email question, optional name and
+    consent) or a Google Sheet (read again before each send and
+    daily). Contacts merge by email; hand edits are kept.
+  - Share → Email to a list: the setup screen (list, from, reply-to,
+    subject, message with `{{field|fallback}}`, button, postal address,
+    what each field fills in, now or scheduled, a sending window in the
+    workspace's time zone, up to 2 reminders, preview, a test to
+    yourself) and the confirm dialog with who's skipped and how it
+    spreads over days; then the status screen (sent, opened, started,
+    completed, response rate, filters, search, CSV, pause, resume,
+    cancel the rest, a reminder now, per-day sends and bounce rate).
+  - Daily caps: Starter 200, Pro 1,000, Business+ 5,000 (invites and
+    reminders; tests don't count); agencies 20,000 a day across clients.
+  - Personal links `/i/{token}` fill in the contact's details and
+    tie the response to them (Started, Completed); closed after 30
+    days or with the form. One-click unsubscribe (List-Unsubscribe),
+    the `/u/` page, hard bounces and complaints from the webhook, a
+    hashed suppression list, and auto-pause above 5% bounces or 0.3%
+    complaints after 200 (three in 30 days stops sending).
+  - Owner config: `SURVEY_EMAIL_FROM` (a verified sending subdomain)
+    and `email.opened` on the Resend webhook.
 - **Spec 39, custom SMTP: built, on `claude/hardening`, not deployed**
-  (migration 151 not applied to production yet). Next: specs 40, 41,
-  42, 62, then tracks C and D; all migrations go to production
-  together at the end, with the owner's OK.
+  (migration 151 not applied to production yet).
   - Settings → Email (Pro and up): Haikuform's email or your own SMTP
     server, Test and save, Send a test email, the DNS panel (SPF, DKIM,
     DMARC), recent events, resend held emails; the failing banner here

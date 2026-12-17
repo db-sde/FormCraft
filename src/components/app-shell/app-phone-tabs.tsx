@@ -28,6 +28,7 @@ const CLIENTS_TAB = {
 /** What the phone header calls the page, for the tab pages. */
 export function phoneTitleFor(pathname: string): string | null {
   if (pathname === "/brand-kit") return "Brand kit";
+  if (pathname === "/contacts") return "Contacts";
   for (const tab of [...TABS, CLIENTS_TAB]) {
     if (tab.match.some((m) => pathname === m || pathname.startsWith(`${m}/`))) {
       return tab.label;

@@ -483,6 +483,9 @@ async function customDomain(request: NextRequest, host: string, event: NextFetch
     // …and the ending page's document from the owner's template (P3
     // spec 29), with the link the submit gave it.
     /^\/api\/documents\/[0-9a-f-]{36}(\/file)?$/.test(path) ||
+    // …and a survey email's unsubscribe and open pixel (P3 spec 40).
+    path === "/api/surveys/unsubscribe" ||
+    path === "/api/surveys/open" ||
     path === "/favicon.ico"
   ) {
     const response = NextResponse.next({ request: { headers } });
@@ -496,7 +499,8 @@ async function customDomain(request: NextRequest, host: string, event: NextFetch
     return portalPage(request, headers, `${PORTAL_ON_DOMAIN}${portal[1] ?? ""}`);
   // A respondent's approval status page (P3 spec 26).
   if (APPROVAL_PAGE.test(path)) return reportPage(request, headers);
-  if (TEST_PAGE.test(path)) return testPage(request, headers);
+  if (TEST_PAGE.test(path) || INVITE_PAGE.test(path)) return testPage(request, headers);
+  if (UNSUBSCRIBE_PAGE.test(path)) return reportPage(request, headers);
   if (BLOCK_PAGE.test(path)) return blockPage(headers);
   // Stripe brings respondents back to /f/<slug>/payment (P2.17).
   const payment = /^\/f\/([a-z0-9][a-z0-9-]{0,80})\/payment\/?$/.exec(path);
@@ -579,6 +583,10 @@ function editPage(request: NextRequest, headers: Headers): NextResponse {
 
 /** A test link (P3 spec 55): `/t/<token>`. */
 const TEST_PAGE = /^\/t\/[A-Za-z0-9_-]{43}\/?$/;
+/** A personal survey link (P3 spec 40): `/i/<token>`, a form page like a
+ * test link's. Its Unsubscribe page `/u/<recipient>.<signature>`. */
+const INVITE_PAGE = /^\/i\/[A-Za-z0-9_-]{43}\/?$/;
+const UNSUBSCRIBE_PAGE = /^\/u\/[0-9a-f-]{36}\.[A-Za-z0-9_-]{22}\/?$/;
 
 /** A test link, on the app or a form's own domain: a form page (no
  * owner code, so the form's policy without its code hosts), sending no
@@ -737,13 +745,14 @@ async function route(incoming: NextRequest, event: NextFetchEvent) {
     REPORT_PAGE.test(path) ||
     APPROVAL_PAGE.test(path) ||
     REVIEW_PAGE.test(path) ||
-    SIGN_PAGE.test(path)
+    SIGN_PAGE.test(path) ||
+    UNSUBSCRIBE_PAGE.test(path)
   ) {
     const headers = new Headers(request.headers);
     headers.delete(CUSTOM_DOMAIN_HEADER);
     return reportPage(request, headers);
   }
-  if (TEST_PAGE.test(path)) {
+  if (TEST_PAGE.test(path) || INVITE_PAGE.test(path)) {
     const headers = new Headers(request.headers);
     headers.delete(CUSTOM_DOMAIN_HEADER);
     return testPage(request, headers);

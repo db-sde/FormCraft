@@ -26,6 +26,7 @@ import {
   TOO_MANY_TESTS,
 } from "@/domains/testing/links";
 import { trimTestResponses } from "@/domains/testing/responses";
+import { ANSWERED, CLOSED, inviteForStart, linkResponse } from "@/domains/surveys/invite";
 import { apiError, getClientIp, notOpenResponse, readJsonBody } from "../shared";
 import { isWorkspaceMemberVisit } from "@/lib/auth/member-visit";
 import { countryRefusal } from "@/domains/geo/server";
@@ -65,6 +66,9 @@ const StartBody = z.object({
   /** A test link's token (P3 spec 55). The server checks it; without a
    * valid one the response is a live one. */
   testToken: z.string().max(64).optional(),
+  /** A personal survey link's token (P3 spec 40): the response is tied
+   * to its recipient, with the contact's hidden values. */
+  inviteToken: z.string().max(64).optional(),
 });
 
 export async function POST(request: NextRequest) {
@@ -145,6 +149,23 @@ export async function POST(request: NextRequest) {
     test = { linkId: link.id, target: link.target };
   }
 
+  // A personal survey link (P3 spec 40): checked here; a closed or
+  // already-answered link starts nothing.
+  let invite: { recipientId: string; hidden: Record<string, string> } | null = null;
+  if (parsed.data.inviteToken && !test) {
+    const found = await inviteForStart(
+      createAdminClient(),
+      parsed.data.inviteToken,
+      parsed.data.formId,
+    );
+    if (found === "closed") return apiError("form_closed", CLOSED.title, 410);
+    if (found === "answered") return apiError("form_closed", ANSWERED.title, 410);
+    if (found) {
+      invite = found;
+      parsed.data.hidden = { ...(parsed.data.hidden ?? {}), ...found.hidden };
+    }
+  }
+
   try {
     const admin = createAdminClient();
     // Restrict by country (P3 spec 54): a test link is never blocked.
@@ -181,6 +202,7 @@ export async function POST(request: NextRequest) {
       test,
     });
     if (test) after(() => trimTestResponses(admin, formId).catch(() => null));
+    if (invite) await linkResponse(admin, invite.recipientId, result.responseId);
 
     // A response row only gets created here — never on a resumed
     // session (see PublicFormRuntime) — so this is exactly the "valid

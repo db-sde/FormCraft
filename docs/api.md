@@ -1262,3 +1262,23 @@ returned.
 - `POST /api/cron/smtp` (CRON_SECRET): sends queued emails through
   workspaces' own servers (retries, fallback, alerts), re-checks DNS
   daily, and tidies up hourly.
+
+## Survey sends (P3 spec 40)
+
+The Contacts page and Share → Email to a list use server actions
+(editors, Starter and up). Respondent routes need no account.
+
+- `POST /api/contacts/import` (multipart: `file` up to 10 MB and 50,000
+  rows, `mapping` JSON, `permission=yes`, `name` or `listId`): parsed
+  on the server; returns the report. 20 imports an hour per workspace.
+- `GET /api/contacts/export.csv[?list=]` and
+  `GET /api/forms/{id}/sends/{sendId}/recipients.csv`: CSVs, audited.
+- `GET /i/{token}`: the respondent's form, filled in;
+  `POST /api/responses/start` takes `inviteToken` and ties the
+  response to the recipient (`410 form_closed` when answered or closed).
+- `POST /api/surveys/unsubscribe?t=`: one-click (RFC 8058) and the
+  `/u/{token}` page's button. `GET /api/surveys/open?t=`: the open
+  pixel.
+- `POST /api/cron/surveys` (CRON_SECRET): every minute.
+- `/api/email/events` also applies `email.opened`, and bounces and
+  complaints of survey emails, to their recipients.

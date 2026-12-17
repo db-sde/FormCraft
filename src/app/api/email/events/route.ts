@@ -4,11 +4,12 @@ import { readEmailEvent, verifyEmailEvent } from "@/domains/notifications/email-
 import { suppressedMessage } from "@/domains/notifications/owner-rules";
 import { defaultSender } from "@/domains/notifications/mailer";
 import { recordDomainEvent } from "@/domains/white-label/email-domains";
+import { applySurveyEvent } from "@/domains/surveys/events";
 
 /**
  * Bounces and complaints from the email provider (OWNER-EMAILS.md §8).
  * Set up in Resend → Webhooks with this URL and the events
- * email.bounced, email.complained and email.delivered; its signing
+ * email.bounced, email.complained, email.delivered and email.opened; its signing
  * secret is RESEND_WEBHOOK_SECRET. After a hard bounce or a complaint
  * the address gets no more new-response emails, and the form's email
  * status says why.
@@ -44,6 +45,18 @@ export async function POST(request: NextRequest) {
   if (event.kind === "ignored") return NextResponse.json({ ok: true });
 
   const admin = createAdminClient();
+  // Survey emails' opens (P3 spec 40) concern nothing else.
+  if (event.kind === "opened") {
+    await applySurveyEvent(admin, request.headers.get("svix-id"), {
+      kind: "opened",
+      messageId: event.messageId,
+    }).catch((error) =>
+      console.error(
+        JSON.stringify({ event: "survey_event_failed", error: String(error) }),
+      ),
+    );
+    return NextResponse.json({ ok: true });
+  }
   // Sending health of an agency's own domain (white-label phase B): more
   // than 5% bounces in a day pauses it. Never stops the rest.
   if (event.kind !== "soft_bounce") {
@@ -58,6 +71,23 @@ export async function POST(request: NextRequest) {
         JSON.stringify({ event: "email_domain_event_failed", error: String(error) }),
       ),
     );
+  }
+  // A survey email's bounce or complaint (P3 spec 40) moves its recipient
+  // and contact on; it's not an owner email, so nothing below applies.
+  if (event.kind === "hard_bounce" || event.kind === "complaint") {
+    const applied = await applySurveyEvent(
+      admin,
+      request.headers.get("svix-id"),
+      event.kind === "hard_bounce"
+        ? { kind: "hard_bounce", messageId: event.messageId, message: event.message }
+        : { kind: "complaint", messageId: event.messageId },
+    ).catch((error) => {
+      console.error(
+        JSON.stringify({ event: "survey_event_failed", error: String(error) }),
+      );
+      return false;
+    });
+    if (applied) return NextResponse.json({ ok: true });
   }
   const { data: row } = await admin
     .from("owner_email_log")

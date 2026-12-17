@@ -44,6 +44,9 @@ export const ENTITLEMENTS: Record<string, Entitlement> = {
   },
   signers_per_request: { kind: "limit", label: "Signers per request", unit: "count" },
   automations_per_form: { kind: "limit", label: "Automations per form", unit: "count" },
+  survey_emails_per_day: { kind: "limit", label: "Survey emails", unit: "per_day" },
+  contacts_per_list: { kind: "limit", label: "Contacts per list", unit: "count" },
+  contact_lists: { kind: "limit", label: "Contact lists", unit: "count" },
   automation_steps: { kind: "limit", label: "Steps per automation", unit: "count" },
   automation_runs_per_month: {
     kind: "limit",
@@ -117,6 +120,7 @@ export const ENTITLEMENTS: Record<string, Entitlement> = {
   automation_waits: { kind: "feature", label: "Scheduled automations and Wait steps" },
   respondent_portal: { kind: "feature", label: "Respondent portal" },
   custom_smtp: { kind: "feature", label: "Your own SMTP server" },
+  survey_sends: { kind: "feature", label: "Email surveys to a contact list" },
   consent_certificates: { kind: "feature", label: "Consent certificates" },
   custom_code: { kind: "feature", label: "Custom code and HTML blocks" },
   multiple_workspaces: { kind: "feature", label: "Multiple workspaces" },

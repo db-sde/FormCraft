@@ -36,6 +36,7 @@ import { MAX_EXTRA_TIME_LINKS } from "@/domains/quiz/links";
 import { EXTRA_LINKS_LOCKED, timerOf } from "@/domains/quiz/timer";
 import { assignableMembers } from "@/domains/responses/records";
 import { isActive } from "@/domains/testing/settings";
+import { SendsCard, type SendItem } from "@/components/surveys/sends-card";
 
 export async function generateMetadata({
   params,
@@ -92,6 +93,7 @@ export default async function SharePage({
         ? extraTimeLinksFor(supabase, formId)
         : null,
     ]);
+  const sends = isLive ? await sendsFor(supabase, formId) : [];
   const { data: embedAllowed } = await supabase
     .from("forms")
     .select("embed_origins, embed_config")
@@ -193,6 +195,20 @@ export default async function SharePage({
                 </Button>
               </div>
             </div>
+          </SettingsSection>
+
+          {/* Email to a contact list (P3 spec 40). */}
+          <SettingsSection
+            title="Email to a list"
+            description="Send each person on a contact list their own link, see who answered, and remind the rest."
+            wide
+          >
+            <SendsCard
+              formId={formId}
+              sends={sends}
+              canEdit={!viewOnly}
+              locked={entitlements.survey_sends ? null : notOnPlanMessage("survey_sends")}
+            />
           </SettingsSection>
 
           {/* On a phone the QR code is one of the ways to send it, above. */}
@@ -497,4 +513,44 @@ async function testLinksFor(
       expiresAt: r.expires_at,
       tests: counts.get(r.id) ?? 0,
     }));
+}
+
+/** The form's sends to contact lists, newest first (P3 spec 40). */
+async function sendsFor(
+  supabase: Awaited<ReturnType<typeof loadFormForPage>>["supabase"],
+  formId: string,
+): Promise<SendItem[]> {
+  const { data } = await supabase
+    .from("survey_sends")
+    .select("id, name, status, scheduled_at, started_at, created_at, contact_lists(name)")
+    .eq("form_id", formId)
+    .order("created_at", { ascending: false })
+    .limit(20);
+  // Head counts per send: no rows come back, only the numbers.
+  const counts = new Map<string, { total: number; completed: number }>();
+  await Promise.all(
+    (data ?? [])
+      .filter((s) => s.status !== "draft")
+      .map(async (s) => {
+        const base = () =>
+          supabase
+            .from("survey_send_recipients")
+            .select("id", { count: "exact", head: true })
+            .eq("send_id", s.id);
+        const [total, completed] = await Promise.all([
+          base().neq("status", "skipped"),
+          base().eq("status", "completed"),
+        ]);
+        counts.set(s.id, { total: total.count ?? 0, completed: completed.count ?? 0 });
+      }),
+  );
+  return (data ?? []).map((s) => ({
+    id: s.id,
+    name: s.name,
+    status: s.status,
+    listName: (s.contact_lists as { name: string } | null)?.name ?? null,
+    at: s.started_at ?? s.scheduled_at ?? s.created_at,
+    total: counts.get(s.id)?.total ?? 0,
+    completed: counts.get(s.id)?.completed ?? 0,
+  }));
 }

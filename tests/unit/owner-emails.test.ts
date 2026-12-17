@@ -161,7 +161,14 @@ describe("email provider events (bounces)", () => {
         data: { email_id: "m2", to: "b@x.com" },
       }),
     ).toEqual({ kind: "complaint", messageId: "m2", to: ["b@x.com"] });
-    expect(readEmailEvent({ type: "email.opened", data: { email_id: "m3" } }).kind).toBe(
+    // Opens count for survey sends (P3 spec 40); clicks still don't.
+    expect(
+      readEmailEvent({ type: "email.opened", data: { email_id: "m3" } }),
+    ).toMatchObject({
+      kind: "opened",
+      messageId: "m3",
+    });
+    expect(readEmailEvent({ type: "email.clicked", data: { email_id: "m3" } }).kind).toBe(
       "ignored",
     );
   });

@@ -74,6 +74,28 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "Respondent portals (P3 spec 31): saving portal settings and signing everyone out after an admin check (portal rows and sessions are server-written).",
   "src/app/(dashboard)/settings/smtp-actions.ts":
     "Custom SMTP (P3 spec 39): Test and save, turning off, the DNS check and resending held emails, after an admin check; the settings, the Vault password, the queue and events are server-written.",
+  "src/app/(dashboard)/contacts/actions.ts":
+    "Contacts (P3 spec 40): lists from responses or a Sheet, syncing, editing and deleting, after an editor check; contacts and lists are server-written.",
+  "src/app/api/contacts/import/route.ts":
+    "Contacts (P3 spec 40): a CSV import after an editor check, merged by a service-role function that keeps hand edits.",
+  "src/app/api/contacts/export.csv/route.ts":
+    "Contacts (P3 spec 40): an editor's export of the workspace's contacts, audited.",
+  "src/app/(form)/forms/[id]/(sections)/share/email/actions.ts":
+    "Survey sends (P3 spec 40): drafts, confirming, tests, pausing, resuming, cancelling and reminders after an editor check on the form; sends and recipients are server-written.",
+  "src/app/(form)/forms/[id]/(sections)/share/email/[sendId]/page.tsx":
+    "Survey sends (P3 spec 40): the send is first read with the member's own client; stats and recipients come from service-role functions.",
+  "src/app/api/forms/[id]/sends/[sendId]/recipients.csv/route.ts":
+    "Survey sends (P3 spec 40): a member's export of one send's recipients, after reading the send with their own client; audited.",
+  "src/app/i/[token]/page.tsx":
+    "Survey links (P3 spec 40): respondents have no account; the link's token is checked against its stored hash.",
+  "src/app/u/[token]/page.tsx":
+    "Survey unsubscribe (P3 spec 40): no account; the link is HMAC-signed for one recipient.",
+  "src/app/api/surveys/unsubscribe/route.ts":
+    "Survey unsubscribe (P3 spec 40): one-click and the page's button, no account; the link is HMAC-signed for one recipient.",
+  "src/app/api/surveys/open/route.ts":
+    "Survey emails (P3 spec 40): the open pixel, no account; the link is HMAC-signed for one recipient.",
+  "src/app/api/cron/surveys/route.ts":
+    "Survey sends (P3 spec 40): sends invites and reminders across workspaces, re-reads Sheet lists and tidies up, behind CRON_SECRET.",
   "src/app/api/cron/smtp/route.ts":
     "Custom SMTP (P3 spec 39): sends the outgoing queue through workspaces' own servers, re-checks DNS and tidies up, behind CRON_SECRET.",
   "src/app/api/cron/automations/route.ts":

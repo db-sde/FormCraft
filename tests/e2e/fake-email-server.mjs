@@ -84,6 +84,28 @@ createServer((req, res) => {
     } catch {
       body = {};
     }
+    // Survey sends (P3 spec 40): the batch endpoint, with headers kept so
+    // a test can find List-Unsubscribe.
+    if (req.method === "POST" && path === "/emails/batch") {
+      const list = Array.isArray(body) ? body : [];
+      const ids = list.map((email) => {
+        const id = `fake_${sent.length + 1}`;
+        sent.push({
+          id,
+          from: email.from,
+          to: email.to,
+          subject: email.subject,
+          text: typeof email.text === "string" ? email.text.slice(0, 20000) : undefined,
+          html: typeof email.html === "string" ? email.html.slice(0, 40000) : undefined,
+          headers: email.headers ?? {},
+          replyTo: email.reply_to ?? email.replyTo,
+          attachments: [],
+        });
+        return { id };
+      });
+      if (sent.length > 2000) sent.splice(0, 1000);
+      return res.end(JSON.stringify({ data: ids }));
+    }
     if (req.method === "POST" && path === "/domains") {
       const name = String(body.name ?? "");
       if ([...domains.values()].some((d) => d.name === name)) {

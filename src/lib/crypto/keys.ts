@@ -33,7 +33,8 @@ export type SigningPurpose =
   | "report-access"
   | "document-download"
   | "approval-link"
-  | "signing-link";
+  | "signing-link"
+  | "survey-link";
 
 function appSecret(value = process.env.APP_SECRET): string {
   if (!value) throw new Error("APP_SECRET is not set");

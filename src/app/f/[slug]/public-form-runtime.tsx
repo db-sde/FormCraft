@@ -197,6 +197,7 @@ async function startSession(
   kiosk: boolean,
   variant: { testId?: string; id: string } | undefined,
   testToken?: string,
+  inviteToken?: string,
 ): Promise<{
   responseId: string;
   formVersionId: string;
@@ -219,6 +220,8 @@ async function startSession(
         // A test link (P3 spec 55): the server checks it and marks the
         // response as a test; nothing the browser says makes one.
         ...(testToken ? { testToken } : {}),
+        // A personal survey link (P3 spec 40): checked by the server.
+        ...(inviteToken ? { inviteToken } : {}),
       }),
     });
   let res = await send();
@@ -312,6 +315,7 @@ export function PublicFormRuntime({
   repeatQuestionId,
   embedded = false,
   test,
+  invite,
   pdfNote,
   resumeLinks = false,
   resume = null,
@@ -402,6 +406,15 @@ export function PublicFormRuntime({
   embedded?: boolean;
   /** Opened from a test link (P3 spec 55). */
   test?: { token: string };
+  /** Opened from a personal survey link (P3 spec 40): the contact's
+   * answers, locks and hidden values, and the link's token for /start. */
+  invite?: {
+    token: string;
+    answers: Record<string, unknown>;
+    locked: string[];
+    lockToken?: string;
+    hidden: Record<string, string>;
+  };
   /** "This form fills in …pdf" on a form made from a PDF (P3 spec 30). */
   pdfNote?: string;
   formId: string;
@@ -457,8 +470,11 @@ export function PublicFormRuntime({
   // A test link keeps its own copy, so a test is never picked up on the
   // live link, or the other way round (P3 spec 55).
   const testToken = test?.token;
+  // A personal survey link keeps its own copy too: its response belongs
+  // to that recipient (P3 spec 40).
+  const inviteKey = invite ? `:i:${invite.token.slice(0, 12)}` : "";
   const store = useMemo(() => {
-    const key = (id: string) => (testToken ? `${id}:test` : id);
+    const key = (id: string) => (testToken ? `${id}:test` : `${id}${inviteKey}`);
     return kiosk
       ? { read: () => null, write: () => {}, clear: () => {} }
       : {
@@ -471,7 +487,7 @@ export function PublicFormRuntime({
           },
           clear: (id: string) => clearStored(key(id)),
         };
-  }, [kiosk, testToken]);
+  }, [kiosk, testToken, inviteKey]);
   const progressRef = useRef<Progress>({
     answers: {},
     lastQuestionId: compiled.orderedQuestionIds[0] ?? "",
@@ -507,9 +523,11 @@ export function PublicFormRuntime({
   const startPromiseRef = useRef<Promise<StoredResponse> | null>(null);
   const startFailedAtRef = useRef(0);
   // Read once: a resumed session keeps the values it started with.
-  const [urlHidden] = useState<Record<string, string>>(() =>
-    typeof window === "undefined" ? {} : hiddenFromUrl(compiled, lookup?.fields),
-  );
+  const [urlHidden] = useState<Record<string, string>>(() => ({
+    ...(typeof window === "undefined" ? {} : hiddenFromUrl(compiled, lookup?.fields)),
+    // The contact's values from a personal survey link win.
+    ...(invite?.hidden ?? {}),
+  }));
 
   // Answers the link fills in (F-28): read once, validated, still
   // editable. They win over saved answers when resuming (P1 spec 15).
@@ -547,8 +565,19 @@ export function PublicFormRuntime({
   // Prefill from a sheet (P2 spec 11): one lookup as the form opens,
   // with the key from the link. Undefined while it runs (the form waits
   // at most ~3 seconds); null when there's nothing to fill.
-  const [sheet, setSheet] = useState<SheetFill | null | undefined>(
-    sheetPrefill ? undefined : null,
+  const [sheet, setSheet] = useState<SheetFill | null | undefined>(() =>
+    // A personal survey link fills in what the send maps (P3 spec 40),
+    // the same way a sheet lookup does, locks included.
+    invite
+      ? {
+          status: "filled",
+          answers: invite.answers,
+          locked: invite.locked,
+          ...(invite.lockToken ? { token: invite.lockToken } : {}),
+        }
+      : sheetPrefill
+        ? undefined
+        : null,
   );
   useEffect(() => {
     if (sheet !== undefined || !sheetPrefill) return;
@@ -984,6 +1013,7 @@ export function PublicFormRuntime({
         kiosk,
         activeVariant,
         testToken,
+        invite?.token,
       ).then(
         (data) => {
           const fresh: StoredResponse = {

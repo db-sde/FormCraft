@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/nextjs";
+import { scrubEvent } from "@/lib/observability/scrub";
 
 /**
  * Server-side error reporting (Next.js instrumentation). Sentry starts
@@ -14,6 +15,8 @@ export async function register() {
     dsn,
     environment: process.env.VERCEL_ENV ?? process.env.NODE_ENV,
     tracesSampleRate: 0,
+    // Personal links' keys never reach a report.
+    beforeSend: scrubEvent,
   });
 }
 

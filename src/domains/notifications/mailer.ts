@@ -28,6 +28,8 @@ export type OutgoingEmail = {
    * holds failed emails (portal sign-in codes).
    */
   smtp?: { workspaceId: string; label: string; alwaysDeliver?: boolean };
+  /** Extra headers (survey sends' List-Unsubscribe, P3 spec 40). */
+  headers?: Record<string, string>;
 };
 
 /** The From header: the configured sender, or "<name> via Haikuform" at
@@ -71,6 +73,7 @@ export function defaultSender(): Send | null {
           html: email.html,
           text: email.text,
           ...(email.replyTo ? { replyTo: email.replyTo } : {}),
+          ...(email.headers ? { headers: email.headers } : {}),
           attachments: email.attachments?.map((a) => ({
             filename: a.filename,
             content: Buffer.from(a.content),
@@ -85,6 +88,59 @@ export function defaultSender(): Send | null {
       return {
         ok: false,
         error: error instanceof Error ? error.message.slice(0, 300) : undefined,
+      };
+    }
+  };
+}
+
+/** What a batch send says about each email, in order. A retryable
+ * failure (429 or 5xx) may go again later; any other doesn't. */
+export type BatchResult =
+  { ok: true; ids: string[] } | { ok: false; retry: boolean; error: string };
+export type SendBatch = (
+  emails: OutgoingEmail[],
+  idempotencyKey?: string,
+) => Promise<BatchResult>;
+
+/** Resend's batch endpoint (up to 100 emails, no attachments), when
+ * configured; null otherwise. */
+export function defaultBatchSender(): SendBatch | null {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return null;
+  return async (emails, idempotencyKey) => {
+    try {
+      const { data, error } = await new Resend(key).batch.send(
+        emails.map((email) => ({
+          from: email.from ?? fromHeader(email.fromName),
+          to: email.to,
+          subject: email.subject,
+          html: email.html,
+          text: email.text,
+          ...(email.replyTo ? { replyTo: email.replyTo } : {}),
+          ...(email.headers ? { headers: email.headers } : {}),
+        })),
+        idempotencyKey ? { idempotencyKey } : undefined,
+      );
+      if (error) {
+        const status = error.statusCode ?? 500;
+        return {
+          ok: false,
+          retry: status === 429 || status >= 500,
+          error: error.message.slice(0, 300),
+        };
+      }
+      const ids = (data?.data ?? []).map((d) => d.id);
+      return ids.length === emails.length
+        ? { ok: true, ids }
+        : { ok: false, retry: false, error: "The provider didn't take every email." };
+    } catch (error) {
+      return {
+        ok: false,
+        retry: true,
+        error:
+          error instanceof Error
+            ? error.message.slice(0, 300)
+            : "Couldn't reach the provider.",
       };
     }
   };

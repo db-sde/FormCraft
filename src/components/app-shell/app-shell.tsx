@@ -24,6 +24,7 @@ import {
   Trash2,
   UserRound,
   UsersRound,
+  Contact,
   X,
 } from "lucide-react";
 import { cn } from "cn";
@@ -464,6 +465,8 @@ export function AppShell({
         ]
       : []),
     { href: "/leads", label: "Leads", icon: UsersRound, match: ["/leads"] },
+    // Contact lists for survey sends (P3 spec 40).
+    { href: "/contacts", label: "Contacts", icon: Contact, match: ["/contacts"] },
     {
       href: "/templates",
       label: "Templates",

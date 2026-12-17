@@ -158,6 +158,25 @@ export type Database = {
           },
         ];
       };
+      agency_send_usage: {
+        Row: {
+          agency_id: string;
+          day: string;
+          sent: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          agency_id: string;
+          day: string;
+          sent?: number;
+        };
+        Update: {
+          agency_id?: string;
+          day?: string;
+          sent?: number;
+        };
+        Relationships: [];
+      };
       analytics_daily: {
         Row: {
           count: number;
@@ -2050,6 +2069,143 @@ export type Database = {
             columns: ["response_id"];
             isOneToOne: true;
             referencedRelation: "responses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      contact_list_members: {
+        Row: {
+          contact_id: string;
+          list_id: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          contact_id: string;
+          list_id: string;
+          workspace_id: string;
+        };
+        Update: {
+          contact_id?: string;
+          list_id?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "contact_list_members_contact_id_fkey";
+            columns: ["contact_id"];
+            isOneToOne: false;
+            referencedRelation: "contacts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "contact_list_members_list_id_fkey";
+            columns: ["list_id"];
+            isOneToOne: false;
+            referencedRelation: "contact_lists";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "contact_list_members_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      contact_lists: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          field_names: string[];
+          id: string;
+          last_error: string | null;
+          last_synced_at: string | null;
+          name: string;
+          source: string;
+          source_ref: Json | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          field_names?: string[];
+          id?: string;
+          last_error?: string | null;
+          last_synced_at?: string | null;
+          name: string;
+          source: string;
+          source_ref?: Json | null;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          field_names?: string[];
+          id?: string;
+          last_error?: string | null;
+          last_synced_at?: string | null;
+          name?: string;
+          source?: string;
+          source_ref?: Json | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "contact_lists_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      contacts: {
+        Row: {
+          created_at: string;
+          edited: string[];
+          email: string;
+          fields: Json;
+          first_name: string | null;
+          id: string;
+          last_name: string | null;
+          status: string;
+          status_at: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          edited?: string[];
+          email: string;
+          fields?: Json;
+          first_name?: string | null;
+          id?: string;
+          last_name?: string | null;
+          status?: string;
+          status_at?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          edited?: string[];
+          email?: string;
+          fields?: Json;
+          first_name?: string | null;
+          id?: string;
+          last_name?: string | null;
+          status?: string;
+          status_at?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "contacts_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
             referencedColumns: ["id"];
           },
         ];
@@ -6447,6 +6603,33 @@ export type Database = {
           },
         ];
       };
+      send_daily_usage: {
+        Row: {
+          day: string;
+          sent: number;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          day: string;
+          sent?: number;
+          workspace_id: string;
+        };
+        Update: {
+          day?: string;
+          sent?: number;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "send_daily_usage_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       sheets_connections: {
         Row: {
           created_at: string;
@@ -7219,6 +7402,275 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      survey_email_events: {
+        Row: {
+          created_at: string;
+          event_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          event_id: string;
+        };
+        Update: {
+          created_at?: string;
+          event_id?: string;
+        };
+        Relationships: [];
+      };
+      survey_messages: {
+        Row: {
+          created_at: string;
+          kind: string;
+          message_id: string;
+          recipient_id: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          kind: string;
+          message_id: string;
+          recipient_id: string;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          kind?: string;
+          message_id?: string;
+          recipient_id?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "survey_messages_recipient_id_fkey";
+            columns: ["recipient_id"];
+            isOneToOne: false;
+            referencedRelation: "survey_send_recipients";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "survey_messages_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      survey_send_recipients: {
+        Row: {
+          attempts: number;
+          completed_at: string | null;
+          contact_id: string;
+          id: string;
+          inmail_answer: Json | null;
+          last_change_at: string;
+          last_reminder_at: string | null;
+          locked_until: string | null;
+          next_attempt_at: string;
+          opened_at: string | null;
+          provider_message_id: string | null;
+          reminders_sent: number;
+          response_id: string | null;
+          send_id: string;
+          sent_at: string | null;
+          skip_reason: string | null;
+          started_at: string | null;
+          status: string;
+          token_hash: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          completed_at?: string | null;
+          contact_id: string;
+          id?: string;
+          inmail_answer?: Json | null;
+          last_change_at?: string;
+          last_reminder_at?: string | null;
+          locked_until?: string | null;
+          next_attempt_at?: string;
+          opened_at?: string | null;
+          provider_message_id?: string | null;
+          reminders_sent?: number;
+          response_id?: string | null;
+          send_id: string;
+          sent_at?: string | null;
+          skip_reason?: string | null;
+          started_at?: string | null;
+          status?: string;
+          token_hash?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          attempts?: number;
+          completed_at?: string | null;
+          contact_id?: string;
+          id?: string;
+          inmail_answer?: Json | null;
+          last_change_at?: string;
+          last_reminder_at?: string | null;
+          locked_until?: string | null;
+          next_attempt_at?: string;
+          opened_at?: string | null;
+          provider_message_id?: string | null;
+          reminders_sent?: number;
+          response_id?: string | null;
+          send_id?: string;
+          sent_at?: string | null;
+          skip_reason?: string | null;
+          started_at?: string | null;
+          status?: string;
+          token_hash?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "survey_send_recipients_contact_id_fkey";
+            columns: ["contact_id"];
+            isOneToOne: false;
+            referencedRelation: "contacts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "survey_send_recipients_response_id_fkey";
+            columns: ["response_id"];
+            isOneToOne: false;
+            referencedRelation: "responses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "survey_send_recipients_send_id_fkey";
+            columns: ["send_id"];
+            isOneToOne: false;
+            referencedRelation: "survey_sends";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "survey_send_recipients_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      survey_sends: {
+        Row: {
+          auto_paused_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          email: Json;
+          finished_at: string | null;
+          first_question_in_email: boolean;
+          form_id: string;
+          id: string;
+          list_id: string | null;
+          manual_reminder_at: string | null;
+          name: string;
+          paused_reason: string | null;
+          schedule_id: string | null;
+          scheduled_at: string | null;
+          started_at: string | null;
+          status: string;
+          time_zone: string;
+          wave_no: number | null;
+          window_end: number;
+          window_start: number;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          auto_paused_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          email?: Json;
+          finished_at?: string | null;
+          first_question_in_email?: boolean;
+          form_id: string;
+          id?: string;
+          list_id?: string | null;
+          manual_reminder_at?: string | null;
+          name: string;
+          paused_reason?: string | null;
+          schedule_id?: string | null;
+          scheduled_at?: string | null;
+          started_at?: string | null;
+          status?: string;
+          time_zone?: string;
+          wave_no?: number | null;
+          window_end?: number;
+          window_start?: number;
+          workspace_id: string;
+        };
+        Update: {
+          auto_paused_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          email?: Json;
+          finished_at?: string | null;
+          first_question_in_email?: boolean;
+          form_id?: string;
+          id?: string;
+          list_id?: string | null;
+          manual_reminder_at?: string | null;
+          name?: string;
+          paused_reason?: string | null;
+          schedule_id?: string | null;
+          scheduled_at?: string | null;
+          started_at?: string | null;
+          status?: string;
+          time_zone?: string;
+          wave_no?: number | null;
+          window_end?: number;
+          window_start?: number;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "survey_sends_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "survey_sends_list_id_fkey";
+            columns: ["list_id"];
+            isOneToOne: false;
+            referencedRelation: "contact_lists";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "survey_sends_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      survey_suppressions: {
+        Row: {
+          created_at: string;
+          email_hash: string;
+          reason: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          email_hash: string;
+          reason: string;
+        };
+        Update: {
+          created_at?: string;
+          email_hash?: string;
+          reason?: string;
+        };
+        Relationships: [];
       };
       templates: {
         Row: {
@@ -8093,6 +8545,8 @@ export type Database = {
           status: string;
           status_changed_at: string | null;
           status_message: string | null;
+          surveys_cleared_at: string | null;
+          time_zone: string | null;
           trial_ends_at: string | null;
           trial_return_overrides: Json | null;
           trial_return_plan: string | null;
@@ -8121,6 +8575,8 @@ export type Database = {
           status?: string;
           status_changed_at?: string | null;
           status_message?: string | null;
+          surveys_cleared_at?: string | null;
+          time_zone?: string | null;
           trial_ends_at?: string | null;
           trial_return_overrides?: Json | null;
           trial_return_plan?: string | null;
@@ -8148,6 +8604,8 @@ export type Database = {
           status?: string;
           status_changed_at?: string | null;
           status_message?: string | null;
+          surveys_cleared_at?: string | null;
+          time_zone?: string | null;
           trial_ends_at?: string | null;
           trial_return_overrides?: Json | null;
           trial_return_plan?: string | null;
@@ -9021,6 +9479,14 @@ export type Database = {
           user_id: string;
         }[];
       };
+      contacts_import: {
+        Args: { p_list_id: string; p_max: number; p_rows: Json; p_workspace_id: string };
+        Returns: Json;
+      };
+      contacts_list_keep: {
+        Args: { p_emails: string[]; p_list_id: string };
+        Returns: number;
+      };
       correct_submitted_answer: {
         Args: {
           p_actor: string;
@@ -9080,6 +9546,8 @@ export type Database = {
           status: string;
           status_changed_at: string | null;
           status_message: string | null;
+          surveys_cleared_at: string | null;
+          time_zone: string | null;
           trial_ends_at: string | null;
           trial_return_overrides: Json | null;
           trial_return_plan: string | null;
@@ -9843,6 +10311,100 @@ export type Database = {
         }[];
       };
       step_time_edges: { Args: Record<PropertyKey, never>; Returns: number[] };
+      survey_add_recipients: { Args: { p_send_id: string }; Returns: number };
+      survey_audience: {
+        Args: { p_list_id: string };
+        Returns: {
+          bounced: number;
+          complained: number;
+          reach: number;
+          suppressed: number;
+          total: number;
+          unsubscribed: number;
+        }[];
+      };
+      survey_claim: {
+        Args: {
+          p_delays?: number[];
+          p_kind: string;
+          p_limit: number;
+          p_manual_at?: string;
+          p_send_id: string;
+        };
+        Returns: {
+          attempts: number;
+          completed_at: string | null;
+          contact_id: string;
+          id: string;
+          inmail_answer: Json | null;
+          last_change_at: string;
+          last_reminder_at: string | null;
+          locked_until: string | null;
+          next_attempt_at: string;
+          opened_at: string | null;
+          provider_message_id: string | null;
+          reminders_sent: number;
+          response_id: string | null;
+          send_id: string;
+          sent_at: string | null;
+          skip_reason: string | null;
+          started_at: string | null;
+          status: string;
+          token_hash: string | null;
+          workspace_id: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "survey_send_recipients";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      survey_invite: {
+        Args: { p_token_hash: string };
+        Returns: {
+          contact_email: string;
+          email: Json;
+          fields: Json;
+          first_name: string;
+          form_id: string;
+          last_name: string;
+          recipient_id: string;
+          response_id: string;
+          send_id: string;
+          send_status: string;
+          sent_at: string;
+          status: string;
+          workspace_id: string;
+        }[];
+      };
+      survey_prune: { Args: Record<PropertyKey, never>; Returns: number };
+      survey_release: {
+        Args: {
+          p_agency_day: string;
+          p_agency_id: string;
+          p_day: string;
+          p_n: number;
+          p_workspace_id: string;
+        };
+        Returns: undefined;
+      };
+      survey_reserve: {
+        Args: {
+          p_agency_cap: number;
+          p_agency_day: string;
+          p_agency_id: string;
+          p_cap: number;
+          p_day: string;
+          p_n: number;
+          p_workspace_id: string;
+        };
+        Returns: number;
+      };
+      survey_send_stats: {
+        Args: { p_send_id: string; p_time_zone: string };
+        Returns: Json;
+      };
       sync_option_limits: {
         Args: { p_form: string; p_limits: Json };
         Returns: undefined;
