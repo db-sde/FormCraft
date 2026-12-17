@@ -4,7 +4,8 @@ import { isValidTimeZone, zoneOffsetMinutes } from "@/domains/logic/datetime";
 import { renderEmailHtml, type EmailBrand } from "./email-layout";
 import { workspaceEmailBrand } from "./branding";
 import { appBaseUrlFor } from "@/domains/white-label/app-host";
-import { defaultSender, type Send } from "./mailer";
+import { type Send } from "./mailer";
+import { routedSender } from "@/domains/smtp/queue";
 import { ruleRecipients } from "./rules";
 import { getWorkspacePlan } from "@/domains/billing/entitlements";
 import { takeQuota } from "@/domains/billing/quotas";
@@ -148,7 +149,8 @@ export async function sendDueDigests(
   options: { now?: Date; send?: Send | null } = {},
 ): Promise<{ sent: number; skipped: number }> {
   const now = (options.now ?? new Date()).getTime();
-  const send = options.send === undefined ? defaultSender() : options.send;
+  // The workspace's own mail server when it has one on (P3 spec 39).
+  const send = options.send === undefined ? routedSender(admin) : options.send;
   let sent = 0;
   let skipped = 0;
   const { data: digests } = await admin
@@ -242,6 +244,7 @@ export async function sendDueDigests(
       ...email,
       to,
       ...(sender.whiteLabel ? { fromName: sender.fromName, from: sender.from } : {}),
+      smtp: { workspaceId: form.workspace_id, label: "Daily digest" },
     });
     if (result.ok) sent += 1;
     else {

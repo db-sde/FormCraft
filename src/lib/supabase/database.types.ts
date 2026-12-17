@@ -4439,6 +4439,69 @@ export type Database = {
           },
         ];
       };
+      outgoing_emails: {
+        Row: {
+          always_deliver: boolean;
+          attempts: number;
+          created_at: string;
+          id: string;
+          idempotency_key: string | null;
+          label: string;
+          last_reply: string | null;
+          locked_until: string | null;
+          next_attempt_at: string;
+          payload: Json | null;
+          queued_at: string;
+          sent_at: string | null;
+          status: string;
+          via: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          always_deliver?: boolean;
+          attempts?: number;
+          created_at?: string;
+          id?: string;
+          idempotency_key?: string | null;
+          label: string;
+          last_reply?: string | null;
+          locked_until?: string | null;
+          next_attempt_at?: string;
+          payload?: Json | null;
+          queued_at?: string;
+          sent_at?: string | null;
+          status?: string;
+          via?: string;
+          workspace_id: string;
+        };
+        Update: {
+          always_deliver?: boolean;
+          attempts?: number;
+          created_at?: string;
+          id?: string;
+          idempotency_key?: string | null;
+          label?: string;
+          last_reply?: string | null;
+          locked_until?: string | null;
+          next_attempt_at?: string;
+          payload?: Json | null;
+          queued_at?: string;
+          sent_at?: string | null;
+          status?: string;
+          via?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "outgoing_emails_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       owner_email_log: {
         Row: {
           attempts: number;
@@ -6884,6 +6947,198 @@ export type Database = {
           },
         ];
       };
+      smtp_events: {
+        Row: {
+          at: string;
+          email_id: string | null;
+          id: number;
+          kind: string;
+          label: string | null;
+          reply: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          at?: string;
+          email_id?: string | null;
+          id?: number;
+          kind: string;
+          label?: string | null;
+          reply?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          at?: string;
+          email_id?: string | null;
+          id?: number;
+          kind?: string;
+          label?: string | null;
+          reply?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "smtp_events_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      smtp_hourly: {
+        Row: {
+          hour: string;
+          sent: number;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          hour: string;
+          sent?: number;
+          workspace_id: string;
+        };
+        Update: {
+          hour?: string;
+          sent?: number;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "smtp_hourly_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      smtp_retired_secrets: {
+        Row: {
+          delete_after: string;
+          secret_id: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          delete_after: string;
+          secret_id: string;
+          workspace_id: string;
+        };
+        Update: {
+          delete_after?: string;
+          secret_id?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "smtp_retired_secrets_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      smtp_settings: {
+        Row: {
+          affected_fallback: number;
+          affected_held: number;
+          alerted_at: string | null;
+          dkim_selector: string | null;
+          dns_checked_at: string | null;
+          dns_checks: Json | null;
+          enabled: boolean;
+          failing_since: string | null;
+          fallback: string;
+          from_address: string;
+          from_name: string | null;
+          host: string;
+          hourly_limit: number;
+          last_error: string | null;
+          last_error_at: string | null;
+          last_tested_at: string | null;
+          last_tested_by: string | null;
+          last_try_at: string | null;
+          password_secret_id: string | null;
+          port: number;
+          reply_to: string | null;
+          state: string;
+          temp_failures: number;
+          updated_at: string;
+          updated_by: string | null;
+          username: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          affected_fallback?: number;
+          affected_held?: number;
+          alerted_at?: string | null;
+          dkim_selector?: string | null;
+          dns_checked_at?: string | null;
+          dns_checks?: Json | null;
+          enabled?: boolean;
+          failing_since?: string | null;
+          fallback?: string;
+          from_address: string;
+          from_name?: string | null;
+          host: string;
+          hourly_limit?: number;
+          last_error?: string | null;
+          last_error_at?: string | null;
+          last_tested_at?: string | null;
+          last_tested_by?: string | null;
+          last_try_at?: string | null;
+          password_secret_id?: string | null;
+          port: number;
+          reply_to?: string | null;
+          state?: string;
+          temp_failures?: number;
+          updated_at?: string;
+          updated_by?: string | null;
+          username: string;
+          workspace_id: string;
+        };
+        Update: {
+          affected_fallback?: number;
+          affected_held?: number;
+          alerted_at?: string | null;
+          dkim_selector?: string | null;
+          dns_checked_at?: string | null;
+          dns_checks?: Json | null;
+          enabled?: boolean;
+          failing_since?: string | null;
+          fallback?: string;
+          from_address?: string;
+          from_name?: string | null;
+          host?: string;
+          hourly_limit?: number;
+          last_error?: string | null;
+          last_error_at?: string | null;
+          last_tested_at?: string | null;
+          last_tested_by?: string | null;
+          last_try_at?: string | null;
+          password_secret_id?: string | null;
+          port?: number;
+          reply_to?: string | null;
+          state?: string;
+          temp_failures?: number;
+          updated_at?: string;
+          updated_by?: string | null;
+          username?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "smtp_settings_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: true;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       step_sessions: {
         Row: {
           classic: boolean;
@@ -9054,6 +9309,32 @@ export type Database = {
         Args: { p_error?: string; p_ids: number[] };
         Returns: undefined;
       };
+      outgoing_email_claim: {
+        Args: { p_limit: number; p_workspace_id?: string };
+        Returns: {
+          always_deliver: boolean;
+          attempts: number;
+          created_at: string;
+          id: string;
+          idempotency_key: string | null;
+          label: string;
+          last_reply: string | null;
+          locked_until: string | null;
+          next_attempt_at: string;
+          payload: Json | null;
+          queued_at: string;
+          sent_at: string | null;
+          status: string;
+          via: string;
+          workspace_id: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "outgoing_emails";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       pay_option_places: { Args: { p_response: string }; Returns: string };
       payment_attempts_to_reconcile: {
         Args: { p_limit: number };
@@ -9467,6 +9748,25 @@ export type Database = {
           slug: string;
           updated_at: string;
         }[];
+      };
+      smtp_password: { Args: { p_workspace_id: string }; Returns: string };
+      smtp_prune: { Args: Record<PropertyKey, never>; Returns: number };
+      smtp_save_settings: {
+        Args: {
+          p_password: string;
+          p_settings: Json;
+          p_user_id: string;
+          p_workspace_id: string;
+        };
+        Returns: undefined;
+      };
+      smtp_take_slot: {
+        Args: { p_limit: number; p_workspace_id: string };
+        Returns: boolean;
+      };
+      smtp_turn_off: {
+        Args: { p_user_id: string; p_workspace_id: string };
+        Returns: boolean;
       };
       snapshot_email_templates: {
         Args: { p_form_id: string; p_form_version_id: string };

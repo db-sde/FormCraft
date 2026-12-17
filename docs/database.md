@@ -1150,3 +1150,31 @@ scored_with}`) and saves it in the submit transaction.
 - `portal_check_code(...)`: checks a code under a row lock (5 tries,
   10 minutes) and opens a session. Service role only.
 - pg_cron `haikuform-portal` calls `/api/cron/portal` daily at 03:17.
+
+## Custom SMTP (migration 151, P3 spec 39)
+
+- `smtp_settings`: one per workspace (`enabled`, `host`, `port`
+  465/587/2525, `username`, `password_secret_id` — a Supabase Vault
+  secret — `from_name`, `from_address`, `reply_to`, `dkim_selector`,
+  `hourly_limit` 10–5,000, `fallback` haikuform/hold, `state`
+  working/failing, `failing_since`, `temp_failures`, `last_try_at`,
+  `affected_fallback`, `affected_held`, `alerted_at`, `last_error`,
+  `last_tested_at`/`_by`, `dns_checks`, `dns_checked_at`). Admins read
+  every column but the secret's id; the server writes.
+- `smtp_events`: sent, temp_fail, perm_fail, fallback, held, test and
+  state_change, with a `label` and the server's reply (300
+  characters). Members read; kept 30 days.
+- `smtp_retired_secrets`: passwords of turned-off settings, deleted 7
+  days later. Server only.
+- `outgoing_emails`: the queue for emails going through a workspace's
+  own server (`label`, `idempotency_key` unique per workspace,
+  `payload`, `always_deliver`, `via` provider/smtp/fallback, `status`
+  queued/sending/sent/failed/held, `attempts`, `next_attempt_at`,
+  `locked_until`, `queued_at`, `last_reply`). Server only; bodies
+  cleared a day after sending, rows kept 30 days.
+- `smtp_hourly`: sends per workspace per hour. Server only.
+- Functions (service role): `smtp_save_settings`, `smtp_password`,
+  `smtp_turn_off`, `outgoing_email_claim(limit, workspace)`,
+  `smtp_take_slot`, `smtp_prune`. Deleting settings (or a retired
+  secret) deletes the Vault secret.
+- pg_cron `haikuform-smtp` calls `/api/cron/smtp` every minute.

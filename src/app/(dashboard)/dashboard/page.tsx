@@ -152,6 +152,15 @@ export default async function DashboardPage({
   }
 
   const warnings = usageWarnings(usage, plan.entitlements);
+  // The workspace's own mail server isn't sending (P3 spec 39). Admins
+  // only: the settings row isn't readable by others.
+  const { data: smtp } = canAdmin(workspace.role)
+    ? await supabase
+        .from("smtp_settings")
+        .select("enabled, state, host")
+        .eq("workspace_id", workspace.id)
+        .maybeSingle()
+    : { data: null };
 
   return (
     <>
@@ -166,6 +175,24 @@ export default async function DashboardPage({
             className="font-semibold underline underline-offset-2"
           >
             See your plan
+          </Link>
+        </div>
+      )}
+      {smtp?.enabled && smtp.state === "failing" && (
+        <div
+          role="alert"
+          data-testid="smtp-failing-banner"
+          className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-sm border border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] px-3.5 py-2.5 text-[13.5px] text-[var(--alert-error-fg)]"
+        >
+          <span className="flex-1">
+            Your mail server ({smtp.host}) isn&apos;t sending. Emails follow your fallback
+            rule until it works again.
+          </span>
+          <Link
+            href="/settings?tab=email"
+            className="font-semibold underline underline-offset-2"
+          >
+            Fix SMTP settings
           </Link>
         </div>
       )}

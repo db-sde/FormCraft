@@ -21,6 +21,13 @@ export type OutgoingEmail = {
   /** A whole From header, set for white-labelled workspaces (P1 spec 3,
    * phase B): the agency's own domain once verified. Wins over fromName. */
   from?: string;
+  /**
+   * Whose email this is, for a workspace's own mail server (P3 spec 39):
+   * `routedSender` queues it for that server when it's on. `alwaysDeliver`
+   * sends it through Haikuform when the server fails, even when the owner
+   * holds failed emails (portal sign-in codes).
+   */
+  smtp?: { workspaceId: string; label: string; alwaysDeliver?: boolean };
 };
 
 /** The From header: the configured sender, or "<name> via Haikuform" at

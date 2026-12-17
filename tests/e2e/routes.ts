@@ -196,6 +196,7 @@ export const HANDLER_ROUTES: Record<string, string> = {
   "/api/cron/signatures": "api-contract.spec.ts",
   "/api/cron/automations": "api-contract.spec.ts",
   "/api/cron/portal": "api-contract.spec.ts",
+  "/api/cron/smtp": "api-contract.spec.ts",
   "/portal/[slug]/code": "portal.spec.ts",
   "/portal/[slug]/verify": "portal.spec.ts",
   "/portal/[slug]/sign-out": "portal.spec.ts",

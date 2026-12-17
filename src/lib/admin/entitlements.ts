@@ -116,6 +116,7 @@ export const ENTITLEMENTS: Record<string, Entitlement> = {
   automations: { kind: "feature", label: "Automations" },
   automation_waits: { kind: "feature", label: "Scheduled automations and Wait steps" },
   respondent_portal: { kind: "feature", label: "Respondent portal" },
+  custom_smtp: { kind: "feature", label: "Your own SMTP server" },
   consent_certificates: { kind: "feature", label: "Consent certificates" },
   custom_code: { kind: "feature", label: "Custom code and HTML blocks" },
   multiple_workspaces: { kind: "feature", label: "Multiple workspaces" },

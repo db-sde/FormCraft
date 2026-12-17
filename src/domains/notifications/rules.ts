@@ -29,13 +29,8 @@ import { workspaceEmailBrand } from "./branding";
 import { appBaseUrlFor } from "@/domains/white-label/app-host";
 import { getWorkspacePlan } from "@/domains/billing/entitlements";
 import { takeQuota } from "@/domains/billing/quotas";
-import {
-  cleanAddress,
-  cleanSubject,
-  defaultSender,
-  type OutgoingEmail,
-  type Send,
-} from "./mailer";
+import { cleanAddress, cleanSubject, type OutgoingEmail, type Send } from "./mailer";
+import { routedSender } from "@/domains/smtp/queue";
 
 type Client = SupabaseClient<Database>;
 
@@ -215,7 +210,8 @@ export async function sendRuleEmails(
       ruleMatches(r, ctx),
     );
     if (rules.length === 0) return out;
-    const send = options.send === undefined ? defaultSender() : options.send;
+    // The workspace's own mail server when it has one on (P3 spec 39).
+    const send = options.send === undefined ? routedSender(admin) : options.send;
     // The agency's own sign-in address, when it has one (white-label C).
     const appUrl = await appBaseUrlFor(admin, ctx.form.workspaceId);
     const { entitlements } = await getWorkspacePlan(admin, ctx.form.workspaceId);
@@ -301,7 +297,12 @@ export async function sendRuleEmails(
           content: await renderDocumentPdf(content),
         });
       }
-      const result = await send({ ...email, to, attachments });
+      const result = await send({
+        ...email,
+        to,
+        attachments,
+        smtp: { workspaceId: ctx.form.workspaceId, label: "Notification email" },
+      });
       await log(
         result.ok ? "ok" : "failed",
         result.ok

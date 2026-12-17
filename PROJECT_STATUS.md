@@ -9,10 +9,21 @@ Owner's order: quick wins first (55, 54, 52, 49, 56, 57), then tracks
 A (29, 30, 26, 28, 27, 31), B (39, 40, 41, 42, 62), C (58, 50) and
 D (59, 60, 51, 38). See DECISIONS.md (2026-12-16).
 
+- **Spec 39, custom SMTP: built, on `claude/hardening`, not deployed**
+  (migration 151 not applied to production yet). Next: specs 40, 41,
+  42, 62, then tracks C and D; all migrations go to production
+  together at the end, with the owner's OK.
+  - Settings → Email (Pro and up): Haikuform's email or your own SMTP
+    server, Test and save, Send a test email, the DNS panel (SPF, DKIM,
+    DMARC), recent events, resend held emails; the failing banner here
+    and on the dashboard.
+  - Notifications, confirmations, approval emails and portal codes go
+    through the owner's server via a queue (`/api/cron/smtp`, every
+    minute) with retries, fallback and alerts.
+  - New package: nodemailer 10 (and `smtp-server` for tests only).
+  - Real keys needed: none (each owner enters their own server).
 - **Spec 31, respondent portals: built, on `claude/hardening`, not
-  deployed** (migration 150 not applied to production yet). Next:
-  track B (39, 40, 41, 42, 62), then C and D; all migrations go to
-  production together at the end, with the owner's OK.
+  deployed** (migration 150 not applied to production yet).
   - Settings → Respondent portal (Business and up): on/off, address
     with Copy / Open, name, sign-in session, help contact, welcome,
     shared computers, forms with their email question, what each

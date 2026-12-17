@@ -1,6 +1,5 @@
 import "server-only";
 import { savedOutcome, type SavedOutcome } from "@/domains/quiz/outcomes";
-import { Resend } from "resend";
 import {
   documentsForEmail,
   withDocumentLinks,
@@ -19,7 +18,8 @@ import { renderRecall } from "@/domains/logic/recall";
 import { walkForm } from "@/domains/logic/walk";
 import { renderEmailHtml, type EmailBrand } from "./email-layout";
 import { workspaceEmailBrand } from "./branding";
-import { fromHeader } from "./mailer";
+import { routedSender } from "@/domains/smtp/queue";
+import { emailLabel } from "@/domains/smtp/settings";
 import {
   mergeContextFromResponse,
   templateForSend,
@@ -331,9 +331,12 @@ export async function sendConfirmationEmail(
         return { sent: false, reason: "test_outside_workspace" };
     }
 
+    // Haikuform's email, or the workspace's own mail server when it has
+    // one on (P3 spec 39).
+    const routed = options.send ? null : routedSender(admin);
     const send =
       options.send ??
-      (process.env.RESEND_API_KEY
+      (routed
         ? async (message: {
             to: string;
             subject: string;
@@ -344,20 +347,13 @@ export async function sendConfirmationEmail(
             replyTo?: string;
             attachments?: { filename: string; content: Uint8Array }[];
           }) => {
-            const { fromName: name, from, attachments, ...rest } = message;
-            const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
-              from: from ?? fromHeader(name),
-              ...rest,
-              ...(attachments?.length
-                ? {
-                    attachments: attachments.map((a) => ({
-                      filename: a.filename,
-                      content: Buffer.from(a.content),
-                    })),
-                  }
-                : {}),
+            const result = await routed({
+              ...message,
+              to: [message.to],
+              idempotencyKey: `confirmation/${responseId}`,
+              smtp: { workspaceId, label: emailLabel("confirmation", [message.to]) },
             });
-            return !error;
+            return result.ok;
           }
         : null);
     if (!send) return { sent: false, reason: "no_api_key" };

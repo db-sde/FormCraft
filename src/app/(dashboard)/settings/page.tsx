@@ -7,6 +7,8 @@ import { saveWorkspaceCustomCodeAction } from "./actions";
 import { ScrollStrip } from "@/components/shared/scroll-strip";
 import { PortalSettings } from "@/components/portal/portal-settings";
 import { portalOverview } from "@/domains/portal/manage";
+import { SmtpSettings } from "@/components/dashboard/smtp-settings";
+import { smtpOverview } from "@/domains/smtp/manage";
 import { featureEnabled } from "@/domains/flags";
 import { aiConfigured } from "@/domains/ai/config";
 import Link from "next/link";
@@ -85,6 +87,7 @@ const TITLES = {
   "white-label": "White-label",
   code: "Custom code",
   portal: "Respondent portal",
+  email: "Email",
 };
 
 export async function generateMetadata({
@@ -101,6 +104,7 @@ const TABS = [
   ["workspace", "Workspace"],
   ["members", "Members"],
   ["domains", "Domains"],
+  ["email", "Email"],
   ["white-label", "White-label"],
   ["portal", "Respondent portal"],
   ["connections", "Connections"],
@@ -120,6 +124,7 @@ const PHONE_TITLES: Record<Tab, string> = {
   domains: "Custom domains",
   "white-label": "White-label",
   portal: "Respondent portal",
+  email: "Email sending",
   connections: "Connected apps",
   api: "API keys",
   plan: "Plan and billing",
@@ -191,6 +196,11 @@ export default async function SettingsPage({
 
   // The respondent portal (P3 spec 31).
   const portalData = tab === "portal" ? await portalOverview(workspace.id) : null;
+  // Email sending: Haikuform's email or the workspace's own server (P3 spec 39).
+  const smtpData =
+    tab === "email" && canAdmin(workspace.role)
+      ? await smtpOverview(createAdminClient(), workspace.id)
+      : null;
 
   const team =
     tab === "members"
@@ -779,6 +789,19 @@ export default async function SettingsPage({
             configured={!!process.env.RESEND_API_KEY}
           />
         )}
+
+        {tab === "email" &&
+          (smtpData ? (
+            <SmtpSettings
+              data={smtpData}
+              canManage={canAdmin(workspace.role)}
+              memberEmail={user.email ?? ""}
+            />
+          ) : (
+            <p className="text-muted-foreground text-sm">
+              Only the owner and admins can see email sending.
+            </p>
+          ))}
 
         {tab === "portal" && portalData && (
           <PortalSettings

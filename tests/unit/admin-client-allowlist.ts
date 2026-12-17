@@ -72,6 +72,10 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "Respondent portals (P3 spec 31): prunes old codes and sessions and sends the plan-drop warning, behind CRON_SECRET.",
   "src/app/(dashboard)/settings/portal-actions.ts":
     "Respondent portals (P3 spec 31): saving portal settings and signing everyone out after an admin check (portal rows and sessions are server-written).",
+  "src/app/(dashboard)/settings/smtp-actions.ts":
+    "Custom SMTP (P3 spec 39): Test and save, turning off, the DNS check and resending held emails, after an admin check; the settings, the Vault password, the queue and events are server-written.",
+  "src/app/api/cron/smtp/route.ts":
+    "Custom SMTP (P3 spec 39): sends the outgoing queue through workspaces' own servers, re-checks DNS and tidies up, behind CRON_SECRET.",
   "src/app/api/cron/automations/route.ts":
     "Automations (P3 spec 27): runs due steps, schedules, partial-response triggers and digests across workspaces, behind CRON_SECRET.",
   "src/app/api/forms/[id]/pdf-templates/route.ts":

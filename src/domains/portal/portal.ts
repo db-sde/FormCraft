@@ -5,7 +5,9 @@ import { resolveEntitlements } from "@/domains/billing/entitlements";
 import { effectiveWhiteLabel } from "@/domains/white-label";
 import { readEmailBranding, workspaceEmailBrand } from "@/domains/notifications/branding";
 import { renderEmailHtml } from "@/domains/notifications/email-layout";
-import { defaultSender, type Send } from "@/domains/notifications/mailer";
+import { type Send } from "@/domains/notifications/mailer";
+import { routedSender } from "@/domains/smtp/queue";
+import { emailLabel } from "@/domains/smtp/settings";
 import { hitRateLimit } from "@/domains/abuse/shared-rate-limit";
 import { DEFAULT_WELCOME, normaliseEmail } from "./settings";
 import {
@@ -227,13 +229,20 @@ export async function requestCode(
     expires_at: new Date(now.getTime() + CODE_MINUTES * 60_000).toISOString(),
   });
   if (error) throw error;
-  const send = deps.send === undefined ? defaultSender() : deps.send;
+  // The workspace's own mail server when it has one on (P3 spec 39), and
+  // Haikuform's email whenever that server fails, so nobody is locked out.
+  const send = deps.send === undefined ? routedSender(admin) : deps.send;
   if (send) {
     const { brand, fromName, from } = await workspaceEmailBrand(
       admin,
       portal.workspaceId,
     );
     await send({
+      smtp: {
+        workspaceId: portal.workspaceId,
+        label: emailLabel("portal_code", [email]),
+        alwaysDeliver: true,
+      },
       to: [email],
       subject: `Your sign-in code for ${portal.name}`,
       html: renderEmailHtml({

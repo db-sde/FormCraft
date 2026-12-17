@@ -13,7 +13,9 @@ import {
 } from "@/domains/responses/context";
 import { issueApprovalEditLink, editLinkUrl } from "@/domains/responses/edits";
 import { renderEmailHtml } from "@/domains/notifications/email-layout";
-import { cleanAddress, defaultSender, type Send } from "@/domains/notifications/mailer";
+import { cleanAddress, type Send } from "@/domains/notifications/mailer";
+import { routedSender } from "@/domains/smtp/queue";
+import { emailLabel } from "@/domains/smtp/settings";
 import { ownerEmailRecipients } from "@/domains/notifications/owner-queue";
 import { workspaceEmailBrand } from "@/domains/notifications/branding";
 import { appBaseUrlFor } from "@/domains/white-label/app-host";
@@ -53,8 +55,9 @@ export const STATUS_PATH = "/a/";
 /** How emails go; tests pass their own. */
 export type ApprovalDeps = { send?: Send | null; now?: Date };
 
-const senderOf = (deps: ApprovalDeps) =>
-  deps.send === undefined ? defaultSender() : deps.send;
+/** The workspace's own mail server when it has one on (P3 spec 39). */
+const senderOf = (admin: Client, deps: ApprovalDeps) =>
+  deps.send === undefined ? routedSender(admin) : deps.send;
 
 // ---------------------------------------------------------------------
 // Loading.
@@ -943,7 +946,7 @@ async function emailApprovers(
   kind: ApproverEmailKind,
   deps: ApprovalDeps,
 ): Promise<void> {
-  const send = senderOf(deps);
+  const send = senderOf(admin, deps);
   if (!send || decisionIds.length === 0) return;
   const { data: rows } = await admin
     .from("approval_decisions")
@@ -981,6 +984,10 @@ async function emailApprovers(
         ? `${who} updated their answers after the comment. ${where}.`
         : `${where}. ${step.mode === "all" ? "Everyone in this step approves." : "Any one approver in this step decides."}`;
     await send({
+      smtp: {
+        workspaceId: r.workspace_id,
+        label: emailLabel("approval", [row.approver_email]),
+      },
       to: [row.approver_email],
       subject,
       html: renderEmailHtml({
@@ -1060,7 +1067,7 @@ async function emailRespondent(
   extra: { comment: string | null; editUrl?: string },
   deps: ApprovalDeps,
 ): Promise<void> {
-  const send = senderOf(deps);
+  const send = senderOf(admin, deps);
   if (!send) return;
   const ctx = await loadResponseContext(admin, responseId);
   if (!ctx) return;
@@ -1096,6 +1103,7 @@ async function emailRespondent(
       : undefined;
   const { brand, fromName, from } = await workspaceEmailBrand(admin, r.workspace_id);
   await send({
+    smtp: { workspaceId: r.workspace_id, label: emailLabel("approval", [to]) },
     to: [to],
     subject: subject.slice(0, 200),
     html: renderEmailHtml({
@@ -1129,7 +1137,7 @@ async function emailOwners(
   words: { subject: string; title: string; body: string; key: string },
   deps: ApprovalDeps,
 ): Promise<void> {
-  const send = senderOf(deps);
+  const send = senderOf(admin, deps);
   if (!send) return;
   const people = await ownerEmailRecipients(admin, r.form_id, { evenWhenOff: true });
   const to = people?.recipients ?? [];
@@ -1139,6 +1147,7 @@ async function emailOwners(
   const url = `${base}/forms/${r.form_id}/responses/${r.id}`;
   const { brand, fromName, from } = await workspaceEmailBrand(admin, r.workspace_id);
   await send({
+    smtp: { workspaceId: r.workspace_id, label: "Approval update to admins" },
     to,
     subject: words.subject,
     html: renderEmailHtml({

@@ -87,11 +87,11 @@ function parseIpv6(address: string): number[] | null {
   return hextets.every((h) => !Number.isNaN(h)) ? hextets : null;
 }
 
-type AddressVerdict = "public" | "loopback" | "reserved";
+export type AddressVerdict = "public" | "loopback" | "reserved";
 
 /** Classifies a literal IPv4/IPv6 address (IPv6 with or without
  * brackets). Returns null for anything that isn't an IP literal. */
-function classifyAddress(address: string): AddressVerdict | null {
+export function classifyAddress(address: string): AddressVerdict | null {
   const v4 = parseIpv4(address);
   if (v4) {
     if (isLoopbackIpv4(v4)) return "loopback";

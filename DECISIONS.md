@@ -7494,3 +7494,70 @@ definer` function (service role only) that locks the attempt row
   sender (spec 39's own SMTP isn't built yet).
 - **Not built:** spec 38's encrypted answers (nothing to hide yet),
   custom fonts in the portal.
+
+## 2026-12-18 — P3 pack, spec 39: custom SMTP (migration 151)
+
+- **Plan:** `custom_smtp` on Pro and up; each workspace (each agency
+  client too) has its own settings. Lower plans see Settings → Email
+  with the Pro badge. A workspace that drops below Pro sends through
+  Haikuform's email again at once (settings are kept).
+- **Where:** a new Settings tab, **Email** (the app had no Email tab;
+  the screen's other tabs already exist elsewhere), with Sending,
+  the DNS panel, what goes through the server, and the last 50 events.
+  Owners and admins only.
+- **Which emails:** owner and teammate notifications (the new-response
+  emails, notification rules and daily digests), confirmation emails to
+  respondents, approval emails, and portal sign-in codes (always sent
+  by Haikuform when the server fails, even with "Don't send"). Spec 62's
+  recovery emails will use it when built. Not survey sends (specs
+  40–42), account emails, or the app's other emails (documents sent on
+  their own, bookings, reports, connectors' notices).
+- **Queue:** these emails go into `outgoing_emails` and an every-minute
+  cron sends them (a portal code also starts its workspace's run right
+  after the request, so it doesn't wait for the minute). The rest of the
+  app keeps sending straight to Resend. The queue keeps each email's
+  body until a day after it's sent (held emails keep theirs so they can
+  be resent); rows go after 30 days. Attachments over 15 MB skip the
+  queue. Without Resend configured at all, nothing queues either.
+- **Password:** in Supabase Vault; the settings row holds only the
+  secret's id, and admins' reads can't see even that (column grants).
+  Saving writes the row and the secret in one database function; a
+  replaced password is deleted at once; turning off keeps it 7 days
+  (turning on again with the saved password stops that); deleting the
+  settings or the workspace deletes it.
+- **Connecting:** the host must be a name (not an IP address, not
+  `.local`/`.internal`/`.localhost`). It is resolved before every
+  connection and every address must be public (the webhook guard's
+  ranges); the connection goes to the address checked, with the name
+  kept for the certificate check (no DNS rebinding). TLS always
+  (STARTTLS required on 587/2525, TLS on 465), certificates always
+  checked, TLS 1.2 or later. 10 seconds to connect, 30 per email; one
+  pooled connection per workspace, 50 emails per connection. nodemailer
+  10 (8.x has open advisories).
+- **Failures:** temporary (timeouts, refused connections, 4xx) retry
+  after 1, 5 and 15 minutes, then the fallback rule; a recipient's 5xx
+  fails that email only; 535 / a certificate error / a refused From / 3
+  temporary failures in a row make the server Failing. While failing,
+  every email follows the fallback rule and the server is tried with a
+  real email every 15 minutes; one success marks it Working. An email
+  held by the hourly limit for 2 hours also follows the fallback rule.
+  Fallback is Haikuform's email with the owner's From name and
+  reply-to; "Don't send" keeps it as held, resendable from the page.
+- **Alerts:** owners and admins get "Your mail server isn't sending:
+  {workspace}" through Haikuform's email at most once per 6 hours, and
+  one "… is sending again" when it recovers. A red banner shows on
+  Settings → Email and on the dashboard (admins). **Teams/Discord "Mail
+  server problems" isn't built:** those alerts are per form and fire on
+  responses; a workspace-level alert there would need its own delivery
+  path. Recorded for later.
+- **Events:** `smtp_events` adds a `label` ("Confirmation to
+  meera.i…@outlook.com") so the list says what each email was; never
+  a whole address or a body. The reply line is trimmed to 300
+  characters and never includes the password.
+- **Test sends:** 10 an hour per member, to their own address or one
+  they type; "Test and save" sends the test with the values on screen
+  and saves only when it passes.
+- **DNS:** SPF (following includes, at most 30 lookups to count them;
+  over 10 warns), DKIM at `{selector}._domainkey` (Can't tell without a
+  selector), DMARC. Advice only; checked after each save, on Check
+  again, and daily.

@@ -18,7 +18,8 @@ import { answerLines, loadResponseContext } from "@/domains/responses/context";
 import { assignableMembers } from "@/domains/responses/records";
 import { workspaceEmailBrand } from "./branding";
 import { appBaseUrlFor } from "@/domains/white-label/app-host";
-import { cleanAddress, defaultSender, type Send } from "./mailer";
+import { cleanAddress, type Send } from "./mailer";
+import { routedSender } from "@/domains/smtp/queue";
 import { buildOwnerResponseEmail, type OwnerEmailAnswer } from "./template";
 import {
   OWNER_EMAIL_BATCH,
@@ -247,7 +248,8 @@ export async function dispatchOwnerEmails(
     ...(options.responseId ? { p_response_id: options.responseId } : {}),
   });
   if (error) throw new Error(`owner email claim failed: ${error.message}`);
-  const send = options.send === undefined ? defaultSender() : options.send;
+  // The workspace's own mail server when it has one on (P3 spec 39).
+  const send = options.send === undefined ? routedSender(admin) : options.send;
   if (!send && (claimed ?? []).length > 0) {
     // Loud, never silent (P0-8 §2): the log, the form's status and
     // staff Operations all say so.
@@ -342,6 +344,7 @@ async function deliver(
       // The provider ignores a repeat of the same key: a retry after a
       // crash never sends twice.
       idempotencyKey: `owner-email/${row.id}`,
+      smtp: { workspaceId: row.workspace_id, label: "New response alert" },
     });
     if (!sent.ok) {
       return fail(

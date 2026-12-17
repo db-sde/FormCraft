@@ -1251,3 +1251,14 @@ anything from you, a 6-digit code is on its way to {email}."}`
   otherwise.
 - `POST /api/cron/portal` (CRON_SECRET): prunes codes and sessions,
   sends and clears the plan-drop warning.
+
+## Custom SMTP (P3 spec 39)
+
+Settings → Email uses server actions (owners and admins, Pro and up):
+Test and save, Send a test email (10 an hour per member), turn off,
+Check again (DNS) and resend held emails. The password is never
+returned.
+
+- `POST /api/cron/smtp` (CRON_SECRET): sends queued emails through
+  workspaces' own servers (retries, fallback, alerts), re-checks DNS
+  daily, and tidies up hourly.
