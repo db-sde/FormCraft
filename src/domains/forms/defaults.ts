@@ -39,6 +39,9 @@ export const DEFAULT_QUESTION_TYPES = [
 const SUPPORTED = new Set<string>(DEFAULT_QUESTION_TYPES);
 
 export function supportsDefault(question: Pick<QuestionV1, "type">): boolean {
+  // Dependent dropdowns (P3 spec 57) take a prefilled value instead.
+  const settings = (question as { settings?: { dependent?: unknown } }).settings;
+  if (question.type === "dropdown" && settings?.dependent) return false;
   return SUPPORTED.has(question.type);
 }
 

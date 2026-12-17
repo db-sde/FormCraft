@@ -1,5 +1,7 @@
 "use client";
 
+import { clearDependents, withDependentRequired } from "@/domains/choice-lists/model";
+import { useDependentNotes } from "./dependent-dropdown";
 import type { RuntimeTimer } from "./quiz-timer";
 import { questionsLeftOut, seededShuffle } from "@/domains/logic/random";
 import { availableOptionIds } from "@/domains/forms/options";
@@ -416,6 +418,7 @@ export function FormRuntime({
   const pendingSaves = usePendingSaves();
   const advanceWhenSavedRef = useRef(false);
   const [answers, setAnswers] = useState<AnswerMap>(opening.answers);
+  const dependentNotes = useDependentNotes();
   const [history, setHistory] = useState<string[]>(opening.history);
   // "Welcome back" shows on the question a resumed response reopens at,
   // until they move. Not only when no history was stored: someone who'd
@@ -496,7 +499,13 @@ export function FormRuntime({
     [compiled, answers, history, currentId, engineOptions],
   );
   const formQuestion = compiled.schema.questions.find((q) => q.id === currentId);
-  const question = formQuestion && withRuleRequired(formQuestion, ruleRequired);
+  const question =
+    formQuestion &&
+    withDependentRequired(
+      compiled.schema,
+      withRuleRequired(formQuestion, ruleRequired),
+      answers,
+    );
   const requiredByRule = !!question?.required && !formQuestion?.required;
   // Video or GIF on the question (P1 spec 2). "Hold Next until the video
   // ends" is a nudge: watched once (or a player that never answers),
@@ -951,7 +960,15 @@ export function FormRuntime({
 
   function setAnswer(value: unknown) {
     if (!question) return;
-    const next = { ...answers, [question.id]: value };
+    // Dependent dropdowns (P3 spec 57): a changed level clears the ones
+    // below it.
+    const { answers: next, cleared } = clearDependents(
+      compiled.schema,
+      { ...answers, [question.id]: value },
+      question.id,
+      answers[question.id],
+    );
+    if (cleared.length) dependentNotes(cleared, question);
     setAnswers(next);
     setError(null);
     onAnswerChange?.(next, question.id, history);

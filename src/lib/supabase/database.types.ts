@@ -927,6 +927,134 @@ export type Database = {
           },
         ];
       };
+      choice_list_items: {
+        Row: {
+          id: number;
+          label: string;
+          level: number;
+          list_id: string;
+          parent_path: string[];
+          position: number;
+          value: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: never;
+          label: string;
+          level: number;
+          list_id: string;
+          parent_path: string[];
+          position: number;
+          value: string;
+          workspace_id: string;
+        };
+        Update: {
+          id?: never;
+          label?: string;
+          level?: number;
+          list_id?: string;
+          parent_path?: string[];
+          position?: number;
+          value?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "choice_list_items_list_id_fkey";
+            columns: ["list_id"];
+            isOneToOne: false;
+            referencedRelation: "choice_lists";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "choice_list_items_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      choice_lists: {
+        Row: {
+          columns: Json | null;
+          connection_id: string | null;
+          copied_from: string | null;
+          created_at: string;
+          created_by: string | null;
+          failing_since: string | null;
+          id: string;
+          item_count: number;
+          last_error: string | null;
+          levels: string[];
+          locator: Json | null;
+          name: string;
+          next_refresh_at: string | null;
+          paused: boolean;
+          refreshed_at: string | null;
+          source: string;
+          updated_at: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          columns?: Json | null;
+          connection_id?: string | null;
+          copied_from?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          failing_since?: string | null;
+          id?: string;
+          item_count?: number;
+          last_error?: string | null;
+          levels: string[];
+          locator?: Json | null;
+          name: string;
+          next_refresh_at?: string | null;
+          paused?: boolean;
+          refreshed_at?: string | null;
+          source: string;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          columns?: Json | null;
+          connection_id?: string | null;
+          copied_from?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          failing_since?: string | null;
+          id?: string;
+          item_count?: number;
+          last_error?: string | null;
+          levels?: string[];
+          locator?: Json | null;
+          name?: string;
+          next_refresh_at?: string | null;
+          paused?: boolean;
+          refreshed_at?: string | null;
+          source?: string;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "choice_lists_connection_id_fkey";
+            columns: ["connection_id"];
+            isOneToOne: false;
+            referencedRelation: "connector_connections";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "choice_lists_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       choice_source_options: {
         Row: {
           form_id: string;
@@ -2906,6 +3034,31 @@ export type Database = {
           },
         ];
       };
+      geo_admin1: {
+        Row: {
+          code: string;
+          country_iso2: string;
+          geoname_id: number | null;
+          loaded_at: string;
+          name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          country_iso2: string;
+          geoname_id?: number | null;
+          loaded_at?: string;
+          name: string;
+        };
+        Update: {
+          code?: string;
+          country_iso2?: string;
+          geoname_id?: number | null;
+          loaded_at?: string;
+          name?: string;
+        };
+        Relationships: [];
+      };
       geo_block_days: {
         Row: {
           blocked: number;
@@ -2984,6 +3137,62 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      geo_cities: {
+        Row: {
+          admin1_code: string;
+          ascii_name: string;
+          country_iso2: string;
+          feature_code: string;
+          geoname_id: number;
+          loaded_at: string;
+          name: string;
+          population: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          admin1_code: string;
+          ascii_name: string;
+          country_iso2: string;
+          feature_code?: string;
+          geoname_id: number;
+          loaded_at?: string;
+          name: string;
+          population?: number;
+        };
+        Update: {
+          admin1_code?: string;
+          ascii_name?: string;
+          country_iso2?: string;
+          feature_code?: string;
+          geoname_id?: number;
+          loaded_at?: string;
+          name?: string;
+          population?: number;
+        };
+        Relationships: [];
+      };
+      geo_countries: {
+        Row: {
+          geoname_id: number | null;
+          iso2: string;
+          loaded_at: string;
+          name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          geoname_id?: number | null;
+          iso2: string;
+          loaded_at?: string;
+          name: string;
+        };
+        Update: {
+          geoname_id?: number | null;
+          iso2?: string;
+          loaded_at?: string;
+          name?: string;
+        };
+        Relationships: [];
       };
       integration_credentials: {
         Row: {
@@ -6803,6 +7012,13 @@ export type Database = {
       can_admin_workspace: { Args: { target_workspace_id: string }; Returns: boolean };
       can_edit_workspace: { Args: { target_workspace_id: string }; Returns: boolean };
       can_see_brand_item: { Args: { p_item: string }; Returns: boolean };
+      choice_list_usage: {
+        Args: { p_workspace_id: string };
+        Returns: {
+          forms: number;
+          list_id: string;
+        }[];
+      };
       claim_connector_jobs: {
         Args: { p_lease_seconds: number; p_limit: number };
         Returns: {
@@ -7522,6 +7738,10 @@ export type Database = {
           p_since: string;
         };
         Returns: boolean;
+      };
+      replace_choice_list_items: {
+        Args: { p_items: Json; p_list_id: string };
+        Returns: number;
       };
       report_source: {
         Args: {

@@ -1,5 +1,6 @@
 "use client";
 
+import { DependentDropdown } from "./dependent-dropdown";
 import { SliderInput } from "./slider-input";
 import { suggestedAnswer } from "@/domains/forms/defaults";
 import { EmailVerifyInput } from "./email-verify-input";
@@ -519,6 +520,18 @@ export function RuntimeQuestionInput({
         return <MultiSelect question={question} value={value} onChange={onChange} />;
 
       case "dropdown":
+        // Dependent dropdowns (P3 spec 57).
+        if (question.settings.dependent)
+          return (
+            <DependentDropdown
+              question={question}
+              value={value}
+              onChange={onChange}
+              label={question.label}
+              autoFocus={focus}
+              preview={preview}
+            />
+          );
         return (
           <Dropdown
             question={question}

@@ -1627,6 +1627,7 @@ export function PublicFormRuntime({
                   <AddressLookupContext.Provider value={{ formId, language }}>
                     <FormRenderer
                       compiled={shown}
+                      choices={{ formId, version: formVersionId }}
                       language={language}
                       // A value from the link wins over a saved partial answer, which
                       // wins over a default (P1 spec 15).

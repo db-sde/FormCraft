@@ -190,7 +190,9 @@ export function BlockEditor({
         <div className="max-w-xs">
           <AddQuestionMenu
             canAddWelcome={false}
+            canAddChains={false}
             onAdd={(kind) => {
+              if (kind === "dependent_dropdowns") return;
               const q =
                 kind === "picture_choice"
                   ? pictureChoiceQuestion(questions.length)

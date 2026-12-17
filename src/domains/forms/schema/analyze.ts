@@ -1032,7 +1032,60 @@ export function analyzeLogic(schema: FormSchemaV1): LogicIssue[] {
   }
 
   checkOutcomes(ctx);
+  checkDependent(ctx);
   return ctx.issues;
+}
+
+/** Dependent dropdowns (P3 spec 57): each level's parent is the level
+ * above, of the same list or Places, and comes earlier in the form; a
+ * list's level is used by one question. */
+function checkDependent(ctx: Ctx) {
+  const used = new Map<string, string>();
+  for (const q of ctx.ordered) {
+    if (q.type !== "dropdown" || !q.settings.dependent) continue;
+    const dep = q.settings.dependent;
+    const label = `Question ${number(ctx, q.id)}`;
+    const push = (code: string, message: string) =>
+      ctx.issues.push({ severity: "error", code, message, questionId: q.id });
+    if (dep.source === "list" && dep.listId) {
+      const key = `${dep.listId}:${dep.level}`;
+      const other = used.get(key);
+      if (other) {
+        push(
+          "dependent_level_taken",
+          `${label} uses the same list level as Question ${number(ctx, other)}. A list's level can be used by one question.`,
+        );
+      } else used.set(key, q.id);
+    }
+    if (dep.level === 1) continue;
+    const parent = dep.parentQuestionId
+      ? ctx.questions.get(dep.parentQuestionId)
+      : undefined;
+    const parentDep = parent?.type === "dropdown" ? parent.settings.dependent : undefined;
+    if (!parent || !parentDep) {
+      push(
+        "dependent_parent_missing",
+        `${label}'s choices depend on a question that isn't a dependent dropdown in this form.`,
+      );
+      continue;
+    }
+    if ((ctx.position.get(parent.id) ?? 0) >= (ctx.position.get(q.id) ?? 0)) {
+      push(
+        "dependent_parent_after",
+        `${label} comes before the question its choices depend on. A level can't come before its parent.`,
+      );
+    }
+    if (
+      parentDep.source !== dep.source ||
+      parentDep.listId !== dep.listId ||
+      parentDep.level !== dep.level - 1
+    ) {
+      push(
+        "dependent_parent_level",
+        `${label} must depend on the level above it in the same ${dep.source === "places" ? "Places chain" : "list"}.`,
+      );
+    }
+  }
 }
 
 /** Outcome quizzes (P3 spec 56): the outcomes, their endings, the

@@ -3,6 +3,7 @@
 import { scopedCustomCss } from "@/domains/themes/custom-css";
 import { ClassicFormRuntime } from "./classic-runtime";
 import { FormRuntime, type FormRuntimeProps } from "./form-runtime";
+import { DependentChoicesProvider } from "./dependent-dropdown";
 
 /**
  * The respondent experience in the layout the form asks for (F-01): one
@@ -10,11 +11,26 @@ import { FormRuntime, type FormRuntimeProps } from "./form-runtime";
  * props and share the engine, so the public form and the builder's
  * Preview pick the layout in one place.
  */
-export function FormRenderer(props: FormRuntimeProps) {
-  return props.compiled.schema.meta.layout === "classic" ? (
-    <ClassicFormRuntime {...props} />
-  ) : (
-    <FormRuntime {...props} />
+export function FormRenderer({
+  choices,
+  ...props
+}: FormRuntimeProps & {
+  /** Where dependent dropdowns (P3 spec 57) load their choices: the form
+   * and its version's id ("draft" in the builder's Preview). */
+  choices?: { formId: string; version: string };
+}) {
+  return (
+    <DependentChoicesProvider
+      formId={choices?.formId ?? null}
+      version={choices?.version ?? null}
+      schema={props.compiled.schema}
+    >
+      {props.compiled.schema.meta.layout === "classic" ? (
+        <ClassicFormRuntime {...props} />
+      ) : (
+        <FormRuntime {...props} />
+      )}
+    </DependentChoicesProvider>
   );
 }
 

@@ -16,6 +16,7 @@ import {
   LayoutGrid,
   LayoutTemplate,
   Library,
+  ListTree,
   CalendarCheck,
   LogOut,
   Moon,
@@ -470,6 +471,8 @@ export function AppShell({
       match: ["/templates"],
     },
     { href: "/blocks", label: "Blocks", icon: Library, match: ["/blocks"] },
+    // Dependent dropdowns' lists (P3 spec 57).
+    { href: "/lists", label: "Lists", icon: ListTree, match: ["/lists"] },
     { href: "/bookings", label: "Bookings", icon: CalendarCheck, match: ["/bookings"] },
     { href: "/settings", label: "Settings", icon: Settings, match: ["/settings"] },
     // Trash (P1 spec 11): editors and admins; viewers have none.

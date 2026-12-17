@@ -1,5 +1,6 @@
 "use server";
 
+import { carryListsAcross } from "@/domains/choice-lists/queries";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { Json } from "@/lib/supabase/database.types";
@@ -237,6 +238,8 @@ export async function moveFormAction(
     .eq("id", formId);
   // Pictures and a brand theme only the old workspace had come along.
   await carryAcross(admin, formId, workspace.id, targetId, user.id).catch(() => 0);
+  // And its lists for dependent dropdowns (P3 spec 57); sheet lists paused.
+  await carryListsAcross(admin, formId, workspace.id, targetId, user.id).catch(() => 0);
 
   for (const [ws, other] of [
     [workspace.id, target.name],

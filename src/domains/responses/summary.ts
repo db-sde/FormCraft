@@ -1,4 +1,5 @@
 import { formatSliderValue, histogram, sliderStats, snap } from "@/domains/forms/slider";
+import { topPicks } from "@/domains/choice-lists/model";
 import { summarizeOutcomeCounts, type OutcomeChart } from "@/domains/quiz/outcomes";
 import {
   summarizeQuizTimes,
@@ -312,6 +313,14 @@ function summarizeQuestion(
     case "single_select":
     case "multi_select":
     case "dropdown": {
+      // Dependent dropdowns (P3 spec 57): by label, top 20 and Others.
+      if (question.type === "dropdown" && question.settings.dependent) {
+        const bars = topPicks(values).map((b) => ({
+          ...b,
+          percent: percent(b.count, values.length),
+        }));
+        return { ...base, kind: "choice", bars };
+      }
       const counts = new Map<string, number>();
       let other = 0;
       for (const value of values) {

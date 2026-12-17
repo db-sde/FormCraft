@@ -117,6 +117,8 @@ export default defineConfig({
         "file-upload.spec.ts",
         // Question types §6: typed boxes and the calendar's bottom sheet.
         "date-question.spec.ts",
+        // Dependent dropdowns (P3 spec 57): the respondent's picker.
+        "dependent-dropdowns.spec.ts",
       ],
     },
   ],

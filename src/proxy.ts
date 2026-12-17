@@ -83,10 +83,11 @@ function withCsp(response: NextResponse, policy: string): NextResponse {
  * kept by a browser or shared cache (exports and responses are private). */
 /** Public files, the same for everyone, that keep the cache their route
  * gives them: video posters (P1 spec 2), the embed script and its
- * settings (P3 spec 52), and places left per option (P2 spec 12, counts
- * only, 5 seconds). */
+ * settings (P3 spec 52), places left per option (P2 spec 12, counts
+ * only, 5 seconds), and a dependent dropdown's choices (P3 spec 57: a
+ * published version's are public; the route marks a draft's private). */
 const CACHEABLE_API =
-  /^\/api\/(responses\/media\/thumb\/|embed\/sdk\.js$|embed\/config\/[a-z0-9-]+$|responses\/limits$)/;
+  /^\/api\/(responses\/media\/thumb\/|embed\/sdk\.js$|embed\/config\/[a-z0-9-]+$|responses\/limits$|f\/[0-9a-f-]{36}\/choices\/[^/]+$)/;
 
 function apiResponse(response: NextResponse, path = ""): NextResponse {
   if (!CACHEABLE_API.test(path))
@@ -477,6 +478,8 @@ async function customDomain(request: NextRequest, host: string, event: NextFetch
     path === "/api/embed/events" ||
     // …and the form's embed settings (exit intent, P3 spec 52).
     path.startsWith("/api/embed/config/") ||
+    // …and a dependent dropdown's choices (P3 spec 57).
+    path.startsWith("/api/f/") ||
     path === "/favicon.ico"
   ) {
     const response = NextResponse.next({ request: { headers } });

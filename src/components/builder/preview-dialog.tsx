@@ -53,8 +53,11 @@ export function PreviewDialog({
   open,
   onOpenChange,
   onShowProblem,
+  formId,
 }: {
   schema: FormSchemaV1;
+  /** Dependent dropdowns (P3 spec 57) load choices for the saved draft. */
+  formId?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** "Take me to it": select the item the problem belongs to. */
@@ -215,6 +218,7 @@ export function PreviewDialog({
                     <FormRenderer
                       key={`d-${run}-${JSON.stringify(hidden)}`}
                       compiled={result.compiled}
+                      choices={formId ? { formId, version: "draft" } : undefined}
                       hidden={hidden}
                       seed={seed}
                       onAnswerChange={(next) => setAnswers(next)}
@@ -232,6 +236,7 @@ export function PreviewDialog({
                     <FormRenderer
                       key={`p-${run}-${JSON.stringify(hidden)}`}
                       compiled={result.compiled}
+                      choices={formId ? { formId, version: "draft" } : undefined}
                       hidden={hidden}
                       seed={seed}
                       onAnswerChange={(next) => setAnswers(next)}

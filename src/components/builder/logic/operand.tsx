@@ -22,6 +22,7 @@ import {
 import { cn } from "cn";
 import { answerChoices, exprKind, numberedQuestions } from "./logic-ui";
 import { yesNoLabels } from "@/domains/forms/toggles";
+import { DependentValueInput } from "../dependent-settings";
 
 /** Encodes an operand for a Select value. */
 export function operandKey(expr: Expr | undefined): string {
@@ -372,6 +373,16 @@ export function ValueInput({
         value={typeof literal === "string" ? literal : ""}
         onChange={(e) => set(e.target.value)}
         className="h-[34px] w-40 px-2.5 text-sm"
+      />
+    );
+  } else if (question?.type === "dropdown" && question.settings.dependent) {
+    control = (
+      <DependentValueInput
+        schema={schema}
+        question={question}
+        label={label}
+        value={typeof literal === "string" ? literal : ""}
+        onChange={set}
       />
     );
   } else {

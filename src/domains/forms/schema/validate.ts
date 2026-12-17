@@ -65,6 +65,8 @@ export function backwardJumpRules(
 /** Option ids a choice question offers; null for other question types. */
 export function optionIdsOf(question: QuestionV1): Set<string> | null {
   if (!OPTION_BEARING_TYPES.has(question.type)) return null;
+  // Dependent dropdowns (P3 spec 57) compare labels from their list.
+  if (question.type === "dropdown" && question.settings.dependent) return null;
   const settings = question.settings as { options?: { id: string }[] };
   return new Set((settings.options ?? []).map((o) => o.id));
 }

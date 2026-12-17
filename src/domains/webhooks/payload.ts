@@ -1,4 +1,5 @@
 import type { AnswerMap } from "@/domains/logic";
+import { outgoingAnswer } from "@/domains/choice-lists/model";
 
 /** What an endpoint can be sent (F-53). Without its own list an endpoint
  * gets completed responses only. */
@@ -104,7 +105,10 @@ export function buildWebhookPayload(input: {
     responseId: input.responseId,
     submittedAt: input.submittedAt,
     endingId: input.endingId,
-    answers: input.answers,
+    // Dependent dropdowns (P3 spec 57): `{value, label}` (+ not_listed).
+    answers: Object.fromEntries(
+      Object.entries(input.answers).map(([id, v]) => [id, outgoingAnswer(v)]),
+    ) as AnswerMap,
     variables: input.variables ?? {},
     hidden: input.hidden ?? {},
     calculations: input.calculations ?? {},

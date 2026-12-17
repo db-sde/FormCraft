@@ -6,6 +6,14 @@
  * (recordAudit, rateLimit) or a security-definer function.
  */
 export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
+  "src/app/api/f/[formId]/choices/[questionId]/route.ts":
+    "a dependent dropdown's choices (P3 spec 57): anonymous respondents ask for one level under the answers above, so the published version and the workspace's list (or GeoNames places) are read with the service role; it returns only that level's choices, rate limited per IP",
+  "src/app/api/cron/places/route.ts":
+    "the quarterly GeoNames reload (P3 spec 57): writes the shared geo_* tables, which only the service role may change (CRON_SECRET)",
+  "src/app/api/lists/save/route.ts":
+    "saving a workspace's list for dependent dropdowns (P3 spec 57): after an editor check, replaces its items through the service-role-only replace_choice_list_items function and counts saves for the hourly limit",
+  "src/app/(dashboard)/lists/actions.ts":
+    "the Lists page (P3 spec 57): after member or editor checks, reads and writes the workspace's lists, reads a Google Sheet through the workspace's connection (service-role tokens) and replaces items through the service-role-only function",
   "src/app/api/embed/config/[slug]/route.ts":
     "the embed script's public settings for a form (P3 spec 52): anonymous visitors of other sites ask, so the form's status, plan and saved exit-intent settings are read with the service role; it returns only those",
   "src/app/b/[versionId]/[blockId]/route.ts":

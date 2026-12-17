@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { isChoicePick, topPicks } from "@/domains/choice-lists/model";
 import type { Database } from "@/lib/supabase/database.types";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import { hasAnswer } from "@/domains/logic/validate-answer";
@@ -34,9 +35,27 @@ export function crossTabQuestions(schema: FormSchemaV1): QuestionV1[] {
     .filter((q) => CROSSTAB_TYPES.has(q.type));
 }
 
+const OTHERS = "__others";
+const NOT_LISTED = "__not_listed";
+
 /** A question's answer categories, "No answer" last. */
-export function categoriesOf(question: QuestionV1): Category[] {
+export function categoriesOf(question: QuestionV1, values: unknown[] = []): Category[] {
   const out: Category[] = [];
+  // Dependent dropdowns (P3 spec 57): the 20 most picked labels, then
+  // Others (and typed-in answers), from the answers being counted.
+  if (question.type === "dropdown" && question.settings.dependent) {
+    for (const b of topPicks(values)) {
+      const key =
+        b.label === "Others"
+          ? OTHERS
+          : b.label === "Not listed"
+            ? NOT_LISTED
+            : `label:${b.label}`;
+      out.push({ key, label: b.label });
+    }
+    out.push({ key: NO_ANSWER, label: "No answer" });
+    return out;
+  }
   switch (question.type) {
     case "single_select":
     case "multi_select":
@@ -67,9 +86,18 @@ export function categoriesOf(question: QuestionV1): Category[] {
 }
 
 /** The categories one answer falls into (several for checkboxes). */
-export function keysOf(question: QuestionV1, value: unknown): string[] {
+export function keysOf(
+  question: QuestionV1,
+  value: unknown,
+  categories: Category[] = categoriesOf(question),
+): string[] {
   if (!hasAnswer(question, value)) return [NO_ANSWER];
-  const known = new Set(categoriesOf(question).map((c) => c.key));
+  const known = new Set(categories.map((c) => c.key));
+  if (isChoicePick(value)) {
+    if (value.notListed) return [known.has(NOT_LISTED) ? NOT_LISTED : NO_ANSWER];
+    const key = `label:${value.label}`;
+    return [known.has(key) ? key : known.has(OTHERS) ? OTHERS : NO_ANSWER];
+  }
   const keys = (Array.isArray(value) ? value : [value]).map((v) =>
     typeof v === "string" && v.startsWith("other:") ? "other" : String(v),
   );
@@ -98,12 +126,18 @@ export function buildCrossTab(
   columnQuestion: QuestionV1,
   answers: Map<string, unknown>[],
 ): Omit<CrossTab, "capped"> {
-  const rows = categoriesOf(rowQuestion);
-  const columns = categoriesOf(columnQuestion);
+  const rows = categoriesOf(
+    rowQuestion,
+    answers.map((a) => a.get(rowQuestion.id)),
+  );
+  const columns = categoriesOf(
+    columnQuestion,
+    answers.map((a) => a.get(columnQuestion.id)),
+  );
   const cells = rows.map(() => columns.map(() => 0));
   for (const a of answers) {
-    for (const r of keysOf(rowQuestion, a.get(rowQuestion.id))) {
-      for (const c of keysOf(columnQuestion, a.get(columnQuestion.id))) {
+    for (const r of keysOf(rowQuestion, a.get(rowQuestion.id), rows)) {
+      for (const c of keysOf(columnQuestion, a.get(columnQuestion.id), columns)) {
         cells[rows.findIndex((x) => x.key === r)][
           columns.findIndex((x) => x.key === c)
         ] += 1;

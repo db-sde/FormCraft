@@ -36,6 +36,7 @@ import {
   SquareCheck,
   ToggleLeft,
   ListChecks,
+  ListTree,
 } from "lucide-react";
 import { QUESTION_TYPES, type QuestionType } from "@/domains/forms/schema/question-types";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
@@ -291,7 +292,13 @@ export const QUESTION_TYPE_META: Record<QuestionType, TypeMeta> = {
  * choice" — a multiple-choice question shown as image cards (F-12) —
  * and "Net Promoter Score", a 0–10 scale reported as NPS. */
 export type AddKind =
-  QuestionType | "picture_choice" | "nps" | "summary" | "switch" | "multi_dropdown";
+  | QuestionType
+  | "picture_choice"
+  | "nps"
+  | "summary"
+  | "switch"
+  | "multi_dropdown"
+  | "dependent_dropdowns";
 
 export const ADD_KIND_META: Record<AddKind, TypeMeta> = {
   ...QUESTION_TYPE_META,
@@ -322,6 +329,13 @@ export const ADD_KIND_META: Record<AddKind, TypeMeta> = {
     group: "answer",
     tint: "Choice",
     description: "Several picks from a long list, compactly",
+  },
+  dependent_dropdowns: {
+    label: "Dependent dropdowns",
+    icon: ListTree,
+    group: "answer",
+    tint: "Choice",
+    description: "Country, state and city; or product, then model",
   },
   summary: {
     label: "Summary",
@@ -364,6 +378,7 @@ export const ADD_GROUPS: { name: string; types: AddKind[] }[] = [
       "picture_choice",
       "dropdown",
       "multi_dropdown",
+      "dependent_dropdowns",
       "yes_no",
       "switch",
       "checkbox",

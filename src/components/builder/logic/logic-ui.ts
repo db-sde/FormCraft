@@ -128,6 +128,8 @@ export function questionKind(q: QuestionV1 | undefined, field?: string): Operand
     if (q.type === "ranking" || q.type === "products") return "number";
     return "text";
   }
+  // Dependent dropdowns (P3 spec 57) compare the label picked.
+  if (q.type === "dropdown" && q.settings.dependent) return "text";
   switch (q.type) {
     case "single_select":
     case "dropdown":

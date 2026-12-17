@@ -1,4 +1,5 @@
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
+import { topPicks } from "@/domains/choice-lists/model";
 import { summarizeOutcomeCounts } from "@/domains/quiz/outcomes";
 import { formatSliderValue, histogram, sliderStats, snap } from "@/domains/forms/slider";
 import { yesNoLabels } from "@/domains/forms/toggles";
@@ -141,6 +142,13 @@ function choiceBars(
   hideSmall: boolean,
   limits?: ReadonlyMap<string, { taken: number; max: number }>,
 ): Bar[] {
+  // Dependent dropdowns (P3 spec 57): by label, top 20 and Others.
+  if (question.type === "dropdown" && question.settings.dependent) {
+    return topPicks(values).map((b) => ({
+      label: b.label,
+      ...shown(b.count, values.length, hideSmall),
+    }));
+  }
   const labels = new Map(question.settings.options.map((o) => [o.id, o.label]));
   const counts = new Map<string, number>();
   let other = 0;

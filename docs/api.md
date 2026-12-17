@@ -1089,3 +1089,24 @@ extra_time }`. The CSV adds the same columns when any response was
   limit.
 - IDs in URLs are opaque UUIDs; nothing sequential/enumerable is
   exposed for tenant-scoped resources.
+
+## Dependent dropdowns (P3 spec 57)
+
+- `GET /api/f/{formId}/choices/{questionId}?version={versionId|draft}&parent={value}…`
+  — one level's choices under the values above it, in order:
+  `{ choices: [{value, label}], truncated }` (at most 5,000). A version
+  id must be a published or archived version (edge-cached: a day for
+  Places, 60 seconds for lists); `draft` is for the form's members
+  (not cached). 400 for a bad query, 404 for an unknown form, version,
+  question or wrong number of parents, 429 past 120 calls a minute per
+  IP and form.
+- `POST /api/lists/save` (signed in, editors) — multipart: `id?`,
+  `name`, `levels` (JSON array), `format` (`paste` or `csv`), and `text`
+  or `file` (5 MB). Parsed on the server; returns
+  `{ ok, id, items, problems, skipped }` or `{ ok: false, message }`
+  (400, 403, 413, 429 after 30 saves an hour).
+- `/api/cron/places` (GET or POST, cron secret) — reloads GeoNames.
+- Submitting: a level not under its parent gets 422 with
+  `errors: [{ questionId, message: "That city isn't in Maharashtra. Pick it again." }]`.
+- Webhooks and the API send a level's answer as `{value, label}`, plus
+  `not_listed: true` for typed text.

@@ -1,5 +1,6 @@
 import { upgradeDefaultTheme } from "@/domains/themes/presets";
 import { withChoiceSnapshots } from "@/domains/sources/serve";
+import { withDependentChoices } from "@/domains/choice-lists/queries";
 import { HAIKUFORM_DEFAULT } from "@/domains/themes/presets";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
@@ -955,8 +956,13 @@ export async function getPublicFormBySlug(
   // Choices from a sheet (P2 spec 11): the latest snapshot.
   const parsed = parseFormSchema(version.schema);
   if (options.draft) validateForPublish(parsed);
+  // Dependent dropdowns (P3 spec 57): small lists go in whole.
   const compiled = compileFormSchema(
-    await withChoiceSnapshots(supabase, form.id, parsed),
+    await withDependentChoices(
+      supabase,
+      form.workspace_id,
+      await withChoiceSnapshots(supabase, form.id, parsed),
+    ),
   );
   return {
     formId: form.id,

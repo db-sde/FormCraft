@@ -302,10 +302,73 @@ const MultiSelectSettings = z
     `at most ${MAX_CHOICE_OPTIONS} options, or ${MAX_DROPDOWN_OPTIONS} as a dropdown`,
   );
 
+/** Dependent dropdowns (P3 spec 57): Places from GeoNames, set on the
+ * first level of a Places chain and read by the levels below it. */
+export const PLACES_CITY_SIZES = [15000, 5000, 1000] as const;
+const PlacesOptionsV1 = z.object({
+  /** Cities over this many people (capitals and regional seats always). */
+  cities: z.union([z.literal(15000), z.literal(5000), z.literal(1000)]).optional(),
+  /** Only these countries (ISO 3166 two letters); unset: all. */
+  countries: z
+    .array(z.string().regex(/^[A-Z]{2}$/))
+    .max(260)
+    .optional(),
+  /** "State or region" renamed for this form ("State", "Province"). */
+  regionLabel: optionalSafeText(40),
+  /** Places hidden on this form, by value. */
+  hidden: z.array(z.string().min(1).max(40)).max(500).optional(),
+  /** How a place shows on this form, by value. */
+  renamed: z
+    .record(z.string().min(1).max(40), safeText(200))
+    .refine((r) => Object.keys(r).length <= 500, "at most 500 renamed places")
+    .optional(),
+});
+export type PlacesOptionsV1 = z.infer<typeof PlacesOptionsV1>;
+
+/** A choice the server puts in the form it serves (small lists and a
+ * Places chain's countries): the values above it, its value and label. */
+const InlineChoiceV1 = z.object({
+  p: z.array(z.string().max(200)).max(3),
+  v: z.string().max(200),
+  l: z.string().max(200),
+});
+
+export const DependentV1 = z
+  .object({
+    source: z.enum(["list", "places"]),
+    /** The workspace's list (its id, or the id it was copied from). */
+    listId: z.string().uuid().optional(),
+    /** 1 = the top level. */
+    level: z.number().int().min(1).max(4),
+    /** The question for the level above; needed below level 1. */
+    parentQuestionId: stableId.optional(),
+    /** "My city isn't listed": a short text box. */
+    notListed: z.boolean().optional(),
+    /** Shown until the level above is answered ("Choose a state first"). */
+    lockedPlaceholder: optionalSafeText(60),
+    /** A search box: automatic (more than 15 choices), always or never. */
+    searchable: z.enum(["auto", "always", "never"]).optional(),
+    places: PlacesOptionsV1.optional(),
+    /** Filled by the server when it serves the form; never kept. */
+    inline: z.array(InlineChoiceV1).max(2000).optional(),
+  })
+  .refine((d) => d.source !== "list" || !!d.listId, "a list level needs its list")
+  .refine((d) => d.source !== "places" || d.level <= 3, "Places has three levels")
+  .refine(
+    (d) => d.level === 1 || !!d.parentQuestionId,
+    "a level below the first needs its parent",
+  );
+export type DependentV1 = z.infer<typeof DependentV1>;
+
 const DropdownSettings = z.object({
   /** Shown before anything is chosen (QA FC15-34). */
   placeholder: optionalSafeText(200),
-  options: z.array(OptionV1).min(1).max(200),
+  /** At least one, unless the choices depend on an earlier answer. */
+  options: z.array(OptionV1).max(200),
+  /** Dependent dropdowns (P3 spec 57): the choices come from a list or
+   * Places and depend on the level above. The answer is then
+   * `{value, label}` (or `{value, label, notListed: true}`). */
+  dependent: DependentV1.optional(),
   randomizeOptions: z.boolean().optional(),
   optionsFrom: OptionsFrom.optional(),
   /** Options come from a Google Sheet or Airtable table (P2 spec 11):
@@ -1050,7 +1113,10 @@ export const QuestionV1 = z.discriminatedUnion("type", [
   z.object({
     ...baseQuestionFields,
     type: z.literal("dropdown"),
-    settings: DropdownSettings,
+    settings: DropdownSettings.refine(
+      (v) => v.options.length > 0 || !!v.dependent,
+      "a dropdown needs at least one option",
+    ),
   }),
   z.object({ ...baseQuestionFields, type: z.literal("yes_no"), settings: YesNoSettings }),
   z.object({

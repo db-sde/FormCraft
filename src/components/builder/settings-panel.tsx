@@ -5,6 +5,7 @@ import { SheetChoicesPanel } from "./sheet-choices-panel";
 import { MediaSettings } from "./media-settings";
 import { editsOptionsOnCanvas } from "./canvas-options";
 import { useState } from "react";
+import { DependentSettings } from "./dependent-settings";
 import { useBuilderCapabilities } from "./builder-capabilities";
 import { AUTO_ADVANCE_TYPES } from "@/domains/forms/auto-advance";
 import { isNpsQuestion } from "@/domains/responses/nps";
@@ -121,7 +122,10 @@ export function SettingsPanel({
   recall = [],
   unavailableEmbeds,
   leadChecksAllowed = true,
+  formQuestions,
 }: {
+  /** The whole form's questions, for dependent dropdowns (P3 spec 57). */
+  formQuestions?: QuestionV1[];
   /** The workspace has the Pro lead checks (P2 spec 5). */
   leadChecksAllowed?: boolean;
   /** Linked posts the checks found gone (P1 spec 13), for flags. */
@@ -685,9 +689,17 @@ export function SettingsPanel({
         </>
       )}
 
+      {question.type === "dropdown" && formQuestions && !question.settings.fromSheet && (
+        <DependentSettings
+          question={question}
+          questions={formQuestions}
+          onChange={onChange}
+        />
+      )}
+
       {(question.type === "single_select" ||
         question.type === "multi_select" ||
-        question.type === "dropdown") && (
+        (question.type === "dropdown" && !question.settings.dependent)) && (
         <>
           <SectionHead>Choices</SectionHead>
           {/* Typed, or from a Google Sheet / Airtable (P2 spec 11). */}

@@ -6973,3 +6973,89 @@ definer` function (service role only) that locks the attempt row
 - **Edit after submit** is off on outcome quizzes, like other quizzes.
 - **Shared reports** chart outcomes from `report_source` (each row now
   carries its outcome key), with small groups hidden as elsewhere.
+
+## 2026-12-17 — P3 pack, spec 57: dependent dropdowns (migration 144)
+
+- **A level is a dropdown question** with `settings.dependent`
+  (`source` list or places, `listId`, `level` 1–4, `parentQuestionId`,
+  `notListed`, `lockedPlaceholder` up to 60 characters, `searchable`
+  auto/always/never). Its own options may then be empty. The Places
+  options (city size 15,000/5,000/1,000, countries, the region level's
+  name, hidden and renamed places) live on the chain's first level, in
+  the versioned schema, not in form settings, so a published version
+  keeps what it was published with.
+- **Answers** are `{value, label}`, or `{value, label, notListed: true}`
+  for typed-in text (200 characters). Partial saves only check the
+  shape; the submit check (`checkDependentAnswers`) walks the levels in
+  order, refuses a value that isn't under its parent with a 422 ("That
+  city isn't in Maharashtra. Pick it again."), drops a level whose
+  parent has no answer, and **rewrites labels from the list** (the
+  server is authoritative). Logic and piping read the label ("If State
+  is Maharashtra"), so rules on a level compare text; the builder warns
+  when a rule's value is no longer in the list.
+- **Items** keep the values above them (`parent_path text[]`) rather
+  than a parent id, unique per `(list, parent_path, value)`, so a save
+  replaces every item in one transaction (`replace_choice_list_items`,
+  service role only) and the lookup by path needs no joins.
+- **Sheet lists** are columns on `choice_lists` (connection, locator,
+  columns, refresh times, last error) rather than a separate source
+  table. Google Sheets only, Pro and up (`data_lookups`, as P2 spec 11),
+  refreshed every 15 minutes by the connectors cron; a failed read keeps
+  the last items. A plan without sheet lists stops refreshing them.
+- **Copies:** a list copied to another workspace keeps `copied_from`
+  (the first list's id), and lookups use `id = X or copied_from = X`
+  within the form's workspace, so a moved form's published versions
+  work unchanged (they are never rewritten). Moving a form copies the
+  lists its draft and published versions use; a copied sheet list is
+  paused until confirmed. An agency template opened in a client
+  workspace copies its lists there; a sheet list arrives as plain rows.
+  Duplicating within a workspace shares the lists.
+- **Places** come from GeoNames (countries, admin1, cities1000), all
+  172,430 places loaded, filtered by population per form; capitals and
+  regional seats (PPLC, PPLA*) always show. Cities are biggest first;
+  countries and regions A–Z. Places with no region, and countries with
+  none, go under `{CC}.00` (named after the country when it has no
+  regions, else "Other areas"). Values: ISO country codes, admin1 codes
+  ("IN.16"), GeoNames ids for cities.
+- **Reload:** every three months (`haikuform-places-reload`, 03:30 UTC on
+  1 January, April, July, October, calling `/api/cron/places`), and
+  `npm run places:load [-- folder]` by hand. A download that looks cut
+  short (under 200 countries, 3,000 regions or 100,000 places) changes
+  nothing.
+- **Loading choices:** lists of 2,000 items or fewer and a Places
+  chain's countries go in the page; other levels come from
+  `GET /api/f/{formId}/choices/{questionId}?version=&parent=`, at most
+  5,000 at a time, 120 requests a minute per IP and form. Published and
+  archived versions are cached at the edge (a day for Places, 60 seconds
+  for lists, which is how an edited shared list reaches every form
+  within a minute; no purge, since the Vercel token isn't configured);
+  `version=draft` is for the form's members only and never cached. The
+  builder's Preview loads choices too, a read-only exception to Preview
+  making no requests.
+- **Visibility:** a level is hidden when its parent is hidden, and when
+  the parent was typed in and this level takes no typed answers. A
+  required level is waived while the level above has no usable pick.
+  Changing a level clears the ones below ("Cleared because you changed
+  the state.").
+- **Outputs:** the label in reports, CSV, email and piping; a
+  "{Question} value" CSV column when values differ from labels; webhooks
+  and API `{value, label}` plus `not_listed: true`; app mappings offer
+  the label or `→ Value` per level. Summary, shared reports and
+  cross-tabs count the 20 most picked labels, then "Others" and "Not
+  listed". Prefill takes a value; the label is filled in, or a value
+  that doesn't fit its parent dropped, once the level's choices load.
+  No default answers on dependent levels.
+- **Lists page** (`/lists`): pasted rows (commas or tabs) or a CSV
+  (header row, optional "{Level} value" columns), up to 5 MB, 50,000
+  rows, 5,000 choices under one parent, 2–4 levels, 200 lists per
+  workspace (a trigger enforces it). Saved through
+  `POST /api/lists/save` (multipart; server actions stop at 1 MB),
+  parsed again on the server whatever the preview said, 30 saves an hour
+  per workspace, logged as `choice_list.saved` / `choice_list.deleted`.
+  A list a form uses can't be deleted. CSV downloads prefix
+  `= + - @` with `'`.
+- **GeoNames credit** ("Places data © GeoNames, CC BY 4.0", linking to
+  geonames.org) shows under every Places question, white-label forms
+  included, as the licence asks.
+- **2FA policy** on the three GeoNames tables too (the coverage test
+  now reads table names with digits, such as `geo_admin1`).

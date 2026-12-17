@@ -104,8 +104,17 @@ export function prefillValue(question: QuestionV1, raw: string): unknown {
       break;
     }
     case "single_select":
-    case "dropdown":
       value = optionFor(question.settings.options, text);
+      break;
+    case "dropdown":
+      // Dependent dropdowns (P3 spec 57): by value. The label is filled in
+      // (or a value that doesn't fit its parent dropped) once the level's
+      // choices load.
+      value = question.settings.dependent
+        ? text.trim()
+          ? { value: text.trim().slice(0, 200), label: text.trim().slice(0, 200) }
+          : undefined
+        : optionFor(question.settings.options, text);
       break;
     case "multi_select": {
       const ids = text

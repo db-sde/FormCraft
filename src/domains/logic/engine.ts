@@ -1,3 +1,4 @@
+import { isChoicePick } from "@/domains/choice-lists/model";
 import type { CompiledFormV1 } from "@/domains/forms/schema/compile";
 import type {
   ActionV1,
@@ -602,6 +603,17 @@ function isQuestionVisible(run: Run, state: EngineState, question: QuestionV1): 
   if (group && !sequenceOf(run, group).asked.includes(question.id)) return false;
   // Carried-forward options with nothing left to choose from: skip it.
   if (availableOptionIds(question, run.answers)?.size === 0) return false;
+  // Dependent dropdowns (P3 spec 57): a level goes with the level above
+  // it (hidden by logic: hidden too), and under a typed-in answer only a
+  // level that takes typed text is asked.
+  if (question.type === "dropdown" && question.settings.dependent?.parentQuestionId) {
+    const parent = run.questions.get(question.settings.dependent.parentQuestionId);
+    if (!parent || parent.id === question.id) return false;
+    const above = run.answers[parent.id];
+    if (isChoicePick(above) && above.notListed && !question.settings.dependent.notListed)
+      return false;
+    if (!isQuestionVisible(run, state, parent)) return false;
+  }
   return !question.visibleIf || evaluateCondition(question.visibleIf, ctxOf(run, state));
 }
 

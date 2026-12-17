@@ -9,6 +9,30 @@ Owner's order: quick wins first (55, 54, 52, 49, 56, 57), then tracks
 A (29, 30, 26, 28, 27, 31), B (39, 40, 41, 42, 62), C (58, 50) and
 D (59, 60, 51, 38). See DECISIONS.md (2026-12-16).
 
+- **Spec 57, dependent dropdowns: built, waiting for the owner's OK**
+  (migration 144 and the GeoNames load not on production yet).
+  - Add question → Dependent dropdowns: Places (Country, State, City, or
+    Country and State), my own list, or a Google Sheet (Pro and up);
+    one linked dropdown per level, tagged "level N". A dropdown's right
+    panel → Choices depend on: source, level (next free by default),
+    depends on, placeholder, search box, "isn't listed", and on a Places
+    country question city size, countries, the region level's name,
+    hide and rename.
+  - Workspace → Lists: paste or CSV with a live preview ("3 products ·
+    21 models", rows skipped and why), Google Sheet lists, Used by N
+    forms, CSV download, delete when unused, "Refresh now".
+  - Respondents: locked levels with "Choose a state first", search from
+    the start of any word ignoring accents, a single choice picked for
+    them, clearing below a changed level with the reason, typed-in
+    answers, the GeoNames credit (white-label too).
+  - Server: labels rewritten from the data on submit, 422 for a value
+    outside its parent, small lists inline, `/api/f/{form}/choices/…`
+    (edge-cached), quarterly GeoNames reload, lists copied with moved
+    forms and agency templates.
+  - Outputs: label + "value" CSV columns, `{value,label,not_listed}` in
+    webhooks, app mappings per level, top 20 + Others in reports and
+    cross-tabs, logic on labels with a warning for removed values,
+    prefill by value.
 - **Spec 56, personality quizzes with outcomes: deployed** (migration
   143, 346e88a and 01a79c9, 17 Dec 2026).
   - Build → Quiz scoring (left column): "How this quiz scores" (Right or

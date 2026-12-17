@@ -18,6 +18,7 @@
     "db:migrate": "supabase db push",
     "db:types": "supabase gen types typescript --local | sed 's/NonNullable<Json>/Json/g' > src/lib/supabase/database.types.ts",
     "db:seed-templates": "tsx scripts/import-template-library.ts",
+    "places:load": "tsx scripts/load-places.ts",
     "templates:import": "tsx scripts/import-template-library.ts",
     "secrets:reencrypt": "tsx scripts/reencrypt-secrets.ts",
     "plan:set": "tsx scripts/set-plan.ts",

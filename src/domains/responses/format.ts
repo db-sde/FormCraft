@@ -1,3 +1,4 @@
+import { isChoicePick } from "@/domains/choice-lists/model";
 import { formatSliderValue } from "@/domains/forms/slider";
 import { UPLOAD_ANSWER_TYPES } from "@/domains/forms/schema/question-types";
 import type { QuestionV1 } from "@/domains/forms/schema/v1";
@@ -181,6 +182,8 @@ export function formatAnswerValue(
     }
 
     case "dropdown": {
+      // Dependent dropdowns (P3 spec 57) keep the label they were shown.
+      if (isChoicePick(value)) return value.label;
       const option = question.settings.options.find((o) => o.id === value);
       return option?.label ?? String(value);
     }

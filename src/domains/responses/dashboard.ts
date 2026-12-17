@@ -1,4 +1,5 @@
 import { revisionLabel } from "@/domains/testing/settings";
+import { isChoicePick } from "@/domains/choice-lists/model";
 import {
   QUIZ_RESPONSE_COLUMNS,
   OUTCOME_RESPONSE_COLUMNS,
@@ -1139,8 +1140,14 @@ export async function buildResponsesTable(
     `${exportColumnLabels(q)[0] ?? q.label} (kept the default)`;
   const choiceIdQuestions = referenceQuestions.filter(
     (q) =>
-      q.type === "single_select" || q.type === "multi_select" || q.type === "dropdown",
+      q.type === "single_select" ||
+      q.type === "multi_select" ||
+      (q.type === "dropdown" && !q.settings.dependent),
   );
+  // Dependent dropdowns (P3 spec 57): the label in the question's column,
+  // and "{Question} value" beside it when a value differs from its label.
+  const valueColumn = (q: QuestionV1) => `${exportColumnLabels(q)[0] ?? q.label} value`;
+  const valuesDiffer = new Set<string>();
   const choiceIdColumn = (q: QuestionV1) =>
     `${exportColumnLabels(q)[0] ?? q.label} (choice ids)`;
   const questionLabels = new Set(referenceQuestions.flatMap(questionColumnLabels));
@@ -1317,6 +1324,16 @@ export async function buildResponsesTable(
         { uploadNames, appUrl },
       );
       labels.forEach((label, i) => (row[label] = cells[i]));
+      const pick = answersByQuestion?.get(refQuestion.id);
+      if (
+        refQuestion.type === "dropdown" &&
+        refQuestion.settings.dependent &&
+        isChoicePick(pick)
+      ) {
+        row[valueColumn(refQuestion)] = pick.notListed ? "" : pick.value;
+        if (!pick.notListed && pick.value !== pick.label)
+          valuesDiffer.add(refQuestion.id);
+      }
     }
     for (const own of schema?.questions ?? []) {
       if (referenceIds.has(own.id) || NON_ANSWERABLE_TYPES.has(own.type)) continue;
@@ -1412,7 +1429,10 @@ export async function buildResponsesTable(
     ...(outcomeRows.length > 0
       ? ["Outcome", "Outcome key", ...pointColumns.map(([, label]) => `Points: ${label}`)]
       : []),
-    ...referenceQuestions.flatMap(exportColumnLabels),
+    ...referenceQuestions.flatMap((q) => [
+      ...exportColumnLabels(q),
+      ...(valuesDiffer.has(q.id) ? [valueColumn(q)] : []),
+    ]),
     ...deletedColumns,
     ...variableNames.map(variableColumn),
     ...calcColumns.map((name) => `calc:${name}`),

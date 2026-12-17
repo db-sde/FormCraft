@@ -17,12 +17,12 @@ describe("2FA policy coverage", () => {
       .sort();
     const sql = later.map((f) => readFileSync(join(dir, f), "utf8")).join("\n");
     const tables = [
-      ...sql.matchAll(/create table (?:if not exists )?public\.([a-z_]+)/g),
+      ...sql.matchAll(/create table (?:if not exists )?public\.([a-z0-9_]+)/g),
     ].map((m) => m[1]);
     const guarded = new Set(
       [
         ...sql.matchAll(
-          /create policy "mfa: second factor when enrolled" on public\.([a-z_]+) as restrictive/g,
+          /create policy "mfa: second factor when enrolled" on public\.([a-z0-9_]+) as restrictive/g,
         ),
       ].map((m) => m[1]),
     );

@@ -22,6 +22,8 @@ const ID_KEYS = new Set([
   "fieldId",
   "nameQuestionId",
   "emailQuestionId",
+  // A dependent dropdown's level above (P3 spec 57).
+  "parentQuestionId",
   // An answer's part (a ranked option, a matrix row, a product item).
   "field",
   // A compared value may be an option id ("is Paris").

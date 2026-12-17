@@ -23,6 +23,7 @@ import {
   timeFits,
 } from "./datetime";
 import { visibleText } from "./text";
+import { pickShapeError } from "@/domains/choice-lists/model";
 import {
   entryName,
   fieldAsQuestion,
@@ -478,6 +479,12 @@ export function validateAnswer(question: QuestionV1, value: unknown): AnswerVali
         : fail("Choose one of the options.");
 
     case "dropdown":
+      // Dependent dropdowns (P3 spec 57): {value, label}; the server
+      // checks it against the list when the response is submitted.
+      if (question.settings.dependent) {
+        const problem = pickShapeError(value, question.settings.dependent);
+        return problem ? fail(problem) : OK;
+      }
       return validateOption(question.settings.options, false, value)
         ? OK
         : fail("Choose one of the options.");

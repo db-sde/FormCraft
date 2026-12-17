@@ -7,6 +7,7 @@ import { recoverMissingConnectorSyncs } from "@/domains/connectors/links";
 import { syncCalendarBookings } from "@/domains/bookings/google-calendar";
 import { sendBookingEmails, sendDueReminders } from "@/domains/bookings/emails";
 import { refreshDueChoiceSources } from "@/domains/sources/refresh";
+import { refreshDueSheetLists } from "@/domains/choice-lists/sheet";
 import {
   emailBrokenConnections,
   purgeOldDeliveries,
@@ -39,6 +40,8 @@ async function run(request: NextRequest) {
   const purged = await purgeOldDeliveries(admin).catch(() => 0);
   // Choices from a sheet (P2 spec 11): the due snapshots.
   const choices = await refreshDueChoiceSources(admin).catch(() => 0);
+  // Lists from a Google Sheet (P3 spec 57).
+  const lists = await refreshDueSheetLists(admin).catch(() => 0);
   const reminders = await sendDueReminders(admin);
   const calendar = await syncCalendarBookings(admin, {
     onCancelled: async (id) => {
@@ -52,6 +55,7 @@ async function run(request: NextRequest) {
     brokenEmails,
     purged,
     choices,
+    lists,
     reminders,
     calendar,
   });

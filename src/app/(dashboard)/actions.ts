@@ -2,6 +2,7 @@
 
 import { SWITCHED_OFF, featureEnabled } from "@/domains/flags";
 import { copyChoiceSources } from "@/domains/sources/copy";
+import { copyListsTo, listIdsIn } from "@/domains/choice-lists/queries";
 import { cannotCreate } from "@/domains/workspaces/status";
 import { rateLimit } from "@/domains/abuse/limit";
 
@@ -786,6 +787,16 @@ export async function createFormFromAgencyTemplateAction(
   );
   // Which template it started from: the brand kit's "18 uses" (spec 12).
   await supabase.from("forms").update({ workspace_template_id: templateId }).eq("id", id);
+  // Its lists for dependent dropdowns come along (P3 spec 57); a sheet
+  // list arrives as a copy of its rows, without the sheet.
+  await copyListsTo(
+    createAdminClient(),
+    manager.homeWorkspaceId,
+    workspace.id,
+    listIdsIn(template.schema),
+    user.id,
+    "own",
+  ).catch(() => 0);
   trackEvent({
     formId: id,
     eventType: "form_created",

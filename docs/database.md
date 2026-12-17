@@ -975,3 +975,26 @@ scored_with}`) and saves it in the submit transaction.
 - Outcomes, points and tie settings themselves are part of the form
   schema (`outcomes`, and `outcomePoints` on questions): see
   form-schema.md.
+
+## Dependent dropdowns (migration 144, P3 spec 57)
+
+- `choice_lists`: a workspace's lists. `name` (1–80), `levels text[]`
+  (2–4 names), `source` own or sheet, `item_count` (≤ 50,000),
+  `copied_from` (the first list's id when copied into another
+  workspace), and for sheet lists `connection_id`, `locator`, `columns`,
+  `refreshed_at`, `next_refresh_at`, `last_error`, `failing_since`,
+  `paused`. Members read; writes go through the service role after an
+  editor check. A trigger (`private.choice_lists_cap`) stops at 200
+  lists a workspace.
+- `choice_list_items`: `level` 1–4, `parent_path text[]` (the values
+  above, one per level above), `value`, `label` (1–200), `position`.
+  Unique `(list_id, parent_path, value)`. Replaced whole by
+  `replace_choice_list_items(list, items jsonb)` (service role only, one
+  transaction, updates `item_count`).
+- `choice_list_usage(workspace)`: forms whose draft or published version
+  uses each list (by id or `copied_from`), for "Used by 3 forms".
+- `geo_countries`, `geo_admin1`, `geo_cities`: GeoNames places, readable
+  by everyone, written only by the service role (`loaded_at` marks the
+  load; a reload removes older rows). Reloaded by the pg_cron job
+  `haikuform-places-reload` (quarterly) through `/api/cron/places`.
+- Every new table has the 2FA restrictive policy.

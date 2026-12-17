@@ -1,4 +1,6 @@
 import { withChoiceSnapshots } from "@/domains/sources/serve";
+import { checkDependentAnswers } from "@/domains/choice-lists/queries";
+import { withDependentRequired } from "@/domains/choice-lists/model";
 import {
   ensureAttempt,
   finishAttempt,
@@ -833,7 +835,9 @@ export async function checkAnswers(
   // "Required" is as the rules say with these answers (P1 spec 9).
   const pathQuestions = compiled.schema.questions
     .filter((q) => reached.has(q.id))
-    .map((q) => withRuleRequired(q, walk.required));
+    .map((q) => withRuleRequired(q, walk.required))
+    // Dependent dropdowns (P3 spec 57): nothing to pick under a blank level.
+    .map((q) => withDependentRequired(compiled.schema, q, knownAnswers));
   const ranOut = (q: QuestionV1) =>
     !!context.timedOut?.(q.id) && !hasAnswer(q, knownAnswers[q.id]);
   const errors: AnswerError[] = pathQuestions.flatMap((q) => {
@@ -1132,7 +1136,24 @@ export async function completeResponse(
     ...(quiz ? { timedOut: (id: string) => timeUp || ranOut.has(id) } : {}),
   });
   if (!checked.ok) return checked;
-  const { walk, fileQuestions, pathAnswers } = checked;
+  const { walk, fileQuestions } = checked;
+  // Dependent dropdowns (P3 spec 57): each level must sit under the
+  // level above; labels come from the list, not the request.
+  const dependent = await checkDependentAnswers(
+    admin,
+    versionRow.forms.workspace_id,
+    compiled.schema,
+    checked.pathAnswers,
+  );
+  if (!dependent.ok) {
+    return {
+      ok: false,
+      code: "invalid_answer",
+      missingQuestionIds: [dependent.questionId],
+      errors: [{ questionId: dependent.questionId, message: dependent.message }],
+    };
+  }
+  const pathAnswers = dependent.answers as typeof checked.pathAnswers;
   // "Same answer" and "Same IP" (P1 spec 8) are decided inside the
   // completing transaction, so two quick submits can't both pass.
   const repeat =

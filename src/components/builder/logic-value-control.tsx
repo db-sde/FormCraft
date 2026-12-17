@@ -33,7 +33,7 @@ export function LogicValueControl({
   if (
     question.type === "single_select" ||
     question.type === "multi_select" ||
-    question.type === "dropdown"
+    (question.type === "dropdown" && !question.settings.dependent)
   ) {
     return (
       <Select value={typeof value === "string" ? value : ""} onValueChange={onChange}>

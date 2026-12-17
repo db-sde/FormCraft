@@ -476,6 +476,35 @@ never reach the respondent's browser. Translations carry
 `outcomes[id].label` and `.description`. Logic conditions in ending
 rules may read `{ type: "outcome" }` (the winning outcome's id).
 
+### Dependent dropdowns (P3 spec 57, still schemaVersion 1)
+
+A `dropdown` question may have `settings.dependent`:
+
+```jsonc
+{
+  "source": "places", // or "list" (with "listId")
+  "level": 2, // 1–4 (Places: 1–3)
+  "parentQuestionId": "q_country", // required above level 1
+  "notListed": true, // "My state isn't listed" (typed text)
+  "lockedPlaceholder": "Choose a country first", // ≤ 60
+  "searchable": "auto", // auto (16+ choices), always, never
+  "places": {
+    // level 1 of a Places chain only
+    "cities": 15000, // 15000 | 5000 | 1000
+    "countries": ["IN", "US"],
+    "regionLabel": "State",
+    "hidden": ["IN.38"],
+    "renamed": { "IN.16": "Maharashtra State" },
+  },
+  "inline": [{ "p": ["IN"], "v": "IN.16", "l": "Maharashtra" }], // set by the server when serving
+}
+```
+
+`options` may then be empty. The answer is `{ "value", "label" }`, or
+with `"notListed": true` for typed text. The analyzer requires the
+parent to be the level above in the same list or Places chain, earlier
+in the form, and each list level to be used once.
+
 ## Validation pipeline (matches `ARCHITECTURE.md`)
 
 1. **Transport decode** — `JSON.parse` with a size cap and NUL/invalid-

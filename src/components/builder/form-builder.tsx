@@ -1,6 +1,12 @@
 "use client";
 
 import { OutcomesEditor } from "./outcomes-editor";
+import { ChainDialogLoader } from "./dependent-settings";
+import {
+  chainQuestions,
+  levelTags,
+  type ChainSource,
+} from "@/domains/choice-lists/builder";
 import { OutcomePointsSettings } from "./outcome-points-settings";
 import {
   givesPoints,
@@ -1176,7 +1182,33 @@ export function FormBuilder({
     sendBuilderEvent(formId, eventType, questionType);
   }
 
+  // Dependent dropdowns (P3 spec 57): where the choices come from first.
+  const [chainOpen, setChainOpen] = useState(false);
+  function addChain(chain: ChainSource) {
+    track("question_added", "dependent_dropdowns");
+    const made = chainQuestions(
+      chain,
+      (order) => createQuestion("dropdown", order),
+      schema.questions.length,
+    );
+    const selectedIndex =
+      selection.kind === "question"
+        ? schema.questions.findIndex(
+            (q) => q.id === selection.id && q.type !== "welcome_screen",
+          )
+        : -1;
+    let at = selectedIndex === -1 ? schema.questions.length : selectedIndex + 1;
+    setSchema((s) => {
+      let questions = s.questions;
+      for (const q of made) questions = insertQuestion(questions, q, at++);
+      return { ...s, questions };
+    });
+    if (made[0]) setSelection({ kind: "question", id: made[0].id });
+    setChainOpen(false);
+  }
+
   function handleAdd(kind: AddKind) {
+    if (kind === "dependent_dropdowns") return setChainOpen(true);
     track("question_added", kind);
     const question =
       kind === "picture_choice"
@@ -2519,6 +2551,7 @@ export function FormBuilder({
                 />
               )}
               <PreviewDialog
+                formId={formId}
                 schema={{
                   ...schema,
                   theme: themeForPlan(
@@ -2692,9 +2725,13 @@ export function FormBuilder({
                             onToggleHidden={toggleHidden}
                             logic={logicMarks}
                             rowTags={
-                              schema.meta.layout === "classic"
-                                ? rowTags(schema)
-                                : undefined
+                              new Map([
+                                ...(schema.meta.layout === "classic"
+                                  ? rowTags(schema)
+                                  : []),
+                                // Dependent dropdowns (P3 spec 57).
+                                ...levelTags(schema),
+                              ])
                             }
                             pointsQuestionIds={
                               schema.outcomes?.on
@@ -3497,6 +3534,7 @@ export function FormBuilder({
                                 }),
                               )}
                               question={panelQuestion}
+                              formQuestions={schema.questions}
                               recall={recallChoices(schema, panelQuestion.id)}
                               calculations={schema.calculations ?? []}
                               onAddCalculation={handleAddCalculation}
@@ -3785,6 +3823,13 @@ export function FormBuilder({
                 onOpenChange={setSavingTemplate}
               />
 
+              {chainOpen && (
+                <ChainDialogLoader
+                  sheetAllowed={Boolean(entitlements?.data_lookups)}
+                  onCreate={addChain}
+                  onClose={() => setChainOpen(false)}
+                />
+              )}
               <AlertDialog open={confirmUnpublish} onOpenChange={setConfirmUnpublish}>
                 <AlertDialogContent>
                   <AlertDialogHeader>

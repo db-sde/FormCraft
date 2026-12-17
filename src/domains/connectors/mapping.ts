@@ -165,6 +165,9 @@ export function sourceOptions(schema: FormSchemaV1): { value: string; label: str
       continue;
     }
     out.push({ value: `answer:${q.id}`, label });
+    // Dependent dropdowns (P3 spec 57): the label above, or the value.
+    if (q.type === "dropdown" && q.settings.dependent)
+      out.push({ value: `answer:${q.id}.value`, label: `${label} → Value` });
   }
   for (const v of schema.variables ?? [])
     out.push({ value: `variable:${v.name}`, label: `Result: ${v.name}` });

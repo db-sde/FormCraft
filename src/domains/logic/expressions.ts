@@ -1,5 +1,6 @@
 import type { Expr, Value } from "@/domains/forms/schema/logic-model";
 import { isTicked } from "@/domains/forms/toggles";
+import { isChoicePick } from "@/domains/choice-lists/model";
 
 /** What an expression can read. Answers are raw stored values. */
 export type ExprContext = {
@@ -72,6 +73,9 @@ export function toValue(raw: unknown, field?: string): Value {
   }
   if (typeof raw === "string" || typeof raw === "boolean") return raw;
   if (typeof raw === "number") return finite(raw);
+  // A dependent dropdown's pick (P3 spec 57) reads as its label: "If
+  // State is Maharashtra".
+  if (isChoicePick(raw)) return raw.label;
   // A ticked checkbox's record (P1 spec 16) reads as true.
   if (isTicked(raw)) return true;
   if (Array.isArray(raw)) {

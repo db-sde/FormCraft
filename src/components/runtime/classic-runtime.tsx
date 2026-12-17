@@ -1,5 +1,7 @@
 "use client";
 
+import { clearDependents, withDependentRequired } from "@/domains/choice-lists/model";
+import { useDependentNotes } from "./dependent-dropdown";
 import { endingOutcome } from "@/domains/quiz/outcomes";
 import { LeadProblemContext, useLeadChecks } from "./lead-checks";
 import { MadeWithBadge } from "./made-with";
@@ -130,6 +132,7 @@ export function ClassicFormRuntime({
 
   // Answers this visitor gave on another form ("ask once") are filled in
   // here — shown and editable — rather than skipped as one at a time.
+  const dependentNotes = useDependentNotes();
   const [answers, setAnswers] = useState<AnswerMap>(() => {
     const filled: AnswerMap = {};
     for (const [id, value] of Object.entries(known ?? {})) {
@@ -149,14 +152,21 @@ export function ClassicFormRuntime({
   const onPath = useMemo(() => new Set(walk.visitedQuestionIds), [walk]);
   // Questions as the logic rules say right now: a rule can make one
   // required or optional while its conditions hold (P1 spec 9).
+  // Dependent dropdowns (P3 spec 57): not required while the level above
+  // has nothing to pick under.
   const byId = useMemo(
     () =>
-      Object.keys(walk.required).length === 0
-        ? formById
-        : new Map(
-            [...formById].map(([id, q]) => [id, withRuleRequired(q, walk.required)]),
+      new Map(
+        [...formById].map(([id, q]) => [
+          id,
+          withDependentRequired(
+            compiled.schema,
+            withRuleRequired(q, walk.required),
+            answers,
           ),
-    [formById, walk],
+        ]),
+      ),
+    [formById, walk, compiled.schema, answers],
   );
 
   // Resumed: back on the page they were on, with the pages before it to
@@ -315,7 +325,16 @@ export function ClassicFormRuntime({
   }
 
   function setAnswer(questionId: string, value: unknown) {
-    const next = { ...answers, [questionId]: value };
+    // Dependent dropdowns (P3 spec 57): a changed level clears the ones
+    // below it.
+    const { answers: next, cleared } = clearDependents(
+      compiled.schema,
+      { ...answers, [questionId]: value },
+      questionId,
+      answers[questionId],
+    );
+    const changed = byId.get(questionId);
+    if (cleared.length && changed) dependentNotes(cleared, changed);
     setAnswers(next);
     if (errors[questionId]) {
       setErrors(({ [questionId]: _done, ...rest }) => {
