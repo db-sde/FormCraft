@@ -1,5 +1,6 @@
 import "server-only";
 import { savedOutcome, type SavedOutcome } from "@/domains/quiz/outcomes";
+import { gameOutput } from "@/domains/gamification/output";
 import { Resend } from "resend";
 import {
   documentsForEmail,
@@ -144,6 +145,10 @@ export function buildConfirmationEmail(input: {
   brand?: EmailBrand;
   /** Outcome quizzes (P3 spec 56): for {{outcome}}. */
   outcome?: SavedOutcome | null;
+  /** Reward games (P3 spec 58): {{reward.prize}}, {{reward.code}} and
+   * {{game.points}}. */
+  reward?: { prize: string; code: string | null } | null;
+  gamePoints?: number | null;
 }) {
   const source = {
     schema: input.schema,
@@ -151,6 +156,8 @@ export function buildConfirmationEmail(input: {
     variables: input.variables as Record<string, never>,
     hidden: input.hidden,
     outcome: input.outcome ?? null,
+    reward: input.reward ?? null,
+    gamePoints: input.gamePoints ?? null,
   };
   // Newlines and tabs in a subject line could be header tricks.
   const subject = renderRecall(input.settings.subject, source)
@@ -435,6 +442,15 @@ export async function sendConfirmationEmail(
               to,
               // The same scoring as at submit (this response's version).
               outcome: walk.outcome ? savedOutcome(walk.outcome) : null,
+              // The prize and code drawn at submit (P3 spec 58).
+              ...(await gameOutput(admin, response.form_id, responseId)
+                .then((g) => ({
+                  reward: g.reward
+                    ? { prize: g.reward.prize, code: g.reward.code }
+                    : null,
+                  gamePoints: g.points,
+                }))
+                .catch(() => ({}))),
             }),
             fromName,
             from,

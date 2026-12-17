@@ -634,6 +634,15 @@ export default async function IntegrationsPage({
       ? (offeredApps.find((a) => a.provider === appParam) ??
         APPS.find((a) => a.provider === appParam && a.keyAuth))
       : undefined;
+  // Points, badges and reward games (P3 spec 58) are mappable too.
+  const hasRewards = openApp
+    ? await supabase
+        .from("reward_games")
+        .select("id")
+        .eq("form_id", formId)
+        .maybeSingle()
+        .then((r) => !!r.data)
+    : false;
   const appDetail = openApp
     ? await (async () => {
         const link = links.find((l) => l.provider === openApp.provider) ?? null;
@@ -955,7 +964,7 @@ export default async function IntegrationsPage({
               tab={tabParam === "log" ? "log" : "setup"}
               reconnect={reconnectParam === "1"}
               schema={schema}
-              sources={schema ? sourceOptions(schema) : []}
+              sources={schema ? sourceOptions(schema, { rewards: hasRewards }) : []}
               questions={numbered.map(({ question: q, number }) => ({
                 id: q.id,
                 type: q.type,

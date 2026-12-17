@@ -273,6 +273,14 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "Shared results reports (P2 spec 9): the builder's live preview reads through report_source like the public page, after checking the member may see responses; and the workspace's own link address (appBaseUrlFor).",
   "src/app/(form)/forms/[id]/(sections)/responses/reports/report-actions.ts":
     "Shared results reports (P2 spec 9): writes reports (no write policies) after checking the member may see the form's responses and the plan includes reports.",
+  "src/app/(form)/forms/[id]/(sections)/settings/reward-actions.ts":
+    "Rewards (P3 spec 58): after editor and publish checks, writes the form's points, reward game, prizes, legal tick and code pools (server-written tables; the code pool function is service-role only)",
+  "src/app/api/responses/[id]/reward/route.ts":
+    "a respondent's reward game (P3 spec 58): anonymous, held to the browser that started the response; reads the play it already had or draws once through the service-role reward_play function",
+  "src/app/api/forms/[id]/reward-plays.csv/route.ts":
+    "Export CSV of a reward game's plays (P3 spec 58): after the member's own client proves export_responses, reads plays and the email answers with the service role",
+  "src/app/f/[slug]/prize-terms/page.tsx":
+    "the public terms page of a form's reward game (P3 spec 58): anonymous visitors read the prizes, chances, stock, end date and promoter of a published form",
   "src/domains/audit/record.ts": "narrow helper that holds the key itself",
   "src/lib/analytics/track.ts": "analytics events (written by the server only)",
 };

@@ -37,6 +37,7 @@ import { visitorPlace } from "@/domains/meta/consent";
 import { isWorkspaceMemberVisit } from "@/lib/auth/member-visit";
 import { enforceLocked } from "@/domains/sources/prefill";
 import { countryRefusal, logPhoneBlock } from "@/domains/geo/server";
+import { playForResponse } from "@/domains/gamification/play";
 
 // Background work (emails, PDFs, deliveries) runs after the reply;
 // this bounds it explicitly (seconds) instead of the platform default.
@@ -80,6 +81,8 @@ const CompleteBody = z.object({
   /** A timed quiz (P3 spec 49): sent because the time ran out. The
    * server believes it only when its own clock agrees. */
   timeUp: z.boolean().optional().catch(undefined),
+  /** A reward game that asks "I'm 18 or over" (P3 spec 58): ticked. */
+  rewardAgeOk: z.boolean().optional().catch(undefined),
 });
 
 /** How long the server took, in the reply's Server-Timing header, so a
@@ -345,6 +348,20 @@ async function complete(
       );
     }
 
+    // The reward game (P3 spec 58): drawn now, on the server, before the
+    // reply and before the confirmation email (which can show the code).
+    // Suspected spam never plays. Never fails the submission.
+    const reward = parsed.data.trap
+      ? null
+      : await playForResponse(admin, id, {
+          ip: getClientIp(request),
+          ageOk: parsed.data.rewardAgeOk,
+          later: (task) => after(task),
+        }).catch((error) => {
+          reportError(error, { operation: "submit.reward", responseId: id });
+          return null;
+        });
+
     // Their link to change their answers later (P2 spec 6), when the form
     // offers it: shown once, here and in the confirmation email. Not on a
     // repeat submit (it can't be shown again) or suspected spam.
@@ -468,6 +485,9 @@ async function complete(
       ...(result.variables ? { variables: result.variables } : {}),
       // Outcome quizzes (P3 spec 56): the outcome the server scored.
       ...(result.outcome ? { outcome: result.outcome } : {}),
+      // Points, badges and the reward game's result (P3 spec 58).
+      ...(result.game ? { game: result.game } : {}),
+      ...(reward ? { reward } : {}),
       // The respondent pays in the form's payment step (F-22).
       ...(owes
         ? {

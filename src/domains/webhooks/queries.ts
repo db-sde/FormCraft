@@ -3,6 +3,7 @@ import {
   labelsForResponse,
   shownSchema,
 } from "@/domains/responses/results";
+import { gameOutput } from "@/domains/gamification/output";
 import {
   QUIZ_RESPONSE_COLUMNS,
   OUTCOME_RESPONSE_COLUMNS,
@@ -297,6 +298,18 @@ async function loadResponseForDelivery(admin: Client, responseId: string) {
       );
       return outcome ? outcomePayload(outcome) : null;
     })(),
+    // Points, badges and the reward game (P3 spec 58).
+    ...(await gameOutput(admin, response.form_id, responseId)
+      .then((g) => ({
+        reward: g.played
+          ? { prize: g.played.prize, code: g.played.code, play_id: g.played.playId }
+          : null,
+        game:
+          g.points !== null || g.badges.length
+            ? { points: g.points, badges: g.badges }
+            : null,
+      }))
+      .catch(() => ({ reward: null, game: null }))),
     endingId: response.ending_id,
     submittedAt: response.completed_at ?? new Date().toISOString(),
     answers,
@@ -402,6 +415,8 @@ export async function enqueueWebhookDeliveries(
       test: !!response.test,
       quiz: response.quiz,
       outcome: response.outcome,
+      reward: response.reward,
+      game: response.game,
     });
     const timing = chatTiming.get(endpoint.id);
     const testSkip = response.test ? testSkipReason(endpoint.kind, response.test) : null;
@@ -473,6 +488,8 @@ export async function enqueueResponseUpdated(
           test: !!response.test,
           quiz: response.quiz,
           outcome: response.outcome,
+          reward: response.reward,
+          game: response.game,
         }),
         eventType: "response.updated",
         version: edit.version,

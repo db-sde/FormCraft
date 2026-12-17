@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { gameOutput, type GameOutput } from "@/domains/gamification/output";
 import {
   QUIZ_RESPONSE_COLUMNS,
   OUTCOME_RESPONSE_COLUMNS,
@@ -57,6 +58,8 @@ export type ResponseContext = {
   quiz?: QuizOutput | null;
   /** An outcome quiz's outcome (P3 spec 56), as saved at submit. */
   outcome?: OutcomeOutput | null;
+  /** Points, badges and the reward game's play (P3 spec 58). */
+  game?: GameOutput | null;
 };
 
 /** A response's payment (F-22): amounts in minor units. */
@@ -154,6 +157,7 @@ export async function loadResponseContext(
     isTest: response.is_test,
     quiz: quizOutput(response as QuizResponseRow),
     outcome: outcomeOutput(response as OutcomeRow, versionSchema),
+    game: await gameOutput(admin, form.id, response.id).catch(() => null),
     completedAt: response.completed_at,
     form: { id: form.id, title: form.title, workspaceId: form.workspace_id },
     schema,

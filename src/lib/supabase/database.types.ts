@@ -5320,6 +5320,7 @@ export type Database = {
       responses: {
         Row: {
           assignee_id: string | null;
+          badges: string[] | null;
           calculations: Json;
           captcha_verified_at: string | null;
           client_revision: number;
@@ -5335,6 +5336,7 @@ export type Database = {
           form_id: string;
           form_revision: string | null;
           form_version_id: string;
+          game_points: number | null;
           hidden_fields: Json;
           id: string;
           idempotency_key: string | null;
@@ -5377,6 +5379,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           assignee_id?: string | null;
+          badges?: string[] | null;
           calculations?: Json;
           captcha_verified_at?: string | null;
           client_revision?: number;
@@ -5392,6 +5395,7 @@ export type Database = {
           form_id: string;
           form_revision?: string | null;
           form_version_id: string;
+          game_points?: number | null;
           hidden_fields?: Json;
           id?: string;
           idempotency_key?: string | null;
@@ -5433,6 +5437,7 @@ export type Database = {
         };
         Update: {
           assignee_id?: string | null;
+          badges?: string[] | null;
           calculations?: Json;
           captcha_verified_at?: string | null;
           client_revision?: number;
@@ -5448,6 +5453,7 @@ export type Database = {
           form_id?: string;
           form_revision?: string | null;
           form_version_id?: string;
+          game_points?: number | null;
           hidden_fields?: Json;
           id?: string;
           idempotency_key?: string | null;
@@ -5561,6 +5567,286 @@ export type Database = {
             columns: ["response_id"];
             isOneToOne: false;
             referencedRelation: "responses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      reward_codes: {
+        Row: {
+          code: string;
+          id: number;
+          play_id: string | null;
+          prize_id: string;
+          used_at: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          id?: never;
+          play_id?: string | null;
+          prize_id: string;
+          used_at?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          code?: string;
+          id?: never;
+          play_id?: string | null;
+          prize_id?: string;
+          used_at?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "reward_codes_prize_id_fkey";
+            columns: ["prize_id"];
+            isOneToOne: false;
+            referencedRelation: "reward_prizes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reward_codes_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      reward_games: {
+        Row: {
+          age_check: boolean;
+          created_at: string;
+          ends_at: string | null;
+          form_id: string;
+          id: string;
+          kind: string | null;
+          legal_ack_at: string | null;
+          legal_ack_by: string | null;
+          legal_ack_name: string | null;
+          limit_by: string;
+          live_at: string | null;
+          points: Json;
+          promoter_address: string | null;
+          promoter_name: string | null;
+          salt: string;
+          terms_url: string | null;
+          updated_at: string;
+          updated_by: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          age_check?: boolean;
+          created_at?: string;
+          ends_at?: string | null;
+          form_id: string;
+          id?: string;
+          kind?: string | null;
+          legal_ack_at?: string | null;
+          legal_ack_by?: string | null;
+          legal_ack_name?: string | null;
+          limit_by?: string;
+          live_at?: string | null;
+          points?: Json;
+          promoter_address?: string | null;
+          promoter_name?: string | null;
+          salt?: string;
+          terms_url?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          age_check?: boolean;
+          created_at?: string;
+          ends_at?: string | null;
+          form_id?: string;
+          id?: string;
+          kind?: string | null;
+          legal_ack_at?: string | null;
+          legal_ack_by?: string | null;
+          legal_ack_name?: string | null;
+          limit_by?: string;
+          live_at?: string | null;
+          points?: Json;
+          promoter_address?: string | null;
+          promoter_name?: string | null;
+          salt?: string;
+          terms_url?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "reward_games_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: true;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reward_games_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      reward_plays: {
+        Row: {
+          browser_hash: string | null;
+          code: string | null;
+          created_at: string;
+          drawn: number;
+          email_hash: string | null;
+          form_id: string;
+          game_id: string;
+          id: string;
+          is_no_prize: boolean;
+          is_test: boolean;
+          odds: Json;
+          prize_id: string | null;
+          prize_label: string;
+          response_id: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          browser_hash?: string | null;
+          code?: string | null;
+          created_at?: string;
+          drawn: number;
+          email_hash?: string | null;
+          form_id: string;
+          game_id: string;
+          id?: string;
+          is_no_prize?: boolean;
+          is_test?: boolean;
+          odds: Json;
+          prize_id?: string | null;
+          prize_label: string;
+          response_id: string;
+          workspace_id: string;
+        };
+        Update: {
+          browser_hash?: string | null;
+          code?: string | null;
+          created_at?: string;
+          drawn?: number;
+          email_hash?: string | null;
+          form_id?: string;
+          game_id?: string;
+          id?: string;
+          is_no_prize?: boolean;
+          is_test?: boolean;
+          odds?: Json;
+          prize_id?: string | null;
+          prize_label?: string;
+          response_id?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "reward_plays_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reward_plays_game_id_fkey";
+            columns: ["game_id"];
+            isOneToOne: false;
+            referencedRelation: "reward_games";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reward_plays_prize_id_fkey";
+            columns: ["prize_id"];
+            isOneToOne: false;
+            referencedRelation: "reward_prizes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reward_plays_response_id_fkey";
+            columns: ["response_id"];
+            isOneToOne: true;
+            referencedRelation: "responses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reward_plays_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      reward_prizes: {
+        Row: {
+          chance_bp: number;
+          code_mode: string;
+          fixed_code: string | null;
+          game_id: string;
+          given: number;
+          id: string;
+          is_no_prize: boolean;
+          label: string;
+          out_at: string | null;
+          out_notified_at: string | null;
+          position: number;
+          stock: number | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chance_bp: number;
+          code_mode?: string;
+          fixed_code?: string | null;
+          game_id: string;
+          given?: number;
+          id?: string;
+          is_no_prize?: boolean;
+          label: string;
+          out_at?: string | null;
+          out_notified_at?: string | null;
+          position: number;
+          stock?: number | null;
+          workspace_id: string;
+        };
+        Update: {
+          chance_bp?: number;
+          code_mode?: string;
+          fixed_code?: string | null;
+          game_id?: string;
+          given?: number;
+          id?: string;
+          is_no_prize?: boolean;
+          label?: string;
+          out_at?: string | null;
+          out_notified_at?: string | null;
+          position?: number;
+          stock?: number | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "reward_prizes_game_id_fkey";
+            columns: ["game_id"];
+            isOneToOne: false;
+            referencedRelation: "reward_games";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reward_prizes_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
             referencedColumns: ["id"];
           },
         ];
@@ -8211,6 +8497,27 @@ export type Database = {
       };
       restore_form: { Args: { p_form_id: string }; Returns: Json };
       restore_trashed_responses: { Args: { p_item: string }; Returns: number };
+      reward_add_codes: {
+        Args: { p_codes: string[]; p_prize_id: string };
+        Returns: Json;
+      };
+      reward_play: {
+        Args: {
+          p_browser_hash: string;
+          p_drawn: number;
+          p_email_hash: string;
+          p_response_id: string;
+        };
+        Returns: Json;
+      };
+      reward_prize_stats: {
+        Args: { p_game_id: string };
+        Returns: {
+          codes_left: number;
+          codes_total: number;
+          prize_id: string;
+        }[];
+      };
       roll_up_step_stats: {
         Args: { p_form_id?: string; p_from?: string };
         Returns: number;

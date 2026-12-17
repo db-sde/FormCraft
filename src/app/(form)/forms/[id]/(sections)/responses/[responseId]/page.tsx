@@ -5,6 +5,7 @@ import { ConsentCertificateCard } from "@/components/responses/consent-certifica
 import { certificateRows, type CertificateBody } from "@/domains/leads/certificates";
 import { appBaseUrlFor } from "@/domains/white-label/app-host";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { gameOutput } from "@/domains/gamification/output";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -160,6 +161,10 @@ export default async function ResponseDetailPage({
     .maybeSingle();
 
   const detail = await getResponseDetail(supabase, responseId);
+  // Points, badges and the reward game (P3 spec 58), read as the member.
+  const game = detail
+    ? await gameOutput(supabase, formId, responseId).catch(() => null)
+    : null;
   if (!detail || detail.formId !== formId) notFound();
 
   const completed = detail.status === "completed";
@@ -591,6 +596,24 @@ export default async function ResponseDetailPage({
                     .join(", ")}
                   )
                 </span>
+              )}
+            </span>
+          )}
+          {game && (game.points !== null || game.badges.length > 0) && (
+            <span data-testid="response-game">
+              Game points:{" "}
+              <b className="text-foreground tabular-nums">{game.points ?? "n/a"}</b>
+              {game.badges.length > 0 && ` · ${game.badges.join(", ")}`}
+            </span>
+          )}
+          {game?.played && (
+            <span data-testid="response-prize">
+              Prize: <b className="text-foreground">{game.played.prize}</b>
+              {game.played.code && (
+                <>
+                  {" "}
+                  · <span className="font-mono">{game.played.code}</span>
+                </>
               )}
             </span>
           )}

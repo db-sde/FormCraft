@@ -33,6 +33,13 @@ import { MetaConsentLine } from "@/components/runtime/meta-consent";
 import type { MetaRuntime } from "@/domains/meta/capi";
 import { Turnstile, type TurnstileHandle } from "./turnstile";
 import {
+  createGameProgressStore,
+  PointsOverlay,
+} from "@/components/runtime/points-overlay";
+import { RewardAgeLine } from "@/components/runtime/reward-age-line";
+import type { PointsConfig } from "@/domains/gamification/points";
+import type { GameKind } from "@/domains/gamification/prizes";
+import {
   type CompleteOutcome,
   type StepEventType,
 } from "@/components/runtime/form-runtime";
@@ -336,7 +343,13 @@ export function PublicFormRuntime({
   afterSubmitCode = null,
   sheetPrefill = null,
   quizTimer = null,
+  rewards = null,
 }: {
+  /** Points, badges and a reward game at the end (P3 spec 58). */
+  rewards?: {
+    points: PointsConfig | null;
+    game: { kind: GameKind; ageCheck: boolean } | null;
+  } | null;
   /** A timed quiz (P3 spec 49), when the plan includes the timer. The
    * schema the browser gets has no right answers, so the server says. */
   quizTimer?: QuizTimer | null;
@@ -497,6 +510,9 @@ export function PublicFormRuntime({
   const viewSentRef = useRef(false);
   // The Meta consent line (stage 3): unticked until they tick it.
   const [metaConsent, setMetaConsent] = useState(false);
+  // Reward games (P3 spec 58): "I'm 18 or over", and the running points.
+  const [ageOk, setAgeOk] = useState(false);
+  const gameStore = useMemo(createGameProgressStore, []);
   const metaAllowed = !!meta && (!meta.askConsent || metaConsent);
   // Per-step analytics (Formflow features, stage 1): made on the first
   // step shown, so a closed or locked form never counts a session.
@@ -1023,6 +1039,7 @@ export function PublicFormRuntime({
     history: string[],
   ) {
     if (blockAnswerIds.size > 0) answersStore.set(blockAnswers(answers));
+    if (rewards?.points) gameStore.set({ answers, history });
     const changed = compiled.schema.questions.find((q) => q.id === currentQuestionId);
     if (changed && isConsentQuestion(changed)) {
       consentTicks.note(changed, answers[currentQuestionId]);
@@ -1240,6 +1257,7 @@ export function PublicFormRuntime({
           ...(sheet?.token ? { prefillToken: sheet.token } : {}),
           // Spam trap (see FormRuntime): real respondents never fill it.
           trap: honeypotValue(),
+          ...(rewards?.game?.ageCheck ? { rewardAgeOk: ageOk } : {}),
           captchaToken: turnstileRef.current?.token() ?? undefined,
           // Consent certificates (P2 spec 5): where the form is and when
           // each consent box was ticked. Only for forms with consent
@@ -1279,6 +1297,12 @@ export function PublicFormRuntime({
           review: data.review,
           // Outcome quizzes (P3 spec 56): what the server scored.
           outcome: data.outcome,
+          // Points, badges and the reward game (P3 spec 58), from the server.
+          game: data.game && Array.isArray(data.game.badges) ? data.game : undefined,
+          reward:
+            data.reward && typeof data.reward.status === "string"
+              ? data.reward
+              : undefined,
           // Documents from the owner's templates (P3 spec 29).
           documents: Array.isArray(data.documents)
             ? data.documents.filter(
@@ -1305,6 +1329,7 @@ export function PublicFormRuntime({
             : undefined,
         );
         trackerRef.current?.end();
+        gameStore.set({ done: true });
         // Submitted: nothing left for leaving the page to save.
         submittedRef.current = true;
         savedRevisionRef.current = current.revision;
@@ -1612,6 +1637,14 @@ export function PublicFormRuntime({
                 {captchaSiteKey && (
                   <Turnstile siteKey={captchaSiteKey} ref={turnstileRef} />
                 )}
+                {rewards?.points && !lookOnly && (
+                  <PointsOverlay
+                    config={rewards.points}
+                    schema={compiled.schema}
+                    store={gameStore}
+                    primary={compiled.schema.theme.primaryColor}
+                  />
+                )}
                 {paying && (
                   <PaymentStep
                     theme={theme}
@@ -1697,13 +1730,20 @@ export function PublicFormRuntime({
                         resume && !resume.ok ? RESUME_NOTICE[resume.reason] : pdfNote
                       }
                       submitNote={
-                        meta?.askConsent ? (
-                          <MetaConsentLine
-                            text={meta.consentText}
-                            privacyUrl={meta.privacyUrl}
-                            checked={metaConsent}
-                            onChange={setMetaConsent}
-                          />
+                        meta?.askConsent || rewards?.game?.ageCheck ? (
+                          <>
+                            {meta?.askConsent && (
+                              <MetaConsentLine
+                                text={meta.consentText}
+                                privacyUrl={meta.privacyUrl}
+                                checked={metaConsent}
+                                onChange={setMetaConsent}
+                              />
+                            )}
+                            {rewards?.game?.ageCheck && (
+                              <RewardAgeLine checked={ageOk} onChange={setAgeOk} />
+                            )}
+                          </>
                         ) : undefined
                       }
                       // Embedded: natural height, reported to the host page so its

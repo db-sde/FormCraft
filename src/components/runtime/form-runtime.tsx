@@ -61,6 +61,7 @@ import { ChevronLeft } from "lucide-react";
 import { EndingCelebration } from "./celebration";
 import { celebrationOf, redirectsByItself } from "@/domains/forms/celebration";
 import { EndingExtrasView } from "./ending-extras";
+import { GameEarned, RewardGameView } from "./reward-game";
 import {
   namesOutcome,
   OutcomeBadge,
@@ -1873,8 +1874,20 @@ export function EndingScreen({
   /** The short line under a title with no text of its own (P2-1). */
   sentLine?: string;
 }) {
+  // {{reward.prize}}, {{reward.code}} and {{game.points}} (P3 spec 58).
+  const source: RecallSource | null =
+    recallSource && (extras?.reward || extras?.game)
+      ? {
+          ...recallSource,
+          reward:
+            extras.reward?.status === "played" && !extras.reward.noPrize
+              ? { prize: extras.reward.label, code: extras.reward.code }
+              : null,
+          gamePoints: extras.game?.points ?? null,
+        }
+      : recallSource;
   const recall = (text: string | undefined) =>
-    recallSource ? renderRecall(text, recallSource) : text;
+    source ? renderRecall(text, source) : text;
   const destination = endingRedirect({ meta }, ending);
   const target =
     destination && recallSource
@@ -1889,6 +1902,8 @@ export function EndingScreen({
     !!target &&
     !scheduler &&
     !stayed &&
+    // A reward game (P3 spec 58) waits for them: no countdown away.
+    !extras?.reward &&
     (destination?.fromDefault || redirectsByItself(ending));
   const [secondsLeft, setSecondsLeft] = useState(destination?.delaySeconds ?? 0);
   const host = target ? safeHost(target) : null;
@@ -1929,6 +1944,8 @@ export function EndingScreen({
               {note}
             </p>
           )}
+          {/* The reward game comes first (P3 spec 58). */}
+          {extras?.reward && <RewardGameView reward={extras.reward} game={extras.game} />}
           {extras?.changesSaved && (
             <p
               role="status"
@@ -1973,6 +1990,7 @@ export function EndingScreen({
           {extras?.outcome && recallSource && (
             <OutcomeExtras schema={recallSource.schema} outcome={extras.outcome} />
           )}
+          {extras?.game && !extras.reward && <GameEarned game={extras.game} />}
           {extras && recallSource && (
             <EndingExtrasView
               extras={extras}

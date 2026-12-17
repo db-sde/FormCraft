@@ -2,6 +2,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
 import type { EndingOutcome } from "@/domains/quiz/outcomes";
+import type { EndingGame } from "@/domains/gamification/points";
+import type { EndingReward } from "@/domains/gamification/play";
 import { OTHER_PREFIX } from "@/domains/logic/validate-answer";
 import { yesNoLabels } from "@/domains/forms/toggles";
 
@@ -26,6 +28,10 @@ export type EndingExtras = {
   outcome?: EndingOutcome;
   /** P3 spec 29: documents from the owner's templates to download. */
   documents?: EndingDocumentLink[];
+  /** P3 spec 58: points and badges the server worked out. */
+  game?: EndingGame;
+  /** P3 spec 58: the reward game's result, drawn on the server. */
+  reward?: EndingReward;
 };
 
 /** A document the ending page asks after (its own 24-hour link). */

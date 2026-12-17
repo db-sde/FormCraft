@@ -96,6 +96,10 @@ export const ENTITLEMENT_DEFAULTS = {
   quiz_timer: false,
   quiz_extra_time_links: false,
   outcome_quiz: false,
+  /** Points and badges while answering (P3 spec 58). */
+  game_points: false,
+  /** Spin-the-wheel and scratch-card rewards (P3 spec 58). */
+  reward_games: false,
   document_templates: false,
   consent_certificates: false,
   custom_code: false,
@@ -246,6 +250,8 @@ const FEATURE_NAMES: Record<Feature, string> = {
   quiz_timer: "Quiz timer",
   quiz_extra_time_links: "Extra-time links for quizzes",
   outcome_quiz: "Outcome quizzes",
+  game_points: "Points and badges",
+  reward_games: "Spin-the-wheel and scratch-card rewards",
   document_templates: "Documents from your own templates",
   consent_certificates: "Consent certificates",
   custom_code: "Custom code and HTML blocks",
@@ -359,6 +365,8 @@ export const MINIMUM_PLAN_HINT: Record<Feature, string> = {
   quiz_timer: "Available on Starter and up.",
   quiz_extra_time_links: "Available on Pro and up.",
   outcome_quiz: "Available on Starter and up.",
+  game_points: "Available on Starter and up.",
+  reward_games: "Available on Pro and up.",
   document_templates: "Available on Pro and up.",
   consent_certificates: "Available on Business and up.",
   custom_code: "Available on Business and up.",

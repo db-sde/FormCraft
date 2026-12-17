@@ -152,6 +152,13 @@ export type AuditAction =
   | "pdf_template.saved"
   | "pdf_template.deleted"
   | "pdf_template.form_made"
+  // P3 spec 58: reward games.
+  | "reward.settings_saved"
+  | "reward.odds_changed"
+  | "reward.game_started"
+  | "reward.game_stopped"
+  | "reward.legal_ticked"
+  | "reward.codes_added"
   // P2 spec 13: sign-ins, workspace security and the log itself.
   | "auth.signed_in"
   | "auth.sign_in_failed"

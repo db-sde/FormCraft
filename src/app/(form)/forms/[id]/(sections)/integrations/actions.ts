@@ -27,6 +27,7 @@ import { EntitlementError, requireFeature, type Feature } from "@/domains/billin
 import { canEdit } from "@/domains/workspaces";
 import { audit } from "@/domains/audit";
 import { PaymentConfig } from "@/domains/payments/config";
+import { PAYMENT_REFUSAL } from "@/domains/gamification/prizes";
 import { mappingProblems, verifyHubspotToken } from "@/domains/integrations/hubspot";
 import { loadCredential } from "@/domains/integrations/credentials";
 import { parseFormSchema } from "@/domains/forms/schema";
@@ -538,6 +539,13 @@ export async function savePaymentConfigAction(
       })();
   if ("error" in ctx) return { ok: false, message: ctx.error ?? "Not allowed." };
   if (config) {
+    // A reward game (P3 spec 58) needs free entry.
+    const { data: game } = await ctx.supabase
+      .from("reward_games")
+      .select("kind")
+      .eq("form_id", formId)
+      .maybeSingle();
+    if (game?.kind) return { ok: false, message: PAYMENT_REFUSAL };
     // Amount-off coupons are stored in the currency they were made in:
     // changing the currency under them would change what they're worth.
     const { data: current } = await ctx.supabase

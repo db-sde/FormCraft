@@ -60,7 +60,14 @@ export type WebhookPayload = {
   /** An outcome quiz (P3 spec 56): `{key, label, points: {explorer: 11,
    * foodie: 7}, tie}`. A null key: no clear outcome. */
   outcome?: OutcomePayload;
+  /** Reward games (P3 spec 58): the play's prize and code; absent when
+   * the response didn't play. */
+  reward?: RewardPayload;
+  /** Points and badges (P3 spec 58); absent when the form has none. */
+  game?: { points: number | null; badges: string[] };
 };
+
+export type RewardPayload = { prize: string; code: string | null; play_id: string };
 
 export type OutcomePayload = {
   key: string | null;
@@ -97,6 +104,8 @@ export function buildWebhookPayload(input: {
   test?: boolean;
   quiz?: QuizPayload | null;
   outcome?: OutcomePayload | null;
+  reward?: RewardPayload | null;
+  game?: { points: number | null; badges: string[] } | null;
 }): WebhookPayload {
   return {
     eventId: input.eventId,
@@ -119,6 +128,8 @@ export function buildWebhookPayload(input: {
     ...(input.test ? { test: true as const } : {}),
     ...(input.quiz ? { quiz: input.quiz } : {}),
     ...(input.outcome ? { outcome: input.outcome } : {}),
+    ...(input.reward ? { reward: input.reward } : {}),
+    ...(input.game ? { game: input.game } : {}),
   };
 }
 
