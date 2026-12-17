@@ -9,10 +9,36 @@ Owner's order: quick wins first (55, 54, 52, 49, 56, 57), then tracks
 A (29, 30, 26, 28, 27, 31), B (39, 40, 41, 42, 62), C (58, 50) and
 D (59, 60, 51, 38). See DECISIONS.md (2026-12-16).
 
+- **Spec 42, recurring surveys: built, on `claude/hardening`, not
+  deployed** (migration 154 not applied to production yet). Next: spec
+  62, then tracks C and D; all migrations go to production together at
+  the end, with the owner's OK.
+  - Share → Recurring surveys (Pro and up): weekly, monthly (day 1 to
+    28, or the first to fourth or last weekday) or quarterly, at a time
+    in the workspace's zone, from a start date, ending never, on a date
+    or after 2 to 52 waves. "Waves go out on Tue 5 Jan, Tue 2 Feb and
+    Tue 2 Mar 2027 at 10:00 AM." before turning on. The same email step
+    as a one-off send (now shared, `email-step.tsx`), with the first
+    question in the email.
+  - Each wave is a spec 40 send (`schedule_id`, `wave_no`) started by
+    the survey cron in one transaction: the list re-read, people who
+    completed this form in the last N days skipped as "Answered on 3 Dec
+    (wave 6)", earlier waves' links and reminders closed. Links close
+    when the next wave is due, or after 7, 14 or 30 days if sooner. A
+    date missed by more than a day is skipped and noted, never sent
+    late.
+  - The schedule page: settings, next wave with Pause, Resume and End
+    now, the trend by wave (NPS, an average, or each option's share;
+    hollow points while open or under 30 answers), the waves table,
+    Compare waves, Export CSV, and the cap warning when a wave can't
+    finish before the next.
+  - Pauses itself (and emails the owner) on a downgrade below Pro, a
+    closed, archived or trashed form, or a stopped workspace.
+  - Responses: a Wave filter (table, summary, cross-tab, exports) and
+    Wave and Wave date columns in the CSV and Excel export.
 - **Spec 41, the first question inside an email: built, on
   `claude/hardening`, not deployed** (migration 153 not applied to
-  production yet). Next: specs 42, 62, then tracks C and D; all
-  migrations go to production together at the end, with the owner's OK.
+  production yet).
   - A send's "Put the first question in the email" (Starter and up):
     text above and under, the question's description, "Count answers
     given only in the email", a Desktop/Phone preview of the real block

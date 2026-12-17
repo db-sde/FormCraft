@@ -117,6 +117,7 @@ const PRO_FEATURES: Feature[] = [
   "signatures",
   "automation_waits",
   "custom_smtp",
+  "recurring_surveys",
   "multiple_workspaces",
   "granular_permissions",
 ];
@@ -377,6 +378,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       "signatures",
       "automation_waits",
       "custom_smtp",
+      "recurring_surveys",
       "crm",
       "advanced_pixels",
       "team_hosts",

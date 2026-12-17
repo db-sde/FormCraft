@@ -39,6 +39,8 @@ export async function GET(
     a: search.get("a"),
     search: search.get("search"),
     source: search.get("source"),
+    // A recurring survey's wave (P3 spec 42).
+    wave: search.get("wave"),
     status: search.get("status"),
     assignee: search.get("assignee"),
     approval: search.get("approval"),

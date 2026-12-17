@@ -54,6 +54,17 @@ export type Invite =
 
 type InviteRow = Database["public"]["Functions"]["survey_invite"]["Returns"][number];
 
+/** A link works for LINK_DAYS after its invite; a recurring survey's
+ * wave (P3 spec 42) instead closes when its send says (the next wave). */
+export function linkClosed(
+  row: { sent_at: string | null; links_close_at?: string | null },
+  now: number,
+): boolean {
+  if (!row.sent_at) return true;
+  if (row.links_close_at) return now >= Date.parse(row.links_close_at);
+  return now > Date.parse(row.sent_at) + LINK_DAYS * 86_400_000;
+}
+
 export async function findInvite(
   admin: Client,
   token: string,
@@ -111,8 +122,7 @@ export async function resolveInvite(
 ): Promise<Invite> {
   const row = await findInvite(admin, token);
   if (!row) return { kind: "invalid" };
-  if (!row.sent_at || now.getTime() > Date.parse(row.sent_at) + LINK_DAYS * 86_400_000)
-    return { kind: "closed" };
+  if (linkClosed(row, now.getTime())) return { kind: "closed" };
   if (row.status === "completed") {
     if (row.response_id) {
       const edit = await issuePortalEditLink(admin, row.response_id, now).catch(
@@ -166,8 +176,7 @@ export async function inviteForStart(
 > {
   const row = await findInvite(admin, token);
   if (!row || row.form_id !== formId) return null;
-  if (!row.sent_at || now.getTime() > Date.parse(row.sent_at) + LINK_DAYS * 86_400_000)
-    return "closed";
+  if (linkClosed(row, now.getTime())) return "closed";
   if (row.status === "completed") return "answered";
   const schema = await getPublishedSchema(admin, formId).catch(() => null);
   if (!schema) return "closed";

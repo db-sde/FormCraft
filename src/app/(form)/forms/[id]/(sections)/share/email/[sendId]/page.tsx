@@ -55,12 +55,17 @@ export default async function SendPage({
   const admin = createAdminClient();
   const ctx = await sendingContext(admin, workspace.id);
   const email = SendEmail.parse(send.email);
+  // A recurring survey's wave goes back to its schedule (P3 spec 42).
   const back = (
     <Link
-      href={`/forms/${formId}/share`}
+      href={
+        send.schedule_id
+          ? `/forms/${formId}/share/recurring/${send.schedule_id}`
+          : `/forms/${formId}/share`
+      }
       className="text-muted-foreground hover:text-foreground flex w-fit items-center gap-1 text-sm"
     >
-      <ChevronLeft className="size-4" /> Share
+      <ChevronLeft className="size-4" /> {send.schedule_id ? "Recurring survey" : "Share"}
     </Link>
   );
 

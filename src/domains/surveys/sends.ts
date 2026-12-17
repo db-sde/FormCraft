@@ -18,6 +18,7 @@ import {
   localParts,
   MANUAL_REMINDER_EVERY_MS,
   MIN_SCHEDULE_AHEAD_MS,
+  remindersUntil,
   SendEmail,
   STOPPED_MESSAGE,
   validTimeZone,
@@ -416,7 +417,7 @@ export async function resumeSend(
   if (!ctx.entitled) return "Email surveys are on Starter and up.";
   const { data: send } = await admin
     .from("survey_sends")
-    .select("status, scheduled_at, started_at")
+    .select("status, scheduled_at, started_at, finished_at, links_close_at")
     .eq("id", sendId)
     .eq("workspace_id", workspaceId)
     .maybeSingle();
@@ -427,12 +428,18 @@ export async function resumeSend(
     .eq("send_id", sendId)
     .eq("status", "queued");
   const status = !send.started_at ? "scheduled" : count ? "sending" : "sent";
+  const finished = send.finished_at ? Date.parse(send.finished_at) : Date.now();
   await admin
     .from("survey_sends")
     .update({
       status,
       paused_reason: null,
-      ...(status === "sent" ? { finished_at: new Date().toISOString() } : {}),
+      ...(status === "sent"
+        ? {
+            finished_at: new Date(finished).toISOString(),
+            reminders_until: remindersUntil(send, finished),
+          }
+        : {}),
     })
     .eq("id", sendId);
   return null;
@@ -497,16 +504,18 @@ export async function sendTest(
   admin: Client,
   input: {
     workspaceId: string;
-    sendId: string;
+    /** A send, or a recurring survey's schedule (P3 spec 42). */
+    sendId?: string;
+    scheduleId?: string;
     to: string;
     firstName: string;
     sendBatch?: SendBatch | null;
   },
 ): Promise<string | null> {
   const { data: send } = await admin
-    .from("survey_sends")
+    .from(input.scheduleId ? "survey_schedules" : "survey_sends")
     .select("form_id, email")
-    .eq("id", input.sendId)
+    .eq("id", (input.scheduleId ?? input.sendId)!)
     .eq("workspace_id", input.workspaceId)
     .maybeSingle();
   if (!send) return "Send not found.";

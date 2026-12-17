@@ -18,6 +18,7 @@ import {
   COMPLAINT_LIMIT,
   inWindow,
   localParts,
+  remindersUntil,
   RETRY_MINUTES,
   SendEmail,
 } from "./model";
@@ -104,10 +105,14 @@ export async function runSurveySends(
     result.started += 1;
   }
 
+  // Sending, or sent and still reminding (a send's reminders stop when
+  // its links close: after LINK_DAYS, or when a recurring survey's next
+  // wave starts, P3 spec 42).
+  const nowIso = new Date(now).toISOString();
   const { data: active } = await admin
     .from("survey_sends")
     .select("*")
-    .in("status", ["sending", "sent"])
+    .or(`status.eq.sending,and(status.eq.sent,reminders_until.gt.${nowIso})`)
     .order("started_at", { ascending: true })
     .limit(MAX_SENDS_PER_RUN);
   for (const send of active ?? []) {
@@ -151,7 +156,11 @@ export async function runSurveySends(
       if (!count) {
         await admin
           .from("survey_sends")
-          .update({ status: "sent", finished_at: new Date(now).toISOString() })
+          .update({
+            status: "sent",
+            finished_at: new Date(now).toISOString(),
+            reminders_until: remindersUntil(send, now),
+          })
           .eq("id", send.id)
           .eq("status", "sending");
       }

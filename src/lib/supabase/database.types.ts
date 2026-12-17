@@ -7462,6 +7462,113 @@ export type Database = {
           },
         ];
       };
+      survey_schedules: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          email: Json;
+          ends_on: string | null;
+          first_question_in_email: boolean;
+          form_id: string;
+          id: string;
+          link_days: number | null;
+          list_id: string | null;
+          locked_until: string | null;
+          max_waves: number | null;
+          missed_note: string | null;
+          name: string;
+          next_run_at: string | null;
+          paused_reason: string | null;
+          rule: Json;
+          skip_recent_days: number | null;
+          starts_on: string;
+          status: string;
+          time_zone: string;
+          trend_kind: string | null;
+          trend_question_id: string | null;
+          updated_at: string;
+          waves_sent: number;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          email?: Json;
+          ends_on?: string | null;
+          first_question_in_email?: boolean;
+          form_id: string;
+          id?: string;
+          link_days?: number | null;
+          list_id?: string | null;
+          locked_until?: string | null;
+          max_waves?: number | null;
+          missed_note?: string | null;
+          name: string;
+          next_run_at?: string | null;
+          paused_reason?: string | null;
+          rule: Json;
+          skip_recent_days?: number | null;
+          starts_on: string;
+          status?: string;
+          time_zone: string;
+          trend_kind?: string | null;
+          trend_question_id?: string | null;
+          updated_at?: string;
+          waves_sent?: number;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          email?: Json;
+          ends_on?: string | null;
+          first_question_in_email?: boolean;
+          form_id?: string;
+          id?: string;
+          link_days?: number | null;
+          list_id?: string | null;
+          locked_until?: string | null;
+          max_waves?: number | null;
+          missed_note?: string | null;
+          name?: string;
+          next_run_at?: string | null;
+          paused_reason?: string | null;
+          rule?: Json;
+          skip_recent_days?: number | null;
+          starts_on?: string;
+          status?: string;
+          time_zone?: string;
+          trend_kind?: string | null;
+          trend_question_id?: string | null;
+          updated_at?: string;
+          waves_sent?: number;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "survey_schedules_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "survey_schedules_list_id_fkey";
+            columns: ["list_id"];
+            isOneToOne: false;
+            referencedRelation: "contact_lists";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "survey_schedules_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       survey_send_recipients: {
         Row: {
           attempts: number;
@@ -7571,10 +7678,12 @@ export type Database = {
           first_question_in_email: boolean;
           form_id: string;
           id: string;
+          links_close_at: string | null;
           list_id: string | null;
           manual_reminder_at: string | null;
           name: string;
           paused_reason: string | null;
+          reminders_until: string | null;
           schedule_id: string | null;
           scheduled_at: string | null;
           started_at: string | null;
@@ -7595,10 +7704,12 @@ export type Database = {
           first_question_in_email?: boolean;
           form_id: string;
           id?: string;
+          links_close_at?: string | null;
           list_id?: string | null;
           manual_reminder_at?: string | null;
           name: string;
           paused_reason?: string | null;
+          reminders_until?: string | null;
           schedule_id?: string | null;
           scheduled_at?: string | null;
           started_at?: string | null;
@@ -7618,10 +7729,12 @@ export type Database = {
           first_question_in_email?: boolean;
           form_id?: string;
           id?: string;
+          links_close_at?: string | null;
           list_id?: string | null;
           manual_reminder_at?: string | null;
           name?: string;
           paused_reason?: string | null;
+          reminders_until?: string | null;
           schedule_id?: string | null;
           scheduled_at?: string | null;
           started_at?: string | null;
@@ -7645,6 +7758,13 @@ export type Database = {
             columns: ["list_id"];
             isOneToOne: false;
             referencedRelation: "contact_lists";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "survey_sends_schedule_fk";
+            columns: ["schedule_id"];
+            isOneToOne: false;
+            referencedRelation: "survey_schedules";
             referencedColumns: ["id"];
           },
           {
@@ -7674,6 +7794,67 @@ export type Database = {
           reason?: string;
         };
         Relationships: [];
+      };
+      survey_wave_stats: {
+        Row: {
+          breakdown: Json | null;
+          detractors: number;
+          passives: number;
+          promoters: number;
+          responses: number;
+          send_id: string;
+          sent: number;
+          skipped: number;
+          trend_n: number;
+          trend_value: number | null;
+          updated_at: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          breakdown?: Json | null;
+          detractors?: number;
+          passives?: number;
+          promoters?: number;
+          responses?: number;
+          send_id: string;
+          sent?: number;
+          skipped?: number;
+          trend_n?: number;
+          trend_value?: number | null;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          breakdown?: Json | null;
+          detractors?: number;
+          passives?: number;
+          promoters?: number;
+          responses?: number;
+          send_id?: string;
+          sent?: number;
+          skipped?: number;
+          trend_n?: number;
+          trend_value?: number | null;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "survey_wave_stats_send_id_fkey";
+            columns: ["send_id"];
+            isOneToOne: true;
+            referencedRelation: "survey_sends";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "survey_wave_stats_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       templates: {
         Row: {
@@ -10372,6 +10553,7 @@ export type Database = {
           first_name: string;
           form_id: string;
           last_name: string;
+          links_close_at: string;
           recipient_id: string;
           response_id: string;
           send_id: string;
@@ -10404,10 +10586,58 @@ export type Database = {
         };
         Returns: number;
       };
+      survey_schedule_claim: {
+        Args: { p_limit: number };
+        Returns: {
+          created_at: string;
+          created_by: string | null;
+          email: Json;
+          ends_on: string | null;
+          first_question_in_email: boolean;
+          form_id: string;
+          id: string;
+          link_days: number | null;
+          list_id: string | null;
+          locked_until: string | null;
+          max_waves: number | null;
+          missed_note: string | null;
+          name: string;
+          next_run_at: string | null;
+          paused_reason: string | null;
+          rule: Json;
+          skip_recent_days: number | null;
+          starts_on: string;
+          status: string;
+          time_zone: string;
+          trend_kind: string | null;
+          trend_question_id: string | null;
+          updated_at: string;
+          waves_sent: number;
+          workspace_id: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "survey_schedules";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       survey_send_stats: {
         Args: { p_send_id: string; p_time_zone: string };
         Returns: Json;
       };
+      survey_start_wave: {
+        Args: {
+          p_due: string;
+          p_next_run_at: string;
+          p_schedule_id: string;
+          p_wave_no: number;
+          p_window_end: number;
+          p_window_start: number;
+        };
+        Returns: string;
+      };
+      survey_wave_refresh: { Args: { p_send_id: string }; Returns: undefined };
       sync_option_limits: {
         Args: { p_form: string; p_limits: Json };
         Returns: undefined;

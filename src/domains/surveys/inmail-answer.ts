@@ -12,9 +12,9 @@ import {
   StaleResponseWriteError,
   startResponse,
 } from "@/domains/responses/queries";
-import { inviteFill, findInvite, CLOSED, linkResponse } from "./invite";
+import { inviteFill, findInvite, CLOSED, linkClosed, linkResponse } from "./invite";
 import { inmailQuestion } from "./inmail";
-import { LINK_DAYS, SendEmail } from "./model";
+import { SendEmail } from "./model";
 
 type Client = SupabaseClient<Database>;
 
@@ -68,8 +68,7 @@ export async function recordInmailAnswer(
   const now = input.now ?? new Date();
   const row = await findInvite(admin, input.token);
   if (!row) return closed;
-  if (!row.sent_at || now.getTime() > Date.parse(row.sent_at) + LINK_DAYS * 86_400_000)
-    return closed;
+  if (linkClosed(row, now.getTime())) return closed;
   if (row.status === "completed")
     return {
       ok: false,

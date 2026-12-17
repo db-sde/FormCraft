@@ -37,6 +37,8 @@ import { EXTRA_LINKS_LOCKED, timerOf } from "@/domains/quiz/timer";
 import { assignableMembers } from "@/domains/responses/records";
 import { isActive } from "@/domains/testing/settings";
 import { SendsCard, type SendItem } from "@/components/surveys/sends-card";
+import { SchedulesCard, type ScheduleItem } from "@/components/surveys/schedules-card";
+import { dayLabel, describeRule, ScheduleRule } from "@/domains/surveys/schedule-rules";
 
 export async function generateMetadata({
   params,
@@ -93,7 +95,9 @@ export default async function SharePage({
         ? extraTimeLinksFor(supabase, formId)
         : null,
     ]);
-  const sends = isLive ? await sendsFor(supabase, formId) : [];
+  const [sends, schedules] = isLive
+    ? await Promise.all([sendsFor(supabase, formId), schedulesFor(supabase, formId)])
+    : [[], []];
   const { data: embedAllowed } = await supabase
     .from("forms")
     .select("embed_origins, embed_config")
@@ -208,6 +212,24 @@ export default async function SharePage({
               sends={sends}
               canEdit={!viewOnly}
               locked={entitlements.survey_sends ? null : notOnPlanMessage("survey_sends")}
+            />
+          </SettingsSection>
+
+          {/* Recurring surveys (P3 spec 42). */}
+          <SettingsSection
+            title="Recurring surveys"
+            description="Send it to a list every week, month or quarter, and see how the answers move from one wave to the next."
+            wide
+          >
+            <SchedulesCard
+              formId={formId}
+              schedules={schedules}
+              canEdit={!viewOnly}
+              locked={
+                entitlements.recurring_surveys
+                  ? null
+                  : notOnPlanMessage("recurring_surveys")
+              }
             />
           </SettingsSection>
 
@@ -524,6 +546,8 @@ async function sendsFor(
     .from("survey_sends")
     .select("id, name, status, scheduled_at, started_at, created_at, contact_lists(name)")
     .eq("form_id", formId)
+    // A recurring survey's waves are under its schedule (P3 spec 42).
+    .is("wave_no", null)
     .order("created_at", { ascending: false })
     .limit(20);
   // Head counts per send: no rows come back, only the numbers.
@@ -553,4 +577,34 @@ async function sendsFor(
     total: counts.get(s.id)?.total ?? 0,
     completed: counts.get(s.id)?.completed ?? 0,
   }));
+}
+
+/** The form's recurring surveys, newest first (P3 spec 42). */
+async function schedulesFor(
+  supabase: Awaited<ReturnType<typeof loadFormForPage>>["supabase"],
+  formId: string,
+): Promise<ScheduleItem[]> {
+  const { data } = await supabase
+    .from("survey_schedules")
+    .select(
+      "id, name, status, rule, waves_sent, next_run_at, time_zone, contact_lists(name)",
+    )
+    .eq("form_id", formId)
+    .order("created_at", { ascending: false })
+    .limit(20);
+  return (data ?? []).map((s) => {
+    const rule = ScheduleRule.safeParse(s.rule);
+    return {
+      id: s.id,
+      name: s.name,
+      status: s.status,
+      rule: rule.success ? describeRule(rule.data) : "",
+      listName: (s.contact_lists as { name: string } | null)?.name ?? null,
+      wavesSent: s.waves_sent,
+      next:
+        s.status === "active" && s.next_run_at
+          ? `next wave ${dayLabel(Date.parse(s.next_run_at), s.time_zone)}`
+          : null,
+    };
+  });
 }

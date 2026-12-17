@@ -1224,3 +1224,33 @@ scored_with}`) and saves it in the submit transaction.
   `survey_send_recipients.inmail_answer` (`questionId`, `index`,
   `answer`, `at`). The text above and under the question and "Count
   answers given only in the email" live in the send's `email` JSON.
+
+## Recurring surveys (migration 154, P3 spec 42)
+
+- `survey_schedules`: a form sent to a contact list every week, month
+  or quarter. `rule` is `{ every, weekday?, day?, nth?, time }` (day 1
+  to 28; nth 1 to 4 or -1 for the last; time in minutes), in
+  `time_zone`. `starts_on`, `ends_on` or `max_waves`,
+  `skip_recent_days` (7 to 365, or null), `link_days` (7, 14, 30 or
+  null for "when the next wave starts"), the `email` JSON as on a send,
+  `trend_question_id` and `trend_kind` (`nps`, `average`, `choice`).
+  `status` draft, active, paused or ended; `next_run_at` while active;
+  `waves_sent`; `missed_note`; `locked_until` for the scheduler. The
+  list is "no action" (it can't be deleted while a schedule uses it).
+- Waves are `survey_sends` rows with `schedule_id` (now a foreign key,
+  set null) and `wave_no`, unique together. New send columns:
+  `links_close_at` (a wave's links stop working; set when it starts)
+  and `reminders_until` (the worker only reads sent sends still
+  reminding; one-off sends get LINK_DAYS + 1 after they finish).
+- Skipped recipients' `skip_reason` can be `answered:YYYY-MM-DD:N`
+  (completed this form recently, in wave N) or `next_wave` (still
+  queued when the next wave started).
+- `survey_wave_stats`: per wave sent, skipped, responses, promoters,
+  passives, detractors, `trend_value` (NPS or the average), `trend_n`
+  and `breakdown` (a single choice's answers by option id). Refreshed
+  by a statement trigger on `survey_send_recipients` for waves only,
+  and by `survey_wave_refresh(send)` when the trend question changes.
+- `survey_schedule_claim(limit)` takes due schedules (skip locked);
+  `survey_start_wave(...)` makes one wave in one transaction.
+  `survey_invite` now also returns `links_close_at`.
+- RLS: members read schedules and wave stats; the server writes.

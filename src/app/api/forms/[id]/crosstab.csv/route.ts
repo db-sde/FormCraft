@@ -61,6 +61,7 @@ export async function GET(
     a: search.get("a"),
     search: search.get("search"),
     source: search.get("source"),
+    wave: search.get("wave"),
   });
   const rowId = search.get("x") ?? "";
   const columnId = search.get("y") ?? "";

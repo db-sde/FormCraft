@@ -90,6 +90,7 @@ export const PAGE_ROUTES = [
   "/i/[token]",
   "/u/[token]",
   "/forms/[id]/share/email/[sendId]",
+  "/forms/[id]/share/recurring/[scheduleId]",
   "/a/[token]",
   "/portal/[slug]",
   "/review/[token]",

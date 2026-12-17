@@ -395,6 +395,16 @@ export function addDays(date: string, days: number): string {
   return new Date(Date.UTC(y!, m! - 1, d! + days)).toISOString().slice(0, 10);
 }
 
+/** Reminders go until the last invite's link closes: LINK_DAYS after
+ * the send finished, or when its wave closes (P3 spec 42). */
+export function remindersUntil(
+  send: { links_close_at: string | null },
+  finishedAt: number,
+): string {
+  if (send.links_close_at) return new Date(Date.parse(send.links_close_at)).toISOString();
+  return new Date(finishedAt + (LINK_DAYS + 1) * 86_400_000).toISOString();
+}
+
 export function inWindow(
   instant: number,
   timeZone: string,
@@ -542,8 +552,23 @@ export function skipReasonText(code: string | null, at?: string | null): string 
       return "This address can't get emails from Haikuform";
     case "cancelled":
       return "Cancelled before sending";
-    default:
+    // Recurring surveys (P3 spec 42).
+    case "next_wave":
+      return "The next wave started first";
+    default: {
+      const answered = code
+        ? /^answered:(\d{4})-(\d{2})-(\d{2}):(\d*)$/.exec(code)
+        : null;
+      if (answered) {
+        const [, , m, d, wave] = answered;
+        const month = new Intl.DateTimeFormat("en-GB", {
+          month: "short",
+          timeZone: "UTC",
+        }).format(new Date(Date.UTC(2000, Number(m) - 1, 1)));
+        return `Answered on ${Number(d)} ${month}${wave ? ` (wave ${wave})` : ""}`;
+      }
       return code ?? "Skipped";
+    }
   }
 }
 

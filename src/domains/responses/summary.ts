@@ -21,6 +21,7 @@ import { formatValue, RECALL_PATTERN } from "@/domains/logic/recall";
 import { questionColumnLabel } from "./format";
 import {
   SEARCH_JOIN,
+  WAVE_JOIN,
   searchPattern,
   type AnswerFilter,
   type ResponseFilters,
@@ -828,6 +829,7 @@ function completedQuery(supabase: Client, formId: string, filters: ResponseFilte
     ? `${COMPLETED_COLUMNS}, answer_match:answers!inner(question_id)`
     : COMPLETED_COLUMNS;
   if (filters.search) select = `${select}, ${SEARCH_JOIN}`;
+  if (filters.wave) select = `${select}, ${WAVE_JOIN}`;
   let query = supabase
     .from("responses")
     .select(select, { count: "exact" })
@@ -846,6 +848,7 @@ function completedQuery(supabase: Client, formId: string, filters: ResponseFilte
     query = query.ilike("search_match.search_text", searchPattern(filters.search));
   }
   query = withSource(query, filters.source);
+  if (filters.wave) query = query.eq("wave_match.send_id", filters.wave);
   return query.returns<CompletedRow[]>();
 }
 

@@ -1,3 +1,4 @@
+import { shortDate } from "@/domains/surveys/schedule-rules";
 import {
   APPROVAL_STATUSES,
   STATUS_LABEL as APPROVAL_LABEL,
@@ -22,6 +23,7 @@ import {
   ListChecks,
   UserRound,
   Globe,
+  Repeat,
   Grid3x3,
   ListOrdered,
   ShieldBan,
@@ -127,6 +129,8 @@ type Params = {
   /** Approvals (P3 spec 26): an approval status. */
   approval?: string;
   source?: string;
+  /** A recurring survey's wave (P3 spec 42). */
+  wave?: string;
   x?: string;
   y?: string;
   /** The phone inbox's chips (P1-7): "new" or "starred". */
@@ -539,11 +543,14 @@ export default async function ResponsesPage({
       ? { questionId: answerQuestion.question.id, value: answerChoice.value }
       : undefined;
 
+  // Recurring surveys (P3 spec 42): the form's waves, to filter by.
+  const waves = await formWaves(supabase, formId);
   const fromUrl = filtersFromParams({
     period: period.id,
     search: sp.search,
     source: sp.source,
     kind: sp.kind,
+    wave: sp.wave,
   });
   const kind = fromUrl.kind ?? "live";
   // Records view (F-03): only a known status, and only a teammate who can
@@ -582,6 +589,7 @@ export default async function ResponsesPage({
     answer,
     search: fromUrl.search,
     source: fromUrl.source,
+    wave: waves.some((w) => w.id === fromUrl.wave) ? fromUrl.wave : undefined,
   };
 
   // Duplicate blocking (P1 spec 8): attempts, not responses, under
@@ -673,6 +681,7 @@ export default async function ResponsesPage({
     assignee,
     approval: approvalStatus,
     source: filters.source,
+    wave: filters.wave,
     x: tab === "crosstab" ? crossRow : undefined,
     y: tab === "crosstab" ? crossColumn : undefined,
     show: inbox,
@@ -760,6 +769,7 @@ export default async function ResponsesPage({
       assignee: current.assignee,
       approval: current.approval,
       source: current.source,
+      wave: current.wave,
       kind: current.kind,
     }).filter((e): e is [string, string] => typeof e[1] === "string"),
   );
@@ -1135,6 +1145,20 @@ export default async function ResponsesPage({
                         selected: blockedView,
                       },
                     ]}
+                  />
+                )}
+                {waves.length > 0 && (
+                  <FilterChip
+                    icon={<Repeat />}
+                    label={waves.find((w) => w.id === filters.wave)?.label ?? "Wave"}
+                    active={!!filters.wave}
+                    clearHref={href({ wave: undefined, page: undefined })}
+                    clearLabel="Clear the wave filter"
+                    options={waves.map((w) => ({
+                      label: w.label,
+                      href: href({ wave: w.id, page: undefined }),
+                      selected: filters.wave === w.id,
+                    }))}
                   />
                 )}
                 <FilterChip
@@ -1917,4 +1941,28 @@ function SampleDropoff() {
       ))}
     </div>
   );
+}
+
+/** A form's recurring survey waves, newest first (P3 spec 42). */
+async function formWaves(
+  supabase: Awaited<ReturnType<typeof loadFormForPage>>["supabase"],
+  formId: string,
+): Promise<{ id: string; label: string }[]> {
+  const { data } = await supabase
+    .from("survey_sends")
+    .select("id, wave_no, scheduled_at, time_zone, schedule_id, survey_schedules(name)")
+    .eq("form_id", formId)
+    .not("wave_no", "is", null)
+    .order("scheduled_at", { ascending: false })
+    .limit(100);
+  const rows = data ?? [];
+  const several = new Set(rows.map((r) => r.schedule_id)).size > 1;
+  return rows.map((r) => {
+    const name = (r.survey_schedules as { name: string } | null)?.name;
+    const date = r.scheduled_at ? shortDate(Date.parse(r.scheduled_at), r.time_zone) : "";
+    return {
+      id: r.id,
+      label: `${several && name ? `${name}: ` : ""}Wave ${r.wave_no}${date ? ` · ${date}` : ""}`,
+    };
+  });
 }

@@ -84,6 +84,10 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "Survey sends (P3 spec 40): drafts, confirming, tests, pausing, resuming, cancelling and reminders after an editor check on the form; sends and recipients are server-written.",
   "src/app/(form)/forms/[id]/(sections)/share/email/[sendId]/page.tsx":
     "Survey sends (P3 spec 40): the send is first read with the member's own client; stats and recipients come from service-role functions.",
+  "src/app/(form)/forms/[id]/(sections)/share/recurring/actions.ts":
+    "Recurring surveys (P3 spec 42): schedules are created, saved, started, paused and ended after an editor check on the form and the schedule; they're server-written.",
+  "src/app/(form)/forms/[id]/(sections)/share/recurring/[scheduleId]/page.tsx":
+    "Recurring surveys (P3 spec 42): the schedule is first read with the member's own client; its waves' numbers and the list's audience come from the service role.",
   "src/app/api/forms/[id]/sends/[sendId]/recipients.csv/route.ts":
     "Survey sends (P3 spec 40): a member's export of one send's recipients, after reading the send with their own client; audited.",
   "src/app/i/[token]/page.tsx":

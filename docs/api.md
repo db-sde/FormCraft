@@ -1279,7 +1279,9 @@ The Contacts page and Share → Email to a list use server actions
 - `POST /api/surveys/unsubscribe?t=`: one-click (RFC 8058) and the
   `/u/{token}` page's button. `GET /api/surveys/open?t=`: the open
   pixel.
-- `POST /api/cron/surveys` (CRON_SECRET): every minute.
+- `POST /api/cron/surveys` (CRON_SECRET): every minute. It first
+  starts recurring survey waves that are due (P3 spec 42); the response
+  adds `schedules: { waves, missed, paused }`.
 - `/api/email/events` also applies `email.opened`, and bounces and
   complaints of survey emails, to their recipients.
 

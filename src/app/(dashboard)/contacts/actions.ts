@@ -303,6 +303,14 @@ export async function deleteListAction(listId: string): Promise<{ ok: true } | F
     return fail(
       `This list was used by ${count === 1 ? "a send" : `${count} sends`}, so it stays for their records. Remove its contacts instead.`,
     );
+  const { count: schedules } = await ctx.admin
+    .from("survey_schedules")
+    .select("id", { count: "exact", head: true })
+    .eq("list_id", listId);
+  if (schedules)
+    return fail(
+      "A recurring survey uses this list. Pick another list for it, or delete the survey first.",
+    );
   await ctx.admin
     .from("contact_lists")
     .delete()

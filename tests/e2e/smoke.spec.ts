@@ -336,6 +336,32 @@ test.describe("smoke: every page renders cleanly", () => {
         .single();
       signedIn["/forms/[id]/share/email/[sendId]"] =
         `/forms/${formId}/share/email/${surveySend!.id}`;
+      // A recurring survey (P3 spec 42), a draft.
+      const { data: schedule } = await adminClient()
+        .from("survey_schedules")
+        .insert({
+          workspace_id: workspace!.id,
+          form_id: formId,
+          name: "Smoke schedule",
+          rule: { every: "month", nth: 1, weekday: 2, time: 600 },
+          time_zone: "UTC",
+          starts_on: "2027-01-05",
+          email: {
+            fromName: "Smoke",
+            replyTo: "",
+            subject: "Hello",
+            message: "Hi",
+            button: "Start",
+            postalAddress: "",
+            prefill: [],
+            reminders: [],
+          },
+          created_by: user.userId,
+        })
+        .select("id")
+        .single();
+      signedIn["/forms/[id]/share/recurring/[scheduleId]"] =
+        `/forms/${formId}/share/recurring/${schedule!.id}`;
       for (const [route, path] of Object.entries(signedIn)) {
         await expectHealthy(page, path, problems);
         visited.add(route);

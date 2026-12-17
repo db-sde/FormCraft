@@ -121,6 +121,7 @@ export const ENTITLEMENTS: Record<string, Entitlement> = {
   respondent_portal: { kind: "feature", label: "Respondent portal" },
   custom_smtp: { kind: "feature", label: "Your own SMTP server" },
   survey_sends: { kind: "feature", label: "Email surveys to a contact list" },
+  recurring_surveys: { kind: "feature", label: "Recurring surveys" },
   consent_certificates: { kind: "feature", label: "Consent certificates" },
   custom_code: { kind: "feature", label: "Custom code and HTML blocks" },
   multiple_workspaces: { kind: "feature", label: "Multiple workspaces" },

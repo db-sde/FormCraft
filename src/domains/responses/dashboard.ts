@@ -1,3 +1,4 @@
+import { localParts } from "@/domains/surveys/model";
 import {
   APPROVAL_STATUSES,
   STATUS_LABEL as APPROVAL_LABEL,
@@ -118,6 +119,8 @@ export function filtersFromParams(params: {
   outcome?: string | null;
   /** An approval status (P3 spec 26). */
   approval?: string | null;
+  /** A recurring survey's wave, by its send id (P3 spec 42). */
+  wave?: string | null;
 }): ResponseFilters {
   const period = RESPONSE_PERIODS.find((p) => p.id === params.period);
   const search = params.search?.trim().slice(0, MAX_RESPONSE_SEARCH);
@@ -142,6 +145,7 @@ export function filtersFromParams(params: {
         ? params.assignee
         : undefined,
     search: search || undefined,
+    wave: params.wave && UUID.test(params.wave) ? params.wave : undefined,
     source: source && /^[\w .:/-]+$/.test(source) ? source : undefined,
     since: period?.days ? new Date(Date.now() - period.days * 86_400_000) : undefined,
     endingId: params.ending || undefined,
@@ -203,7 +207,13 @@ export type ResponseFilters = {
   inbox?: InboxFilter;
   /** Test responses (P3 spec 55) are left out unless asked for. */
   kind?: ResponseKind;
+  /** A recurring survey's wave (P3 spec 42): responses through that
+   * wave's links (its send's id). */
+  wave?: string;
 };
+
+/** Responses through one wave's links (P3 spec 42). */
+export const WAVE_JOIN = "wave_match:survey_send_recipients!inner(send_id)";
 
 export type ResponseKind = "live" | "test" | "all";
 
@@ -393,6 +403,7 @@ function filteredResponses<Row = ResponseRow>(
     ? `${columns}, answer_match:answers!inner(question_id)`
     : columns;
   if (filters.search) select = `${select}, ${SEARCH_JOIN}`;
+  if (filters.wave) select = `${select}, ${WAVE_JOIN}`;
   let query = supabase
     .from("responses")
     .select(select, count ? { count } : undefined)
@@ -419,6 +430,7 @@ function filteredResponses<Row = ResponseRow>(
     query = query.ilike("search_match.search_text", searchPattern(filters.search));
   }
   query = withSource(query, filters.source);
+  if (filters.wave) query = query.eq("wave_match.send_id", filters.wave);
   if (filters.ids) query = query.in("id", filters.ids);
   if (filters.reviewStatus) query = query.eq("review_status", filters.reviewStatus);
   if (filters.approvalStatus) query = query.eq("approval_status", filters.approvalStatus);
@@ -1317,6 +1329,39 @@ export async function buildResponsesTable(
     if (error) throw error;
     for (const c of data) certificateIds.set(c.response_id, c.id);
   }
+  // Recurring surveys (P3 spec 42): each response's wave, once the form
+  // has any.
+  const waves = new Map<string, { no: number; date: string }>();
+  const { count: waveCount } = await supabase
+    .from("survey_sends")
+    .select("id", { count: "exact", head: true })
+    .eq("form_id", formId)
+    .not("schedule_id", "is", null);
+  if (waveCount) {
+    for (let i = 0; i < responses.length; i += ID_BATCH) {
+      const ids = responses.slice(i, i + ID_BATCH).map((r) => r.id);
+      const { data, error } = await supabase
+        .from("survey_send_recipients")
+        .select("response_id, survey_sends!inner(wave_no, scheduled_at, time_zone)")
+        .in("response_id", ids)
+        .not("survey_sends.wave_no", "is", null);
+      if (error) throw error;
+      for (const r of data) {
+        const send = r.survey_sends as {
+          wave_no: number | null;
+          scheduled_at: string | null;
+          time_zone: string;
+        };
+        if (r.response_id && send.wave_no)
+          waves.set(r.response_id, {
+            no: send.wave_no,
+            date: send.scheduled_at
+              ? localParts(Date.parse(send.scheduled_at), send.time_zone).date
+              : "",
+          });
+      }
+    }
+  }
   for (let i = 0; i < responses.length; i += ID_BATCH) {
     const ids = responses.slice(i, i + ID_BATCH).map((r) => r.id);
     for (let from = 0; ; from += FETCH_PAGE) {
@@ -1389,6 +1434,12 @@ export async function buildResponsesTable(
         ? {
             // To the second, in UTC, as spreadsheets read a date (QA FC17-27).
             "Submitted at (UTC)": exportTime(response.completed_at),
+            ...(waveCount
+              ? {
+                  Wave: waves.get(response.id)?.no ?? "",
+                  "Wave date": waves.get(response.id)?.date ?? "",
+                }
+              : {}),
             Ending:
               endingTitle && schema ? renderForResponse(endingTitle, resultsInput) : "",
             // Respondent edits (P2 spec 6).
@@ -1537,6 +1588,7 @@ export async function buildResponsesTable(
     ...(view === "completed"
       ? [
           "Submitted at (UTC)",
+          ...(waveCount ? ["Wave", "Wave date"] : []),
           "Ending",
           "Last edited at (UTC)",
           "Edit count",

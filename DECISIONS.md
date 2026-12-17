@@ -7663,3 +7663,41 @@ definer` function (service role only) that locks the attempt row
   spec 40's test button does); the owner's own taps count as member
   visits.
 - **Email width** is now 600 px for every survey email (was 560).
+
+## 2026-12-18 — P3 pack, spec 42: recurring surveys (migration 154)
+
+- **The scheduler runs every minute,** inside the survey cron (spec
+  40), before sends go out, so a new wave sends in the same run. The
+  spec says every 5 minutes; every minute is cheaper to reason about
+  (one partial index read) and waves start on time.
+- **Waves are sends:** each wave is a `survey_sends` row and sends,
+  pauses, cancels and reminds exactly like spec 40, so its page is the
+  send page (with a link back to the schedule). Waves are left out of
+  Share → Email to a list.
+- **Links close when the next wave is due,** set when the wave starts
+  (or after 7, 14 or 30 days if sooner; the last wave's after its days
+  or 30). A wave's close time replaces the 30-day link limit, so a
+  quarterly wave stays open until the next. When a wave starts early or
+  late, earlier waves close then. Reminders stop when links close.
+- **Pausing a schedule** keeps the current wave's links open until the
+  date the next wave was due; resuming picks the next matching date at
+  least 10 minutes ahead and never sends a missed wave late.
+- **Skip recently answered** counts completed recipients of any send of
+  this form (any schedule or one-off send), by completion time, as the
+  spec says. Their reason reads "Answered on 3 Dec (wave 6)", or
+  without the wave for a one-off send.
+- **The trend** is NPS (whole number) for a 0 to 10 scale, the average
+  (two decimals) for other scales and ratings, and each option's share
+  for a single choice. It counts completed responses from the wave's
+  links only. Points under 30 answers or for an open wave are hollow.
+- **"Compare waves"** sits on the schedule page (two waves side by
+  side, with a link to each in Responses → Summary), and every chart
+  and table in Responses gets the Wave filter. Shareable reports (P2
+  spec 9) don't take the trend chart yet: a report is a saved filter of
+  Responses, and the Wave filter isn't one of its saved filters; noted
+  for later rather than half-built.
+- **A list a schedule uses can't be deleted** (as for sends), so "the
+  list is deleted" pauses only if the list disappears by other means.
+- **Downgrade, closed or trashed form, or a stopped workspace** pause
+  the schedule when its next wave is due, with the reason on the page
+  and an email to the workspace's admins.
