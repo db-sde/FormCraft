@@ -279,6 +279,7 @@ test.describe("smoke: every page renders cleanly", () => {
         .select("id")
         .single();
       signedIn["/forms/[id]/responses/reports"] = `/forms/${formId}/responses/reports`;
+      signedIn["/forms/[id]/responses/recovery"] = `/forms/${formId}/responses/recovery`;
       signedIn["/forms/[id]/responses/reports/[reportId]"] =
         `/forms/${formId}/responses/reports/${report!.id}`;
       // A signing request's page (P3 spec 28), for one that was cancelled.
@@ -443,6 +444,16 @@ test.describe("smoke: every page renders cleanly", () => {
         page.getByRole("heading", { name: "This link isn't valid." }),
       ).toBeVisible();
       visited.add("/u/[token]");
+      // A recovery email's opt-out link that doesn't work (P3 spec 62).
+      await expectHealthy(
+        page,
+        `/u/f/00000000-0000-0000-0000-000000000000.${"x".repeat(22)}`,
+        problems,
+      );
+      await expect(
+        page.getByRole("heading", { name: "This link isn't valid." }),
+      ).toBeVisible();
+      visited.add("/u/f/[token]");
       await expectHealthy(page, "/verify", problems);
       await expect(
         page.getByRole("heading", { name: "Check a signed document" }),

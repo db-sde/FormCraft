@@ -284,6 +284,7 @@ export function FormRuntime({
   locked,
   lockedNote,
   answerNotes,
+  answerAddons,
   submitLabel,
   timer,
 }: {
@@ -298,6 +299,9 @@ export function FormRuntime({
   /** A line under a question's answer, by question id ("We filled in
    * what we know", P2 spec 11). */
   answerNotes?: Readonly<Record<string, string>>;
+  /** Something of the page's own under a question's answer, by question
+   * id (recovery emails' notice or tickbox, P3 spec 62). */
+  answerAddons?: Readonly<Record<string, ReactNode>>;
   /** The last button's words instead of Submit ("Update response"). */
   submitLabel?: string;
   /** Public runtime only, for a form that shows a score part-way but
@@ -1642,6 +1646,7 @@ export function FormRuntime({
                           {answerNotes[question.id]}
                         </p>
                       )}
+                      {answerAddons?.[question.id]}
                     </div>
 
                     {followUp?.questionId === question.id && (

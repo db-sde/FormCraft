@@ -5,6 +5,7 @@ import { suppressedMessage } from "@/domains/notifications/owner-rules";
 import { defaultSender } from "@/domains/notifications/mailer";
 import { recordDomainEvent } from "@/domains/white-label/email-domains";
 import { applySurveyEvent } from "@/domains/surveys/events";
+import { applyRecoveryBounce } from "@/domains/recovery/server";
 
 /**
  * Bounces and complaints from the email provider (OWNER-EMAILS.md §8).
@@ -88,6 +89,11 @@ export async function POST(request: NextRequest) {
       return false;
     });
     if (applied) return NextResponse.json({ ok: true });
+    // …or a recovery email's (P3 spec 62): the address is suppressed.
+    const recovery = await applyRecoveryBounce(admin, event.messageId, event.kind).catch(
+      () => false,
+    );
+    if (recovery) return NextResponse.json({ ok: true });
   }
   const { data: row } = await admin
     .from("owner_email_log")

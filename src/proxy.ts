@@ -488,6 +488,8 @@ async function customDomain(request: NextRequest, host: string, event: NextFetch
     path === "/api/surveys/unsubscribe" ||
     path === "/api/surveys/open" ||
     path === "/api/surveys/inmail" ||
+    // …and a recovery email's opt-out (P3 spec 62), `/u/f/<token>`.
+    path === "/api/recovery/unsubscribe" ||
     path === "/favicon.ico"
   ) {
     const response = NextResponse.next({ request: { headers } });
@@ -586,9 +588,10 @@ function editPage(request: NextRequest, headers: Headers): NextResponse {
 /** A test link (P3 spec 55): `/t/<token>`. */
 const TEST_PAGE = /^\/t\/[A-Za-z0-9_-]{43}\/?$/;
 /** A personal survey link (P3 spec 40): `/i/<token>`, a form page like a
- * test link's. Its Unsubscribe page `/u/<recipient>.<signature>`. */
+ * test link's. Its Unsubscribe page `/u/<recipient>.<signature>`, and a
+ * recovery email's opt-out page `/u/f/<email>.<signature>` (P3 spec 62). */
 const INVITE_PAGE = /^\/i\/[A-Za-z0-9_-]{43}\/?$/;
-const UNSUBSCRIBE_PAGE = /^\/u\/[0-9a-f-]{36}\.[A-Za-z0-9_-]{22}\/?$/;
+const UNSUBSCRIBE_PAGE = /^\/u\/(?:f\/)?[0-9a-f-]{36}\.[A-Za-z0-9_-]{22}\/?$/;
 
 /** A test link, on the app or a form's own domain: a form page (no
  * owner code, so the form's policy without its code hosts), sending no

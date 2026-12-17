@@ -196,6 +196,10 @@ export type AuditAction =
   | "survey_schedule.paused"
   | "survey_schedule.resumed"
   | "survey_schedule.ended"
+  | "recovery.turned_on"
+  | "recovery.turned_off"
+  | "recovery.changed"
+  | "recovery.unfinished_deleted"
   // P2 spec 13: sign-ins, workspace security and the log itself.
   | "auth.signed_in"
   | "auth.sign_in_failed"

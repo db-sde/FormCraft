@@ -96,6 +96,16 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "Survey unsubscribe (P3 spec 40): no account; the link is HMAC-signed for one recipient.",
   "src/app/api/surveys/unsubscribe/route.ts":
     "Survey unsubscribe (P3 spec 40): one-click and the page's button, no account; the link is HMAC-signed for one recipient.",
+  "src/app/(form)/forms/[id]/(sections)/settings/recovery-actions.ts":
+    "Recovery emails (P3 spec 62): settings and deleting unfinished answers, after a publisher/editor check on the form; recovery tables are server-written.",
+  "src/app/(form)/forms/[id]/(sections)/responses/recovery/page.tsx":
+    "Recovery emails (P3 spec 62): after the page's view_responses check, the funnel and unfinished list are read for this form with the service role.",
+  "src/app/u/f/[token]/page.tsx":
+    "Recovery opt-out (P3 spec 62): no account; the link is HMAC-signed for one recovery email.",
+  "src/app/api/recovery/unsubscribe/route.ts":
+    "Recovery opt-out (P3 spec 62): one-click and the page's buttons, no account; the link is HMAC-signed for one recovery email.",
+  "src/app/api/responses/[id]/recovery/route.ts":
+    "Recovery emails (P3 spec 62): a respondent's consent, no account; only the browser holding the response's write secret may record or withdraw it.",
   "src/app/api/surveys/open/route.ts":
     "Survey emails (P3 spec 40): the open pixel, no account; the link is HMAC-signed for one recipient.",
   "src/app/api/surveys/inmail/route.ts":

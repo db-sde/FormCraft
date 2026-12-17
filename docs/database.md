@@ -1254,3 +1254,35 @@ scored_with}`) and saves it in the submit transaction.
   `survey_start_wave(...)` makes one wave in one transaction.
   `survey_invite` now also returns `links_close_at`.
 - RLS: members read schedules and wave stats; the server writes.
+
+## Recovery emails (migration 155, P3 spec 62)
+
+- Unfinished answers stay in `responses`/`answers` (the form's own
+  "save answers as people go"); resume links stay `resume_tokens`, which
+  gains `recovery_email_id` (a link from a recovery email works while
+  recovery is on, and opening it sets `recovery_emails.clicked_at`).
+- `recovery_settings`: one row per form (enabled, email question, delay
+  30/60/180/360/1440 minutes, second reminder 24/48 hours or null, link
+  3/7/14 days, consent mode auto/notice/tickbox and its texts, extra
+  question ids not to save, subject, message). The keep period is
+  `forms.partial_retention_days`.
+- `recovery_contacts`: one per unfinished response whose respondent gave
+  an address and agreed: email and its hash, the consent shown and the
+  country, status open/emailed/submitted/recovered/opted_out,
+  `recovered_at`, `recovered_response_id`, `is_test`.
+- `recovery_emails`: at most two per contact (`seq` 1, 2), queued/sent/
+  skipped/failed/bounced, the skip reason, `via` provider or smtp,
+  retries, `link_expires_at`.
+- `recovery_optouts`: an address's opt-out for one form, or (form_id
+  null) every form of the workspace.
+- `responses.recovered_by_email`.
+- `private.recovery_on_complete` (before update of status on
+  responses): marks this response's contact and any open contact on the
+  form with the same address submitted, or recovered within 7 days of a
+  sent email, skips their queued emails and tags the response.
+- `recovery_schedule(now)` queues first emails for quiet contacts;
+  `recovery_claim(limit)` claims due ones (skip locked);
+  `recovery_stop_reason(id)` rechecks the stop rules; turning recovery
+  off skips every queued email (trigger). Service role only.
+- RLS: members read settings, and contacts and emails of responses they
+  can read; only the server writes.

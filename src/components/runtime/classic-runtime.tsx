@@ -120,6 +120,7 @@ export function ClassicFormRuntime({
   locked,
   lockedNote,
   answerNotes,
+  answerAddons,
   submitLabel,
 }: FormRuntimeProps) {
   const engineOptions = useMemo(() => ({ hidden, seed }), [hidden, seed]);
@@ -824,6 +825,9 @@ export function ClassicFormRuntime({
                               <p className="mt-1.5 text-[13px] text-(--st-muted)">
                                 {answerNotes[id]}
                               </p>
+                            )}
+                            {answerAddons?.[id] && (
+                              <div className="mt-1.5">{answerAddons[id]}</div>
                             )}
                           </LimitAnswersContext.Provider>
                         }

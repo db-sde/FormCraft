@@ -5693,6 +5693,280 @@ export type Database = {
         };
         Relationships: [];
       };
+      recovery_contacts: {
+        Row: {
+          consent_mode: string;
+          consent_text: string;
+          country: string | null;
+          created_at: string;
+          email: string;
+          email_hash: string;
+          form_id: string;
+          id: string;
+          is_test: boolean;
+          last_active_at: string;
+          recovered_at: string | null;
+          recovered_response_id: string | null;
+          response_id: string;
+          status: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          consent_mode: string;
+          consent_text: string;
+          country?: string | null;
+          created_at?: string;
+          email: string;
+          email_hash: string;
+          form_id: string;
+          id?: string;
+          is_test?: boolean;
+          last_active_at?: string;
+          recovered_at?: string | null;
+          recovered_response_id?: string | null;
+          response_id: string;
+          status?: string;
+          workspace_id: string;
+        };
+        Update: {
+          consent_mode?: string;
+          consent_text?: string;
+          country?: string | null;
+          created_at?: string;
+          email?: string;
+          email_hash?: string;
+          form_id?: string;
+          id?: string;
+          is_test?: boolean;
+          last_active_at?: string;
+          recovered_at?: string | null;
+          recovered_response_id?: string | null;
+          response_id?: string;
+          status?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "recovery_contacts_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recovery_contacts_recovered_response_id_fkey";
+            columns: ["recovered_response_id"];
+            isOneToOne: false;
+            referencedRelation: "responses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recovery_contacts_response_id_fkey";
+            columns: ["response_id"];
+            isOneToOne: true;
+            referencedRelation: "responses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recovery_contacts_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      recovery_emails: {
+        Row: {
+          attempts: number;
+          clicked_at: string | null;
+          contact_id: string;
+          created_at: string;
+          form_id: string;
+          id: string;
+          link_expires_at: string | null;
+          locked_until: string | null;
+          next_attempt_at: string;
+          provider_message_id: string | null;
+          scheduled_for: string;
+          sent_at: string | null;
+          seq: number;
+          skip_reason: string | null;
+          status: string;
+          via: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          clicked_at?: string | null;
+          contact_id: string;
+          created_at?: string;
+          form_id: string;
+          id?: string;
+          link_expires_at?: string | null;
+          locked_until?: string | null;
+          next_attempt_at?: string;
+          provider_message_id?: string | null;
+          scheduled_for: string;
+          sent_at?: string | null;
+          seq: number;
+          skip_reason?: string | null;
+          status?: string;
+          via?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          attempts?: number;
+          clicked_at?: string | null;
+          contact_id?: string;
+          created_at?: string;
+          form_id?: string;
+          id?: string;
+          link_expires_at?: string | null;
+          locked_until?: string | null;
+          next_attempt_at?: string;
+          provider_message_id?: string | null;
+          scheduled_for?: string;
+          sent_at?: string | null;
+          seq?: number;
+          skip_reason?: string | null;
+          status?: string;
+          via?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "recovery_emails_contact_id_fkey";
+            columns: ["contact_id"];
+            isOneToOne: false;
+            referencedRelation: "recovery_contacts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recovery_emails_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recovery_emails_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      recovery_optouts: {
+        Row: {
+          created_at: string;
+          email_hash: string;
+          form_id: string | null;
+          id: number;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          email_hash: string;
+          form_id?: string | null;
+          id?: number;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          email_hash?: string;
+          form_id?: string | null;
+          id?: number;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "recovery_optouts_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recovery_optouts_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      recovery_settings: {
+        Row: {
+          consent_mode: string;
+          delay_minutes: number;
+          email_question_id: string | null;
+          enabled: boolean;
+          excluded_question_ids: string[];
+          form_id: string;
+          link_days: number;
+          message: string | null;
+          notice_text: string | null;
+          second_after_hours: number | null;
+          subject: string | null;
+          tickbox_text: string | null;
+          updated_at: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          consent_mode?: string;
+          delay_minutes?: number;
+          email_question_id?: string | null;
+          enabled?: boolean;
+          excluded_question_ids?: string[];
+          form_id: string;
+          link_days?: number;
+          message?: string | null;
+          notice_text?: string | null;
+          second_after_hours?: number | null;
+          subject?: string | null;
+          tickbox_text?: string | null;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          consent_mode?: string;
+          delay_minutes?: number;
+          email_question_id?: string | null;
+          enabled?: boolean;
+          excluded_question_ids?: string[];
+          form_id?: string;
+          link_days?: number;
+          message?: string | null;
+          notice_text?: string | null;
+          second_after_hours?: number | null;
+          subject?: string | null;
+          tickbox_text?: string | null;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "recovery_settings_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: true;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recovery_settings_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       report_cache: {
         Row: {
           cache_key: string;
@@ -6278,6 +6552,7 @@ export type Database = {
           portal_edit_expires_at: string | null;
           portal_edit_token_hash: string | null;
           random_seed: string | null;
+          recovered_by_email: boolean;
           referrer: string | null;
           review_status: string;
           seen_at: string | null;
@@ -6345,6 +6620,7 @@ export type Database = {
           portal_edit_expires_at?: string | null;
           portal_edit_token_hash?: string | null;
           random_seed?: string | null;
+          recovered_by_email?: boolean;
           referrer?: string | null;
           review_status?: string;
           seen_at?: string | null;
@@ -6411,6 +6687,7 @@ export type Database = {
           portal_edit_expires_at?: string | null;
           portal_edit_token_hash?: string | null;
           random_seed?: string | null;
+          recovered_by_email?: boolean;
           referrer?: string | null;
           review_status?: string;
           seen_at?: string | null;
@@ -6482,6 +6759,7 @@ export type Database = {
         Row: {
           created_at: string;
           expires_at: string;
+          recovery_email_id: string | null;
           response_id: string;
           revoked_at: string | null;
           token_hash: string;
@@ -6490,6 +6768,7 @@ export type Database = {
         Insert: {
           created_at?: string;
           expires_at?: string;
+          recovery_email_id?: string | null;
           response_id: string;
           revoked_at?: string | null;
           token_hash: string;
@@ -6497,11 +6776,19 @@ export type Database = {
         Update: {
           created_at?: string;
           expires_at?: string;
+          recovery_email_id?: string | null;
           response_id?: string;
           revoked_at?: string | null;
           token_hash?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "resume_tokens_recovery_email_id_fkey";
+            columns: ["recovery_email_id"];
+            isOneToOne: false;
+            referencedRelation: "recovery_emails";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "resume_tokens_response_id_fkey";
             columns: ["response_id"];
@@ -10177,6 +10464,36 @@ export type Database = {
         Args: { p_endpoint_id: string; p_ok: boolean };
         Returns: boolean;
       };
+      recovery_claim: {
+        Args: { p_limit: number };
+        Returns: {
+          attempts: number;
+          clicked_at: string | null;
+          contact_id: string;
+          created_at: string;
+          form_id: string;
+          id: string;
+          link_expires_at: string | null;
+          locked_until: string | null;
+          next_attempt_at: string;
+          provider_message_id: string | null;
+          scheduled_for: string;
+          sent_at: string | null;
+          seq: number;
+          skip_reason: string | null;
+          status: string;
+          via: string | null;
+          workspace_id: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "recovery_emails";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      recovery_schedule: { Args: { p_now?: string }; Returns: number };
+      recovery_stop_reason: { Args: { p_email_id: string }; Returns: string };
       release_option_places: {
         Args: { p_forget: boolean; p_response: string };
         Returns: number;

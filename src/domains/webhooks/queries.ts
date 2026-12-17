@@ -243,7 +243,7 @@ async function loadResponseForDelivery(admin: Client, responseId: string) {
   const { data: response, error } = await admin
     .from("responses")
     .select(
-      `form_id, form_version_id, status, spam_suspected, ending_id, completed_at, hidden_fields, random_seed, is_test, form_test_links(settings), ${QUIZ_RESPONSE_COLUMNS}, ${OUTCOME_RESPONSE_COLUMNS}`,
+      `form_id, form_version_id, status, spam_suspected, ending_id, completed_at, hidden_fields, random_seed, is_test, recovered_by_email, form_test_links(settings), ${QUIZ_RESPONSE_COLUMNS}, ${OUTCOME_RESPONSE_COLUMNS}`,
     )
     .eq("id", responseId)
     .maybeSingle();
@@ -285,6 +285,8 @@ async function loadResponseForDelivery(admin: Client, responseId: string) {
         }
       : null,
     consentCertificateId: certificate?.id ?? null,
+    // Brought back by a recovery email (P3 spec 62).
+    recovered: response.recovered_by_email === true,
     // A timed quiz (P3 spec 49).
     quiz: (() => {
       const quiz = quizOutput(response as QuizResponseRow);
@@ -402,6 +404,7 @@ export async function enqueueWebhookDeliveries(
       shownLabels: response.shownLabels,
       consentCertificateId: response.consentCertificateId,
       test: !!response.test,
+      recovered: response.recovered,
       quiz: response.quiz,
       outcome: response.outcome,
     });
@@ -473,6 +476,7 @@ export async function enqueueResponseUpdated(
           shownLabels: response.shownLabels,
           consentCertificateId: response.consentCertificateId,
           test: !!response.test,
+          recovered: response.recovered,
           quiz: response.quiz,
           outcome: response.outcome,
         }),
@@ -539,6 +543,7 @@ export async function enqueueApprovalDecided(
           shownLabels: response.shownLabels,
           consentCertificateId: response.consentCertificateId,
           test: !!response.test,
+          recovered: response.recovered,
           quiz: response.quiz,
           outcome: response.outcome,
         }),
@@ -599,6 +604,7 @@ export async function enqueueSignatureUpdated(
           shownLabels: response.shownLabels,
           consentCertificateId: response.consentCertificateId,
           test: !!response.test,
+          recovered: response.recovered,
           quiz: response.quiz,
           outcome: response.outcome,
         }),

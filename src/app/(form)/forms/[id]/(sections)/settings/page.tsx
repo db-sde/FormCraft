@@ -38,6 +38,9 @@ import { isTurnstileConfigured } from "@/domains/abuse/turnstile";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { VariantTestPanel } from "@/components/forms/variant-test-panel";
 import { ConfidentialPanel } from "@/components/forms/confidential-panel";
+import { RecoveryPanel } from "@/components/forms/recovery-panel";
+import { readRecoverySettings } from "@/domains/recovery/server";
+import { emailQuestions, neverSaved } from "@/domains/recovery/model";
 import { FormSeoPanel } from "@/components/forms/form-seo-panel";
 import { ArchiveFormSection } from "@/components/forms/archive-form-section";
 import { defaultShareDescription, readSeo } from "@/domains/forms/seo";
@@ -172,6 +175,41 @@ export default async function FormSettingsPage({
           access,
           !!access?.keep_consent_certificates && plan.entitlements.consent_certificates,
         )
+      : null;
+
+  // Recovery emails (P3 spec 62): the settings, the form's email
+  // questions, and whether the workspace's own server sends them.
+  const recoverySection =
+    section === "recovery" && (liveForm ?? draftForm)
+      ? await (async () => {
+          const shown = (liveForm ?? draftForm)!;
+          const [initial, { data: smtp }] = await Promise.all([
+            readRecoverySettings(admin, formId),
+            admin
+              .from("smtp_settings")
+              .select("enabled, host")
+              .eq("workspace_id", workspace.id)
+              .maybeSingle(),
+          ]);
+          const SKIP = new Set(["welcome_screen", "statement", "page_break", "media"]);
+          return {
+            initial,
+            emailQuestions: emailQuestions(shown),
+            questions: shown.questions
+              .filter((q) => !neverSaved(q) && !SKIP.has(q.type) && q.type !== "email")
+              .filter((q) => !q.type.startsWith("jump_to"))
+              .map((q) => ({ id: q.id, label: q.label.trim() || "Untitled" })),
+            neverSaved: shown.questions
+              .filter(neverSaved)
+              .map((q) =>
+                q.type === "products"
+                  ? `Payment: ${q.label.trim() || "Products"}`
+                  : q.label.trim() || "Signature",
+              ),
+            smtpHost: smtp?.enabled ? smtp.host : null,
+            formTitle: shown.meta.title,
+          };
+        })()
       : null;
 
   // Consent certificates (P2 spec 5): the form's consent questions and
@@ -394,6 +432,19 @@ export default async function FormSettingsPage({
           )}
           {section === "unfinished" && (
             <FormSettingsPanel formId={formId} initial={settings} />
+          )}
+          {section === "recovery" && recoverySection && (
+            <RecoveryPanel
+              formId={formId}
+              {...recoverySection}
+              upgrade={
+                plan.entitlements.recovery_emails
+                  ? null
+                  : notOnPlanMessage("recovery_emails")
+              }
+              canManage={canPublish}
+              workspaceName={workspace.name}
+            />
           )}
           {section === "duplicates" && access && (draftForm || liveForm) && (
             <DuplicateBlockingPanel

@@ -47,6 +47,9 @@ import { TestBanner, TestLinkMessage } from "@/components/runtime/test-banner";
 import { defaultShareDescription } from "@/domains/forms/seo";
 import { turnstileSiteKey } from "@/domains/abuse/turnstile";
 import { FormClosedScreen } from "@/components/runtime/form-closed";
+import { recoveryRuntime } from "@/domains/recovery/server";
+import { headerCountry } from "@/domains/geo/countries";
+import { COUNTRY_HEADER } from "@/domains/geo/server";
 import {
   ALL_FULL_MESSAGE,
   closedByLimits,
@@ -497,6 +500,43 @@ export async function renderPublicForm(
     );
   }
 
+  // A recovery email's link that no longer works (P3 spec 62): why, with
+  // the owner's name, and no form.
+  if (resume && !resume.ok && resume.recovery && resume.reason !== "changed") {
+    const { data: owner } = await createAdminClient()
+      .from("workspaces")
+      .select("name")
+      .eq("id", publicForm.workspaceId)
+      .maybeSingle();
+    const from = owner?.name ? ` ${owner.name}` : "";
+    return (
+      <FormClosedScreen
+        theme={theme}
+        title={schema.meta.title}
+        message={
+          resume.reason === "submitted"
+            ? `You've already sent this form. Thank you.${from ? ` —${from}` : ""}`
+            : `This link has expired.${from ? ` Ask${from} for a new one if you'd like to finish.` : ""}`
+        }
+        embedded={embedded}
+        madeWith={madeWith}
+        done={resume.reason === "submitted"}
+      />
+    );
+  }
+
+  // Recovery emails (P3 spec 62): the notice or tickbox under the email
+  // question, chosen by where the visitor is. Never on a test or kiosk.
+  const recovery =
+    entitlements.recovery_emails && !test && !kiosk
+      ? await recoveryRuntime(
+          createAdminClient(),
+          { formId: publicForm.formId, workspaceId: publicForm.workspaceId },
+          compiled.schema,
+          headerCountry(requestHeaders.get(COUNTRY_HEADER)),
+        ).catch(() => null)
+      : null;
+
   // The owner's own code and HTML blocks (P2 spec 7). Never on a
   // look-only embed (the WordPress block editor's preview).
   const lookOnly = embedded && query.preview === "1";
@@ -543,6 +583,7 @@ export async function renderPublicForm(
     // A timed quiz always keeps answers as they're given (P3 spec 49):
     // the server's clock counts what it has.
     savesProgress: publicForm.savePartialResponses || !!quizTimer,
+    recovery: publicForm.savePartialResponses ? recovery : null,
     quizTimer,
     // "Same answer" (P1 spec 8): checked once they move past the
     // question too, so they learn early. The submit's check counts.

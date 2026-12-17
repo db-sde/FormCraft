@@ -48,6 +48,8 @@ import {
   withSliderStarts,
 } from "@/domains/forms/prefill";
 import type { ResumeResult } from "@/domains/responses/resume";
+import type { RecoveryRuntime } from "@/domains/recovery/server";
+import { EMAIL_PATTERN } from "@/domains/recovery/model";
 import { newSeed } from "@/domains/logic/random";
 import { evaluateNextStep } from "@/domains/logic/evaluate";
 import type { InmailArrival } from "@/domains/surveys/inmail";
@@ -328,6 +330,7 @@ export function PublicFormRuntime({
   compiled: baseCompiled,
   variant,
   savesProgress = true,
+  recovery = null,
   repeatQuestionId,
   embedded = false,
   test,
@@ -442,6 +445,9 @@ export function PublicFormRuntime({
   compiled: CompiledFormV1;
   /** Creator setting: keep answers from respondents who don't finish. */
   savesProgress?: boolean;
+  /** Recovery emails (P3 spec 62): the notice or tickbox shown under the
+   * email question once it holds an address. */
+  recovery?: RecoveryRuntime | null;
   /** Duplicate blocking, "Same answer" (P1 spec 8): the matched
    * question, checked once they move past it. */
   repeatQuestionId?: string;
@@ -1160,11 +1166,84 @@ export function PublicFormRuntime({
     return startPromiseRef.current;
   }
 
+  // Recovery emails (P3 spec 62): agreeing is moving on past the notice,
+  // or ticking the box. The server records what it would show here.
+  const [recoveryEmail, setRecoveryEmail] = useState("");
+  const [recoveryTicked, setRecoveryTicked] = useState(false);
+  const recoveryTickedRef = useRef(false);
+  const recoveryPostedRef = useRef<string | null>(null);
+  function noteRecovery(answers: AnswerMap, currentQuestionId: string | null) {
+    if (!recovery || !savesProgress || lookOnly) return;
+    const value = answers[recovery.questionId];
+    const email = typeof value === "string" ? value.trim() : "";
+    setRecoveryEmail(email);
+    if (!EMAIL_PATTERN.test(email)) return;
+    const agreed =
+      recovery.kind === "notice"
+        ? currentQuestionId !== recovery.questionId
+        : recoveryTickedRef.current;
+    if (!agreed || recoveryPostedRef.current === email) return;
+    recoveryPostedRef.current = email;
+    void ensureSession()
+      .then((s) =>
+        fetch(`/api/responses/${s.responseId}/recovery`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, kind: recovery.kind }),
+        }),
+      )
+      .then((res) => {
+        if (!res.ok) recoveryPostedRef.current = null;
+      })
+      .catch(() => {
+        recoveryPostedRef.current = null;
+      });
+  }
+  function tickRecovery(on: boolean) {
+    recoveryTickedRef.current = on;
+    setRecoveryTicked(on);
+    if (on) {
+      noteRecovery(progressRef.current.answers, null);
+      return;
+    }
+    recoveryPostedRef.current = null;
+    const id = sessionRef.current?.responseId;
+    if (id)
+      void fetch(`/api/responses/${id}/recovery`, { method: "DELETE" }).catch(
+        () => undefined,
+      );
+  }
+  const recoveryAddons =
+    recovery && savesProgress && EMAIL_PATTERN.test(recoveryEmail)
+      ? {
+          [recovery.questionId]:
+            recovery.kind === "notice" ? (
+              <p className="text-[13px] text-(--st-muted)" data-testid="recovery-notice">
+                {recovery.text}
+              </p>
+            ) : (
+              <label
+                className="flex cursor-pointer items-start gap-2 text-[13px] text-(--st-muted)"
+                data-testid="recovery-tickbox"
+              >
+                <input
+                  type="checkbox"
+                  className="mt-0.5 size-4 shrink-0 accent-current"
+                  checked={recoveryTicked}
+                  onChange={(e) => tickRecovery(e.target.checked)}
+                />
+                <span>{recovery.text}</span>
+              </label>
+            ),
+        }
+      : undefined;
+
   function handleAnswerChange(
     answers: AnswerMap,
     currentQuestionId: string,
     history: string[],
   ) {
+    noteRecovery(answers, currentQuestionId);
     if (blockAnswerIds.size > 0) answersStore.set(blockAnswers(answers));
     const changed = compiled.schema.questions.find((q) => q.id === currentQuestionId);
     if (changed && isConsentQuestion(changed)) {
@@ -1820,6 +1899,7 @@ export function PublicFormRuntime({
                       locked={sheetLocked.size ? sheetLocked : undefined}
                       lockedNote="From your records"
                       answerNotes={sheetNotes}
+                      answerAddons={recoveryAddons}
                       initialQuestionId={
                         resumed?.lastQuestionId ?? opening?.lastQuestionId
                       }

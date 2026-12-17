@@ -1,3 +1,4 @@
+import { unsavedQuestionIds } from "@/domains/recovery/unsaved";
 import { withChoiceSnapshots } from "@/domains/sources/serve";
 import { checkDependentAnswers } from "@/domains/choice-lists/queries";
 import { withDependentRequired } from "@/domains/choice-lists/model";
@@ -592,10 +593,16 @@ export async function saveResponseAnswers(
   // A closed form keeps no new answers either.
   if (timed !== "running") await assertAcceptingResponses(admin, response.form_id);
   // Hidden on the live form (P1 spec 10): only a link value is kept.
-  const known = storableAnswers(
+  const storable = storableAnswers(
     version,
     filterAnswersToKnownQuestions(version, answers, response.language),
   );
+  // Recovery emails on (P3 spec 62): payments, signatures and the
+  // questions the owner left out aren't kept until the form is sent.
+  const unsaved = await unsavedQuestionIds(admin, response.form_id, version);
+  const known = unsaved
+    ? Object.fromEntries(Object.entries(storable).filter(([id]) => !unsaved.has(id)))
+    : storable;
   // "Same answer" counting partial responses (P1 spec 8): a saved
   // answer to the matched question is kept as a fingerprint now.
   const repeats = readDuplicateBlocking(versionRow.forms.duplicate_blocking);

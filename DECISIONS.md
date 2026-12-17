@@ -7701,3 +7701,35 @@ definer` function (service role only) that locks the attempt row
 - **Downgrade, closed or trashed form, or a stopped workspace** pause
   the schedule when its next wave is due, with the reason on the page
   and an email to the workspace's admins.
+
+## 2026-12-18 — P3 pack, spec 62: abandoned-form recovery emails (migration 155)
+
+- **Unfinished answers are the existing partial responses**, not a new
+  `partial_responses` table: the form's "save answers as people go"
+  already keeps them in `responses`/`answers`, with resume links,
+  retention and the Unfinished view. Recovery adds who agreed to be
+  emailed (`recovery_contacts`, one per response) and the emails. The
+  keep period is the form's existing unfinished-answers retention.
+- **The tickbox decides the email, not the saving.** Answers are saved
+  as people go by the form's own setting (with its own notice, P1); an
+  unticked box means no contact row and no email. Payments and
+  signatures (and any question the owner adds) are never saved in
+  progress while recovery is on; they're sent with the submit.
+- **The resume link is `/f/{slug}?resume={token}`** (the P2.8 link),
+  not `/r/{token}`: `/r/` is already shared reports. It works on custom
+  domains; the page removes the token from the address bar, and it
+  only ever goes to our own origin.
+- **A form republished since** keeps the P2.8 rule: the link starts
+  fresh with a note rather than mixing versions. Expired or already
+  submitted links show a message with the owner's name and no form.
+- **Progress** is "You're 3 of 5 pages in" on classic multi-page
+  forms, otherwise "questions in", worked out from where they stopped.
+- **The worker runs with the survey cron** (every minute) rather than
+  a new 5-minute cron.
+- **Pipes**: {form title}, {start date}, and any question's title in
+  braces ({First name}); text answers only.
+- **The per-form limit of 500 a day** waits for the next day like the
+  daily cap, and is skipped if more than a day late.
+- **The Unfinished tab** for recovery lives on Responses → Recovery
+  (with Delete); the existing Unfinished view of partial responses is
+  unchanged.

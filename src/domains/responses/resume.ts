@@ -85,7 +85,13 @@ export type ResumedResponse = {
 
 export type ResumeResult =
   | { ok: true; response: ResumedResponse }
-  | { ok: false; reason: "invalid" | "expired" | "submitted" | "changed" | "disabled" };
+  | {
+      ok: false;
+      reason: "invalid" | "expired" | "submitted" | "changed" | "disabled";
+      /** The link came in a recovery email (P3 spec 62): the page says
+       * why it doesn't work rather than starting fresh. */
+      recovery?: true;
+    };
 
 /** What a resume link opens, for this form's currently published
  * version. Never throws for a bad token: the page just starts fresh. */
@@ -98,10 +104,12 @@ export async function resolveResumeToken(
   if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return { ok: false, reason: "invalid" };
   const { data: row } = await admin
     .from("resume_tokens")
-    .select("response_id, expires_at, revoked_at")
+    .select("response_id, expires_at, revoked_at, recovery_email_id")
     .eq("token_hash", hash(token))
     .maybeSingle();
   if (!row) return { ok: false, reason: "invalid" };
+  const fail = (reason: Exclude<ResumeResult, { ok: true }>["reason"]): ResumeResult =>
+    row.recovery_email_id ? { ok: false, reason, recovery: true } : { ok: false, reason };
 
   const { data: response } = await admin
     .from("responses")
@@ -110,16 +118,31 @@ export async function resolveResumeToken(
     )
     .eq("id", row.response_id)
     .maybeSingle();
-  if (!response || response.form_id !== form.formId)
-    return { ok: false, reason: "invalid" };
-  if (response.status === "completed") return { ok: false, reason: "submitted" };
-  if (row.revoked_at) return { ok: false, reason: "invalid" };
-  if (new Date(row.expires_at) <= now) return { ok: false, reason: "expired" };
-  if (!(response.forms as { resume_links_enabled: boolean }).resume_links_enabled) {
-    return { ok: false, reason: "disabled" };
+  if (!response || response.form_id !== form.formId) return fail("invalid");
+  if (response.status === "completed") return fail("submitted");
+  if (row.revoked_at) return fail("invalid");
+  if (new Date(row.expires_at) <= now) return fail("expired");
+  // A recovery email's link works while recovery is on (P3 spec 62);
+  // any other while the form offers resume links.
+  const enabled = row.recovery_email_id
+    ? (
+        await admin
+          .from("recovery_settings")
+          .select("enabled")
+          .eq("form_id", form.formId)
+          .maybeSingle()
+      ).data?.enabled === true
+    : (response.forms as { resume_links_enabled: boolean }).resume_links_enabled;
+  if (!enabled) return fail("disabled");
+  if (response.form_version_id !== form.formVersionId) return fail("changed");
+  // Opening it counts as a click, once per email.
+  if (row.recovery_email_id) {
+    await admin
+      .from("recovery_emails")
+      .update({ clicked_at: now.toISOString() })
+      .eq("id", row.recovery_email_id)
+      .is("clicked_at", null);
   }
-  if (response.form_version_id !== form.formVersionId)
-    return { ok: false, reason: "changed" };
 
   const { data: rows, error } = await admin
     .from("answers")

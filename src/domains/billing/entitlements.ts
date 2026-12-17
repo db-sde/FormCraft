@@ -117,6 +117,8 @@ export const ENTITLEMENT_DEFAULTS = {
   survey_sends: false,
   /** Recurring surveys (P3 spec 42). */
   recurring_surveys: false,
+  /** Abandoned-form recovery emails (P3 spec 62). */
+  recovery_emails: false,
   automation_waits: false,
   custom_smtp: false,
   respondent_portal: false,
@@ -275,6 +277,7 @@ const FEATURE_NAMES: Record<Feature, string> = {
   automations: "Automations",
   survey_sends: "Email surveys to a contact list",
   recurring_surveys: "Recurring surveys",
+  recovery_emails: "Recovery emails",
   automation_waits: "Scheduled automations and Wait steps",
   custom_smtp: "Your own SMTP server",
   respondent_portal: "Respondent portal",
@@ -396,6 +399,7 @@ export const MINIMUM_PLAN_HINT: Record<Feature, string> = {
   automations: "Available on Starter and up.",
   survey_sends: "Available on Starter and up.",
   recurring_surveys: "Available on Pro and up.",
+  recovery_emails: "Available on Pro and up.",
   automation_waits: "Available on Pro and up.",
   custom_smtp: "Available on Pro and up.",
   respondent_portal: "Available on Business and up.",

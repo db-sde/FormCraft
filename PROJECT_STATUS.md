@@ -9,10 +9,38 @@ Owner's order: quick wins first (55, 54, 52, 49, 56, 57), then tracks
 A (29, 30, 26, 28, 27, 31), B (39, 40, 41, 42, 62), C (58, 50) and
 D (59, 60, 51, 38). See DECISIONS.md (2026-12-16).
 
+- **Spec 62, abandoned-form recovery emails: built, on
+  `claude/hardening`, not deployed** (migration 155 not applied to
+  production yet). Next: tracks C and D (58, 50, 59, 60, 51, 38, built
+  two at a time on their own branches and merged here); all migrations
+  go to production together at the end, with the owner's OK.
+  - Settings → Recovery emails (Pro and up): the email question, send
+    after 30 minutes to 24 hours, an optional second reminder 24 or 48
+    hours later, resume link 3, 7 or 14 days, keep unfinished answers
+    7, 30 or 90 days (the form's own retention), how we ask (Automatic:
+    a tickbox in the EU, EEA, UK or with no country, a notice
+    elsewhere; or one for everyone), answers not saved (payments and
+    signatures always, plus any the owner adds), subject and message
+    with pipes, a preview, and Send me a test. Turning it on turns on
+    saving answers as people go.
+  - The public form shows the notice or an unticked box under the email
+    question once it holds an address. Moving on (notice) or ticking
+    records consent on the server with the exact text and country.
+  - The survey cron emails quiet responses a fresh resume link (the
+    P2.8 tokens, hashed), rechecking every stop rule first (submitted,
+    also from another device with the same address; opted out;
+    suppressed; already emailed in 7 days; form closed; test; daily cap
+    waits; turned off). Workspace SMTP sends it when on, and then it
+    doesn't count towards the cap. List-Unsubscribe one-click and an
+    opt-out page (this form, or everything from the workspace).
+  - Submitting marks it submitted or recovered (within 7 days of an
+    email) in the same transaction. Recovered responses get a
+    Recovered tag, a `recovered_by_email` CSV column and `recovered:
+true` in webhooks. Responses → Recovery: the funnel, skips by
+    reason, a daily chart, recovered people and the unfinished list
+    with Delete.
 - **Spec 42, recurring surveys: built, on `claude/hardening`, not
-  deployed** (migration 154 not applied to production yet). Next: spec
-  62, then tracks C and D; all migrations go to production together at
-  the end, with the owner's OK.
+  deployed** (migration 154 not applied to production yet).
   - Share → Recurring surveys (Pro and up): weekly, monthly (day 1 to
     28, or the first to fourth or last weekday) or quarterly, at a time
     in the workspace's zone, from a start date, ending never, on a date

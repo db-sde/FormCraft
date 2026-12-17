@@ -314,6 +314,8 @@ export type ResponseListItem = {
   /** Unfinished, started from an answer tapped in a survey email (P3
    * spec 41). */
   answeredInEmail: boolean;
+  /** Brought back by a recovery email (P3 spec 62). */
+  recovered: boolean;
   /** Has a consent certificate (P2 spec 5). */
   consentCertificate: boolean;
   /** Who answered (a name or an email), if they said. */
@@ -463,6 +465,7 @@ type ResponseRow = {
   edit_count: number;
   is_test: boolean;
   started_in_email: boolean;
+  recovered_by_email: boolean;
   form_revision: string | null;
   form_test_links: { name: string } | null;
 } & QuizResponseRow &
@@ -494,7 +497,7 @@ export async function listResponses(
     formId,
     view,
     options,
-    `id, status, started_at, completed_at, last_active_at, last_question_id, ending_id, form_version_id, referrer, utm_source, hidden_fields, random_seed, review_status, approval_status, assignee_id, seen_at, starred_at, calculations, edit_count, is_test, started_in_email, form_revision, form_test_links(name), ${QUIZ_RESPONSE_COLUMNS}, ${OUTCOME_RESPONSE_COLUMNS}`,
+    `id, status, started_at, completed_at, last_active_at, last_question_id, ending_id, form_version_id, referrer, utm_source, hidden_fields, random_seed, review_status, approval_status, assignee_id, seen_at, starred_at, calculations, edit_count, is_test, started_in_email, recovered_by_email, form_revision, form_test_links(name), ${QUIZ_RESPONSE_COLUMNS}, ${OUTCOME_RESPONSE_COLUMNS}`,
   );
   query =
     view === "completed"
@@ -678,6 +681,7 @@ export async function listResponses(
       starred: row.starred_at !== null,
       edited: (row.edit_count ?? 0) > 0,
       answeredInEmail: row.started_in_email && row.status !== "completed",
+      recovered: row.recovered_by_email === true,
       consentCertificate: certified.has(row.id),
       respondent: respondent
         ? { name: respondent.name, initials: respondent.initials }
@@ -1221,6 +1225,7 @@ export async function buildResponsesTable(
     edit_count: number;
     language: string | null;
     is_test: boolean;
+    recovered_by_email: boolean;
     approval_status: string;
     approval_decided_at: string | null;
   } & QuizResponseRow &
@@ -1231,7 +1236,7 @@ export async function buildResponsesTable(
       formId,
       view,
       filters,
-      `id, completed_at, last_active_at, started_at, ending_id, form_version_id, referrer, utm_source, utm_medium, utm_campaign, utm_term, utm_content, hidden_fields, random_seed, calculations, last_edited_at, edit_count, language, is_test, approval_status, approval_decided_at, ${QUIZ_RESPONSE_COLUMNS}, ${OUTCOME_RESPONSE_COLUMNS}`,
+      `id, completed_at, last_active_at, started_at, ending_id, form_version_id, referrer, utm_source, utm_medium, utm_campaign, utm_term, utm_content, hidden_fields, random_seed, calculations, last_edited_at, edit_count, language, is_test, recovered_by_email, approval_status, approval_decided_at, ${QUIZ_RESPONSE_COLUMNS}, ${OUTCOME_RESPONSE_COLUMNS}`,
       undefined,
     )
       .order(view === "completed" ? "completed_at" : "last_active_at", {
@@ -1404,6 +1409,8 @@ export async function buildResponsesTable(
   // Outcome quizzes (P3 spec 56): filled in once every row's points are
   // known, so the columns cover outcomes only old responses have.
   const outcomeRows: [Record<string, unknown>, OutcomeOutput][] = [];
+  // Recovery emails (P3 spec 62): a column once any response came back.
+  const anyRecovered = responses.some((r) => r.recovered_by_email);
   for (const response of responses) {
     const versionSchema = await getSchemaForVersion(
       supabase,
@@ -1439,6 +1446,9 @@ export async function buildResponsesTable(
                   Wave: waves.get(response.id)?.no ?? "",
                   "Wave date": waves.get(response.id)?.date ?? "",
                 }
+              : {}),
+            ...(anyRecovered
+              ? { recovered_by_email: response.recovered_by_email ? "true" : "false" }
               : {}),
             Ending:
               endingTitle && schema ? renderForResponse(endingTitle, resultsInput) : "",
@@ -1589,6 +1599,7 @@ export async function buildResponsesTable(
       ? [
           "Submitted at (UTC)",
           ...(waveCount ? ["Wave", "Wave date"] : []),
+          ...(anyRecovered ? ["recovered_by_email"] : []),
           "Ending",
           "Last edited at (UTC)",
           "Edit count",

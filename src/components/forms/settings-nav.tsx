@@ -9,6 +9,7 @@ export const SETTINGS_SECTIONS = [
   { key: "spam", label: "Spam protection", group: "Access" },
   { key: "country", label: "Restrict by country", group: "Access" },
   { key: "unfinished", label: "Unfinished responses", group: "Responses" },
+  { key: "recovery", label: "Recovery emails", group: "Responses" },
   { key: "duplicates", label: "Duplicate responses", group: "Responses" },
   { key: "edits", label: "Editing after sending", group: "Responses" },
   { key: "consent", label: "Consent certificates", group: "Responses" },

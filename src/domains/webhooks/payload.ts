@@ -65,6 +65,8 @@ export type WebhookPayload = {
   consentCertificateId?: string;
   /** A test response (P3 spec 55); absent on real ones. */
   test?: true;
+  /** Brought back by a recovery email (P3 spec 62); absent otherwise. */
+  recovered?: true;
   /** A timed quiz (P3 spec 49); absent on untimed responses. */
   quiz?: QuizPayload;
   /** An outcome quiz (P3 spec 56): `{key, label, points: {explorer: 11,
@@ -130,6 +132,7 @@ export function buildWebhookPayload(input: {
   shownLabels?: Record<string, string[]>;
   consentCertificateId?: string | null;
   test?: boolean;
+  recovered?: boolean;
   quiz?: QuizPayload | null;
   outcome?: OutcomePayload | null;
 }): WebhookPayload {
@@ -152,6 +155,7 @@ export function buildWebhookPayload(input: {
       ? { consentCertificateId: input.consentCertificateId }
       : {}),
     ...(input.test ? { test: true as const } : {}),
+    ...(input.recovered ? { recovered: true as const } : {}),
     ...(input.quiz ? { quiz: input.quiz } : {}),
     ...(input.outcome ? { outcome: input.outcome } : {}),
   };

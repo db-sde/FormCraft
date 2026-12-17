@@ -504,6 +504,21 @@ export default async function ResponsesPage({
   // Starter, cross-tabs from Pro. Decided here, where the data is loaded.
   const { entitlements } = await getWorkspacePlan(supabase, workspace.id);
   const crossAllowed = entitlements.advanced_reports;
+  // Recovery emails (P3 spec 62): a way to the Recovery page once they're
+  // on, with how many left an email without finishing.
+  const [{ data: recoveryOn }, { count: recoveryWaiting }] = await Promise.all([
+    supabase
+      .from("recovery_settings")
+      .select("enabled")
+      .eq("form_id", formId)
+      .maybeSingle(),
+    supabase
+      .from("recovery_contacts")
+      .select("id", { count: "exact", head: true })
+      .eq("form_id", formId)
+      .in("status", ["open", "emailed"]),
+  ]);
+  const showRecovery = !!recoveryOn?.enabled || (recoveryWaiting ?? 0) > 0;
   const view: ResponseView =
     sp.view === "incomplete" && entitlements.partial_responses
       ? "incomplete"
@@ -921,6 +936,11 @@ export default async function ResponsesPage({
                           ],
                         ] as const)
                       : []),
+                    ...(showRecovery
+                      ? ([
+                          ["Recovery", `${base}/recovery`, false, recoveryWaiting ?? 0],
+                        ] as const)
+                      : []),
                   ] as const
                 ).map(([label, to, on, count]) => (
                   <Link
@@ -986,6 +1006,20 @@ export default async function ResponsesPage({
                 )}
               </div>
             </div>
+            {showRecovery && (
+              <Link
+                href={`${base}/recovery`}
+                data-testid="recovery-link"
+                className="fc-focus border-input bg-card hover:bg-hover-wash flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-[13.5px] font-medium"
+              >
+                Recovery emails
+                {recoveryWaiting ? (
+                  <span className="text-muted-foreground tabular-nums">
+                    · {recoveryWaiting.toLocaleString()} unfinished
+                  </span>
+                ) : null}
+              </Link>
+            )}
           </div>
 
           {completed && tab !== "steps" && (
@@ -1773,6 +1807,15 @@ function buildTable(
             className="border-border rounded-full border px-1.5 py-px text-[11px] font-bold"
           >
             Answered in email
+          </span>
+        )}
+        {/* Brought back by a recovery email (P3 spec 62). */}
+        {item.recovered && (
+          <span
+            data-testid="recovered-tag"
+            className="rounded-full border border-[#1f7a4d] px-1.5 py-px text-[11px] font-bold text-[#1f7a4d]"
+          >
+            Recovered
           </span>
         )}
         {/* Keeps a consent certificate (P2 spec 5). */}

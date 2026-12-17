@@ -1281,7 +1281,20 @@ The Contacts page and Share → Email to a list use server actions
   pixel.
 - `POST /api/cron/surveys` (CRON_SECRET): every minute. It first
   starts recurring survey waves that are due (P3 spec 42); the response
-  adds `schedules: { waves, missed, paused }`.
+  adds `schedules: { waves, missed, paused }`. Recovery emails (P3
+  spec 62) are queued and sent in the same run: `recovery: { queued,
+sent, skipped, failed }`.
+- `POST /api/responses/{id}/recovery` `{ email, kind: "notice" |
+"tickbox" }` and `DELETE` (write-secret cookie, 30 a minute per
+  response, 120 per IP): records or withdraws a respondent's consent to
+  a recovery email. The server works out what they were shown from the
+  form's settings and `x-vercel-ip-country`; a kind that doesn't match
+  is refused (400).
+- `POST /api/recovery/unsubscribe?t={signed}`: one-click opt-out
+  (`List-Unsubscribe=One-Click`) for that form, or `scope=all` from
+  the `/u/f/{token}` page for every form of the workspace.
+- Webhook and integration payloads carry `recovered: true` for a
+  response a recovery email brought back.
 - `/api/email/events` also applies `email.opened`, and bounces and
   complaints of survey emails, to their recipients.
 
