@@ -125,6 +125,12 @@ export async function runSubmitEffects(
     const started = await startForResponse(admin, id);
     if (started) await processSignatureJobs(admin, {}, { requestId: started.requestId });
   });
+  // Automations (P3 spec 27): runs for "New response" (and a payment
+  // made before the response was finished).
+  await step("automations", async () => {
+    const { onResponseCompleted } = await import("@/domains/automations/events");
+    await onResponseCompleted(admin, id);
+  });
   // New-response emails (P0-8): one queued per recipient, then sent
   // right away; anything that fails is retried by the once-a-minute
   // job, and every attempt is in the email log.

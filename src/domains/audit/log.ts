@@ -163,6 +163,14 @@ export type AuditAction =
   | "signature.email_changed"
   | "signature.resent"
   | "signature.downloaded"
+  // P3 spec 27: automations.
+  | "automation.saved"
+  | "automation.deleted"
+  | "automation.turned_on"
+  | "automation.turned_off"
+  | "automation.resumed"
+  | "automation.retried"
+  | "automation.retried_all"
   // P2 spec 13: sign-ins, workspace security and the log itself.
   | "auth.signed_in"
   | "auth.sign_in_failed"

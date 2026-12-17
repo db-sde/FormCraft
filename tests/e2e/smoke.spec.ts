@@ -298,6 +298,20 @@ test.describe("smoke: every page renders cleanly", () => {
         .single();
       signedIn["/forms/[id]/signatures/[requestId]"] =
         `/forms/${formId}/signatures/${signing!.id}`;
+      // An automation's page (P3 spec 27), turned off with no steps.
+      const { data: automation } = await adminClient()
+        .from("automations")
+        .insert({
+          workspace_id: workspace!.id,
+          form_id: formId,
+          name: "Automation 1",
+          trigger: { kind: "new_response", includePartial: false },
+          definition: { condition: null, steps: [] },
+        })
+        .select("id")
+        .single();
+      signedIn["/forms/[id]/automations/[automationId]"] =
+        `/forms/${formId}/automations/${automation!.id}`;
       for (const [route, path] of Object.entries(signedIn)) {
         await expectHealthy(page, path, problems);
         visited.add(route);

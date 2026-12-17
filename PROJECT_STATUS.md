@@ -9,6 +9,24 @@ Owner's order: quick wins first (55, 54, 52, 49, 56, 57), then tracks
 A (29, 30, 26, 28, 27, 31), B (39, 40, 41, 42, 62), C (58, 50) and
 D (59, 60, 51, 38). See DECISIONS.md (2026-12-16).
 
+- **Spec 27, automation builder: built, on `claude/hardening`, not
+  deployed** (migration 149 not applied to production yet). Next: spec
+  31, then tracks B–D; all migrations go to production together at
+  the end, with the owner's OK.
+  - Integrations → Workflows → Automations: the list (on/off, runs this
+    month, failed link, paused reason) and "New automation".
+  - The builder at `/forms/{id}/automations/{automation}`: trigger,
+    "Only continue if", steps with "+" between them, If / else
+    branches side by side, the step panel with tags from the form and
+    from earlier steps, "If this step fails", save checks, versions,
+    "Test with a response".
+  - Run log tab: counts, status and date filters, runs with response,
+    status, steps and time, a run's steps with tries and what was
+    sent, "Retry from this step", "Retry all failed".
+  - Approvals, e-signatures and documents now start from automations;
+    their "waits for spec 27" notes are done.
+  - Real keys needed: none new (HubSpot, Google Sheets, Resend and
+    app connections use the existing integrations).
 - **Spec 28, e-signature workflows: built, on `claude/hardening`, not
   deployed** (migration 148 not applied to production yet).
   - Integrations → E-signatures: the document (template, fillable PDF,
@@ -21,7 +39,7 @@ D (59, 60, 51, 38). See DECISIONS.md (2026-12-16).
   - Request page `/forms/{id}/signatures/{request}`: signers, hashes,
     "Audit trail intact", audit table and CSV, cancel, change email,
     resend. Response page: Signatures panel and "Send for signing".
-  - "When an automation asks" waits for spec 27.
+  - "When an automation asks": done with spec 27.
 - **Spec 26, approval workflows: built, on `claude/hardening`, not
   deployed** (migration 147 not applied to production yet). Next: spec
   27, then the rest of tracks A–D; all migrations go to production
@@ -33,7 +51,7 @@ D (59, 60, 51, 38). See DECISIONS.md (2026-12-16).
     respondents follow `/a/{token}`, linked from the ending page.
   - Responses table: Approval column, filter, bulk Approve; CSV
     columns; `approval.decided` webhook; Trash cancels.
-  - "From an automation" waits for spec 27.
+  - "From an automation": done with spec 27.
 - **Spec 30, fillable PDFs: deployed** (migration 146, 687699f, 17
   Dec; CI green). Next: spec 26.
   - Not yet seen on production: a PDF filled on Vercel.

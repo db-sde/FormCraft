@@ -55,6 +55,19 @@ export async function afterRespondentEdit(
     .maybeSingle();
   if (!form || edit.changed.length === 0) return;
 
+  // Automations (P3 spec 27): "Response edited". Changes automations make
+  // never come through here (they don't edit responses).
+  try {
+    const { onResponseEdited } = await import("@/domains/automations/events");
+    await onResponseEdited(admin, {
+      responseId: edit.responseId,
+      version: edit.version,
+      changed: edit.changed,
+    });
+  } catch (error) {
+    report(error, "automations");
+  }
+
   // Documents from the owner's templates (P3 spec 29) that remake on an
   // edit: a new copy of each, the old ones kept. Whatever the form's
   // "send integrations an update" setting; never on confidential forms.

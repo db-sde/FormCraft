@@ -978,6 +978,20 @@ async function signatureUpdated(admin: Client, requestId: string) {
       })),
     });
     if (ids.length) await deliverQueuedNow(admin, ids);
+    // Automations (P3 spec 27): "Signing finished", and runs waiting on
+    // this request carry on (a cancelled one too).
+    if (["completed", "declined", "expired", "voided"].includes(row.status)) {
+      const { onSigningEnded } = await import("@/domains/automations/events");
+      const { wakeWaiting } = await import("@/domains/automations/engine");
+      if (row.status === "voided")
+        await wakeWaiting(admin, { signature_request_id: row.id });
+      else
+        await onSigningEnded(
+          admin,
+          row.id,
+          row.status as "completed" | "declined" | "expired",
+        );
+    }
   } catch (error) {
     console.error(
       JSON.stringify({

@@ -292,6 +292,7 @@ test("cron routes require the shared secret", async ({ request }) => {
     "/api/cron/quiz",
     "/api/cron/approvals",
     "/api/cron/signatures",
+    "/api/cron/automations",
     "/api/cron/places",
   ]) {
     expect((await request.get(path)).status(), path).toBe(401);

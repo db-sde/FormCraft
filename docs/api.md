@@ -1203,3 +1203,25 @@ initials?, values} | {action: "decline", reason} | {action:
 - Webhook event `signature.updated`: the response payload plus
   `signature: {requestId, title, status, sealedSha256, completedAt,
 signers[{position, name, status, signedAt}]}`.
+
+## Automations (P3 spec 27)
+
+Editors of the form only, on Starter and up; otherwise 403 with a
+plain message.
+
+- `POST /api/forms/{id}/automations`: a new automation, off and empty
+  ("Automation N"). 400 past the plan's per-form limit.
+- `PUT /api/forms/{id}/automations/{automation}`
+  `{name?, trigger?, definition?, enabled?}`: saves. Returns
+  `{ok, version, enabled, problems}`; turning on with problems is 400
+  `{ok: false, message: "Fix these before turning it on.", problems}`.
+- `PATCH /api/forms/{id}/automations/{automation}` `{action: "on" |
+"off" | "resume"}`.
+- `DELETE /api/forms/{id}/automations/{automation}`.
+- `POST /api/forms/{id}/automations/{automation}/test`
+  `{responseId, callApps}`: a test run; returns `{ok, status, error,
+steps, payloads}`. 10 a minute per member.
+- `POST /api/forms/{id}/automations/{automation}/retry`
+  `{runId, stepId}` or `{all: true}`: returns `{retried}`. 5 a minute.
+- `POST /api/cron/automations` (CRON_SECRET): schedules, over-limit
+  release, missed runs, partial responses, due steps, digests.

@@ -1,4 +1,6 @@
 import { ApprovalFlowBuilder } from "@/components/approvals/flow-builder";
+import { AutomationsList } from "@/components/automations/automations-list";
+import { listAutomations } from "@/domains/automations/manage";
 import { editorFlow } from "@/domains/approvals/manage";
 import { SigningSetupEditor } from "@/components/signatures/signing-setup";
 import { editorSetup as editorSigningSetup } from "@/domains/signatures/manage";
@@ -70,6 +72,7 @@ import {
   MailCheck,
   PenLine,
   MessageSquare,
+  Workflow,
 } from "lucide-react";
 import { PaymentPanel } from "@/components/integrations/payment-panel";
 import { HubspotPanel } from "@/components/integrations/hubspot-panel";
@@ -320,15 +323,18 @@ export default async function IntegrationsPage({
         .order("created_at"),
     ]);
   // Approvals (P3 spec 26): the flow, and who can be asked.
-  const [approvalFlow, { data: memberRows }, signingSetup] = await Promise.all([
-    editorFlow(createAdminClient(), formId),
-    supabase
-      .from("workspace_members")
-      .select("user_id, profiles(full_name, email)")
-      .eq("workspace_id", workspace.id),
-    // E-signatures (P3 spec 28).
-    editorSigningSetup(createAdminClient(), formId),
-  ]);
+  const [approvalFlow, { data: memberRows }, signingSetup, automations] =
+    await Promise.all([
+      editorFlow(createAdminClient(), formId),
+      supabase
+        .from("workspace_members")
+        .select("user_id, profiles(full_name, email)")
+        .eq("workspace_id", workspace.id),
+      // E-signatures (P3 spec 28).
+      editorSigningSetup(createAdminClient(), formId),
+      // Automations (P3 spec 27).
+      listAutomations(createAdminClient(), formId),
+    ]);
   const approvalMembers = (memberRows ?? []).flatMap((m) => {
     const p = m.profiles as { full_name: string | null; email: string | null } | null;
     return p?.email
@@ -477,6 +483,10 @@ export default async function IntegrationsPage({
     pdf: documents.some((d) => d.enabled),
     approvals: approvalFlow.saved && approvalFlow.flow.enabled,
     signatures: signingSetup.enabled,
+    automations: {
+      on: automations.filter((a) => a.enabled && !a.pausedReason).length,
+      failing: automations.filter((a) => a.enabled && a.last?.status === "failed").length,
+    },
     analytics: !!(
       tracking?.ga_measurement_id ||
       tracking?.gtm_container_id ||
@@ -502,6 +512,7 @@ export default async function IntegrationsPage({
       pdf: entitlements.pdf_documents ? null : minimumPlan("pdf_documents"),
       approvals: entitlements.approvals ? null : minimumPlan("approvals"),
       signatures: entitlements.signatures ? null : minimumPlan("signatures"),
+      automations: entitlements.automations ? null : minimumPlan("automations"),
       analytics: entitlements.tracking_pixels ? null : minimumPlan("tracking_pixels"),
       meta: entitlements.meta_capi ? null : minimumPlan("meta_capi"),
     },
@@ -1163,6 +1174,25 @@ export default async function IntegrationsPage({
                   version: t.version,
                 };
               })}
+            />
+          </Section>
+        );
+      case "automations":
+        return (
+          <Section
+            icon={<Workflow />}
+            tint="choice"
+            title="Automations"
+            description="Chain steps after a response: emails, Sheets, HubSpot, webhooks, apps, documents, approvals, signatures and waits. Each automation has conditions, a run log and retries."
+          >
+            <AutomationsList
+              formId={formId}
+              formTitle={form.title}
+              automations={automations}
+              allowed={entitlements.automations}
+              limit={entitlements.automations_per_form}
+              runLimit={entitlements.automation_runs_per_month}
+              lockedPlan={entitlements.automations ? null : minimumPlan("automations")}
             />
           </Section>
         );

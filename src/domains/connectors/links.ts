@@ -252,7 +252,11 @@ export async function loadSync(
   if (typeof linkId !== "string" || !job.response_id) return stop("Malformed job");
   const link = await getLink(admin, linkId);
   if (!link) return stop("The form's link to this app was removed");
-  if (!link.enabled && job.event !== "test")
+  // An automation's "Send to an app" step (P3 spec 27) sends even when
+  // the link doesn't send every response itself.
+  const byAutomation =
+    (job.payload as { automation?: unknown } | null)?.automation === true;
+  if (!link.enabled && job.event !== "test" && !byAutomation)
     return { ok: false, result: { ok: true, skipped: "The link was turned off" } };
   if (link.pausedReason && job.event !== "test")
     return { ok: false, result: { ok: true, held: "paused" } };

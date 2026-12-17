@@ -60,6 +60,12 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "E-signatures (P3 spec 28): 'Send for signing' after the response is found with the member's client and an editor check; counts against the plan's monthly limit.",
   "src/app/(form)/forms/[id]/(sections)/signatures/[requestId]/page.tsx":
     "E-signatures (P3 spec 28): the request page reads signers and the audit trail (service-role only tables) after the request is found with the member's own client.",
+  "src/domains/automations/access.ts":
+    "Automations (P3 spec 27): the helper every automation route calls; it checks the member (editor or manage_integrations) and the plan with their own client, finds the automation in their workspace, then hands back the service role for server-written run tables.",
+  "src/app/(form)/forms/[id]/(sections)/automations/[automationId]/page.tsx":
+    "Automations (P3 spec 27): after the automation is found with the member's own client, reads the form's integrations (server-only tables) for the step pickers and the run log with respondent labels.",
+  "src/app/api/cron/automations/route.ts":
+    "Automations (P3 spec 27): runs due steps, schedules, partial-response triggers and digests across workspaces, behind CRON_SECRET.",
   "src/app/api/forms/[id]/pdf-templates/route.ts":
     "uploading a fillable PDF (P3 spec 30): after an editor and plan check, reads its fields, stores it in the private templates bucket and writes the row (server-written table); rate limited per member",
   "src/app/api/forms/[id]/pdf-templates/[templateId]/route.ts":
@@ -143,7 +149,7 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
   "src/app/(form)/forms/[id]/(sections)/integrations/meta-actions.ts":
     "Meta Conversions API settings, token and event log: server-only tables (no grants), after manage_integrations and the meta_capi plan check.",
   "src/app/(form)/forms/[id]/(sections)/integrations/page.tsx":
-    "a webhook's custom headers, shown masked (the column isn't readable by members); the Meta Conversions API settings and event log (server-only tables)",
+    "a webhook's custom headers, shown masked (the column isn't readable by members); the Meta Conversions API settings and event log (server-only tables); the automations list's run counts this month (P3 spec 27)",
   "src/app/(form)/forms/[id]/(sections)/integrations/connector-actions.ts":
     "app connections (encrypted tokens, no client access)",
   "src/app/(form)/forms/[id]/(sections)/responses/actions.ts":

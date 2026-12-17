@@ -7362,3 +7362,77 @@ definer` function (service role only) that locks the attempt row
   `signature.sent_by_hand`, `signature.voided`,
   `signature.email_changed`, `signature.resent`,
   `signature.downloaded`.
+
+## 2026-12-18 — P3 pack, spec 27: automation builder (migration 149)
+
+- **Plan:** `automations` on Starter and up: Starter 3 per form, 5
+  steps each, 1,000 runs a month; Pro 20 / 25 / 10,000; Business
+  50,000; Agency and Enterprise 100,000. Wait steps and scheduled
+  automations (`automation_waits`) are Pro and up. On a downgrade the
+  newest automations past the limit, and any with a wait or schedule
+  on Starter, are paused with the reason ("Paused: your plan allows 3
+  automations per form."). Runs count from the month's start; a run
+  past the limit is kept as "Over limit" for 7 days and runs once
+  there's room. The owner is emailed at 80% and 100%, once a month
+  each.
+- **Triggers:** new response (optionally partial responses left 30
+  minutes), response edited (any or chosen questions), approval
+  decided, payment received (one run per response, whatever the
+  number of payments), signing finished (optionally declined or
+  expired), and a schedule (every day / week / month at a time, in
+  the form's `meta.timezone`, default Asia/Kolkata — there's no
+  workspace time zone; responses since the last run or all matching,
+  500 at most per run).
+- **Steps:** Send email, Add or update a Google Sheets row (matches a
+  header column; writes the Sheets integration's column layout), Add
+  to HubSpot (the HubSpot integration's field mapping; optional deal),
+  Send a webhook (a configured endpoint; signed as usual, event
+  `automation.step`), Send to an app (through spec 1's connector
+  queue, so its limits and retries apply, even when that link is
+  off), Create a document (spec 29/30 template), Start approval and
+  Ask for signatures (the form's own approval flow and signing setup;
+  "wait" holds the run until it's decided), Wait (5 minutes to 30
+  days, or until a date answer ± an offset), and If / else (answers,
+  approval status, signing status or an earlier step's outcome; nests
+  3 deep). No SMS or WhatsApp step.
+- **Step ids and tags:** steps are `step1…`, branches `if1…`,
+  numbered in order through branches; inserting or moving renumbers
+  and rewrites `{{stepN.…}}` tags, `stepId` references and email
+  attachments to match. Later steps can use earlier steps' outputs
+  (`{{step2.document_link}}`, `{{step3.contact_id}}` …). Saving checks
+  the chain and says plainly what's wrong ("Step 4 uses
+  {{step2.document_link}} but step 2 doesn't create a document");
+  problems don't stop a save while it's off, but do stop turning it on.
+- **Versions:** a changed chain is a new version; the last 20 are kept
+  and a run finishes on the version it started with.
+- **Running:** each event makes one run (unique on automation,
+  response and event, so the same event twice runs once). The cron
+  runs every minute; due runs are claimed with a 2-minute lock and
+  walked step by step within a 40-second budget (not strictly one step
+  per claim). A run made from a response runs straight away after the
+  response is saved. A failed step retries on network errors, 429 and
+  5xx at 1, 5, 30 minutes, then 2, 6 and 12 hours (7 tries); 400,
+  401, 403, 404 and 422 fail at once with a plain message ("401:
+  HubSpot sign-in expired. Reconnect HubSpot, then retry."). Each
+  step says "Stop the run" or "Skip and carry on"; steps needing a
+  skipped step's output are skipped too. A run lasts 90 days at most.
+- **Retry from a step** keeps the earlier steps' results and doesn't
+  send them again; "Retry all failed" does up to 200 runs. Email and
+  app steps carry idempotency keys per run, step and try group.
+- **Failures:** the owner is emailed on an automation's first failure
+  in 24 hours, with a link to the failed runs; after 20 failures in a
+  row it pauses ("Paused after 20 failures. Fix the step and
+  resume."). A daily digest lists other failures.
+- **Loops:** an automation's action that fires another trigger
+  (approval, signing) carries the depth; past 3 the run stops ("Stopped
+  to prevent a loop"). Automations never change answers, so "Response
+  edited" can't loop.
+- **Tests:** "Test with a response" runs on a completed response:
+  emails go only to the tester with "[Test]" in the subject, Wait
+  steps are skipped, other steps show "Would send" and the exact
+  payload unless "Call apps for real" is on. Test runs aren't in the
+  log, don't count, and their payloads are never stored; they're
+  deleted after a day.
+- **Privacy:** the run log keeps field names and sizes ("email (24
+  chars)"), not values. Runs are kept 90 days. Deleting a response
+  stops its runs ("Response was deleted").

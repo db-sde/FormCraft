@@ -583,6 +583,18 @@ export async function confirmAttemptPaid(
       .eq("provider_ref", providerRef)
       .single();
     if (attempt && outcome === "paid") {
+      // Automations (P3 spec 27): "Payment received".
+      try {
+        const { onPaymentPaid } = await import("@/domains/automations/events");
+        await onPaymentPaid(admin, {
+          responseId: attempt.response_id,
+          reference: providerRef,
+          amountMinor: attempt.amount,
+          currency: attempt.currency,
+        });
+      } catch (error) {
+        console.error("automations: payment event failed", error);
+      }
       // The places held during payment are taken now; if they ran out and
       // filled meanwhile, the payment is refunded (P2 spec 12).
       if ((await placesPaid(admin, attempt.response_id)) === "ok") {

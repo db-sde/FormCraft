@@ -10,13 +10,15 @@ type Client = SupabaseClient<Database>;
  * database statement (spend_usage), so two requests at once can't both
  * take the last unit. AI credits are taken by the AI gateway.
  */
-export type QuotaMetric = "emails" | "address_lookups" | "documents" | "signing_requests";
+export type QuotaMetric =
+  "emails" | "address_lookups" | "documents" | "signing_requests" | "automation_runs";
 
 const LIMIT_KEY: Record<QuotaMetric, keyof Entitlements> = {
   emails: "emails_per_month",
   address_lookups: "address_lookups_per_month",
   documents: "documents_per_month",
   signing_requests: "signing_requests_per_month",
+  automation_runs: "automation_runs_per_month",
 };
 
 /** No limit, for the database function (its argument is nullable). */

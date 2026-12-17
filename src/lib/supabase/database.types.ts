@@ -784,6 +784,207 @@ export type Database = {
           },
         ];
       };
+      automation_runs: {
+        Row: {
+          attempt_group: number;
+          automation_id: string;
+          automation_version: number;
+          call_apps: boolean;
+          created_at: string;
+          current_step: string | null;
+          depth: number;
+          ended_at: string | null;
+          error: string | null;
+          event_id: string;
+          id: string;
+          is_test: boolean;
+          locked_until: string | null;
+          response_id: string | null;
+          resume_at: string | null;
+          status: string;
+          steps: Json;
+          tester_id: string | null;
+          trigger_kind: string;
+          waiting_on: Json | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempt_group?: number;
+          automation_id: string;
+          automation_version: number;
+          call_apps?: boolean;
+          created_at?: string;
+          current_step?: string | null;
+          depth?: number;
+          ended_at?: string | null;
+          error?: string | null;
+          event_id: string;
+          id?: string;
+          is_test?: boolean;
+          locked_until?: string | null;
+          response_id?: string | null;
+          resume_at?: string | null;
+          status: string;
+          steps?: Json;
+          tester_id?: string | null;
+          trigger_kind: string;
+          waiting_on?: Json | null;
+          workspace_id: string;
+        };
+        Update: {
+          attempt_group?: number;
+          automation_id?: string;
+          automation_version?: number;
+          call_apps?: boolean;
+          created_at?: string;
+          current_step?: string | null;
+          depth?: number;
+          ended_at?: string | null;
+          error?: string | null;
+          event_id?: string;
+          id?: string;
+          is_test?: boolean;
+          locked_until?: string | null;
+          response_id?: string | null;
+          resume_at?: string | null;
+          status?: string;
+          steps?: Json;
+          tester_id?: string | null;
+          trigger_kind?: string;
+          waiting_on?: Json | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "automation_runs_automation_id_fkey";
+            columns: ["automation_id"];
+            isOneToOne: false;
+            referencedRelation: "automations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "automation_runs_response_id_fkey";
+            columns: ["response_id"];
+            isOneToOne: false;
+            referencedRelation: "responses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "automation_runs_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      automation_usage_alerts: {
+        Row: {
+          level: number;
+          period_start: string;
+          sent_at: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          level: number;
+          period_start: string;
+          sent_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          level?: number;
+          period_start?: string;
+          sent_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "automation_usage_alerts_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      automations: {
+        Row: {
+          consecutive_failures: number;
+          created_at: string;
+          created_by: string | null;
+          definition: Json;
+          enabled: boolean;
+          form_id: string;
+          id: string;
+          last_failure_email_at: string | null;
+          last_scheduled_at: string | null;
+          name: string;
+          next_run_at: string | null;
+          paused_reason: string | null;
+          trigger: Json;
+          updated_at: string;
+          version: number;
+          versions: Json;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          consecutive_failures?: number;
+          created_at?: string;
+          created_by?: string | null;
+          definition: Json;
+          enabled?: boolean;
+          form_id: string;
+          id?: string;
+          last_failure_email_at?: string | null;
+          last_scheduled_at?: string | null;
+          name: string;
+          next_run_at?: string | null;
+          paused_reason?: string | null;
+          trigger: Json;
+          updated_at?: string;
+          version?: number;
+          versions?: Json;
+          workspace_id: string;
+        };
+        Update: {
+          consecutive_failures?: number;
+          created_at?: string;
+          created_by?: string | null;
+          definition?: Json;
+          enabled?: boolean;
+          form_id?: string;
+          id?: string;
+          last_failure_email_at?: string | null;
+          last_scheduled_at?: string | null;
+          name?: string;
+          next_run_at?: string | null;
+          paused_reason?: string | null;
+          trigger?: Json;
+          updated_at?: string;
+          version?: number;
+          versions?: Json;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "automations_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "automations_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       billing_subscriptions: {
         Row: {
           billing_interval: string;
@@ -6264,6 +6465,13 @@ export type Database = {
         };
         Relationships: [
           {
+            foreignKeyName: "signature_requests_automation_run_fk";
+            columns: ["automation_run_id"];
+            isOneToOne: false;
+            referencedRelation: "automation_runs";
+            referencedColumns: ["id"];
+          },
+          {
             foreignKeyName: "signature_requests_form_id_fkey";
             columns: ["form_id"];
             isOneToOne: false;
@@ -7911,6 +8119,38 @@ export type Database = {
       archive_form: {
         Args: { p_form_id: string; p_keep_bookings?: boolean };
         Returns: Json;
+      };
+      automation_claim: {
+        Args: { p_ids?: string[]; p_limit?: number };
+        Returns: {
+          attempt_group: number;
+          automation_id: string;
+          automation_version: number;
+          call_apps: boolean;
+          created_at: string;
+          current_step: string | null;
+          depth: number;
+          ended_at: string | null;
+          error: string | null;
+          event_id: string;
+          id: string;
+          is_test: boolean;
+          locked_until: string | null;
+          response_id: string | null;
+          resume_at: string | null;
+          status: string;
+          steps: Json;
+          tester_id: string | null;
+          trigger_kind: string;
+          waiting_on: Json | null;
+          workspace_id: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "automation_runs";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
       };
       billing_apply_subscription: {
         Args: {

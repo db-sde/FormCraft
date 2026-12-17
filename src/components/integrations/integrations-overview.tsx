@@ -20,12 +20,14 @@ const SECTIONS = [
   { key: "alerts", label: "Teams and Discord", group: "form" },
   { key: "confirmation", label: "Confirmation email", group: "form" },
   { key: "payments", label: "Payments", group: "form" },
+  // Workflows run after a response (P3 spec 27's screens).
+  { key: "automations", label: "Automations", group: "workflows" },
+  { key: "approvals", label: "Approvals", group: "workflows" },
+  { key: "signatures", label: "E-signatures", group: "workflows" },
+  { key: "pdf", label: "PDF documents", group: "workflows" },
   { key: "hubspot", label: "HubSpot", group: "more" },
   { key: "apps", label: "Apps", group: "more" },
   { key: "lookups", label: "Data lookups", group: "more" },
-  { key: "pdf", label: "PDF documents", group: "more" },
-  { key: "approvals", label: "Approvals", group: "more" },
-  { key: "signatures", label: "E-signatures", group: "more" },
   { key: "analytics", label: "Analytics & pixels", group: "more" },
   { key: "meta", label: "Meta Pixel & CAPI", group: "more" },
 ] as const;
@@ -59,6 +61,7 @@ const PITCH: Record<Exclude<SectionKey, "overview">, string> = {
   apps: "CRMs, email lists, databases and analytics.",
   lookups: "Fill answers from a sheet or API.",
   pdf: "Make a PDF of each response.",
+  automations: "Chain steps after a response, with a run log.",
   approvals: "Send responses through approval steps.",
   signatures: "Have a document signed after each response.",
   analytics: "Google Analytics, Meta and GTM.",
@@ -96,6 +99,8 @@ export function sectionStatuses(input: {
   approvals: boolean;
   /** E-signatures (P3 spec 28): signing is on. */
   signatures: boolean;
+  /** Automations (P3 spec 27): how many are on, and any failing. */
+  automations: { on: number; failing: number };
   analytics: boolean;
   /** Meta Conversions API (Formflow features, stage 3). */
   meta: "on" | "needs_token" | "off";
@@ -157,6 +162,12 @@ export function sectionStatuses(input: {
         ? s(`${input.lookups} set up`, "ok", true, "lookups")
         : s(null, "off", false, "lookups"),
     pdf: input.pdf ? s("On", "ok", true, "pdf") : s(null, "off", false, "pdf"),
+    automations:
+      input.automations.failing > 0
+        ? s(`${input.automations.failing} failing`, "err", true, "automations")
+        : input.automations.on > 0
+          ? s(`${input.automations.on} on`, "ok", true, "automations")
+          : s(null, "off", false, "automations"),
     approvals: input.approvals
       ? s("On", "ok", true, "approvals")
       : s(null, "off", false, "approvals"),
@@ -235,6 +246,10 @@ export function IntegrationsNav({
         </span>
         {SECTIONS.filter((s) => s.group === "form").map((s) => link(s.key, s.label))}
         <span className="text-muted-foreground hidden px-2.5 pt-3 pb-1.5 text-[11px] font-bold tracking-[0.09em] uppercase lg:block">
+          Workflows
+        </span>
+        {SECTIONS.filter((s) => s.group === "workflows").map((s) => link(s.key, s.label))}
+        <span className="text-muted-foreground hidden px-2.5 pt-3 pb-1.5 text-[11px] font-bold tracking-[0.09em] uppercase lg:block">
           More
         </span>
         {SECTIONS.filter((s) => s.group === "more").map((s) => link(s.key, s.label))}
@@ -256,7 +271,7 @@ export function IntegrationsPhoneList({
   statuses: Record<Exclude<SectionKey, "overview">, SectionStatus>;
   hrefFor: (key: SectionKey) => string;
 }) {
-  const rows = (group: "form" | "more") =>
+  const rows = (group: "form" | "workflows" | "more") =>
     SECTIONS.filter((s) => s.group === group && s.key !== "overview").map((s) => {
       const status = statuses[s.key as Exclude<SectionKey, "overview">];
       return {
@@ -275,6 +290,7 @@ export function IntegrationsPhoneList({
       label="Integrations"
       groups={[
         { label: "This form", rows: rows("form") },
+        { label: "Workflows", rows: rows("workflows") },
         { label: "More", rows: rows("more") },
       ]}
     />

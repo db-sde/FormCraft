@@ -1099,3 +1099,29 @@ scored_with}`) and saves it in the submit transaction.
   `/api/cron/signatures` (prepare, seal, reminders, expiry).
 - Members read requests, signers (not the token or code columns'
   meaning) and events; the server writes.
+
+## Automations (migration 149, P3 spec 27)
+
+- `automations`: one per automation on a form (`name`, `enabled`,
+  `version`, `trigger` and `definition` as JSON, `versions` — the last
+  20 earlier definitions — `paused_reason`, `consecutive_failures`,
+  `last_failure_email_at`, `next_run_at` / `last_scheduled_at` for
+  schedules). Members read; the server writes.
+- `automation_runs`: one per event (unique `automation_id`,
+  `response_id`, `event_id`); `status` running, waiting, retrying,
+  done, failed, stopped or over_limit; `steps` holds each step's
+  record (status, tries, times, detail, error, field names and sizes,
+  outputs); `current_step`, `resume_at`, `waiting_on` (an approval or
+  signature request), `attempt_group` (bumped by a retry), `depth`
+  (0–10), `is_test`, `locked_until`. Members read; the server writes.
+  Kept 90 days, test runs 1 day.
+- `automation_usage_alerts`: the 80% / 100% emails sent per workspace
+  and month. Server only.
+- `automation_claim(limit, ids)`: claims due runs with a 2-minute lock
+  (`for update skip locked`, 10 seconds' grace for clock drift).
+  Service role only.
+- `signature_requests.automation_run_id` and
+  `generated_documents.automation_run_id` reference the run (set null
+  when it's pruned).
+- pg_cron `haikuform-automations` calls `/api/cron/automations` every
+  minute.

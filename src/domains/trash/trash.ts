@@ -3,6 +3,7 @@ import type { Database, Json } from "@/lib/supabase/database.types";
 import { removeTrashedResponseFiles, removeUploadFiles } from "@/domains/uploads/cleanup";
 import { appInfo } from "@/domains/connectors/catalog";
 import { queueTrashEvents, type TrashEvent } from "./events";
+import { stopRunsForResponses } from "@/domains/automations/engine";
 import { voidForResponses } from "@/domains/signatures/engine";
 import {
   DAY_MS,
@@ -212,6 +213,8 @@ export async function trashResponses(
 
   // E-signatures (P3 spec 28): likewise, its signing requests.
   await voidForResponses(admin, input.responseIds, input.actor.name || "A member");
+  // Automations (P3 spec 27): their runs stop ("Response was deleted").
+  await stopRunsForResponses(admin, input.responseIds);
 
   let count = 0;
   // Several calls, so one isn't too large for a statement.

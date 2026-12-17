@@ -635,6 +635,13 @@ export async function cancelApproval(
     detail: info.reason.slice(0, 2000),
     actor_id: info.actorId,
   });
+  // Automations waiting on the decision carry on (P3 spec 27).
+  try {
+    const { wakeWaiting } = await import("@/domains/automations/engine");
+    await wakeWaiting(admin, { approval: responseId });
+  } catch (error) {
+    console.error("automations: approval cancel hook failed", error);
+  }
   return true;
 }
 
@@ -1021,6 +1028,14 @@ async function emailRespondentDecision(
   deps: ApprovalDeps,
 ): Promise<void> {
   await emailRespondent(admin, responseId, status, { comment }, deps);
+  // Every final decision passes here: automations (P3 spec 27) waiting on
+  // it carry on, and "Response approved or rejected" fires.
+  try {
+    const { onApprovalDecided } = await import("@/domains/automations/events");
+    await onApprovalDecided(admin, responseId, status, { send: deps.send });
+  } catch (error) {
+    console.error("automations: approval hook failed", error);
+  }
 }
 
 const RESPONDENT_WORDS = {
