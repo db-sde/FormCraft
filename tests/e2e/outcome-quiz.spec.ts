@@ -174,10 +174,15 @@ test.describe("outcome quiz", () => {
 
       // The left column lists the outcomes; points questions are marked.
       await expect(page.getByTestId("outcomes-list")).toContainText("The Explorer");
-      await expect(page.getByTestId("points-tag")).toHaveCount(2);
+      // The selected row (the first question) leaves its tags out.
+      await expect(page.getByTestId("points-tag")).toHaveCount(1);
 
       // The points grid for a question.
-      await page.getByText("Pick a holiday view").first().click();
+      await page
+        .getByRole("button", { name: /Pick a holiday view/ })
+        .filter({ visible: true })
+        .first()
+        .click();
       const grid = page.getByTestId("points-grid");
       await expect(grid).toBeVisible();
       await expect(grid.getByLabel("Mountains: points for The Explorer")).toHaveValue(

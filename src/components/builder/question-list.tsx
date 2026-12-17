@@ -316,8 +316,9 @@ export function QuestionList({
                   aria-label={ownHidden ? "Hidden from respondents" : "On a hidden page"}
                 />
               )}
-              {/* Outcome quizzes (P3 spec 56). */}
-              {pointsQuestionIds?.has(question.id) && (
+              {/* Outcome quizzes (P3 spec 56). Like the other tags, not on the
+                  selected row, where the actions need the room. */}
+              {!selected && pointsQuestionIds?.has(question.id) && (
                 <span
                   data-testid="points-tag"
                   title="Its answers give outcome points"
