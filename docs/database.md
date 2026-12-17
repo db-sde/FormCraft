@@ -1125,3 +1125,28 @@ scored_with}`) and saves it in the submit transaction.
   when it's pruned).
 - pg_cron `haikuform-automations` calls `/api/cron/automations` every
   minute.
+
+## Respondent portals (migration 150, P3 spec 31)
+
+- `portal_settings`: one per workspace (`enabled`, `name` 3–60,
+  `welcome` ≤300, `help_email`, `session_days` 1/7/30,
+  `shared_computers`, `downgrade_warned_at`). Members read; the
+  server writes.
+- `portal_forms`: one per form in the portal (`identity_question_id`,
+  `show_answers`, `hidden_question_ids`, `show_status`,
+  `show_documents`). Members read; the server writes. Deleted with
+  the form.
+- `portal_codes`: sign-in codes (`email_hash`, salted `code_hash`,
+  `attempts`, `expires_at`, `used_at`, `cancelled_at`). Server only;
+  pruned after a day.
+- `portal_sessions`: signed-in respondents (`email`, `token_hash`,
+  `expires_at`, `last_seen_at`, `revoked_at`, `ip`, `user_agent`).
+  Server only; pruned 90 days after they end.
+- `responses.identity_email`: the portal email question's answer,
+  trimmed and lowercased; set by the `answers_portal_identity`
+  trigger, filled in by `portal_backfill(form, limit)` (service role).
+- `responses.portal_edit_token_hash` / `portal_edit_expires_at`: the
+  portal's 15-minute edit link, beside the emailed one.
+- `portal_check_code(...)`: checks a code under a row lock (5 tries,
+  10 minutes) and opens a session. Service role only.
+- pg_cron `haikuform-portal` calls `/api/cron/portal` daily at 03:17.

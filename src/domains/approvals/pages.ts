@@ -270,23 +270,47 @@ export async function statusPage(admin: Client, token: string): Promise<StatusPa
   if (!looksLikeToken(token)) return { state: "invalid" };
   const { data: r } = await admin
     .from("responses")
-    .select(
-      "id, form_id, completed_at, approval_status, approval_step, approval_round, approval_flow_version, approval_decided_at, forms!inner(title, deleted_at)",
-    )
+    .select("id, forms!inner(deleted_at)")
     .eq("approval_status_token_hash", hashToken(token))
     .maybeSingle();
-  if (!r || r.approval_status === "none") return { state: "invalid" };
-  const form = r.forms as unknown as { title: string; deleted_at: string | null };
+  if (!r) return { state: "invalid" };
+  const form = r.forms as unknown as { deleted_at: string | null };
   if (form.deleted_at) return { state: "invalid" };
+  const summary = await respondentApproval(admin, r.id, { statusPageOnly: true });
+  return summary ? { state: "ok", ...summary } : { state: "invalid" };
+}
+
+export type RespondentApproval = Omit<Extract<StatusPage, { state: "ok" }>, "state">;
+
+/**
+ * What a respondent may see of a response's approval: status, "Step 2
+ * of 3: Finance", the steps and shared comments. For the status page
+ * (only when the flow offers it) and the respondent portal (P3 spec
+ * 31), which shows it whenever the form has approvals.
+ */
+export async function respondentApproval(
+  admin: Client,
+  responseId: string,
+  options: { statusPageOnly?: boolean } = {},
+): Promise<RespondentApproval | null> {
+  const { data: r } = await admin
+    .from("responses")
+    .select(
+      "id, form_id, completed_at, approval_status, approval_step, approval_round, approval_flow_version, approval_decided_at, forms!inner(title)",
+    )
+    .eq("id", responseId)
+    .maybeSingle();
+  if (!r || !r.approval_status || r.approval_status === "none") return null;
+  const form = r.forms as unknown as { title: string };
   const flow = await flowForForm(admin, r.form_id);
-  if (!flow?.status_page) return { state: "invalid" };
+  if (!flow) return null;
+  if (options.statusPageOnly && !flow.status_page) return null;
   const steps = await stepsOf(admin, flow.id, r.approval_flow_version ?? flow.version);
   const status = r.approval_status as ApprovalStatus;
   const current = r.approval_step ?? 0;
   const currentStep = steps.find((s) => s.position === current);
   const finished = status === "approved";
   return {
-    state: "ok",
     formTitle: form.title || "Untitled form",
     status,
     statusLabel: STATUS_LABEL[status],

@@ -165,6 +165,100 @@ export async function issueEditLink(
 }
 
 /** The link itself, on the host the form was filled in on. */
+export type PortalEdit =
+  { ok: true; until: string | null; changesAsked: boolean } | { ok: false; why: string };
+
+/**
+ * Whether the respondent may edit now, for the portal (P3 spec 31): the
+ * same rules as the edit link (setting on, inside the window, edits
+ * left, not stopped, not decided), with the reason when not.
+ */
+export async function portalEditState(
+  admin: Client,
+  responseId: string,
+  now = new Date(),
+): Promise<PortalEdit> {
+  const { data: r } = await admin
+    .from("responses")
+    .select(
+      "form_id, status, is_preview, spam_suspected, edit_token_hash, edit_count, edits_disabled, edit_expires_at, completed_at, approval_status, form_versions!inner(schema), forms!inner(archived_at)",
+    )
+    .eq("id", responseId)
+    .maybeSingle();
+  const closed = { ok: false as const, why: "Edits are closed for this form." };
+  if (!r || r.status !== "completed" || r.is_preview || r.spam_suspected) return closed;
+  const changesAsked = r.approval_status === "changes_requested";
+  if (r.approval_status === "approved" || r.approval_status === "rejected") {
+    return { ok: false, why: "This was decided, so it can't be changed." };
+  }
+  if ((r.forms as unknown as { archived_at: string | null }).archived_at) return closed;
+  const edits = changesAsked
+    ? await approvalEdits(admin, r.form_id)
+    : await formEdits(admin, r.form_id);
+  if (!edits) return closed;
+  if (r.edits_disabled && !changesAsked) return closed;
+  const schema = parseFormSchema(
+    (r.form_versions as unknown as { schema: unknown }).schema,
+  );
+  if (editsUnavailableReason(schema)) return closed;
+  // The window the emailed link has, or the form's rule from when it
+  // was sent when no link went out.
+  const until = r.edit_token_hash
+    ? r.edit_expires_at
+    : (editExpiry(edits.settings, new Date(r.completed_at ?? now))?.toISOString() ??
+      null);
+  if (until && new Date(until) <= now) {
+    return { ok: false, why: `Edits closed on ${shortDate(until)}.` };
+  }
+  if (!until) {
+    const open = await checkAvailability(admin, r.form_id, now);
+    if (!open.open) return { ok: false, why: "Edits closed when the form closed." };
+  }
+  const max = edits.settings.maxEdits;
+  if (!changesAsked && max !== undefined && r.edit_count >= max) {
+    return { ok: false, why: "You've used all your edits." };
+  }
+  return { ok: true, until, changesAsked };
+}
+
+const shortDate = (iso: string) =>
+  new Intl.DateTimeFormat("en-IN", {
+    day: "numeric",
+    month: "short",
+    timeZone: "Asia/Kolkata",
+  }).format(new Date(iso));
+
+/**
+ * The portal's Edit button (P3 spec 31): a fresh link for 15 minutes,
+ * kept apart from the emailed one so that keeps working. The window
+ * still applies: a response that never had a link gets the form's.
+ */
+export async function issuePortalEditLink(
+  admin: Client,
+  responseId: string,
+  now = new Date(),
+): Promise<string | null> {
+  const state = await portalEditState(admin, responseId, now);
+  if (!state.ok) return null;
+  const token = randomBytes(32).toString("base64url");
+  const { data: r } = await admin
+    .from("responses")
+    .select("edit_token_hash")
+    .eq("id", responseId)
+    .single();
+  const { error } = await admin
+    .from("responses")
+    .update({
+      portal_edit_token_hash: hashEditToken(token),
+      portal_edit_expires_at: new Date(now.getTime() + 15 * 60_000).toISOString(),
+      // The link's own window: set once, when no emailed link set it.
+      ...(r?.edit_token_hash ? {} : { edit_expires_at: state.until }),
+    })
+    .eq("id", responseId);
+  if (error) throw error;
+  return token;
+}
+
 export function editLinkUrl(origin: string, token: string): string {
   return `${origin.replace(/\/+$/, "")}${EDIT_PATH}${token}`;
 }
@@ -204,14 +298,22 @@ export async function resolveEditLink(
   now = new Date(),
 ): Promise<EditLookup> {
   if (!TOKEN.test(token)) return { ok: false, reason: "invalid" };
+  const hash = hashEditToken(token);
   const { data: r } = await admin
     .from("responses")
     .select(
-      "id, form_id, form_version_id, status, hidden_fields, random_seed, version, edit_count, edits_disabled, edit_expires_at, completed_at, approval_status, form_versions!inner(schema), forms!inner(payment_config, archived_at)",
+      "id, form_id, form_version_id, status, hidden_fields, random_seed, version, edit_count, edits_disabled, edit_expires_at, completed_at, approval_status, portal_edit_token_hash, portal_edit_expires_at, form_versions!inner(schema), forms!inner(payment_config, archived_at)",
     )
-    .eq("edit_token_hash", hashEditToken(token))
+    // The emailed link, or the portal's 15-minute one (P3 spec 31).
+    .or(`edit_token_hash.eq.${hash},portal_edit_token_hash.eq.${hash}`)
     .maybeSingle();
   if (!r || r.status !== "completed") return { ok: false, reason: "invalid" };
+  if (
+    r.portal_edit_token_hash === hash &&
+    (!r.portal_edit_expires_at || new Date(r.portal_edit_expires_at) <= now)
+  ) {
+    return { ok: false, reason: "invalid" };
+  }
   // An approver asked for changes (P3 spec 26): the link they sent works
   // even when the form doesn't offer edits, and isn't held to a limit.
   const changesAsked = r.approval_status === "changes_requested";

@@ -64,6 +64,14 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "Automations (P3 spec 27): the helper every automation route calls; it checks the member (editor or manage_integrations) and the plan with their own client, finds the automation in their workspace, then hands back the service role for server-written run tables.",
   "src/app/(form)/forms/[id]/(sections)/automations/[automationId]/page.tsx":
     "Automations (P3 spec 27): after the automation is found with the member's own client, reads the form's integrations (server-only tables) for the step pickers and the run log with respondent labels.",
+  "src/domains/portal/manage.ts":
+    "Respondent portals (P3 spec 31): the settings page's overview (counts, open sessions: server-only tables) after the page checks membership, the save after the action checks admin and the plan, and the daily cron.",
+  "src/domains/portal/request.ts":
+    "Respondent portals (P3 spec 31): respondents have no Haikuform account; every portal page and route finds the portal by slug or verified domain, then reads only rows whose identity email matches the session's, with the session token checked against its hash.",
+  "src/app/api/cron/portal/route.ts":
+    "Respondent portals (P3 spec 31): prunes old codes and sessions and sends the plan-drop warning, behind CRON_SECRET.",
+  "src/app/(dashboard)/settings/portal-actions.ts":
+    "Respondent portals (P3 spec 31): saving portal settings and signing everyone out after an admin check (portal rows and sessions are server-written).",
   "src/app/api/cron/automations/route.ts":
     "Automations (P3 spec 27): runs due steps, schedules, partial-response triggers and digests across workspaces, behind CRON_SECRET.",
   "src/app/api/forms/[id]/pdf-templates/route.ts":

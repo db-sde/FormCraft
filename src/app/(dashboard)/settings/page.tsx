@@ -5,6 +5,8 @@ import { readCustomCode } from "@/domains/custom-code/rules";
 import { recentCodeChanges } from "@/domains/custom-code/server";
 import { saveWorkspaceCustomCodeAction } from "./actions";
 import { ScrollStrip } from "@/components/shared/scroll-strip";
+import { PortalSettings } from "@/components/portal/portal-settings";
+import { portalOverview } from "@/domains/portal/manage";
 import { featureEnabled } from "@/domains/flags";
 import { aiConfigured } from "@/domains/ai/config";
 import Link from "next/link";
@@ -82,6 +84,7 @@ const TITLES = {
   security: "Security",
   "white-label": "White-label",
   code: "Custom code",
+  portal: "Respondent portal",
 };
 
 export async function generateMetadata({
@@ -99,6 +102,7 @@ const TABS = [
   ["members", "Members"],
   ["domains", "Domains"],
   ["white-label", "White-label"],
+  ["portal", "Respondent portal"],
   ["connections", "Connections"],
   ["api", "API"],
   ["code", "Custom code"],
@@ -115,6 +119,7 @@ const PHONE_TITLES: Record<Tab, string> = {
   members: "Members",
   domains: "Custom domains",
   "white-label": "White-label",
+  portal: "Respondent portal",
   connections: "Connected apps",
   api: "API keys",
   plan: "Plan and billing",
@@ -183,6 +188,9 @@ export default async function SettingsPage({
           ? whiteLabelSettings(createAdminClient(), workspace.id)
           : Promise.resolve(null),
       ]);
+
+  // The respondent portal (P3 spec 31).
+  const portalData = tab === "portal" ? await portalOverview(workspace.id) : null;
 
   const team =
     tab === "members"
@@ -769,6 +777,14 @@ export default async function SettingsPage({
             agencyName={whiteLabelData.agencyName}
             health={whiteLabelData.health}
             configured={!!process.env.RESEND_API_KEY}
+          />
+        )}
+
+        {tab === "portal" && portalData && (
+          <PortalSettings
+            data={portalData}
+            canManage={canAdmin(workspace.role)}
+            workspaceName={workspace.name}
           />
         )}
 

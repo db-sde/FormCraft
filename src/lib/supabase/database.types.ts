@@ -3704,6 +3704,13 @@ export type Database = {
         };
         Relationships: [
           {
+            foreignKeyName: "generated_documents_automation_run_fk";
+            columns: ["automation_run_id"];
+            isOneToOne: false;
+            referencedRelation: "automation_runs";
+            referencedColumns: ["id"];
+          },
+          {
             foreignKeyName: "generated_documents_document_template_id_fkey";
             columns: ["document_template_id"];
             isOneToOne: false;
@@ -4813,6 +4820,196 @@ export type Database = {
         };
         Relationships: [];
       };
+      portal_codes: {
+        Row: {
+          attempts: number;
+          cancelled_at: string | null;
+          code_hash: string;
+          created_at: string;
+          email_hash: string;
+          expires_at: string;
+          id: string;
+          salt: string;
+          used_at: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          cancelled_at?: string | null;
+          code_hash: string;
+          created_at?: string;
+          email_hash: string;
+          expires_at: string;
+          id?: string;
+          salt: string;
+          used_at?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          attempts?: number;
+          cancelled_at?: string | null;
+          code_hash?: string;
+          created_at?: string;
+          email_hash?: string;
+          expires_at?: string;
+          id?: string;
+          salt?: string;
+          used_at?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "portal_codes_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      portal_forms: {
+        Row: {
+          added_at: string;
+          form_id: string;
+          hidden_question_ids: string[];
+          identity_question_id: string;
+          show_answers: boolean;
+          show_documents: boolean;
+          show_status: boolean;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          added_at?: string;
+          form_id: string;
+          hidden_question_ids?: string[];
+          identity_question_id: string;
+          show_answers?: boolean;
+          show_documents?: boolean;
+          show_status?: boolean;
+          workspace_id: string;
+        };
+        Update: {
+          added_at?: string;
+          form_id?: string;
+          hidden_question_ids?: string[];
+          identity_question_id?: string;
+          show_answers?: boolean;
+          show_documents?: boolean;
+          show_status?: boolean;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "portal_forms_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: true;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "portal_forms_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      portal_sessions: {
+        Row: {
+          created_at: string;
+          email: string;
+          expires_at: string;
+          id: string;
+          ip: unknown;
+          last_seen_at: string;
+          revoked_at: string | null;
+          token_hash: string;
+          user_agent: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          email: string;
+          expires_at: string;
+          id?: string;
+          ip?: unknown;
+          last_seen_at?: string;
+          revoked_at?: string | null;
+          token_hash: string;
+          user_agent?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          email?: string;
+          expires_at?: string;
+          id?: string;
+          ip?: unknown;
+          last_seen_at?: string;
+          revoked_at?: string | null;
+          token_hash?: string;
+          user_agent?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "portal_sessions_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      portal_settings: {
+        Row: {
+          downgrade_warned_at: string | null;
+          enabled: boolean;
+          help_email: string | null;
+          name: string;
+          session_days: number;
+          shared_computers: boolean;
+          updated_at: string;
+          welcome: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          downgrade_warned_at?: string | null;
+          enabled?: boolean;
+          help_email?: string | null;
+          name: string;
+          session_days?: number;
+          shared_computers?: boolean;
+          updated_at?: string;
+          welcome?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          downgrade_warned_at?: string | null;
+          enabled?: boolean;
+          help_email?: string | null;
+          name?: string;
+          session_days?: number;
+          shared_computers?: boolean;
+          updated_at?: string;
+          welcome?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "portal_settings_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: true;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       prefill_lookup_days: {
         Row: {
           day: string;
@@ -5844,6 +6041,7 @@ export type Database = {
           hidden_fields: Json;
           id: string;
           idempotency_key: string | null;
+          identity_email: string | null;
           is_preview: boolean;
           is_test: boolean;
           language: string | null;
@@ -5858,6 +6056,8 @@ export type Database = {
           outcome_key: string | null;
           outcome_points: Json | null;
           outcome_scored_with: string | null;
+          portal_edit_expires_at: string | null;
+          portal_edit_token_hash: string | null;
           random_seed: string | null;
           referrer: string | null;
           review_status: string;
@@ -5907,6 +6107,7 @@ export type Database = {
           hidden_fields?: Json;
           id?: string;
           idempotency_key?: string | null;
+          identity_email?: string | null;
           is_preview?: boolean;
           is_test?: boolean;
           language?: string | null;
@@ -5921,6 +6122,8 @@ export type Database = {
           outcome_key?: string | null;
           outcome_points?: Json | null;
           outcome_scored_with?: string | null;
+          portal_edit_expires_at?: string | null;
+          portal_edit_token_hash?: string | null;
           random_seed?: string | null;
           referrer?: string | null;
           review_status?: string;
@@ -5969,6 +6172,7 @@ export type Database = {
           hidden_fields?: Json;
           id?: string;
           idempotency_key?: string | null;
+          identity_email?: string | null;
           is_preview?: boolean;
           is_test?: boolean;
           language?: string | null;
@@ -5983,6 +6187,8 @@ export type Database = {
           outcome_key?: string | null;
           outcome_points?: Json | null;
           outcome_scored_with?: string | null;
+          portal_edit_expires_at?: string | null;
+          portal_edit_token_hash?: string | null;
           random_seed?: string | null;
           referrer?: string | null;
           review_status?: string;
@@ -8870,6 +9076,23 @@ export type Database = {
       pooled_usage: {
         Args: { p_metric: string; p_workspace_id: string };
         Returns: number;
+      };
+      portal_backfill: { Args: { p_form_id: string; p_limit?: number }; Returns: number };
+      portal_check_code: {
+        Args: {
+          p_code: string;
+          p_email: string;
+          p_ip?: unknown;
+          p_session_days: number;
+          p_token_hash: string;
+          p_user_agent?: string;
+          p_workspace_id: string;
+        };
+        Returns: {
+          result: string;
+          session_id: string;
+          tries_left: number;
+        }[];
       };
       prune_audit_logs: { Args: Record<PropertyKey, never>; Returns: number };
       prune_operational_data: { Args: { p_batch?: number }; Returns: Json };

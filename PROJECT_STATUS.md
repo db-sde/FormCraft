@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-17
+Last updated: 2026-12-18
 
 ## Current milestone
 
@@ -9,10 +9,25 @@ Owner's order: quick wins first (55, 54, 52, 49, 56, 57), then tracks
 A (29, 30, 26, 28, 27, 31), B (39, 40, 41, 42, 62), C (58, 50) and
 D (59, 60, 51, 38). See DECISIONS.md (2026-12-16).
 
+- **Spec 31, respondent portals: built, on `claude/hardening`, not
+  deployed** (migration 150 not applied to production yet). Next:
+  track B (39, 40, 41, 42, 62), then C and D; all migrations go to
+  production together at the end, with the owner's OK.
+  - Settings → Respondent portal (Business and up): on/off, address
+    with Copy / Open, name, sign-in session, help contact, welcome,
+    shared computers, forms with their email question, what each
+    shows and answers to hide, signed-in count and "Sign everyone
+    out".
+  - The portal at `/portal/{slug}` (or `/portal` on a custom domain):
+    code sign-in, "Needs your attention" and everything else, status
+    filters and search, a response's answers, edit window and Edit,
+    "Where it stands", documents and files to download, "Sign out on
+    all devices", the closed page, phone layout.
+  - Daily cron `/api/cron/portal`: prunes codes and sessions, warns
+    owners whose plan dropped.
+  - Real keys needed: none new (codes go through Resend).
 - **Spec 27, automation builder: built, on `claude/hardening`, not
-  deployed** (migration 149 not applied to production yet). Next: spec
-  31, then tracks B–D; all migrations go to production together at
-  the end, with the owner's OK.
+  deployed** (migration 149 not applied to production yet).
   - Integrations → Workflows → Automations: the list (on/off, runs this
     month, failed link, paused reason) and "New automation".
   - The builder at `/forms/{id}/automations/{automation}`: trigger,

@@ -199,6 +199,7 @@ export function SettingsPhoneList({
             value={whiteLabel ? "On" : "Off"}
           />
         )}
+        <Row href="/settings?tab=portal" label="Respondent portal" />
         <Row
           href="/settings?tab=connections"
           label="Connected apps"

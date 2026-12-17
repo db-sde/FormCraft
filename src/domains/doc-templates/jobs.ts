@@ -92,7 +92,7 @@ function madeFrom(row: DocumentRow, source: Source): boolean {
 }
 
 /** Delivery settings of the templates behind some documents, by id. */
-async function deliverySettings(
+export async function deliverySettings(
   admin: Client,
   rows: Pick<DocumentRow, "document_template_id" | "pdf_template_id">[],
 ): Promise<Map<string, DocTemplateSettings | PdfTemplateSettings>> {

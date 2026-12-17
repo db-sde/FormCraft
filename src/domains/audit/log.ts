@@ -171,6 +171,12 @@ export type AuditAction =
   | "automation.resumed"
   | "automation.retried"
   | "automation.retried_all"
+  // P3 spec 31: respondent portal.
+  | "portal.saved"
+  | "portal.turned_on"
+  | "portal.turned_off"
+  | "portal.forms_changed"
+  | "portal.signed_everyone_out"
   // P2 spec 13: sign-ins, workspace security and the log itself.
   | "auth.signed_in"
   | "auth.sign_in_failed"

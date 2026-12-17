@@ -489,6 +489,11 @@ async function customDomain(request: NextRequest, host: string, event: NextFetch
     return path.startsWith("/api/") ? apiResponse(response, path) : response;
   }
   if (EDIT_PAGE.test(path)) return editPage(request, headers);
+  // The respondent portal on the form's own domain (P3 spec 31): `/portal`
+  // here is the workspace's portal; the page finds it by the domain.
+  const portal = /^\/portal(\/.*)?$/.exec(path);
+  if (portal)
+    return portalPage(request, headers, `${PORTAL_ON_DOMAIN}${portal[1] ?? ""}`);
   // A respondent's approval status page (P3 spec 26).
   if (APPROVAL_PAGE.test(path)) return reportPage(request, headers);
   if (TEST_PAGE.test(path)) return testPage(request, headers);
@@ -589,6 +594,39 @@ const APPROVAL_PAGE = /^\/a\/[A-Za-z0-9_-]{43}\/?$/;
 const REVIEW_PAGE = /^\/review\/[A-Za-z0-9_-]{43}\/?$/;
 /** A signer's signing page (P3 spec 28): private link, no Referer. */
 const SIGN_PAGE = /^\/s\/[A-Za-z0-9_-]{43}\/?$/;
+
+/** The respondent portal (P3 spec 31): `/portal/<workspace slug>` on the
+ * app (and an agency's app host), `/portal` on a form's own domain,
+ * served as `/portal/_d`. A workspace slug never starts with "_". */
+const PORTAL_PAGE = /^\/portal\/[a-z0-9][a-z0-9-]{0,62}(\/.*)?$/;
+const PORTAL_ON_DOMAIN = "/portal/_d";
+
+/** Portal pages and their sign-in and download routes: no app session
+ * work (the portal has its own cookie), no Referer, never cached,
+ * indexed or framed. */
+function portalPage(
+  request: NextRequest,
+  headers: Headers,
+  rewrite?: string,
+): NextResponse {
+  const { nonce, policy } = pageCsp(request, false);
+  headers.set("x-nonce", nonce);
+  headers.set("Content-Security-Policy", policy);
+  let response: NextResponse;
+  if (rewrite) {
+    const url = request.nextUrl.clone();
+    url.pathname = rewrite;
+    response = NextResponse.rewrite(url, { request: { headers } });
+  } else {
+    response = NextResponse.next({ request: { headers } });
+  }
+  response = withCsp(response, policy);
+  response.headers.set("Referrer-Policy", "no-referrer");
+  response.headers.set("Cache-Control", "private, no-store");
+  response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  response.headers.set("X-Frame-Options", "DENY");
+  return response;
+}
 
 /** A shared results report (P2 spec 9): `/r/<slug>`. */
 const REPORT_PAGE = /^\/r\/[A-Za-z0-9]{22}\/?$/;
@@ -709,6 +747,13 @@ async function route(incoming: NextRequest, event: NextFetchEvent) {
     const headers = new Headers(request.headers);
     headers.delete(CUSTOM_DOMAIN_HEADER);
     return testPage(request, headers);
+  }
+  if (PORTAL_PAGE.test(path) || path.startsWith(`${PORTAL_ON_DOMAIN}`)) {
+    // `/portal/_d` only exists behind a form domain's rewrite.
+    if (!PORTAL_PAGE.test(path)) return new NextResponse("Not found", { status: 404 });
+    const headers = new Headers(request.headers);
+    headers.delete(CUSTOM_DOMAIN_HEADER);
+    return portalPage(request, headers);
   }
   if (BLOCK_PAGE.test(path)) {
     const headers = new Headers(request.headers);

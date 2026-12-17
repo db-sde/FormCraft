@@ -184,7 +184,7 @@ test.describe("smoke: every page renders cleanly", () => {
       // A shared question block, so the library and block pages have one.
       const { data: workspace } = await adminClient()
         .from("workspaces")
-        .select("id")
+        .select("id, slug")
         .eq("owner_id", user.userId)
         .limit(1)
         .single();
@@ -388,6 +388,15 @@ test.describe("smoke: every page renders cleanly", () => {
         page.getByRole("heading", { name: "This report is paused" }),
       ).toBeVisible();
       visited.add("/r/[slug]");
+      // A respondent portal that's turned off (P3 spec 31) says it's closed.
+      await adminClient()
+        .from("portal_settings")
+        .insert({ workspace_id: workspace!.id, enabled: false, name: "Smoke portal" });
+      await expectHealthy(page, `/portal/${workspace!.slug}`, problems);
+      await expect(
+        page.getByRole("heading", { name: "This portal is closed." }),
+      ).toBeVisible();
+      visited.add("/portal/[slug]");
       await expectHealthy(page, "/consent/verify?id=HKC-0000-0000-0000", problems);
       visited.add("/consent/verify");
 

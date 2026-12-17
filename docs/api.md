@@ -1225,3 +1225,29 @@ steps, payloads}`. 10 a minute per member.
   `{runId, stepId}` or `{all: true}`: returns `{retried}`. 5 a minute.
 - `POST /api/cron/automations` (CRON_SECRET): schedules, over-limit
   release, missed runs, partial responses, due steps, digests.
+
+## Respondent portals (P3 spec 31)
+
+Under the portal's own address so its cookie covers them
+(`/portal/{slug}/…`, or `/portal/…` on a custom domain). POSTs need
+an Origin of the same host (else 403). No Haikuform account; the
+portal session cookie `hf_portal`.
+
+- `POST …/code` `{email}`: always `{ok: true, message: "If we have
+anything from you, a 6-digit code is on its way to {email}."}`
+  unless rate limited (429 "Too many codes asked for. Try again in 15
+  minutes.").
+- `POST …/verify` `{email, code, keep}`: `{ok: true}` and the cookie,
+  or 400 with "That code isn't right. N tries left." / "Too many wrong
+  codes. Ask for a new one." / "That code has expired. We can send you
+  a new one." 10 a minute per IP.
+- `POST …/sign-out` `{everywhere?}`: ends this session or all of the
+  email's sessions, and clears the cookie.
+- `POST …/edit/{responseId}`: 303 to `/e/{token}` (a 15-minute edit
+  link), back to the response when edits are closed; 404 when it
+  isn't the session's response.
+- `GET …/documents/{documentId}`, `GET …/files/{responseId}/{uploadId}`:
+  the session's own document or uploaded file as an attachment; 404
+  otherwise.
+- `POST /api/cron/portal` (CRON_SECRET): prunes codes and sessions,
+  sends and clears the plan-drop warning.

@@ -7436,3 +7436,61 @@ definer` function (service role only) that locks the attempt row
 - **Privacy:** the run log keeps field names and sizes ("email (24
   chars)"), not values. Runs are kept 90 days. Deleting a response
   stops its runs ("Response was deleted").
+
+## 2026-12-18 — P3 pack, spec 31: respondent portals (migration 150)
+
+- **Plan:** `respondent_portal` on Business and up (Agency, Enterprise
+  too); the settings tab shows the Business badge and an upgrade link
+  on lower plans. When a workspace drops below Business, the daily
+  cron emails the owner once ("Your respondent portal closes on
+  {date}") and the portal stays open 14 days from that email, then
+  shows "This portal is closed." Back on Business, the warning clears.
+- **Address:** `/portal/{workspace slug}` on the app (and an agency's
+  app host); `/portal` on the workspace's verified custom domain (the
+  proxy rewrites it to the internal `/portal/_d`, and the page finds
+  the workspace from the domain header the proxy sets; `/portal/_d`
+  on the app is 404). A portal that was never set up is 404; one
+  that's off says it's closed.
+- **Whose response:** each portal form names its email question.
+  `responses.identity_email` holds that answer trimmed and lowercased
+  (nothing else: dots in Gmail addresses count), set by a trigger on
+  `answers` and backfilled in batches when a form joins or its
+  question changes. Only completed, non-preview responses of forms in
+  the portal show. Leaving the portal clears the column.
+- **Sign-in:** a 6-digit code by email, 10 minutes, 5 tries (the 6th
+  is refused even when right), one code a minute (a new one cancels
+  the last); limits 5 an hour per email, 20 per IP, 200 per
+  workspace, and 10 checks a minute per IP. The first step always
+  answers "If we have anything from you, a 6-digit code is on its way
+  to {email}." and takes at least 600 ms, so it never tells who has
+  responded; no email goes to an address with nothing. Codes are
+  stored as a salted SHA-256, sessions as a SHA-256 of a 32-byte
+  token.
+- **Sessions:** cookie `hf_portal` (HttpOnly, Secure, SameSite=Lax,
+  path = the portal's address), 1, 7 or 30 days as the owner picks
+  (default 7). "Keep me signed in" off, or "Shared computers" on,
+  makes a browser-session cookie with a 1-day server limit; shared
+  computers also end after 24 hours idle. "Sign out on all devices"
+  for the respondent; "Sign everyone out" for the owner; turning the
+  portal off signs everyone out.
+- **What shows:** per form, answers (with chosen questions hidden;
+  questions hidden from respondents never show; hidden fields,
+  calculations and scores aren't questions, so never show), status
+  (spec 26's labels and "Step N of M: name"; "Received" without a
+  flow or with status off) and documents (spec 29/30 documents marked
+  "respondent can download", ready, not tests). Hidden answers are
+  left out of the query, so they never reach the browser. Uploaded
+  files download as attachments. Answers are the current ones; "Edited
+  {date}" comes from the latest respondent version.
+- **Edit:** follows the form's response-edit settings (window, max
+  edits, closed form, decided approvals). The portal mints its own
+  15-minute edit token (a separate column), so the emailed edit link
+  keeps working; with no emailed link, the window runs from
+  completion.
+- **Branding:** white-label logo and colour, else the email branding's
+  logo and accent, else initials. The page title is the portal name
+  alone and the link preview names it; with white-label on, no page,
+  title or email says Haikuform. Codes go through the workspace's
+  sender (spec 39's own SMTP isn't built yet).
+- **Not built:** spec 38's encrypted answers (nothing to hide yet),
+  custom fonts in the portal.

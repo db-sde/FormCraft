@@ -128,6 +128,7 @@ const BUSINESS_FEATURES: Feature[] = [
   "scim",
   "consent_certificates",
   "custom_code",
+  "respondent_portal",
 ];
 
 const AGENCY_FEATURES: Feature[] = [
@@ -373,6 +374,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       "scim",
       "consent_certificates",
       "custom_code",
+      "respondent_portal",
     ],
   },
   { title: "Agency", features: ["client_workspaces", "white_label"] },
