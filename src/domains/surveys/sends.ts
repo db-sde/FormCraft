@@ -9,7 +9,7 @@ import { checkAvailability } from "@/domains/forms/availability";
 import { getPublishedSchema } from "@/domains/forms/queries";
 import { defaultBatchSender, type SendBatch } from "@/domains/notifications/mailer";
 import { syncList } from "./contacts";
-import { surveyEmail, surveyFrom } from "./emails";
+import { questionFor, surveyEmail, surveyFrom } from "./emails";
 import {
   AGENCY_DAILY_CAP,
   AUTO_PAUSES_TO_STOP,
@@ -242,6 +242,7 @@ export async function saveDraft(
         name: input.name.trim().slice(0, 80) || "Untitled send",
         list_id: input.listId,
         email: email.data as never,
+        first_question_in_email: email.data.inmail.on,
         time_zone: input.timeZone,
         window_start: input.windowStart,
         window_end: input.windowEnd,
@@ -527,6 +528,7 @@ export async function sendTest(
     links: { survey: sample, unsubscribe: sample, oneClick: sample, pixel: null },
     from: await fromFor(admin, input.workspaceId, email.data.fromName),
     test: true,
+    question: await questionFor(admin, send.form_id, email.data),
   });
   const result = await batch([message]);
   return result.ok ? null : "The test didn't go. Try again in a minute.";

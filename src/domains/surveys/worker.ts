@@ -10,7 +10,7 @@ import {
 import { renderEmailHtml } from "@/domains/notifications/email-layout";
 import { adminEmails } from "@/domains/connectors/upkeep";
 import { syncList } from "./contacts";
-import { surveyEmail } from "./emails";
+import { questionFor, surveyEmail } from "./emails";
 import {
   AUTO_PAUSE_AFTER,
   BATCH_SIZE,
@@ -252,6 +252,7 @@ async function deliver(
       rows.map((r) => r.contact_id),
     );
   const byId = new Map((contacts ?? []).map((c) => [c.id, c]));
+  const question = await questionFor(admin, send.form_id, input.email);
   const emails: OutgoingEmail[] = [];
   const going: RecipientRow[] = [];
   const dropped: RecipientRow[] = [];
@@ -278,6 +279,7 @@ async function deliver(
             : reminderSubject(input.email, row.reminders_sent),
         links: linksFor(input.base, row.id),
         from: input.from,
+        question,
       }),
     );
   }

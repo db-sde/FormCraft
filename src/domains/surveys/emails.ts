@@ -1,5 +1,15 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/lib/supabase/database.types";
 import type { OutgoingEmail } from "@/domains/notifications/mailer";
+import { getPublishedSchema } from "@/domains/forms/queries";
 import { cleanSubject } from "@/domains/notifications/mailer";
+import {
+  INMAIL_STYLE,
+  inmailHtml,
+  inmailQuestion,
+  inmailText,
+  type InmailQuestion,
+} from "./inmail";
 import {
   fillTemplate,
   messageHtml,
@@ -37,28 +47,49 @@ export function surveyEmail(input: {
   links: SurveyLinks;
   from: string;
   test?: boolean;
+  /** The form's first question, when the send puts it in the email
+   * (P3 spec 41) and the question can go there. */
+  question?: InmailQuestion | null;
 }): OutgoingEmail {
   const { email, contact, links } = input;
+  const inmail =
+    email.inmail.on && input.question
+      ? {
+          question: input.question,
+          settings: email.inmail,
+          fill: (text: string) => fillTemplate(text, contact),
+          hrefFor: (i: number) =>
+            `${links.survey}${links.survey.includes("?") ? "&" : "?"}a=${i}`,
+          openHref: links.survey,
+        }
+      : null;
   const body = fillTemplate(email.message, contact);
   const subject = cleanSubject(
     `${input.test ? "[Test] " : ""}${fillTemplate(input.subject, contact)}`,
   );
   const button = fillTemplate(email.button, contact) || "Start the survey";
   const footer = [email.postalAddress.trim()].filter(Boolean).map(esc).join("");
-  const html = `<!doctype html><html><body style="margin:0;background:#f6f4f1;padding:24px 12px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#17181c">
-<div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e6e3dd;border-radius:14px;padding:28px">
-<div style="font-size:15px;line-height:1.6">${messageHtml(body)}</div>
+  const content = inmail
+    ? inmailHtml(inmail)
+    : `<div style="font-size:15px;line-height:1.6">${messageHtml(body)}</div>
 <p style="margin:22px 0 10px"><a href="${esc(links.survey)}" style="display:inline-block;background:#17181c;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 22px;border-radius:10px">${esc(button)}</a></p>
-<p style="margin:0;font-size:12.5px;color:#6b6a66">This link is just for you. Please don't forward it.</p>
+<p style="margin:0;font-size:12.5px;color:#6b6a66">This link is just for you. Please don't forward it.</p>`;
+  const html = `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">${inmail ? `<style>${INMAIL_STYLE}</style>` : ""}</head><body style="margin:0;background:#f6f4f1;padding:24px 12px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#17181c">
+<div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e6e3dd;border-radius:14px;padding:28px">
+${content}
 </div>
-<p style="max-width:560px;margin:14px auto 0;text-align:center;font-size:12px;color:#8a8883">${footer ? `${footer} · ` : ""}<a href="${esc(links.unsubscribe)}" style="color:#8a8883">Unsubscribe</a></p>
+<p style="max-width:600px;margin:14px auto 0;text-align:center;font-size:12px;color:#8a8883">${footer ? `${footer} · ` : ""}<a href="${esc(links.unsubscribe)}" style="color:#8a8883">Unsubscribe</a></p>
 ${links.pixel ? `<img src="${esc(links.pixel)}" width="1" height="1" alt="" style="display:block;border:0;width:1px;height:1px">` : ""}
 </body></html>`;
   const text = [
-    messageText(body),
-    "",
-    `${button}: ${links.survey}`,
-    "This link is just for you. Please don't forward it.",
+    ...(inmail
+      ? [inmailText(inmail)]
+      : [
+          messageText(body),
+          "",
+          `${button}: ${links.survey}`,
+          "This link is just for you. Please don't forward it.",
+        ]),
     "",
     "--",
     ...(email.postalAddress.trim() ? [email.postalAddress.trim()] : []),
@@ -94,4 +125,19 @@ export function surveyFrom(fromName: string, whiteLabelFrom: string | null): str
     "surveys@haikuform.local";
   const address = /<([^>]+)>/.exec(base)?.[1] ?? base;
   return name ? `${name} <${address}>` : address;
+}
+
+/** The published form's first question for the email, when the send
+ * puts it there and it can go (P3 spec 41); null otherwise, and the
+ * email has the usual button. */
+export async function questionFor(
+  admin: SupabaseClient<Database>,
+  formId: string,
+  email: SendEmail,
+): Promise<InmailQuestion | null> {
+  if (!email.inmail.on) return null;
+  const schema = await getPublishedSchema(admin, formId).catch(() => null);
+  if (!schema) return null;
+  const question = inmailQuestion(schema);
+  return "reason" in question ? null : question;
 }

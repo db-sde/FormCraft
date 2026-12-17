@@ -49,6 +49,8 @@ import {
 } from "@/domains/forms/prefill";
 import type { ResumeResult } from "@/domains/responses/resume";
 import { newSeed } from "@/domains/logic/random";
+import { evaluateNextStep } from "@/domains/logic/evaluate";
+import type { InmailArrival } from "@/domains/surveys/inmail";
 import { RTL_LANGUAGES, translateSchema, type LanguageCode } from "@/domains/forms/i18n";
 import { EmbedStateContext } from "@/components/runtime/content-blocks";
 import {
@@ -91,6 +93,20 @@ type StoredResponse = {
 /** What the respondent has done so far, before or after a response
  * row exists. */
 type Progress = Pick<StoredResponse, "answers" | "lastQuestionId" | "history">;
+
+/** Resolves once the page is on screen: a link scanner or prefetch
+ * that never shows it saves nothing (P3 spec 41). */
+function whenVisible(): Promise<void> {
+  if (document.visibilityState === "visible") return Promise.resolve();
+  return new Promise((resolve) => {
+    const onChange = () => {
+      if (document.visibilityState !== "visible") return;
+      document.removeEventListener("visibilitychange", onChange);
+      resolve();
+    };
+    document.addEventListener("visibilitychange", onChange);
+  });
+}
 
 function storageKey(formId: string) {
   return `haikuform:response:${formId}`;
@@ -316,6 +332,7 @@ export function PublicFormRuntime({
   embedded = false,
   test,
   invite,
+  inmail,
   pdfNote,
   resumeLinks = false,
   resume = null,
@@ -417,6 +434,9 @@ export function PublicFormRuntime({
   };
   /** "This form fills in …pdf" on a form made from a PDF (P3 spec 30). */
   pdfNote?: string;
+  /** An answer tapped in a survey email (P3 spec 41), and the banner
+   * that says it was saved. */
+  inmail?: { arrival: InmailArrival; notice: string };
   formId: string;
   formVersionId: string;
   compiled: CompiledFormV1;
@@ -458,6 +478,16 @@ export function PublicFormRuntime({
   );
   // undefined = still checking this browser for a session to resume.
   const [resumed, setResumed] = useState<StoredResponse | null | undefined>(undefined);
+  // Opened from an answer tapped in a survey email (P3 spec 41): where
+  // the form opens when there's no response yet, and whether the
+  // answer went in (the banner says so).
+  const [opening, setOpening] = useState<Progress | null>(null);
+  const [arrived, setArrived] = useState(false);
+  const tapRef = useRef<{ opening: Progress | null; arrived: boolean; saved: boolean }>({
+    opening: null,
+    arrived: false,
+    saved: false,
+  });
   // The form closed or filled up while open: the message to show.
   const [closedMessage, setClosedMessage] = useState<string | null>(null);
   // Sent before (P1 spec 8): the form's message, styled like an ending.
@@ -940,6 +970,55 @@ export function PublicFormRuntime({
       store.clear(formId);
       resumeCheckRef.current = Promise.resolve(null);
     }
+    const tap = inmail && !("invalid" in inmail.arrival) ? inmail.arrival : null;
+    if (!resumeCheckRef.current && tap && invite) {
+      // A personal link: the server saves the answer on the recipient's
+      // one response, once this page is on screen (P3 spec 41).
+      resumeCheckRef.current = whenVisible()
+        .then(() =>
+          fetch("/api/surveys/inmail", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              token: invite.token,
+              value: tap.index,
+              seed: freshSeed,
+            }),
+          }),
+        )
+        .then(async (res) => {
+          const body = await res.json().catch(() => null);
+          if (!res.ok) {
+            if (res.status === 409 || res.status === 410)
+              setClosedMessage(body?.error?.message ?? "This survey has closed.");
+            return null;
+          }
+          const data = body as {
+            responseId: string;
+            formVersionId: string;
+            revision: number;
+            answers: AnswerMap;
+            nextQuestionId: string;
+          };
+          const kept = savesProgress ? store.read(formId) : null;
+          const same = kept?.responseId === data.responseId ? kept : null;
+          const session: StoredResponse = {
+            responseId: data.responseId,
+            formVersionId: data.formVersionId,
+            idempotencyKey: same?.idempotencyKey ?? crypto.randomUUID(),
+            revision: Math.max(data.revision, same?.revision ?? 0),
+            answers: { ...data.answers, ...same?.answers, [tap.questionId]: tap.answer },
+            lastQuestionId: data.nextQuestionId,
+            history: data.nextQuestionId === tap.questionId ? [] : [tap.questionId],
+            hidden: urlHidden,
+            seed: same?.seed ?? freshSeed,
+          };
+          if (savesProgress) store.write(formId, session);
+          tapRef.current.arrived = true;
+          return session;
+        })
+        .catch(() => null);
+    }
     if (!resumeCheckRef.current) {
       const existing = savesProgress ? store.read(formId) : null;
       // A response started against an older published version can't be
@@ -950,6 +1029,27 @@ export function PublicFormRuntime({
           ? { ...existing, history: existing.history ?? [] }
           : null;
       resumeCheckRef.current = Promise.resolve(resumable);
+      if (tap && !invite) {
+        // Copied HTML in the owner's own email tool (P3 spec 41): the
+        // answer goes in like any other, saved once the page is on
+        // screen (below), so link scanners create nothing.
+        resumeCheckRef.current = resumeCheckRef.current.then((existing) => {
+          const answers = { ...existing?.answers, [tap.questionId]: tap.answer };
+          const next = evaluateNextStep(
+            compiled,
+            tap.questionId,
+            answers,
+            new Set([tap.questionId]),
+            { hidden: existing?.hidden ?? urlHidden, seed: existing?.seed ?? freshSeed },
+          );
+          const progress: Progress =
+            next.type === "question"
+              ? { answers, lastQuestionId: next.questionId, history: [tap.questionId] }
+              : { answers, lastQuestionId: tap.questionId, history: [] };
+          tapRef.current = { opening: progress, arrived: true, saved: false };
+          return existing ? { ...existing, ...progress } : null;
+        });
+      }
     }
     void resumeCheckRef.current.then((existing) => {
       if (cancelled) return;
@@ -965,10 +1065,23 @@ export function PublicFormRuntime({
         };
       }
       setResumed(existing);
+      const tapped = tapRef.current;
+      setArrived(tapped.arrived);
+      if (!existing) setOpening(tapped.opening);
+      if (tapped.opening && !tapped.saved) {
+        tapped.saved = true;
+        const progress = tapped.opening;
+        void whenVisible().then(() =>
+          handleAnswerChange(progress.answers, progress.lastQuestionId, progress.history),
+        );
+      }
     });
     return () => {
       cancelled = true;
     };
+    // The tapped answer (P3 spec 41) is read once, with the values the
+    // session starts with; the promise above runs a single time anyway.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [formId, formVersionId, savesProgress, resume, store]);
 
   /** A timed quiz's saves say which window they come from. */
@@ -1698,16 +1811,20 @@ export function PublicFormRuntime({
                             }
                           : resumed
                             ? { ...resumed.answers, ...prefilled }
-                            : Object.keys(prefilled).length
-                              ? prefilled
-                              : undefined
+                            : opening
+                              ? { ...prefilled, ...opening.answers }
+                              : Object.keys(prefilled).length
+                                ? prefilled
+                                : undefined
                       }
                       locked={sheetLocked.size ? sheetLocked : undefined}
                       lockedNote="From your records"
                       answerNotes={sheetNotes}
-                      initialQuestionId={resumed?.lastQuestionId}
-                      initialHistory={resumed?.history}
-                      welcomeBack={!!resumed && !!resumed.lastQuestionId}
+                      initialQuestionId={
+                        resumed?.lastQuestionId ?? opening?.lastQuestionId
+                      }
+                      initialHistory={resumed?.history ?? opening?.history}
+                      welcomeBack={!arrived && !!resumed && !!resumed.lastQuestionId}
                       // Not for a resume link: that reopens the same answers anyway.
                       onStartOver={
                         resume
@@ -1736,8 +1853,13 @@ export function PublicFormRuntime({
                         resumeLinks && savesProgress && !kiosk ? finishLater : undefined
                       }
                       notice={
-                        resume && !resume.ok ? RESUME_NOTICE[resume.reason] : pdfNote
+                        resume && !resume.ok
+                          ? RESUME_NOTICE[resume.reason]
+                          : inmail && (arrived || "invalid" in inmail.arrival)
+                            ? inmail.notice
+                            : pdfNote
                       }
+                      noticeOnArrival={arrived}
                       submitNote={
                         meta?.askConsent ? (
                           <MetaConsentLine

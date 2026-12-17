@@ -1,4 +1,5 @@
 import { pollResults } from "@/domains/responses/after-submit";
+import { arrivalNotice, inmailArrival } from "@/domains/surveys/inmail";
 import { sheetPrefillKey } from "@/domains/sources/prefill-run";
 import { openVariantTest } from "@/domains/forms/variant-tests";
 import { featureEnabled } from "@/domains/flags";
@@ -118,7 +119,20 @@ export type PublicQuery = {
   /** With embed=1: a look-only preview (the WordPress block editor). */
   preview?: string;
   [RESUME_PARAM]?: string;
+  /** An answer tapped in a survey email, by its index (P3 spec 41). */
+  a?: string;
 };
+
+/** An answer tapped in a survey email (P3 spec 41): from a personal
+ * link only when its send puts the question in the email; from copied
+ * HTML on the form's own link. */
+function inmailFor(schema: FormSchemaV1, a: string | undefined, invite?: InviteView) {
+  if (a === undefined || (invite && !invite.inmail)) return undefined;
+  const arrival = inmailArrival(schema, a);
+  return arrival
+    ? { arrival, notice: arrivalNotice(arrival, invite?.firstName) }
+    : undefined;
+}
 
 /** Opened from a test link (P3 spec 55), already checked. */
 export type TestView = { token: string; draft: boolean };
@@ -131,6 +145,10 @@ export type InviteView = {
   locked: string[];
   lockToken?: string;
   hidden: Record<string, string>;
+  /** For the banner after a tap in the email (P3 spec 41). */
+  firstName?: string | null;
+  /** The send put the first question in the email. */
+  inmail?: boolean;
 };
 
 /**
@@ -554,6 +572,7 @@ export async function renderPublicForm(
     experimentId: experimentId,
     test: test ? { token: test.token } : undefined,
     invite,
+    inmail: inmailFor(publicForm.compiled.schema, query.a, invite),
     // A resume link keeps the variant its response was served.
     variant:
       resume?.ok && resume.response.variant

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { inmailQuestion } from "@/domains/surveys/inmail";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
@@ -8,6 +9,7 @@ import { getPublishedSchema } from "@/domains/forms/queries";
 import { prefillable } from "@/domains/sources/prefill";
 import { listSummaries } from "@/domains/surveys/contacts";
 import {
+  linkBase,
   listRecipients,
   sendingContext,
   sendStats,
@@ -63,10 +65,11 @@ export default async function SendPage({
   );
 
   if (send.status === "draft") {
-    const [lists, schema, used] = await Promise.all([
+    const [lists, schema, used, base] = await Promise.all([
       listSummaries(supabase, workspace.id),
       getPublishedSchema(supabase, formId),
       usedToday(admin, workspace.id, ctx.timeZone ?? send.time_zone),
+      linkBase(admin, workspace.id),
     ]);
     return (
       <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-4 px-4 py-6">
@@ -97,6 +100,12 @@ export default async function SendPage({
           usage={{ used, cap: ctx.cap, planName: ctx.planName }}
           canEdit={!viewOnly}
           stopped={ctx.stopped ? STOPPED_MESSAGE : null}
+          firstQuestion={
+            schema
+              ? inmailQuestion(schema)
+              : { reason: "Publish the form to put its first question in the email." }
+          }
+          formUrl={`${base}/f/${form.slug}`}
         />
       </div>
     );

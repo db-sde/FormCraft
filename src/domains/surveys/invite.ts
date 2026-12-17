@@ -47,6 +47,9 @@ export type Invite =
       formId: string;
       slug: string;
       fill: InviteFill;
+      firstName: string | null;
+      /** The send puts the form's first question in the email (P3 spec 41). */
+      inmail: boolean;
     };
 
 type InviteRow = Database["public"]["Functions"]["survey_invite"]["Returns"][number];
@@ -132,12 +135,19 @@ export async function resolveInvite(
 
   const fill = inviteFill(row, schema, now);
   await markOpened(admin, row.recipient_id, now);
+  const { data: send } = await admin
+    .from("survey_sends")
+    .select("first_question_in_email")
+    .eq("id", row.send_id)
+    .maybeSingle();
   return {
     kind: "form",
     recipientId: row.recipient_id,
     formId: row.form_id,
     slug: form.slug,
     fill,
+    firstName: row.first_name,
+    inmail: !!send?.first_question_in_email,
   };
 }
 

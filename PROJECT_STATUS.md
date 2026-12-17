@@ -9,10 +9,32 @@ Owner's order: quick wins first (55, 54, 52, 49, 56, 57), then tracks
 A (29, 30, 26, 28, 27, 31), B (39, 40, 41, 42, 62), C (58, 50) and
 D (59, 60, 51, 38). See DECISIONS.md (2026-12-16).
 
+- **Spec 41, the first question inside an email: built, on
+  `claude/hardening`, not deployed** (migration 153 not applied to
+  production yet). Next: specs 42, 62, then tracks C and D; all
+  migrations go to production together at the end, with the owner's OK.
+  - A send's "Put the first question in the email" (Starter and up):
+    text above and under, the question's description, "Count answers
+    given only in the email", a Desktop/Phone preview of the real block
+    and the test email. Greyed with the reason when the first question
+    (after any welcome screen) isn't an opinion scale of up to 11
+    points, a rating of up to 5 stars or a yes/no (not a consent one).
+  - The email: tables and inline styles, 600 px, 44 px boxes, the 0 to
+    10 scale in two rows on a phone, each answer a link
+    `/i/{token}?a={index}`, "Or open the survey", each answer as a link
+    in the text part.
+  - A tap opens the form on question 2 with "Thanks, Ananya. We saved
+    your answer: 9"; the page saves it with
+    `POST /api/surveys/inmail` once it's on screen, so link scanners
+    save nothing. One response per recipient; a second tap replaces the
+    answer; the recipient becomes Started. Unfinished ones are tagged
+    "Answered in email" in Responses.
+  - Copy HTML for Mailchimp, Brevo, HubSpot, Klaviyo, ActiveCampaign or
+    another tool, with its merge tag for the email: links to the form's
+    own link `/f/{slug}?a={index}&email=…`, saved the same way.
 - **Spec 40, send surveys to a contact list: built, on
   `claude/hardening`, not deployed** (migration 152 not applied to
-  production yet). Next: specs 41, 42, 62, then tracks C and D; all
-  migrations go to production together at the end, with the owner's OK.
+  production yet).
   - Contacts page (Starter and up): lists from a CSV (mapped columns,
     up to 20 custom fields, the permission tick, a report naming bad
     rows), past responses (an email question, optional name and

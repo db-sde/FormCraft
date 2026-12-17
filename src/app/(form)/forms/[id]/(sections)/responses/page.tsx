@@ -1742,6 +1742,15 @@ function buildTable(
             Edited
           </span>
         )}
+        {/* Unfinished after a tap in a survey email (P3 spec 41). */}
+        {item.answeredInEmail && (
+          <span
+            data-testid="inmail-tag"
+            className="border-border rounded-full border px-1.5 py-px text-[11px] font-bold"
+          >
+            Answered in email
+          </span>
+        )}
         {/* Keeps a consent certificate (P2 spec 5). */}
         {item.consentCertificate && (
           <ShieldCheck

@@ -207,6 +207,7 @@ export const HANDLER_ROUTES: Record<string, string> = {
   "/api/forms/[id]/sends/[sendId]/recipients.csv": "surveys.spec.ts",
   "/api/surveys/unsubscribe": "surveys.spec.ts",
   "/api/surveys/open": "surveys.spec.ts",
+  "/api/surveys/inmail": "surveys-inmail.spec.ts",
   "/portal/[slug]/code": "portal.spec.ts",
   "/portal/[slug]/verify": "portal.spec.ts",
   "/portal/[slug]/sign-out": "portal.spec.ts",

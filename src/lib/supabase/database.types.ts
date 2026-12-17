@@ -6284,6 +6284,7 @@ export type Database = {
           spam_suspected: boolean;
           starred_at: string | null;
           started_at: string;
+          started_in_email: boolean;
           status: Database["public"]["Enums"]["response_status"];
           test_link_id: string | null;
           time_taken_ms: number | null;
@@ -6350,6 +6351,7 @@ export type Database = {
           spam_suspected?: boolean;
           starred_at?: string | null;
           started_at?: string;
+          started_in_email?: boolean;
           status?: Database["public"]["Enums"]["response_status"];
           test_link_id?: string | null;
           time_taken_ms?: number | null;
@@ -6415,6 +6417,7 @@ export type Database = {
           spam_suspected?: boolean;
           starred_at?: string | null;
           started_at?: string;
+          started_in_email?: boolean;
           status?: Database["public"]["Enums"]["response_status"];
           test_link_id?: string | null;
           time_taken_ms?: number | null;

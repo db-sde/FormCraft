@@ -94,6 +94,8 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "Survey unsubscribe (P3 spec 40): one-click and the page's button, no account; the link is HMAC-signed for one recipient.",
   "src/app/api/surveys/open/route.ts":
     "Survey emails (P3 spec 40): the open pixel, no account; the link is HMAC-signed for one recipient.",
+  "src/app/api/surveys/inmail/route.ts":
+    "Answers tapped in a survey email (P3 spec 41): respondents have no account; the link's token is checked against its stored hash, and the page posts it only once it's on screen.",
   "src/app/api/cron/surveys/route.ts":
     "Survey sends (P3 spec 40): sends invites and reminders across workspaces, re-reads Sheet lists and tidies up, behind CRON_SECRET.",
   "src/app/api/cron/smtp/route.ts":

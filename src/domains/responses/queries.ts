@@ -558,6 +558,10 @@ export async function saveResponseAnswers(
     /** A timed quiz's window (P3 spec 49): only the window holding the
      * attempt may save. */
     tab?: string | null;
+    /** False: the answers are kept, but the response stays in progress
+     * rather than partial (an answer tapped in a survey email when the
+     * send doesn't count those, P3 spec 41). */
+    countsAsAnswer?: boolean;
   } = {},
 ): Promise<{ status: ResponseStatus; revision: number }> {
   const { data: response, error: responseError } = await admin
@@ -600,6 +604,8 @@ export async function saveResponseAnswers(
       ? repeatKey(response.form_id, version, repeats, { answers: known })
       : null;
 
+  const hasAny =
+    options.countsAsAnswer !== false && Object.values(known).some(isAnswered);
   const save = async () => {
     if (timed === "running") {
       const { data, error } = await admin.rpc("save_timed_progress", {
@@ -607,7 +613,7 @@ export async function saveResponseAnswers(
         p_revision: expectedRevision,
         p_last_question_id: lastQuestionId,
         p_answers: toAnswersJson(known),
-        p_has_answer: Object.values(known).some(isAnswered),
+        p_has_answer: hasAny,
         p_tab: (options.tab ?? null) as unknown as string,
       });
       if (error) throw error;
@@ -624,7 +630,7 @@ export async function saveResponseAnswers(
       p_revision: expectedRevision,
       p_last_question_id: lastQuestionId,
       p_answers: toAnswersJson(known),
-      p_has_answer: Object.values(known).some(isAnswered),
+      p_has_answer: hasAny,
     });
     if (error) throw error;
     return data?.[0];

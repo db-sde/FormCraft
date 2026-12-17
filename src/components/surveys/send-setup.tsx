@@ -35,6 +35,7 @@ import {
   testSendAction,
   type SendPreview,
 } from "@/app/(form)/forms/[id]/(sections)/share/email/actions";
+import { InmailPreview, InmailSection, type FirstQuestion } from "./inmail-panel";
 
 const select = "border-border bg-background h-9 rounded-md border px-2 text-sm";
 const HOURS = Array.from({ length: 25 }, (_, i) => i * 60);
@@ -71,6 +72,8 @@ export function SendSetup({
   usage,
   canEdit,
   stopped,
+  firstQuestion,
+  formUrl,
 }: {
   formId: string;
   formTitle: string;
@@ -90,6 +93,11 @@ export function SendSetup({
   usage: { used: number; cap: number | null; planName: string };
   canEdit: boolean;
   stopped: string | null;
+  /** The form's first question for the email, or why it can't go (P3
+   * spec 41). */
+  firstQuestion: FirstQuestion;
+  /** The form's public link, for Copy HTML. */
+  formUrl: string;
 }) {
   const router = useRouter();
   const [name, setName] = useState(send.name);
@@ -280,6 +288,14 @@ export function SendSetup({
               </Field>
             </div>
           </Section>
+
+          <InmailSection
+            question={firstQuestion}
+            settings={email.inmail}
+            onChange={(next) => set("inmail", next)}
+            formUrl={formUrl}
+            hasEmailField={hidden.includes("email")}
+          />
 
           <Section
             title="Fill in what you know"
@@ -556,23 +572,36 @@ export function SendSetup({
             <p className="mt-1 text-sm font-semibold">
               {fillTemplate(email.subject, sample)}
             </p>
-            <div
-              className="mt-3 text-sm"
-              // messageHtml escapes the text first; only bold, links and
-              // paragraphs are added.
-              dangerouslySetInnerHTML={{
-                __html: messageHtml(fillTemplate(email.message, sample)),
-              }}
-            />
-            <span className="mt-2 inline-block rounded-md bg-[#17181c] px-4 py-2 text-sm font-semibold text-white">
-              {email.button}
-            </span>
-            <p className="text-muted-foreground mt-3 text-xs">
-              This link is just for you. Please don&apos;t forward it.
-            </p>
-            <p className="text-muted-foreground mt-2 border-t pt-2 text-xs">
-              {email.postalAddress ? `${email.postalAddress} · ` : ""}Unsubscribe
-            </p>
+            {email.inmail.on && !("reason" in firstQuestion) ? (
+              <div className="mt-3">
+                <InmailPreview
+                  question={firstQuestion}
+                  settings={email.inmail}
+                  contact={sample}
+                  postalAddress={email.postalAddress}
+                />
+              </div>
+            ) : (
+              <>
+                <div
+                  className="mt-3 text-sm"
+                  // messageHtml escapes the text first; only bold, links and
+                  // paragraphs are added.
+                  dangerouslySetInnerHTML={{
+                    __html: messageHtml(fillTemplate(email.message, sample)),
+                  }}
+                />
+                <span className="mt-2 inline-block rounded-md bg-[#17181c] px-4 py-2 text-sm font-semibold text-white">
+                  {email.button}
+                </span>
+                <p className="text-muted-foreground mt-3 text-xs">
+                  This link is just for you. Please don&apos;t forward it.
+                </p>
+                <p className="text-muted-foreground mt-2 border-t pt-2 text-xs">
+                  {email.postalAddress ? `${email.postalAddress} · ` : ""}Unsubscribe
+                </p>
+              </>
+            )}
           </div>
           <div className="border-border rounded-md border p-4 text-sm">
             <p data-testid="send-usage">

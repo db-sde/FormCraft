@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { defaultInmail, InmailSettings } from "./inmail";
 
 /**
  * Survey sends to contact lists (P3 spec 40): the rules both the browser
@@ -261,6 +262,8 @@ export const SendEmail = z.object({
       (r) => r.every((x, i) => i === 0 || x.days > r[i - 1]!.days),
       "Reminder 2 must come after reminder 1.",
     ),
+  /** The first question inside the email (P3 spec 41). */
+  inmail: InmailSettings.default(defaultInmail()),
 });
 export type SendEmail = z.infer<typeof SendEmail>;
 
@@ -277,6 +280,7 @@ export function defaultEmail(workspaceName: string, ownerEmail: string): SendEma
       { field: "first_name", target: { kind: "hidden", name: "name" } },
     ],
     reminders: [{ days: 2, subject: DEFAULT_REMINDER_SUBJECT }],
+    inmail: defaultInmail(),
   };
 }
 

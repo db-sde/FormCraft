@@ -1214,3 +1214,13 @@ scored_with}`) and saves it in the submit transaction.
   `survey_prune`. A trigger on `responses.status` marks the linked
   recipient Started or Completed.
 - pg_cron `haikuform-surveys` calls `/api/cron/surveys` every minute.
+
+## The first question inside an email (migration 153, P3 spec 41)
+
+- `responses.started_in_email`: started from an answer tapped in a
+  survey email; Responses tags an unfinished one "Answered in email".
+- Uses spec 40's `survey_sends.first_question_in_email` (kept in step
+  with the send's `email.inmail.on`) and
+  `survey_send_recipients.inmail_answer` (`questionId`, `index`,
+  `answer`, `at`). The text above and under the question and "Count
+  answers given only in the email" live in the send's `email` JSON.

@@ -301,6 +301,9 @@ export type ResponseListItem = {
   starred: boolean;
   /** Changed by the respondent from their edit link (P2 spec 6). */
   edited: boolean;
+  /** Unfinished, started from an answer tapped in a survey email (P3
+   * spec 41). */
+  answeredInEmail: boolean;
   /** Has a consent certificate (P2 spec 5). */
   consentCertificate: boolean;
   /** Who answered (a name or an email), if they said. */
@@ -447,6 +450,7 @@ type ResponseRow = {
   calculations: unknown;
   edit_count: number;
   is_test: boolean;
+  started_in_email: boolean;
   form_revision: string | null;
   form_test_links: { name: string } | null;
 } & QuizResponseRow &
@@ -478,7 +482,7 @@ export async function listResponses(
     formId,
     view,
     options,
-    `id, status, started_at, completed_at, last_active_at, last_question_id, ending_id, form_version_id, referrer, utm_source, hidden_fields, random_seed, review_status, approval_status, assignee_id, seen_at, starred_at, calculations, edit_count, is_test, form_revision, form_test_links(name), ${QUIZ_RESPONSE_COLUMNS}, ${OUTCOME_RESPONSE_COLUMNS}`,
+    `id, status, started_at, completed_at, last_active_at, last_question_id, ending_id, form_version_id, referrer, utm_source, hidden_fields, random_seed, review_status, approval_status, assignee_id, seen_at, starred_at, calculations, edit_count, is_test, started_in_email, form_revision, form_test_links(name), ${QUIZ_RESPONSE_COLUMNS}, ${OUTCOME_RESPONSE_COLUMNS}`,
   );
   query =
     view === "completed"
@@ -661,6 +665,7 @@ export async function listResponses(
       isNew: row.status === "completed" && row.seen_at === null,
       starred: row.starred_at !== null,
       edited: (row.edit_count ?? 0) > 0,
+      answeredInEmail: row.started_in_email && row.status !== "completed",
       consentCertificate: certified.has(row.id),
       respondent: respondent
         ? { name: respondent.name, initials: respondent.initials }

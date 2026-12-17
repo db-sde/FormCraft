@@ -483,9 +483,11 @@ async function customDomain(request: NextRequest, host: string, event: NextFetch
     // …and the ending page's document from the owner's template (P3
     // spec 29), with the link the submit gave it.
     /^\/api\/documents\/[0-9a-f-]{36}(\/file)?$/.test(path) ||
-    // …and a survey email's unsubscribe and open pixel (P3 spec 40).
+    // …and a survey email's unsubscribe and open pixel (P3 spec 40),
+    // and an answer tapped in one (P3 spec 41).
     path === "/api/surveys/unsubscribe" ||
     path === "/api/surveys/open" ||
+    path === "/api/surveys/inmail" ||
     path === "/favicon.ico"
   ) {
     const response = NextResponse.next({ request: { headers } });

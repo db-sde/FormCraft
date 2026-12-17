@@ -7618,6 +7618,48 @@ definer` function (service role only) that locks the attempt row
   used can't be deleted (its contacts can).
 - **Time zone:** the workspace's, set by its first send's picker; later
   sends use it.
-- **Left for spec 41:** recurring surveys and the first question
-  inside the email (`schedule_id`, `wave_no`, `first_question_in_email`
-  and `inmail_answer` are in the schema, unused).
+- **Left for later specs:** recurring surveys (spec 42; `schedule_id`
+  and `wave_no` are in the schema, unused) and the first question
+  inside the email (spec 41, which uses `first_question_in_email` and
+  `inmail_answer`).
+
+## 2026-12-18 — P3 pack, spec 41: the first question inside an email (migration 153)
+
+- **Links are `/i/{token}?a={index}`, not `/s/{token}`:** `/s/` is
+  already the e-signature page (spec 28). The personal link from spec
+  40 with `?a=` does the job, and closes, completes and edits the same
+  way.
+- **Saving waits for the page:** the answer is posted by the form page
+  once it's visible, to `POST /api/surveys/inmail` (the token in the
+  body, not the path, so it stays out of request logs). A GET saves
+  nothing, so Safe Links, Mimecast and Proofpoint create no answers.
+- **Which questions:** an opinion scale of up to 11 points, a rating
+  of up to 5 stars (ratings are 5 or 10 in Haikuform; 10 stars is too
+  wide for an email), or a yes/no that isn't a consent question
+  (consent is never ticked from an email). There is no emoji-faces
+  question in Haikuform, so that row of the spec is left out and the
+  greyed reason doesn't mention it: "Your first question must be a
+  star rating, an opinion scale of up to 11 points, or yes or no."
+- **One response per recipient:** a tap reuses the recipient's open
+  response on the same published version; after a republish it starts
+  a new one. A second tap replaces the answer. Once submitted: 409.
+- **"Count answers given only in the email" off:** the tap is still
+  saved and the recipient still shows Started, but the response stays
+  in progress (not partial), so it isn't listed or counted until the
+  person answers more in the form.
+- **Completion rate:** a tap that opens the form counts as a start, as
+  any visit that starts a response does; an answer given only in the
+  email is never a completion.
+- **"Answered in email" tag:** on unfinished responses that started
+  from a tap; once submitted it's a normal completed response.
+- **Copied HTML** links to the form's own link with `?a=` and the
+  tool's merge tag in `email=` (Mailchimp `*|EMAIL|*`, Brevo
+  `{{ contact.EMAIL }}`, HubSpot `{{ contact.email }}`, Klaviyo
+  `{{ email }}`, ActiveCampaign `%EMAIL%`, or the owner's own). It
+  fills a hidden field named `email`; the panel says so when the form
+  has none. The answer is saved through the usual start and autosave
+  once the page is up, with duplicate blocking as normal.
+- **The test email** links its answers to the form's public link (as
+  spec 40's test button does); the owner's own taps count as member
+  visits.
+- **Email width** is now 600 px for every survey email (was 560).

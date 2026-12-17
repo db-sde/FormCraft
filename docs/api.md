@@ -1282,3 +1282,20 @@ The Contacts page and Share → Email to a list use server actions
 - `POST /api/cron/surveys` (CRON_SECRET): every minute.
 - `/api/email/events` also applies `email.opened`, and bounces and
   complaints of survey emails, to their recipients.
+
+## The first question inside an email (P3 spec 41)
+
+- `GET /i/{token}?a={index}` and `GET /f/{slug}?a={index}`: the form
+  with that answer chosen and question 2 on screen. Opening the link
+  saves nothing (link scanners open every link).
+- `POST /api/surveys/inmail` `{ token, value, seed? }`: sent by the
+  page once it's visible. Saves the answer on the recipient's one
+  response (made if needed, with the write-secret cookie), marks the
+  recipient Started with `inmail_answer`, and returns `responseId`,
+  `formVersionId`, `revision`, `answers` and `nextQuestionId`. `409
+already_complete` once they've submitted, `410 form_closed` (closed,
+  unknown link, or the send doesn't put the question in the email),
+  `422 choose_again` (no such option now). 20 a minute per link, 60
+  per address. Allowed on custom domains.
+- A copied-HTML tap (no token) starts a normal response through
+  `POST /api/responses/start` and saves the answer like any other.

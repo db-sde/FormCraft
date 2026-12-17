@@ -271,6 +271,7 @@ export function FormRuntime({
   hidden,
   onFinishLater,
   notice,
+  noticeOnArrival = false,
   submitNote,
   seed,
   madeWith = null,
@@ -338,6 +339,9 @@ export function FormRuntime({
   /** A note shown above the first question (e.g. a resume link that
    * no longer works). */
   notice?: string;
+  /** Show the notice above the question the form opens on, even past
+   * the first ("We saved your answer: 9", P3 spec 41). */
+  noticeOnArrival?: boolean;
   /** Public runtime only: shown above the button that submits (the Meta
    * consent line, Formflow features stage 3). */
   submitNote?: ReactNode;
@@ -1390,7 +1394,7 @@ export function FormRuntime({
             banner={
               timer?.note ? (
                 <NoticeBanner>{timer.note}</NoticeBanner>
-              ) : notice && history.length === 0 ? (
+              ) : notice && history.length === (noticeOnArrival ? resumedAt : 0) ? (
                 <NoticeBanner>{notice}</NoticeBanner>
               ) : welcomeBack && history.length === resumedAt ? (
                 <WelcomeBackBanner
