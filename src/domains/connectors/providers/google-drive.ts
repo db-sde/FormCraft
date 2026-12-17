@@ -371,3 +371,60 @@ registerAction(
     return { ok: true, result: { folderId: folder, alreadyThere: Boolean(existing) } };
   },
 );
+
+/**
+ * A signed PDF (P3 spec 28), saved to the form's Drive folder when the
+ * signing setup asks. Tagged with the request's id: a retry finds it.
+ */
+registerAction(
+  "google_drive",
+  "save_signed_pdf",
+  async (job, { admin, connection, fetch }) => {
+    const payload = (job.payload ?? {}) as { requestId?: string };
+    if (!payload.requestId) return { ok: false, retry: false, error: "No request" };
+    const { data: req } = await admin
+      .from("signature_requests")
+      .select("id, form_id, response_id, status, sealed_path, title")
+      .eq("id", payload.requestId)
+      .maybeSingle();
+    if (!req || req.status !== "completed" || !req.sealed_path) {
+      return { ok: true, skipped: "The signed PDF isn't ready" };
+    }
+    const { data: link } = await admin
+      .from("connector_links")
+      .select("settings, forms!inner(id, title)")
+      .eq("id", job.link_id ?? "")
+      .maybeSingle();
+    const settings = GoogleDriveSettings.safeParse(link?.settings);
+    if (!link || !settings.success) return mappingProblem("Choose a Drive folder");
+    const form = link.forms as unknown as { id: string; title: string };
+    const token = connection.tokens.accessToken;
+    const folder = await formFolder(fetch, token, settings.data.folderId, form);
+    if (isResult(folder)) return folder;
+    const existing = await findByTag(fetch, token, "fc_signed", req.id, "");
+    if (isResult(existing)) return existing;
+    if (!existing) {
+      const { data: blob } = await admin.storage
+        .from("signatures")
+        .download(req.sealed_path);
+      if (!blob) return { ok: false, retry: true, error: "Couldn't read the signed PDF" };
+      const failed = await upload(fetch, token, {
+        name: safeDriveName(`${req.title} (signed).pdf`),
+        mimeType: "application/pdf",
+        parent: folder,
+        bytes: new Uint8Array(await blob.arrayBuffer()),
+        tags: { fc_signed: req.id, fc_response: req.response_id ?? "", fc_form: form.id },
+        description: `Signed with Haikuform, from “${form.title}”.`,
+      });
+      if (failed) return failed;
+    }
+    const saved = await findByTag(fetch, token, "fc_signed", req.id, "");
+    if (!isResult(saved) && saved) {
+      await admin
+        .from("signature_requests")
+        .update({ drive_file_id: saved.id })
+        .eq("id", req.id);
+    }
+    return { ok: true, result: { folderId: folder, alreadyThere: Boolean(existing) } };
+  },
+);

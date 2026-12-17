@@ -587,6 +587,8 @@ function testPage(request: NextRequest, headers: Headers): NextResponse {
  * Pages like a shared report: the token is the key. */
 const APPROVAL_PAGE = /^\/a\/[A-Za-z0-9_-]{43}\/?$/;
 const REVIEW_PAGE = /^\/review\/[A-Za-z0-9_-]{43}\/?$/;
+/** A signer's signing page (P3 spec 28): private link, no Referer. */
+const SIGN_PAGE = /^\/s\/[A-Za-z0-9_-]{43}\/?$/;
 
 /** A shared results report (P2 spec 9): `/r/<slug>`. */
 const REPORT_PAGE = /^\/r\/[A-Za-z0-9]{22}\/?$/;
@@ -693,7 +695,12 @@ async function route(incoming: NextRequest, event: NextFetchEvent) {
     headers.delete(CUSTOM_DOMAIN_HEADER);
     return editPage(request, headers);
   }
-  if (REPORT_PAGE.test(path) || APPROVAL_PAGE.test(path) || REVIEW_PAGE.test(path)) {
+  if (
+    REPORT_PAGE.test(path) ||
+    APPROVAL_PAGE.test(path) ||
+    REVIEW_PAGE.test(path) ||
+    SIGN_PAGE.test(path)
+  ) {
     const headers = new Headers(request.headers);
     headers.delete(CUSTOM_DOMAIN_HEADER);
     return reportPage(request, headers);

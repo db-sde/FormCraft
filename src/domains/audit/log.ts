@@ -157,6 +157,12 @@ export type AuditAction =
   | "approval.bulk_approved"
   | "approval.override_approved"
   | "approval.override_cancelled"
+  | "signing_setup.saved"
+  | "signature.sent_by_hand"
+  | "signature.voided"
+  | "signature.email_changed"
+  | "signature.resent"
+  | "signature.downloaded"
   // P2 spec 13: sign-ins, workspace security and the log itself.
   | "auth.signed_in"
   | "auth.sign_in_failed"

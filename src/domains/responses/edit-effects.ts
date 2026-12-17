@@ -14,6 +14,7 @@ import "@/domains/connectors/registry";
 import { enqueueConnectorSyncs } from "@/domains/connectors/links";
 import { queueDocuments, runDocumentsNow } from "@/domains/doc-templates/jobs";
 import { afterApprovalEdit } from "@/domains/approvals/engine";
+import { afterResponseEdit as afterSigningEdit } from "@/domains/signatures/engine";
 import { formatAnswerValue } from "./format";
 import type { EditSettings } from "./edit-settings";
 
@@ -68,6 +69,12 @@ export async function afterRespondentEdit(
   // an edit nobody asked for runs the current step again.
   await afterApprovalEdit(admin, edit.responseId, { send: options.send }).catch((e) =>
     report(e, "approval"),
+  );
+  // E-signatures (P3 spec 28): a request not yet signed by everyone is
+  // voided ("The answers changed after this was sent"); a new one starts
+  // when the form starts one for every new response.
+  await afterSigningEdit(admin, edit.responseId, { send: options.send }).catch((e) =>
+    report(e, "signing"),
   );
 
   if (edit.settings.notify) {

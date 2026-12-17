@@ -65,6 +65,15 @@ export async function POST(request: NextRequest) {
     .eq("provider_message_id", event.messageId)
     .maybeSingle();
 
+  // A signer's email bounced (P3 spec 28): their request pauses.
+  if (event.kind === "hard_bounce") {
+    const { pauseForBounce } = await import("@/domains/signatures/engine");
+    await pauseForBounce(admin, event.messageId).catch((error) =>
+      console.error(
+        JSON.stringify({ event: "signature_bounce_failed", error: String(error) }),
+      ),
+    );
+  }
   if (event.kind === "hard_bounce" || event.kind === "complaint") {
     const addresses = [...new Set([...event.to, ...(row ? [row.recipient] : [])])];
     if (addresses.length > 0) {

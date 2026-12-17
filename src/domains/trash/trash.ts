@@ -3,6 +3,7 @@ import type { Database, Json } from "@/lib/supabase/database.types";
 import { removeTrashedResponseFiles, removeUploadFiles } from "@/domains/uploads/cleanup";
 import { appInfo } from "@/domains/connectors/catalog";
 import { queueTrashEvents, type TrashEvent } from "./events";
+import { voidForResponses } from "@/domains/signatures/engine";
 import {
   DAY_MS,
   daysLeft,
@@ -208,6 +209,9 @@ export async function trashResponses(
     });
     if (error) throw error;
   }
+
+  // E-signatures (P3 spec 28): likewise, its signing requests.
+  await voidForResponses(admin, input.responseIds, input.actor.name || "A member");
 
   let count = 0;
   // Several calls, so one isn't too large for a statement.

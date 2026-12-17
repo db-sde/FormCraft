@@ -1062,3 +1062,40 @@ scored_with}`) and saves it in the submit transaction.
 - pg_cron `haikuform-approvals` every 15 minutes calls
   `/api/cron/approvals` (reminders, timeouts, stuck steps).
 - Members read all four tables; the server writes.
+
+## E-signatures (migration 148, P3 spec 28)
+
+- `forms.signing_setup` jsonb: the form's setup (document, signers,
+  fields, settings).
+- `signature_requests`: one per document sent (`status`, `source_kind`,
+  `source_ref`, `title`, `original_path`/`original_sha256`,
+  `page_count`, `fields` as placed, `settings`, `made_by`
+  trigger/automation/manual/edit, `expires_at`, `sealed_path`,
+  `sealed_sha256` (unique), `sealed_at`, `copies_sent_at`,
+  `drive_file_id`, `void_reason`, `pause_reason`, `error`, job columns
+  `attempts`/`next_attempt_at`/`locked_until`, and `audit_count`/
+  `audit_last_hash`). One trigger-made request per response.
+- `signers`: per request (`position`, `slot`, `name`, `email`,
+  `label`, `is_respondent`, `on_ending`, `token_version`,
+  `token_hash`, `status` waiting/sent/opened/signed/declined, the
+  signature as SVG and PNG, initials, `values`, `decline_reason`,
+  times, reminders, `last_message_id` for bounces, the email code's
+  hash, tries and expiry, `sign_ip`, `sign_user_agent`).
+- `signature_audit_events`: append-only, hash-chained (`prev_hash`,
+  `hash`); no insert, update or delete grant for any role.
+  `private.signature_audit_append` is the only writer.
+- Service-role functions: `signature_audit_add`,
+  `signature_audit_intact`, `signature_start`, `signature_open`,
+  `signature_sign` (row-locked, works out who's next), `signature_decline`,
+  `signature_void`, `signing_seal_key`/`signing_seal_key_store` (the
+  sealing certificate in Vault). `signature_audit_intact_for_member`
+  for signed-in members.
+- `spend_usage` counts `signing_requests` per workspace (no agency
+  pooling).
+- Storage bucket `signatures` (private, PDFs, 50 MB): originals,
+  sealed copies and uploaded fixed PDFs; deletions are queued in
+  `private.storage_deletions`.
+- pg_cron `haikuform-signatures` every 5 minutes calls
+  `/api/cron/signatures` (prepare, seal, reminders, expiry).
+- Members read requests, signers (not the token or code columns'
+  meaning) and events; the server writes.

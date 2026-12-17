@@ -28,6 +28,8 @@ export type EndingExtras = {
   documents?: EndingDocumentLink[];
   /** P3 spec 26: the approval status page for this response. */
   approvalStatus?: string;
+  /** P3 spec 28: the respondent's signing link (they sign first). */
+  signing?: string;
 };
 
 /** A document the ending page asks after (its own 24-hour link). */

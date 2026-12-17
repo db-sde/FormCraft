@@ -280,6 +280,24 @@ test.describe("smoke: every page renders cleanly", () => {
       signedIn["/forms/[id]/responses/reports"] = `/forms/${formId}/responses/reports`;
       signedIn["/forms/[id]/responses/reports/[reportId]"] =
         `/forms/${formId}/responses/reports/${report!.id}`;
+      // A signing request's page (P3 spec 28), for one that was cancelled.
+      const { data: signing } = await adminClient()
+        .from("signature_requests")
+        .insert({
+          workspace_id: workspace!.id,
+          form_id: formId,
+          response_id: responseId,
+          title: "Offer letter",
+          source_kind: "response_pdf",
+          made_by: "manual",
+          status: "voided",
+          void_reason: "Sent by mistake",
+          expires_at: new Date(Date.now() + 86_400_000).toISOString(),
+        })
+        .select("id")
+        .single();
+      signedIn["/forms/[id]/signatures/[requestId]"] =
+        `/forms/${formId}/signatures/${signing!.id}`;
       for (const [route, path] of Object.entries(signedIn)) {
         await expectHealthy(page, path, problems);
         visited.add(route);
@@ -340,6 +358,17 @@ test.describe("smoke: every page renders cleanly", () => {
         page.getByRole("heading", { name: "This link isn't valid" }),
       ).toBeVisible();
       visited.add("/review/[token]");
+      // A signing link that doesn't work (P3 spec 28), and the verify page.
+      await expectHealthy(page, `/s/${"x".repeat(43)}`, problems);
+      await expect(
+        page.getByRole("heading", { name: "This link isn't valid" }),
+      ).toBeVisible();
+      visited.add("/s/[token]");
+      await expectHealthy(page, "/verify", problems);
+      await expect(
+        page.getByRole("heading", { name: "Check a signed document" }),
+      ).toBeVisible();
+      visited.add("/verify");
       await expectHealthy(page, `/r/${reportSlug}`, problems);
       await expect(
         page.getByRole("heading", { name: "This report is paused" }),

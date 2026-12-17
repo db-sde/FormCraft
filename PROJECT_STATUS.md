@@ -9,9 +9,22 @@ Owner's order: quick wins first (55, 54, 52, 49, 56, 57), then tracks
 A (29, 30, 26, 28, 27, 31), B (39, 40, 41, 42, 62), C (58, 50) and
 D (59, 60, 51, 38). See DECISIONS.md (2026-12-16).
 
+- **Spec 28, e-signature workflows: built, on `claude/hardening`, not
+  deployed** (migration 148 not applied to production yet).
+  - Integrations → E-signatures: the document (template, fillable PDF,
+    uploaded PDF or the response), fields dragged onto its pages per
+    signer, signers in order, start when, expiry, reminders, email
+    code, copies, Drive, and the legal note.
+  - Signers sign at `/s/{token}` (Draw or Type, consent, Decline); the
+    respondent from the ending page. Sealed PDF with an audit
+    certificate and a hash-chained trail; `/verify` checks a copy.
+  - Request page `/forms/{id}/signatures/{request}`: signers, hashes,
+    "Audit trail intact", audit table and CSV, cancel, change email,
+    resend. Response page: Signatures panel and "Send for signing".
+  - "When an automation asks" waits for spec 27.
 - **Spec 26, approval workflows: built, on `claude/hardening`, not
   deployed** (migration 147 not applied to production yet). Next: spec
-  28, then the rest of tracks A–D; all migrations go to production
+  27, then the rest of tracks A–D; all migrations go to production
   together at the end, with the owner's OK.
   - Integrations → Approvals: steps (any one / everyone), approvers
     (member, email, from an answer), backup, conditions, start when,

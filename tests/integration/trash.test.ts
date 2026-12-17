@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import {
@@ -11,6 +11,9 @@ import {
   trashForm,
   trashResponses,
 } from "@/domains/trash";
+
+// Trash cancels signing requests (P3 spec 28), whose module is server-only.
+vi.mock("server-only", () => ({}));
 
 /**
  * Trash (P1 spec 11) against the real database: forms, folders and

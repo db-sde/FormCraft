@@ -1,5 +1,7 @@
 import { ApprovalFlowBuilder } from "@/components/approvals/flow-builder";
 import { editorFlow } from "@/domains/approvals/manage";
+import { SigningSetupEditor } from "@/components/signatures/signing-setup";
+import { editorSetup as editorSigningSetup } from "@/domains/signatures/manage";
 import { CONNECTOR_PLAN_FEATURE } from "@/domains/connectors/plans";
 import { notOnPlanMessage } from "@/domains/billing/entitlements";
 import { UPLOAD_ANSWER_TYPES } from "@/domains/forms/schema/question-types";
@@ -66,6 +68,7 @@ import {
   DatabaseZap,
   ListChecks,
   MailCheck,
+  PenLine,
   MessageSquare,
 } from "lucide-react";
 import { PaymentPanel } from "@/components/integrations/payment-panel";
@@ -317,12 +320,14 @@ export default async function IntegrationsPage({
         .order("created_at"),
     ]);
   // Approvals (P3 spec 26): the flow, and who can be asked.
-  const [approvalFlow, { data: memberRows }] = await Promise.all([
+  const [approvalFlow, { data: memberRows }, signingSetup] = await Promise.all([
     editorFlow(createAdminClient(), formId),
     supabase
       .from("workspace_members")
       .select("user_id, profiles(full_name, email)")
       .eq("workspace_id", workspace.id),
+    // E-signatures (P3 spec 28).
+    editorSigningSetup(createAdminClient(), formId),
   ]);
   const approvalMembers = (memberRows ?? []).flatMap((m) => {
     const p = m.profiles as { full_name: string | null; email: string | null } | null;
@@ -471,6 +476,7 @@ export default async function IntegrationsPage({
     lookups: lookups.length,
     pdf: documents.some((d) => d.enabled),
     approvals: approvalFlow.saved && approvalFlow.flow.enabled,
+    signatures: signingSetup.enabled,
     analytics: !!(
       tracking?.ga_measurement_id ||
       tracking?.gtm_container_id ||
@@ -495,6 +501,7 @@ export default async function IntegrationsPage({
       lookups: entitlements.data_lookups ? null : minimumPlan("data_lookups"),
       pdf: entitlements.pdf_documents ? null : minimumPlan("pdf_documents"),
       approvals: entitlements.approvals ? null : minimumPlan("approvals"),
+      signatures: entitlements.signatures ? null : minimumPlan("signatures"),
       analytics: entitlements.tracking_pixels ? null : minimumPlan("tracking_pixels"),
       meta: entitlements.meta_capi ? null : minimumPlan("meta_capi"),
     },
@@ -1185,6 +1192,37 @@ export default async function IntegrationsPage({
                   steps: entitlements.approval_steps,
                   approvers: entitlements.approvers_per_step,
                 }}
+              />
+            )}
+          </Section>
+        );
+      case "signatures":
+        return (
+          <Section
+            icon={<PenLine />}
+            tint="choice"
+            title="E-signatures"
+            description="After a response, have a document signed: the respondent first, then the people you list, in order. Everyone gets the sealed PDF with its audit trail."
+          >
+            {!entitlements.signatures && (
+              <p className="text-muted-foreground text-sm">
+                {notOnPlanMessage("signatures")}
+              </p>
+            )}
+            {schema && (
+              <SigningSetupEditor
+                formId={formId}
+                initial={signingSetup}
+                questions={schema.questions
+                  .filter((q) => !["statement", "page_break"].includes(q.type as string))
+                  .map((q) => ({ id: q.id, label: q.label, type: q.type }))}
+                templates={(docTemplates ?? []).map((t) => ({ id: t.id, name: t.name }))}
+                fillablePdfs={(pdfTemplates ?? []).map((t) => ({
+                  id: t.id,
+                  name: t.name,
+                }))}
+                allowed={entitlements.signatures}
+                signerLimit={Number(entitlements.signers_per_request ?? 0) || 1}
               />
             )}
           </Section>

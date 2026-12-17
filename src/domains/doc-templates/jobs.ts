@@ -451,18 +451,28 @@ export async function fillTemplate(
   template: Printable,
   scope: Scope,
   format: "pdf" | "docx",
+  /** For signing (P3 spec 28): signing boxes print as links whose
+   * places the signing request reads back (signatures/pdf.ts). */
+  options: {
+    markSignBoxes?: (html: string) => string;
+    markWordBoxes?: (html: string) => string;
+  } = {},
 ): Promise<{ bytes: Uint8Array; fileName: string; pages?: number }> {
   const settings = parseDocSettings(template.settings);
   const page = parseDocPage(template.page);
   const fileName = safeFileName(renderText(settings.fileName, scope), format);
   if (template.kind === "html") {
-    const printed = await printPdf(renderHtml(template.html ?? "", scope), {
-      size: page.size,
-      marginMm: page.marginMm,
-      pageNumbers: page.pageNumbers,
-      header: renderText(page.header, scope),
-      footer: renderText(page.footer, scope),
-    });
+    const html = renderHtml(template.html ?? "", scope);
+    const printed = await printPdf(
+      options.markSignBoxes ? options.markSignBoxes(html) : html,
+      {
+        size: page.size,
+        marginMm: page.marginMm,
+        pageNumbers: page.pageNumbers,
+        header: renderText(page.header, scope),
+        footer: renderText(page.footer, scope),
+      },
+    );
     return { bytes: printed.bytes, fileName, pages: printed.pages };
   }
   const { data: file } = await admin.storage
@@ -472,11 +482,15 @@ export async function fillTemplate(
     throw new RenderError("The Word template's file is missing. Upload it again.", false);
   const filled = fillDocx(new Uint8Array(await file.arrayBuffer()), scope);
   if (format === "docx") return { bytes: filled, fileName };
-  const printed = await printPdf(await docxToHtml(filled), {
-    size: page.size,
-    marginMm: page.marginMm,
-    pageNumbers: page.pageNumbers,
-  });
+  const wordHtml = await docxToHtml(filled);
+  const printed = await printPdf(
+    options.markWordBoxes ? options.markWordBoxes(wordHtml) : wordHtml,
+    {
+      size: page.size,
+      marginMm: page.marginMm,
+      pageNumbers: page.pageNumbers,
+    },
+  );
   return { bytes: printed.bytes, fileName, pages: printed.pages };
 }
 

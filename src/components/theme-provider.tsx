@@ -11,10 +11,10 @@ import { ThemeProvider as NextThemesProvider } from "next-themes";
  */
 /**
  * Public pages people outside the workspace see (forms, shared reports,
- * approval review and status pages) keep the light look whatever the
+ * approval review and status pages, signing and verify pages) keep the light look whatever the
  * viewer's own theme is.
  */
-const LIGHT_ONLY = ["/f/", "/r/", "/a/", "/review/"];
+const LIGHT_ONLY = ["/f/", "/r/", "/a/", "/review/", "/s/", "/verify"];
 
 export function ThemeProvider({
   children,

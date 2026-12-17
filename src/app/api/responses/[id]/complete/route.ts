@@ -1,4 +1,5 @@
 import { advance as advanceApproval, startApproval } from "@/domains/approvals/engine";
+import { processSignatureJobs, startForResponse } from "@/domains/signatures/engine";
 import { endingExtras } from "@/domains/responses/after-submit";
 import { parseFormSchema } from "@/domains/forms/schema/validate";
 import { z } from "zod";
@@ -474,9 +475,28 @@ async function complete(
       );
     }
 
+    // E-signatures (P3 spec 28): the request starts now and its document
+    // is prepared after the reply; a respondent who signs first gets
+    // their signing link on the ending page.
+    const signing =
+      result.alreadyCompleted || parsed.data.trap
+        ? null
+        : await startForResponse(admin, id).catch((error) => {
+            reportError(error, { operation: "submit.signing", responseId: id });
+            return null;
+          });
+    if (signing) {
+      after(() =>
+        processSignatureJobs(admin, {}, { requestId: signing.requestId }).catch((error) =>
+          reportError(error, { operation: "submit.signing_prepare", responseId: id }),
+        ),
+      );
+    }
+
     const reply = NextResponse.json({
       endingId: result.endingId,
       ...(approval?.statusUrl ? { approvalStatus: approval.statusUrl } : {}),
+      ...(signing?.signUrl ? { signing: `${signing.signUrl}?from=ending` } : {}),
       ...extras,
       ...(documents.length ? { documents } : {}),
       ...(editLink?.viaEnding

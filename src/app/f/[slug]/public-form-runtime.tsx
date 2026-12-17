@@ -1294,6 +1294,12 @@ export function PublicFormRuntime({
             /^https?:\/\/[^\s]+\/a\/[A-Za-z0-9_-]{43}$/.test(data.approvalStatus)
               ? data.approvalStatus
               : undefined,
+          // The document they sign first (P3 spec 28).
+          signing:
+            typeof data.signing === "string" &&
+            /^https?:\/\/[^\s]+\/s\/[A-Za-z0-9_-]{43}\?from=ending$/.test(data.signing)
+              ? data.signing
+              : undefined,
           // Their link to change their answers (P2 spec 6).
           editLink:
             data.editLink && /^https?:\/\//.test(data.editLink.url)

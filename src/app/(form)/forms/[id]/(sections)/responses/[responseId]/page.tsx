@@ -1,6 +1,12 @@
 import { ResponseApproval } from "@/components/approvals/response-approval";
 import { responseApprovalPanel } from "@/domains/approvals/pages";
+import { ResponseSignatures } from "@/components/signatures/response-signatures";
+import {
+  editorSetup as signingSetupOf,
+  responseSignatures,
+} from "@/domains/signatures/manage";
 import { canAdmin } from "@/domains/workspaces/team";
+import { canEdit } from "@/domains/workspaces";
 import { formatAmount, PROVIDER_LABEL } from "@/domains/payments/config";
 import { takenText } from "@/domains/quiz/outputs";
 import { NO_ANSWER_TIMED_OUT } from "@/domains/quiz/timer";
@@ -231,6 +237,18 @@ export default async function ResponseDetailPage({
         email: me.email ?? "",
       })
     : null;
+  // E-signatures (P3 spec 28): this response's signing requests, and
+  // "Send for signing" when the form has a setup.
+  const [signingRows, signingSetup] = await Promise.all([
+    responseSignatures(createAdminClient(), responseId),
+    signingSetupOf(createAdminClient(), formId),
+  ]);
+  const canSendForSigning =
+    !viewOnly &&
+    completed &&
+    entitlements.signatures &&
+    signingSetup.enabled &&
+    canEdit(workspace.role);
   // Paid controls are shown locked, with why, instead of refusing after a
   // click (QA FC15-62, FC15-66).
   const workflowLock = entitlements.response_workflow
@@ -661,6 +679,15 @@ export default async function ResponseDetailPage({
           documents={templateDocuments}
           templates={entitlements.document_templates ? docTemplates : []}
           canMake={!viewOnly && entitlements.document_templates}
+        />
+      )}
+
+      {(signingRows.length > 0 || canSendForSigning) && (
+        <ResponseSignatures
+          formId={formId}
+          responseId={responseId}
+          rows={signingRows}
+          canSend={canSendForSigning}
         />
       )}
 

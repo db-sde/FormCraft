@@ -19,6 +19,9 @@ export const WEBHOOK_EVENTS = [
   "response.updated",
   // P3 spec 26: an approver approved, rejected or asked for changes.
   "approval.decided",
+  // P3 spec 28: a signing request changed (sent, signed, declined,
+  // completed, cancelled, expired, paused).
+  "signature.updated",
 ] as const;
 export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number];
 
@@ -56,6 +59,8 @@ export type WebhookPayload = {
   /** approval.decided (P3 spec 26): one approver's decision, and where
    * the response's approval stands after it. */
   approval?: ApprovalPayload;
+  /** signature.updated (P3 spec 28): the signing request as it now is. */
+  signature?: SignaturePayload;
   /** The response's consent certificate (P2 spec 5), when it has one. */
   consentCertificateId?: string;
   /** A test response (P3 spec 55); absent on real ones. */
@@ -65,6 +70,17 @@ export type WebhookPayload = {
   /** An outcome quiz (P3 spec 56): `{key, label, points: {explorer: 11,
    * foodie: 7}, tie}`. A null key: no clear outcome. */
   outcome?: OutcomePayload;
+};
+
+export type SignaturePayload = {
+  requestId: string;
+  title: string;
+  /** preparing, sent, in_progress, sealing, completed, declined, expired,
+   * voided, paused, failed. */
+  status: string;
+  sealedSha256: string | null;
+  completedAt: string | null;
+  signers: { position: number; name: string; status: string; signedAt: string | null }[];
 };
 
 export type ApprovalPayload = {

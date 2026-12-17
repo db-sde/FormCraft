@@ -3226,6 +3226,7 @@ export type Database = {
           schedule_tz: string | null;
           seo: Json;
           seo_live: Json;
+          signing_setup: Json | null;
           slug: string;
           source_template_slug: string | null;
           staff_pause_message: string | null;
@@ -3296,6 +3297,7 @@ export type Database = {
           schedule_tz?: string | null;
           seo?: Json;
           seo_live?: Json;
+          signing_setup?: Json | null;
           slug: string;
           source_template_slug?: string | null;
           staff_pause_message?: string | null;
@@ -3365,6 +3367,7 @@ export type Database = {
           schedule_tz?: string | null;
           seo?: Json;
           seo_live?: Json;
+          signing_setup?: Json | null;
           slug?: string;
           source_template_slug?: string | null;
           staff_pause_message?: string | null;
@@ -6088,6 +6091,326 @@ export type Database = {
           },
         ];
       };
+      signature_audit_events: {
+        Row: {
+          at: string;
+          detail: string | null;
+          event: string;
+          id: number;
+          ip: unknown;
+          prev_hash: string | null;
+          request_id: string;
+          row_hash: string;
+          signer_id: string | null;
+          user_agent: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          at?: string;
+          detail?: string | null;
+          event: string;
+          id?: number;
+          ip?: unknown;
+          prev_hash?: string | null;
+          request_id: string;
+          row_hash: string;
+          signer_id?: string | null;
+          user_agent?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          at?: string;
+          detail?: string | null;
+          event?: string;
+          id?: number;
+          ip?: unknown;
+          prev_hash?: string | null;
+          request_id?: string;
+          row_hash?: string;
+          signer_id?: string | null;
+          user_agent?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "signature_audit_events_request_id_fkey";
+            columns: ["request_id"];
+            isOneToOne: false;
+            referencedRelation: "signature_requests";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "signature_audit_events_signer_id_fkey";
+            columns: ["signer_id"];
+            isOneToOne: false;
+            referencedRelation: "signers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      signature_requests: {
+        Row: {
+          attempts: number;
+          audit_count: number;
+          audit_last_hash: string | null;
+          automation_run_id: string | null;
+          completed_at: string | null;
+          copies_sent_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          drive_file_id: string | null;
+          error: string | null;
+          expires_at: string;
+          fields: Json;
+          form_id: string;
+          generated_document_id: string | null;
+          id: string;
+          is_test: boolean;
+          locked_until: string | null;
+          made_by: string;
+          next_attempt_at: string;
+          original_path: string | null;
+          original_sha256: string | null;
+          page_count: number | null;
+          pause_reason: string | null;
+          response_id: string | null;
+          sealed_at: string | null;
+          sealed_bytes: number | null;
+          sealed_path: string | null;
+          sealed_sha256: string | null;
+          settings: Json;
+          source_kind: string;
+          source_ref: string | null;
+          status: string;
+          title: string;
+          void_reason: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          audit_count?: number;
+          audit_last_hash?: string | null;
+          automation_run_id?: string | null;
+          completed_at?: string | null;
+          copies_sent_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          drive_file_id?: string | null;
+          error?: string | null;
+          expires_at: string;
+          fields?: Json;
+          form_id: string;
+          generated_document_id?: string | null;
+          id?: string;
+          is_test?: boolean;
+          locked_until?: string | null;
+          made_by: string;
+          next_attempt_at?: string;
+          original_path?: string | null;
+          original_sha256?: string | null;
+          page_count?: number | null;
+          pause_reason?: string | null;
+          response_id?: string | null;
+          sealed_at?: string | null;
+          sealed_bytes?: number | null;
+          sealed_path?: string | null;
+          sealed_sha256?: string | null;
+          settings?: Json;
+          source_kind: string;
+          source_ref?: string | null;
+          status?: string;
+          title: string;
+          void_reason?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          attempts?: number;
+          audit_count?: number;
+          audit_last_hash?: string | null;
+          automation_run_id?: string | null;
+          completed_at?: string | null;
+          copies_sent_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          drive_file_id?: string | null;
+          error?: string | null;
+          expires_at?: string;
+          fields?: Json;
+          form_id?: string;
+          generated_document_id?: string | null;
+          id?: string;
+          is_test?: boolean;
+          locked_until?: string | null;
+          made_by?: string;
+          next_attempt_at?: string;
+          original_path?: string | null;
+          original_sha256?: string | null;
+          page_count?: number | null;
+          pause_reason?: string | null;
+          response_id?: string | null;
+          sealed_at?: string | null;
+          sealed_bytes?: number | null;
+          sealed_path?: string | null;
+          sealed_sha256?: string | null;
+          settings?: Json;
+          source_kind?: string;
+          source_ref?: string | null;
+          status?: string;
+          title?: string;
+          void_reason?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "signature_requests_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "signature_requests_generated_document_id_fkey";
+            columns: ["generated_document_id"];
+            isOneToOne: false;
+            referencedRelation: "generated_documents";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "signature_requests_response_id_fkey";
+            columns: ["response_id"];
+            isOneToOne: false;
+            referencedRelation: "responses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "signature_requests_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      signers: {
+        Row: {
+          code_expires_at: string | null;
+          code_hash: string | null;
+          code_ok_at: string | null;
+          code_tries: number;
+          decline_reason: string | null;
+          email: string;
+          id: string;
+          initials_png: string | null;
+          is_respondent: boolean;
+          label: string | null;
+          last_message_id: string | null;
+          name: string;
+          next_reminder_at: string | null;
+          on_ending: boolean;
+          opened_at: string | null;
+          position: number;
+          reminders_sent: number;
+          request_id: string;
+          sent_at: string | null;
+          sign_ip: unknown;
+          sign_user_agent: string | null;
+          signature_kind: string | null;
+          signature_png: string | null;
+          signature_svg: string | null;
+          signed_at: string | null;
+          slot: number;
+          status: string;
+          token_hash: string | null;
+          token_version: number;
+          values: Json | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          code_expires_at?: string | null;
+          code_hash?: string | null;
+          code_ok_at?: string | null;
+          code_tries?: number;
+          decline_reason?: string | null;
+          email: string;
+          id?: string;
+          initials_png?: string | null;
+          is_respondent?: boolean;
+          label?: string | null;
+          last_message_id?: string | null;
+          name: string;
+          next_reminder_at?: string | null;
+          on_ending?: boolean;
+          opened_at?: string | null;
+          position: number;
+          reminders_sent?: number;
+          request_id: string;
+          sent_at?: string | null;
+          sign_ip?: unknown;
+          sign_user_agent?: string | null;
+          signature_kind?: string | null;
+          signature_png?: string | null;
+          signature_svg?: string | null;
+          signed_at?: string | null;
+          slot: number;
+          status?: string;
+          token_hash?: string | null;
+          token_version?: number;
+          values?: Json | null;
+          workspace_id: string;
+        };
+        Update: {
+          code_expires_at?: string | null;
+          code_hash?: string | null;
+          code_ok_at?: string | null;
+          code_tries?: number;
+          decline_reason?: string | null;
+          email?: string;
+          id?: string;
+          initials_png?: string | null;
+          is_respondent?: boolean;
+          label?: string | null;
+          last_message_id?: string | null;
+          name?: string;
+          next_reminder_at?: string | null;
+          on_ending?: boolean;
+          opened_at?: string | null;
+          position?: number;
+          reminders_sent?: number;
+          request_id?: string;
+          sent_at?: string | null;
+          sign_ip?: unknown;
+          sign_user_agent?: string | null;
+          signature_kind?: string | null;
+          signature_png?: string | null;
+          signature_svg?: string | null;
+          signed_at?: string | null;
+          slot?: number;
+          status?: string;
+          token_hash?: string | null;
+          token_version?: number;
+          values?: Json | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "signers_request_id_fkey";
+            columns: ["request_id"];
+            isOneToOne: false;
+            referencedRelation: "signature_requests";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "signers_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       signup_sources: {
         Row: {
           created_at: string;
@@ -8628,6 +8951,51 @@ export type Database = {
         }[];
       };
       shares_workspace_with: { Args: { target_user_id: string }; Returns: boolean };
+      signature_audit_add: {
+        Args: {
+          p_detail: string;
+          p_event: string;
+          p_ip: unknown;
+          p_request: string;
+          p_signer: string;
+          p_ua: string;
+        };
+        Returns: number;
+      };
+      signature_audit_intact: { Args: { p_request: string }; Returns: boolean };
+      signature_audit_intact_for_member: {
+        Args: { p_request: string };
+        Returns: boolean;
+      };
+      signature_decline: {
+        Args: { p_ip: unknown; p_reason: string; p_signer: string; p_ua: string };
+        Returns: string;
+      };
+      signature_open: {
+        Args: { p_ip: unknown; p_signer: string; p_ua: string; p_via: string };
+        Returns: boolean;
+      };
+      signature_sign: {
+        Args: {
+          p_fields: number;
+          p_initials: string;
+          p_ip: unknown;
+          p_kind: string;
+          p_png: string;
+          p_signer: string;
+          p_svg: string;
+          p_ua: string;
+          p_values: Json;
+        };
+        Returns: Json;
+      };
+      signature_start: { Args: { p_request: string }; Returns: string[] };
+      signature_void: {
+        Args: { p_reason: string; p_request: string; p_who: string };
+        Returns: boolean;
+      };
+      signing_seal_key: { Args: Record<PropertyKey, never>; Returns: string };
+      signing_seal_key_store: { Args: { p_p12: string }; Returns: string };
       sitemap_forms: {
         Args: Record<PropertyKey, never>;
         Returns: {

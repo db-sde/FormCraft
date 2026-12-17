@@ -1173,3 +1173,33 @@ reason?}`: a member deciding their own step, or an admin overriding
   `approval: {decisionId, step, stepName, round, status,
 responseStatus, approver, comment, decidedAt}` (`status` is this
   decision, `responseStatus` the response's approval after it).
+
+## E-signatures (P3 spec 28)
+
+- `PUT /api/forms/{id}/signatures` `{setup}`: editors, Pro and up.
+  Switched on, the setup must be complete (each problem named).
+- `POST /api/forms/{id}/signatures/upload` (multipart `file`): a fixed
+  PDF to sign; 20 MB, 50 pages; `{ok, ref, name, pages}`.
+- `GET /api/forms/{id}/signatures/sample?kind=&ref=`: the document the
+  setup places fields on (template tag fields in `x-tag-fields`).
+- `POST /api/forms/{id}/responses/{responseId}/signatures`: "Send for
+  signing"; `{ok, requestId}` or 429 at the month's limit.
+- `POST /api/forms/{id}/signatures/{requestId}` `{action: "void",
+reason} | {action: "change_email", signerId, email} | {action:
+"resend", days}`: editors.
+- `GET /api/forms/{id}/signatures/{requestId}/download`: a 10-minute
+  link to the sealed PDF. `…/audit.csv`: the trail as CSV.
+- `POST /api/sign/{token}` `{action: "sign", consent, kind, signature,
+initials?, values} | {action: "decline", reason} | {action:
+"send_code"} | {action: "check_code", code}`: the signer's link, no
+  login; 30 a minute per link, 60 per IP.
+- `GET /api/sign/{token}/document`: the PDF being signed, while it can
+  be signed.
+- `POST /api/sign/verify` `{sha256}`: `{found, sealedAt}`.
+- `POST /api/cron/signatures`: pg_cron only.
+- Pages: `/s/{token}` (signer) and `/verify`.
+- `POST /api/responses/{id}/complete` returns `signing` (the signing
+  link) when the respondent signs on the ending page.
+- Webhook event `signature.updated`: the response payload plus
+  `signature: {requestId, title, status, sealedSha256, completedAt,
+signers[{position, name, status, signedAt}]}`.

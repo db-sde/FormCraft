@@ -7282,3 +7282,83 @@ definer` function (service role only) that locks the attempt row
 - **Audit:** `approval_flow.saved`, `approval.decided`,
   `approval.bulk_approved`, `approval.override_approved`,
   `approval.override_cancelled`.
+
+## 2026-12-17 — P3 pack, spec 28: e-signature workflows (migration 148)
+
+- **Plan:** `signatures` on Pro and up. `signing_requests_per_month`:
+  Pro 50, Business 500, Agency and Enterprise 1,000;
+  `signers_per_request`: Pro 5, the rest 10. The count is the
+  workspace's own (an agency's client workspaces don't pool it, unlike
+  other usage) and resets at the start of each month. The 51st request
+  on Pro is refused: "You've used 50 of 50 signing requests this month."
+- **What is signed:** a document from a template (spec 29), a fillable
+  PDF filled from the response (spec 30), a fixed PDF the owner uploads
+  (20 MB, 50 pages, no passwords), or the response as a PDF. The
+  original is stored and hashed before anyone signs.
+- **Fields:** Signature, Initials, Date signed, Full name, Text box,
+  Checkbox, each for a signer, dragged (or clicked) onto the page in
+  the setup. Stored as PDF points from the page's bottom left, so they
+  land in the same place whatever the screen. A field on a page past
+  the document's end moves to its last page. Templates can place them
+  with `{{sign.signerN}}` tags: the printed box becomes a link to a
+  marker host, its rectangle is read back as a field, and the link is
+  removed.
+- **Signers:** up to the plan's limit, in order; the same order number
+  signs at the same time. Signer 1 can be the respondent, who by
+  default signs straight from the ending page (no email). Others get
+  "Review and sign" emails when their turn comes. Each signer's link is
+  an HMAC of their id and a version number with the `signing-link`
+  key, so reminders resend the same link and changing the email bumps
+  the version, which kills the old link. Only its sha-256 is stored.
+- **Opening is not signing:** a GET of `/s/{token}` (what mail scanners
+  do) records "opened" once and nothing else. Signing is a POST that
+  needs the consent box, a signature, and every required field;
+  optionally an emailed 6-digit code first (10 minutes, 5 tries, 3
+  codes an hour).
+- **Sealing:** when the last signer signs, the request goes to
+  `sealing`; the job stamps the fields, flattens the form, adds a
+  footer to every page ("Signed with Haikuform · Request … · Check this
+  copy at …/verify") and an audit certificate page (times in UTC, each
+  signer's email, IP and device, the original's SHA-256), then signs
+  the PDF with Haikuform's own certificate (PKCS#7, kept in Supabase
+  Vault, made on first use). The footer can't carry the sealed file's
+  own hash, so it carries the request id and the verify link; the
+  sealed SHA-256 is stored and shown on the request page.
+- **Verify page:** `/verify` hashes the file in the browser and sends
+  only the hash; the answer is the sealing date or "No match". The file
+  never leaves the device.
+- **Audit trail:** `signature_audit_events` is append-only (no update
+  or delete for any role, the service role included); each event
+  stores the hash of the one before. The request page says "Audit
+  trail intact" or "damaged" by recomputing the chain; the test deletes
+  a row as the database owner to prove it notices. CSV export in UTC and
+  IST, with spreadsheet formulas neutralised.
+- **Statuses:** preparing, sent, in progress, sealing, completed,
+  declined, expired, cancelled (voided), paused, failed. Preparing,
+  sealing and failed are ours (jobs retry at 1, 5 and 30 minutes; a
+  document that can't be made fails with the reason).
+- **Declining** needs a reason of 5 characters or more; signing stops
+  for everyone and the owners and earlier signers are emailed.
+- **Reminders and expiry** (pg_cron every 5 minutes): every 3 days
+  (1–7), up to 3 (0–5); links expire after 30 days (1–90). An expired
+  request can be resent with a new date. A hard bounce pauses the
+  request ("Email to signer N bounced") until the owner changes that
+  signer's email.
+- **Edits and Trash:** a response edited before everyone signed voids
+  its request ("The answers changed after this was sent"); a new one
+  starts when the form starts one for every response. A response sent
+  to Trash voids its unfinished requests ("The response went to
+  Trash").
+- **When it starts:** every new response, when an automation asks
+  (stored; spec 27 starts it), or only by hand ("Send for signing" on
+  the response page).
+- **After sealing:** everyone gets the signed PDF attached (on by
+  default), optionally saved to the form's Google Drive folder, and a
+  `signature.updated` webhook fires on each change of status.
+- **Legal note:** shown on the setup page: simple electronic
+  signatures, and in India some documents need Aadhaar eSign or a DSC
+  and some can't be signed electronically. We don't do Aadhaar eSign.
+- **Audit (workspace log):** `signing_setup.saved`,
+  `signature.sent_by_hand`, `signature.voided`,
+  `signature.email_changed`, `signature.resent`,
+  `signature.downloaded`.

@@ -34,6 +34,32 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "Approvals (P3 spec 26): bulk approve, only responses the member's own client can see and only their own pending rows.",
   "src/app/api/forms/[id]/responses/[responseId]/approval/route.ts":
     "Approvals (P3 spec 26): a member's decision or an admin's override, after the response is checked with the member's client.",
+  "src/app/s/[token]/page.tsx":
+    "E-signatures (P3 spec 28): a signer's page, found by the hash of their link's token; no session. Opening it only records 'opened'.",
+  "src/app/api/sign/[token]/route.ts":
+    "E-signatures (P3 spec 28): signing, declining or an email code from the signer's link; the token is the only key, rate limited per link and IP.",
+  "src/app/api/sign/[token]/document/route.ts":
+    "E-signatures (P3 spec 28): the document for the signer's link from the private signatures bucket, only while it can be signed.",
+  "src/app/api/sign/verify/route.ts":
+    "E-signatures (P3 spec 28): the public verify page asks by SHA-256 only and gets back the sealing date or nothing; rate limited per IP.",
+  "src/app/api/cron/signatures/route.ts":
+    "E-signatures (P3 spec 28): preparing, sealing, reminders and expiry across workspaces, behind CRON_SECRET.",
+  "src/app/api/forms/[id]/signatures/route.ts":
+    "E-signatures (P3 spec 28): saving a form's signing setup after the editor and plan check; the setup is checked against the form by the server.",
+  "src/app/api/forms/[id]/signatures/upload/route.ts":
+    "E-signatures (P3 spec 28): a fixed PDF to sign, after an editor and plan check, into the private signatures bucket under the form's path; rate limited per member.",
+  "src/app/api/forms/[id]/signatures/sample/route.ts":
+    "E-signatures (P3 spec 28): the document the setup page places fields on, after an editor check; nothing is stored, rate limited per member.",
+  "src/app/api/forms/[id]/signatures/[requestId]/route.ts":
+    "E-signatures (P3 spec 28): cancel, change a signer's email or resend, after the request is found with the member's own client and an editor check.",
+  "src/app/api/forms/[id]/signatures/[requestId]/download/route.ts":
+    "E-signatures (P3 spec 28): a 10-minute signed link to the sealed PDF, after the request is found with the member's client and view_responses is checked.",
+  "src/app/api/forms/[id]/signatures/[requestId]/audit.csv/route.ts":
+    "E-signatures (P3 spec 28): the audit trail as CSV, after the request is found with the member's own client.",
+  "src/app/api/forms/[id]/responses/[responseId]/signatures/route.ts":
+    "E-signatures (P3 spec 28): 'Send for signing' after the response is found with the member's client and an editor check; counts against the plan's monthly limit.",
+  "src/app/(form)/forms/[id]/(sections)/signatures/[requestId]/page.tsx":
+    "E-signatures (P3 spec 28): the request page reads signers and the audit trail (service-role only tables) after the request is found with the member's own client.",
   "src/app/api/forms/[id]/pdf-templates/route.ts":
     "uploading a fillable PDF (P3 spec 30): after an editor and plan check, reads its fields, stores it in the private templates bucket and writes the row (server-written table); rate limited per member",
   "src/app/api/forms/[id]/pdf-templates/[templateId]/route.ts":

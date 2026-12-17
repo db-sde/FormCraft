@@ -32,7 +32,8 @@ export type SigningPurpose =
   | "prefill-lock"
   | "report-access"
   | "document-download"
-  | "approval-link";
+  | "approval-link"
+  | "signing-link";
 
 function appSecret(value = process.env.APP_SECRET): string {
   if (!value) throw new Error("APP_SECRET is not set");

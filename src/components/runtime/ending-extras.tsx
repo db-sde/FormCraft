@@ -41,6 +41,27 @@ export function EndingExtrasView({
       {extras.documents && extras.documents.length > 0 && (
         <EndingDocuments documents={extras.documents} />
       )}
+      {extras.signing && (
+        <section
+          aria-label="Sign the document"
+          data-testid="ending-signing"
+          className="flex w-full max-w-[460px] flex-col gap-2 rounded-(--st-br) border border-(--st-line) p-4 text-left"
+        >
+          <p className="text-[15px] font-semibold text-(--st-text)">
+            One more step: sign the document
+          </p>
+          <p className="text-[13px] text-(--st-muted)">
+            Review it and sign. The others sign after you, and everyone gets the signed
+            copy.
+          </p>
+          <a
+            href={extras.signing}
+            className="w-fit rounded-(--st-br) bg-(--st-primary) px-4 py-2 text-[14px] font-semibold text-(--st-on-primary)"
+          >
+            Review and sign
+          </a>
+        </section>
+      )}
       {extras.approvalStatus && (
         <section
           aria-label="Your approval"
