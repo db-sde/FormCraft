@@ -9,8 +9,9 @@ Owner's order: quick wins first (55, 54, 52, 49, 56, 57), then tracks
 A (29, 30, 26, 28, 27, 31), B (39, 40, 41, 42, 62), C (58, 50) and
 D (59, 60, 51, 38). See DECISIONS.md (2026-12-16).
 
-- **Spec 57, dependent dropdowns: built, waiting for the owner's OK**
-  (migration 144 and the GeoNames load not on production yet).
+- **Spec 57, dependent dropdowns: deployed** (migration 144, 318aa33,
+  17 Dec 2026; GeoNames loaded on production: 252 countries, 3,933
+  regions, 172,430 places).
   - Add question → Dependent dropdowns: Places (Country, State, City, or
     Country and State), my own list, or a Google Sheet (Pro and up);
     one linked dropdown per level, tagged "level N". A dropdown's right
