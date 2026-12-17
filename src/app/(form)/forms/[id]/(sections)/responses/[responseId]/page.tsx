@@ -1,3 +1,6 @@
+import { ResponseApproval } from "@/components/approvals/response-approval";
+import { responseApprovalPanel } from "@/domains/approvals/pages";
+import { canAdmin } from "@/domains/workspaces/team";
 import { formatAmount, PROVIDER_LABEL } from "@/domains/payments/config";
 import { takenText } from "@/domains/quiz/outputs";
 import { NO_ANSWER_TIMED_OUT } from "@/domains/quiz/timer";
@@ -217,6 +220,17 @@ export default async function ResponseDetailPage({
     verifiedEmails(supabase, responseId),
     getWorkspacePlan(supabase, workspace.id),
   ]);
+  // Approvals (P3 spec 26): where this response stands, and the signed-in
+  // member's own decision when they're an approver of the current step.
+  const {
+    data: { user: me },
+  } = await supabase.auth.getUser();
+  const approval = me
+    ? await responseApprovalPanel(createAdminClient(), responseId, {
+        userId: me.id,
+        email: me.email ?? "",
+      })
+    : null;
   // Paid controls are shown locked, with why, instead of refusing after a
   // click (QA FC15-62, FC15-66).
   const workflowLock = entitlements.response_workflow
@@ -647,6 +661,15 @@ export default async function ResponseDetailPage({
           documents={templateDocuments}
           templates={entitlements.document_templates ? docTemplates : []}
           canMake={!viewOnly && entitlements.document_templates}
+        />
+      )}
+
+      {approval && (
+        <ResponseApproval
+          formId={formId}
+          responseId={responseId}
+          panel={approval}
+          canOverride={!viewOnly && canAdmin(workspace.role)}
         />
       )}
 

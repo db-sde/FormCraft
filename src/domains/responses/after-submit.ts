@@ -26,6 +26,8 @@ export type EndingExtras = {
   outcome?: EndingOutcome;
   /** P3 spec 29: documents from the owner's templates to download. */
   documents?: EndingDocumentLink[];
+  /** P3 spec 26: the approval status page for this response. */
+  approvalStatus?: string;
 };
 
 /** A document the ending page asks after (its own 24-hour link). */

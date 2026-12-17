@@ -7225,3 +7225,60 @@ definer` function (service role only) that locks the attempt row
   see responses, otherwise stand-in values (digits in comb boxes).
 - **Audit:** `pdf_template.uploaded`, `pdf_template.saved`,
   `pdf_template.deleted`, `pdf_template.form_made`.
+
+## 2026-12-17 — P3 pack, spec 26: approval workflows (migration 147)
+
+- **Flow:** one per form, up to 3 steps on Pro (5 approvers a step),
+  10 on Business, Agency and Enterprise (20 a step); `approvals`,
+  `approval_steps` and `approvers_per_step` plan keys. Steps run in
+  order; "Any one approves" or "Everyone approves"; one rejection
+  rejects the response. A step can run only when a condition on the
+  answers holds; a step that doesn't apply is skipped and the timeline
+  says so.
+- **Approvers:** a workspace member, an email address, or "from an
+  answer" (a choice question's options mapped to emails, so the
+  Department picks the approver). A backup approver takes the step
+  when no one else can decide. With "Don't let people approve their
+  own response" (on by default) an approver whose email matches the
+  respondent's is skipped. A step with nobody left stops the flow
+  ("No approver for Department: Legal") and emails the workspace
+  owners and admins.
+- **Start when:** every new response, or only responses matching a
+  condition. "From an automation" is stored but starts nothing until
+  spec 27.
+- **Versions:** saving changed steps makes a new flow version; a
+  response stays on the version it started with. New step rows are
+  written before the flow points at them, and a save made from an older
+  copy is refused ("Someone else saved this flow. Reload to see it.").
+- **Links:** each pending decision gets its own link,
+  `/review/{token}`; the respondent gets `/a/{token}`. Tokens are HMACs
+  of the row id with the `approval-link` signing key; only their
+  sha-256 is stored. Opening a link never decides: the decision is a
+  POST from the page. Both pages are sent with no Referer and
+  noindex, and are light-themed whatever the viewer's theme. The status
+  page never shows approver emails; names only when the owner turns
+  that on.
+- **Deciding:** Approve, Ask for changes, Reject; the last two need a
+  comment of 5 characters or more, which the approver may share with
+  the respondent. A second decision on a closed step gets "X already
+  approved this step at HH:MM. No decision is needed from you." Members
+  can also decide on the response page; admins can approve for
+  everyone or cancel, both with a reason, both audited.
+- **Ask for changes** emails the respondent an edit link (14 days,
+  outside the form's edit limit). Their edit starts the next round at
+  the same step or the first step (owner's choice), up to 5 rounds.
+- **Reminders and timeouts** (pg_cron every 15 minutes): first reminder
+  after 24 hours, then every 48, at most 3 (owner can change: 4–72,
+  24–168, 0–5). After 7 days (1–30) a step times out once: notify the
+  owners (default), approve, reject, or hand to the backup.
+- **Webhooks:** `approval.decided` per decision (dedupe on the
+  decision id). CSV adds "Approval", "Approval decided at (UTC)" and a
+  "Step N decision" column per step for the latest round. Responses
+  table: an Approval column, filter, and bulk Approve (50 at a time)
+  for the rows you can decide.
+- **Trash and members:** trashing a response cancels its pending
+  approvals; a member leaving the workspace has their pending rows
+  marked "Left the workspace" and the step goes to the backup or stops.
+- **Audit:** `approval_flow.saved`, `approval.decided`,
+  `approval.bulk_approved`, `approval.override_approved`,
+  `approval.override_cancelled`.

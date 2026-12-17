@@ -24,6 +24,7 @@ const SECTIONS = [
   { key: "apps", label: "Apps", group: "more" },
   { key: "lookups", label: "Data lookups", group: "more" },
   { key: "pdf", label: "PDF documents", group: "more" },
+  { key: "approvals", label: "Approvals", group: "more" },
   { key: "analytics", label: "Analytics & pixels", group: "more" },
   { key: "meta", label: "Meta Pixel & CAPI", group: "more" },
 ] as const;
@@ -57,6 +58,7 @@ const PITCH: Record<Exclude<SectionKey, "overview">, string> = {
   apps: "CRMs, email lists, databases and analytics.",
   lookups: "Fill answers from a sheet or API.",
   pdf: "Make a PDF of each response.",
+  approvals: "Send responses through approval steps.",
   analytics: "Google Analytics, Meta and GTM.",
   meta: "Leads and payments to Meta from the server too.",
 };
@@ -88,6 +90,8 @@ export function sectionStatuses(input: {
   apps: number;
   lookups: number;
   pdf: boolean;
+  /** Approvals (P3 spec 26): the flow is on. */
+  approvals: boolean;
   analytics: boolean;
   /** Meta Conversions API (Formflow features, stage 3). */
   meta: "on" | "needs_token" | "off";
@@ -149,6 +153,9 @@ export function sectionStatuses(input: {
         ? s(`${input.lookups} set up`, "ok", true, "lookups")
         : s(null, "off", false, "lookups"),
     pdf: input.pdf ? s("On", "ok", true, "pdf") : s(null, "off", false, "pdf"),
+    approvals: input.approvals
+      ? s("On", "ok", true, "approvals")
+      : s(null, "off", false, "approvals"),
     analytics: input.analytics
       ? s("On", "ok", true, "analytics")
       : s("Not connected", "off", false, "analytics"),

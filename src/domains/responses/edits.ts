@@ -20,7 +20,7 @@ import {
   lockedQuestions,
   readEditSettings,
   sameAnswer,
-  type EditSettings,
+  EditSettings,
   type LockReason,
 } from "./edit-settings";
 
@@ -67,6 +67,45 @@ async function formEdits(admin: Client, formId: string): Promise<FormEdits | nul
   );
   if (!entitlements.respondent_edits) return null;
   return { settings, workspaceName: ws.name };
+}
+
+/** The edit settings behind an approver's "Ask for changes" link: the
+ * form's own when it offers edits (without a limit on edits), otherwise
+ * the defaults. */
+async function approvalEdits(admin: Client, formId: string): Promise<FormEdits | null> {
+  const own = await formEdits(admin, formId);
+  if (own) return { ...own, settings: { ...own.settings, maxEdits: undefined } };
+  const { data } = await admin
+    .from("forms")
+    .select("deleted_at, workspaces!inner(name)")
+    .eq("id", formId)
+    .maybeSingle();
+  if (!data || data.deleted_at) return null;
+  return {
+    settings: EditSettings.parse({ enabled: true, viaEnding: false, viaEmail: false }),
+    workspaceName: (data.workspaces as unknown as { name: string }).name,
+  };
+}
+
+/**
+ * The private edit link "Ask for changes" sends (P3 spec 26), valid for
+ * `days` whatever the form's edit settings. It replaces any edit link
+ * the respondent had.
+ */
+export async function issueApprovalEditLink(
+  admin: Client,
+  responseId: string,
+  days: number,
+  now = new Date(),
+): Promise<{ token: string; expiresAt: string }> {
+  const token = randomBytes(32).toString("base64url");
+  const expiresAt = new Date(now.getTime() + days * 86_400_000).toISOString();
+  const { error } = await admin
+    .from("responses")
+    .update({ edit_token_hash: hashEditToken(token), edit_expires_at: expiresAt })
+    .eq("id", responseId);
+  if (error) throw error;
+  return { token, expiresAt };
 }
 
 export type IssuedEditLink = {
@@ -168,12 +207,17 @@ export async function resolveEditLink(
   const { data: r } = await admin
     .from("responses")
     .select(
-      "id, form_id, form_version_id, status, hidden_fields, random_seed, version, edit_count, edits_disabled, edit_expires_at, completed_at, form_versions!inner(schema), forms!inner(payment_config, archived_at)",
+      "id, form_id, form_version_id, status, hidden_fields, random_seed, version, edit_count, edits_disabled, edit_expires_at, completed_at, approval_status, form_versions!inner(schema), forms!inner(payment_config, archived_at)",
     )
     .eq("edit_token_hash", hashEditToken(token))
     .maybeSingle();
   if (!r || r.status !== "completed") return { ok: false, reason: "invalid" };
-  const edits = await formEdits(admin, r.form_id);
+  // An approver asked for changes (P3 spec 26): the link they sent works
+  // even when the form doesn't offer edits, and isn't held to a limit.
+  const changesAsked = r.approval_status === "changes_requested";
+  const edits = changesAsked
+    ? await approvalEdits(admin, r.form_id)
+    : await formEdits(admin, r.form_id);
   const form = r.forms as unknown as {
     payment_config: Json | null;
     archived_at: string | null;
@@ -184,7 +228,8 @@ export async function resolveEditLink(
     workspaceName,
   });
   if (!edits) return expired();
-  if (r.edits_disabled || form.archived_at) return expired(edits.workspaceName);
+  if ((r.edits_disabled && !changesAsked) || form.archived_at)
+    return expired(edits.workspaceName);
   if (r.edit_expires_at && new Date(r.edit_expires_at) <= now)
     return expired(edits.workspaceName);
   if (!r.edit_expires_at) {

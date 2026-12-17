@@ -1288,6 +1288,12 @@ export function PublicFormRuntime({
                   typeof d.token === "string",
               )
             : undefined,
+          // Where their approval stands (P3 spec 26).
+          approvalStatus:
+            typeof data.approvalStatus === "string" &&
+            /^https?:\/\/[^\s]+\/a\/[A-Za-z0-9_-]{43}$/.test(data.approvalStatus)
+              ? data.approvalStatus
+              : undefined,
           // Their link to change their answers (P2 spec 6).
           editLink:
             data.editLink && /^https?:\/\//.test(data.editLink.url)

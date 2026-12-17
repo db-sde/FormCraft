@@ -1149,3 +1149,27 @@ responseId?}`: the filled PDF, nothing stored; 20 a minute per
   from the PDF; `{formId}`.
 - Documents from fillable PDFs use spec 29's routes (`/api/documents/…`);
   "Make again" takes a PDF's id as `templateId`.
+
+## Approvals (P3 spec 26)
+
+- `PUT /api/forms/{id}/approvals` `{flow, version}`: editors, Pro and
+  up; saves the flow; `{ok, version, newVersion}` or 409 when someone
+  else saved first.
+- `POST /api/approvals/decide` `{token, decision, comment?, share?}`:
+  from the approver's link, no login; 30 a minute per link and per IP.
+  `decision` is `approved`, `changes_requested` or `rejected`; the
+  last two need a comment of 5 characters or more.
+- `POST /api/forms/{id}/responses/{responseId}/approval`
+  `{action: "decide" | "approve_all" | "cancel", decision?, comment?,
+reason?}`: a member deciding their own step, or an admin overriding
+  (reason of 5 characters or more).
+- `POST /api/forms/{id}/approvals/bulk` `{ids}` (up to 50): approves
+  the caller's pending step on each; `{ok, approved, skipped}`.
+- `POST /api/cron/approvals`: pg_cron only.
+- Pages: `/review/{token}` (approver) and `/a/{token}` (respondent).
+- `POST /api/responses/{id}/complete` returns `approvalStatus` (the
+  status page link) when the response went for approval.
+- Webhook event `approval.decided`: the response payload plus
+  `approval: {decisionId, step, stepName, round, status,
+responseStatus, approver, comment, decidedAt}` (`status` is this
+  decision, `responseStatus` the response's approval after it).

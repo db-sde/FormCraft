@@ -198,6 +198,17 @@ export async function trashResponses(
     .single();
   if (itemError) throw itemError;
 
+  // Approvals (P3 spec 26): a response sent to Trash is cancelled, so
+  // its approvers' links stop asking for a decision.
+  for (let i = 0; i < input.responseIds.length; i += 500) {
+    const { error } = await admin.rpc("approval_cancel_many", {
+      p_ids: input.responseIds.slice(i, i + 500),
+      p_actor: input.actor.userId as string,
+      p_reason: "The response went to Trash",
+    });
+    if (error) throw error;
+  }
+
   let count = 0;
   // Several calls, so one isn't too large for a statement.
   for (let i = 0; i < input.responseIds.length; i += 500) {

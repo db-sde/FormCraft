@@ -418,6 +418,302 @@ export type Database = {
           },
         ];
       };
+      approval_decisions: {
+        Row: {
+          approver_email: string;
+          approver_name: string | null;
+          approver_user_id: string | null;
+          comment: string | null;
+          comment_shared: boolean;
+          created_at: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          flow_version: number;
+          id: string;
+          last_reminded_at: string | null;
+          note: string | null;
+          reminders_sent: number;
+          response_id: string;
+          round: number;
+          status: string;
+          step_id: string;
+          step_position: number;
+          token_hash: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          approver_email: string;
+          approver_name?: string | null;
+          approver_user_id?: string | null;
+          comment?: string | null;
+          comment_shared?: boolean;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          flow_version: number;
+          id?: string;
+          last_reminded_at?: string | null;
+          note?: string | null;
+          reminders_sent?: number;
+          response_id: string;
+          round?: number;
+          status?: string;
+          step_id: string;
+          step_position: number;
+          token_hash?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          approver_email?: string;
+          approver_name?: string | null;
+          approver_user_id?: string | null;
+          comment?: string | null;
+          comment_shared?: boolean;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          flow_version?: number;
+          id?: string;
+          last_reminded_at?: string | null;
+          note?: string | null;
+          reminders_sent?: number;
+          response_id?: string;
+          round?: number;
+          status?: string;
+          step_id?: string;
+          step_position?: number;
+          token_hash?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "approval_decisions_response_id_fkey";
+            columns: ["response_id"];
+            isOneToOne: false;
+            referencedRelation: "responses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "approval_decisions_step_id_fkey";
+            columns: ["step_id"];
+            isOneToOne: false;
+            referencedRelation: "approval_steps";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "approval_decisions_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      approval_events: {
+        Row: {
+          actor_id: string | null;
+          created_at: string;
+          detail: string | null;
+          id: string;
+          kind: string;
+          response_id: string;
+          round: number;
+          step_position: number | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          actor_id?: string | null;
+          created_at?: string;
+          detail?: string | null;
+          id?: string;
+          kind: string;
+          response_id: string;
+          round?: number;
+          step_position?: number | null;
+          workspace_id: string;
+        };
+        Update: {
+          actor_id?: string | null;
+          created_at?: string;
+          detail?: string | null;
+          id?: string;
+          kind?: string;
+          response_id?: string;
+          round?: number;
+          step_position?: number | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "approval_events_response_id_fkey";
+            columns: ["response_id"];
+            isOneToOne: false;
+            referencedRelation: "responses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "approval_events_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      approval_flows: {
+        Row: {
+          block_self_approval: boolean;
+          changes_email: Json;
+          created_at: string;
+          created_by: string | null;
+          decision_email: Json;
+          enabled: boolean;
+          form_id: string;
+          id: string;
+          reminder_first_hours: number;
+          reminder_max: number;
+          reminder_repeat_hours: number;
+          restart_on_changes: string;
+          show_approver_names: boolean;
+          start_filter: Json | null;
+          start_when: string;
+          status_page: boolean;
+          summary_question_ids: string[];
+          timeout_action: string;
+          timeout_days: number;
+          updated_at: string;
+          updated_by: string | null;
+          version: number;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          block_self_approval?: boolean;
+          changes_email?: Json;
+          created_at?: string;
+          created_by?: string | null;
+          decision_email?: Json;
+          enabled?: boolean;
+          form_id: string;
+          id?: string;
+          reminder_first_hours?: number;
+          reminder_max?: number;
+          reminder_repeat_hours?: number;
+          restart_on_changes?: string;
+          show_approver_names?: boolean;
+          start_filter?: Json | null;
+          start_when?: string;
+          status_page?: boolean;
+          summary_question_ids?: string[];
+          timeout_action?: string;
+          timeout_days?: number;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+          workspace_id: string;
+        };
+        Update: {
+          block_self_approval?: boolean;
+          changes_email?: Json;
+          created_at?: string;
+          created_by?: string | null;
+          decision_email?: Json;
+          enabled?: boolean;
+          form_id?: string;
+          id?: string;
+          reminder_first_hours?: number;
+          reminder_max?: number;
+          reminder_repeat_hours?: number;
+          restart_on_changes?: string;
+          show_approver_names?: boolean;
+          start_filter?: Json | null;
+          start_when?: string;
+          status_page?: boolean;
+          summary_question_ids?: string[];
+          timeout_action?: string;
+          timeout_days?: number;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "approval_flows_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: true;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "approval_flows_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      approval_steps: {
+        Row: {
+          approvers: Json;
+          backup_email: string | null;
+          created_at: string;
+          flow_id: string;
+          flow_version: number;
+          id: string;
+          mode: string;
+          name: string;
+          position: number;
+          run_when: Json | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          approvers: Json;
+          backup_email?: string | null;
+          created_at?: string;
+          flow_id: string;
+          flow_version: number;
+          id?: string;
+          mode?: string;
+          name: string;
+          position: number;
+          run_when?: Json | null;
+          workspace_id: string;
+        };
+        Update: {
+          approvers?: Json;
+          backup_email?: string | null;
+          created_at?: string;
+          flow_id?: string;
+          flow_version?: number;
+          id?: string;
+          mode?: string;
+          name?: string;
+          position?: number;
+          run_when?: Json | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "approval_steps_flow_id_fkey";
+            columns: ["flow_id"];
+            isOneToOne: false;
+            referencedRelation: "approval_flows";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "approval_steps_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       audit_logs: {
         Row: {
           action: string;
@@ -5319,6 +5615,12 @@ export type Database = {
       };
       responses: {
         Row: {
+          approval_decided_at: string | null;
+          approval_flow_version: number | null;
+          approval_round: number;
+          approval_status: string;
+          approval_status_token_hash: string | null;
+          approval_step: number | null;
           assignee_id: string | null;
           calculations: Json;
           captcha_verified_at: string | null;
@@ -5376,6 +5678,12 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          approval_decided_at?: string | null;
+          approval_flow_version?: number | null;
+          approval_round?: number;
+          approval_status?: string;
+          approval_status_token_hash?: string | null;
+          approval_step?: number | null;
           assignee_id?: string | null;
           calculations?: Json;
           captcha_verified_at?: string | null;
@@ -5432,6 +5740,12 @@ export type Database = {
           write_protected?: boolean;
         };
         Update: {
+          approval_decided_at?: string | null;
+          approval_flow_version?: number | null;
+          approval_round?: number;
+          approval_status?: string;
+          approval_status_token_hash?: string | null;
+          approval_step?: number | null;
           assignee_id?: string | null;
           calculations?: Json;
           captcha_verified_at?: string | null;
@@ -7219,6 +7533,58 @@ export type Database = {
         Returns: Json;
       };
       api_usage_summary: { Args: { p_workspace_id: string }; Returns: Json };
+      approval_begin_step: {
+        Args: {
+          p_position: number;
+          p_response: string;
+          p_round: number;
+          p_rows: Json;
+          p_skip_note: string;
+          p_step_id: string;
+        };
+        Returns: boolean;
+      };
+      approval_cancel_many: {
+        Args: { p_actor: string; p_ids: string[]; p_reason: string };
+        Returns: number;
+      };
+      approval_close_step: {
+        Args: { p_position: number; p_response: string; p_round: number };
+        Returns: boolean;
+      };
+      approval_decide: {
+        Args: {
+          p_actor: string;
+          p_comment: string;
+          p_decision: string;
+          p_shared: boolean;
+          p_status: string;
+        };
+        Returns: Json;
+      };
+      approval_finish: {
+        Args: { p_response: string; p_round: number; p_status: string };
+        Returns: boolean;
+      };
+      approval_reassign: {
+        Args: {
+          p_note: string;
+          p_position: number;
+          p_remove: string;
+          p_response: string;
+          p_round: number;
+          p_row: Json;
+        };
+        Returns: boolean;
+      };
+      approval_restart: {
+        Args: { p_from_position: number; p_new_round: boolean; p_response: string };
+        Returns: number;
+      };
+      approval_start: {
+        Args: { p_flow_version: number; p_response: string; p_status_token_hash: string };
+        Returns: boolean;
+      };
       archive_form: {
         Args: { p_form_id: string; p_keep_bookings?: boolean };
         Returns: Json;

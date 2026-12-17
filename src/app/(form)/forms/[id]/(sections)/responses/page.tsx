@@ -1,3 +1,9 @@
+import {
+  APPROVAL_STATUSES,
+  STATUS_LABEL as APPROVAL_LABEL,
+  type ApprovalStatus,
+} from "@/domains/approvals/flow";
+import { ApprovalChip } from "@/components/approvals/approval-chip";
 import type { Metadata } from "next";
 import { canAdmin } from "@/domains/workspaces/team";
 import { RefreshOnFocus } from "@/components/refresh-on-focus";
@@ -13,6 +19,7 @@ import {
   Send,
   Table2,
   CircleDot,
+  ListChecks,
   UserRound,
   Globe,
   Grid3x3,
@@ -117,6 +124,8 @@ type Params = {
   search?: string;
   status?: string;
   assignee?: string;
+  /** Approvals (P3 spec 26): an approval status. */
+  approval?: string;
   source?: string;
   x?: string;
   y?: string;
@@ -548,6 +557,21 @@ export default async function ResponsesPage({
     : sp.assignee === "none"
       ? "none"
       : members.find((m) => m.id === sp.assignee)?.id;
+  // Approvals (P3 spec 26): the column and its filter, once the form has
+  // a flow.
+  const { data: approvalFlowRow } = await supabase
+    .from("approval_flows")
+    .select("id")
+    .eq("form_id", formId)
+    .maybeSingle();
+  const approvals = !!approvalFlowRow;
+  const approvalStatus =
+    approvals &&
+    typeof sp.approval === "string" &&
+    (APPROVAL_STATUSES as readonly string[]).includes(sp.approval) &&
+    sp.approval !== "none"
+      ? (sp.approval as ApprovalStatus)
+      : undefined;
   // The phone inbox's New and Starred chips (P1-7), on the people list.
   const inbox =
     completed && tab === "table" && isInboxFilter(sp.show) ? sp.show : undefined;
@@ -586,6 +610,7 @@ export default async function ResponsesPage({
           ...filters,
           reviewStatus,
           assigneeId: assignee,
+          approvalStatus,
           inbox,
           kind,
         })
@@ -646,6 +671,7 @@ export default async function ResponsesPage({
     search: filters.search,
     status: reviewStatus,
     assignee,
+    approval: approvalStatus,
     source: filters.source,
     x: tab === "crosstab" ? crossRow : undefined,
     y: tab === "crosstab" ? crossColumn : undefined,
@@ -670,6 +696,7 @@ export default async function ResponsesPage({
     filters.search ||
     reviewStatus ||
     assignee ||
+    approvalStatus ||
     filters.source ||
     inbox ||
     kind !== "live"
@@ -706,6 +733,7 @@ export default async function ResponsesPage({
     ? buildTable(responses, {
         completed,
         workflow,
+        approvals,
         questionTypes,
         memberName: new Map(members.map((m) => [m.id, m.name])),
         outcomePoints: outcomeChoices.length > 0 ? outcomePointColumns(latest) : [],
@@ -730,6 +758,7 @@ export default async function ResponsesPage({
       search: current.search,
       status: current.status,
       assignee: current.assignee,
+      approval: current.approval,
       source: current.source,
       kind: current.kind,
     }).filter((e): e is [string, string] => typeof e[1] === "string"),
@@ -1195,6 +1224,26 @@ export default async function ResponsesPage({
                     groups={answerGroups}
                   />
                 )}
+                {tab === "table" && completed && approvals && (
+                  <FilterChip
+                    icon={<ListChecks />}
+                    label={
+                      approvalStatus
+                        ? `Approval: ${APPROVAL_LABEL[approvalStatus]}`
+                        : "Approval: any status"
+                    }
+                    active={!!approvalStatus}
+                    clearHref={href({ approval: undefined, page: undefined })}
+                    clearLabel="Clear the approval filter"
+                    options={APPROVAL_STATUSES.filter((st) => st !== "none").map(
+                      (st) => ({
+                        label: APPROVAL_LABEL[st],
+                        href: href({ approval: st, page: undefined }),
+                        selected: st === approvalStatus,
+                      }),
+                    )}
+                  />
+                )}
                 {/* Status and assignee are Pro, like the detail pane (QA FC17-10). */}
                 {tab === "table" && entitlements.response_workflow && (
                   <>
@@ -1470,6 +1519,7 @@ export default async function ResponsesPage({
                       canDeleteForever={!viewOnly && canAdmin(workspace.role)}
                       notifyBlocked={notifyBlocked}
                       pdfLockedPlan={entitlements.pdf_documents ? null : "Starter"}
+                      canApprove={approvals && completed}
                     />
                   </div>
                 )}
@@ -1565,13 +1615,16 @@ function buildTable(
   options: {
     completed: boolean;
     workflow: boolean;
+    /** Approvals (P3 spec 26): the form has a flow. */
+    approvals: boolean;
     questionTypes: Map<string, string>;
     memberName: Map<string, string>;
     /** Outcome quizzes (P3 spec 56): each outcome's key and label. */
     outcomePoints: [key: string, label: string][];
   },
 ): { columns: TableColumn[]; rows: TableRow[] } {
-  const { completed, workflow, questionTypes, memberName, outcomePoints } = options;
+  const { completed, workflow, approvals, questionTypes, memberName, outcomePoints } =
+    options;
   const columns: TableColumn[] = [
     ...responses.previewColumns.map((c, i) => ({
       key: `q:${c.questionId}`,
@@ -1616,6 +1669,9 @@ function buildTable(
           { key: "status", label: "Status", width: 140 },
           { key: "source", label: "Source", width: 150, hiddenByDefault: true },
         ]),
+    ...(approvals && completed
+      ? [{ key: "approval", label: "Approval", width: 160 }]
+      : []),
     ...(workflow
       ? [
           { key: "review", label: "Review", width: 130 },
@@ -1748,6 +1804,14 @@ function buildTable(
           })}
         />
       );
+    }
+    if (approvals && completed) {
+      cells.approval =
+        item.approvalStatus === "none" ? (
+          <span className="text-muted-foreground">—</span>
+        ) : (
+          <ApprovalChip status={item.approvalStatus as ApprovalStatus} />
+        );
     }
     if (workflow) {
       cells.review = <ReviewChip status={item.reviewStatus} />;

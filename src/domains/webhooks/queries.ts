@@ -21,6 +21,7 @@ import {
   serializeWebhookPayload,
   WEBHOOK_EVENTS,
   type WebhookEvent,
+  type ApprovalPayload,
   type WebhookPayload,
 } from "./payload";
 import { signatureHeaders, withLegacyNames } from "./signing";
@@ -485,6 +486,70 @@ export async function enqueueResponseUpdated(
         event_id: payload.eventId,
         event_type: payload.eventType,
         dedupe_key: `v${edit.version}`,
+        payload: payload as unknown as Json,
+        status: "pending" as const,
+      };
+    });
+  if (rows.length === 0) return [];
+  const { data, error: insertError } = await admin
+    .from("webhook_deliveries")
+    .upsert(rows, {
+      onConflict: "endpoint_id,response_id,event_type,dedupe_key",
+      ignoreDuplicates: true,
+    })
+    .select("id");
+  if (insertError) throw insertError;
+  return (data ?? []).map((r) => r.id);
+}
+
+/**
+ * approval.decided (P3 spec 26) to the endpoints that asked for it: the
+ * response's answers with the decision. One per decision. Returns the
+ * queued ids.
+ */
+export async function enqueueApprovalDecided(
+  admin: Client,
+  responseId: string,
+  approval: ApprovalPayload,
+): Promise<string[]> {
+  const response = await loadResponseForDelivery(admin, responseId);
+  if (!response || (response.test && !response.test.webhooks)) return [];
+  const { data: endpoints, error } = await admin
+    .from("webhook_endpoints")
+    .select("id, config")
+    .eq("form_id", response.formId)
+    .eq("enabled", true)
+    .in("kind", ["webhook", "n8n"]);
+  if (error) throw error;
+  const rows = (endpoints ?? [])
+    .filter((e) => endpointEvents(e.config).includes("approval.decided"))
+    .map((endpoint) => {
+      const payload: WebhookPayload = {
+        ...buildWebhookPayload({
+          eventId: crypto.randomUUID(),
+          formId: response.formId,
+          responseId,
+          submittedAt: response.submittedAt,
+          endingId: response.endingId,
+          answers: response.answers,
+          variables: response.results.variables,
+          hidden: response.results.hidden,
+          calculations: response.results.calculations,
+          shownLabels: response.shownLabels,
+          consentCertificateId: response.consentCertificateId,
+          test: !!response.test,
+          quiz: response.quiz,
+          outcome: response.outcome,
+        }),
+        eventType: "approval.decided",
+        approval,
+      };
+      return {
+        endpoint_id: endpoint.id,
+        response_id: responseId,
+        event_id: payload.eventId,
+        event_type: payload.eventType,
+        dedupe_key: approval.decisionId,
         payload: payload as unknown as Json,
         status: "pending" as const,
       };

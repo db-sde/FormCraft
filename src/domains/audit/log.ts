@@ -152,6 +152,11 @@ export type AuditAction =
   | "pdf_template.saved"
   | "pdf_template.deleted"
   | "pdf_template.form_made"
+  | "approval_flow.saved"
+  | "approval.decided"
+  | "approval.bulk_approved"
+  | "approval.override_approved"
+  | "approval.override_cancelled"
   // P2 spec 13: sign-ins, workspace security and the log itself.
   | "auth.signed_in"
   | "auth.sign_in_failed"

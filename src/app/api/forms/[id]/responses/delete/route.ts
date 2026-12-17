@@ -107,6 +107,7 @@ export async function POST(
         source: p.source,
         status: p.status,
         assignee: p.assignee,
+        approval: p.approval,
         kind: p.kind,
       }),
       permanent ? MAX_PERMANENT : MAX_TRASH_RESPONSES + 1,

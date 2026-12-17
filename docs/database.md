@@ -1034,3 +1034,31 @@ scored_with}`) and saves it in the submit transaction.
 - The `document-templates` bucket takes PDFs up to 20 MB. A trigger
   queues the file in `private.storage_deletions` when a PDF is deleted
   or a new version replaces it.
+
+## Approvals (migration 147, P3 spec 26)
+
+- `approval_flows`: one per form (`enabled`, `settings` jsonb,
+  `version`; version 0 is a new flow before its steps exist).
+- `approval_steps`: a flow version's steps (`flow_version`, `position`,
+  `name`, `mode` any/all, `approvers` jsonb, `backup_email`,
+  `run_when`).
+- `approval_decisions`: one row per approver per step per round
+  (`status` pending/approved/rejected/changes_requested/skipped/
+  removed/cancelled, `comment`, `share_comment`, `token_hash`,
+  `reminders_sent`, `next_reminder_at`, `note`).
+- `approval_events`: the timeline (started, skipped, stopped, timeout,
+  reassigned, changes made, override, cancelled). Unique partial
+  indexes keep one timeout and one stop per response, round and step.
+- `responses`: `approval_status` (none, in_review, changes_requested,
+  approved, rejected, cancelled), `approval_step`, `approval_round`,
+  `approval_flow_version`, `approval_status_token_hash`,
+  `approval_decided_at`. No workspace column: functions read it from
+  the form.
+- Service-role functions: `approval_start`, `approval_begin_step`,
+  `approval_decide` (row-locked, so two approvers can't both close a
+  step), `approval_finish`, `approval_restart`, `approval_close_step`,
+  `approval_reassign`, `approval_cancel_many` (Trash). A trigger on
+  `workspace_members` delete marks a leaving member's pending rows.
+- pg_cron `haikuform-approvals` every 15 minutes calls
+  `/api/cron/approvals` (reminders, timeouts, stuck steps).
+- Members read all four tables; the server writes.

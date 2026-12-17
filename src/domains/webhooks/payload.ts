@@ -17,6 +17,8 @@ export const WEBHOOK_EVENTS = [
   "option.full",
   // P2 spec 6: a respondent changed their answers from their edit link.
   "response.updated",
+  // P3 spec 26: an approver approved, rejected or asked for changes.
+  "approval.decided",
 ] as const;
 export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number];
 
@@ -51,6 +53,9 @@ export type WebhookPayload = {
   version?: number;
   editedAt?: string;
   changed?: string[];
+  /** approval.decided (P3 spec 26): one approver's decision, and where
+   * the response's approval stands after it. */
+  approval?: ApprovalPayload;
   /** The response's consent certificate (P2 spec 5), when it has one. */
   consentCertificateId?: string;
   /** A test response (P3 spec 55); absent on real ones. */
@@ -60,6 +65,20 @@ export type WebhookPayload = {
   /** An outcome quiz (P3 spec 56): `{key, label, points: {explorer: 11,
    * foodie: 7}, tie}`. A null key: no clear outcome. */
   outcome?: OutcomePayload;
+};
+
+export type ApprovalPayload = {
+  decisionId: string;
+  step: number;
+  stepName: string;
+  round: number;
+  status: "approved" | "rejected" | "changes_requested";
+  /** The response's approval after this decision: in_review, approved,
+   * rejected, changes_requested. */
+  responseStatus: string;
+  approver: string;
+  comment: string | null;
+  decidedAt: string;
 };
 
 export type OutcomePayload = {

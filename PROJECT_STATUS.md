@@ -9,6 +9,18 @@ Owner's order: quick wins first (55, 54, 52, 49, 56, 57), then tracks
 A (29, 30, 26, 28, 27, 31), B (39, 40, 41, 42, 62), C (58, 50) and
 D (59, 60, 51, 38). See DECISIONS.md (2026-12-16).
 
+- **Spec 26, approval workflows: built, on `claude/hardening`, not
+  deployed** (migration 147 not applied to production yet). Next: spec
+  28, then the rest of tracks A–D; all migrations go to production
+  together at the end, with the owner's OK.
+  - Integrations → Approvals: steps (any one / everyone), approvers
+    (member, email, from an answer), backup, conditions, start when,
+    reminders, timeout, self-approval block, respondent emails.
+  - Approvers decide at `/review/{token}` or on the response page;
+    respondents follow `/a/{token}`, linked from the ending page.
+  - Responses table: Approval column, filter, bulk Approve; CSV
+    columns; `approval.decided` webhook; Trash cancels.
+  - "From an automation" waits for spec 27.
 - **Spec 30, fillable PDFs: deployed** (migration 146, 687699f, 17
   Dec; CI green). Next: spec 26.
   - Not yet seen on production: a PDF filled on Vercel.

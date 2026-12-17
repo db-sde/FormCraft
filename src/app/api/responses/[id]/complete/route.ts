@@ -1,3 +1,4 @@
+import { advance as advanceApproval, startApproval } from "@/domains/approvals/engine";
 import { endingExtras } from "@/domains/responses/after-submit";
 import { parseFormSchema } from "@/domains/forms/schema/validate";
 import { z } from "zod";
@@ -456,8 +457,26 @@ async function complete(
             return [];
           });
 
+    // Approvals (P3 spec 26): the flow starts now, its first step's
+    // emails after the reply; the ending page links the status page.
+    const approval =
+      result.alreadyCompleted || parsed.data.trap
+        ? null
+        : await startApproval(admin, id, { deferAdvance: true }).catch((error) => {
+            reportError(error, { operation: "submit.approval", responseId: id });
+            return null;
+          });
+    if (approval) {
+      after(() =>
+        advanceApproval(admin, id).catch((error) =>
+          reportError(error, { operation: "submit.approval_step", responseId: id }),
+        ),
+      );
+    }
+
     const reply = NextResponse.json({
       endingId: result.endingId,
+      ...(approval?.statusUrl ? { approvalStatus: approval.statusUrl } : {}),
       ...extras,
       ...(documents.length ? { documents } : {}),
       ...(editLink?.viaEnding

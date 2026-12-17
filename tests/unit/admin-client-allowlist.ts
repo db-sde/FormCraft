@@ -20,6 +20,20 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "renaming a tag key for document templates (P3 spec 29): after an editor check, updates the form's keys and rewrites its templates (server-written)",
   "src/app/api/forms/[id]/document-templates/preview/route.ts":
     "a template preview (P3 spec 29): after an editor check, fills the template with a chosen response (view_responses checked) or stand-in values and prints it; nothing is stored, rate limited per member",
+  "src/app/a/[token]/page.tsx":
+    "Approvals (P3 spec 26): the respondent's status page, found by the hash of its token; no session.",
+  "src/app/review/[token]/page.tsx":
+    "Approvals (P3 spec 26): an approver's page, found by the hash of its token; no session.",
+  "src/app/api/approvals/decide/route.ts":
+    "Approvals (P3 spec 26): an approver's decision from their emailed link; the token is the only key.",
+  "src/app/api/cron/approvals/route.ts":
+    "Approvals (P3 spec 26): reminders and timeouts across workspaces, behind CRON_SECRET.",
+  "src/app/api/forms/[id]/approvals/route.ts":
+    "Approvals (P3 spec 26): saving a flow after the editor check; steps are versioned by the server.",
+  "src/app/api/forms/[id]/approvals/bulk/route.ts":
+    "Approvals (P3 spec 26): bulk approve, only responses the member's own client can see and only their own pending rows.",
+  "src/app/api/forms/[id]/responses/[responseId]/approval/route.ts":
+    "Approvals (P3 spec 26): a member's decision or an admin's override, after the response is checked with the member's client.",
   "src/app/api/forms/[id]/pdf-templates/route.ts":
     "uploading a fillable PDF (P3 spec 30): after an editor and plan check, reads its fields, stores it in the private templates bucket and writes the row (server-written table); rate limited per member",
   "src/app/api/forms/[id]/pdf-templates/[templateId]/route.ts":

@@ -1,3 +1,4 @@
+import { startApproval } from "@/domains/approvals/engine";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { dispatchOwnerEmails, enqueueOwnerEmails } from "@/domains/notifications";
@@ -114,6 +115,9 @@ export async function runSubmitEffects(
       await runDocumentsNow(admin, { responseId: id }, 30_000);
     }
   });
+  // Approvals (P3 spec 26): started by the submit route already; the
+  // quiz timer's submit starts it here (a second start does nothing).
+  await step("approval", () => startApproval(admin, id));
   // New-response emails (P0-8): one queued per recipient, then sent
   // right away; anything that fails is retried by the once-a-minute
   // job, and every attempt is in the email log.

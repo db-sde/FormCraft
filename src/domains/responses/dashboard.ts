@@ -1,3 +1,14 @@
+import {
+  APPROVAL_STATUSES,
+  STATUS_LABEL as APPROVAL_LABEL,
+  type ApprovalStatus,
+} from "@/domains/approvals/flow";
+
+const APPROVAL_DECISION_LABEL: Record<string, string> = {
+  approved: "Approved",
+  rejected: "Rejected",
+  changes_requested: "Asked for changes",
+};
 import { revisionLabel } from "@/domains/testing/settings";
 import { isChoicePick } from "@/domains/choice-lists/model";
 import {
@@ -105,6 +116,8 @@ export function filtersFromParams(params: {
   kind?: string | null;
   /** An outcome's key, or "none" for no clear outcome (P3 spec 56). */
   outcome?: string | null;
+  /** An approval status (P3 spec 26). */
+  approval?: string | null;
 }): ResponseFilters {
   const period = RESPONSE_PERIODS.find((p) => p.id === params.period);
   const search = params.search?.trim().slice(0, MAX_RESPONSE_SEARCH);
@@ -118,6 +131,12 @@ export function filtersFromParams(params: {
     kind: params.kind === "test" || params.kind === "all" ? params.kind : undefined,
     ids: ids?.length ? ids : undefined,
     reviewStatus: isReviewStatus(params.status) ? params.status : undefined,
+    approvalStatus:
+      params.approval &&
+      (APPROVAL_STATUSES as readonly string[]).includes(params.approval) &&
+      params.approval !== "none"
+        ? params.approval
+        : undefined,
     assigneeId:
       params.assignee === "none" || (params.assignee && UUID.test(params.assignee))
         ? params.assignee
@@ -172,6 +191,8 @@ export type ResponseFilters = {
    * unassigned). */
   reviewStatus?: string;
   assigneeId?: string;
+  /** Approvals (P3 spec 26): in_review, approved… */
+  approvalStatus?: string;
   /** Where respondents came from (F-30): a UTM source, "direct" (no
    * source, no referrer) or "referral" (another site, no UTM source). */
   source?: string;
@@ -273,6 +294,8 @@ export type ResponseListItem = {
   source: string;
   reviewStatus: string;
   assigneeId: string | null;
+  /** Approvals (P3 spec 26): "none" without one. */
+  approvalStatus: string;
   /** The phone inbox (P1-7): finished and not opened by the team yet. */
   isNew: boolean;
   starred: boolean;
@@ -395,6 +418,7 @@ function filteredResponses<Row = ResponseRow>(
   query = withSource(query, filters.source);
   if (filters.ids) query = query.in("id", filters.ids);
   if (filters.reviewStatus) query = query.eq("review_status", filters.reviewStatus);
+  if (filters.approvalStatus) query = query.eq("approval_status", filters.approvalStatus);
   if (filters.assigneeId === "none") query = query.is("assignee_id", null);
   else if (filters.assigneeId) query = query.eq("assignee_id", filters.assigneeId);
   if (filters.inbox === "new") query = query.is("seen_at", null);
@@ -416,6 +440,7 @@ type ResponseRow = {
   hidden_fields: unknown;
   random_seed: string | null;
   review_status: string;
+  approval_status: string;
   assignee_id: string | null;
   seen_at: string | null;
   starred_at: string | null;
@@ -453,7 +478,7 @@ export async function listResponses(
     formId,
     view,
     options,
-    `id, status, started_at, completed_at, last_active_at, last_question_id, ending_id, form_version_id, referrer, utm_source, hidden_fields, random_seed, review_status, assignee_id, seen_at, starred_at, calculations, edit_count, is_test, form_revision, form_test_links(name), ${QUIZ_RESPONSE_COLUMNS}, ${OUTCOME_RESPONSE_COLUMNS}`,
+    `id, status, started_at, completed_at, last_active_at, last_question_id, ending_id, form_version_id, referrer, utm_source, hidden_fields, random_seed, review_status, approval_status, assignee_id, seen_at, starred_at, calculations, edit_count, is_test, form_revision, form_test_links(name), ${QUIZ_RESPONSE_COLUMNS}, ${OUTCOME_RESPONSE_COLUMNS}`,
   );
   query =
     view === "completed"
@@ -632,6 +657,7 @@ export async function listResponses(
       source: describeSource({ utmSource: row.utm_source, referrer: row.referrer }),
       reviewStatus: row.review_status,
       assigneeId: row.assignee_id,
+      approvalStatus: row.approval_status ?? "none",
       isNew: row.status === "completed" && row.seen_at === null,
       starred: row.starred_at !== null,
       edited: (row.edit_count ?? 0) > 0,
@@ -1178,6 +1204,8 @@ export async function buildResponsesTable(
     edit_count: number;
     language: string | null;
     is_test: boolean;
+    approval_status: string;
+    approval_decided_at: string | null;
   } & QuizResponseRow &
     OutcomeRow)[] = [];
   for (let from = 0; ; from += FETCH_PAGE) {
@@ -1186,7 +1214,7 @@ export async function buildResponsesTable(
       formId,
       view,
       filters,
-      `id, completed_at, last_active_at, started_at, ending_id, form_version_id, referrer, utm_source, utm_medium, utm_campaign, utm_term, utm_content, hidden_fields, random_seed, calculations, last_edited_at, edit_count, language, is_test, ${QUIZ_RESPONSE_COLUMNS}, ${OUTCOME_RESPONSE_COLUMNS}`,
+      `id, completed_at, last_active_at, started_at, ending_id, form_version_id, referrer, utm_source, utm_medium, utm_campaign, utm_term, utm_content, hidden_fields, random_seed, calculations, last_edited_at, edit_count, language, is_test, approval_status, approval_decided_at, ${QUIZ_RESPONSE_COLUMNS}, ${OUTCOME_RESPONSE_COLUMNS}`,
       undefined,
     )
       .order(view === "completed" ? "completed_at" : "last_active_at", {
@@ -1215,6 +1243,66 @@ export async function buildResponsesTable(
   // is itself paged since a batch can hold more than max_rows answers.
   // Consent certificate ids (P2 spec 5): a column only when there are any.
   const certificateIds = new Map<string, string>();
+  // Approvals (P3 spec 26): the status, when it was decided, and each
+  // step's decision in the latest round, once the form has a flow.
+  const { data: approvalFlow } =
+    view === "completed"
+      ? await supabase
+          .from("approval_flows")
+          .select("id")
+          .eq("form_id", formId)
+          .maybeSingle()
+      : { data: null };
+  const stepDecisions = new Map<string, Map<number, string>>();
+  let approvalSteps = 0;
+  if (approvalFlow) {
+    const { data: stepRows } = await supabase
+      .from("approval_steps")
+      .select("position")
+      .eq("flow_id", approvalFlow.id);
+    approvalSteps = Math.max(0, ...(stepRows ?? []).map((st) => st.position));
+    for (let i = 0; i < responses.length; i += ID_BATCH) {
+      const ids = responses.slice(i, i + ID_BATCH).map((r) => r.id);
+      const { data, error } = await supabase
+        .from("approval_decisions")
+        .select(
+          "response_id, step_position, round, status, approver_name, approver_email",
+        )
+        .in("response_id", ids)
+        .in("status", ["approved", "rejected", "changes_requested", "skipped"])
+        .order("round")
+        .order("decided_at");
+      if (error) throw error;
+      const latest = new Map<string, number>();
+      for (const d of data)
+        latest.set(d.response_id, Math.max(latest.get(d.response_id) ?? 0, d.round));
+      for (const d of data) {
+        if (d.round !== latest.get(d.response_id)) continue;
+        const byStep = stepDecisions.get(d.response_id) ?? new Map<number, string>();
+        const before = byStep.get(d.step_position);
+        if (d.status === "skipped") {
+          // Skipped people (or a step that didn't run) only when nobody decided.
+          if (!before) byStep.set(d.step_position, "Skipped");
+        } else {
+          const text = `${APPROVAL_DECISION_LABEL[d.status] ?? d.status} by ${d.approver_name ?? d.approver_email}`;
+          byStep.set(
+            d.step_position,
+            before && before !== "Skipped" ? `${before}; ${text}` : text,
+          );
+        }
+        stepDecisions.set(d.response_id, byStep);
+        approvalSteps = Math.max(approvalSteps, d.step_position);
+      }
+    }
+  }
+  const approvalColumns = approvalFlow
+    ? [
+        "Approval",
+        "Approval decided at (UTC)",
+        ...Array.from({ length: approvalSteps }, (_, i) => `Step ${i + 1} decision`),
+      ]
+    : [];
+
   for (let i = 0; i < responses.length; i += ID_BATCH) {
     const ids = responses.slice(i, i + ID_BATCH).map((r) => r.id);
     const { data, error } = await supabase
@@ -1303,6 +1391,24 @@ export async function buildResponsesTable(
               ? exportTime(response.last_edited_at)
               : "",
             "Edit count": response.edit_count ?? 0,
+            ...(approvalFlow
+              ? {
+                  Approval:
+                    response.approval_status === "none"
+                      ? ""
+                      : (APPROVAL_LABEL[response.approval_status as ApprovalStatus] ??
+                        response.approval_status),
+                  "Approval decided at (UTC)": response.approval_decided_at
+                    ? exportTime(response.approval_decided_at)
+                    : "",
+                  ...Object.fromEntries(
+                    Array.from({ length: approvalSteps }, (_, i) => [
+                      `Step ${i + 1} decision`,
+                      stepDecisions.get(response.id)?.get(i + 1) ?? "",
+                    ]),
+                  ),
+                }
+              : {}),
             ...(certificateIds.size > 0
               ? { "Consent certificate": certificateIds.get(response.id) ?? "" }
               : {}),
@@ -1424,7 +1530,13 @@ export async function buildResponsesTable(
   }
   const columns = [
     ...(view === "completed"
-      ? ["Submitted at (UTC)", "Ending", "Last edited at (UTC)", "Edit count"]
+      ? [
+          "Submitted at (UTC)",
+          "Ending",
+          "Last edited at (UTC)",
+          "Edit count",
+          ...approvalColumns,
+        ]
       : ["Last active (UTC)"]),
     ...(outcomeRows.length > 0
       ? ["Outcome", "Outcome key", ...pointColumns.map(([, label]) => `Points: ${label}`)]

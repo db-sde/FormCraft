@@ -329,6 +329,17 @@ test.describe("smoke: every page renders cleanly", () => {
         page.getByRole("heading", { name: "Test link expired" }),
       ).toBeVisible();
       visited.add("/t/[token]");
+      // Approval links that don't work (P3 spec 26) say so, and nothing else.
+      await expectHealthy(page, `/a/${"x".repeat(43)}`, problems);
+      await expect(
+        page.getByRole("heading", { name: "This link isn't valid" }),
+      ).toBeVisible();
+      visited.add("/a/[token]");
+      await expectHealthy(page, `/review/${"x".repeat(43)}`, problems);
+      await expect(
+        page.getByRole("heading", { name: "This link isn't valid" }),
+      ).toBeVisible();
+      visited.add("/review/[token]");
       await expectHealthy(page, `/r/${reportSlug}`, problems);
       await expect(
         page.getByRole("heading", { name: "This report is paused" }),

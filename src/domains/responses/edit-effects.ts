@@ -13,6 +13,7 @@ import { dispatchDueSheetsSyncs, enqueueSheetsUpdate } from "@/domains/sheets/qu
 import "@/domains/connectors/registry";
 import { enqueueConnectorSyncs } from "@/domains/connectors/links";
 import { queueDocuments, runDocumentsNow } from "@/domains/doc-templates/jobs";
+import { afterApprovalEdit } from "@/domains/approvals/engine";
 import { formatAnswerValue } from "./format";
 import type { EditSettings } from "./edit-settings";
 
@@ -62,6 +63,12 @@ export async function afterRespondentEdit(
       await runDocumentsNow(admin, { responseId: edit.responseId }, 20_000);
     })().catch((e) => report(e, "documents"));
   }
+
+  // Approvals (P3 spec 26): after "Ask for changes" a new round starts;
+  // an edit nobody asked for runs the current step again.
+  await afterApprovalEdit(admin, edit.responseId, { send: options.send }).catch((e) =>
+    report(e, "approval"),
+  );
 
   if (edit.settings.notify) {
     await emailOwner(admin, edit, form, options.send).catch((e) => report(e, "email"));

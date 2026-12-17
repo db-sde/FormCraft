@@ -3,7 +3,17 @@
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Download, Eye, EyeOff, Link2, Mail, MoreHorizontal, Trash2 } from "lucide-react";
+import {
+  Check,
+  Download,
+  Eye,
+  EyeOff,
+  Link2,
+  Mail,
+  MoreHorizontal,
+  Trash2,
+} from "lucide-react";
+import { MAX_BULK } from "@/domains/approvals/flow";
 import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import {
@@ -71,6 +81,7 @@ export function ResponsesTable({
   canDeleteForever = false,
   notifyBlocked,
   pdfLockedPlan,
+  canApprove = false,
 }: {
   formId: string;
   view: "completed" | "incomplete";
@@ -90,6 +101,8 @@ export function ResponsesTable({
   notifyBlocked: string | null;
   /** The plan PDFs need, if this workspace isn't on it. */
   pdfLockedPlan: string | null;
+  /** Approvals (P3 spec 26): "Approve" for the ones waiting for you. */
+  canApprove?: boolean;
 }) {
   const router = useRouter();
   const prefs = useColumnPrefs(formId, view, columns);
@@ -206,6 +219,45 @@ export function ResponsesTable({
     pending.current.push({ id, rowIds, all, timer });
   }
 
+  const [approving, startApprove] = useTransition();
+  function approve() {
+    if (allMatching || chosen.length > MAX_BULK) {
+      toast(`Choose up to ${MAX_BULK} responses on this page to approve.`);
+      return;
+    }
+    startApprove(async () => {
+      const res = await fetch(`/api/forms/${formId}/approvals/bulk`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ids: chosen }),
+      }).catch(() => null);
+      const data = (await res?.json().catch(() => null)) as {
+        approved?: number;
+        skipped?: number;
+        message?: string;
+      } | null;
+      if (!res?.ok || !data) {
+        toast.error("Couldn't approve those responses.", {
+          description: data?.message ?? "Try again.",
+        });
+        return;
+      }
+      const approved = data.approved ?? 0;
+      const skipped = data.skipped ?? 0;
+      if (approved > 0) {
+        toast.success(
+          approved === 1 ? "1 response approved." : `${approved} responses approved.`,
+          skipped
+            ? { description: `${skipped} weren't waiting for your decision.` }
+            : undefined,
+        );
+      } else {
+        toast("None of those were waiting for your decision.");
+      }
+      router.refresh();
+    });
+  }
+
   function resend() {
     if (notifyBlocked) {
       toast(notifyBlocked);
@@ -308,6 +360,18 @@ export function ResponsesTable({
               size="sm"
               className="border-card"
             />
+            {view === "completed" && canApprove && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-card font-semibold"
+                aria-disabled={allMatching || approving}
+                onClick={approving ? undefined : approve}
+              >
+                <Check />
+                {approving ? "Approving…" : "Approve"}
+              </Button>
+            )}
             {view === "completed" && canDelete && (
               <Button
                 variant="outline"

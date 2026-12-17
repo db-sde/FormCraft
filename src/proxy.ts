@@ -489,6 +489,8 @@ async function customDomain(request: NextRequest, host: string, event: NextFetch
     return path.startsWith("/api/") ? apiResponse(response, path) : response;
   }
   if (EDIT_PAGE.test(path)) return editPage(request, headers);
+  // A respondent's approval status page (P3 spec 26).
+  if (APPROVAL_PAGE.test(path)) return reportPage(request, headers);
   if (TEST_PAGE.test(path)) return testPage(request, headers);
   if (BLOCK_PAGE.test(path)) return blockPage(headers);
   // Stripe brings respondents back to /f/<slug>/payment (P2.17).
@@ -579,6 +581,12 @@ const TEST_PAGE = /^\/t\/[A-Za-z0-9_-]{43}\/?$/;
 function testPage(request: NextRequest, headers: Headers): NextResponse {
   return editPage(request, headers);
 }
+
+/** Approvals (P3 spec 26): the respondent's status page `/a/<token>`
+ * (also on a form's own domain) and an approver's `/review/<token>`.
+ * Pages like a shared report: the token is the key. */
+const APPROVAL_PAGE = /^\/a\/[A-Za-z0-9_-]{43}\/?$/;
+const REVIEW_PAGE = /^\/review\/[A-Za-z0-9_-]{43}\/?$/;
 
 /** A shared results report (P2 spec 9): `/r/<slug>`. */
 const REPORT_PAGE = /^\/r\/[A-Za-z0-9]{22}\/?$/;
@@ -685,7 +693,7 @@ async function route(incoming: NextRequest, event: NextFetchEvent) {
     headers.delete(CUSTOM_DOMAIN_HEADER);
     return editPage(request, headers);
   }
-  if (REPORT_PAGE.test(path)) {
+  if (REPORT_PAGE.test(path) || APPROVAL_PAGE.test(path) || REVIEW_PAGE.test(path)) {
     const headers = new Headers(request.headers);
     headers.delete(CUSTOM_DOMAIN_HEADER);
     return reportPage(request, headers);

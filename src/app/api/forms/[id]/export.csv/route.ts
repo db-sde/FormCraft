@@ -41,6 +41,7 @@ export async function GET(
     source: search.get("source"),
     status: search.get("status"),
     assignee: search.get("assignee"),
+    approval: search.get("approval"),
     // "Export selected" on the responses table.
     ids: search.get("ids"),
     // "Include test responses" (P3 spec 55), or the Test view.

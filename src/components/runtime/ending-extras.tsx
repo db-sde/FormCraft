@@ -41,6 +41,29 @@ export function EndingExtrasView({
       {extras.documents && extras.documents.length > 0 && (
         <EndingDocuments documents={extras.documents} />
       )}
+      {extras.approvalStatus && (
+        <section
+          aria-label="Your approval"
+          data-testid="approval-status-link"
+          className="flex w-full max-w-[460px] flex-col gap-2 rounded-(--st-br) border border-(--st-line) p-4 text-left"
+        >
+          <p className="text-[15px] font-semibold text-(--st-text)">
+            Your response is waiting for approval
+          </p>
+          <p className="text-[13px] text-(--st-muted)">
+            Keep this link to see where it stands. You also get an email when it&apos;s
+            decided.
+          </p>
+          <a
+            href={extras.approvalStatus}
+            target="_blank"
+            rel="noreferrer"
+            className="text-[14px] font-semibold break-all text-(--st-text) underline"
+          >
+            See the approval status
+          </a>
+        </section>
+      )}
       {extras.editLink && (
         <EditLinkBox url={extras.editLink.url} expiresAt={extras.editLink.expiresAt} />
       )}

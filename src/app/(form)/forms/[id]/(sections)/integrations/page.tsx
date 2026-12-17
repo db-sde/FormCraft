@@ -1,3 +1,5 @@
+import { ApprovalFlowBuilder } from "@/components/approvals/flow-builder";
+import { editorFlow } from "@/domains/approvals/manage";
 import { CONNECTOR_PLAN_FEATURE } from "@/domains/connectors/plans";
 import { notOnPlanMessage } from "@/domains/billing/entitlements";
 import { UPLOAD_ANSWER_TYPES } from "@/domains/forms/schema/question-types";
@@ -62,6 +64,7 @@ import {
   FileText,
   CreditCard,
   DatabaseZap,
+  ListChecks,
   MailCheck,
   MessageSquare,
 } from "lucide-react";
@@ -313,6 +316,20 @@ export default async function IntegrationsPage({
         .eq("form_id", formId)
         .order("created_at"),
     ]);
+  // Approvals (P3 spec 26): the flow, and who can be asked.
+  const [approvalFlow, { data: memberRows }] = await Promise.all([
+    editorFlow(createAdminClient(), formId),
+    supabase
+      .from("workspace_members")
+      .select("user_id, profiles(full_name, email)")
+      .eq("workspace_id", workspace.id),
+  ]);
+  const approvalMembers = (memberRows ?? []).flatMap((m) => {
+    const p = m.profiles as { full_name: string | null; email: string | null } | null;
+    return p?.email
+      ? [{ id: m.user_id, name: p.full_name || p.email, email: p.email }]
+      : [];
+  });
   const [documents, members, rules, { data: digest }, { data: coupons }] =
     await Promise.all([
       listFormDocuments(supabase, formId),
@@ -453,6 +470,7 @@ export default async function IntegrationsPage({
     apps: links.filter((l) => l.enabled && !l.pausedReason).length,
     lookups: lookups.length,
     pdf: documents.some((d) => d.enabled),
+    approvals: approvalFlow.saved && approvalFlow.flow.enabled,
     analytics: !!(
       tracking?.ga_measurement_id ||
       tracking?.gtm_container_id ||
@@ -476,6 +494,7 @@ export default async function IntegrationsPage({
       hubspot: entitlements.business_apps ? null : minimumPlan("business_apps"),
       lookups: entitlements.data_lookups ? null : minimumPlan("data_lookups"),
       pdf: entitlements.pdf_documents ? null : minimumPlan("pdf_documents"),
+      approvals: entitlements.approvals ? null : minimumPlan("approvals"),
       analytics: entitlements.tracking_pixels ? null : minimumPlan("tracking_pixels"),
       meta: entitlements.meta_capi ? null : minimumPlan("meta_capi"),
     },
@@ -1138,6 +1157,36 @@ export default async function IntegrationsPage({
                 };
               })}
             />
+          </Section>
+        );
+      case "approvals":
+        return (
+          <Section
+            icon={<ListChecks />}
+            tint="choice"
+            title="Approvals"
+            description="Send each response through one or more approval steps. Approvers decide from an email link or the response page; the respondent sees where it stands."
+          >
+            {!entitlements.approvals && (
+              <p className="text-muted-foreground text-sm">
+                {notOnPlanMessage("approvals")}
+              </p>
+            )}
+            {schema && (
+              <ApprovalFlowBuilder
+                formId={formId}
+                schema={schema}
+                initial={approvalFlow.flow}
+                saved={approvalFlow.saved}
+                onEarlierVersion={approvalFlow.onEarlierVersion}
+                members={approvalMembers}
+                allowed={entitlements.approvals}
+                limits={{
+                  steps: entitlements.approval_steps,
+                  approvers: entitlements.approvers_per_step,
+                }}
+              />
+            )}
           </Section>
         );
       case "analytics":

@@ -73,6 +73,7 @@ const EVENT_LABEL: Record<string, string> = {
   "response.restored": "Response restored",
   "option.full": "Option full",
   "response.updated": "Edited",
+  "approval.decided": "Approval",
   "form.deleted": "Form deleted",
   "form.restored": "Form restored",
 };

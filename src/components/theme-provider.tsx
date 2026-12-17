@@ -9,6 +9,13 @@ import { ThemeProvider as NextThemesProvider } from "next-themes";
  * (/r/…, P2 spec 9) are always drawn in the creator's own theme, so the
  * app's dark mode is switched off there.
  */
+/**
+ * Public pages people outside the workspace see (forms, shared reports,
+ * approval review and status pages) keep the light look whatever the
+ * viewer's own theme is.
+ */
+const LIGHT_ONLY = ["/f/", "/r/", "/a/", "/review/"];
+
 export function ThemeProvider({
   children,
   nonce,
@@ -25,9 +32,7 @@ export function ThemeProvider({
       enableSystem
       disableTransitionOnChange
       nonce={nonce}
-      forcedTheme={
-        pathname?.startsWith("/f/") || pathname?.startsWith("/r/") ? "light" : undefined
-      }
+      forcedTheme={LIGHT_ONLY.some((p) => pathname?.startsWith(p)) ? "light" : undefined}
     >
       {children}
     </NextThemesProvider>
