@@ -298,6 +298,13 @@ test("cron routes require the shared secret", async ({ request }) => {
     });
     expect(authed.status(), path).toBe(200);
   }
+  // The document printer (P3 spec 29) runs on the same secret.
+  expect((await request.post("/api/documents/run", { data: {} })).status()).toBe(401);
+  const run = await request.post("/api/documents/run", {
+    data: {},
+    headers: { Authorization: `Bearer ${secret}` },
+  });
+  expect(run.status()).toBe(200);
 });
 
 test("the health check reports on the background jobs, and only to the cron secret", async ({

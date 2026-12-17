@@ -12,6 +12,7 @@ import { deliverQueuedNow, enqueueResponseUpdated } from "@/domains/webhooks/que
 import { dispatchDueSheetsSyncs, enqueueSheetsUpdate } from "@/domains/sheets/queries";
 import "@/domains/connectors/registry";
 import { enqueueConnectorSyncs } from "@/domains/connectors/links";
+import { queueDocuments, runDocumentsNow } from "@/domains/doc-templates/jobs";
 import { formatAnswerValue } from "./format";
 import type { EditSettings } from "./edit-settings";
 
@@ -51,6 +52,16 @@ export async function afterRespondentEdit(
     .eq("id", edit.formId)
     .maybeSingle();
   if (!form || edit.changed.length === 0) return;
+
+  // Documents from the owner's templates (P3 spec 29) that remake on an
+  // edit: a new copy of each, the old ones kept. Whatever the form's
+  // "send integrations an update" setting; never on confidential forms.
+  if (!form.confidential) {
+    await (async () => {
+      await queueDocuments(admin, edit.responseId, "edit");
+      await runDocumentsNow(admin, { responseId: edit.responseId }, 20_000);
+    })().catch((e) => report(e, "documents"));
+  }
 
   if (edit.settings.notify) {
     await emailOwner(admin, edit, form, options.send).catch((e) => report(e, "email"));

@@ -1110,3 +1110,24 @@ extra_time }`. The CSV adds the same columns when any response was
   `errors: [{ questionId, message: "That city isn't in Maharashtra. Pick it again." }]`.
 - Webhooks and the API send a level's answer as `{value, label}`, plus
   `not_listed: true` for typed text.
+
+## Documents from templates (P3 spec 29)
+
+- `POST /api/forms/{id}/document-templates` (multipart: `id?`, `name`,
+  `kind`, `html`, `page`, `settings` as JSON, `file` for a Word file):
+  editors; 400 with `problems` for unknown tags. `DELETE …?template=`.
+- `POST /api/forms/{id}/document-templates/keys` `{questionId, key}`:
+  renames a tag key and updates the form's templates.
+- `POST /api/forms/{id}/document-templates/preview` `{templateId?, html?,
+page?, settings?, responseId?, format}`: the PDF (or DOCX), nothing
+  stored; 20 a minute per member; `x-document-pages`.
+- `POST /api/documents/make` `{formId, responseId, templateId}`: "Make
+  again"; 10 a minute per member.
+- `GET /api/documents/{id}?t=`: for the ending page; `{status:
+"preparing" | "ready" | "unavailable", fileName?, size?, url?}`.
+- `GET /api/documents/{id}/file[?t=]`: 303 to a 60-second signed link,
+  for the ending page's token (24 h) or a member who may see responses.
+- `POST /api/documents/run` (CRON_SECRET) `{responseId?, documentId?}`:
+  makes due documents; the function that carries Chromium on Vercel.
+- The submit reply adds `documents: [{id, token, buttonText, format,
+emailed}]` for templates the respondent may download.

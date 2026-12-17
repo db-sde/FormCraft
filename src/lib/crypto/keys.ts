@@ -30,7 +30,8 @@ export type SigningPurpose =
   | "consent-certificate"
   | "html-block-preview"
   | "prefill-lock"
-  | "report-access";
+  | "report-access"
+  | "document-download";
 
 function appSecret(value = process.env.APP_SECRET): string {
   if (!value) throw new Error("APP_SECRET is not set");

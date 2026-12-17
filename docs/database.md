@@ -998,3 +998,24 @@ scored_with}`) and saves it in the submit transaction.
   load; a reload removes older rows). Reloaded by the pg_cron job
   `haikuform-places-reload` (quarterly) through `/api/cron/places`.
 - Every new table has the 2FA restrictive policy.
+
+## Documents from templates (migration 145, P3 spec 29)
+
+- `document_templates`: a form's templates (`kind` html | docx, `html`
+  or `docx_path` in the private `document-templates` bucket, `page`,
+  `settings`, `tags_used`, `warnings`, `version`, `missing_notified`).
+  Members read; the server writes after an editor check.
+- `generated_documents`: each document made, and its job (`status`
+  queued | ready | failed | over_limit, `attempts`, `next_attempt_at`,
+  `locked_until`, `counted`, `is_test`), with the file in the private
+  `documents` bucket (`{workspace}/{form}/{response}/{id}.{pdf|docx}`,
+  `size_bytes`, `sha256`) and `drive_file_id`. A unique index keeps one
+  automatic (`made_by = 'trigger'`) copy per template and format.
+  `claim_documents()` (service role) leases due rows, at most 3 per
+  workspace at once.
+- `forms.document_tag_keys` (question id → `{{answer.key}}`) and
+  `forms.last_response_number` with `response_numbers` (per form, never
+  reused; `response_number()` gives one).
+- Triggers queue files in `private.storage_deletions` when a document,
+  a Trash snapshot holding documents, or a template with a Word file is
+  deleted (not when a response goes to Trash).

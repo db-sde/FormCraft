@@ -90,6 +90,9 @@ import {
 import { loadFormForPage } from "../../load-form";
 import { ReconnectNote } from "@/components/integrations/reconnect-note";
 import { DocumentsPanel } from "@/components/integrations/documents-panel";
+import { TemplatesList } from "@/components/doc-templates/templates-list";
+import { knownTags, type SavedKeys } from "@/domains/doc-templates/keys";
+import { parseDocSettings } from "@/domains/doc-templates/settings";
 import { NotificationRulesPanel } from "@/components/integrations/notification-rules-panel";
 import { listNotificationRules } from "@/domains/notifications/rules";
 import { listFormDocuments } from "@/domains/documents/issue";
@@ -287,6 +290,15 @@ export default async function IntegrationsPage({
   // The editor's own access: the header value is never readable
   // (migration 58 grants every other column).
   const lookups = await listLookups(supabase, formId);
+  // Documents from the owner's own templates (P3 spec 29).
+  const [{ data: docTemplates }, { data: tagKeyRow }] = await Promise.all([
+    supabase
+      .from("document_templates")
+      .select("id, name, kind, settings, version, tags_used")
+      .eq("form_id", formId)
+      .order("created_at"),
+    supabase.from("forms").select("document_tag_keys").eq("id", formId).single(),
+  ]);
   const [documents, members, rules, { data: digest }, { data: coupons }] =
     await Promise.all([
       listFormDocuments(supabase, formId),
@@ -1063,6 +1075,26 @@ export default async function IntegrationsPage({
                 .filter((v) => v.type === "number")
                 .map((v) => ({ id: v.id, label: v.name }))}
               members={members.map((m) => ({ id: m.id, label: m.name }))}
+            />
+            <TemplatesList
+              formId={formId}
+              allowed={entitlements.document_templates}
+              limit={entitlements.document_templates_per_form}
+              templates={(docTemplates ?? []).map((t) => {
+                const known = new Set(
+                  schema
+                    ? knownTags(schema, (tagKeyRow?.document_tag_keys ?? {}) as SavedKeys)
+                    : [],
+                );
+                return {
+                  id: t.id,
+                  name: t.name,
+                  kind: t.kind === "docx" ? "docx" : "html",
+                  trigger: parseDocSettings(t.settings).trigger,
+                  version: t.version,
+                  missing: schema ? t.tags_used.filter((x) => !known.has(x)).length : 0,
+                };
+              })}
             />
           </Section>
         );

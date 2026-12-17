@@ -25,6 +25,7 @@ import { trackEvent } from "@/lib/analytics/track";
 import { parseFormSchema } from "@/domains/forms/schema";
 import { after } from "next/server";
 import { markFirstPublished } from "@/domains/flywheel/server";
+import { notifyMissingTags } from "@/domains/doc-templates/manage";
 import { classifyForm } from "@/domains/flywheel/classify";
 import { hitRateLimit } from "@/domains/abuse/shared-rate-limit";
 import type { RuleProposal } from "@/domains/ai/rule-draft";
@@ -131,6 +132,21 @@ export async function publishAction(formId: string): Promise<PublishResult> {
     // HTML blocks are scanned for known bad patterns (P2 spec 7): staff
     // see matches; nothing is blocked.
     await scanPublishedBlocks(admin, workspace.id, formId);
+    // A document template using a question this version no longer has:
+    // one email to whoever saved it (P3 spec 29).
+    after(async () => {
+      const { data: live } = await admin
+        .from("form_versions")
+        .select("schema")
+        .eq("form_id", formId)
+        .eq("status", "published")
+        .maybeSingle();
+      if (live) {
+        await notifyMissingTags(admin, formId, parseFormSchema(live.schema)).catch(
+          () => undefined,
+        );
+      }
+    });
     revalidatePath(`/forms/${formId}`);
     trackEvent({
       formId,

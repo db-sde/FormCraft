@@ -8,6 +8,7 @@ import { syncCalendarBookings } from "@/domains/bookings/google-calendar";
 import { sendBookingEmails, sendDueReminders } from "@/domains/bookings/emails";
 import { refreshDueChoiceSources } from "@/domains/sources/refresh";
 import { refreshDueSheetLists } from "@/domains/choice-lists/sheet";
+import { runDocumentsNow } from "@/domains/doc-templates/jobs";
 import {
   emailBrokenConnections,
   purgeOldDeliveries,
@@ -42,6 +43,9 @@ async function run(request: NextRequest) {
   const choices = await refreshDueChoiceSources(admin).catch(() => 0);
   // Lists from a Google Sheet (P3 spec 57).
   const lists = await refreshDueSheetLists(admin).catch(() => 0);
+  // Documents from templates (P3 spec 29) still due: retries and ones
+  // waiting for the month's limit, made by the printer's own route.
+  await runDocumentsNow(admin, {}, 15_000).catch(() => undefined);
   const reminders = await sendDueReminders(admin);
   const calendar = await syncCalendarBookings(admin, {
     onCancelled: async (id) => {

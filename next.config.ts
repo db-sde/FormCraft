@@ -1,7 +1,22 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
 
+/**
+ * The PDF printer for documents from the owner's templates (P3 spec 29):
+ * Chromium for Vercel's functions and the Noto fonts it embeds. Only
+ * the two routes that print carry them.
+ */
+const PRINTER_FILES = [
+  "./node_modules/@sparticuz/chromium/bin/**",
+  "./node_modules/@fontsource/noto-sans*/files/*-normal.woff2",
+];
+
 const nextConfig: NextConfig = {
+  serverExternalPackages: ["@sparticuz/chromium", "playwright-core"],
+  outputFileTracingIncludes: {
+    "/api/documents/run": PRINTER_FILES,
+    "/api/forms/[id]/document-templates/preview": PRINTER_FILES,
+  },
   // Don't advertise the framework (X-Powered-By: Next.js).
   poweredByHeader: false,
   // A second local build (the admin surface, for its browser tests) can

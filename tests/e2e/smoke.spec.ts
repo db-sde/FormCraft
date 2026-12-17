@@ -220,6 +220,8 @@ test.describe("smoke: every page renders cleanly", () => {
       signedIn["/blocks/[id]"] = `/blocks/${block!.id}`;
       // Dependent dropdowns' lists (P3 spec 57).
       signedIn["/lists"] = "/lists";
+      signedIn["/forms/[id]/integrations/documents/[templateId]"] =
+        `/forms/${formId}/integrations/documents/new`;
       // Not an agency: the page says what the Agency plan adds.
       signedIn["/clients"] = "/clients";
       // Not an agency either: the brand kit says which plan has it.

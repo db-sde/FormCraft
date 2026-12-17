@@ -1731,6 +1731,85 @@ export type Database = {
           },
         ];
       };
+      document_templates: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          docx_name: string | null;
+          docx_path: string | null;
+          form_id: string;
+          html: string | null;
+          id: string;
+          kind: string;
+          missing_notified: string[];
+          name: string;
+          page: Json;
+          settings: Json;
+          tags_used: string[];
+          updated_at: string;
+          updated_by: string | null;
+          version: number;
+          warnings: Json;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          docx_name?: string | null;
+          docx_path?: string | null;
+          form_id: string;
+          html?: string | null;
+          id?: string;
+          kind: string;
+          missing_notified?: string[];
+          name: string;
+          page?: Json;
+          settings?: Json;
+          tags_used?: string[];
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+          warnings?: Json;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          docx_name?: string | null;
+          docx_path?: string | null;
+          form_id?: string;
+          html?: string | null;
+          id?: string;
+          kind?: string;
+          missing_notified?: string[];
+          name?: string;
+          page?: Json;
+          settings?: Json;
+          tags_used?: string[];
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+          warnings?: Json;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "document_templates_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "document_templates_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       email_domain_checks: {
         Row: {
           accepts_mail: boolean;
@@ -2815,6 +2894,7 @@ export type Database = {
           deleted_at: string | null;
           deleted_by: string | null;
           description: string | null;
+          document_tag_keys: Json;
           duplicate_blocking: Json | null;
           embed_config: Json;
           embed_origins: string[] | null;
@@ -2827,6 +2907,7 @@ export type Database = {
           import_report: Json | null;
           keep_consent_certificates: boolean;
           kiosk_config: Json | null;
+          last_response_number: number;
           linkedin_conversion_id: string | null;
           linkedin_partner_id: string | null;
           meta_pixel_id: string | null;
@@ -2883,6 +2964,7 @@ export type Database = {
           deleted_at?: string | null;
           deleted_by?: string | null;
           description?: string | null;
+          document_tag_keys?: Json;
           duplicate_blocking?: Json | null;
           embed_config?: Json;
           embed_origins?: string[] | null;
@@ -2895,6 +2977,7 @@ export type Database = {
           import_report?: Json | null;
           keep_consent_certificates?: boolean;
           kiosk_config?: Json | null;
+          last_response_number?: number;
           linkedin_conversion_id?: string | null;
           linkedin_partner_id?: string | null;
           meta_pixel_id?: string | null;
@@ -2950,6 +3033,7 @@ export type Database = {
           deleted_at?: string | null;
           deleted_by?: string | null;
           description?: string | null;
+          document_tag_keys?: Json;
           duplicate_blocking?: Json | null;
           embed_config?: Json;
           embed_origins?: string[] | null;
@@ -2962,6 +3046,7 @@ export type Database = {
           import_report?: Json | null;
           keep_consent_certificates?: boolean;
           kiosk_config?: Json | null;
+          last_response_number?: number;
           linkedin_conversion_id?: string | null;
           linkedin_partner_id?: string | null;
           meta_pixel_id?: string | null;
@@ -3030,6 +3115,120 @@ export type Database = {
             columns: ["workspace_template_id"];
             isOneToOne: false;
             referencedRelation: "workspace_templates";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      generated_documents: {
+        Row: {
+          attempts: number;
+          automation_run_id: string | null;
+          counted: boolean;
+          created_at: string;
+          document_template_id: string | null;
+          drive_file_id: string | null;
+          error: string | null;
+          file_name: string;
+          form_id: string;
+          format: string;
+          id: string;
+          is_test: boolean;
+          locked_until: string | null;
+          made_by: string;
+          next_attempt_at: string;
+          pdf_template_id: string | null;
+          ready_at: string | null;
+          response_id: string | null;
+          sha256: string | null;
+          size_bytes: number | null;
+          status: string;
+          storage_path: string | null;
+          template_name: string;
+          template_version: number;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          automation_run_id?: string | null;
+          counted?: boolean;
+          created_at?: string;
+          document_template_id?: string | null;
+          drive_file_id?: string | null;
+          error?: string | null;
+          file_name: string;
+          form_id: string;
+          format: string;
+          id?: string;
+          is_test?: boolean;
+          locked_until?: string | null;
+          made_by: string;
+          next_attempt_at?: string;
+          pdf_template_id?: string | null;
+          ready_at?: string | null;
+          response_id?: string | null;
+          sha256?: string | null;
+          size_bytes?: number | null;
+          status?: string;
+          storage_path?: string | null;
+          template_name: string;
+          template_version: number;
+          workspace_id: string;
+        };
+        Update: {
+          attempts?: number;
+          automation_run_id?: string | null;
+          counted?: boolean;
+          created_at?: string;
+          document_template_id?: string | null;
+          drive_file_id?: string | null;
+          error?: string | null;
+          file_name?: string;
+          form_id?: string;
+          format?: string;
+          id?: string;
+          is_test?: boolean;
+          locked_until?: string | null;
+          made_by?: string;
+          next_attempt_at?: string;
+          pdf_template_id?: string | null;
+          ready_at?: string | null;
+          response_id?: string | null;
+          sha256?: string | null;
+          size_bytes?: number | null;
+          status?: string;
+          storage_path?: string | null;
+          template_name?: string;
+          template_version?: number;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "generated_documents_document_template_id_fkey";
+            columns: ["document_template_id"];
+            isOneToOne: false;
+            referencedRelation: "document_templates";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "generated_documents_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "generated_documents_response_id_fkey";
+            columns: ["response_id"];
+            isOneToOne: false;
+            referencedRelation: "responses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "generated_documents_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
             referencedColumns: ["id"];
           },
         ];
@@ -4899,6 +5098,40 @@ export type Database = {
           },
           {
             foreignKeyName: "response_insights_response_id_fkey";
+            columns: ["response_id"];
+            isOneToOne: true;
+            referencedRelation: "responses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      response_numbers: {
+        Row: {
+          form_id: string;
+          number: number;
+          response_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          form_id: string;
+          number: number;
+          response_id: string;
+        };
+        Update: {
+          form_id?: string;
+          number?: number;
+          response_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "response_numbers_form_id_fkey";
+            columns: ["form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "response_numbers_response_id_fkey";
             columns: ["response_id"];
             isOneToOne: true;
             referencedRelation: "responses";
@@ -7053,6 +7286,42 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      claim_documents: {
+        Args: { p_document_id?: string; p_limit?: number; p_response_id?: string };
+        Returns: {
+          attempts: number;
+          automation_run_id: string | null;
+          counted: boolean;
+          created_at: string;
+          document_template_id: string | null;
+          drive_file_id: string | null;
+          error: string | null;
+          file_name: string;
+          form_id: string;
+          format: string;
+          id: string;
+          is_test: boolean;
+          locked_until: string | null;
+          made_by: string;
+          next_attempt_at: string;
+          pdf_template_id: string | null;
+          ready_at: string | null;
+          response_id: string | null;
+          sha256: string | null;
+          size_bytes: number | null;
+          status: string;
+          storage_path: string | null;
+          template_name: string;
+          template_version: number;
+          workspace_id: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "generated_documents";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       claim_due_sheets_syncs: {
         Args: { p_lease_seconds: number; p_limit: number };
         Returns: {
@@ -7778,6 +8047,7 @@ export type Database = {
         }[];
       };
       response_is_confidential: { Args: { p_form_id: string }; Returns: boolean };
+      response_number: { Args: { p_response_id: string }; Returns: number };
       response_question_reach: {
         Args: { since?: string; target_form_id: string };
         Returns: {

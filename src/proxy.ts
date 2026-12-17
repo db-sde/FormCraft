@@ -480,6 +480,9 @@ async function customDomain(request: NextRequest, host: string, event: NextFetch
     path.startsWith("/api/embed/config/") ||
     // …and a dependent dropdown's choices (P3 spec 57).
     path.startsWith("/api/f/") ||
+    // …and the ending page's document from the owner's template (P3
+    // spec 29), with the link the submit gave it.
+    /^\/api\/documents\/[0-9a-f-]{36}(\/file)?$/.test(path) ||
     path === "/favicon.ico"
   ) {
     const response = NextResponse.next({ request: { headers } });

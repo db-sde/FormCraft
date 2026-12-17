@@ -6,6 +6,7 @@ import { formatAnswerValue } from "@/domains/responses/format";
 import { RECALL_PATTERN } from "@/domains/logic/recall";
 import { cn } from "cn";
 import { EditLinkBox } from "./edit-link-box";
+import { EndingDocuments } from "./ending-documents";
 
 const plain = (text: string) => text.replace(RECALL_PATTERN, "…").trim();
 
@@ -36,6 +37,9 @@ export function EndingExtrasView({
       )}
       {extras.review && extras.review.length > 0 && (
         <AnswerReview review={extras.review} schema={schema} answers={answers} />
+      )}
+      {extras.documents && extras.documents.length > 0 && (
+        <EndingDocuments documents={extras.documents} />
       )}
       {extras.editLink && (
         <EditLinkBox url={extras.editLink.url} expiresAt={extras.editLink.expiresAt} />

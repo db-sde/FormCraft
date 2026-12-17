@@ -4,7 +4,9 @@ import { z } from "zod";
 import type { NextRequest } from "next/server";
 import { NextResponse, after } from "next/server";
 import { completeResponse, ResponseNotFoundError } from "@/domains/responses";
+import { getConfirmationSettings } from "@/domains/notifications/confirmation";
 import { runSubmitEffects } from "@/domains/responses/submit-effects";
+import { endingDocuments, queueDocuments } from "@/domains/doc-templates/jobs";
 import { quotePayment } from "@/domains/payments/flow";
 import { reportError } from "@/lib/observability/report";
 import { hitRateLimit } from "@/domains/abuse";
@@ -435,9 +437,29 @@ async function complete(
         parsed.data.answers,
       ))().catch(() => ({}));
 
+    // Documents from the owner's templates (P3 spec 29): queued now and
+    // made after the reply; the ending page asks after the ones the
+    // respondent may download (a link for this response, 24 hours).
+    const documents = parsed.data.trap
+      ? []
+      : await queueDocuments(admin, id, "trigger")
+          .then(async (rows) => {
+            if (!rows.length) return [];
+            const confirmation = await getConfirmationSettings(admin, result.formId);
+            return endingDocuments(admin, rows, {
+              confirmationEmail:
+                confirmation.enabled && !!confirmation.recipientQuestionId,
+            });
+          })
+          .catch((error) => {
+            reportError(error, { operation: "submit.documents", responseId: id });
+            return [];
+          });
+
     const reply = NextResponse.json({
       endingId: result.endingId,
       ...extras,
+      ...(documents.length ? { documents } : {}),
       ...(editLink?.viaEnding
         ? { editLink: { url: editLink.url, expiresAt: editLink.expiresAt } }
         : {}),

@@ -7059,3 +7059,101 @@ definer` function (service role only) that locks the attempt row
   included, as the licence asks.
 - **2FA policy** on the three GeoNames tables too (the coverage test
   now reads table names with digits, such as `geo_admin1`).
+
+## 2026-12-17 — P3 pack, spec 29: documents from your own templates (migration 145)
+
+- **Two kinds:** HTML templates written in the editor (Write view: a
+  sandboxed frame without scripts, B/I/U/H1/H2; or HTML), up to 200 KB,
+  PDF only; Word templates (.docx up to 10 MB; .docm and files with a
+  `vbaProject.bin` refused), DOCX and/or PDF. A Word file's PDF goes
+  through mammoth's HTML, so text boxes, columns, footnotes and tracked
+  changes get the spec's warning on save.
+- **Tag language** (`src/domains/doc-templates/language.ts`, pure, for
+  the editor too): `{{answer.key}}`, `{{response.number|date}}`,
+  `{{form.title}}`, `{{workspace.name}}`, `{{hidden.x}}`, `{{calc.x}}`;
+  `date`, `money`, `upper`, `lower`; `{{#if}}`, `{{#unless}}`,
+  `{{#each}}…{{this}}` with named closings (`{{/if}}`); no `{{else}}`
+  (not in the spec). Signing places (`{{sign.signer1}}`, `initials`,
+  `date_signed`) print as dashed boxes for spec 30. Answers are
+  HTML-escaped; an empty answer prints nothing; a question no longer on
+  the form prints empty. Unknown tags, unknown formats, unclosed blocks
+  and `{{this}}` outside `{{#each}}` block saving, with the line (or the
+  paragraph in a Word file) and the nearest known tag; the editor's
+  "Use answer.phone" applies it. Word files fill through docxtemplater
+  (`{{ }}` delimiters, paragraph loops, a small module for the named
+  closings), so a tag Word split across runs still works.
+- **Keys** live on the form (`forms.document_tag_keys`, question id →
+  key), not in the schema, so published versions stay untouched. Made
+  from the title (ASCII, `q_` before a digit, `question` for a title
+  with no Latin letters, `_2` for a repeat) and saved for every current
+  question the first time any template is saved; renaming a key
+  rewrites the form's HTML templates and Word files (a Word file where
+  the tag is split across runs is named for the owner to fix).
+- **Response numbers** (`{{response.number}}`): per form, given the
+  first time a document needs one (`response_number()`, a counter on
+  the form, never reused, so Trash and restore keep them).
+- **Making documents:** `generated_documents` rows are the jobs. The
+  submit route queues them (nothing renders inside it) and returns the
+  respondent's links; the submit's after-work makes them (up to 30 s)
+  before the emails, so the confirmation can carry the PDF. A job is
+  claimed by `claim_documents()` (at most 3 rendering at once per
+  workspace, a 2-minute lease), and retried at 1, 5 and 30 minutes, then
+  Failed with the reason; a document over 50 pages fails at once.
+  Chromium (playwright-core; @sparticuz/chromium on Vercel) runs with JS
+  off, every request refused except our own public storage (answers'
+  pictures are inlined as data), 60 s per document. Fonts are Noto Sans
+  plus Devanagari, Bengali, Tamil and Arabic, embedded as data and only
+  for scripts the text uses.
+- **On Vercel** only `/api/documents/run` (and the editor's preview)
+  carries Chromium (`outputFileTracingIncludes`); other functions ask it
+  with CRON_SECRET: production at `NEXT_PUBLIC_APP_URL`, a preview at
+  its own `VERCEL_URL` (a protected preview refuses, and its documents
+  wait). Elsewhere (local, CI) documents are made in-process. The
+  connectors cron (daily) also asks it for anything still due; the
+  ending page asking after a waiting document, "Make again" and the
+  next submit run it too. With cron jobs daily on this plan, a retry
+  can wait for one of those.
+- **Monthly count:** metric `documents` (`usage_counters`), taken once
+  per document before it's made; test responses don't count. Pro 500,
+  Business 5,000, Agency 10,000, Enterprise 10,000 (not in the spec:
+  same as Agency); templates per form Pro 5, others 20. Over the limit
+  a document waits as Over limit (checked hourly) for 7 days, then
+  fails; the ending page hides its button.
+- **Triggers:** every response, responses that match a condition (the
+  logic condition editor), or only by hand. "Only from an automation"
+  waits for spec 27 (`automation_run_id` has no foreign key yet; the
+  spec's `num_nonnulls(...) = 1` check became `<= 1` because both
+  references are `on delete set null`). Each template makes its
+  automatic documents once per response (a unique index); a respondent
+  edit makes new copies of templates that remake on edit (old ones
+  kept); "Make again" uses the template's newest version.
+- **Respondent download:** off by default. The submit reply carries
+  each document's id and a token (HMAC, purpose
+  `document-download`, tied to the document and the response, 24 h);
+  `/api/documents/{id}?t=` says preparing / ready (name, size) /
+  unavailable, and `/file` redirects to a 60-second signed storage link.
+  Both work on custom domains. After 20 s: "It's taking a little
+  longer. We'll email it to you." when the confirmation carries it.
+- **Emails:** the confirmation and new-response emails attach the
+  newest copy of each template set to go with them, up to 10 MB in
+  all; beyond that, links valid 7 days.
+- **Drive:** "Save to Google Drive" uses the form's linked Drive app
+  and folder, as a connector job (`google_drive.save_document`, retried
+  like any delivery, never blocking email), tagged with the document's
+  id so a retry doesn't upload twice; optionally a folder per day.
+- **Confidential forms** make no documents. Encrypted answers (spec 38)
+  will print empty.
+- **Deleting:** a document's file is queued for removal when its row
+  goes (the response deleted, retention, a privacy erasure, the form
+  deleted), except when the response goes to Trash: the snapshot keeps
+  the rows and the files stay for a restore; purging the Trash queues
+  them. A template's Word file goes with the template.
+- **Limits:** preview 20 a minute per member, "Make again" 10 a minute;
+  saving checks the plan, the template count, tags, the 200 KB / 10 MB
+  sizes, and that "attach to the confirmation" has an email question.
+- **The "question is gone" email:** after a publish, each template using
+  a tag the published form no longer has emails whoever last saved it
+  once per tag (until it's saved again); the editor and the list show
+  the missing tags.
+- **Audit:** `document_template.saved`, `document_template.deleted`,
+  `document_template.key_renamed`, `document.made_again`.

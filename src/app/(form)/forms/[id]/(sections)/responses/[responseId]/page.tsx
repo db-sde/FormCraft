@@ -46,6 +46,10 @@ import { getOrder } from "@/domains/responses/orders";
 import { formatMoney } from "@/domains/forms/products";
 import { documentApplies, listFormDocuments } from "@/domains/documents/issue";
 import {
+  ResponseDocuments,
+  type ResponseDocument,
+} from "@/components/doc-templates/response-documents";
+import {
   DOCUMENT_KIND_LABEL,
   documentNumber,
   type DocumentKind,
@@ -408,6 +412,37 @@ export default async function ResponseDetailPage({
     }
   }
 
+  // Documents from the owner's own templates (P3 spec 29).
+  const [{ data: madeDocs }, { data: docTemplates }] = completed
+    ? await Promise.all([
+        supabase
+          .from("generated_documents")
+          .select(
+            "id, file_name, format, status, error, size_bytes, document_template_id, template_name, template_version, made_by, created_at",
+          )
+          .eq("response_id", responseId)
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("document_templates")
+          .select("id, name, version")
+          .eq("form_id", formId)
+          .order("created_at"),
+      ])
+    : [{ data: [] }, { data: [] }];
+  const templateDocuments: ResponseDocument[] = (madeDocs ?? []).map((d) => ({
+    id: d.id,
+    fileName: d.file_name,
+    format: d.format,
+    status: d.status as ResponseDocument["status"],
+    error: d.error,
+    sizeBytes: d.size_bytes,
+    templateId: d.document_template_id,
+    templateName: d.template_name,
+    templateVersion: d.template_version,
+    madeBy: d.made_by,
+    createdAt: d.created_at,
+  }));
+
   const listHref = `/forms/${formId}/responses${completed ? "" : "?view=incomplete"}`;
   const detailHref = (id: string | null) =>
     id ? `/forms/${formId}/responses/${id}` : null;
@@ -596,6 +631,16 @@ export default async function ResponseDetailPage({
               </a>
             ))}
         </nav>
+      )}
+
+      {(templateDocuments.length > 0 || (docTemplates ?? []).length > 0) && (
+        <ResponseDocuments
+          formId={formId}
+          responseId={responseId}
+          documents={templateDocuments}
+          templates={entitlements.document_templates ? (docTemplates ?? []) : []}
+          canMake={!viewOnly && entitlements.document_templates}
+        />
       )}
 
       <RecordControls

@@ -158,6 +158,32 @@ async function upload(
   }
 }
 
+/** The form's folder: the chosen one, or one made for this form (found
+ * again by its tag, so two jobs at once still make only one). */
+async function formFolder(
+  fetcher: typeof fetch,
+  token: string,
+  folderId: string,
+  form: { id: string; title: string },
+): Promise<string | ActionResult> {
+  if (folderId !== NEW_FOLDER) return folderId;
+  const folder = await folderFor(
+    fetcher,
+    token,
+    { key: "fc_form", value: form.id },
+    `Haikuform · ${form.title}`,
+  );
+  if (typeof folder === "string") {
+    // Tagged as a form folder, so other forms can choose it too.
+    await providerCall(fetcher, `${api()}/drive/v3/files/${folder}?fields=id`, {
+      token,
+      method: "PATCH",
+      body: JSON.stringify({ appProperties: { fc_kind: "form_folder" } }),
+    });
+  }
+  return folder;
+}
+
 export const googleDrive: ProviderAdapter = {
   async choices(ctx, source) {
     if (source !== "folders") return [];
@@ -198,27 +224,7 @@ registerAction(
       );
     if (files.length === 0) return { ok: true, skipped: "No files in this response" };
 
-    // The form's folder: the chosen one, or one made for this form (found
-    // again by its tag, so two jobs at once still make only one).
-    let folder: string | ActionResult;
-    if (settings.data.folderId === NEW_FOLDER) {
-      folder = await folderFor(
-        fetch,
-        token,
-        { key: "fc_form", value: response.form.id },
-        `Haikuform · ${response.form.title}`,
-      );
-      if (typeof folder === "string") {
-        // Tagged as a form folder, so other forms can choose it too.
-        await providerCall(fetch, `${api()}/drive/v3/files/${folder}?fields=id`, {
-          token,
-          method: "PATCH",
-          body: JSON.stringify({ appProperties: { fc_kind: "form_folder" } }),
-        });
-      }
-    } else {
-      folder = settings.data.folderId;
-    }
+    let folder = await formFolder(fetch, token, settings.data.folderId, response.form);
     if (isResult(folder)) return folder;
 
     if (settings.data.perResponseFolder) {
@@ -279,5 +285,89 @@ registerAction(
       copied += 1;
     }
     return { ok: true, result: { folderId: folder, copied, alreadyThere: already } };
+  },
+);
+
+/**
+ * A document made from the owner's template (P3 spec 29), saved to the
+ * form's Drive folder, in a folder per day when the template asks. Tagged
+ * with the document's id: a retry finds it and doesn't upload it twice.
+ */
+registerAction(
+  "google_drive",
+  "save_document",
+  async (job, { admin, connection, fetch }) => {
+    const payload = (job.payload ?? {}) as { documentId?: string; byDate?: boolean };
+    if (!payload.documentId) return { ok: false, retry: false, error: "No document" };
+    const { data: doc } = await admin
+      .from("generated_documents")
+      .select(
+        "id, form_id, response_id, status, storage_path, file_name, format, ready_at",
+      )
+      .eq("id", payload.documentId)
+      .maybeSingle();
+    if (!doc || doc.status !== "ready" || !doc.storage_path) {
+      return { ok: true, skipped: "The document isn't ready" };
+    }
+    const { data: link } = await admin
+      .from("connector_links")
+      .select("settings, forms!inner(id, title)")
+      .eq("id", job.link_id ?? "")
+      .maybeSingle();
+    const settings = GoogleDriveSettings.safeParse(link?.settings);
+    if (!link || !settings.success) return mappingProblem("Choose a Drive folder");
+    const form = link.forms as unknown as { id: string; title: string };
+    const token = connection.tokens.accessToken;
+
+    let folder = await formFolder(fetch, token, settings.data.folderId, form);
+    if (isResult(folder)) return folder;
+    if (payload.byDate) {
+      const day = (doc.ready_at ?? new Date().toISOString()).slice(0, 10);
+      folder = await folderFor(
+        fetch,
+        token,
+        { key: "fc_day", value: `${form.id}:${day}` },
+        day,
+        folder,
+      );
+      if (isResult(folder)) return folder;
+    }
+    const existing = await findByTag(fetch, token, "fc_document", doc.id, "");
+    if (isResult(existing)) return existing;
+    if (!existing) {
+      const { data: blob } = await admin.storage
+        .from("documents")
+        .download(doc.storage_path);
+      if (!blob)
+        return {
+          ok: false,
+          retry: true,
+          error: `Couldn't read ${doc.file_name} from storage`,
+        };
+      const failed = await upload(fetch, token, {
+        name: safeDriveName(doc.file_name),
+        mimeType:
+          doc.format === "pdf"
+            ? "application/pdf"
+            : "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        parent: folder,
+        bytes: new Uint8Array(await blob.arrayBuffer()),
+        tags: {
+          fc_document: doc.id,
+          fc_response: doc.response_id ?? "",
+          fc_form: form.id,
+        },
+        description: `From “${form.title}”, response ${doc.response_id}.`,
+      });
+      if (failed) return failed;
+    }
+    const saved = await findByTag(fetch, token, "fc_document", doc.id, "");
+    if (!isResult(saved) && saved) {
+      await admin
+        .from("generated_documents")
+        .update({ drive_file_id: saved.id })
+        .eq("id", doc.id);
+    }
+    return { ok: true, result: { folderId: folder, alreadyThere: Boolean(existing) } };
   },
 );

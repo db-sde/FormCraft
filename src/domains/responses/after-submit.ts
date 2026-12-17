@@ -24,6 +24,18 @@ export type EndingExtras = {
   changesSaved?: boolean;
   /** Outcome quizzes (P3 spec 56): the outcome the server scored. */
   outcome?: EndingOutcome;
+  /** P3 spec 29: documents from the owner's templates to download. */
+  documents?: EndingDocumentLink[];
+};
+
+/** A document the ending page asks after (its own 24-hour link). */
+export type EndingDocumentLink = {
+  id: string;
+  token: string;
+  buttonText: string;
+  format: "pdf" | "docx";
+  /** The confirmation email carries it too. */
+  emailed: boolean;
 };
 
 export type PollResults = {

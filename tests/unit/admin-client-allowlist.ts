@@ -6,6 +6,20 @@
  * (recordAudit, rateLimit) or a security-definer function.
  */
 export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
+  "src/app/api/documents/run/route.ts":
+    "makes documents from the owner's templates (P3 spec 29): claims due rows, takes the month's quota, prints with Chromium and stores files in the private documents bucket (CRON_SECRET)",
+  "src/app/api/documents/[id]/route.ts":
+    "the ending page asking after its document (P3 spec 29): anonymous respondents hold a signed link for one document of their own response (24 hours), so its status is read with the service role",
+  "src/app/api/documents/[id]/file/route.ts":
+    "downloading a document from the owner's template (P3 spec 29): for a respondent's signed 24-hour link, or a member who may see responses (checked first with their own client), a 60-second signed storage link is made with the service role",
+  "src/app/api/documents/make/route.ts":
+    '"Make again" on a response (P3 spec 29): after editor, view_responses and plan checks, queues a document (a server-written table), counts the per-member rate limit and makes it',
+  "src/app/api/forms/[id]/document-templates/route.ts":
+    "saving or deleting a form's document template (P3 spec 29): after an editor check, checks tags against the form, stores the Word file in the private bucket and writes the template (server-written table)",
+  "src/app/api/forms/[id]/document-templates/keys/route.ts":
+    "renaming a tag key for document templates (P3 spec 29): after an editor check, updates the form's keys and rewrites its templates (server-written)",
+  "src/app/api/forms/[id]/document-templates/preview/route.ts":
+    "a template preview (P3 spec 29): after an editor check, fills the template with a chosen response (view_responses checked) or stand-in values and prints it; nothing is stored, rate limited per member",
   "src/app/api/f/[formId]/choices/[questionId]/route.ts":
     "a dependent dropdown's choices (P3 spec 57): anonymous respondents ask for one level under the answers above, so the published version and the workspace's list (or GeoNames places) are read with the service role; it returns only that level's choices, rate limited per IP",
   "src/app/api/cron/places/route.ts":

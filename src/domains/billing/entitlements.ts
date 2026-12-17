@@ -24,6 +24,11 @@ export const ENTITLEMENT_DEFAULTS = {
   ai_credits_per_month: 0 as number | null,
   emails_per_month: 500 as number | null,
   address_lookups_per_month: 0 as number | null,
+  /** Documents made from the owner's own templates a month (P3 spec
+   * 29; spec 30's filled PDFs count too). */
+  documents_per_month: 0 as number | null,
+  /** Document templates per form (P3 spec 29). */
+  document_templates_per_form: 0 as number | null,
   recording_seconds: 60 as number | null,
   booking_types: 1 as number | null,
   api_requests_per_minute: 60 as number | null,
@@ -89,6 +94,7 @@ export const ENTITLEMENT_DEFAULTS = {
   quiz_timer: false,
   quiz_extra_time_links: false,
   outcome_quiz: false,
+  document_templates: false,
   consent_certificates: false,
   custom_code: false,
   multiple_workspaces: false,
@@ -238,6 +244,7 @@ const FEATURE_NAMES: Record<Feature, string> = {
   quiz_timer: "Quiz timer",
   quiz_extra_time_links: "Extra-time links for quizzes",
   outcome_quiz: "Outcome quizzes",
+  document_templates: "Documents from your own templates",
   consent_certificates: "Consent certificates",
   custom_code: "Custom code and HTML blocks",
   multiple_workspaces: "More than one workspace",
@@ -350,6 +357,7 @@ export const MINIMUM_PLAN_HINT: Record<Feature, string> = {
   quiz_timer: "Available on Starter and up.",
   quiz_extra_time_links: "Available on Pro and up.",
   outcome_quiz: "Available on Starter and up.",
+  document_templates: "Available on Pro and up.",
   consent_certificates: "Available on Business and up.",
   custom_code: "Available on Business and up.",
   multiple_workspaces: "Available on Pro and up.",

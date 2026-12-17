@@ -1276,6 +1276,15 @@ export function PublicFormRuntime({
           review: data.review,
           // Outcome quizzes (P3 spec 56): what the server scored.
           outcome: data.outcome,
+          // Documents from the owner's templates (P3 spec 29).
+          documents: Array.isArray(data.documents)
+            ? data.documents.filter(
+                (d) =>
+                  typeof d?.id === "string" &&
+                  /^[0-9a-f-]{36}$/.test(d.id) &&
+                  typeof d.token === "string",
+              )
+            : undefined,
           // Their link to change their answers (P2 spec 6).
           editLink:
             data.editLink && /^https?:\/\//.test(data.editLink.url)

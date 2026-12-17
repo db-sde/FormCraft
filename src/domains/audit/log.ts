@@ -144,6 +144,10 @@ export type AuditAction =
   // P3 spec 57: the workspace's lists for dependent dropdowns.
   | "choice_list.saved"
   | "choice_list.deleted"
+  | "document_template.saved"
+  | "document_template.deleted"
+  | "document_template.key_renamed"
+  | "document.made_again"
   // P2 spec 13: sign-ins, workspace security and the log itself.
   | "auth.signed_in"
   | "auth.sign_in_failed"

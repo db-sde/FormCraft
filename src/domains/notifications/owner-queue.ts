@@ -1,3 +1,8 @@
+import {
+  documentsForEmail,
+  withDocumentLinks,
+  type DocumentDelivery,
+} from "@/domains/doc-templates/jobs";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
@@ -314,11 +319,23 @@ async function deliver(
       await update({ status: "failed", last_error: "The response no longer exists." });
       return "failed";
     }
+    // Documents from the owner's templates (P3 spec 29) set to go to the
+    // owner: attached up to 10 MB, as links beyond.
+    const documents = row.response_id
+      ? await documentsForEmail(admin, row.response_id, "owner").catch(
+          () => ({ attachments: [], links: [] }) as DocumentDelivery,
+        )
+      : { attachments: [], links: [] };
+    const body = withDocumentLinks(
+      { html: email.html, text: email.text },
+      documents.links,
+    );
     const sent = await send({
       to: [row.recipient],
       subject: email.subject,
-      html: email.html,
-      text: email.text,
+      html: body.html,
+      text: body.text,
+      ...(documents.attachments.length ? { attachments: documents.attachments } : {}),
       fromName: email.fromName,
       from: email.from,
       replyTo: email.replyTo,

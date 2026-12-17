@@ -14,6 +14,7 @@ import { sendRuleEmails } from "@/domains/notifications/rules";
 import { emailConfirmed } from "@/domains/bookings/submit";
 import { enqueueConnectorSyncs } from "@/domains/connectors/links";
 import { dispatchDueMetaEvents, recordMetaSubmit } from "@/domains/meta/capi";
+import { queueDocuments, runDocumentsNow } from "@/domains/doc-templates/jobs";
 import "@/domains/connectors/registry";
 
 type Client = SupabaseClient<Database>;
@@ -101,6 +102,18 @@ export async function runSubmitEffects(
       detail: event.reason ? { reason: event.reason } : {},
     });
   };
+  // Documents from the owner's templates (P3 spec 29), queued by the
+  // submit: made first (up to 30 seconds) so the emails can carry them.
+  // Anything not ready by then is made by the next run, and the emails
+  // go without it.
+  await step("doc_templates", async () => {
+    // Queued already by the submit route; the quiz timer's submit
+    // queues them here (a second call adds nothing).
+    const queued = await queueDocuments(admin, id, "trigger");
+    if (queued.some((d) => d.status === "queued")) {
+      await runDocumentsNow(admin, { responseId: id }, 30_000);
+    }
+  });
   // New-response emails (P0-8): one queued per recipient, then sent
   // right away; anything that fails is retried by the once-a-minute
   // job, and every attempt is in the email log.

@@ -1,6 +1,11 @@
 import "server-only";
 import { savedOutcome, type SavedOutcome } from "@/domains/quiz/outcomes";
 import { Resend } from "resend";
+import {
+  documentsForEmail,
+  withDocumentLinks,
+  type DocumentDelivery,
+} from "@/domains/doc-templates/jobs";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/supabase/database.types";
@@ -273,6 +278,7 @@ export async function sendConfirmationEmail(
       fromName?: string;
       from?: string;
       replyTo?: string;
+      attachments?: { filename: string; content: Uint8Array }[];
     }) => Promise<boolean>;
     /** The respondent's edit link (P2 spec 6), when the form sends it by
      * email. Only this first send has it: the database keeps no copy. */
@@ -336,11 +342,20 @@ export async function sendConfirmationEmail(
             fromName?: string;
             from?: string;
             replyTo?: string;
+            attachments?: { filename: string; content: Uint8Array }[];
           }) => {
-            const { fromName: name, from, ...rest } = message;
+            const { fromName: name, from, attachments, ...rest } = message;
             const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
               from: from ?? fromHeader(name),
               ...rest,
+              ...(attachments?.length
+                ? {
+                    attachments: attachments.map((a) => ({
+                      filename: a.filename,
+                      content: Buffer.from(a.content),
+                    })),
+                  }
+                : {}),
             });
             return !error;
           }
@@ -424,9 +439,16 @@ export async function sendConfirmationEmail(
             fromName,
             from,
           };
+    // Documents from the owner's templates (P3 spec 29) set to go with
+    // the confirmation: attached up to 10 MB, as links beyond.
+    const documents = await documentsForEmail(admin, responseId, "confirmation").catch(
+      () => ({ attachments: [], links: [] }) as DocumentDelivery,
+    );
+    const withLink = options.editLink ? withEditLink(email, options.editLink) : email;
     const ok = await send({
       to,
-      ...(options.editLink ? withEditLink(email, options.editLink) : email),
+      ...withDocumentLinks(withLink, documents.links),
+      ...(documents.attachments.length ? { attachments: documents.attachments } : {}),
     });
     await admin
       .from("confirmation_email_log")

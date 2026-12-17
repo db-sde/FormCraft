@@ -9,6 +9,25 @@ Owner's order: quick wins first (55, 54, 52, 49, 56, 57), then tracks
 A (29, 30, 26, 28, 27, 31), B (39, 40, 41, 42, 62), C (58, 50) and
 D (59, 60, 51, 38). See DECISIONS.md (2026-12-16).
 
+- **Spec 29, documents from your own templates: built, not deployed**
+  (migration 145).
+  - Integrations → PDF documents → "From your own templates": New
+    template (HTML) or Use a Word file; the editor at
+    `/forms/{id}/integrations/documents/{template}` has the tags panel
+    (search, groups, click to insert, rename a key), Write / HTML with
+    B I U H1 H2, page setup (A4/Letter, margins, page numbers, header,
+    footer), the unknown-tag banner with its fix, settings (trigger,
+    output, file name, respondent download, email attachments, Drive,
+    remake on edit) and a preview with a response picker and "Download
+    preview".
+  - Respondents: "Preparing your document…" then "Download your
+    document (PDF, 84 KB)" on the ending, a 24-hour link.
+  - Responses: a Documents panel with each file, its template version,
+    Download and Make again.
+  - Server: queued jobs, Chromium with the network blocked, retries,
+    the monthly count (Pro 500, Business 5,000, Agency/Enterprise
+    10,000), attachments or 7-day links in emails, Drive copies, files
+    removed with their responses (kept in Trash).
 - **Spec 57, dependent dropdowns: deployed** (migration 144, 318aa33,
   17 Dec 2026; GeoNames loaded on production: 252 countries, 3,933
   regions, 172,430 places).
