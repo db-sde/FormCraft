@@ -238,7 +238,12 @@ export async function undoImportAction(importId: string): Promise<{ ok: true } |
   const ctx = await editor();
   if (!ctx) return fail("You have view-only access to this workspace.");
   const admin = createAdminClient();
-  const result = await undoImport(admin, { workspaceId: ctx.workspace.id, importId });
+  const result = await undoImport(admin, {
+    workspaceId: ctx.workspace.id,
+    importId,
+    userId: ctx.user.id,
+    role: ctx.workspace.role,
+  });
   if (!result.ok) return result;
   await recordAudit({
     workspaceId: ctx.workspace.id,

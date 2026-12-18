@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { canEdit } from "@/domains/workspaces";
-import { getPublishInfo, publishStateFrom } from "@/domains/forms";
+import { everLive, getPublishInfo, publishStateFrom } from "@/domains/forms";
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
 
 /** The form a /forms/[id]/* page is about, scoped to the caller's
@@ -31,13 +31,13 @@ const loadForm = cache(async (formId: string) => {
 
   const [publishInfo, { data: versions }] = await Promise.all([
     getPublishInfo(supabase, formId),
-    supabase.from("form_versions").select("status").eq("form_id", formId),
+    supabase.from("form_versions").select("status, published_at").eq("form_id", formId),
   ]);
   return {
     // Archived says so, not "Unpublished" (QA FC17-P16).
     publishState: form.archived_at
       ? ("archived" as const)
-      : publishStateFrom((versions ?? []).map((v) => v.status)),
+      : publishStateFrom((versions ?? []).filter(everLive).map((v) => v.status)),
     supabase,
     workspace,
     user,

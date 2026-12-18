@@ -57,11 +57,14 @@ export function ImportReview({
   items,
   batch,
   canEdit,
+  canUndoImport = canEdit,
 }: {
   row: ImportView;
   items: ReviewItem[];
   batch: ImportView[];
   canEdit: boolean;
+  /** Whoever ran the import, or an owner or admin. */
+  canUndoImport?: boolean;
 }) {
   const router = useRouter();
   const [now] = useState(() => Date.now());
@@ -294,7 +297,7 @@ export function ImportReview({
               <Download /> Download this list (CSV)
             </a>
           </Button>
-          {canEdit && canUndo(row.created_at, row.status, now) && (
+          {canUndoImport && canUndo(row.created_at, row.status, now) && (
             <>
               <Button
                 variant="ghost"

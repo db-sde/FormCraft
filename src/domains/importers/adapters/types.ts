@@ -68,3 +68,19 @@ export const num = (v: unknown): number | null => {
 };
 export const truthy = (v: unknown): boolean =>
   v === true || v === 1 || v === "1" || v === "true" || v === "Yes" || v === "yes";
+
+/** Jotform, Wufoo and Formstack read a zone-less "since" time in the
+ * account's (or US Eastern) time zone, which their APIs don't tell us.
+ * Sent 14 hours early (the widest UTC offset), no zone can make the
+ * filter skip a new response; the overlap is dropped by source id. */
+export const ZONELESS_SLACK_MS = 14 * 3_600_000;
+
+/** `since` (an ISO instant) as a zone-less "YYYY-MM-DD HH:MM:SS",
+ * moved back by ZONELESS_SLACK_MS. */
+export function zonelessSince(since: string): string {
+  const at = Date.parse(since);
+  return new Date(Number.isFinite(at) ? at - ZONELESS_SLACK_MS : 0)
+    .toISOString()
+    .replace("T", " ")
+    .slice(0, 19);
+}

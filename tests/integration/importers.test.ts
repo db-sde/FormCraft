@@ -12,8 +12,14 @@ import {
   startApiImport,
   stopSync,
   undoImport,
+  UNDO_MOVED_MESSAGE,
 } from "@/domains/importers/manage";
-import { runImports, runSyncStep } from "@/domains/importers/jobs";
+import {
+  runImports,
+  runSyncStep,
+  SYNC_MOVED_MESSAGE,
+  SYNC_PLAN_MESSAGE,
+} from "@/domains/importers/jobs";
 import { enqueueWebhookDeliveries } from "@/domains/webhooks";
 import type { FormSchemaV1 } from "@/domains/forms/schema/v1";
 import type { Fetcher } from "@/domains/importers/http";
@@ -362,19 +368,62 @@ describe("Typeform import", () => {
       signing_secret: crypto.randomUUID(),
       config: {},
     });
+    // A past response submitted after the connection was added (an
+    // import resumed the next day) is still a past response.
+    const { data: late } = await admin.rpc("import_write_responses", {
+      p_import_id: importId,
+      p_rows: [
+        {
+          source_id: "late1",
+          submitted_at: new Date(Date.now() + 1_000).toISOString(),
+          ending_id: "ending_1",
+          hidden: {},
+          answers: {},
+        },
+      ],
+      p_past: true,
+    });
+    expect(late).toHaveLength(1);
     const { data: missing } = await admin.rpc("responses_missing_webhook_delivery", {
       p_limit: 5000,
     });
+    const { data: missingConnector } = await admin.rpc(
+      "responses_missing_connector_sync",
+      { p_limit: 5000 },
+    );
     const { data: ours } = await admin
       .from("responses")
       .select("id")
       .eq("form_id", formId);
     const ids = new Set((ours ?? []).map((r) => r.id));
+    expect(ids.has(late![0].response_id)).toBe(true);
     expect((missing ?? []).filter((m) => ids.has(m.response_id))).toEqual([]);
+    expect((missingConnector ?? []).filter((m) => ids.has(m.response_id))).toEqual([]);
+  });
+
+  it("only whoever ran it, or an admin, may undo it", async () => {
+    const result = await undoImport(admin, {
+      workspaceId,
+      importId,
+      userId: crypto.randomUUID(),
+      role: "editor",
+    });
+    expect(result.ok).toBe(false);
+    const { data: form } = await admin
+      .from("forms")
+      .select("id")
+      .eq("id", formId)
+      .maybeSingle();
+    expect(form).not.toBeNull();
   });
 
   it("undo deletes the form and its responses within the 7 days", async () => {
-    const result = await undoImport(admin, { workspaceId, importId });
+    const result = await undoImport(admin, {
+      workspaceId,
+      importId,
+      userId,
+      role: "owner",
+    });
     expect(result.ok).toBe(true);
     const { count } = await admin
       .from("responses")
@@ -394,7 +443,9 @@ describe("Typeform import", () => {
       .single();
     expect(row!.status).toBe("undone");
     // Not twice.
-    expect((await undoImport(admin, { workspaceId, importId })).ok).toBe(false);
+    expect(
+      (await undoImport(admin, { workspaceId, importId, userId, role: "owner" })).ok,
+    ).toBe(false);
   });
 });
 
@@ -473,6 +524,101 @@ describe("Keep bringing in new responses", () => {
       .eq("id", id)
       .single();
     expect(stopped!.token_ciphertext).toBeNull();
+  });
+
+  it("stops by itself when the workspace moves below Pro", async () => {
+    const started = await startApiImport(admin, {
+      workspaceId,
+      userId,
+      tool: "typeform",
+      credentials: { token: TOKEN },
+      forms: [{ id: "tf1", name: "Product feedback 2026" }],
+      includeResponses: false,
+      sync: true,
+    });
+    if (!started.ok) throw new Error(started.message);
+    const id = started.value.ids[0];
+    const api = typeformApi(0, () => [
+      { ...tfResponse(901), token: "down1", response_id: "down1" },
+    ]);
+    await runUntilSettled([id], api.fetcher);
+    await admin.from("workspaces").update({ plan_id: "starter" }).eq("id", workspaceId);
+    try {
+      const added = await runSyncStep(admin, id, {
+        fetcher: api.fetcher,
+        sleep: noSleep,
+      });
+      expect(added).toBe(0);
+      const { data: row } = await admin
+        .from("imports")
+        .select("sync_until, token_ciphertext, error")
+        .eq("id", id)
+        .single();
+      expect(row!.token_ciphertext).toBeNull();
+      expect(Date.parse(row!.sync_until!)).toBeLessThanOrEqual(Date.now());
+      expect(row!.error).toBe(SYNC_PLAN_MESSAGE);
+    } finally {
+      await admin.from("workspaces").update({ plan_id: "pro" }).eq("id", workspaceId);
+    }
+  });
+
+  it("stops, and can't be undone from here, once the form moves to another workspace", async () => {
+    const started = await startApiImport(admin, {
+      workspaceId,
+      userId,
+      tool: "typeform",
+      credentials: { token: TOKEN },
+      forms: [{ id: "tf1", name: "Product feedback 2026" }],
+      includeResponses: false,
+      sync: true,
+    });
+    if (!started.ok) throw new Error(started.message);
+    const id = started.value.ids[0];
+    const api = typeformApi(0, () => [
+      { ...tfResponse(902), token: "moved1", response_id: "moved1" },
+    ]);
+    await runUntilSettled([id], api.fetcher);
+    const { data: done } = await admin
+      .from("imports")
+      .select("form_id")
+      .eq("id", id)
+      .single();
+    const { data: other } = await admin
+      .from("workspaces")
+      .insert({ name: "Client", slug: `importers-b-${runId}`, owner_id: userId })
+      .select("id")
+      .single();
+    try {
+      const { error: moveError } = await admin
+        .from("forms")
+        .update({ workspace_id: other!.id })
+        .eq("id", done!.form_id!);
+      expect(moveError).toBeNull();
+      expect(await runSyncStep(admin, id, { fetcher: api.fetcher, sleep: noSleep })).toBe(
+        0,
+      );
+      const { data: stopped } = await admin
+        .from("imports")
+        .select("token_ciphertext, error")
+        .eq("id", id)
+        .single();
+      expect(stopped).toEqual({ token_ciphertext: null, error: SYNC_MOVED_MESSAGE });
+      const undo = await undoImport(admin, {
+        workspaceId,
+        importId: id,
+        userId,
+        role: "owner",
+      });
+      expect(undo).toEqual({ ok: false, message: UNDO_MOVED_MESSAGE });
+      const { data: form } = await admin
+        .from("forms")
+        .select("workspace_id")
+        .eq("id", done!.form_id!)
+        .single();
+      expect(form!.workspace_id).toBe(other!.id);
+    } finally {
+      await admin.from("workspaces").delete().eq("id", other!.id);
+    }
   });
 
   it("isn't allowed below Pro", async () => {
@@ -606,10 +752,36 @@ describe("Google Forms from a link", () => {
     expect(schema.questions.some((q) => q.type === "page_break")).toBe(true);
     const { data: row } = await admin
       .from("imports")
-      .select("status, token_ciphertext")
+      .select("status, token_ciphertext, error, locked_until")
       .eq("id", result.value.importId)
       .single();
-    expect(row).toEqual({ status: "done", token_ciphertext: null });
+    expect(row).toEqual({
+      status: "done",
+      token_ciphertext: null,
+      error: null,
+      locked_until: null,
+    });
+  });
+
+  it("is never claimed by the cron while its request builds it", async () => {
+    const { data: link } = await admin
+      .from("imports")
+      .insert({
+        workspace_id: workspaceId,
+        tool: "microsoft_forms",
+        source_form_id: "ms1",
+        status: "running",
+        phase: "form",
+        created_by: userId,
+      })
+      .select("id")
+      .single();
+    const { data: claimed } = await admin.rpc("import_claim", {
+      p_id: link!.id,
+      p_limit: 1,
+      p_sync: false,
+    });
+    expect(claimed ?? []).toEqual([]);
   });
 
   it("refuses a link to any other host", async () => {

@@ -6,6 +6,7 @@ import {
   obj,
   str,
   truthy,
+  zonelessSince,
   type ApiAdapter,
   type ExtraItem,
   type LoadedForm,
@@ -379,7 +380,7 @@ export const jotformAdapter: ApiAdapter = {
   async responses(http, formId, cursor, _lookup, since) {
     const offset = Number(cursor?.offset ?? 0);
     const filter: Record<string, string> = { "status:ne": "DELETED" };
-    if (since) filter["created_at:gt"] = since.replace("T", " ").slice(0, 19);
+    if (since) filter["created_at:gt"] = zonelessSince(since);
     const data = await http.get<Obj>(`/form/${encodeURIComponent(formId)}/submissions`, {
       limit: PAGE,
       offset,

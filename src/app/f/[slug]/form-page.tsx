@@ -761,6 +761,8 @@ async function unpublishedFreeForm(slug: string, embedded: boolean) {
     .select("schema")
     .eq("form_id", form.id)
     .eq("status", "archived")
+    // Was live once (an import's snapshot never was, P3 spec 60).
+    .not("published_at", "is", null)
     .order("version_number", { ascending: false })
     .limit(1)
     .maybeSingle();

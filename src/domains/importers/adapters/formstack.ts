@@ -7,6 +7,7 @@ import {
   obj,
   str,
   truthy,
+  zonelessSince,
   type ApiAdapter,
   type ExtraItem,
   type LoadedForm,
@@ -326,7 +327,7 @@ export const formstackAdapter: ApiAdapter = {
       page,
       sort: "ASC",
     };
-    if (since) query.min_time = since.replace("T", " ").slice(0, 19);
+    if (since) query.min_time = zonelessSince(since);
     const data = await http.get<Obj>(
       `/form/${encodeURIComponent(formId)}/submission.json`,
       query,

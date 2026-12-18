@@ -45,6 +45,12 @@ function toJson(schema: FormSchemaV1): Json {
  * publishStateFrom (QA FC17-P16). */
 export type PublishState = "draft" | "live" | "unpublished" | "archived";
 
+/** Whether a version counts toward the publish state: an import's
+ * snapshot of past responses (P3 spec 60) is archived but was never
+ * published, so it doesn't make a form "Unpublished". */
+export const everLive = (v: { status: string; published_at: string | null }) =>
+  v.status !== "archived" || v.published_at !== null;
+
 export function publishStateFrom(versionStatuses: string[]): PublishState {
   if (versionStatuses.includes("published")) return "live";
   return versionStatuses.includes("archived") ? "unpublished" : "draft";
@@ -258,7 +264,7 @@ export async function listFormsForWorkspace(
   let query = supabase
     .from("forms")
     .select(
-      "id, title, slug, updated_at, created_at, created_by, folder_id, opens_at, closes_at, response_cap, archived_at, staff_paused_at, form_versions(status), draft:form_versions(schema), completed:responses(count), incomplete:responses(count), accepted:responses(count), unseen:responses(count)",
+      "id, title, slug, updated_at, created_at, created_by, folder_id, opens_at, closes_at, response_cap, archived_at, staff_paused_at, form_versions(status, published_at), draft:form_versions(schema), completed:responses(count), incomplete:responses(count), accepted:responses(count), unseen:responses(count)",
     )
     .eq("workspace_id", workspaceId)
     .is("deleted_at", null);
@@ -301,7 +307,9 @@ export async function listFormsForWorkspace(
       hasPublishedVersion: (form.form_versions ?? []).some(
         (v) => v.status === "published",
       ),
-      publishState: publishStateFrom((form.form_versions ?? []).map((v) => v.status)),
+      publishState: publishStateFrom(
+        (form.form_versions ?? []).filter(everLive).map((v) => v.status),
+      ),
       responseCount: form.completed?.[0]?.count ?? 0,
       incompleteCount: form.incomplete?.[0]?.count ?? 0,
       newCount: form.unseen?.[0]?.count ?? 0,
@@ -1033,7 +1041,9 @@ export async function getFormPhoneSummary(
 ): Promise<FormPhoneSummary | null> {
   const { data, error } = await supabase
     .from("forms")
-    .select("title, slug, archived_at, form_versions(status), completed:responses(count)")
+    .select(
+      "title, slug, archived_at, form_versions(status, published_at), completed:responses(count)",
+    )
     .eq("id", formId)
     .eq("workspace_id", workspaceId)
     .eq("completed.status", "completed")
@@ -1045,7 +1055,9 @@ export async function getFormPhoneSummary(
     slug: data.slug,
     state: data.archived_at
       ? "archived"
-      : publishStateFrom((data.form_versions ?? []).map((v) => v.status)),
+      : publishStateFrom(
+          (data.form_versions ?? []).filter(everLive).map((v) => v.status),
+        ),
     responseCount: data.completed?.[0]?.count ?? 0,
   };
 }

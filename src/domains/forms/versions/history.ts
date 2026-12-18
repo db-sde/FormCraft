@@ -35,6 +35,8 @@ export async function listVersions(
     )
     .eq("form_id", formId)
     .in("status", ["published", "archived"])
+    // Never-published snapshots (an import's, P3 spec 60) aren't history.
+    .not("published_at", "is", null)
     .eq("responses.status", "completed")
     .order("version_number", { ascending: false });
   if (error) throw error;
@@ -119,6 +121,7 @@ export async function publishedVersionNumber(
     .select("id")
     .eq("form_id", formId)
     .in("status", ["published", "archived"])
+    .not("published_at", "is", null)
     .order("version_number", { ascending: true });
   const index = (data ?? []).findIndex((v) => v.id === versionId);
   return index === -1 ? null : index + 1;

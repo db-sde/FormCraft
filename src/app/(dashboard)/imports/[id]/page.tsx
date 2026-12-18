@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
-import { canEdit } from "@/domains/workspaces";
+import { canAdmin, canEdit } from "@/domains/workspaces";
 import { loadImport } from "@/domains/importers/manage";
 import { ImportReview } from "@/components/imports/import-review";
 
@@ -18,7 +18,7 @@ export default async function ImportReviewPage({
 }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const { supabase, workspace } = await getCurrentWorkspace();
+  const { supabase, workspace, user } = await getCurrentWorkspace();
   const loaded = await loadImport(supabase, workspace.id, id);
   if (!loaded) notFound();
   return (
@@ -34,6 +34,10 @@ export default async function ImportReviewPage({
         items={loaded.items}
         batch={loaded.batch}
         canEdit={canEdit(workspace.role)}
+        canUndoImport={
+          canEdit(workspace.role) &&
+          (canAdmin(workspace.role) || loaded.row.created_by === user.id)
+        }
       />
     </div>
   );

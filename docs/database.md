@@ -1064,3 +1064,11 @@ scored_with}`) and saves it in the submit transaction.
 - Cron `haikuform-imports` calls `/api/cron/imports` every minute.
 - Both tables have RLS (members read, plus the restrictive MFA
   policy).
+- `import_claim` never claims Google or Microsoft link imports (the
+  request that pasted the link builds them). The integrations' recovery
+  sweeps (`responses_missing_webhook_delivery`,
+  `responses_missing_sheets_sync`, `responses_missing_connector_sync`)
+  are redefined in migration 159 to skip responses with an `import_id`.
+- The archived snapshot version an import makes has `published_at`
+  null; the publish state, Version history and the closed-form page
+  ignore archived versions that were never published.

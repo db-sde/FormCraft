@@ -7,6 +7,7 @@ import {
   obj,
   str,
   truthy,
+  zonelessSince,
   type ApiAdapter,
   type ExtraItem,
   type LoadedForm,
@@ -300,7 +301,7 @@ export const wufooAdapter: ApiAdapter = {
       sortDirection: "ASC",
     };
     if (since) {
-      query["Filter1"] = `DateCreated Is_after ${since.replace("T", " ").slice(0, 19)}`;
+      query["Filter1"] = `DateCreated Is_after ${zonelessSince(since)}`;
     }
     const data = await http.get<Obj>(
       `/forms/${encodeURIComponent(formId)}/entries.json`,

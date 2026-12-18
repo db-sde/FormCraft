@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { getWorkspacePlan } from "@/domains/billing/entitlements";
 import { deleteFormForever } from "@/domains/trash";
+import { canAdmin } from "@/domains/workspaces/team";
 import { API_ADAPTERS, type SourceFormSummary } from "./adapters";
 import { createHttp, ImportStop, type Credentials, type Fetcher } from "./http";
 import { createPlannedForm, sealCredentials } from "./jobs";
@@ -15,6 +16,7 @@ import {
   TOKEN_TTL_MS,
   canUndo,
   importAllowance,
+  unreadableMessage,
   type ReviewItem,
 } from "./rules";
 import { TOOLS, type ImportTool } from "./tools";
@@ -124,6 +126,8 @@ export async function importPublicLink(
     throw error;
   }
   const plan = planForm(read.loaded, input.tool, read.url, { responses: false });
+  // Built right here, in this request. The cron never claims a public
+  // link (import_claim skips these tools); the lock is a second guard.
   const { data: row, error } = await admin
     .from("imports")
     .insert({
@@ -134,14 +138,34 @@ export async function importPublicLink(
       status: "running",
       phase: "form",
       created_by: input.userId,
+      locked_until: new Date(Date.now() + 10 * 60_000).toISOString(),
     })
     .select("id")
     .single();
   if (error) throw error;
-  const { formId } = await createPlannedForm(admin, row.id, plan, "finished");
+  let formId: string;
+  try {
+    ({ formId } = await createPlannedForm(admin, row.id, plan, "finished"));
+  } catch (cause) {
+    await admin
+      .from("imports")
+      .update({
+        status: "failed",
+        error: unreadableMessage(input.tool),
+        finished_at: new Date().toISOString(),
+        locked_until: null,
+      })
+      .eq("id", row.id);
+    throw cause;
+  }
   await admin
     .from("imports")
-    .update({ status: "done", finished_at: new Date().toISOString() })
+    .update({
+      status: "done",
+      error: null,
+      finished_at: new Date().toISOString(),
+      locked_until: null,
+    })
     .eq("id", row.id);
   return { ok: true, value: { importId: row.id, formId } };
 }
@@ -171,11 +195,19 @@ export async function resumeImport(
   }
   if (!API_ADAPTERS[row.tool as ImportTool])
     return fail("Import the link again instead.");
+  // The plan may have changed since the import started.
+  const { entitlements } = await getWorkspacePlan(admin, input.workspaceId);
+  const allowed = importAllowance(entitlements, row.tool as ImportTool);
+  if (row.include_responses && !allowed.responses) {
+    return fail("Importing past responses is available on Starter and up.");
+  }
+  const keepSyncing = !!row.sync_until && allowed.sync;
   await admin
     .from("imports")
     .update({
       status: "queued",
       error: null,
+      ...(keepSyncing ? {} : { sync_until: null }),
       token_ciphertext: sealCredentials(row.id, input.credentials),
       token_expires_at: new Date(Date.now() + TOKEN_TTL_MS).toISOString(),
       token_deleted_at: null,
@@ -186,13 +218,21 @@ export async function resumeImport(
   return { ok: true, value: { id: row.id } };
 }
 
-/** "Undo this import": the new form and its responses, for good. */
+export const UNDO_MOVED_MESSAGE =
+  "This form has moved to another workspace, so the import can't be undone from here. New responses from the other tool have stopped.";
+
+/** "Undo this import": the new form and its responses, for good. Like
+ * deleting from Trash for good, it's for whoever ran the import, or an
+ * owner or admin; and only while the form is still this workspace's. */
 export async function undoImport(
   admin: Client,
-  input: { workspaceId: string; importId: string },
+  input: { workspaceId: string; importId: string; userId: string; role: string },
 ): Promise<ImportResult<{ formId: string | null }>> {
   const row = await ownImport(admin, input.workspaceId, input.importId);
   if (!row) return fail("Import not found.");
+  if (row.created_by !== input.userId && !canAdmin(input.role)) {
+    return fail("Only the person who ran this import, or an admin, can undo it.");
+  }
   if (!canUndo(row.created_at, row.status)) {
     return fail(
       row.status === "running" || row.status === "queued"
@@ -201,7 +241,29 @@ export async function undoImport(
     );
   }
   const formId = row.form_id;
-  if (formId) await deleteFormForever(admin, formId);
+  if (formId) {
+    const { data: form } = await admin
+      .from("forms")
+      .select("workspace_id")
+      .eq("id", formId)
+      .maybeSingle();
+    if (form && form.workspace_id !== input.workspaceId) {
+      // Moved (P2 move_form keeps the id): not ours to delete. Its sync
+      // stops, so this workspace's token stops feeding it.
+      await admin
+        .from("imports")
+        .update({
+          sync_until: row.sync_until ? new Date().toISOString() : null,
+          token_ciphertext: null,
+          token_deleted_at: row.token_ciphertext
+            ? new Date().toISOString()
+            : row.token_deleted_at,
+        })
+        .eq("id", row.id);
+      return fail(UNDO_MOVED_MESSAGE);
+    }
+    if (form) await deleteFormForever(admin, formId);
+  }
   await admin
     .from("imports")
     .update({

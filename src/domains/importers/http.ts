@@ -4,8 +4,11 @@ import { TOOLS, type ImportTool } from "./tools";
 /**
  * Calls to another tool's API with the owner's token (P3 spec 60). On a
  * 429 it waits as Retry-After says (or 30 s) and tries again, up to 5
- * times; a daily cap stops the import so it can pick up later. The
- * token goes in a header only: never in a URL, a log line or an error.
+ * times; a daily cap stops the import so it can pick up later. A wait
+ * that would run past the step's deadline isn't slept: it throws
+ * `ImportYield`, and the step saves where it was and goes again after
+ * the wait. The token goes in a header only: never in a URL, a log line
+ * or an error.
  */
 
 export type Credentials = {
@@ -24,6 +27,15 @@ export class ImportStop extends Error {
   ) {
     super(message);
     this.name = "ImportStop";
+  }
+}
+
+/** A wait (a 429's Retry-After) longer than the step has left: the
+ * step stops for now and is picked up again once `until` has passed. */
+export class ImportYield extends Error {
+  constructor(readonly until: number) {
+    super("import_yield");
+    this.name = "ImportYield";
   }
 }
 
@@ -87,7 +99,12 @@ function isDailyCap(tool: ImportTool, res: Response, waitMs: number, body: strin
 export function createHttp(
   tool: ImportTool,
   credentials: Credentials,
-  options: { fetcher?: Fetcher; sleep?: (ms: number) => Promise<void> } = {},
+  options: {
+    fetcher?: Fetcher;
+    sleep?: (ms: number) => Promise<void>;
+    /** Don't sleep past this time (ms since epoch). */
+    deadline?: number;
+  } = {},
 ): Http {
   const base = apiBase(tool, credentials);
   const fetcher: Fetcher = options.fetcher ?? ((url, init) => fetch(url, init));
@@ -127,6 +144,9 @@ export function createHttp(
           if (isDailyCap(tool, res, wait, text) || attempt >= MAX_RETRIES) {
             throw new ImportStop("daily_limit", dailyLimitMessage(tool));
           }
+          if (options.deadline !== undefined && Date.now() + wait > options.deadline) {
+            throw new ImportYield(Date.now() + wait);
+          }
           await sleep(wait);
           continue;
         }
@@ -140,8 +160,13 @@ export function createHttp(
           throw new ImportStop("not_found", `${name} couldn't find that form any more.`);
         }
         if (!res.ok) {
-          if (res.status >= 500 && attempt < 2) {
-            await sleep(2_000 * (attempt + 1));
+          const pause = 2_000 * (attempt + 1);
+          if (
+            res.status >= 500 &&
+            attempt < 2 &&
+            (options.deadline === undefined || Date.now() + pause <= options.deadline)
+          ) {
+            await sleep(pause);
             continue;
           }
           throw new ImportStop(

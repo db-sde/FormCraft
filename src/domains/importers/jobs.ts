@@ -9,7 +9,13 @@ import { reportError } from "@/lib/observability/report";
 import { mapResponse, type MappedResponse } from "./answers";
 import { API_ADAPTERS } from "./adapters";
 import type { LoadedForm, PageCursor } from "./adapters/types";
-import { createHttp, ImportStop, type Credentials, type Fetcher } from "./http";
+import {
+  createHttp,
+  ImportStop,
+  ImportYield,
+  type Credentials,
+  type Fetcher,
+} from "./http";
 import { planForm, type FormPlan } from "./plan";
 import { RESPONSE_BATCH, STEP_BUDGET_MS, type ImportCounts } from "./rules";
 import type { ImportTool } from "./tools";
@@ -121,6 +127,42 @@ async function release(admin: Client, id: string, patch: Partial<ImportRow>) {
     .eq("id", id);
 }
 
+/** A 429 asked for a longer wait than the step had left: the import is
+ * held (not failed) until then, and picked up again from its cursor. */
+async function holdUntil(admin: Client, id: string, until: number) {
+  await admin
+    .from("imports")
+    .update({ locked_until: new Date(until).toISOString() })
+    .eq("id", id);
+}
+
+/** Where the form an import made now lives (it may have been moved to
+ * another workspace, P2 move_form), or null when it's gone. */
+async function formWorkspace(admin: Client, formId: string): Promise<string | null> {
+  const { data } = await admin
+    .from("forms")
+    .select("workspace_id")
+    .eq("id", formId)
+    .maybeSingle();
+  return data?.workspace_id ?? null;
+}
+
+/** Ends "keep bringing in new responses" for good: the token goes. */
+async function endSync(admin: Client, id: string, error: string | null) {
+  const now = new Date().toISOString();
+  await release(admin, id, {
+    sync_until: now,
+    token_ciphertext: null,
+    token_deleted_at: now,
+    ...(error ? { error } : {}),
+  });
+}
+
+export const SYNC_MOVED_MESSAGE =
+  "The form moved to another workspace, so new responses stopped coming in.";
+export const SYNC_PLAN_MESSAGE =
+  "New responses stopped coming in: bringing them in is available on Pro and up.";
+
 /** Ends an import with a stop reason; the token goes with it. */
 async function stop(admin: Client, row: ImportRow, error: ImportStop) {
   const paused = error.reason === "daily_limit";
@@ -198,7 +240,10 @@ export async function runImportStep(
     return "failed";
   }
   try {
-    const http = createHttp(row.tool as ImportTool, credentials, options);
+    const http = createHttp(row.tool as ImportTool, credentials, {
+      ...options,
+      deadline,
+    });
 
     if (row.phase === "form" || !row.form_id) {
       const loaded: LoadedForm = await adapter.loadForm(http, row.source_form_id);
@@ -230,6 +275,12 @@ export async function runImportStep(
     let cursor = fresh.cursor as unknown as JobCursor;
     let counts = fresh.counts as ImportCounts;
     if (fresh.phase !== "responses") return finish(admin, row.id, counts);
+    if ((await formWorkspace(admin, fresh.form_id!)) !== fresh.workspace_id) {
+      throw new ImportStop(
+        "failed",
+        "The form moved to another workspace, so its past responses stopped coming in.",
+      );
+    }
 
     const schema = await snapshotSchema(admin, fresh, false);
     const cap = options.cap === undefined ? null : options.cap;
@@ -275,6 +326,10 @@ export async function runImportStep(
       if (!page.next || capped) return finish(admin, row.id, counts);
     }
   } catch (error) {
+    if (error instanceof ImportYield) {
+      await holdUntil(admin, row.id, error.until);
+      return "running";
+    }
     if (error instanceof ImportStop) {
       await stop(admin, row, error);
       return error.reason === "daily_limit" ? "paused_limit" : "failed";
@@ -382,6 +437,19 @@ export async function runSyncStep(
     });
     return 0;
   }
+  // The form may have moved to another workspace since: this
+  // workspace's token must not keep feeding it.
+  if ((await formWorkspace(admin, row.form_id)) !== row.workspace_id) {
+    await endSync(admin, row.id, SYNC_MOVED_MESSAGE);
+    return 0;
+  }
+  // Sync is Pro and up: a workspace that moved down stops here.
+  const { getWorkspacePlan } = await import("@/domains/billing/entitlements");
+  const { entitlements } = await getWorkspacePlan(admin, row.workspace_id);
+  if (!entitlements.import_sync) {
+    await endSync(admin, row.id, SYNC_PLAN_MESSAGE);
+    return 0;
+  }
   const adapter = API_ADAPTERS[row.tool as ImportTool];
   const credentials = openCredentials(row);
   if (!adapter || !credentials) return 0;
@@ -390,7 +458,10 @@ export async function runSyncStep(
   const started = new Date().toISOString();
   let added = 0;
   try {
-    const http = createHttp(row.tool as ImportTool, credentials, options);
+    const http = createHttp(row.tool as ImportTool, credentials, {
+      ...options,
+      deadline,
+    });
     const schema = await snapshotSchema(admin, row, true);
     const since = cursor.syncSince ?? row.finished_at ?? row.created_at;
     let page: PageCursor | null = null;
@@ -436,6 +507,12 @@ export async function runSyncStep(
       error: null,
     });
   } catch (error) {
+    if (error instanceof ImportYield) {
+      // Asked to wait: what came in so far stays; the next pass after
+      // the wait goes over the same window again (no duplicates).
+      await holdUntil(admin, row.id, error.until);
+      return added;
+    }
     const message =
       error instanceof ImportStop
         ? error.message

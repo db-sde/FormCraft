@@ -107,6 +107,8 @@ grant all on public.import_items to service_role;
 -- Claiming work. Queued and running imports (a crashed step's lock runs
 -- out after 5 minutes), at most 2 running at once per workspace; or,
 -- with p_sync, finished imports whose sync is due (every 15 minutes).
+-- Google and Microsoft links are never claimed: the request that pasted
+-- the link builds the form itself.
 -- ---------------------------------------------------------------------
 create function public.import_claim(p_id uuid, p_limit int, p_sync boolean)
 returns setof uuid
@@ -141,6 +143,8 @@ begin
   for r in
     select i.id, i.workspace_id, i.status from public.imports i
     where i.status in ('queued', 'running')
+      -- Public links are built in the request that pasted them.
+      and i.tool not in ('google_forms', 'microsoft_forms')
       and (p_id is null or i.id = p_id)
       and (i.locked_until is null or i.locked_until < now())
     order by i.created_at
@@ -366,4 +370,83 @@ begin
       $j$select public.call_cron_endpoint('/api/cron/imports')$j$);
   end if;
 end;
+$$;
+
+-- ---------------------------------------------------------------------
+-- The integrations' recovery sweeps skip imported past responses. They
+-- keep their source submit time, so one submitted after a connection
+-- was added (an import resumed the next day) would otherwise look like
+-- a missed delivery. Same bodies as migrations 063, 021 and 051, plus
+-- `r.import_id is null`; grants are kept by `create or replace`.
+-- ---------------------------------------------------------------------
+create or replace function public.responses_missing_webhook_delivery(p_limit integer)
+returns table (endpoint_id uuid, response_id uuid)
+language sql
+stable
+set search_path = ''
+as $$
+  select we.id, r.id
+  from public.webhook_endpoints we
+  join public.responses r on r.form_id = we.form_id
+  where we.enabled
+    and public.webhook_endpoint_wants(we.config, 'response.completed')
+    and r.status = 'completed'
+    and not r.spam_suspected
+    and r.import_id is null
+    and r.completed_at > now() - interval '24 hours'
+    and r.completed_at >= we.created_at
+    and not exists (
+      select 1 from public.webhook_deliveries d
+      where d.endpoint_id = we.id
+        and d.response_id = r.id
+        and d.event_type = 'response.completed'
+    )
+  order by r.completed_at
+  limit p_limit;
+$$;
+
+create or replace function public.responses_missing_sheets_sync(p_limit integer)
+returns table (connection_id uuid, response_id uuid)
+language sql
+stable
+as $$
+  select sc.id, r.id
+  from public.sheets_connections sc
+  join public.responses r on r.form_id = sc.form_id
+  where sc.enabled
+    and sc.spreadsheet_id is not null
+    and r.status = 'completed'
+    and not r.spam_suspected
+    and r.import_id is null
+    and r.completed_at > now() - interval '24 hours'
+    and r.completed_at >= sc.created_at
+    and not exists (
+      select 1 from public.sheets_sync_log l
+      where l.connection_id = sc.id and l.response_id = r.id
+    )
+  order by r.completed_at
+  limit p_limit;
+$$;
+
+create or replace function public.responses_missing_connector_sync(p_limit integer)
+returns table (response_id uuid)
+language sql
+stable
+as $$
+  select distinct r.id
+  from public.connector_links l
+  join public.forms f on f.id = l.form_id and f.confidential is null
+  join public.responses r on r.form_id = l.form_id
+  where l.enabled
+    and r.status = 'completed'
+    and not r.spam_suspected
+    and r.import_id is null
+    and r.completed_at > now() - interval '24 hours'
+    and r.completed_at < now() - interval '2 minutes'
+    and r.completed_at >= l.created_at
+    and not exists (
+      select 1 from public.connector_jobs j
+      where j.idempotency_key = l.provider || ':' || l.id || ':' || r.id
+    )
+  limit p_limit;
 $$;

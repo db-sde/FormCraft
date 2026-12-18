@@ -20,15 +20,19 @@ import {
   toAnswerValue,
   validInstant,
 } from "@/domains/importers/answers";
-import { createHttp, ImportStop } from "@/domains/importers/http";
+import { createHttp, ImportStop, ImportYield, type Http } from "@/domains/importers/http";
 import {
   loadTypeformDefinition,
   readTypeformResponse,
 } from "@/domains/importers/adapters/typeform";
 import {
+  jotformAdapter,
   parseJotform,
   readJotformSubmission,
 } from "@/domains/importers/adapters/jotform";
+import { zonelessSince } from "@/domains/importers/adapters/types";
+import { wufooAdapter } from "@/domains/importers/adapters/wufoo";
+import { formstackAdapter } from "@/domains/importers/adapters/formstack";
 import {
   parseSurveyMonkey,
   readSurveyMonkeyResponse,
@@ -372,6 +376,25 @@ describe("API client", () => {
     );
     await expect(http.get("/forms")).rejects.toMatchObject({ reason: "daily_limit" });
     expect(calls).toBe(6);
+  });
+
+  it("doesn't sleep past the step's deadline: it yields until the wait is over", async () => {
+    const sleep = vi.fn(async () => {});
+    const http = createHttp(
+      "surveymonkey",
+      { token: "k" },
+      {
+        fetcher: async () =>
+          new Response("{}", { status: 429, headers: { "retry-after": "60" } }),
+        sleep,
+        deadline: Date.now() + 10_000,
+      },
+    );
+    const before = Date.now();
+    const error = await http.get("/surveys").catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ImportYield);
+    expect((error as ImportYield).until).toBeGreaterThanOrEqual(before + 60_000);
+    expect(sleep).not.toHaveBeenCalled();
   });
 
   it("uses the region's and subdomain's API address", async () => {
@@ -869,5 +892,38 @@ describe("public links", () => {
     ).rejects.toThrow(
       "We couldn't read this Microsoft Form. Microsoft may have changed its page.",
     );
+  });
+});
+
+describe("sync's since time for zone-less APIs", () => {
+  // 16:15 UTC; a response came at 16:00 UTC (11:00 in New York).
+  const since = "2026-12-18T16:00:00.000Z";
+  const asIn = (wall: string, offsetHours: number) =>
+    Date.parse(`${wall.replace(" ", "T")}Z`) - offsetHours * 3_600_000;
+
+  it("is early enough in any account time zone", () => {
+    const wall = zonelessSince(since);
+    expect(wall).toBe("2026-12-18 02:00:00");
+    for (const offset of [-12, -5, 0, 5.5, 14]) {
+      // The instant the tool reads it as is never after the response.
+      expect(asIn(wall, offset)).toBeLessThanOrEqual(Date.parse(since));
+    }
+  });
+
+  it("is what Jotform, Wufoo and Formstack are sent", async () => {
+    const urls: string[] = [];
+    const http: Http = {
+      async get<T>(path: string, query: Record<string, string | number> = {}) {
+        urls.push(`${path}?${new URLSearchParams(query as Record<string, string>)}`);
+        return {} as T;
+      },
+    };
+    await jotformAdapter.responses(http, "1", null, {}, since);
+    await wufooAdapter.responses(http, "f", null, {}, since);
+    await formstackAdapter.responses(http, "2", null, {}, since);
+    const decoded = urls.map((u) => decodeURIComponent(u.replace(/\+/g, " ")));
+    expect(decoded[0]).toContain('"created_at:gt":"2026-12-18 02:00:00"');
+    expect(decoded[1]).toContain("Filter1=DateCreated Is_after 2026-12-18 02:00:00");
+    expect(decoded[2]).toContain("min_time=2026-12-18 02:00:00");
   });
 });

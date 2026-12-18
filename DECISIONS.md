@@ -7295,3 +7295,54 @@ definer` function (service role only) that locks the attempt row
   small synthetic payloads written from their public docs; a changed
   shape fails with "We couldn't read this … form" rather than importing
   something wrong.
+
+## 2026-12-18 — P3 pack, spec 60: importers, review fixes
+
+- **Plan seeds** for `import_responses`, `import_sync` and
+  `import_responses_per_import` are not in migration 159: per the pack's
+  rules the main session writes one plan update for every spec at merge
+  (Starter: true / false / 10,000; Pro: true / true / 50,000; Business,
+  Agency, Enterprise: true / true / 250,000; Free: false / false / 0).
+- **Undo** is for whoever ran the import, or an owner or admin (like
+  deleting from Trash for good), and only while the form is still this
+  workspace's. A form moved to another workspace (move_form keeps its
+  id) is never deleted from the old one: undo says it moved, and its
+  sync stops and the token is wiped. Sync and a running import's
+  response phase check the same thing on every pass.
+- **Sync follows the plan:** each sync pass reloads the plan; below Pro
+  it ends for good (token wiped, the review says why). Resuming a
+  paused import checks again: past responses need Starter, and sync is
+  dropped if the plan no longer has it.
+- **Recovery sweeps** for webhooks/HubSpot, Sheets and connectors skip
+  imported past responses (`import_id is null`), since those keep their
+  source submit time and could land inside a sweep's 24-hour window
+  after a connection was added. There is no automations recovery sweep
+  in this branch to change.
+- **Zone-less "since" (Jotform, Wufoo, Formstack):** their filters read
+  the time in the account's (or US Eastern) zone, which the APIs don't
+  report. Sync sends the time 14 hours early (the widest UTC offset), so
+  no zone can hide a new response; the overlap is dropped by source id.
+  The cost is re-reading up to ~14 hours of responses per pass.
+- **Long 429 waits:** a Retry-After that would run past the step's
+  deadline isn't slept. The import (or sync) is held until the wait is
+  over (`locked_until`) and goes on from its saved cursor, so a
+  function is never killed mid-sleep and no second worker can claim it.
+- **Public links** are inserted with a 10-minute lock and `import_claim`
+  never claims Google or Microsoft imports; a build that throws marks
+  the import failed with the "We couldn't read this … form" message,
+  and a finished one clears any error.
+- **Snapshot version 0** is archived with `published_at` null. The
+  publish state, Version history, version numbering, the closed-form
+  page and the first-publish activation count ignore archived versions
+  never published, so an imported form stays a "Draft".
+- **Still not built (deviations from the spec, need the owner's
+  sign-off):** show/hide and require rules (Jotform conditions, Tally
+  conditional blocks, Formstack field logic) are listed as not imported
+  rather than rebuilt; Typeform `score` add/subtract is not turned into
+  quiz points; question images are not copied into storage (they keep
+  the source tool's address); unmapped answers go to the hidden field
+  `imported_extras`, not a long-text question (a question would show to
+  respondents on the live form); the Typeform form list shows no counts
+  (the builder found none in the `/forms` list, and one call per form
+  would spend the account's 2-a-second limit on up to 200 forms; not
+  checked against the live API).
