@@ -379,6 +379,14 @@ export const ADMIN_CLIENT_ALLOWED: Record<string, string> = {
     "Co-editing in the builder (P3 spec 50): version history and comments (server-written tables) after the form is checked as the workspace's and edit or comment_forms rights are checked; members' names for mentions",
   "src/app/(form)/forms/[id]/comments/page.tsx":
     "Comments on a phone (P3 spec 50): reads who holds a part's lock (form_edit_locks has no read policy for names) once the form is checked as the member's",
+  "src/app/(form)/forms/[id]/(sections)/settings/reward-actions.ts":
+    "Rewards (P3 spec 58): after editor and publish checks, writes the form's points, reward game, prizes, legal tick and code pools (server-written tables; the code pool function is service-role only)",
+  "src/app/api/responses/[id]/reward/route.ts":
+    "a respondent's reward game (P3 spec 58): anonymous, held to the browser that started the response; reads the play it already had or draws once through the service-role reward_play function",
+  "src/app/api/forms/[id]/reward-plays.csv/route.ts":
+    "Export CSV of a reward game's plays (P3 spec 58): after the member's own client proves export_responses, reads plays and the email answers with the service role",
+  "src/app/f/[slug]/prize-terms/page.tsx":
+    "the public terms page of a form's reward game (P3 spec 58): anonymous visitors read the prizes, chances, stock, end date and promoter of a published form",
   "src/domains/audit/record.ts": "narrow helper that holds the key itself",
   "src/lib/analytics/track.ts": "analytics events (written by the server only)",
 };

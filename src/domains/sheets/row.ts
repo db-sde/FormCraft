@@ -21,6 +21,7 @@ import {
   readCompany,
   readSettings as readEnrichmentSettings,
 } from "@/domains/enrichment/settings";
+import { gameFields, gameOutput } from "@/domains/gamification/output";
 
 type Client = SupabaseClient<Database>;
 
@@ -124,6 +125,17 @@ export async function buildResponseRowForSheet(
         .maybeSingle()
     : { data: null };
   const company = enrichment?.status === "enriched" ? readCompany(enrichment.data) : null;
+  // Points, badges and the reward game (P3 spec 58): the same four
+  // fields as the CSV, last, on any form with Rewards set up (so the
+  // columns don't come and go as a game starts and stops).
+  const { data: rewardGame } = await supabase
+    .from("reward_games")
+    .select("id")
+    .eq("form_id", formId)
+    .maybeSingle();
+  const gameCells = rewardGame
+    ? gameFields(await gameOutput(supabase, formId, responseId))
+    : null;
   return {
     header: [
       // The time in UTC, as Sheets reads a date (QA FC15-53).
@@ -141,6 +153,7 @@ export async function buildResponseRowForSheet(
         ? ["time_taken_seconds", "timed_out", "timed_out_questions", "extra_time"]
         : []),
       ...(enriches ? SHEET_COMPANY_COLUMNS : []),
+      ...(gameCells ? Object.keys(gameCells) : []),
     ],
     values: [
       sheetDateTime(response?.completed_at ?? new Date().toISOString()),
@@ -181,6 +194,9 @@ export async function buildResponseRowForSheet(
             company?.industry ?? "",
             company?.location ?? "",
           ]
+        : []),
+      ...(gameCells
+        ? Object.values(gameCells).map((v) => (v === null ? "" : String(v)))
         : []),
     ],
   };

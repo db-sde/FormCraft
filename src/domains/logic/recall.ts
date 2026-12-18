@@ -36,7 +36,18 @@ export type RecallSource = {
   /** Outcome quizzes (P3 spec 56): the response's outcome, once known
    * (endings and emails). */
   outcome?: SavedOutcome | null;
+  /** Reward games (P3 spec 58): the prize won and its code, and the
+   * points earned, once known (endings and emails). */
+  reward?: { prize: string; code: string | null } | null;
+  gamePoints?: number | null;
 };
+
+/** {{reward.prize}}, {{reward.code}} and {{game.points}} (P3 spec 58). */
+export const REWARD_TOKENS = [
+  { token: "{{reward.prize}}", label: "Prize won" },
+  { token: "{{reward.code}}", label: "Coupon code won" },
+  { token: "{{game.points}}", label: "Game points" },
+] as const;
 
 const calcCache = new WeakMap<RecallSource, CalcValues>();
 
@@ -107,6 +118,13 @@ function lookup(token: string, source: RecallSource): string {
       if (option) return plainLabel(option.label);
     }
     return formatAnswerValue(question, value);
+  }
+  if (token === "reward.prize") return source.reward?.prize ?? "";
+  if (token === "reward.code") return source.reward?.code ?? "";
+  if (token === "game.points") {
+    return source.gamePoints === null || source.gamePoints === undefined
+      ? ""
+      : String(source.gamePoints);
   }
   if (
     outcomesOf(source.schema) &&
@@ -293,6 +311,8 @@ export function unknownRecallTokens(
     ...(schema.calculations ?? []).flatMap((c) => [c.name, `calc:${c.name}`]),
     // The outcome is known at endings and in emails only.
     ...(at === -1 ? outcomeTokens(schema).map((t) => t.token.slice(2, -2)) : []),
+    // So are a reward game's prize and code and the points (P3 spec 58).
+    ...(at === -1 ? REWARD_TOKENS.map((t) => t.token.slice(2, -2)) : []),
   ]);
   const unknown: string[] = [];
   for (const match of text.matchAll(RECALL_PATTERN)) {

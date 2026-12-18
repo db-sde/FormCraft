@@ -103,6 +103,7 @@ export const PAGE_ROUTES = [
   "/forms/[id]/automations/[automationId]",
   "/invite/[token]",
   "/f/[slug]/payment",
+  "/f/[slug]/prize-terms",
   "/clients",
   "/brand-kit",
   "/handover/[token]",
@@ -154,6 +155,8 @@ export const HANDLER_ROUTES: Record<string, string> = {
   "/api/responses/[id]/lookup": "data-lookups.spec.ts, api-contract.spec.ts",
   "/api/responses/[id]/repeat": "duplicate-blocking.spec.ts",
   "/api/responses/[id]/scores": "quiz-scores.spec.ts",
+  "/api/responses/[id]/reward": "gamification.spec.ts",
+  "/api/forms/[id]/reward-plays.csv": "gamification.spec.ts",
   "/api/responses/[id]/complete":
     "api-contract.spec.ts, duplicate-submit.spec.ts, submission-integrity.spec.ts",
   "/api/responses/[id]/uploads/[questionId]": "api-contract.spec.ts",

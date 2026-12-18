@@ -391,6 +391,48 @@ test.describe("smoke: every page renders cleanly", () => {
       await expect(page.getByRole("heading", { name: "Payment received" })).toBeVisible();
       visited.add("/f/[slug]/payment");
 
+      // A reward game's terms page (P3 spec 58).
+      const { data: gameForm } = await adminClient()
+        .from("forms")
+        .select("workspace_id")
+        .eq("id", formId)
+        .single();
+      const { data: rewardGame } = await adminClient()
+        .from("reward_games")
+        .insert({
+          workspace_id: gameForm!.workspace_id,
+          form_id: formId,
+          kind: "wheel",
+          promoter_name: "Smoke Test Ltd",
+          promoter_address: "1 Test Street",
+        })
+        .select("id")
+        .single();
+      await adminClient()
+        .from("reward_prizes")
+        .insert([
+          {
+            workspace_id: gameForm!.workspace_id,
+            game_id: rewardGame!.id,
+            label: "10% off",
+            chance_bp: 2000,
+            position: 0,
+          },
+          {
+            workspace_id: gameForm!.workspace_id,
+            game_id: rewardGame!.id,
+            label: "No prize this time",
+            chance_bp: 8000,
+            is_no_prize: true,
+            position: 1,
+          },
+        ]);
+      await expectHealthy(page, `${liveLink}/prize-terms`, problems);
+      await expect(
+        page.getByRole("heading", { name: "Prize terms and chances" }),
+      ).toBeVisible();
+      visited.add("/f/[slug]/prize-terms");
+
       // An invitation link that doesn't work explains itself.
       await expectHealthy(page, `/invite/${"x".repeat(43)}`, problems);
       await expect(page.getByText("This invitation doesn't work")).toBeVisible();

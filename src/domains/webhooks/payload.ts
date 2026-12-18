@@ -79,6 +79,11 @@ export type WebhookPayload = {
    * email's domain. On response.completed when it finished first, and
    * on response.enriched when it finished after. */
   enrichment?: EnrichmentPayload;
+  /** Reward games (P3 spec 58): the play's prize and code; absent when
+   * the response didn't play. */
+  reward?: RewardPayload;
+  /** Points and badges (P3 spec 58); absent when the form has none. */
+  game?: { points: number | null; badges: string[] };
 };
 
 export type SignaturePayload = {
@@ -105,6 +110,8 @@ export type ApprovalPayload = {
   comment: string | null;
   decidedAt: string;
 };
+
+export type RewardPayload = { prize: string; code: string | null; play_id: string };
 
 export type OutcomePayload = {
   key: string | null;
@@ -142,6 +149,8 @@ export function buildWebhookPayload(input: {
   recovered?: boolean;
   quiz?: QuizPayload | null;
   outcome?: OutcomePayload | null;
+  reward?: RewardPayload | null;
+  game?: { points: number | null; badges: string[] } | null;
 }): WebhookPayload {
   return {
     eventId: input.eventId,
@@ -165,6 +174,8 @@ export function buildWebhookPayload(input: {
     ...(input.recovered ? { recovered: true as const } : {}),
     ...(input.quiz ? { quiz: input.quiz } : {}),
     ...(input.outcome ? { outcome: input.outcome } : {}),
+    ...(input.reward ? { reward: input.reward } : {}),
+    ...(input.game ? { game: input.game } : {}),
   };
 }
 

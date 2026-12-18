@@ -7947,3 +7947,123 @@ definer` function (service role only) that locks the attempt row
 - **Hunter's balance** is read again from its account endpoint after a
   lookup, at most once an hour. The settings page shows the last
   balance read, even from an earlier month.
+
+## 2026-12-18 — P3 pack, spec 58: gamification (migration 156)
+
+- **Where it lives:** Settings → Rewards (Responses group), two tabs:
+  Setup (points and badges, the reward at the end, who can play, ends
+  on, 18+, terms link) and Prizes and plays (stats, stock and codes,
+  plays, the legal check and the promoter). Settings save live, not
+  with the draft: points and badges are in `reward_games.points`, so a
+  change applies to the next respondent without a publish.
+- **Points:** `perAnswer` (default 10) per answered question,
+  `optionalBonus` (5) more for an optional one, `finish` (20) for
+  submitting. The browser counts for the "N pts" counter and toasts;
+  the server works the points and badges out again from the saved
+  answers on the walked path at submit and keeps them in
+  `responses.game_points` and `badges` (the request never sends a
+  score). The counter off keeps `game_points` null; badges still work.
+- **Badges:** up to 6, each with a milestone: first answer, 25/50/75%
+  of the questions on the path, every optional question (needs at
+  least one optional question), finishing (which also counts as
+  100%). No timing badges. The 4 suggested ones start off. While
+  answering, the browser's share uses every visible answerable
+  question (it can't know the path ahead); the saved badges use the
+  path.
+- **Kinds:** `reward_games.kind` is nullable (the spec has it not null):
+  null means "no reward at the end", so points can be on without a
+  game. "Stop the game" sets `kind` and `live_at` to null; prizes,
+  codes and plays stay.
+- **Going live:** a game with a kind goes live (`live_at`) when the
+  form is published and passes the checks, or with "Start the game" on
+  an already published form. Publishing is refused (`reward_not_ready`,
+  the first problem as the message) when the chances don't add to
+  exactly 100%, there isn't exactly one "No prize" slice, nobody ticked
+  the legal check, the business name or address is missing, the form
+  takes a payment, the plan lacks reward games, or "once per email" has
+  no required email question. Saving a live game must keep it valid.
+- **The draw:** on the server at submit, before the reply, so the
+  ending and the confirmation email both have the prize and code.
+  `crypto.randomInt(0, 10000)` against chances in hundredths of a
+  percent, walked in the prizes' order; `reward_play` locks the game
+  and its prizes, recomputes the odds (out-of-stock prizes off, their
+  share added to "No prize"), stores the number drawn and the odds with
+  the play, and hands out a pool code with `for update skip locked`.
+  The wheel only animates to the result it was given; slices are equal
+  whatever the chances.
+- **Once per person:** `limit_by` email (default; a salted SHA-256 of
+  the trimmed, lower-cased answer to the first required email
+  question), browser (the visitor cookie, hashed the same way) or
+  response. Unique partial indexes are the last word; every limit also
+  allows one play per response (`reward_plays.response_id` unique).
+  Ten plays a minute per IP per form; past that the ending says "Try
+  again in a minute" and `POST /api/responses/{id}/reward` retries.
+- **Tests:** test-link and preview responses play with "TEST-0000" for
+  a prize with a code, use no stock or codes, aren't limited, and are
+  left out of stats, plays and the export.
+- **No prize:** counts a play and adds to `given` like any slice, so
+  the stats show the split.
+- **Payments:** a form with a payment can't get a game (the save and
+  the payments settings both refuse, "Playing must be free"), and a
+  game never plays on a form that takes one.
+- **Age:** with "Players must be 18 or over" the respondent ticks "I'm
+  18 or over" by the Submit button; without the tick there's no play.
+- **Legal:** owners and admins tick the check (name and time kept); a
+  live game's tick can't be removed. The generated terms page
+  (`/f/{slug}/prize-terms`) lists prizes, chances, stock, the end date
+  and the promoter; "My own page" links an https URL instead.
+- **Running out:** when stock or a pool reaches 0 the prize gets
+  `out_at` and the workspace's owners and admins get one email (after
+  the reply). Adding codes or stock brings it back.
+- **Codes:** pasted or a CSV's first column, up to 40 characters, up to
+  10,000 per prize; duplicates are dropped. A warning shows at 90%
+  used.
+- **Where the reward goes:** `{{reward.prize}}`, `{{reward.code}}` and
+  `{{game.points}}` at endings (typed; not in the recall menu) and in
+  confirmation and custom emails (merge tags listed); webhooks get
+  `reward {prize, code, play_id}` and `game {points, badges}`; apps
+  can map Game points, Badges, Prize and Coupon code; the responses
+  CSV gets those four columns when the form has rewards; the response
+  page shows them.
+- **Plans:** points and badges on Starter and up (`game_points`); the
+  wheel and scratch card on Pro and up (`reward_games`), checked when
+  saving and publishing, not per play.
+- **Audit:** `reward.settings_saved`, `reward.odds_changed` (a live
+  game's chances or stock), `reward.game_started`,
+  `reward.game_stopped`, `reward.legal_ticked`, `reward.codes_added`.
+- **Later (not built):** leaderboards, streaks, prize fulfilment,
+  instant-win SMS.
+
+## 2026-12-18 — P3 pack, spec 58: gamification review fixes
+
+- **Plan at play time:** the public form, the submit's points and
+  badges and every new play check the workspace's current plan
+  (`game_points`, `reward_games`), so a downgrade stops them. A play
+  already made still shows on reload, whatever the plan or the game.
+- **Stopped games:** `reward_plays.kind` keeps the wheel or card the
+  play used, so "Reloading the ending shows the same result" holds
+  after "Stop the game" sets the game's kind back to null.
+- **Saving a live game's prizes:** one SQL function
+  (`reward_save_prizes`) under the same game-row lock as the draw; a
+  live game that wouldn't make 100% with one "No prize" is rolled back.
+- **Moving a form:** a trigger moves its game, prizes, codes and plays
+  to the new workspace, like spec 39's country blocks.
+- **The code in the confirmation email:** when the message doesn't
+  already show the code through `{{reward.code}}`, a "You won … Your
+  code: …" block is added under it (like the edit link). "We've also
+  emailed it to you" shows when the confirmation is on and its own
+  recipient question has an address; for a play made after the
+  submit ("Try again") only if an email went after the play.
+- **Too many plays from here:** the message comes with a "Try again"
+  button that asks `POST /api/responses/{id}/reward`. The runtime
+  doesn't restore a finished form's ending on a page reload (it starts
+  again), so there's no reload fetch; the endpoint returns the same
+  play every time for anything that asks.
+- **Google Sheets:** forms with Rewards set up get Game points, Badges,
+  Prize and Coupon code as the last four columns (after any timed-quiz
+  columns, so existing columns don't move). Email-marketing apps can
+  already map the four fields through app mappings; tags are unchanged
+  (the spec asks for mappable fields, not tags).
+- **Not done here:** the e2e spec still isn't run on this machine
+  (Playwright isn't allowed during the pack build), so "Try again" has
+  integration and unit coverage but no browser test yet.

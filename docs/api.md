@@ -1381,3 +1381,24 @@ industry, location, linkedin, website } | null }` once enrichment
 - `POST /api/cron/connectors` also runs enrichment jobs left pending
   (25 at a time) and the daily "needs attention" email for refused
   keys. The response adds `enrichment` and `enrichmentAlerts`.
+
+## Gamification (P3 spec 58)
+
+- `POST /api/responses/{id}/complete` also takes `rewardAgeOk`
+  (boolean, when the game asks for 18+) and returns `game {points,
+badges}` when the form has points or badges, and `reward` when it
+  has a live game: `{status: "played", playId, kind, slices, index,
+label, noPrize, code, test, emailed, termsHref}`, `{status:
+"already_played", message}` or `{status: "try_later", message,
+retry: {responseId, ageOk}}` (the ending's "Try again" sends `retry`
+  to `/reward`). Points and games only while the workspace's plan
+  has them; a play already made always comes back.
+- `POST /api/responses/{id}/reward` `{ageOk?}`: the response's play
+  (the same one on every call), or a play now after "try later". Only
+  the browser that started the response.
+- `GET /api/forms/{id}/reward-plays.csv?prize=`: the plays (When,
+  Email for members who may see responses, Prize, Code), tests left
+  out; members who may export responses.
+- `/f/{slug}/prize-terms`: the generated terms page.
+- Webhooks add `reward {prize, code, play_id}` and `game {points,
+badges}` when the response has them.

@@ -36,6 +36,12 @@ import { displayPhone } from "@/domains/leads/phone-checks";
 import { mediaNote } from "@/domains/forms/media";
 import { UPLOAD_ANSWER_TYPES } from "@/domains/forms/schema/question-types";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import {
+  EMPTY_GAME_OUTPUT,
+  gameFields,
+  gameOutputs,
+  type GameOutput,
+} from "@/domains/gamification/output";
 import type { Database } from "@/lib/supabase/database.types";
 import { parseFormSchema } from "@/domains/forms/schema";
 import type { FormSchemaV1, QuestionV1 } from "@/domains/forms/schema/v1";
@@ -1661,6 +1667,20 @@ export async function buildResponsesTable(
     latestSchema,
     outcomeRows.map(([, o]) => o),
   );
+  // Points, badges and the reward game (P3 spec 58).
+  const games =
+    view === "completed"
+      ? await gameOutputs(
+          supabase,
+          formId,
+          responses.map((r) => r.id),
+        )
+      : new Map<string, GameOutput>();
+  if (games.size > 0)
+    responses.forEach((r, i) => {
+      if (rows[i])
+        Object.assign(rows[i], gameFields(games.get(r.id) ?? EMPTY_GAME_OUTPUT));
+    });
   for (const [row, outcome] of outcomeRows) {
     row.Outcome = outcome.label;
     row["Outcome key"] = outcome.key ?? "";
@@ -1682,6 +1702,7 @@ export async function buildResponsesTable(
     ...(outcomeRows.length > 0
       ? ["Outcome", "Outcome key", ...pointColumns.map(([, label]) => `Points: ${label}`)]
       : []),
+    ...(games.size > 0 ? ["Game points", "Badges", "Prize", "Coupon code"] : []),
     ...referenceQuestions.flatMap((q) => [
       ...exportColumnLabels(q),
       ...(valuesDiffer.has(q.id) ? [valueColumn(q)] : []),

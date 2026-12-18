@@ -118,6 +118,8 @@ export const ENTITLEMENTS: Record<string, Entitlement> = {
   quiz_timer: { kind: "feature", label: "Quiz timer" },
   quiz_extra_time_links: { kind: "feature", label: "Extra-time links for quizzes" },
   outcome_quiz: { kind: "feature", label: "Outcome quizzes" },
+  game_points: { kind: "feature", label: "Points and badges" },
+  reward_games: { kind: "feature", label: "Reward games (wheel, scratch card)" },
   document_templates: { kind: "feature", label: "Documents from own templates" },
   approvals: { kind: "feature", label: "Approvals" },
   signatures: { kind: "feature", label: "E-signature workflows" },

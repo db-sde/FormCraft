@@ -24,6 +24,9 @@ export type MergeContext = {
   /** Outcome quizzes (P3 spec 56): the outcome's name, description and
    * points by key. */
   outcome?: { label: string; description: string; points: Record<string, number> };
+  /** Reward games (P3 spec 58): the prize won, its code, the points. */
+  reward?: { prize: string; code: string | null } | null;
+  gamePoints?: number | null;
   booking?: { type: string; time: string };
   /** The "All answers" table. */
   answerLines: { label: string; value: string }[];
@@ -54,6 +57,14 @@ function tagValue(tag: string, ctx: MergeContext): string {
     return points === undefined ? "" : String(points);
   }
   switch (tag) {
+    case "reward.prize":
+      return ctx.reward?.prize ?? "";
+    case "reward.code":
+      return ctx.reward?.code ?? "";
+    case "game.points":
+      return ctx.gamePoints === null || ctx.gamePoints === undefined
+        ? ""
+        : String(ctx.gamePoints);
     case "outcome":
       return ctx.outcome?.label ?? "";
     case "outcome.description":

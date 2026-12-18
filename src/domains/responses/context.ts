@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { gameOutput, type GameOutput } from "@/domains/gamification/output";
 import {
   QUIZ_RESPONSE_COLUMNS,
   OUTCOME_RESPONSE_COLUMNS,
@@ -65,6 +66,8 @@ export type ResponseContext = {
   outcome?: OutcomeOutput | null;
   /** Lead enrichment (P3 spec 59): the company, once looked up. */
   enrichment?: ResponseEnrichment | null;
+  /** Points, badges and the reward game's play (P3 spec 58). */
+  game?: GameOutput | null;
 };
 
 /** A response's company details (P3 spec 59). */
@@ -180,6 +183,7 @@ export async function loadResponseContext(
     isTest: response.is_test,
     quiz: quizOutput(response as QuizResponseRow),
     outcome: outcomeOutput(response as OutcomeRow, versionSchema),
+    game: await gameOutput(admin, form.id, response.id).catch(() => null),
     completedAt: response.completed_at,
     form: { id: form.id, title: form.title, workspaceId: form.workspace_id },
     schema,

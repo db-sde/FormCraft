@@ -239,6 +239,11 @@ export function mergeContextFromResponse(ctx: ResponseContext): MergeContext {
           },
         }
       : {}),
+    // Reward games (P3 spec 58).
+    reward: ctx.game?.reward
+      ? { prize: ctx.game.reward.prize, code: ctx.game.reward.code }
+      : null,
+    gamePoints: ctx.game?.points ?? null,
     respondentEmail,
     answerLines: answerLines(ctx).map((l) => ({ label: l.label, value: l.value })),
   };

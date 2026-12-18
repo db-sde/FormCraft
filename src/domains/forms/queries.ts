@@ -618,6 +618,16 @@ export async function publishForm(
     if (missing)
       throw new FormSchemaError("outcome in use", "outcome_in_use", { message: missing });
   }
+  // A reward game (P3 spec 58) publishes only when it passes its checks:
+  // chances add to 100%, the legal tick, the promoter, no payment step.
+  const rewards = await import("@/domains/gamification/game");
+  {
+    const problems = await rewards.gameProblems(admin, formId, entitlements, parsed);
+    if (problems.length)
+      throw new FormSchemaError("reward game not ready", "reward_not_ready", {
+        message: problems[0],
+      });
+  }
   const compiled = compileFormSchema(parsed);
 
   const { data, error } = await admin.rpc("publish_form_version", {
@@ -632,6 +642,8 @@ export async function publishForm(
       .update({ published_by: publishedBy })
       .eq("id", data.id);
   }
+  // The reward game goes live with the form (P3 spec 58).
+  await rewards.markGameLive(admin, formId);
   // The form's email templates, kept against this version (spec item 2).
   await admin
     .rpc("snapshot_email_templates", { p_form_id: formId, p_form_version_id: data.id })

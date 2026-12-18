@@ -49,6 +49,7 @@ export type MappingContext = Pick<
   | "quiz"
   | "outcome"
   | "enrichment"
+  | "game"
 > & {
   /** Questions on the path the respondent took; answers left behind on
    * a skipped branch aren't sent. Absent: every answer counts. */
@@ -99,6 +100,11 @@ export function resolveSource(ctx: MappingContext, source: string): MappingValue
       if (ref === "extra_time") return ctx.quiz?.extraShort ?? null;
       // An outcome quiz (P3 spec 56).
       if (ref === "outcome") return ctx.outcome?.label ?? null;
+      // Reward games (P3 spec 58).
+      if (ref === "game_points") return ctx.game?.points ?? null;
+      if (ref === "badges") return ctx.game?.badges.join(", ") || null;
+      if (ref === "prize") return ctx.game?.played?.prize ?? null;
+      if (ref === "coupon_code") return ctx.game?.played?.code ?? null;
       if (ref === "outcome_key") return ctx.outcome?.key ?? null;
       if (ref.startsWith("outcome_points:"))
         return ctx.outcome?.points[ref.slice("outcome_points:".length)] ?? null;
@@ -145,7 +151,7 @@ export function applyMapping(
 /** What a mapping can read from a form, for the builder's pickers. */
 export function sourceOptions(
   schema: FormSchemaV1,
-  options: { company?: boolean } = {},
+  options: { company?: boolean; rewards?: boolean } = {},
 ): { value: string; label: string }[] {
   const out: { value: string; label: string }[] = [];
   let n = 0;
@@ -211,6 +217,13 @@ export function sourceOptions(
         value: c.value,
         label: `Company details: ${c.label}`,
       })),
+    );
+  if (options.rewards)
+    out.push(
+      { value: "meta:game_points", label: "Game points" },
+      { value: "meta:badges", label: "Badges" },
+      { value: "meta:prize", label: "Prize" },
+      { value: "meta:coupon_code", label: "Coupon code" },
     );
   return out;
 }

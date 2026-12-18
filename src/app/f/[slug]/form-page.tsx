@@ -15,6 +15,7 @@ import {
   PRIVACY_LINE as ENRICHMENT_PRIVACY_LINE,
   readSettings as readEnrichmentSettings,
 } from "@/domains/enrichment/settings";
+import { publicRewards } from "@/domains/gamification/game";
 import { PublicFormRuntime } from "./public-form-runtime";
 import { TrackingScripts } from "./tracking-scripts";
 import { htmlBlocks, publicCustomCode } from "@/domains/custom-code/server";
@@ -441,49 +442,58 @@ export async function renderPublicForm(
   // tied to the device — no remembered answers, no resume link.
   const kiosk = query.kiosk === "1" && !test ? publicForm.kiosk : null;
   const hasProducts = compiled.schema.questions.some((q) => q.type === "products");
-  const [known, lookup, resume, kioskPin, paymentRow, meta, pdfNote, enrichmentRow] =
-    await Promise.all([
-      !kiosk && VISITOR_ID_PATTERN.test(visitorId)
-        ? knownAnswersFor(
-            createAdminClient(),
-            publicForm.workspaceId,
-            visitorId,
-            compiled.schema,
-          )
-        : {},
-      entitlements.data_lookups
-        ? lookupPlan(createAdminClient(), publicForm.formId)
-        : null,
-      !kiosk && !test && typeof query[RESUME_PARAM] === "string"
-        ? resolveResumeToken(createAdminClient(), query[RESUME_PARAM], publicForm)
-        : null,
-      kiosk ? getKioskPinHash(createAdminClient(), publicForm.formId) : null,
-      // Only a form with products needs to know whether orders are charged.
-      hasProducts
-        ? createAdminClient()
-            .from("forms")
-            .select("payment_config")
-            .eq("id", publicForm.formId)
-            .maybeSingle()
-        : null,
-      // Meta Conversions API (Formflow features, stage 3), on Pro.
-      !test &&
-      entitlements.meta_capi &&
-      entitlements.tracking_pixels &&
-      publicForm.tracking.meta
-        ? metaSetup(createAdminClient(), publicForm.formId).catch(() => null)
-        : null,
-      // A form made from a PDF says so at the top (P3 spec 30).
-      pdfNoteFor(createAdminClient(), publicForm.formId).catch(() => null),
-      // Lead enrichment (P3 spec 59): the privacy line above Submit.
-      entitlements.lead_enrichment
-        ? createAdminClient()
-            .from("forms")
-            .select("enrichment")
-            .eq("id", publicForm.formId)
-            .maybeSingle()
-        : null,
-    ]);
+  const [
+    known,
+    lookup,
+    resume,
+    kioskPin,
+    paymentRow,
+    meta,
+    pdfNote,
+    enrichmentRow,
+    rewards,
+  ] = await Promise.all([
+    !kiosk && VISITOR_ID_PATTERN.test(visitorId)
+      ? knownAnswersFor(
+          createAdminClient(),
+          publicForm.workspaceId,
+          visitorId,
+          compiled.schema,
+        )
+      : {},
+    entitlements.data_lookups ? lookupPlan(createAdminClient(), publicForm.formId) : null,
+    !kiosk && !test && typeof query[RESUME_PARAM] === "string"
+      ? resolveResumeToken(createAdminClient(), query[RESUME_PARAM], publicForm)
+      : null,
+    kiosk ? getKioskPinHash(createAdminClient(), publicForm.formId) : null,
+    // Only a form with products needs to know whether orders are charged.
+    hasProducts
+      ? createAdminClient()
+          .from("forms")
+          .select("payment_config")
+          .eq("id", publicForm.formId)
+          .maybeSingle()
+      : null,
+    // Meta Conversions API (Formflow features, stage 3), on Pro.
+    !test &&
+    entitlements.meta_capi &&
+    entitlements.tracking_pixels &&
+    publicForm.tracking.meta
+      ? metaSetup(createAdminClient(), publicForm.formId).catch(() => null)
+      : null,
+    // A form made from a PDF says so at the top (P3 spec 30).
+    pdfNoteFor(createAdminClient(), publicForm.formId).catch(() => null),
+    // Lead enrichment (P3 spec 59): the privacy line above Submit.
+    entitlements.lead_enrichment
+      ? createAdminClient()
+          .from("forms")
+          .select("enrichment")
+          .eq("id", publicForm.formId)
+          .maybeSingle()
+      : null,
+    // Points, badges and a reward game at the end (P3 spec 58).
+    publicRewards(createAdminClient(), publicForm.formId, entitlements).catch(() => null),
+  ]);
 
   // Views are counted by the page itself once it loads (see
   // /api/responses/view), not here: a server render isn't always a view.
@@ -576,6 +586,7 @@ export async function renderPublicForm(
     privacyLine: readEnrichmentSettings(enrichmentRow?.data?.enrichment).on
       ? ENRICHMENT_PRIVACY_LINE
       : undefined,
+    rewards,
     htmlBlocks: custom?.blocks ? { origin: blocksOrigin() } : null,
     // The owner's code runs on no test (it may fire their own tracking).
     afterSubmitCode: test ? null : custom?.code?.afterSubmit || null,

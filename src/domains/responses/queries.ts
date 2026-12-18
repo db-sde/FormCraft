@@ -85,6 +85,8 @@ import {
   scoringFingerprint,
   type EndingOutcome,
 } from "@/domains/quiz/outcomes";
+import type { EndingGame } from "@/domains/gamification/points";
+import { saveGameScore } from "@/domains/gamification/score";
 // Server-only (DNS, signing keys): loaded when a submit needs them.
 import type { SealedCertificate } from "@/domains/leads/certificates";
 
@@ -669,6 +671,9 @@ export type CompleteResult =
       /** Outcome quizzes (P3 spec 56): the outcome the server scored, for
        * the ending's card, recall and "Show how you scored". */
       outcome?: EndingOutcome;
+      /** Points and badges (P3 spec 58), worked out from the saved
+       * answers; absent when the form doesn't use them. */
+      game?: EndingGame;
     }
   | {
       ok: false;
@@ -1294,6 +1299,24 @@ export async function completeResponse(
       .eq("id", responseId);
     if (calcError) throw calcError;
   }
+  // Points and badges (P3 spec 58): from the saved answers on the path
+  // taken, never the browser's counter.
+  const game =
+    result.outcome !== "already"
+      ? await saveGameScore(
+          admin,
+          responseId,
+          response.form_id,
+          compiled.schema,
+          { answers: pathAnswers, path: walk.visitedQuestionIds },
+          resolveEntitlements(
+            (versionRow.forms.workspaces as unknown as CertificateWorkspace).plans
+              ?.entitlements,
+            (versionRow.forms.workspaces as unknown as CertificateWorkspace)
+              .entitlement_overrides as never,
+          ),
+        )
+      : null;
   return {
     ok: true,
     endingId: result.ending_id ?? walk.endingId,
@@ -1302,6 +1325,7 @@ export async function completeResponse(
     alreadyCompleted: result.outcome === "already",
     variables: result.outcome === "already" ? undefined : walk.variables,
     ...(walk.outcome ? { outcome: endingOutcome(compiled.schema, walk.outcome) } : {}),
+    ...(game ? { game } : {}),
   };
 }
 

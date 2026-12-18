@@ -86,6 +86,7 @@ const STARTER_FEATURES: Feature[] = [
   "outcome_quiz",
   "automations",
   "survey_sends",
+  "game_points",
 ];
 
 const PRO_FEATURES: Feature[] = [
@@ -123,6 +124,7 @@ const PRO_FEATURES: Feature[] = [
   "lead_enrichment",
   "multiple_workspaces",
   "granular_permissions",
+  "reward_games",
 ];
 
 const BUSINESS_FEATURES: Feature[] = [
@@ -356,6 +358,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       "outcome_quiz",
       "automations",
       "survey_sends",
+      "game_points",
     ],
   },
   {
@@ -393,6 +396,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       "advanced_pixels",
       "team_hosts",
       "granular_permissions",
+      "reward_games",
     ],
   },
   {

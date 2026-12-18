@@ -77,6 +77,16 @@ import type { Json } from "@/lib/supabase/database.types";
 import { listBlockedRepeats } from "@/domains/responses/repeats";
 import { recallChoices } from "@/domains/logic/recall";
 import type { FormSchemaV1 } from "@/domains/forms/schema";
+import { RewardsPanel } from "@/components/forms/rewards-panel";
+import {
+  gameProblems,
+  listPlays,
+  prizesOverview,
+  readRewardSettings,
+} from "@/domains/gamification/game";
+import { termsHref } from "@/domains/gamification/play";
+import { pointsActive } from "@/domains/gamification/points";
+import type { Entitlements } from "@/domains/billing/entitlements";
 
 export async function generateMetadata({
   params,
@@ -100,10 +110,11 @@ export default async function FormSettingsPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ section?: string }>;
+  searchParams: Promise<{ section?: string; tab?: string; prize?: string }>;
 }) {
   const { id: formId } = await params;
-  const sectionParam = (await searchParams).section;
+  const query = await searchParams;
+  const sectionParam = query.section;
   const section: SettingsSectionKey = isSettingsSection(sectionParam)
     ? sectionParam
     : "open";
@@ -294,6 +305,33 @@ export default async function FormSettingsPage({
         ])
       : null;
 
+  // Rewards (P3 spec 58): points, badges and the end game; Prizes and
+  // plays reads stats and plays with the service role (emails only for
+  // members who may see responses).
+  const rewards =
+    section === "rewards"
+      ? await rewardsSectionData(supabase, admin, {
+          formId,
+          workspaceId: workspace.id,
+          tab: query.tab === "prizes" ? "prizes" : "setup",
+          prize:
+            typeof query.prize === "string" && /^[0-9a-f-]{36}$/.test(query.prize)
+              ? query.prize
+              : null,
+          schema: liveForm ?? draftForm,
+          entitlements: plan.entitlements,
+          slug: settings.slug,
+        })
+      : null;
+  const rewardsMeta =
+    section === "rewards"
+      ? rewards?.settings.live
+        ? "Live"
+        : rewards && pointsActive(rewards.settings.points)
+          ? "On"
+          : undefined
+      : undefined;
+
   const meta: Partial<Record<SettingsSectionKey, string>> = {
     open: access?.archived_at
       ? "Archived"
@@ -312,6 +350,7 @@ export default async function FormSettingsPage({
     enrichment: enrichment.on ? "On" : undefined,
     code: codeSection && hasCode(codeSection.code) ? "On" : undefined,
     ab: tests.some((t) => t.status === "running") || openTest ? "Running" : undefined,
+    rewards: rewardsMeta,
   };
   // A phone opens on the list of sections (P1-9); a section is ?section=.
   const phoneList = !isSettingsSection(sectionParam);
@@ -627,6 +666,33 @@ export default async function FormSettingsPage({
               )}
             </div>
           )}
+          {section === "rewards" && rewards && (
+            <RewardsPanel
+              formId={formId}
+              tab={rewards.tab}
+              initial={rewards.settings}
+              overview={rewards.overview}
+              plays={rewards.plays}
+              prizeFilter={rewards.prize}
+              showEmails={rewards.showEmails}
+              canExport={rewards.canExport}
+              canTickLegal={workspace.role === "owner" || workspace.role === "admin"}
+              canManage={canPublish}
+              upgrade={{
+                points: plan.entitlements.game_points
+                  ? null
+                  : notOnPlanMessage("game_points"),
+                game: plan.entitlements.reward_games
+                  ? null
+                  : notOnPlanMessage("reward_games"),
+              }}
+              takesPayment={access?.payment_config != null}
+              formLive={isLive}
+              problems={rewards.problems}
+              primary={(liveForm ?? draftForm)?.theme.primaryColor ?? "#C93A23"}
+              termsHref={rewards.termsHref}
+            />
+          )}
           {section === "versions" && (
             <VersionHistory formId={formId} versions={versions} />
           )}
@@ -709,5 +775,52 @@ async function editsSectionData(
     unavailable:
       editsUnavailableReason(draft) ?? (live ? editsUnavailableReason(live) : null),
     stats: { edited: edited ?? 0, total: total ?? 0 },
+  };
+}
+
+/** What Settings → Rewards needs (P3 spec 58). */
+async function rewardsSectionData(
+  supabase: Awaited<ReturnType<typeof loadFormForPage>>["supabase"],
+  admin: ReturnType<typeof createAdminClient>,
+  input: {
+    formId: string;
+    workspaceId: string;
+    tab: "setup" | "prizes";
+    prize: string | null;
+    schema: FormSchemaV1 | null;
+    entitlements: Entitlements;
+    slug: string;
+  },
+) {
+  const [settings, overview, viewResponses, canExport, problems, { data: game }] =
+    await Promise.all([
+      readRewardSettings(supabase, input.formId),
+      prizesOverview(admin, input.formId),
+      hasPermission(supabase, input.workspaceId, "view_responses"),
+      hasPermission(supabase, input.workspaceId, "export_responses"),
+      gameProblems(admin, input.formId, input.entitlements, input.schema),
+      supabase
+        .from("reward_games")
+        .select("kind, terms_url")
+        .eq("form_id", input.formId)
+        .maybeSingle(),
+    ]);
+  const plays =
+    input.tab === "prizes"
+      ? await listPlays(admin, input.formId, {
+          prizeId: input.prize,
+          showEmails: viewResponses,
+        })
+      : [];
+  return {
+    tab: input.tab,
+    prize: input.prize,
+    settings,
+    overview,
+    plays,
+    showEmails: viewResponses,
+    canExport,
+    problems,
+    termsHref: game?.kind ? termsHref(input.slug, game.terms_url) : null,
   };
 }

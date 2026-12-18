@@ -16,6 +16,7 @@ export const SETTINGS_SECTIONS = [
   { key: "confidential", label: "Confidential feedback", group: "Responses" },
   { key: "prefill", label: "Prefill from a sheet", group: "Responses" },
   { key: "enrichment", label: "Lead enrichment", group: "Responses" },
+  { key: "rewards", label: "Rewards", group: "Responses" },
   { key: "seo", label: "Sharing & SEO", group: "Sharing" },
   { key: "kiosk", label: "Kiosk mode", group: "Sharing" },
   { key: "code", label: "Custom code", group: "Sharing" },

@@ -1379,3 +1379,34 @@ scored_with}`) and saves it in the submit transaction.
   `workspace_id` changes (`move_form`). Logos stay in the old folder;
   the dashboard signs them with the server's client after reading the
   row with the member's.
+
+## Gamification (migration 156, P3 spec 58)
+
+- `reward_games` (one per form): `kind` (null, `wheel`, `scratch`),
+  `points` (points and badges settings), `limit_by` (`email`,
+  `browser`, `response`), `ends_at`, `age_check`, `terms_url`,
+  `promoter_name`, `promoter_address`, `legal_ack_by/name/at`, `salt`
+  (for the email and browser hashes), `live_at`.
+- `reward_prizes`: up to 8 a game (`position` 0–7), `label`,
+  `chance_bp` (hundredths of a percent), `is_no_prize` (one a game),
+  `stock`, `given`, `code_mode` (`none`, `fixed`, `pool`),
+  `fixed_code`, `out_at`, `out_notified_at`.
+- `reward_codes`: a prize's pool, unique per prize; `play_id` and
+  `used_at` once given.
+- `reward_plays`: one per response (`response_id` unique) with
+  `prize_label`, `is_no_prize`, `code`, `email_hash` / `browser_hash`
+  (unique per form outside tests), `drawn` (0–9999), `odds` (the
+  chances used) and `is_test`.
+- All four: members read (with the second-factor policy); the server
+  writes with the service role.
+- `responses.game_points` (int ≥ 0) and `responses.badges` (text[]).
+- Functions (service role only): `reward_play(response, drawn,
+email_hash, browser_hash)` draws and records a play, `reward_add_codes
+(prize, codes)` adds to a pool (10,000 cap), `reward_prize_stats
+(game)` counts plays and codes, `reward_save_prizes(game, prizes)`
+  replaces a game's prizes in one transaction under the game's lock
+  (a live game must still make 100% with one "No prize").
+- `reward_plays.kind` keeps the wheel or card the play used, so a
+  reload shows it after the game is stopped.
+- Trigger `reward_rows_follow_form`: a form moved to another workspace
+  takes its game, prizes, codes and plays (their `workspace_id`).
