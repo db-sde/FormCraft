@@ -102,6 +102,7 @@ export const ENTITLEMENTS: Record<string, Entitlement> = {
   meta_capi: { kind: "feature", label: "Meta Conversions API" },
   pdf_documents: { kind: "feature", label: "PDF documents" },
   folders: { kind: "feature", label: "Folders" },
+  ending_scheduler: { kind: "feature", label: "Booking pages on endings" },
   team_hosts: { kind: "feature", label: "Team booking hosts" },
   crm: { kind: "feature", label: "Contacts (CRM)" },
   response_workflow: { kind: "feature", label: "Response workflow" },

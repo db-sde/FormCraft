@@ -671,7 +671,8 @@ export async function renderPublicForm(
     serverScores: needsServerScores(compiled.schema),
     languages: offered.map((code) => ({ code, name: LANGUAGES[code] })),
     initialLanguage: language,
-    schedulingAllowed: entitlements.scheduling,
+    // A booking page on an ending is Starter and up (bug list HF-10).
+    schedulingAllowed: entitlements.scheduling && entitlements.ending_scheduler,
     leadChecksPro: entitlements.lead_checks,
     embedded: embedded,
     lookOnly,

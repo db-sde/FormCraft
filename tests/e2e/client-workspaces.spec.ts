@@ -102,7 +102,7 @@ test.describe("client workspaces", () => {
 
     // Not on Agency yet: what the plan offers.
     await page.goto("/clients");
-    await expect(page.getByRole("link", { name: "See the Agency plan" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Upgrade to Agency" })).toBeVisible();
 
     await onAgency(home.id);
     await page.goto("/clients");

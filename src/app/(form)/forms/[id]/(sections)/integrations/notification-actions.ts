@@ -55,7 +55,10 @@ export async function saveNotificationRuleAction(
   const ctx = await editable(formId);
   if (!ctx)
     return { ok: false, message: "You don't have permission to change this form." };
-  const blocked = await planBlocks(ctx.supabase, ctx.workspace.id, "team_notifications");
+  // Turning a digest off is fine on any plan (bug list HF-11).
+  const blocked = parsed.data.enabled
+    ? await planBlocks(ctx.supabase, ctx.workspace.id, "team_notifications")
+    : null;
   if (blocked) return { ok: false, message: blocked };
   if (!(await onlyTeammates(ctx, parsed.data.memberIds))) {
     return { ok: false, message: "Recipients must be teammates who can see responses." };
@@ -125,7 +128,10 @@ export async function saveDigestAction(
   const ctx = await editable(formId);
   if (!ctx)
     return { ok: false, message: "You don't have permission to change this form." };
-  const blocked = await planBlocks(ctx.supabase, ctx.workspace.id, "team_notifications");
+  // Turning a digest off is fine on any plan (bug list HF-11).
+  const blocked = parsed.data.enabled
+    ? await planBlocks(ctx.supabase, ctx.workspace.id, "team_notifications")
+    : null;
   if (blocked) return { ok: false, message: blocked };
   if (!(await onlyTeammates(ctx, parsed.data.memberIds))) {
     return { ok: false, message: "Recipients must be teammates who can see responses." };

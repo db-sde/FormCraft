@@ -1,5 +1,7 @@
 "use client";
 
+import { PlanGate, PlanLockNote } from "@/components/shared/plan-gate";
+import { useBuilderCapabilities } from "./builder-capabilities";
 import { mediaOf } from "@/domains/forms/media";
 import { MediaSettings } from "./media-settings";
 import { useState } from "react";
@@ -118,7 +120,7 @@ export function EndingSettingsPanel({
           />
         </PanelField>
       )}
-      <SchedulerField ending={ending} onChange={onChange} />
+      <SchedulerGate ending={ending} onChange={onChange} />
       {workspaceId && formId && (
         <MediaSettings
           media={mediaOf(ending)}
@@ -197,8 +199,38 @@ export function EndingSettingsPanel({
   );
 }
 
+/** The booking page field, locked below Starter (bug list HF-10, HF-11).
+ * One that's already set can still be cleared. */
+function SchedulerGate({
+  ending,
+  onChange,
+}: {
+  ending: EndingV1;
+  onChange: (next: EndingV1) => void;
+}) {
+  const { entitlements } = useBuilderCapabilities();
+  const locked = entitlements?.ending_scheduler === false;
+  return (
+    <>
+      <PlanGate
+        feature="ending_scheduler"
+        allowed={!locked || !!ending.scheduler}
+        reason="Calendly and Cal.com booking pages on endings are on Starter and up."
+      >
+        <SchedulerField ending={ending} onChange={onChange} />
+      </PlanGate>
+      {locked && ending.scheduler && (
+        <PlanLockNote
+          feature="ending_scheduler"
+          reason="Booking pages on endings are on Starter and up: the live form doesn't show it. Remove it or upgrade to publish."
+        />
+      )}
+    </>
+  );
+}
+
 /** A Calendly / Cal.com booking page on this ending (P2.16). Shown on the
- * live form only on plans with scheduling. */
+ * live form only on plans with it (Starter and up). */
 function SchedulerField({
   ending,
   onChange,
@@ -241,7 +273,7 @@ function SchedulerField({
         hint={
           url && !valid
             ? "Use your Calendly or Cal.com link (https://calendly.com/… or https://cal.com/…)."
-            : "Shown on this ending, filled in with their name and email. Paid plans."
+            : "Shown on this ending, filled in with their name and email."
         }
       >
         <Input

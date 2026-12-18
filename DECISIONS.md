@@ -8548,3 +8548,61 @@ From the combined P2 bug list (17 Dec 2026; HF ids).
 - **HF-05:** a staff sign-in that timed out or ran its 12 hours reads
   "was signed out (session ended)" in the staff audit, with no Refused
   badge.
+
+## 2026-12-19 — P2 bug list, group 2: plan limits and plan changes (migration 164)
+
+- **One map.** The existing entitlement map (`domains/billing/
+entitlements.ts` + `catalog.ts`, seeded into `plans` by migration)
+  stays the single answer; no second `FEATURES` table. Publishing and
+  the builder's save warning read it through `planIssues`, which now
+  also covers choices from a sheet (`data_lookups`, Pro) and a booking
+  page on an ending (new `ending_scheduler`, Starter and up). The live
+  form hides a booking page below Starter.
+- **Lead checks below Pro (HF-12, D-10).** Mail-server, throwaway,
+  team-address and now work-email-only checks are Pro and up. Below Pro
+  they show off and locked, saving drops them from the draft, the
+  server ignores them on submit, and migration 164 drops them from
+  existing drafts (published versions stay as they are; the server
+  ignores them there). They never block a publish, since they do
+  nothing below Pro. New email questions get the mail-server check only
+  on Pro and up. Refused: "We couldn't find a mail server for that
+  domain. Check the address." Live Starter forms with work email only
+  stop enforcing it, as decided in D-10.
+- **Locks (HF-11).** `components/shared/plan-gate.tsx`: the plan badge,
+  a one-line reason and an Upgrade link to `/settings?tab=plan&plan=…
+#upgrade`; the controls inside are disabled. Used on lead checks,
+  Confirm with a code, choices from a sheet, booking pages on endings,
+  confidential feedback, kiosk mode, the digest switch (a digest that's
+  on can still be turned off, on the server too), the AI summary
+  buttons (Free has no AI credits), custom code and Leads. Locked
+  previews say "Upgrade to Pro". Outside an agency, owners and admins
+  see Clients and Settings → White-label locked with the Agency badge
+  instead of not at all. The badge reads as its own phrase to screen
+  readers ("Needs Pro plan"), so nothing runs into "BusinessCustom
+  code" (HF-16).
+- **Plan changes (HF-13, HF-14).** Settings → Plan → "Change plan"
+  lists every other public plan, marked Upgrade or Downgrade. A smaller
+  plan first lists what stops working (live forms using features it
+  lacks, members, client workspaces and storage over its limits;
+  `domains/billing/downgrade.ts`), and says nothing is deleted and the
+  change lands at the end of the billing period. Until checkout is live
+  it's a request to staff, like an upgrade: one open request per
+  workspace (a unique index; no more one-a-day window), shown as
+  "Request sent on …" with "Withdraw request" until staff settle it.
+  Agency can be requested too (the old action refused it). With online
+  checkout on, the existing subscription controls are unchanged.
+- **D-8:** Enterprise has client workspaces and white-label, with 10
+  client slots like Agency (overrides still set per deal). **D-9:**
+  Agency gets 2,500 address suggestions (was 1,000; Business stays
+  750); no other Agency limit is below Business's. The pricing page
+  says 2,500.
+- **HF-15:** the text says "Upgrade" and links to the Plan tab;
+  `/settings/billing` and `/settings/plan` redirect there.
+- **D-11 differences found** (no 9 Dec pricing doc in the repo, so the
+  live pricing page and the app's existing plan table were compared):
+  Agency address suggestions (page 1,000, decided 2,500: page fixed);
+  Pro "10 seats (+$5 each)" on the page, but the app has no way to buy
+  seats; the bug list's example map has weekly digests on Starter, the
+  app has them (with teammate rules) on Pro and the pricing page
+  doesn't say, so Pro is kept for the owner to confirm. Every other row
+  of the pricing table matches the app.

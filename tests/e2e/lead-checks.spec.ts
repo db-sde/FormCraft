@@ -184,11 +184,26 @@ test.describe("lead checks", () => {
     await loginViaUI(page, user.email, user.password);
     await page.goto(`/forms/${formId}?question=q_email`);
     await expect(page.getByText("Suggest fixes for typos")).toBeVisible();
-    const throwaway = page.getByRole("switch", { name: /Block throwaway addresses/ });
-    await expect(throwaway).toBeChecked();
-    const team = page.getByRole("switch", { name: /Block team addresses/ });
-    await expect(team).toBeDisabled();
-    await expect(page.getByText("The PRO checks are off on your plan")).toBeVisible();
+    // Below Pro the Pro checks show off and locked, work email only
+    // included (bug list HF-12, D-10), with the badge and an Upgrade link.
+    for (const name of [
+      /Check the domain can get email/,
+      /Block throwaway addresses/,
+      /Work email only/,
+      /Block team addresses/,
+    ]) {
+      const toggle = page.getByRole("switch", { name });
+      await expect(toggle).not.toBeChecked();
+      await expect(toggle).toBeDisabled();
+    }
+    const lock = page.getByTestId("plan-lock-lead_checks").first();
+    await expect(lock).toContainText(
+      "Mail-server, throwaway, work-email and team-address checks are on Pro and up.",
+    );
+    await expect(lock.getByRole("link", { name: "Upgrade" })).toHaveAttribute(
+      "href",
+      "/settings?tab=plan&plan=pro#upgrade",
+    );
     await page.goto(`/forms/${formId}?question=q_phone`);
     await expect(page.getByText("Verify with a code")).toBeVisible();
     await expect(page.getByRole("switch", { name: /Verify with a code/ })).toBeDisabled();

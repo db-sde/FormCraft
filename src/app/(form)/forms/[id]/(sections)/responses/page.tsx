@@ -1447,6 +1447,7 @@ export default async function ResponsesPage({
               summary={ai[0]}
               totals={ai[1]}
               leadCriteria={ai[2].data?.ai_lead_criteria ?? ""}
+              allowed={entitlements.ai_credits_per_month !== 0}
             />
           )}
 

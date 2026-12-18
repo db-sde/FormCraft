@@ -1313,6 +1313,14 @@ export function FormBuilder({
       const region = browserRegion();
       if (region) question.settings = { ...question.settings, defaultCountry: region };
     }
+    // The mail-server check starts on where the plan has it (Pro and up,
+    // bug list HF-12); below it there's nothing to switch on.
+    if (question.type === "email" && (entitlements?.lead_checks ?? false)) {
+      question.settings = {
+        ...question.settings,
+        checks: { ...question.settings.checks, mx: true },
+      };
+    }
     // New questions go after the selected one, or at the end when nothing
     // is selected or it's the welcome screen, which isn't a question (QA
     // FC18-06, the product owner's call on 30 Nov 2026).
@@ -2196,7 +2204,9 @@ export function FormBuilder({
   );
 
   return (
-    <BuilderCapabilitiesContext.Provider value={{ placesAvailable, emailCodesAvailable }}>
+    <BuilderCapabilitiesContext.Provider
+      value={{ placesAvailable, emailCodesAvailable, entitlements: entitlements ?? null }}
+    >
       <HtmlBlocksBuilderProvider
         formId={formId}
         allowed={entitlements?.custom_code ?? false}

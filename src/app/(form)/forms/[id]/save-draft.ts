@@ -9,7 +9,10 @@ import {
 } from "@/domains/forms";
 import type { FormSchemaV1 } from "@/domains/forms";
 import { parseFormSchema } from "@/domains/forms/schema";
-import { draftPlanWarning } from "@/domains/billing/schema-features";
+import {
+  draftPlanWarning,
+  withoutUnavailableChecks,
+} from "@/domains/billing/schema-features";
 import { getWorkspacePlan } from "@/domains/billing";
 
 export type SaveDraftResult =
@@ -40,17 +43,23 @@ export async function saveDraft(
   schema: FormSchemaV1,
 ): Promise<SaveDraftResult> {
   try {
+    // Lead checks the plan doesn't include are left out of what's saved
+    // (bug list HF-12): the server ignores them below Pro anyway.
+    const entitlements = await getWorkspacePlan(supabase, workspaceId).then(
+      (p) => p.entitlements,
+      () => null,
+    );
     const { revision } = await saveDraftSchema(
       supabase,
       draftVersionId,
       expectedRevision,
-      schema,
+      entitlements ? withoutUnavailableChecks(schema, entitlements) : schema,
     );
     // The plan check runs on save too, as a warning (QA run 15).
     let planWarning: string | null = null;
     try {
-      const { entitlements } = await getWorkspacePlan(supabase, workspaceId);
-      planWarning = draftPlanWarning(parseFormSchema(schema), entitlements);
+      if (entitlements)
+        planWarning = draftPlanWarning(parseFormSchema(schema), entitlements);
     } catch {
       // The save landed; the warning is a courtesy.
     }

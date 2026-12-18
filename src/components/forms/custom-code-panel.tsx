@@ -1,8 +1,9 @@
 "use client";
 
+import { PlanLockNote } from "@/components/shared/plan-gate";
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { AlertTriangle, Info, Plus, ShieldAlert, X } from "lucide-react";
+import { AlertTriangle, Plus, ShieldAlert, X } from "lucide-react";
 import {
   CODE_MAX_BYTES,
   DEFAULT_ALLOWED_HOSTS,
@@ -152,17 +153,9 @@ export function CustomCodePanel({
       wide
     >
       <div className="flex flex-col gap-5" data-testid="custom-code">
-        {upgrade && (
-          <p className="bg-hover-wash text-muted-foreground flex items-start gap-2 rounded-md px-3 py-2.5 text-[13px]">
-            <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-            <span>
-              <span className="bg-ink text-background me-1.5 rounded-full px-2 py-0.5 text-[11px] font-bold">
-                Business
-              </span>
-              {upgrade}
-            </span>
-          </p>
-        )}
+        {/* Badge, reason and Upgrade as separate elements, so nothing
+            reads "BusinessCustom code" (bug list HF-16). */}
+        {upgrade && <PlanLockNote feature="custom_code" reason={upgrade} />}
         {staffOff && (
           <p
             role="alert"

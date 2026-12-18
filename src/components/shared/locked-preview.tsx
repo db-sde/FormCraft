@@ -3,7 +3,11 @@ import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PlanBadge } from "./plan-badge";
 
-const PLAN_HREF = "/settings?tab=plan";
+/** The plan page with the plan picked (bug list HF-11). */
+function planHref(plan: string): string {
+  const id = plan.toLowerCase().replace(/ plan$/, "");
+  return `/settings?tab=plan&plan=${encodeURIComponent(id)}#upgrade`;
+}
 
 /**
  * A locked feature shown with sample data instead of a one-line dead
@@ -55,7 +59,7 @@ export function LockedPreview({
           </ul>
         )}
         <Button asChild className="mt-auto">
-          <Link href={PLAN_HREF}>See {plan} plan</Link>
+          <Link href={planHref(plan)}>Upgrade to {plan}</Link>
         </Button>
         <p className="text-muted-foreground text-center text-xs">
           Your data stays as it is if you don&apos;t upgrade.
@@ -99,7 +103,7 @@ export function LockedCard({
           {description}
         </p>
         <Button asChild size="sm">
-          <Link href={PLAN_HREF}>See {plan} plan</Link>
+          <Link href={planHref(plan)}>Upgrade to {plan}</Link>
         </Button>
       </div>
     </section>

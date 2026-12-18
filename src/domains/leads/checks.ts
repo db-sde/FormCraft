@@ -58,9 +58,10 @@ export function phoneChecksOf(question: PhoneQuestion): PhoneChecks | null {
   };
 }
 
-/** The checks that need Pro: ignored below it, on the server and here. */
+/** The checks that need Pro: ignored below it, on the server and here.
+ * Work email only is one of them (bug list D-10). */
 export function proEmailChecks(checks: EmailChecks): boolean {
-  return checks.mx || checks.disposable || checks.role;
+  return checks.mx || checks.disposable || checks.role || checks.workOnly;
 }
 
 /** Whether the server has something to say about an address: a check
@@ -103,11 +104,10 @@ export function checkCount(question: QuestionV1): number {
 export function emailBlockedMessage(
   checks: EmailChecks,
   reason: EmailBlockReason,
-  domain?: string,
 ): string {
   if (reason === "format") return "Enter a valid email address.";
   if (reason === "no_mail") {
-    return `${domain ?? "This domain"} can't receive email. Check the address.`;
+    return "We couldn't find a mail server for that domain. Check the address.";
   }
   if (checks.message) return checks.message;
   switch (reason) {

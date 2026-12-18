@@ -611,6 +611,7 @@ export default async function FormSettingsPage({
                 .filter((q) => q.type === "single_select" || q.type === "dropdown")
                 .map((q) => ({ id: q.id, label: q.label.trim() || "Untitled" }))}
               canManage={canPublish}
+              allowed={plan.entitlements.advanced_reports}
             />
           )}
           {section === "encryption" && encryptionSection && (
@@ -685,6 +686,7 @@ export default async function FormSettingsPage({
               initial={readKioskConfig(access.kiosk_config)}
               hasPin={kioskPinHash !== null}
               canManage={canPublish}
+              allowed={plan.entitlements.embed_controls}
             />
           )}
           {section === "ab" && (

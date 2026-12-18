@@ -189,6 +189,61 @@ describeLocal("pricing plans and quotas", () => {
     await admin.from("workspaces").update({ plan_id: "free" }).eq("id", workspaceId);
   });
 
+  it("asks for a smaller plan too, keeps one open request, and withdraws it (HF-13, HF-14)", async () => {
+    try {
+      await smallerPlanRequests();
+    } finally {
+      await admin.from("workspaces").update({ plan_id: "free" }).eq("id", workspaceId);
+    }
+  });
+
+  async function smallerPlanRequests() {
+    const ask = (p: Person, plan: string) =>
+      p.client.rpc("request_plan_upgrade", {
+        p_workspace_id: workspaceId,
+        p_plan_id: plan,
+        p_note: "",
+      });
+    const pending = (p: Person) =>
+      p.client.rpc("pending_plan_request", { p_workspace_id: workspaceId });
+    await admin.from("workspaces").update({ plan_id: "pro" }).eq("id", workspaceId);
+    // The plan it's on isn't a change.
+    expect((await ask(owner, "pro")).data).toEqual({ ok: false, code: "invalid" });
+    expect((await pending(owner)).data).toBeNull();
+    // Down a plan, and Agency up, are both requests now.
+    expect((await ask(owner, "starter")).data).toEqual({ ok: true });
+    expect((await pending(owner)).data).toMatchObject({ plan_id: "starter" });
+    // Not for someone outside the workspace.
+    expect((await pending(stranger)).data).toBeNull();
+    // A second one is refused while the first is open, after a day too.
+    sql(`update private.upgrade_requests set created_at = now() - interval '3 days'
+          where workspace_id = '${workspaceId}' and handled_at is null;`);
+    expect((await ask(owner, "agency")).data).toEqual({
+      ok: false,
+      code: "already_requested",
+    });
+    // Withdrawn: gone from the workspace and from staff's alerts.
+    const openId = sql(`select id from private.upgrade_requests
+      where workspace_id = '${workspaceId}' and handled_at is null and withdrawn_at is null;`);
+    expect(
+      (
+        await stranger.client.rpc("withdraw_plan_request", {
+          p_workspace_id: workspaceId,
+        })
+      ).data,
+    ).toBe(false);
+    expect(
+      (await owner.client.rpc("withdraw_plan_request", { p_workspace_id: workspaceId }))
+        .data,
+    ).toBe(true);
+    expect((await pending(owner)).data).toBeNull();
+    expect(
+      sql(`select count(*) from private.ops_alerts
+            where kind = 'upgrade_requested:${openId}' and resolved_at is null;`),
+    ).toBe("0");
+    expect((await ask(owner, "agency")).data).toEqual({ ok: true });
+  }
+
   it("holds back notifications by day and form, claimed once after the day ends", async () => {
     for (let i = 0; i < 2; i += 1) {
       await admin.rpc("ops_defer_notification", {

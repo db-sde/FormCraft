@@ -1,5 +1,7 @@
 "use client";
 
+import { PlanGate, PlanLockNote } from "@/components/shared/plan-gate";
+import { useBuilderCapabilities } from "./builder-capabilities";
 import { useEffect, useState, useTransition } from "react";
 import { RefreshCw } from "lucide-react";
 import {
@@ -26,7 +28,7 @@ import {
 } from "@/components/ui/select";
 import { confirmDialog } from "@/components/ui/confirm";
 import { toast } from "@/lib/toast";
-import { NotSavedAlert, PanelField, PanelNote, Segmented } from "./panel-ui";
+import { NotSavedAlert, PanelField, Segmented } from "./panel-ui";
 
 type ChoiceQuestion = Extract<
   QuestionV1,
@@ -99,6 +101,7 @@ export function SheetChoicesPanel({
   onChange: (next: QuestionV1) => void;
 }) {
   const fromSheet = question.settings.fromSheet === true;
+  const capabilities = useBuilderCapabilities();
   const ref = {
     questionId: question.id,
     type: question.type,
@@ -292,16 +295,31 @@ export function SheetChoicesPanel({
       onChange={setMode}
     />
   );
-  if (!fromSheet) return modeSwitch;
+  // Pro and up (bug list HF-10, HF-11): locked below it, with the badge
+  // and an Upgrade link. One already on can still go back to typed.
+  const lockedReason = "Choices from a Google Sheet or Airtable are on Pro and up.";
+  if (!fromSheet)
+    return (
+      <PlanGate
+        feature="data_lookups"
+        allowed={capabilities.entitlements?.data_lookups !== false}
+        reason={lockedReason}
+      >
+        {modeSwitch}
+      </PlanGate>
+    );
 
-  if (connections && !connections.allowed)
+  if (
+    capabilities.entitlements?.data_lookups === false ||
+    (connections && !connections.allowed)
+  )
     return (
       <>
         {modeSwitch}
-        <PanelNote>
-          Choices from a Google Sheet or Airtable are on Pro and up. Upgrade in Settings →
-          Billing.
-        </PanelNote>
+        <PlanLockNote
+          feature="data_lookups"
+          reason={`${lockedReason} Switch back to typed choices or upgrade to publish.`}
+        />
       </>
     );
 

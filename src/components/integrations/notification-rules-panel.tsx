@@ -1,5 +1,7 @@
 "use client";
 
+import { PlanBadge } from "@/components/shared/plan-badge";
+import { PlanLockNote } from "@/components/shared/plan-gate";
 import { EmailTemplateButton } from "@/components/integrations/email-template-editor";
 import { useState, useTransition } from "react";
 import { Plus } from "lucide-react";
@@ -335,9 +337,7 @@ export function NotificationRulesPanel({
           />
         ) : (
           <>
-            {lockedReason && (
-              <p className="text-muted-foreground text-[13px]">{lockedReason}</p>
-            )}
+            {lockedReason && <PlanLockNote feature="team_notifications" />}
             <Button
               size="sm"
               variant="outline"
@@ -371,18 +371,26 @@ export function NotificationRulesPanel({
       >
         <label className="flex items-center justify-between gap-3">
           <span className="flex flex-col">
-            <b className="text-sm">Digest email</b>
+            <span className="flex items-center gap-2">
+              <b className="text-sm">Digest email</b>
+              {lockedReason && <PlanBadge plan="Pro" />}
+            </span>
             <span className="text-muted-foreground text-xs">
               Counts (and NPS, for a 0–10 question) daily or weekly. Nothing is sent for a
               period without responses.
               {!digest.enabled && " Turn it on to choose who gets it and how often."}
             </span>
           </span>
+          {/* Locked below Pro, not just a Save that won't go (bug list
+              HF-11); one that's on can still be switched off. */}
           <Switch
             checked={digest.enabled}
+            disabled={!!lockedReason && !digest.enabled}
+            aria-label="Digest email"
             onCheckedChange={(enabled) => setDigest((d) => ({ ...d, enabled }))}
           />
         </label>
+        {lockedReason && <PlanLockNote feature="team_notifications" />}
         {digest.enabled && (
           <>
             <Teammates
@@ -422,7 +430,9 @@ export function NotificationRulesPanel({
           type="submit"
           size="sm"
           className="self-start"
-          disabled={pending || !!lockedReason}
+          disabled={
+            pending || (!!lockedReason && !!initialDigest?.enabled === digest.enabled)
+          }
         >
           {pending && <ButtonSpinner />}
           Save digest

@@ -8,7 +8,7 @@ import {
 } from "@/domains/billing";
 import { SettingsSection } from "@/components/dashboard/account-settings";
 import { cn } from "cn";
-import { UpgradeRequest } from "./upgrade-request";
+import { UpgradeRequest, type PlanOption } from "./upgrade-request";
 import { PlanCheckout } from "./plan-checkout";
 import { FEATURE_GROUPS } from "@/domains/billing/catalog";
 
@@ -64,6 +64,7 @@ export function PlanUsage({
   initialInterval,
   justPaid = false,
   onAppHost = false,
+  pendingRequest = null,
 }: {
   /** On an agency's own sign-in address: no pricing page to point at. */
   onAppHost?: boolean;
@@ -78,15 +79,11 @@ export function PlanUsage({
   usage: Usage;
   /** AI credits mean nothing until the server has an AI key. */
   aiAvailable: boolean;
-  /** Bigger plans an owner or admin can ask for (empty for others). */
-  upgradeOptions?: {
-    id: string;
-    name: string;
-    monthly: number;
-    annual: number;
-    monthlyInr?: number;
-    annualInr?: number;
-  }[];
+  /** Other plans an owner or admin can ask for, up or down (empty for
+   * others). */
+  upgradeOptions?: PlanOption[];
+  /** The workspace's open plan request (bug list HF-14). */
+  pendingRequest?: { planName: string; createdAt: string } | null;
 }) {
   const e: Entitlements = plan.entitlements;
   const warnings = usageWarnings(usage, e);
@@ -185,7 +182,8 @@ export function PlanUsage({
       </SettingsSection>
       {checkout ? (
         <SettingsSection
-          title={checkout.current ? "Subscription" : "Upgrade"}
+          id="upgrade"
+          title={checkout.current ? "Subscription" : "Change plan"}
           description="Your plan changes as soon as the payment is confirmed."
         >
           {justPaid && (
@@ -199,16 +197,18 @@ export function PlanUsage({
           <PlanCheckout {...checkout} />
         </SettingsSection>
       ) : (
-        upgradeOptions.length > 0 && (
+        (upgradeOptions.length > 0 || pendingRequest) && (
           <SettingsSection
-            title="Upgrade"
-            description="Ask for a bigger plan. We'll be in touch about billing and switch the workspace over."
+            id="upgrade"
+            title="Change plan"
+            description="Ask for a bigger or smaller plan. We'll be in touch about billing and switch the workspace over."
           >
             <UpgradeRequest
               plans={upgradeOptions}
               currency={upgradeCurrency}
               initialPlan={initialPlan}
               initialInterval={initialInterval}
+              pending={pendingRequest}
             />
           </SettingsSection>
         )

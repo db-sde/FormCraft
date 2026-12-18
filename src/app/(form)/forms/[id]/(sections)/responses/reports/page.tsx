@@ -117,7 +117,7 @@ export default async function ReportsPage({
             login: a client, a class or a sponsor. Available on Pro and up.
           </p>
           <Button asChild size="sm">
-            <Link href="/settings?tab=plan">See Pro plan</Link>
+            <Link href="/settings?tab=plan&plan=pro#upgrade">Upgrade to Pro</Link>
           </Button>
           {(reports?.length ?? 0) > 0 && (
             <p className="text-muted-foreground text-[13px]">

@@ -1,5 +1,6 @@
 "use client";
 
+import { PlanBadge } from "@/components/shared/plan-badge";
 import { Suspense, useRef, useState, useSyncExternalStore } from "react";
 import { BlockedCreateNotice } from "@/components/dashboard/blocked-create-notice";
 import { usePendingFormDeletes } from "@/components/dashboard/pending-form-count";
@@ -56,6 +57,8 @@ type NavItem = {
   icon: typeof LayoutGrid;
   match: string[];
   count?: number;
+  /** The plan it needs, shown as a badge (bug list HF-11). */
+  locked?: string;
 };
 
 function initials(name: string): string {
@@ -369,6 +372,7 @@ function Sidebar({
               <Icon className="size-[18px] shrink-0 stroke-[1.75]" />
               <span className="flex-1">{item.label}</span>
               {item.count !== undefined && <span className="text-xs">{item.count}</span>}
+              {item.locked && <PlanBadge plan={item.locked} />}
             </Link>
           );
         })}
@@ -391,6 +395,7 @@ export function AppShell({
   workspaces,
   agencies = [],
   isAgencyHome = false,
+  agencyUpsell = false,
   canEdit,
   memberCount,
   formCount,
@@ -424,6 +429,9 @@ export function AppShell({
   agencies?: AgencyChoice[];
   /** The agency's own workspace: the menu gets Clients. */
   isAgencyHome?: boolean;
+  /** An owner or admin of a workspace outside any agency: Clients shows,
+   * locked with the Agency badge, instead of not at all (HF-11). */
+  agencyUpsell?: boolean;
   /** Editors and up can create forms; viewers only look. */
   canEdit: boolean;
   memberCount: number;
@@ -455,6 +463,17 @@ export function AppShell({
       match: ["/dashboard", "/forms"],
       count: Math.max(0, formCount - pendingDeletes),
     },
+    ...(agencyUpsell && !isAgencyHome && !product.whiteLabel
+      ? [
+          {
+            href: "/clients",
+            label: "Clients",
+            icon: Building2,
+            match: ["/clients"],
+            locked: "Agency",
+          },
+        ]
+      : []),
     ...(isAgencyHome
       ? [
           { href: "/clients", label: "Clients", icon: Building2, match: ["/clients"] },

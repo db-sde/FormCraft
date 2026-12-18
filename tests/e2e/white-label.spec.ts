@@ -285,13 +285,15 @@ test.describe("white-label: the settings tab", () => {
       .single();
     homeId = home!.id;
 
-    // Not an agency yet: no tab.
-    await page.goto("/settings");
-    await expect(
-      page.getByRole("navigation", { name: "Settings sections" }).getByRole("link", {
-        name: "White-label",
-      }),
-    ).toHaveCount(0);
+    // Not an agency yet: the tab is there but locked, with the Agency
+    // badge and an Upgrade link (bug list HF-11).
+    await page.goto("/settings?tab=white-label");
+    const lock = page.getByTestId("plan-lock-white_label");
+    await expect(lock).toContainText("Agency");
+    await expect(lock.getByRole("link", { name: "Upgrade" })).toHaveAttribute(
+      "href",
+      "/settings?tab=plan&plan=agency#upgrade",
+    );
 
     const { error } = await admin.rpc("billing_apply_subscription", {
       p_workspace_id: homeId,

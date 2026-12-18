@@ -45,6 +45,7 @@ export function SettingsSection({
   danger,
   last,
   wide,
+  id,
 }: {
   title: string;
   description?: React.ReactNode;
@@ -52,9 +53,12 @@ export function SettingsSection({
   danger?: boolean;
   last?: boolean;
   wide?: boolean;
+  /** For links to this section (#upgrade). */
+  id?: string;
 }) {
   return (
     <section
+      id={id}
       aria-label={title}
       className={cn(
         // One column on phones that never grows past the screen (QA FC17-P12).

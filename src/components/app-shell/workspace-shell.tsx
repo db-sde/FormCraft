@@ -1,4 +1,5 @@
 import { getCurrentWorkspace } from "@/lib/auth/current-workspace";
+import { agencyUpsellFor } from "@/domains/workspaces/agency-upsell";
 import { cannotEdit, statusNotice } from "@/domains/workspaces/status";
 import { canEdit, getWorkspaceOverview } from "@/domains/workspaces";
 import { isGoogleOAuthConfigured } from "@/domains/sheets/oauth";
@@ -56,6 +57,7 @@ export async function WorkspaceShell({
       }))}
       agencies={agencies}
       isAgencyHome={workspace.kind === "agency_home"}
+      agencyUpsell={agencyUpsellFor(workspace, workspaces)}
       // Suspended by Haikuform: read-only (the database enforces it too).
       canEdit={canEdit(workspace.role) && !cannotEdit(workspace)}
       memberCount={overview.memberCount}

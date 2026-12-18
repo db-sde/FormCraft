@@ -1,5 +1,7 @@
 "use client";
 
+import { PlanBadge } from "@/components/shared/plan-badge";
+import { PlanLockNote } from "@/components/shared/plan-gate";
 import { useState, useTransition } from "react";
 import { Sparkles } from "lucide-react";
 import {
@@ -31,7 +33,10 @@ export function AiInsightsPanel({
   summary: initialSummary,
   totals,
   leadCriteria,
+  allowed = true,
 }: {
+  /** The plan has AI credits (Starter and up, bug list HF-11). */
+  allowed?: boolean;
   formId: string;
   /** ANTHROPIC_API_KEY is set on the server. */
   enabled: boolean;
@@ -80,8 +85,9 @@ export function AiInsightsPanel({
           <Sparkles className="size-4" aria-hidden />
           AI summary
         </h2>
+        {canRun && !allowed && <PlanBadge plan="Starter" />}
         {canRun && (
-          <>
+          <fieldset disabled={!allowed} aria-disabled={!allowed} className="contents">
             <Button variant="outline" size="sm" disabled={pending} onClick={analyze}>
               Analyze new responses
             </Button>
@@ -100,9 +106,15 @@ export function AiInsightsPanel({
             >
               {summary ? "Refresh summary" : "Summarize responses"}
             </Button>
-          </>
+          </fieldset>
         )}
       </div>
+      {canRun && !allowed && (
+        <PlanLockNote
+          feature="ai_form_tools"
+          reason="AI summaries use AI credits, which start on Starter."
+        />
+      )}
 
       {summary ? (
         <div className="flex flex-col gap-4 text-sm">

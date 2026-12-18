@@ -51,7 +51,7 @@ export default async function LeadsPage({
         <LockedPreview
           plan={plan}
           title="Every contact from every form, in one list"
-          description="A Contact info step saves the name, email and phone the moment someone gets past it, even if they never submit. Your current plan doesn't include it."
+          description={`A Contact info step saves the name, email and phone the moment someone gets past it, even if they never submit. Available on ${plan} and up.`}
           bullets={[
             "People who didn't finish, with how far they got",
             "Search and filter by form",

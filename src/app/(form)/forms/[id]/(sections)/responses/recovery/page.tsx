@@ -148,7 +148,7 @@ export default async function RecoveryPage({
             Available on Pro and up.
           </p>
           <Button asChild size="sm">
-            <Link href="/settings?tab=plan">See Pro plan</Link>
+            <Link href="/settings?tab=plan&plan=pro#upgrade">Upgrade to Pro</Link>
           </Button>
         </section>
       ) : (

@@ -109,7 +109,7 @@ export async function checkEmail(
   const block = (reason: EmailBlockReason) => ({
     ok: false as const,
     reason,
-    message: emailBlockedMessage(checks, reason, domain),
+    message: emailBlockedMessage(checks, reason),
   });
 
   if (
@@ -118,8 +118,8 @@ export async function checkEmail(
   ) {
     return block("not_allowed");
   }
-  const wantsLists =
-    checks.workOnly || (options.pro && (checks.disposable || checks.role));
+  // Work email only is Pro and up too (bug list D-10).
+  const wantsLists = options.pro && (checks.workOnly || checks.disposable || checks.role);
   if (wantsLists) {
     const kinds = await listedKinds(admin, domain, local);
     if (checks.workOnly && kinds.has("free")) return block("free");

@@ -11757,6 +11757,7 @@ export type Database = {
           response_id: string;
         }[];
       };
+      pending_plan_request: { Args: { p_workspace_id: string }; Returns: Json };
       poll_counts: {
         Args: { p_form_id: string; p_question_ids: string[] };
         Returns: {
@@ -12520,6 +12521,7 @@ export type Database = {
         Args: { p_config: Json; p_event: string };
         Returns: boolean;
       };
+      withdraw_plan_request: { Args: { p_workspace_id: string }; Returns: boolean };
       workspace_manager: {
         Args: { p_workspace_id: string };
         Returns: {

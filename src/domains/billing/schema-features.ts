@@ -113,7 +113,48 @@ function featureUses(schema: FormSchemaV1): Use[] {
   // Outcome quizzes (P3 spec 56): Starter and up. Free can build and
   // preview one.
   if (outcomesOf(schema)) uses.push({ feature: "outcome_quiz", verb: "aren't" });
+  // Choices from a Google Sheet or Airtable (P2 spec 11): Pro and up,
+  // like the source itself (bug list HF-10).
+  if (schema.questions.some((q) => (q.settings as { fromSheet?: boolean }).fromSheet)) {
+    uses.push({ feature: "data_lookups", label: "Choices from a sheet", verb: "aren't" });
+  }
+  // A Calendly or Cal.com page on an ending: Starter and up (HF-10).
+  if (schema.endings.some((e) => e.scheduler)) {
+    uses.push({ feature: "ending_scheduler", verb: "aren't" });
+  }
   return uses;
+}
+
+/**
+ * The draft without lead checks its plan doesn't include (bug list
+ * HF-10, HF-12, D-10): the mail-server, throwaway, team-address and
+ * work-email checks on email questions and mobile-only on phone
+ * questions are Pro and up. Below Pro the server ignores them anyway, so
+ * they're taken out on save rather than blocking a publish, and the
+ * builder shows them off. Returns the same object when nothing changes.
+ */
+export function withoutUnavailableChecks(
+  schema: FormSchemaV1,
+  entitlements: Entitlements,
+): FormSchemaV1 {
+  if (entitlements.lead_checks) return schema;
+  let changed = false;
+  const questions = schema.questions.map((q) => {
+    const checks = (q.settings as { checks?: Record<string, unknown> }).checks;
+    if (!checks) return q;
+    const gated =
+      q.type === "email"
+        ? (["mx", "disposable", "role", "workOnly"] as const)
+        : q.type === "phone"
+          ? (["mobileOnly"] as const)
+          : [];
+    if (!gated.some((k) => checks[k] !== undefined)) return q;
+    changed = true;
+    const kept = { ...checks };
+    for (const k of gated) delete kept[k];
+    return { ...q, settings: { ...q.settings, checks: kept } } as typeof q;
+  });
+  return changed ? { ...schema, questions } : schema;
 }
 
 function minutes(seconds: number): string {

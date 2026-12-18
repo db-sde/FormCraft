@@ -71,6 +71,9 @@ export const PAGE_ROUTES = [
   "/bookings",
   "/booking/[token]",
   "/settings",
+  // Old addresses for Settings → Plan (bug list HF-15).
+  "/settings/billing",
+  "/settings/plan",
   "/trash",
   "/forms/[id]",
   "/forms/[id]/share",

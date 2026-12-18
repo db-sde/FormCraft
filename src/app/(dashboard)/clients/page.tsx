@@ -57,7 +57,9 @@ export default async function ClientsPage() {
             </p>
             {canAdmin(workspace.role) && (
               <Button asChild className="self-start">
-                <Link href="/settings?tab=plan&plan=agency">See the Agency plan</Link>
+                <Link href="/settings?tab=plan&plan=agency#upgrade">
+                  Upgrade to Agency
+                </Link>
               </Button>
             )}
           </>

@@ -332,7 +332,7 @@ COMPARE = [
  ("Max file size", ["10 MB", "50 MB", "100 MB", "100 MB", "100 MB"]),
  ("Emails a month", ["500", "2,000", "10,000", "25,000", "60,000"]),
  ("AI credits a month", ["—", "100", "1,000", "2,000", "4,000"]),
- ("Address lookups a month", ["—", "250", "500", "750", "1,000"]),
+ ("Address lookups a month", ["—", "250", "500", "750", "2,500"]),
  ("Building", None),
  ("All 30 question types", ["y"] * 5),
  ("Logic, calculations and scoring", ["y"] * 5),

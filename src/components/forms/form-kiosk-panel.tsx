@@ -11,6 +11,8 @@ import { Button, ButtonSpinner } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { PlanBadge } from "@/components/shared/plan-badge";
+import { PlanGate } from "@/components/shared/plan-gate";
 
 /**
  * Kiosk mode (master spec F-15): one device collecting many responses —
@@ -23,12 +25,15 @@ export function FormKioskPanel({
   initial,
   hasPin: initialHasPin,
   canManage,
+  allowed = true,
 }: {
   formId: string;
   kioskLink: string;
   initial: { resetSeconds: number; idleSeconds: number } | null;
   hasPin: boolean;
   canManage: boolean;
+  /** The plan has embed controls (Pro and up, bug list HF-11). */
+  allowed?: boolean;
 }) {
   const [enabled, setEnabled] = useState(initial !== null);
   const [resetSeconds, setResetSeconds] = useState(String(initial?.resetSeconds ?? 8));
@@ -75,22 +80,27 @@ export function FormKioskPanel({
       description="Collect responses on one shared device. Each person gets a fresh form; nothing they type stays on the device."
     >
       <div className="flex flex-col gap-5" data-testid="form-kiosk-panel">
-        <label className="bg-background flex cursor-pointer items-start justify-between gap-4 rounded-sm px-3 py-2.5">
-          <span className="flex flex-col gap-0.5">
-            <b className="text-sm">Allow kiosk mode</b>
-            <span className="text-muted-foreground text-[12.5px] leading-normal">
-              {enabled
-                ? "On: open the kiosk link on the device and tap Start."
-                : "Off: the kiosk link opens the form as usual."}
+        <PlanGate feature="embed_controls" allowed={allowed || enabled}>
+          <label className="bg-background flex cursor-pointer items-start justify-between gap-4 rounded-sm px-3 py-2.5">
+            <span className="flex flex-col gap-0.5">
+              <span className="flex items-center gap-2">
+                <b className="text-sm">Allow kiosk mode</b>
+                <PlanBadge plan="Pro" locked={!allowed} />
+              </span>
+              <span className="text-muted-foreground text-[12.5px] leading-normal">
+                {enabled
+                  ? "On: open the kiosk link on the device and tap Start."
+                  : "Off: the kiosk link opens the form as usual."}
+              </span>
             </span>
-          </span>
-          <Switch
-            checked={enabled}
-            disabled={disabled || saving}
-            onCheckedChange={save}
-            aria-label="Allow kiosk mode"
-          />
-        </label>
+            <Switch
+              checked={enabled}
+              disabled={disabled || saving}
+              onCheckedChange={save}
+              aria-label="Allow kiosk mode"
+            />
+          </label>
+        </PlanGate>
         {enabled && (
           <>
             <div className="grid gap-1.5">

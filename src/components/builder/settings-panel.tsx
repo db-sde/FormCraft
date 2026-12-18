@@ -1,5 +1,7 @@
 "use client";
 
+import { PlanGate, PlanLockNote } from "@/components/shared/plan-gate";
+import { PlanBadge } from "@/components/shared/plan-badge";
 import { mediaOf, type ResolvedMedia } from "@/domains/forms/media";
 import { SheetChoicesPanel } from "./sheet-choices-panel";
 import { MediaSettings } from "./media-settings";
@@ -213,18 +215,39 @@ export function SettingsPanel({
 
       {question.type === "email" && (
         <>
-          <SwitchRow
-            label="Confirm with a code"
-            hint="We email a 6-digit code to the address; the form can't be submitted until it's entered."
-            checked={!!question.settings.verify}
-            disabled={!capabilities.emailCodesAvailable && !question.settings.verify}
-            onCheckedChange={(verify) =>
-              onChange({
-                ...question,
-                settings: { ...question.settings, verify: verify || undefined },
-              })
+          {/* Pro and up (bug list HF-11): badge, reason and Upgrade. One
+              that's already on can still be switched off. */}
+          <PlanGate
+            feature="email_otp"
+            allowed={
+              capabilities.entitlements?.email_otp !== false || !!question.settings.verify
             }
-          />
+          >
+            <SwitchRow
+              label="Confirm with a code"
+              badge={
+                capabilities.entitlements ? (
+                  <PlanBadge plan="Pro" locked={!capabilities.entitlements.email_otp} />
+                ) : undefined
+              }
+              hint="We email a 6-digit code to the address; the form can't be submitted until it's entered."
+              checked={!!question.settings.verify}
+              disabled={!capabilities.emailCodesAvailable && !question.settings.verify}
+              onCheckedChange={(verify) =>
+                onChange({
+                  ...question,
+                  settings: { ...question.settings, verify: verify || undefined },
+                })
+              }
+            />
+          </PlanGate>
+          {capabilities.entitlements?.email_otp === false &&
+            !!question.settings.verify && (
+              <PlanLockNote
+                feature="email_otp"
+                reason="Confirm with a code is on Pro and up: switch it off or upgrade to publish."
+              />
+            )}
           {!capabilities.emailCodesAvailable && (
             <PanelNote>
               Email isn&apos;t set up on this site yet, so no code is asked for until it

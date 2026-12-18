@@ -10,12 +10,14 @@ import {
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { PANEL_INPUT, PanelField, PanelNote, SectionHead } from "./panel-ui";
+import { PlanBadge } from "@/components/shared/plan-badge";
+import { PlanLockNote } from "@/components/shared/plan-gate";
 
 /**
  * "Checks" on email and phone questions (P2 spec 5, screen lead-01).
- * Mail-server, throwaway and team-address checks, and mobile-only
- * numbers, need Pro: below it they can be switched off but not on, and
- * the server ignores them.
+ * Mail-server, throwaway, team-address and work-email checks, and
+ * mobile-only numbers, need Pro (bug list D-10): below it they show off
+ * and locked, saving drops them, and the server ignores them.
  */
 
 type Email = Extract<QuestionV1, { type: "email" }>;
@@ -55,19 +57,18 @@ function CheckRow({
       <label htmlFor={id} className="flex cursor-pointer flex-col gap-0.5">
         <span className="flex items-center gap-2">
           <b className="text-sm">{label}</b>
-          {pro && (
-            <span className="bg-foreground text-background rounded-full px-1.5 py-px text-[10px] font-bold tracking-wide">
-              PRO
-            </span>
-          )}
+          {pro && <PlanBadge plan="Pro" locked={!allowed} />}
         </span>
         <span className="text-muted-foreground text-[12.5px]">{hint}</span>
       </label>
+      {/* Locked below Pro: shown off, and it can't be switched on (bug
+          list HF-12). Saving drops it from the form too. */}
       <Switch
         id={id}
-        checked={checked}
+        checked={checked && allowed}
         onCheckedChange={onCheckedChange}
-        disabled={disabled || (!allowed && !checked)}
+        disabled={disabled || !allowed}
+        aria-disabled={disabled || !allowed}
       />
     </div>
   );
@@ -164,6 +165,8 @@ export function EmailCheckSettings({
         label="Work email only"
         hint="Blocks Gmail, Yahoo, Outlook.com, Rediffmail and other free providers."
         checked={c.workOnly}
+        pro
+        allowed={allowed}
         onCheckedChange={(workOnly) => set({ workOnly: workOnly || undefined })}
       />
       <CheckRow
@@ -192,7 +195,8 @@ export function EmailCheckSettings({
           })
         }
       />
-      {(c.workOnly || c.disposable || c.role || c.allowedDomains.length > 0) && (
+      {((allowed && (c.workOnly || c.disposable || c.role)) ||
+        c.allowedDomains.length > 0) && (
         <PanelField label="Message when blocked" hint="Up to 120 characters.">
           <Input
             className={PANEL_INPUT}
@@ -204,10 +208,11 @@ export function EmailCheckSettings({
           />
         </PanelField>
       )}
-      {!allowed && (c.mx || c.disposable || c.role) && (
-        <PanelNote>
-          The PRO checks are off on your plan: they start working on Pro and up.
-        </PanelNote>
+      {!allowed && (
+        <PlanLockNote
+          feature="lead_checks"
+          reason="Mail-server, throwaway, work-email and team-address checks are on Pro and up."
+        />
       )}
       <PanelNote>
         Checks run when they leave the field and again when the form is sent.
@@ -291,8 +296,11 @@ export function PhoneCheckSettings({
         disabled
         onCheckedChange={() => {}}
       />
-      {!allowed && c.mobileOnly && (
-        <PanelNote>Mobile numbers only starts working on Pro and up.</PanelNote>
+      {!allowed && (
+        <PlanLockNote
+          feature="lead_checks"
+          reason="Mobile numbers only is on Pro and up."
+        />
       )}
       <PanelNote>
         Numbers are saved in the international format (+919822012345).

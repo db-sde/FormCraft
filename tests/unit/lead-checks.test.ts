@@ -118,9 +118,10 @@ describe("phone checks (P2 spec 5)", () => {
 describe("check settings", () => {
   it("new email and phone questions get the default checks", () => {
     const email = createQuestion("email", 0) as Extract<QuestionV1, { type: "email" }>;
+    // The mail-server check is Pro's: the builder adds it there (HF-12).
     expect(emailChecksOf(email)).toMatchObject({
       typos: true,
-      mx: true,
+      mx: false,
       workOnly: false,
     });
     const phone = createQuestion("phone", 0) as Extract<QuestionV1, { type: "phone" }>;
@@ -161,10 +162,12 @@ describe("check settings", () => {
       ...createQuestion("email", 0),
       settings: { checks: { workOnly: true, message: "Work email, please" } },
     } as Extract<QuestionV1, { type: "email" }>);
-    expect(emailBlockedMessage(checks, "free", "gmail.com")).toBe("Work email, please");
+    expect(emailBlockedMessage(checks, "free")).toBe("Work email, please");
     const plain = { ...checks, message: null };
-    expect(emailBlockedMessage(plain, "free", "gmail.com")).toBe(DEFAULT_BLOCKED_MESSAGE);
-    expect(emailBlockedMessage(plain, "no_mail", "gmial.com")).toContain("gmial.com");
+    expect(emailBlockedMessage(plain, "free")).toBe(DEFAULT_BLOCKED_MESSAGE);
+    expect(emailBlockedMessage(plain, "no_mail")).toBe(
+      "We couldn't find a mail server for that domain. Check the address.",
+    );
   });
 
   it("knows a consent question", () => {

@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { agencyUpsellFor } from "@/domains/workspaces/agency-upsell";
+import { SettingsSection } from "@/components/dashboard/account-settings";
+import { PlanLockNote } from "@/components/shared/plan-gate";
 import { TestPaymentKeys } from "@/components/dashboard/test-payment-keys";
 import { CustomCodePanel } from "@/components/forms/custom-code-panel";
 import { readCustomCode } from "@/domains/custom-code/rules";
@@ -168,10 +171,15 @@ export default async function SettingsPage({
   } = query;
   // The plan, billing period and currency picked on Pricing (P0-2, P0-3).
   const wantedInterval = parseBilling(wantedBilling) === "monthly" ? "month" : "year";
-  const { supabase, user, workspace } = await getCurrentWorkspace();
+  const { supabase, user, workspace, workspaces } = await getCurrentWorkspace();
   // White-label (P1 spec 3): only the agency's team admins see the tab.
   const showWhiteLabel = canManageWhiteLabel(workspace);
-  const tabs = TABS.filter(([key]) => key !== "white-label" || showWhiteLabel);
+  // Outside an agency, owners and admins see it locked with the Agency
+  // badge rather than not at all (bug list HF-11).
+  const whiteLabelLocked = !showWhiteLabel && agencyUpsellFor(workspace, workspaces);
+  const tabs = TABS.filter(
+    ([key]) => key !== "white-label" || showWhiteLabel || whiteLabelLocked,
+  );
   const tab: Tab = tabs.some(([key]) => key === rawTab) ? (rawTab as Tab) : "account";
   const name = (user.user_metadata?.full_name as string | undefined) ?? "";
   // A phone opens on the list of sections (P1-9); a section is ?tab=.
@@ -412,6 +420,21 @@ export default async function SettingsPage({
   const pooledUsage =
     agencyFound?.agency.status === "active"
       ? await pooledUsageNumbers(createAdminClient(), workspace.id)
+      : null;
+  // The open plan request, shown until staff settle it (bug list HF-14).
+  const pendingRequest =
+    tab === "plan" && canAdmin(workspace.role)
+      ? await supabase
+          .rpc("pending_plan_request", { p_workspace_id: workspace.id })
+          .then(({ data }) => {
+            const r = data as { plan_id: string; created_at: string } | null;
+            return r
+              ? {
+                  planName: PLAN_NAMES[r.plan_id as keyof typeof PLAN_NAMES] ?? r.plan_id,
+                  createdAt: r.created_at,
+                }
+              : null;
+          })
       : null;
   const homeSlots =
     agencyFound?.kind === "agency_home" && agencyFound.agency.status === "active"
@@ -682,30 +705,33 @@ export default async function SettingsPage({
             initialInterval={wantedInterval as "month" | "year"}
             justPaid={checkoutReturn === "stripe" && planData[0].planId !== "free"}
             onAppHost={onAppHost}
+            pendingRequest={pendingRequest}
             upgradeOptions={
+              // Every other public plan, bigger or smaller (bug list HF-13).
               !onAppHost &&
               canAdmin(workspace.role) &&
               PUBLIC_PLAN_IDS.includes(planData[0].planId as never)
-                ? PUBLIC_PLAN_IDS.slice(
-                    PUBLIC_PLAN_IDS.indexOf(planData[0].planId as never) + 1,
-                  )
-                    .filter((id) => id !== "free")
-                    .map((id) => {
-                      // The same numbers as Pricing (P0-2): the plans table first.
-                      const row = (planData[3].data ?? []).find((p) => p.id === id);
-                      return {
-                        id,
-                        name: row?.name ?? PLAN_NAMES[id],
-                        monthly: row ? Number(row.monthly_usd) : PLAN_PRICES[id].monthly,
-                        annual: row ? Number(row.annual_usd) : PLAN_PRICES[id].annual,
-                        monthlyInr: row
-                          ? Number(row.monthly_inr)
-                          : PLAN_PRICES_INR[id].monthly,
-                        annualInr: row
-                          ? Number(row.annual_inr)
-                          : PLAN_PRICES_INR[id].annual,
-                      };
-                    })
+                ? PUBLIC_PLAN_IDS.filter((id) => id !== planData[0].planId).map((id) => {
+                    // The same numbers as Pricing (P0-2): the plans table first.
+                    const row = (planData[3].data ?? []).find((p) => p.id === id);
+                    return {
+                      id,
+                      direction:
+                        PUBLIC_PLAN_IDS.indexOf(id) >
+                        PUBLIC_PLAN_IDS.indexOf(planData[0].planId as never)
+                          ? ("up" as const)
+                          : ("down" as const),
+                      name: row?.name ?? PLAN_NAMES[id],
+                      monthly: row ? Number(row.monthly_usd) : PLAN_PRICES[id].monthly,
+                      annual: row ? Number(row.annual_usd) : PLAN_PRICES[id].annual,
+                      monthlyInr: row
+                        ? Number(row.monthly_inr)
+                        : PLAN_PRICES_INR[id].monthly,
+                      annualInr: row
+                        ? Number(row.annual_inr)
+                        : PLAN_PRICES_INR[id].annual,
+                    };
+                  })
                 : []
             }
           />
@@ -744,6 +770,15 @@ export default async function SettingsPage({
           />
         )}
 
+        {tab === "white-label" && whiteLabelLocked && (
+          <SettingsSection
+            title="White-label"
+            description="Your own product name, logo, sign-in address and email domain, with no Haikuform anywhere your clients look."
+            last
+          >
+            <PlanLockNote feature="white_label" />
+          </SettingsSection>
+        )}
         {tab === "white-label" && whiteLabelData && (
           <WhiteLabelSettings
             initial={whiteLabelData.settings}

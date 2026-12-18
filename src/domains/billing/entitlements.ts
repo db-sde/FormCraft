@@ -81,6 +81,9 @@ export const ENTITLEMENT_DEFAULTS = {
   pdf_documents: false,
   ai_form_tools: false,
   folders: false,
+  /** A Calendly or Cal.com booking page on an ending (P2.16; bug list
+   * HF-10: Starter and up). */
+  ending_scheduler: false,
   // Pro and up.
   advanced_pixels: false,
   team_hosts: false,
@@ -266,6 +269,7 @@ const FEATURE_NAMES: Record<Feature, string> = {
   pdf_documents: "PDF documents",
   ai_form_tools: "AI form writing and editing",
   folders: "Folders",
+  ending_scheduler: "Booking pages on endings",
   advanced_pixels: "LinkedIn and TikTok pixels",
   team_hosts: "Team booking hosts",
   crm: "Salesforce, Zoho CRM, Pipedrive, Freshsales, LeadSquared and Close",
@@ -396,6 +400,7 @@ export const MINIMUM_PLAN_HINT: Record<Feature, string> = {
   pdf_documents: "Available on Starter and up.",
   ai_form_tools: "Available on Starter and up.",
   folders: "Available on Starter and up.",
+  ending_scheduler: "Available on Starter and up.",
   advanced_pixels: "Available on Pro and up.",
   team_hosts: "Available on Pro and up.",
   crm: "Available on Pro and up.",

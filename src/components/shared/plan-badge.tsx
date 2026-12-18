@@ -20,7 +20,11 @@ export function PlanBadge({
       )}
     >
       {locked && <Lock className="size-3" aria-hidden />}
+      {/* Read as its own phrase, never run into the label next to it
+          ("BusinessCustom code", bug list HF-16 and HF-26). */}
+      <span className="sr-only">{locked ? " Needs " : " "}</span>
       {plan}
+      <span className="sr-only">{/plan$/i.test(plan) ? ". " : " plan. "}</span>
     </span>
   );
 }

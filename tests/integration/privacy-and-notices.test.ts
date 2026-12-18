@@ -324,8 +324,9 @@ describeLocal("Super Admin Phase 4: privacy requests, retention, notices", () =>
     ).toBe("completed");
 
     // The file is removed later by the ops job, through the storage API.
+    // Room for files other tests left queued on a long-lived local database.
     const { data: claimed } = await admin.rpc("ops_storage_deletions_claim", {
-      p_limit: 10,
+      p_limit: 500,
     });
     const mine = (claimed ?? []).filter((c) => c.path.includes(theirs[0]));
     expect(mine).toHaveLength(1);

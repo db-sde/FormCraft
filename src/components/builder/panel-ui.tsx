@@ -118,18 +118,28 @@ export function SwitchRow({
   checked,
   onCheckedChange,
   disabled,
+  badge,
 }: {
   label: string;
   hint?: string;
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
   disabled?: boolean;
+  /** A plan badge after the label, its own element (bug list HF-16). */
+  badge?: React.ReactNode;
 }) {
   const id = useId();
   return (
     <div className="bg-background col-span-full flex items-center justify-between gap-3 rounded-sm px-3 py-2.5">
       <label htmlFor={id} className="flex cursor-pointer flex-col gap-0.5">
-        <b className="text-sm">{label}</b>
+        {badge ? (
+          <span className="flex items-center gap-2">
+            <b className="text-sm">{label}</b>
+            {badge}
+          </span>
+        ) : (
+          <b className="text-sm">{label}</b>
+        )}
         {hint && <span className="text-muted-foreground text-[12.5px]">{hint}</span>}
       </label>
       <Switch

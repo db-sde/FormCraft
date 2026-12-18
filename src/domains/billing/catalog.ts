@@ -88,6 +88,7 @@ const STARTER_FEATURES: Feature[] = [
   "survey_sends",
   "game_points",
   "import_responses",
+  "ending_scheduler",
 ];
 
 const PRO_FEATURES: Feature[] = [
@@ -256,7 +257,8 @@ export const PLAN_ENTITLEMENTS: Record<PlanId, Entitlements> = {
     custom_domains: null,
     ai_credits_per_month: 4_000,
     emails_per_month: 60_000,
-    address_lookups_per_month: 1_000,
+    // At least Business's (bug list D-9, 18 Dec 2026).
+    address_lookups_per_month: 2_500,
     documents_per_month: 10_000,
     document_templates_per_form: 20,
     pdf_templates_per_form: 20,
@@ -280,8 +282,9 @@ export const PLAN_ENTITLEMENTS: Record<PlanId, Entitlements> = {
     import_responses_per_import: 250_000,
     client_workspace_slots: 10,
   }),
-  // Custom contracts: Business, with limits set per deal by overrides.
-  enterprise: plan(BUSINESS_FEATURES, {
+  // Custom contracts: Business with client workspaces and white-label
+  // (bug list D-8, 18 Dec 2026), with limits set per deal by overrides.
+  enterprise: plan(AGENCY_FEATURES, {
     responses_per_month: null,
     members: null,
     // The server's per-file ceiling (domains/uploads), so the plan never
@@ -313,6 +316,7 @@ export const PLAN_ENTITLEMENTS: Record<PlanId, Entitlements> = {
     api_requests_per_day: null,
     api_keys: null,
     import_responses_per_import: 250_000,
+    client_workspace_slots: 10,
   }),
 };
 
@@ -369,6 +373,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       "survey_sends",
       "game_points",
       "import_responses",
+      "ending_scheduler",
     ],
   },
   {

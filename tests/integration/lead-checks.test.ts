@@ -190,13 +190,15 @@ describe("email checks", () => {
     ).toMatchObject({
       ok: true,
     });
+    // Work email only is Pro and up too (bug list D-10).
     expect(await checkEmail(admin, "priya@gmail.com", all, { pro: false })).toMatchObject(
-      {
-        ok: false,
-        reason: "free",
-        message: "Please use your work email",
-      },
+      { ok: true },
     );
+    expect(await checkEmail(admin, "priya@gmail.com", all, { pro: true })).toMatchObject({
+      ok: false,
+      reason: "free",
+      message: "Please use your work email",
+    });
     expect(
       await checkEmail(admin, "sales@kiranrealty.in", all, { pro: true }),
     ).toMatchObject({ ok: false, reason: "role" });
@@ -320,7 +322,8 @@ describe("on submit", () => {
     await admin.from("workspaces").update({ plan_id: "free" }).eq("id", workspaceId);
     try {
       const formId = await newForm(true);
-      // Throwaway and landline pass; work-only still applies.
+      // Throwaway, landline and (bug list D-10) free addresses pass: those
+      // checks are all Pro's.
       const ok = await submit(formId, {
         ...good,
         q_email: "x@mailinator.com",
@@ -328,9 +331,7 @@ describe("on submit", () => {
       });
       expect(ok.result.ok).toBe(true);
       const free = await submit(formId, { ...good, q_email: "x@gmail.com" });
-      expect((free.result as { errors: unknown[] }).errors).toEqual([
-        expect.objectContaining({ reason: "free" }),
-      ]);
+      expect(free.result.ok).toBe(true);
       // No certificate below Business.
       const { count } = await admin
         .from("consent_certificates")

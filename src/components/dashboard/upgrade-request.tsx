@@ -1,10 +1,14 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonSpinner } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { requestUpgradeAction } from "@/app/(dashboard)/settings/plan-actions";
+import {
+  downgradeImpactAction,
+  requestUpgradeAction,
+  withdrawPlanRequestAction,
+} from "@/app/(dashboard)/settings/plan-actions";
 import {
   formatPrice,
   yearlySavingPercent,
@@ -12,56 +16,129 @@ import {
 } from "@/domains/billing/currency";
 import { cn } from "cn";
 
+export type PlanOption = {
+  id: string;
+  name: string;
+  monthly: number;
+  annual: number;
+  monthlyInr?: number;
+  annualInr?: number;
+  /** Bigger or smaller than the plan the workspace is on. */
+  direction: "up" | "down";
+};
+
 /**
- * Asks Haikuform to move the workspace to a bigger plan, while online
- * checkout isn't switched on. Prices are in the visitor's currency
- * (P0-2), the same numbers as Pricing; the plan and billing period
- * picked there arrive already chosen (P0-3).
+ * Asks Haikuform to move the workspace to another plan, bigger or smaller
+ * (bug list HF-13), while online checkout isn't switched on. Prices are in
+ * the visitor's currency (P0-2), the same numbers as Pricing; the plan
+ * and billing period picked there arrive already chosen (P0-3). A smaller
+ * plan first lists what stops working. One request at a time: while it's
+ * open this shows it, with a way to withdraw it (HF-14).
  */
 export function UpgradeRequest({
   plans,
   currency = "USD",
   initialPlan,
   initialInterval = "year",
+  pending: initialPending = null,
 }: {
-  plans: {
-    id: string;
-    name: string;
-    monthly: number;
-    annual: number;
-    monthlyInr?: number;
-    annualInr?: number;
-  }[];
+  plans: PlanOption[];
   currency?: Currency;
   initialPlan?: string;
   initialInterval?: "month" | "year";
+  /** The open request, if there is one. */
+  pending?: { planName: string; createdAt: string } | null;
 }) {
-  const [pending, start] = useTransition();
+  const [busy, start] = useTransition();
   const [planId, setPlanId] = useState(
-    plans.find((p) => p.id === initialPlan)?.id ?? plans[0]?.id ?? "",
+    plans.find((p) => p.id === initialPlan)?.id ??
+      plans.find((p) => p.direction === "up")?.id ??
+      plans[0]?.id ??
+      "",
   );
   const [interval, setInterval] = useState<"month" | "year">(initialInterval);
   const [note, setNote] = useState("");
-  const [sent, setSent] = useState(false);
-  if (plans.length === 0) return null;
-  if (sent) {
+  const [pending, setPending] = useState(initialPending);
+  // What stops working on the smaller plan picked, once it's loaded.
+  const [impact, setImpact] = useState<{ planId: string; lines: string[] } | null>(null);
+  const plan = plans.find((p) => p.id === planId);
+  const down = plan?.direction === "down";
+
+  useEffect(() => {
+    if (!down || pending || impact?.planId === planId) return;
+    let cancelled = false;
+    // If the check can't run, say so and still let the request go: staff
+    // review every plan change anyway.
+    const failed = () =>
+      setImpact({
+        planId,
+        lines: [
+          "We couldn't check your workspace just now. Staff will check before switching.",
+        ],
+      });
+    downgradeImpactAction(planId).then(
+      (r) => {
+        if (cancelled) return;
+        if (r.ok) setImpact({ planId, lines: r.lines });
+        else {
+          toast.error(r.message);
+          failed();
+        }
+      },
+      () => {
+        if (!cancelled) failed();
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [down, planId, pending, impact?.planId]);
+
+  if (pending) {
     return (
-      <p role="status" className="text-[13.5px]">
-        Request sent. We&apos;ll be in touch about billing and switch your plan.
-      </p>
+      <div className="flex flex-col gap-3" data-testid="plan-request-pending">
+        <p role="status" className="text-[13.5px]">
+          <b>Request sent</b> on{" "}
+          {new Date(pending.createdAt).toLocaleDateString("en", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          })}
+          : move to {pending.planName}. We&apos;ll email you when it&apos;s done.
+        </p>
+        <Button
+          variant="outline"
+          size="sm"
+          className="self-start"
+          disabled={busy}
+          onClick={() =>
+            start(async () => {
+              const result = await withdrawPlanRequestAction();
+              if (result.ok) {
+                setPending(null);
+                toast.success("Request withdrawn.");
+              } else toast.error(result.message);
+            })
+          }
+        >
+          {busy && <ButtonSpinner />}
+          Withdraw request
+        </Button>
+      </div>
     );
   }
+  if (plans.length === 0) return null;
+
   // The saving on the yearly side of the toggle, for the plan picked.
-  const picked = plans.find((p) => p.id === planId);
-  const saving = !picked
+  const saving = !plan
     ? 0
-    : currency === "INR" && picked.monthlyInr !== undefined
+    : currency === "INR" && plan.monthlyInr !== undefined
       ? yearlySavingPercent({
-          monthly: picked.monthlyInr,
-          annual: picked.annualInr ?? picked.monthlyInr,
+          monthly: plan.monthlyInr,
+          annual: plan.annualInr ?? plan.monthlyInr,
         })
-      : yearlySavingPercent(picked);
-  const priceOf = (p: (typeof plans)[number]) => {
+      : yearlySavingPercent(plan);
+  const priceOf = (p: PlanOption) => {
     const inr = currency === "INR" && p.monthlyInr !== undefined;
     const amount = inr
       ? interval === "year"
@@ -72,19 +149,21 @@ export function UpgradeRequest({
         : p.monthly;
     return formatPrice(amount, inr ? "INR" : "USD");
   };
-  const plan = plans.find((p) => p.id === planId);
+  const impactReady = !down || impact?.planId === planId;
   return (
     <form
       className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
-        const choice = `${plan?.name ?? planId}, ${interval === "year" ? "yearly" : "monthly"}, ${plan ? priceOf(plan) : ""} a month (${currency}).`;
+        if (!plan || !impactReady) return;
+        const choice = `${down ? "Downgrade" : "Upgrade"} to ${plan.name}, ${interval === "year" ? "yearly" : "monthly"}, ${priceOf(plan)} a month (${currency}).`;
         start(async () => {
           const result = await requestUpgradeAction(
             planId,
             [choice, note.trim()].filter(Boolean).join("\n").slice(0, 1000),
           );
-          if (result.ok) setSent(true);
+          if (result.ok)
+            setPending({ planName: plan.name, createdAt: new Date().toISOString() });
           else toast.error(result.message);
         });
       }}
@@ -126,13 +205,41 @@ export function UpgradeRequest({
               planId === p.id ? "border-ink bg-card shadow-card" : "border-border",
             )}
           >
-            <b>{p.name}</b>
+            <span className="flex items-center gap-1.5">
+              <b>{p.name}</b>
+              <span className="text-muted-foreground text-[11px] font-semibold">
+                {p.direction === "up" ? "Upgrade" : "Downgrade"}
+              </span>
+            </span>
             <span className="text-muted-foreground block text-xs">
               {priceOf(p)} a month
             </span>
           </button>
         ))}
       </div>
+      {down && plan && (
+        <div
+          className="border-border rounded-sm border px-3 py-2.5 text-[13.5px]"
+          data-testid="downgrade-impact"
+        >
+          <b>What changes on {plan.name}</b>
+          {!impactReady ? (
+            <p className="text-muted-foreground mt-1">Checking your workspace…</p>
+          ) : impact!.lines.length === 0 ? (
+            <p className="mt-1">Nothing you use now stops working.</p>
+          ) : (
+            <ul className="mt-1.5 flex list-disc flex-col gap-1 ps-5">
+              {impact!.lines.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          )}
+          <p className="text-muted-foreground mt-2 text-[12.5px]">
+            Nothing is deleted. The plan changes at the end of your current billing
+            period, and you can withdraw the request until then.
+          </p>
+        </div>
+      )}
       <div className="flex flex-col gap-1">
         <label htmlFor="upgrade-note" className="text-sm font-semibold">
           Anything we should know (optional)
@@ -148,10 +255,13 @@ export function UpgradeRequest({
       </div>
       <Button
         type="submit"
-        disabled={pending}
+        disabled={busy || !impactReady}
         className="self-start max-md:h-12 max-md:w-full"
       >
-        Request {plan?.name ?? "this plan"}
+        {busy && <ButtonSpinner />}
+        {down
+          ? `Request downgrade to ${plan?.name ?? "this plan"}`
+          : `Request ${plan?.name ?? "this plan"}`}
       </Button>
       <p className="text-muted-foreground text-xs">
         Online payment isn&apos;t switched on yet, so we switch your plan and send the

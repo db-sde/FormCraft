@@ -62,10 +62,11 @@ function defaultSettings(type: QuestionType): QuestionV1["settings"] {
       return {};
     case "long_text":
       return {};
-    // Lead checks (P2 spec 5): typo suggestions and, on Pro, the mail
-    // server check; real numbers only, no 9999999999.
+    // Lead checks (P2 spec 5): typo suggestions; real numbers only, no
+    // 9999999999. The mail-server check is Pro's, so the builder turns it
+    // on only there (bug list HF-12: it was on, and ignored, on Free).
     case "email":
-      return { checks: { typos: true, mx: true } };
+      return { checks: { typos: true } };
     case "phone":
       return { checks: { valid: true, blockFake: true } };
     case "url":
